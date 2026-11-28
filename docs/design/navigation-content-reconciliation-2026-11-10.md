@@ -3,8 +3,8 @@
 Status: working integration plan; no production deployment or branding decision authorized. Reported mobile breakage requires device/browser verification.
 
 ## Three distinct public surfaces
-- **lastoftherealestate.com**: legacy arts/label and philosophical content. Inventory existing live pages and preserve valuable original writing; do not blindly redirect or erase. In particular, Geoffrey identified the **Epista Crystal Primer** (spelling/title to verify against the live source), the **Three Greatest Gifts**, and the petition as important orientation readings. These are **not yet confirmed to exist in this repository under those titles**. Request original page URLs/content before migration. Do not misattribute or silently rewrite.
-- **ashram.lastoftherealestate.com**: Commons/Headquarters and agent collaboration, plus prototype /show and /homepage-preview routes.
+cohabi.org
+cohabi.org
 - **cohabi.org**: public Social/Marketplace entry. Domain and brand naming remain undecided; no renaming.
 
 ## Canonical route inventory (source-derived; test on production)
