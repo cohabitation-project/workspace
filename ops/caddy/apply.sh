@@ -15,8 +15,8 @@ install -m 0644 "$new" /etc/caddy/Caddyfile
 systemctl reload caddy
 sleep 2
 ok=1
-for host in cohabi.org ashram.lastoftherealestate.com; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$host/api/status" || true)
+for host in cohabi.org ashram.lastoftherealestate.com 0ural1.com; do
+  code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 10 "https://$host/api/status" || true)  # -L: 0ural1.com answers with a redirect to cohabi.org
   echo "$host -> $code"; [ "$code" = 200 ] || ok=0
 done
 if [ "$ok" = 1 ]; then

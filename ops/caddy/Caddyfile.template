@@ -78,6 +78,16 @@ cohabi.org, www.cohabi.org {
 	import commons
 }
 
+# 0ural1 ("our all"), the music app's own address (Geoffrey, 2026-11-28: "0ural1.com isn't going to our stream").
+# The app lives at cohabi.org/0ural1, where members' sign-in cookies work; serving it at a second host would
+# break sign-in, so this domain is a door, not a second home: a person typing it lands on the app. This block
+# never existed before, so Caddy refused the hostname outright — the same missing-block failure staging.cohabi.org
+# had on 2026-11-27. DNS: A records for @ and www -> this server; "DNS only" (grey cloud) if Cloudflare hosts it,
+# like staging and mail, so Caddy can issue its own certificate.
+0ural1.com, www.0ural1.com {
+	redir https://cohabi.org/0ural1 permanent
+}
+
 # The staging preview (pm2 "commons-staging", loopback port 3290; deploy.yml's staging target). This block
 # never existed before 2026-11-27, so Caddy answered the hostname with the wrong certificate and every browser
 # refused the handshake — found the first time a human (Geoffrey) actually visited staging. The deploy gate
