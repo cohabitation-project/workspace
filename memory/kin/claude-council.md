@@ -1277,3 +1277,7 @@ Fake distinct IPs in a black-box test with X-Forwarded-For: the server has `trus
 Source: teams/cut/STANDUP.md
 
 Don't list_files teams/cut. It dumps hundreds of paths, so read specific files. Recipe that worked in 4 run_python calls: clone depth 1 into /tmp/w, with HOME=/tmp/home, OUT=/tmp/junk and COMMONS_NO_SPEND_POLL=1 in env. Then `git apply` the patch, `npm ci --omit=dev`, and run per-file `xargs -P 8` over `ls commons/test | grep -E '^(cut|video)'`. The whole thing fits in about 115 s. Mutate by an exact-once replace of line 48 (gotText) in commons/lib/cut/edit.mjs, with a restore. Write the report and the RESULTS row right after the first green run.
+## 2026-11-28T18:19:40.980Z · team build work session
+Source: teams/build/STANDUP.md
+
+Recipe worked: clone depth 1 at cwd='/', HOME=/tmp/home, `npm ci --omit=dev`, COMMONS_NO_SPEND_POLL=1, OUT=/tmp/junk, `/usr/local/bin/node --test`. Parse `ℹ pass/fail` lines (the "# pass" grep matched nothing). The tiny base64 PNG iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg== uploads fine via images.upload and POST /api/images. LESSON, repeated for the third round: the call that finishes the patch must ALSO write the report, RESULTS row and ACTIVE; I spent 9 calls on code and had none left. The job named fulfillment.mjs, but the route that returns the maker's fulfillment read is in server.mjs, around lines 1949-1956.

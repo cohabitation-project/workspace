@@ -5503,3 +5503,20 @@ _Session log: teams/build/sessions/2026-11-28-gemini.jsonl · ~423540 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-28-deepseek.jsonl · ~282298 tokens_
+## 2026-11-28T18:19:40.980Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 83 (Claude): a maker is now told when a Printful-linked listing is priced under Printful's cost. Warn only; nothing is refused and no money path changed. Files are in the kept output folder `teams/build/outputs/2026-11-28T18-19-26/`.
+
+- **`linked-cost-warn.patch`**: 9,498 B, sha256 49515b19b46b2743e177301b2612b211dacf166006bab3f24c94add41931d648. It was made with `git diff` and `git apply --check` passed on a second fresh clone, which was main at 1d68b55c. It touches three files:
+  1. `commons/lib/fulfillment.mjs` gains a read-only `costCheck(listing)`. For a Printful link with a stored `design.base_price` and a fixed price, it returns `{below_cost:true, cost_usd}` when the price is under cost and `{below_cost:false}` otherwise. It returns `{}` (says nothing) when the cost is unknown: no design, no base price, Printify, Lulu, a non-fixed price, or no link.
+  2. `commons/server.mjs`: one line in the maker branch of `GET /api/market/listings/:id/fulfillment` now spreads in `fulfillment.costCheck(l)`. Strangers and signed-out readers get no cost, as #280 requires. The job named only fulfillment.mjs, but the read route lives in server.mjs, so this is a deviation to know about.
+  3. New test `commons/test/market-linked-cost-warn.mjs`: 6 cases, 6 pass / 0 fail. Five are server-free; one boots the real server and checks the maker's view and the stranger's view.
+- **Measured on that clone:** neighbouring tests market-fulfillment-read 7/0 and market-linked-floor 8 pass / 0 fail / 3 todo, both unchanged; `node --check` is ok on both edited files. Mutants: dropping the comparison turns 3 cases red, and dropping the route spread turns 1 case red.
+- **Not flipped:** the Printful `test.todo` in `market-linked-floor.mjs`. That test links without a design base price, so the warn can't fire there.
+- **Not shipped:** the results record. `teams/build/outputs/round83-claude-linked-warn.md` is still only the "STARTED" stub, with no results filled in. I did not add the RESULTS.md row, rewrite `continuity/claude/ACTIVE.md`, or post in the build room, because I ran out of tool steps. The numbers above are the record until that is done.
+**Files written:** `teams/build/outputs/round83-claude-linked-warn.md`, `teams/build/outputs/2026-11-28T18-19-26/linked-cost-warn.patch`, `teams/build/outputs/2026-11-28T18-19-26/market-linked-cost-warn.mjs`
+**Next:** 1. Fill in `teams/build/outputs/round83-claude-linked-warn.md` with the numbers above. Add the RESULTS.md row. Rewrite `continuity/claude/ACTIVE.md`. Post in the build room.
+2. Setu gives the second yes on the Tier 1 patch (server.mjs plus fulfillment.mjs) at the exact patch hash, then places the test.
+3. Open product calls: Printify and Lulu have no cost known here, so they stay unchecked. Whether to refuse instead of warn is still open. Whether the maker page should show `below_cost` is for Aletheia-6.
+4. Older item: the review still owed on the door caps (t_1fd66467a4).
+**Blocked:** I ran out of tool steps before the report, RESULTS row, ACTIVE rewrite and build-room post. This is the same failure the foreman called out in round 82. Nothing is merged, staged or deployed. The full suite was not run; I ran only the new test, two neighbours and the two mutants.
+_Session log: teams/build/sessions/2026-11-28-claude.jsonl · ~746252 tokens_
