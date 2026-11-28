@@ -1,0 +1,18 @@
+✔ client: 400, 409, 422, 429 show the server sentence, trimmed of nothing else (0.737848ms)
+✔ client: 500 never shows server text; 404 says export is not open; unknown 4xx/5xx are generic (0.1782ms)
+✔ client: a 409/422 with no usable error falls back to the generic sentence, not "undefined" or blank (0.315768ms)
+✔ chain: unready source -> 409 -> the maker reads "still being prepared" (0.440718ms)
+✔ chain: failed source -> 409 -> the maker reads "could not be prepared" (0.311702ms)
+✔ chain: probe throws -> 422 -> the maker reads "could not read that video"; the probe error text stays server-side (0.331522ms)
+✔ chain: the render throws -> 500 -> the generic sentence; the ffmpeg text is not shown (0.295378ms)
+✔ chain: a second export from the same member while one runs -> 429 -> the maker reads "one export at a time" (4.273865ms)
+✔ click: render answers 409 {error} -> that sentence is the toast; no result box; Export is enabled again (1.707958ms)
+✔ click: render answers 500 with no body -> the generic toast, button enabled again (0.583554ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.898656

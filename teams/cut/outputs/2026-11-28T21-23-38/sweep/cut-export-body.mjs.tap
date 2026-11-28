@@ -1,0 +1,12 @@
+✔ every top-level key in the editor's Export body is read by the render handler (5.172666ms)
+✔ the server forwards the parsed request body without renaming or dropping keys (0.281206ms)
+✔ the complete edit object reaches the render job; no nested edit keys are picked off (0.143478ms)
+✔ the comparison detects a future browser key that the route does not read (0.216108ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.523075

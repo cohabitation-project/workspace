@@ -1,0 +1,25 @@
+✔ factories: unknown types and non-integer ticks are refused (3.626364ms)
+✔ retimable: video and audio only (0.113191ms)
+✔ track order is overlay, main, audio; timeline end is the latest start + duration on any track (0.639178ms)
+✔ animation keys: exactly 0..duration survive (both ends inclusive) (0.199342ms)
+✔ splitAnimationsAtTime: no animations in, undefined out; a boundary key lands on both sides when included (0.208877ms)
+✔ scenes: the main scene is added at the FRONT; deleting an unknown id is a no-op that does not throw (0.156327ms)
+✔ update: a duration change clamps animation keys; so does a retime that shortens the clip (0.378403ms)
+✔ update: a retime patch on a text clip does not derive a duration or clamp the rate (0.108875ms)
+✔ update: visible source never goes below 0 when trims exceed the source (0.124649ms)
+✔ update: a stored sourceDuration is used; with none, source length is inferred from duration plus both trims (3.442365ms)
+✔ update: params merge key by key, they are not replaced (0.145661ms)
+✔ start-time rule: the main-track 'first clip snaps to 0' rule (0.19105ms)
+✔ start-time rule: a lone main clip moved right snaps back to 0 (it is never compared with itself) (0.141885ms)
+✔ start-time rule: other tracks only clamp at 0; the main-track snap does not apply to them (0.174074ms)
+✔ trim: the end edge can un-trim only what was trimmed, and never below 1 tick long (0.239664ms)
+✔ trim: bad arguments are refused loudly (0.125029ms)
+✔ trim at a retime rate moves the source edge by round(delta * rate) (0.08527ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.296604

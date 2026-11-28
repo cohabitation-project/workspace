@@ -1,0 +1,9 @@
+﹣ POST /api/cut/render: three trims reuse one 4s upload and export the expected durations (0.472506ms) # real export not run: missing ffmpeg and ffprobe; install it or set FFMPEG/FFPROBE
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 64.485522

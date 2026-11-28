@@ -1,0 +1,11 @@
+page=/cut/ status=200 content-type="text/html; charset=UTF-8" viewport=390x844 document=390 body=390
+WIDEST /cut/: {"selector":"body","width":390,"left":0,"right":390,"scrollWidth":390}
+✔ signed-in /cut/ has no horizontal document overflow at 390x844 (1095.621855ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1190.144885

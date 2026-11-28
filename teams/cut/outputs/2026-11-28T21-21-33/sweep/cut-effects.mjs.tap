@@ -1,0 +1,20 @@
+✔ fade emits the exact ffmpeg filter string (0.733391ms)
+✔ crop emits the exact ffmpeg filter string (0.135085ms)
+✔ text emits the exact ffmpeg filter string (0.265182ms)
+✔ fade rejects a zero or negative duration (0.391823ms)
+✔ crop rejects a rectangle outside a supplied frame and incomplete dimensions (0.1652ms)
+✔ text escapes apostrophe, colon, backslash and filtergraph delimiters exactly (0.12521ms)
+✔ text uses unquoted two-level escaping: lone apostrophe, colon, edge whitespace, trailing backslash (0.185271ms)
+﹣ text: real ffmpeg draws hostile strings identically to a textfile= render (skipped if no ffmpeg) (0.051799ms) # SKIP
+✔ text puts expansion=none before text= (real ffmpeg rejects the reverse for apostrophe + %{x}) (0.175516ms)
+✔ text accepts only a finite decimal between(t,start,end) and emits it before text (0.379144ms)
+✔ text rejects arbitrary, malformed, negative, non-finite, and empty enable expressions (0.164429ms)
+✔ text rejects NUL and line breaks instead of emitting a malformed graph (0.086871ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 49.486746

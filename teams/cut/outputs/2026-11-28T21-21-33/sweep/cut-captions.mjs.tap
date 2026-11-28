@@ -1,0 +1,15 @@
+✔ Whisper sample creates ordered, timed Words-track caption blocks with preserved source duration (1.221431ms)
+✔ input order can be unsorted; blank speech is skipped without losing original segment index (0.162506ms)
+✔ captions remain correctable in text and timing without changing identity (0.222347ms)
+✔ rejects invalid intervals and invalid corrections instead of fabricating timings (0.339774ms)
+✔ tiny intervals collapse to one caption rather than creating zero-length blocks (0.120853ms)
+✔ tick partition stays exact near the safe-integer limit (0.113001ms)
+✔ rejects timestamps whose tick values cannot be represented safely (0.11212ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.787676

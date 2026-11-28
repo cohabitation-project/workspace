@@ -1,0 +1,14 @@
+✔ sweepRenders treats a not-yet-created render directory as empty (4.64002ms)
+✔ sweepRenders removes expired eligible files and preserves recent and unrelated entries (4.340256ms)
+✔ sweepRenders does not follow or remove symlinks (2.962101ms)
+✔ size cap removes the oldest eligible files first (1.784714ms)
+✔ size cap keeps deleting oldest files until eligible bytes fit (1.897454ms)
+✔ sweepRenders refuses invalid path and limits (1.225406ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.889912

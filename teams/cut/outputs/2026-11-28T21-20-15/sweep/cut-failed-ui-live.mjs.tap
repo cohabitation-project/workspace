@@ -1,0 +1,9 @@
+﹣ /cut/ at 390x844: an export whose saved video cannot be converted shows the failure message and no Post control (0.511185ms) # browser failure check not run: missing ffmpeg and ffprobe and playwright; install it or set FFMPEG/FFPROBE/CHROME_PATH
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 61.058413

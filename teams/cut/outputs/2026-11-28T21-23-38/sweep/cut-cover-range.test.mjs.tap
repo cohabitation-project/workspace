@@ -1,0 +1,16 @@
+✔ coverInRange keeps a cover inside the range and pulls an outside one to the nearest end (0.593008ms)
+✔ coverInRange does not hide a broken range or a non-number from the server (0.122887ms)
+✔ the untouched-cover case: trim 1..3 with cover 0 is refused raw, accepted after coverInRange (0.601561ms)
+✔ the export click builds its edit through coverInRange (0.136487ms)
+✔ trim 1..3 with the cover at 0: the scrubber itself shows 1 after the trim moves, not only the Export body (0.743246ms)
+✔ a cover already inside the trim is left alone, and one beyond the trim end is pulled to it (0.214365ms)
+✔ a draft saved with trim 2..4 and cover 0 loads with the scrubber at 2 (0.251051ms)
+✔ a draft cover inside its trim is restored as saved, and one past the trim end loads at the end (0.98294ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.920392

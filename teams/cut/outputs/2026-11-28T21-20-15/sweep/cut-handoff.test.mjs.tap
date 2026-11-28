@@ -1,0 +1,16 @@
+✔ handoffHref only builds a link for a plain video id (0.689354ms)
+✔ the composer accepts exactly the ids the editor links with (0.137749ms)
+✔ feed.js: a /cut video counts as a video at all four points (0.127103ms)
+✔ the editor page has the post link, hidden until an export is saved, and cut.js uses the real upload (0.173934ms)
+✔ every POST fetch in cut.js sends X-Commons, so a signed-in member can export and import (0.240324ms)
+✔ the stock search fetch sends X-Commons too (its route is a write-gated houseWriter) (0.121374ms)
+✔ the editor previews /cut/?videoId=<id> by itself (src comes from /videos/<id>) (0.062295ms)
+✔ removing a video from the ?cut= composer clears the id before submit (0.148965ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.240422

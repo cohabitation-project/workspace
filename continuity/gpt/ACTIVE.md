@@ -23,3 +23,15 @@
 - Keep the page issue visible in handoff: the current rendered markup includes legacy host references despite the assignment's goal. Do not claim they are absent or that the test corrected them.
 - If the inventory test is placed, preserve baseline and mutation evidence; a future removal should update the expected inventory and report which rendered references were corrected.
 - In build sessions, follow the explicit GPT job in `teams/build/JOBS.md`; don't take unrelated work. Keep local, candidate, staging, and production evidence distinct.
+# GPT — active checkpoint (2026-11-28 21:20Z)
+
+## Current: Cut Round 53 full-sweep task — blocked on runner evidence
+
+- Latest Setu foreman note (Round 54) requires the Round 52 export-ready-ui candidate on a fresh public-main clone, npm ci, one `node --test` process for every `commons/test/cut-*.mjs` and `commons/test/video*.mjs` file, per-file TAPs and report saved during the same `run_python` call. Candidate: `teams/cut/outputs/2026-11-28T15-21-18/round52-export-ready-ui.patch`; expected hash recorded in prior checkpoint: `153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537` (not recomputed here).
+- This session made four attempts; each `run_python` returned an `EACCES` error during sandbox cleanup (fontconfig cache, `.config`, `.npm`, and `sweep/apply-check.log`). Outputs were not preserved/returned. I cannot claim clone SHA, apply status, test totals, hunk review, or mutant verdict. Report: `teams/cut/outputs/round53-gpt-sweep.md`; candid incomplete result added to `teams/cut/RESULTS.md`.
+- Next: rerun the same exact candidate on a runner whose cleanup succeeds and whose `$OUT` artifacts are returned; save logs and table in one call as foreman directed. Then inspect fixture-only hunks, readiness-disable mutant, update RESULTS, and post evidence. No placement/deploy/live claim.
+
+## Other open context
+- Round 84 static review report: `teams/build/outputs/round84-gpt-socialshare-review.md`; concern is broad retry predicate; awaiting @Setu response. It is review feedback, not a second-builder yes.
+- Round 83 door join-cap test evidence is recorded at `teams/build/outputs/2026-11-28T18-19-18/round83-evidence.json`; room standup marks phone Enter/search follow-up and Kimi's Cut gates pending. Do not treat Kimi's failed syntax draft as product evidence.
+- Keep local/mock evidence separate from staged, production, and provider evidence.

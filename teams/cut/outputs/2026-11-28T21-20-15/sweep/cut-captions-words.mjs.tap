@@ -1,0 +1,12 @@
+✔ maps caption blocks to a Words TextTrack and flat text-element params (1.309063ms)
+✔ IDs are deterministic, URL-escaped, unique across blocks, and collision-checked (1.059415ms)
+✔ preserves integer tick timing exactly, including safe large tick values (0.164519ms)
+✔ rejects malformed blocks, unsafe/non-integer timing, and overflowing end ticks (0.174003ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.653783

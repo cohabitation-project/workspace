@@ -1,0 +1,10 @@
+✔ cut.js fetches /api/cut/music, never the missing /api/label/tracks (0.614782ms)
+✔ GET /api/cut/music: 401 signed out; own uploads only, newest first, no path; ids work in the render route's music rule (745.929553ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 794.893291

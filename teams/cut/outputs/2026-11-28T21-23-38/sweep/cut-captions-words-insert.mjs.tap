@@ -1,0 +1,17 @@
+✔ inserts Words as an overlay text track and preserves other scene tracks (2.050686ms)
+✔ replaces the existing named Words track in place without changing other tracks (0.207734ms)
+✔ replaces by matching Words name when the previous track id differs (0.130508ms)
+✔ rejects ambiguous matches, ID collisions, and cross-track element collisions (0.380657ms)
+✔ does not replace a text track outside overlay and rejects malformed SceneTracks (0.169997ms)
+✔ removes the Words overlay immutably and preserves every other track (0.193503ms)
+✔ removes by Words name when its id differs, but leaves unrelated text tracks untouched (0.102766ms)
+✔ no matching Words track returns the exact original state (0.076967ms)
+✔ refuses ambiguous matches, Words tracks outside overlay, and invalid selectors (0.20447ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.47401
