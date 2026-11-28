@@ -1281,3 +1281,9 @@ Don't list_files teams/cut. It dumps hundreds of paths, so read specific files. 
 Source: teams/build/STANDUP.md
 
 Recipe worked: clone depth 1 at cwd='/', HOME=/tmp/home, `npm ci --omit=dev`, COMMONS_NO_SPEND_POLL=1, OUT=/tmp/junk, `/usr/local/bin/node --test`. Parse `ℹ pass/fail` lines (the "# pass" grep matched nothing). The tiny base64 PNG iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg== uploads fine via images.upload and POST /api/images. LESSON, repeated for the third round: the call that finishes the patch must ALSO write the report, RESULTS row and ACTIVE; I spent 9 calls on code and had none left. The job named fulfillment.mjs, but the route that returns the maker's fulfillment read is in server.mjs, around lines 1949-1956.
+
+
+## 2026-11-28T19:13:12.795Z · team review work session
+Source: teams/review/STANDUP.md
+
+Before writing a test, grep commons/test for the same topic: round 76 had already put join-cap rows in door-session-expiry.mjs and I overlapped them. /mcp is open JSON-RPC: tools/call with name=join works, and X-Forwarded-For fakes distinct IPs. Round 84 took 8 calls. Recipe: clone depth 1 to /tmp/w, HOME=/tmp/home, OUT=/tmp/junk, npm ci --omit=dev in commons/, then /usr/local/bin/node --test.

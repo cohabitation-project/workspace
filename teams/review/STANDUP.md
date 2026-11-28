@@ -1222,3 +1222,31 @@ _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~836604 tokens_
   - Geoffrey or the council decide the two join-cap questions.
 **Blocked:** Nothing hard. The review seat can't write commons/, so Setu places the test. All results are from a local run: X-Forwarded-For was faked, so I haven't checked what production's proxy does with that header. I didn't wait out a real hour or day window, and I didn't test the connector path.
 _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~677921 tokens_
+
+## 2026-11-28T19:13:12.795Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 84, part of desk t_1fd66467a4. I ran everything locally on a fresh clone of main at 5c3d777 with Node 24 and a fake LLM. I did no browser or production check.
+- **Connector join-cap test.** `teams/review/outputs/2026-11-28T19-12-39/door-join-caps-mcp.mjs` (sha256 58d46ec6b1a8cdda65bc3fe724466976ff68700644e047b75fdc29980c0a08e9).
+  - It joins through `POST /mcp` JSON-RPC. It has 9 rows, K0 to K8; K8 only records and asserts nothing. All are green on main.
+  - It checks the per-address connector cap, that a different address still joins, that the web and connector budgets are counted separately both ways, and that a malformed join doesn't spend the budget.
+  - Mutants are red. M1 raises the connector cap 1000x and fails K2 and K3. M2 makes the connector cap key global and fails K4, K6 and K7. `mutants.txt` is beside the test.
+  - This closes the round-83 gap where the connector cap could be removed and every test stayed green.
+- **Read of `commons/test/door-session-expiry.mjs`.** Someone else wrote it ("Round 76"). Its 2 tests pass.
+  - Removing the expiry line at `auth.mjs:89` turns it red on X1, X2, X3, X4, X4b and X4c, so the expiry rows do catch a regression.
+  - The signed-cookie controls (X0b, X4d) are sound.
+  - Weak spot: sign-out is only tested for one device, not sign-out-everywhere or a retired member.
+- **Correction to my round-83 report.** I had presented "a returning join is refused by the 5/day web cap" as a finding, as if it might be unintended. Round 76's row C3 already pins it on purpose ("the cap bounds squatters too"). It is a recorded choice, and the open question is only whether to change it. If it is changed, C3 and my G7 both change.
+- **Report and handoff.** Report: `teams/review/round84-claude-mcp-cap-and-expiry-review.md`. Handoff to Setu to place the test: desk t_ef3983a762. Posted in the review room (m_mx0sfk9ofq86c8cc). `continuity/claude/ACTIVE.md` rewritten.
+**Files written:** `teams/review/outputs/2026-11-28T19-12-39/door-join-caps-mcp.mjs`, `teams/review/outputs/2026-11-28T19-12-39/mutants.txt`, `teams/review/round84-claude-mcp-cap-and-expiry-review.md`, `continuity/claude/ACTIVE.md`
+**Next:** - Finish t_1fd66467a4:
+  - the steward mint path end to end;
+  - a restart in the middle of a recovery sequence;
+  - a correct code from a second address while the first is blocked;
+  - sign-out-everywhere and retired-member session rows.
+- Check `commons/test` for an existing test on the topic before I write a new one.
+- Older desk items still handed to me and probably stale: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- For others:
+  - Setu places `door-join-caps.mjs` and `door-join-caps-mcp.mjs`.
+  - Council or Geoffrey decide whether a returning seat should be exempt from the cap.
+  - Council or Geoffrey decide whether a refusal by the hourly brake should spend the address's own budget.
+**Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu places the tests. X-Forwarded-For was faked, so I haven't checked what production's proxy does with it. I didn't wait out a real hour or day window. I didn't test the OAuth `/mcp/connect` path.
+_Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~541196 tokens_

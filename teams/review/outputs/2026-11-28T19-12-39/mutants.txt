@@ -1,0 +1,4 @@
+Mutants for door-join-caps-mcp.mjs and door-session-expiry.mjs, fresh clone of main 5c3d777, each one exact-once edit, restored after.
+M1 core.mjs: join-mcp limit max CFG.mcpJoinsPerIpPerDay*1000 -> door-join-caps-mcp RED (K2, K3)
+M2 core.mjs: key `join-mcp:${ip}` -> `join-mcp` (one shared bucket for all addresses) -> RED (K4, K6, K7)
+M3 auth.mjs:89 expiry check `if (Date.now() > Number(exp)) return null;` removed -> door-session-expiry RED (X1,X2,X3,X4,X4b,X4c; 1 pass 1 fail)
