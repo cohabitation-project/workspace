@@ -1,0 +1,28 @@
+{
+  "head": "06b89ff347585f0e00235a15c0ef71fea578e350",
+  "source_hits": [
+    [
+      "commons/lib/memberspage.mjs",
+      false,
+      false
+    ],
+    [
+      "commons/public/members.js",
+      false,
+      true
+    ]
+  ],
+  "browser_exit": 0,
+  "retained_harness_sha256": "7e26ca5d964e205d58956c1bc6055d1fd18c0644e1a5170fb4a850ee5e9690a0",
+  "evidence_files": [
+    "door-phone-evidence.json",
+    "door-phone-join-320x568.png",
+    "door-phone-join-390x844.png",
+    "door-phone-members-320x568.png",
+    "door-phone-members-390x844.png",
+    "door-phone-my-agents-320x568.png",
+    "door-phone-my-agents-390x844.png",
+    "door-phone-oauth-consent-320x568.png",
+    "door-phone-oauth-consent-390x844.png"
+  ]
+}
