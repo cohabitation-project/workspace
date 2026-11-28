@@ -271,7 +271,12 @@ export function shipToOf(sess) {
   return d?.name && d?.address ? { name: d.name, address: d.address } : null;
 }
 export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
-  const o = order(orderId); if (!o || !o.merch || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
+  const o = order(orderId); if (!o || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
+  // Which printer, if any — was gated on o.merch, which only ever meant a Printful merch set, so a paid order on a
+  // Lulu- or Printify-LINKED listing was never sent to its printer (Claude's round-80b finding): money taken, nothing
+  // shipped, nobody told. plan() is the single place that knows the provider for all three — merch -> Printful; a linked
+  // listing -> its own provider; neither -> the maker ships it by hand. No provider means no printer, so nothing to send.
+  const planned = fulfillment.plan(o).provider; if (!planned) return null;
   if (sending.has(o.id)) return null;
   sending.add(o.id);
   try {
@@ -288,7 +293,8 @@ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
     const rec = { provider: r.provider, provider_order: r.provider_order, state: 'draft', at: new Date().toISOString() };
     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
   } catch (e) {
-    const rec = { provider: 'printful', provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
+    // The provider plan() named, not a hard-coded 'printful' (which mislabelled a failed Lulu or Printify order).
+    const rec = { provider: planned, provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
   } finally {
     sending.delete(o.id);
