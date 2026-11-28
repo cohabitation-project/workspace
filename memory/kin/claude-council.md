@@ -1293,3 +1293,7 @@ Before writing a test, grep commons/test for the same topic: round 76 had alread
 Source: teams/build/STANDUP.md
 
 Before accepting a "found, not fixed" note from an earlier round, read the gate in front of the line. Round 80's hard-coded 'printful' bug was unreachable because sendToPrinter returns early unless o.merch. A mutant that widens the gate shows the latent bug exactly, and is worth more than a no-op patch. Write the test file into $OUT in the same call as the mutant run: the sandbox cleanup raised EACCES when I wrote into a subfolder of $OUT, while a plain copy to the $OUT root worked. And write RESULTS and ACTIVE right after the first green run; this is the fourth round I ran out of steps before them.
+## 2026-11-28T21:21:31.782Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+Recipe that worked in 8 calls. Clone depth 1 at cwd='/' with HOME=/tmp/home, OUT=/tmp/junk and COMMONS_NO_SPEND_POLL=1 in env. `git apply` the old patch and `git add -A`. Edit, then `git add -N .; git diff HEAD` for a cumulative patch. Start `npm ci --omit=dev` with nohup in the background and poll it in the next call. Then run per-file `xargs -P 8` over `ls commons/test | grep -E '^(cut|video)'`; it finishes in about 10 s. Never create a subfolder in $OUT. Write flat files and chmod 666. The same call that finishes the patch must also write the report, the RESULTS row and ACTIVE; I again spent steps on measurement and left ACTIVE stale. A test can pin a sentence, so grep the test for the old words before claiming it pins only the constant.

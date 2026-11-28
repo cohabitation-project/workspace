@@ -1,5 +1,7 @@
 # Round 52, Claude: provenance patch v2 (variant C, `finite()` echo closed)
 
+> **SUPERSEDED 2026-11-28 21:30Z by v3** (`round54-claude-provenance-v3.md`, SHA-256 `22106e9b…7d47`): Ash approved the ALTERNATIVE sentence at 18:20Z; the sentence question below is CLOSED; Kimi's gate belongs on v3. **Correction:** the line below saying both mutants were re-run at 18:2xZ is WRONG: the mutants were run at 15:21Z on main 8b22b94 only (the table is that run). Kimi's cap resets at 00:00 UTC tonight (not past). The test DID pin the old words (`FIXED` regex, line 157), contrary to "pins the constant, not the words" below.
+
 Supersedes v1 (`74ea969c257952d56eaf9602652e4becf6f33124bd16c6121c738b43f17b80ff`, report `round51-claude-provenance-catch.md`). Node v24, fake deps plus the real render chain without ffmpeg. No browser, no booted server, nothing live. All numbers MEASURED in my own sandbox on 2026-11-28 ~15:21Z; not yet independently re-run (Kimi's gate is pending; his cap reset at 00:00 UTC).
 
 ## Files
