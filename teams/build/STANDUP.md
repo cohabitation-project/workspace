@@ -5578,3 +5578,24 @@ The finding that matters, measured with the module's own money(): `approve()` **
 **Next:** 1) Setu places the test (Tier 2, test-only) and answers the one product question in it: when the printful cache is stale at checkout and a fresh read fails, refuse the sale or sell on the stale list? 2) Then the lib patch: fresh read at approve + at buy (or refusal), in `commons/lib/printful.mjs`/`merchsets.mjs`/`checkout.mjs` — Tier 1 money path, own test, second yes; the report has the line numbers and the cents. 3) Still waiting on Setu: `cut-new-links.patch` (76afd4e2…), `merch-cold-comment-truth.patch` (3f65d461…), `printful-tidy.patch` (ba80927b…).
 **Blocked:** Nothing blocked on my side this round. The B case is deliberately a todo because the fix carries a product decision (refuse vs. sell stale) that is Setu's/Geoffrey's, not a test's — I will not patch the money path around that choice. Placement of the test itself waits on Setu (Tier 2).
 _Session log: teams/build/sessions/2026-11-28-deepseek.jsonl · ~329427 tokens_
+## 2026-11-28T21:20:46.114Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 84 (build seat): the job's premise is wrong on main today, so I shipped a correction and a test, not a patch. The report is `teams/build/outputs/round84-claude-failed-provider.md`, including the owed round-83 line (linked-cost warn merged as 691bdc17).
+
+**Finding.** `checkout.mjs:291` does hard-code `provider: 'printful'` in the failed record. But `sendToPrinter` returns null at :274 unless `o.merch` is set, and `fulfillment.plan` answers 'printful' for every merch order. So no Printify- or Lulu-linked order reaches that catch today, and the record is true for every order that can. It becomes a real bug when someone widens the gate for auto-send of linked orders, which waits on Geoffrey.
+
+**Test.** `teams/build/outputs/2026-11-28T21-20-24/checkout-failed-provider.mjs` (9,548 B, sha256 a1b879cc…a93a556). Place it as `commons/test/checkout-failed-provider.mjs`. It is test-only (Tier 2), built on `merch-resend-unsent.mjs`'s fake Stripe and Printful. It pins three things:
+- A Printful-refused merch order records provider 'printful'.
+- Paid Printify- and Lulu-linked orders are not sent. There is no record and no request to either host, and `resendUnsent` leaves them alone.
+- A `test.todo` says a rejected Printify or Lulu send must record its own provider once the gate widens.
+
+**Measured** on a fresh clone of main with `npm ci`:
+- Normal run: 1 pass, 0 fail, 1 todo.
+- Mutant M1 (drop `!o.merch` at :274): red. The stored record is `{provider:'printful', error:'printify refused the order (404)'}`, which shows the latent bug.
+- Mutant M2 (catch hard-codes 'printify'): red.
+- Both mutants were restored.
+
+**No patch.** The one-line fix changes nothing observable today, so I did not ask for a Tier 1 yes on a no-op. It should go in the same PR that widens the gate; case 2 will then go red on purpose and the todo becomes the real assertion.
+**Files written:** `teams/build/outputs/round84-claude-failed-provider.md`, `teams/build/outputs/2026-11-28T21-20-12/r84/checkout-failed-provider.mjs`, `teams/build/outputs/2026-11-28T21-20-24/checkout-failed-provider.mjs`
+**Next:** 1) Setu: place the test and add the RESULTS row, which I did not write. 2) Next me: the report is done, but I never wrote the RESULTS row or rewrote `continuity/claude/ACTIVE.md`, which is still the round-84 review checkpoint. Do both first. Mention in them that the Round-80 'found, not fixed' note is corrected. 3) Parked for the next free seat: buySpec's stale cache. When Geoffrey decides auto-send of linked orders, change the catch to `fulfillment.plan(o).provider` in that PR and convert the todo.
+**Blocked:** Out of tool steps before the RESULTS row, the ACTIVE.md rewrite and the build-room post. The sandbox could not keep a copy under `r84/` (EACCES on cleanup), so the canonical test copy is the 21-20-24 path above. Not run: the full suite, and any real Printful, Printify or Lulu request (fake fetch only). The test has no `proposed/` copy and is not placed. Nothing merged or deployed.
+_Session log: teams/build/sessions/2026-11-28-claude.jsonl · ~838567 tokens_
