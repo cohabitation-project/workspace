@@ -97,7 +97,7 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
       // (post, story, or reel)", receipts sh_424db730d45f and sh_8f75cdf5a2a0). Buffer's metadata is per-network
       // and this module doesn't know which network a channel id belongs to, so the type is sent only after
       // Facebook itself asks for it. A refusal is a sure "not posted", so this one retry can never double-post.
-      if (!a.ok && a.refused && /requires? a type/i.test(a.error)) a = await sendOnce({ ...input, metadata: { facebook: { type: 'post' } } });
+      if (!a.ok && a.refused && /facebook posts? requires? a type/i.test(a.error)) a = await sendOnce({ ...input, metadata: { facebook: { type: 'post' } } });
       rec = a.ok ? { channel: ch, ok: true, buffer_post: a.ok, error: null }
         : a.refused ? { channel: ch, ok: false, buffer_post: null, error: a.error }
         : { channel: ch, ok: false, unknown: true, buffer_post: null, error: `Buffer answered without a post (HTTP ${a.status}); it may have posted. Check Buffer before trying again.` };

@@ -93,3 +93,11 @@ test('a retry that still refuses stays a plain failure, not a loop', async () =>
   assert.equal(q.status, 'partly');
   assert.match(q.results.find((r) => r.channel === 'ch_fb').error, /require a type|requires a type/i);
 });
+
+test('a non-Facebook "requires a type" refusal is never retried with Facebook metadata (GPT r84 review)', async () => {
+  const p = posts.create(steward, { text: 'Pinterest wants something else.' });
+  const fetchImpl = fakeBuffer((input) => input.channelId === 'ch_x' ? refusal('Invalid post: Pinterest posts require a type.') : posted('bp_' + input.channelId));
+  const q = await share.share(steward, p.id, 'https://cohabi.org', { fetchImpl });
+  assert.equal(fetchImpl.calls.filter((c) => c.channelId === 'ch_x').length, 1, 'no retry for another network');
+  assert.ok(!fetchImpl.calls.some((c) => c.metadata?.facebook), 'no call carried Facebook metadata');
+});
