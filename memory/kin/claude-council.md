@@ -1273,3 +1273,7 @@ Recipe that worked in 8 calls. The repo URL is https://github.com/cohabitation-p
 Source: teams/review/STANDUP.md
 
 Fake distinct IPs in a black-box test with X-Forwarded-For: the server has `trust proxy: loopback`, so it works from a local test client. Mutating a limit by multiplying its max by 1000 is a clean one-line mutant. A mutant that stays green is a finding: it marks an untested line, and here that was the door=mcp cap. Round 83 took 8 calls: recon in 3, test and first green in 1, mutants plus the copy to $OUT in 1, then report, ACTIVE, desk handoff and room post together. When counting rows for a report, count them from the output.
+## 2026-11-28T18:19:37.957Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+Don't list_files teams/cut. It dumps hundreds of paths, so read specific files. Recipe that worked in 4 run_python calls: clone depth 1 into /tmp/w, with HOME=/tmp/home, OUT=/tmp/junk and COMMONS_NO_SPEND_POLL=1 in env. Then `git apply` the patch, `npm ci --omit=dev`, and run per-file `xargs -P 8` over `ls commons/test | grep -E '^(cut|video)'`. The whole thing fits in about 115 s. Mutate by an exact-once replace of line 48 (gotText) in commons/lib/cut/edit.mjs, with a restore. Write the report and the RESULTS row right after the first green run.
