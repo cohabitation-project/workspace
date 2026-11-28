@@ -1950,7 +1950,7 @@ app.get('/api/market/listings/:id/fulfillment', wrap((req) => {
   const l = market.get(req.params.id); if (!l) throw new core.CommonsError(404, 'no such listing');
   const link = fulfillment.linkFor(l.id); const rel = fulfillment.release(l.id);
   const me = actor(req);
-  if (me && me.id === l.by?.id) return { link, release: rel };
+  if (me && me.id === l.by?.id) return { link, release: rel, ...fulfillment.costCheck(l) };
   const done = (rel.steps || []).filter((x) => x.done).length;
   return { listing: l.id, linked: !!link && l.status === 'live', release: { steps_done: done, steps: (rel.steps || []).length } };
 }));

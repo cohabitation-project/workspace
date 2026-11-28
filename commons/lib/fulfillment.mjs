@@ -84,6 +84,17 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
 }
 export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
 export const linkFor = (listingId) => links[listingId] || null;
+/** Read side only, WARN not refuse (round 83): is a Printful-linked listing priced under what Printful charges per item?
+ *  Only Printful's cost is known here (design.base_price, set when the maker designed it with us). Printify and Lulu are
+ *  not checked: we hold no cost for them. No cost, or a price that isn't a fixed amount, says nothing (unknown is not fine).
+ *  Nothing is refused and no order or money path reads this. Card fees and shipping are extra, so this is a lower bound. */
+export function costCheck(listing) {
+  const lk = listing ? links[listing.id] : null; const base = Number(lk?.design?.base_price);
+  if (!lk || lk.provider !== 'printful' || !(base > 0)) return {};
+  const p = listing.price;
+  if (!p || p.mode !== 'fixed' || !Number.isFinite(Number(p.amount))) return {};
+  return Number(p.amount) < base ? { below_cost: true, cost_usd: base } : { below_cost: false };
+}
 
 const txt = (v) => (v == null ? '' : String(v).trim().slice(0, 200));
 /** The address a printer is sent, in that printer's own shape. checkout stores Stripe's shape:
