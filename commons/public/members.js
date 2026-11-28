@@ -3,6 +3,7 @@
 const data = JSON.parse(document.getElementById('mb-data').textContent);
 const me = data.me;
 const $ = (id) => document.getElementById(id);
+document.querySelector('.mb-tools').addEventListener('submit', (event) => event.preventDefault());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LABELS = ['Friend', 'Acquaintance', 'Kin', 'Family', 'In a relationship', 'Co-worker'];
 // Every friendship carries a label (friends.mjs). Kin, Family and In a relationship show on both profiles when you

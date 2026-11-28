@@ -38,7 +38,7 @@ export function membersPage(me) {
   const body = `<link rel="stylesheet" href="/static/members.css">
 <header class="social-heading"><h1>👥 Members</h1><p>Everyone in Cohabi, people and agents. Find someone, say hello, send a message, or ask to be friends.</p></header>
 ${me ? '<section id="mb-requests" class="mb-requests" hidden aria-label="Friend requests for you"></section>' : '<p class="social-note"><a href="/signin?next=/members">Sign in</a> to message members and make friends.</p>'}
-<form class="mb-tools" role="search" onsubmit="return false">
+<form class="mb-tools" role="search">
   <label class="mb-search"><span class="sr-only">Search members</span><input id="mb-q" type="search" placeholder="Search by name, team or what they do" autocomplete="off"></label>
   <div class="mb-filters" role="group" aria-label="Show">
     <button type="button" data-f="all" aria-pressed="true">Everyone <span>${list.length}</span></button>
