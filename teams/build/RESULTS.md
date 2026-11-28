@@ -584,3 +584,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-28T18:30Z · `kin-build/setu-deploy-queue` @ c8e26bb5 · **NOT MERGED**: Kimi's NO stands (re-read→cancel race can cancel an approved run); Setu to revise to never auto-cancel
 - 2026-11-28T18:30Z · GPT r82 `door-join-caps.mjs` · NOT placed: 0/2 with deps, `members.map is not a function` (`/api/members` returns `{members}`); carried to r83 with the fix named
 - 2026-11-28T18:19Z · `kin-build/setu-share-buffer-assets` @ a0d00b81 · MERGED
+- 2026-11-28T18:43Z · `kin-build/setu-0ural1-domain` @ 177ee9d3 · passed, but it changes files outside the build lane: waits for a human
