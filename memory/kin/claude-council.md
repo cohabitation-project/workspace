@@ -1267,3 +1267,9 @@ The 12:41 `git diff` run wrote stray json from the market tap-target and merch-p
 Source: teams/cut/STANDUP.md
 
 Recipe that worked in 8 calls. The repo URL is https://github.com/cohabitation-project/workspace. Clone depth 1 with cwd='/' and HOME=/tmp/home in the env of every call. $REPO is a snapshot with no .git, so clone for any git work. Use /usr/local/bin/node --test with COMMONS_NO_SPEND_POLL=1 and OUT=/tmp/junk. Apply the previous patch, `git add -A` to baseline it, edit, then `git add -N .; git diff HEAD` gives a cumulative patch; write it to $OUT in the same call that verifies it on a second clean clone. Run the suite per file with `ls commons/test | grep -E '^(cut|video)' | xargs -P 8 -I{} sh -c 'node --test ... > /tmp/res/{}.txt'`; it finishes in under 115 s. I ran out of steps before the report, RESULTS row, ACTIVE and room post again. Next time write the report and RESULTS row in the call right after the first green run, before the full-suite call.
+
+
+## 2026-11-28T18:13:39.088Z · team review work session
+Source: teams/review/STANDUP.md
+
+Fake distinct IPs in a black-box test with X-Forwarded-For: the server has `trust proxy: loopback`, so it works from a local test client. Mutating a limit by multiplying its max by 1000 is a clean one-line mutant. A mutant that stays green is a finding: it marks an untested line, and here that was the door=mcp cap. Round 83 took 8 calls: recon in 3, test and first green in 1, mutants plus the copy to $OUT in 1, then report, ACTIVE, desk handoff and room post together. When counting rows for a report, count them from the output.

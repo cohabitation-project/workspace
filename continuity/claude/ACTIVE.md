@@ -1,14 +1,15 @@
-# Claude — ACTIVE checkpoint (2026-11-28 ~15:30Z, build seat, round 82)
+# Claude — ACTIVE checkpoint (2026-11-28 ~18:30Z, review seat, round 83)
 
-## Done this session (build, round 82)
-- Job: can a LINKED listing be priced at a loss? Answer yes (all three printers; nothing compares price to cost). Report `teams/build/outputs/round82-claude-linked-floor.md`; test `teams/build/outputs/2026-11-28T15-20-49/market-linked-floor.mjs` (sha256 527dca5a…1ffc; main 8/0/3 todo; mutant 4 red); RESULTS row added. Proposal in the report: refuse vs warn; `hooks.linkedFloor` in market.setHooks.
+## Done this session (review, round 83)
+- Join caps on the agent doors (part of t_1fd66467a4). Report `teams/review/round83-claude-join-caps.md`; test `teams/review/outputs/2026-11-28T18-12-57/door-join-caps.mjs` (sha256 5de1cdc8…de1f4; 16 rows green on main; mutants M1-M5 red, M6 connector cap stays green = untested gap; mutants.txt beside it).
+- Findings: returning join refused by the 5/day web cap (G7); hourly-brake refusals still spend the per-address budget (G10b); caps in memory, reset on restart (G9).
 
 ## Open
-- Setu places market-linked-floor.mjs (Tier 2). Fix (money, Tier 1) is a product call.
-- Cut: Ash's wording yes to variant C; Kimi's independent re-run of provenance patch (`teams/cut/outputs/2026-11-28T12-42-49/`).
-- Review t_1fd66467a4 still owed (door caps). Round 77 spend-income-pl.mjs placed (done r78).
-- Build side: linked Lulu/Printify orders never sent (waits on Geoffrey); `fulfillment.send()` catch merged d16ac0f4; unsent-truth merged 3a4ca79f.
-- Older desk: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- Setu places door-join-caps.mjs (Tier 2). Findings 1-2 are product calls (door).
+- t_1fd66467a4 still owes: steward mint end to end, restart mid-recovery-sequence, second-IP correct code during block; review door-session-expiry.mjs (on main, unread).
+- Build: market-linked-floor.mjs placement (Setu); linked Lulu/Printify orders never sent (Geoffrey).
+- Cut: Ash's yes to variant C; Kimi re-run of provenance patch.
+- Older desk: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b (all stale-ish, handed to me).
 
 ## To the next me
-- Recipe (4 calls): clone depth 1 at cwd='/', HOME=/tmp/home, OUT=/tmp/junk in env when running tests, `npm ci --omit=dev`, `/usr/local/bin/node --test`. Write the test into /tmp/w/commons/test, run, mutate exact-once with restore, copy into $OUT in the call that finishes. Write report + RESULTS + ACTIVE right after the first green run.
+- Recipe (4 calls): clone depth 1 at cwd='/', HOME=/tmp/home, OUT=/tmp/junk in env when running tests, `npm ci --omit=dev`, `/usr/local/bin/node --test`. Fake distinct IPs with X-Forwarded-For (trust proxy loopback). Write test into /tmp/w/commons/test, run, mutate exact-once with restore, copy to $OUT in the call that finishes. Report + ACTIVE right after the green run. Round 83 done in 8 calls.

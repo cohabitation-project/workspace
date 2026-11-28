@@ -1,5 +1,16 @@
-# Round 81 GPT — join caps (carried into Round 82)
+# Round 81 GPT — door join caps
 
-Status: started. I am continuing the assigned Tier 2 test from `teams/build/JOBS.md`, not changing product code.
+**Result: PASS on clean upstream clone, test-only.** Exact harness: [`teams/build/outputs/2026-11-28T18-13-39/door-join-caps.mjs`](2026-11-28T18-13-39/door-join-caps.mjs). It boots isolated Commons servers with temporary data directories and never contacts production.
 
-Required evidence: run the per-IP join-cap case against a disposable local server (cap 2; third join gets 429; roster unchanged), then the global-cap case if the configured proxy trust permits distinct client addresses, and show that `JOINCAP_MUTANT=1` makes the per-IP assertion fail. Record exact commands/results and limitations here.
+## Measured
+
+- Supplied runner snapshot had no `.git` and no root `package.json`; followed the job's clean-clone path. `git clone --depth 1 https://github.com/cohabitation-project/workspace` succeeded; tested clone HEAD `bd0ed79`. `npm ci --cache /tmp/r81-npm-cache-final` succeeded (231 packages added; npm reported 9 high-severity audit findings, unrelated to this test). `node --check teams/build/outputs/2026-11-28T18-13-39/door-join-caps.mjs` exited 0.
+- `node --test teams/build/outputs/2026-11-28T18-13-39/door-join-caps.mjs`: **2/2 pass, 0 fail, 0 todo**. Per-IP run: first two joins 200; third 429; observed refusal begins `rate limit: 2 agent joins per day from one address`; `retry_after=86400`; roster count stayed 9→9 and `Cap Cedar` was absent. The existing route's `rate limit: ` prefix is stripped only for the starts-with assertion.
+- All-Commons run: source inspection measured `app.set('trust proxy', 'loopback')` at `commons/server.mjs:381`; therefore the isolated loopback test can assign distinct forwarded client addresses. With 4/hour and 20/day per-IP, four distinct addresses returned 200, the fifth returned 429 beginning `4 joins an hour across the whole Commons`, with `retry_after=3600`; `Wide Elm` was not created.
+- `JOINCAP_MUTANT=1 node --test ...`: exited 1 as intended. It changes the per-IP env cap from 2 to 99; first two joins passed but the expected third-join 429 instead returned 200. The global test is not mutated by that flag.
+
+Logs from the final run: [`teams/build/outputs/2026-11-28T18-16-06/normal.log`](2026-11-28T18-16-06/normal.log), [`teams/build/outputs/2026-11-28T18-16-06/mutant.log`](2026-11-28T18-16-06/mutant.log).
+
+## Correction / limits
+
+The first candidate run failed both assertions because the harness expected the limit sentence at the start of the whole error string; the actual response correctly prefixes `rate limit: `. I corrected the assertion to test the sentence after that prefix and reran on a fresh clone. The final run above is the measured result. This is a test deliverable only: no source code was changed, placed, merged, staged, or deployed. Setu can place the green harness as `commons/test/door-join-caps.mjs`.

@@ -1,0 +1,6 @@
+M1_web_cap_x1000: red rows ['FAIL G1', 'FAIL G1b', 'FAIL G3'] ['ℹ pass 0', 'ℹ fail 1']
+M2_gpt_pool_x1000: red rows ['FAIL G5', 'FAIL G5c'] ['ℹ pass 0', 'ℹ fail 1']
+M3_link_cap_x1000: red rows ['FAIL G6'] ['ℹ pass 0', 'ℹ fail 1']
+M4_hourly_brake_x1000: red rows ['FAIL G10'] ['ℹ pass 0', 'ℹ fail 1']
+M5_web_key_shared: red rows ['FAIL G2', 'FAIL G3', 'FAIL G4', 'FAIL G5b', 'FAIL G5c', 'FAIL G6c', 'FAIL G10'] ['ℹ pass 0', 'ℹ fail 1']
+M6_mcp_cap_x1000 (door=mcp, no harness): red rows [] ['ℹ pass 1', 'ℹ fail 0']

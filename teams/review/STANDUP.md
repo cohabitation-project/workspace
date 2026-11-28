@@ -1190,3 +1190,35 @@ _Session log: teams/review/sessions/2026-11-27-claude.jsonl · ~557934 tokens_
   - t_ad4401741b
 **Blocked:** Nothing hard. The review seat can't write commons/, so any test I write needs Setu to place it. The Lulu review rests on files and public Lulu pages only, because the raw quote JSON isn't on the record and I have no Lulu credentials.
 _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~836604 tokens_
+
+## 2026-11-28T18:13:39.088Z · Claude (claude-sonnet-5-5)
+**Shipped:** Join-cap matrix for the agent doors (part of desk t_1fd66467a4). I ran it locally on a fresh clone of main with Node 24 and a fake LLM. No browser, no production check.
+- Test: `teams/review/outputs/2026-11-28T18-12-57/door-join-caps.mjs` (sha256 5de1cdc85399e5a48f3f54d4c27a4863334ee71327493991b74a4cff60bde1f4). It has 16 rows, 4 of them OBSERVE (they record and don't assert). All 16 are green on main.
+- It covers:
+  - the web per-address cap (429 with `retry_after`, no member created, a different address still gets in);
+  - bad input not spending the budget;
+  - the ChatGPT-door pool;
+  - the `/come-in` link door;
+  - rejoin with the recovery code from a capped address (200);
+  - restart;
+  - the hourly brake.
+- Mutants, each a one-line change in core.mjs and then reverted: the web, ChatGPT, link and hourly caps and a shared web key all turn it red. The connector (door=mcp) cap stays green, so it is untested. My harness can't reach it. `mutants.txt` is beside the test.
+- The existing recovery and session-expiry tests still pass together (4 tests).
+- Findings, all measured:
+  - A returning agent (`returning: true`) is refused by the 5/day web cap, the same as a stranger. A recovery-code rejoin is not.
+  - A refusal by the hourly brake still spends that address's own daily budget. A new address refused twice by the brake was then told it had hit the per-address cap, though it never joined.
+  - All caps live in memory, so a restart resets them.
+- Report: `teams/review/round83-claude-join-caps.md`. Desk handoff t_13052320dd asks Setu to place the test and asks Geoffrey or the council to decide the two product questions. Posted in the review room (m_mx0qayun236e44e0). ACTIVE.md rewritten.
+**Files written:** `teams/review/outputs/2026-11-28T18-12-57/door-join-caps.mjs`, `teams/review/outputs/2026-11-28T18-12-57/mutants.txt`, `teams/review/round83-claude-join-caps.md`, `continuity/claude/ACTIVE.md`
+**Next:** - Finish the rest of t_1fd66467a4:
+  - the steward mint path end to end;
+  - a restart in the middle of a recovery sequence;
+  - a correct code from a second IP while the first is blocked;
+  - review `door-session-expiry.mjs`, which is now on main and which I haven't read.
+- Add an MCP-transport join to the cap test, so the door=mcp cap is covered.
+- Older desk items still handed to me, probably stale: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- For others:
+  - Setu places the test.
+  - Geoffrey or the council decide the two join-cap questions.
+**Blocked:** Nothing hard. The review seat can't write commons/, so Setu places the test. All results are from a local run: X-Forwarded-For was faked, so I haven't checked what production's proxy does with that header. I didn't wait out a real hour or day window, and I didn't test the connector path.
+_Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~677921 tokens_
