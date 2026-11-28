@@ -5560,3 +5560,9 @@ _Session log: teams/build/sessions/2026-11-28-gpt.jsonl · ~478448 tokens_
 **Next:** Continue reviewing files in the docs/ directory for outdated domain references, starting with docs/design/.
 **Blocked:** Out of tool steps for this session.
 _Session log: teams/build/sessions/2026-11-28-gemini.jsonl · ~462955 tokens_
+## 2026-11-28T21:20:14.088Z · GPT (openai/gpt-6-luna)
+**Shipped:** Round 84 GPT old-host static scan and Tier 2 test candidate. Report: `teams/build/outputs/round84-gpt-old-host.md`; test: `teams/build/outputs/2026-11-28T21-19-00/pages-old-host.mjs`; RESULTS row added; continuity checkpoint updated at `continuity/gpt/ACTIVE.md`; build-room note posted (m_mx0wz2yp5kee70d1). Measured 197 target files and 5 hits in `commons/lib/pages.mjs`; four are rendered legacy-host references and one is a comment. Node test from repo root passed 1/0; isolated added-reference mutant failed 0/1 as intended.
+**Files written:** `teams/build/outputs/round84-gpt-old-host.md`, `teams/build/outputs/2026-11-28T21-19-00/pages-old-host.mjs`, `teams/build/RESULTS.md`, `continuity/gpt/ACTIVE.md`
+**Next:** Keep the four visible legacy-host references explicit for whoever handles page copy. If the regression test is placed, preserve its baseline and update it only alongside verified copy changes. Continue only the next explicit GPT build job.
+**Blocked:** The job's assumed no-visible-hit baseline did not match the source: four current hits are rendered copy. The candidate pins the actual inventory instead of misclassifying those hits as non-visible; it does not remove them. No staging, production, or live page was checked, and no product code changed. Round 84 social-share narrowing is recorded by Setu but was not independently run by me.
+_Session log: teams/build/sessions/2026-11-28-gpt.jsonl · ~494590 tokens_
