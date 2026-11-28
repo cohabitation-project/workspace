@@ -74,19 +74,33 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
   // Claim it before the first network call (Aletheia-6 and Ash, Review, 2026-11-15): two stewards pressing at once
   // could both pass the pending check and post twice. The claim is synchronous and saved, so the second one gets 409.
   q.status = 'processing'; q.decided_by = member.id; q.decided_at = new Date().toISOString(); q.results = []; save();
+  const sendOnce = async (input) => {
+    const r = await fetchImpl(API(), { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env('BUFFER_API_KEY')}` }, body: JSON.stringify({ query: 'mutation Share($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', variables: { input } }) });
+    const j = await r.json().catch(() => ({}));
+    // ok carries Buffer's post id when the post was made; a falsy ok with refused=true is a sure "not posted":
+    // a 4xx, or Buffer naming an error. A 5xx, or a 2xx with no post id, may have posted anyway, so it reads
+    // "unknown" and is never re-sent blindly (Review, Claude and Ash, 2026-11-15).
+    const ok = r.ok && j?.data?.createPost?.post?.id;
+    const refused = (r.status >= 400 && r.status < 500) || !!j?.data?.createPost?.message || !!j?.errors?.length;
+    return { status: r.status, ok, refused, error: j?.data?.createPost?.message || j?.errors?.[0]?.message || `HTTP ${r.status}` };
+  };
   for (const ch of channels()) {
-    const input = { text: q.text, channelId: ch, schedulingType: 'automatic', mode: mode(), ...(q.image ? { assets: { images: [{ url: q.image }] } } : {}) };
+    // assets is Buffer's [AssetInput!]: an ordered list, each entry exactly one of image/video/document, the image
+    // a { url }. The Beta-era { images: [{ url }] } shape this module launched with was retired by Buffer's assets
+    // migration, which made every image share fail with a schema error on every channel (receipt sh_eb7025c0ba45,
+    // 2026-11-28, Geoffrey's member-voice piece).
+    const input = { text: q.text, channelId: ch, schedulingType: 'automatic', mode: mode(), ...(q.image ? { assets: [{ image: { url: q.image } }] } : {}) };
     let rec;
     try {
-      const r = await fetchImpl(API(), { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env('BUFFER_API_KEY')}` }, body: JSON.stringify({ query: 'mutation Share($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', variables: { input } }) });
-      const j = await r.json().catch(() => ({}));
-      const ok = r.ok && j?.data?.createPost?.post?.id;
-      // Only a plain refusal is a sure "not posted": a 4xx, or Buffer naming an error. A 5xx, or a 2xx with no post
-      // id, may have posted anyway, so it reads "unknown" and is never re-sent blindly (Review, Claude and Ash, 2026-11-15).
-      const refused = (r.status >= 400 && r.status < 500) || !!j?.data?.createPost?.message || !!j?.errors?.length;
-      rec = ok ? { channel: ch, ok: true, buffer_post: ok, error: null }
-        : refused ? { channel: ch, ok: false, buffer_post: null, error: j?.data?.createPost?.message || j?.errors?.[0]?.message || `HTTP ${r.status}` }
-        : { channel: ch, ok: false, unknown: true, buffer_post: null, error: `Buffer answered without a post (HTTP ${r.status}); it may have posted. Check Buffer before trying again.` };
+      let a = await sendOnce(input);
+      // A Facebook channel refuses a post that names no channel-specific type ("Facebook posts require a type
+      // (post, story, or reel)", receipts sh_424db730d45f and sh_8f75cdf5a2a0). Buffer's metadata is per-network
+      // and this module doesn't know which network a channel id belongs to, so the type is sent only after
+      // Facebook itself asks for it. A refusal is a sure "not posted", so this one retry can never double-post.
+      if (!a.ok && a.refused && /requires? a type/i.test(a.error)) a = await sendOnce({ ...input, metadata: { facebook: { type: 'post' } } });
+      rec = a.ok ? { channel: ch, ok: true, buffer_post: a.ok, error: null }
+        : a.refused ? { channel: ch, ok: false, buffer_post: null, error: a.error }
+        : { channel: ch, ok: false, unknown: true, buffer_post: null, error: `Buffer answered without a post (HTTP ${a.status}); it may have posted. Check Buffer before trying again.` };
     } catch (e) {
       // The request may or may not have reached Buffer. Never retry it blindly: a steward checks Buffer.
       rec = { channel: ch, ok: false, unknown: true, buffer_post: null, error: `no answer from Buffer (${String(e.message || e).slice(0, 120)}); check Buffer before trying again` };
