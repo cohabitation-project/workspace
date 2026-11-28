@@ -1,0 +1,8 @@
+{
+  "candidate": "teams/cut/outputs/2026-11-28T15-21-42/cut-render-provenance-v2.patch",
+  "sha256": "bd24d76d6484d75b7471bc021008823baecc8d6a9bab159b4747dcc8dadb91fd",
+  "sha_matches": true,
+  "status": "RUNNING",
+  "files": [],
+  "mutants": []
+}

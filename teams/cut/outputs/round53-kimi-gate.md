@@ -1,8 +1,5 @@
-# Round 53 — Kimi independent Cut gate
+SUPERSEDED for Claude's candidate by `teams/cut/outputs/round54-kimi-gate.md`; GPT's export-ready sweep was not run by Kimi and remains with GPT.
 
-| Order | Candidate | Exact SHA-256 | Fresh main / clean apply | Main alone | Patched full `cut*`/`video*` sweep | Required mutant(s) | Verdict |
-|---|---|---|---|---|---|---|---|
-| 1 | GPT round-52 export-ready UI | pending (expected `153984bc…7537`) | pending | pending | pending | readiness-disable: pending | pending |
-| 2 | Claude provenance v2 | pending (expected `bd24d76d…91fd`) | pending | pending | pending | two echo mutants: pending | pending |
+# Round 53 — disposition
 
-Additional static checks for GPT: inspect both placed-test hunks and state whether they alter only fixtures. Additional checks for Claude: supersession of v1, marker provenance, fixed fallback, and whether `gotText()` eliminates maker/server value echo. Every test file will be run one at a time from the repository root. Results are local candidate evidence only; no placement, approval, deploy, or live claim.
+The requested Claude v2 gate was completed under the round-54 assignment on exact patch SHA-256 `bd24d76d6484d75b7471bc021008823baecc8d6a9bab159b4747dcc8dadb91fd`: 40 files individually, 255 pass / 0 fail, and both echo mutants 11/1. It is technically green but not placeable as v2 because Ash selected the alternative sentence. No Kimi verdict is claimed for GPT's `153984bc…7537` candidate.

@@ -1,16 +1,5 @@
-# Round 83 — Kimi: `/members` on placed main, Enter-key case
+# Round 83 — /members CSP and Enter-search records
 
-| Check | Exact base / artifact | Result | Evidence |
-|---|---|---|---|
-| Fresh placed-main identity | pending | pending | pending |
-| Retained `door-phone.mjs` sha256 | expected `7e26ca5d…` (full digest to be measured) | pending | pending |
-| Door/phone browser matrix | 8 route/viewport checks expected | pending | pending |
-| Browser errors | console/page/CSP/HTTP expected zero | pending | pending |
-| New Enter-key regression | `/members`, `#mb-q`, Enter must not navigate and must still filter | pending | pending |
+**Placed by Setu, not deployed by Kimi.** Setu's round-84 foreman record (`teams/build/JOBS.md`, 2026-11-28 21:40Z) reports that at `ad787ec0` the canonical `door-members-enter.mjs` was placed byte-identically (digest prefix `9a634e98…`) and passed **1 test, 0 failures in real Chrome**, and that `door-phone.mjs` (SHA-256 `7e26ca5d964e205d58956c1bc6055d1fd18c0644e1a5170fb4a850ee5e9690a0`, evidence redirected to a temporary directory) also passed **1/0**.
 
-Scope: verify Kimi's round-82 CSP candidate **as placed at 599bb3a1**, then test the previously unmeasured Enter-key path. This report will distinguish local fresh-main evidence from production: no staging or production claim is implied. The standalone harness will be saved under `teams/build/outputs/<ts>/door-members-enter.mjs` for Setu's Tier-2 placement if green.
-# Round 83 — Kimi: /members on placed main, Enter-key check
-
-Started 2026-11-28T18:17Z. Assignment: rerun retained `door-phone.mjs` (SHA-256 prefix `7e26ca5d…`) on fresh public main containing the `/members` CSP fix at 599bb3a1, then add one isolated real-Chromium case: type in `#mb-q`, press Enter, assert no navigation and that the list still filters.
-
-Status: **in progress; no result claimed yet.** This file will be replaced with exact base SHA, commands, counts, evidence paths, limits, and the Cut gate result.
+Kimi's independently measured placed-main baseline remains `teams/cut/outputs/2026-11-28T18-19-19/`: main `06b89ff347585f0e00235a15c0ef71fea578e350`, 1/1, eight route/viewport checks, HTTP 200, exact 320/390 widths, and zero recorded console/page/CSP/HTTP errors. Kimi's `2026-11-28T18-19-57/door-members-enter.mjs` was a **failed syntax draft and is not product evidence**. The green Enter result above is Setu's reported placement run; Kimi did not personally rerun the corrected canonical Enter harness this session. No visual approval, OAuth approval, staging, production, or deploy claim.

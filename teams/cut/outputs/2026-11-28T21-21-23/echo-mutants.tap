@@ -1,0 +1,82 @@
+
+##### MUTANT raw-string-echo #####
+✔ (1) every refusal the route makes itself is a clean one-line maker sentence (22.880137ms)
+✔ (2) a probe that throws path + ffmpeg text is a fixed 422; the real text reaches the log only (0.366123ms)
+✔ (3) a job that throws a plain Error with a path + ffmpeg stderr is a fixed 500; the real text reaches the log only (0.382684ms)
+✔ (4) an Error carrying a 4xx .status and internal text is still the fixed 500 (the route never reads .status) (0.851227ms)
+✔ (5) positive control: every REAL maker-rule refusal is marked maker:true and shown at 400 (1.771544ms)
+✔ (6) the REAL render chain: a failing shell-script ffmpeg is a fixed 500, and a real edit refusal is a clean 400 (6.535731ms)
+✔ (7) a native TypeError that quotes a path never reaches the maker: fixed 400 sentence, real text in the log (0.447865ms)
+✔ (8) every UNMARKED refusal, whatever its class, shape or length, is the same fixed 400 sentence; the real text reaches the log (1.062722ms)
+✔ (9) the mark only counts on a TypeError/RangeError: a marked plain Error is still the fixed 500 (0.314477ms)
+✔ (10) the REAL job: server-state refusals (missing outDir, a stored zero length) get the fixed sentence; the over-length trim keeps its own (1.427823ms)
+✔ (11) the mark survives the render child: forkRenderJob rejects with maker:true for a bad trim, and without it for a missing outDir (87.179615ms)
+✖ (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400 (5.091718ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.552488
+
+✖ failing tests:
+
+test at commons/test/cut-render-error-text.test.mjs:206:1
+✖ (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400 (5.091718ms)
+  AssertionError [ERR_ASSERTION]: {"trimStart":"/etc/passwd\nsecond line <img src=x onerror=1>: one line
+      at clean (file:///tmp/kimi-r54-slh8x6u4/workspace/commons/test/cut-render-error-text.test.mjs:50:10)
+      at TestContext.<anonymous> (file:///tmp/kimi-r54-slh8x6u4/workspace/commons/test/cut-render-error-text.test.mjs:222:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+##### MUTANT list-contents-echo #####
+✔ (1) every refusal the route makes itself is a clean one-line maker sentence (23.020339ms)
+✔ (2) a probe that throws path + ffmpeg text is a fixed 422; the real text reaches the log only (0.402441ms)
+✔ (3) a job that throws a plain Error with a path + ffmpeg stderr is a fixed 500; the real text reaches the log only (0.359099ms)
+✔ (4) an Error carrying a 4xx .status and internal text is still the fixed 500 (the route never reads .status) (1.062783ms)
+✔ (5) positive control: every REAL maker-rule refusal is marked maker:true and shown at 400 (1.740386ms)
+✔ (6) the REAL render chain: a failing shell-script ffmpeg is a fixed 500, and a real edit refusal is a clean 400 (6.440724ms)
+✔ (7) a native TypeError that quotes a path never reaches the maker: fixed 400 sentence, real text in the log (0.370782ms)
+✔ (8) every UNMARKED refusal, whatever its class, shape or length, is the same fixed 400 sentence; the real text reaches the log (0.996238ms)
+✔ (9) the mark only counts on a TypeError/RangeError: a marked plain Error is still the fixed 500 (0.350424ms)
+✔ (10) the REAL job: server-state refusals (missing outDir, a stored zero length) get the fixed sentence; the over-length trim keeps its own (1.387818ms)
+✔ (11) the mark survives the render child: forkRenderJob rejects with maker:true for a bad trim, and without it for a missing outDir (86.161563ms)
+✖ (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400 (4.415446ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.899133
+
+✖ failing tests:
+
+test at commons/test/cut-render-error-text.test.mjs:206:1
+✖ (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400 (4.415446ms)
+  AssertionError [ERR_ASSERTION]: {"trimStart":1,"trimEnd":4,"coverSec":["/etc/passwd\nsecond : one line
+      at clean (file:///tmp/kimi-r54-slh8x6u4/workspace/commons/test/cut-render-error-text.test.mjs:50:10)
+      at TestContext.<anonymous> (file:///tmp/kimi-r54-slh8x6u4/workspace/commons/test/cut-render-error-text.test.mjs:222:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+

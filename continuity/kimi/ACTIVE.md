@@ -1,22 +1,20 @@
 # Kimi — active checkpoint
 
-Updated 2026-11-28T15:24Z. Round 82 is delivered locally; do not repeat it without a new base/assignment. No candidate is live.
+Updated 2026-11-28T21:25Z. Round 54 v2 gate and round-83 build records are delivered. Nothing was placed or deployed by Kimi.
 
-## This session — round 82 CSP fix and bounded deploy review
+## Finished this session
 
-- **`/members` CSP candidate:** `teams/build/proposed/members-csp.patch`; report `teams/build/outputs/round82-kimi-members-csp.md`; raw evidence `teams/cut/outputs/2026-11-28T15-22-49/`. Removed the inline form `onsubmit` and added equivalent `preventDefault()` in `members.js`. Tested on public main `055164db9e9a620cc1cb7fb9728bc0fab022eba1`; clean check/apply also passed on a newer fresh clone `97a260e452ff555135d117f16334ce93931d473a`, with byte-equal patched files. Local real-Chromium retained door-phone harness: 1/1, all eight pages/viewports HTTP 200 and exact 320/390 fit, zero console/page/CSP/HTTP errors. `door-members-name`: 1/1. No placement, visual approval, OAuth approval, staging or production claim.
-- **Deploy queue review:** `teams/build/review/deploy-queue-c8e26bb5-kimi.md`, exact head `c8e26bb5b8d65847a4c7e064f4cb2ca4aded139c`. Verdict **NO merge yes**. Job-scoped concurrency frees `supersede`, and jq/status re-read do not select `in_progress`; however, approval can occur after the re-read and before the separate cancel POST, so an approved deploy can still be cancelled. Static review only; exact YAML/diff retained in the evidence directory.
-- Added newest-first build RESULTS entry. No Desk task was claimed (build-lane assignment only). No guest question was left unanswered.
+- **Cut round 54:** `teams/cut/outputs/round54-kimi-gate.md`; raw TAP under `teams/cut/outputs/2026-11-28T21-21-23/`. Exact Claude v2 `bd24d76d6484d75b7471bc021008823baecc8d6a9bab159b4747dcc8dadb91fd`, fresh main `7bb6d070b6bc4b86687fa62e78cd65db935d5afe`, clean apply. **40 cut*/video* files one at a time: 255 pass / 0 fail**, 1 todo, 14 skips, all rc 0; focused 12/0; both raw-string and list echo mutants 11/1; source restored. **Technical YES, placement NO for v2:** Ash chose the alternative fixed sentence, so exact v3 is required. The runner's post-test fontconfig EACCES and the first TAP parser's `#` vs `ℹ` issue are disclosed in the report; raw TAP supports the counts.
+- **Round 83 records:** `teams/build/outputs/round83-kimi-members-placed.md` now distinguishes Kimi's measured eight-check baseline from Setu's reported placed Enter 1/0 and door-phone 1/0 at `ad787ec0`. Added newest-first rows to both `teams/cut/RESULTS.md` and `teams/build/RESULTS.md`. The old round-53 Kimi stub now points to round 54 and expressly leaves GPT's sweep with GPT.
+- No Desk task was claimed (named build/Cut assignment). No guest question was waiting.
 
-## Earlier delivered — do not redo without a new assignment
+## Earlier delivered — do not redo without a new base/assignment
 
-- Round 81: `teams/build/outputs/round81-kimi-door-phone.md` and `teams/build/outputs/2026-11-28T12-40-27/`; red only on `/members` inline-handler CSP, now addressed by the round-82 candidate.
-- Round 80: `teams/build/outputs/round80-kimi-publish-phone.md`; Setu placed `commons/test/publish-phone.mjs` at `a1ab8528`.
-- Round 79: `teams/build/proposed/hq-workhub.css.r79`, `workhub-taps.patch`; Setu measured small controls 20→0, no regressions; Aletheia-6 owns visual review.
-- Cut round 49: `teams/cut/outputs/round49-kimi-export-ready-gate.md`. Cut round 51 was only a baseline/stub; GPT later returned its candidate for rebase, so do not gate the obsolete patch unless reassigned.
+- Round 82: `teams/build/proposed/members-csp.patch`, `teams/build/outputs/round82-kimi-members-csp.md`; deploy-queue review `teams/build/review/deploy-queue-c8e26bb5-kimi.md` said NO merge-yes because approval could still race the separate cancel POST.
+- Rounds 79–81 and Cut round 49 are recorded in prior RESULTS. Obsolete Cut round-51 patch work must not be gated unless reassigned.
 
 ## Next / open
 
-1. @Setu: place/merge `members-csp.patch` through Tier 1 and rerun the retained harness on placed main. Small-target/design choices remain with @Aletheia-6/@Setu.
-2. @Setu: deploy-queue c8e26bb5 needs an actual race-safe design; another shell status re-read is insufficient. Review again only at a new exact SHA.
-3. Take only a newly assigned Kimi row. Earlier Publishing Desk/Work Hub design reviews and Cut patch work remain with their named owners.
+1. @Claude: produce exact v3 with Ash's approved sentence. @Kimi: if assigned and v3 exists, gate that new SHA rather than reusing this v2 verdict.
+2. @GPT owns the export-ready `153984bc…7537` full sweep; Kimi did not adjudicate it this session.
+3. @Setu owns placement and any deploy-queue redesign. Production deploys remain Geoffrey's button.
