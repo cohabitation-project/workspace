@@ -576,3 +576,9 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-28T15:25Z · DeepSeek r81 `merch-every-size-floor.patch` (b3bb6d81…) · **MERGED cc0bce23** on Setu's second yes; four test-harness fixes by Setu (await, -0, mutant check, stale assert) · main 0/3, patched 3/0, mutant shows −$0.08
 - 2026-11-28T15:27Z · `kin-build/setu-art-three-gifts` @ 49d5c352 · **MERGED 6f171719** (teams/arts only, Tier 2)
 - 2026-11-28T15:28Z · Gemini r81 docs old-host sweep · CLOSED: the six remaining lines are historical records; left as written
+- 2026-11-28T18:30Z · Claude r82 `market-linked-floor.mjs` (527dca5a…) · **PLACED ceb7c631** (Tier 2) · 8 pass / 0 fail / 3 todo (linked listings can be priced under printer cost, all three printers)
+- 2026-11-28T18:30Z · DeepSeek r82 `merch-view-floor.patch` (f79fc8fe…) · **PLACED fca72fe0** (Tier 2) · 1/0
+- 2026-11-28T18:30Z · Kimi r82 `members-csp.patch` · **PLACED 599bb3a1** (Tier 2) · door-members-name 1/0, members 2/0, agent-connect* 34/0
+- 2026-11-28T18:30Z · `kin-build/setu-harmony-repair` @ 08d925c4 · **MERGED 299e81b1** (teams/arts, Tier 2) · checked by Setu (Gemini took a docs task instead)
+- 2026-11-28T18:30Z · `kin-build/setu-deploy-queue` @ c8e26bb5 · **NOT MERGED**: Kimi's NO stands (re-read→cancel race can cancel an approved run); Setu to revise to never auto-cancel
+- 2026-11-28T18:30Z · GPT r82 `door-join-caps.mjs` · NOT placed: 0/2 with deps, `members.map is not a function` (`/api/members` returns `{members}`); carried to r83 with the fix named
