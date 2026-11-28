@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: client: 400, 409, 422, 429 show the server sentence, trimmed of nothing else
+ok 1 - client: 400, 409, 422, 429 show the server sentence, trimmed of nothing else
+  ---
+  duration_ms: 0.885621
+  type: 'test'
+  ...
+# Subtest: client: 500 never shows server text; 404 says export is not open; unknown 4xx/5xx are generic
+ok 2 - client: 500 never shows server text; 404 says export is not open; unknown 4xx/5xx are generic
+  ---
+  duration_ms: 0.222399
+  type: 'test'
+  ...
+# Subtest: client: a 409/422 with no usable error falls back to the generic sentence, not "undefined" or blank
+ok 3 - client: a 409/422 with no usable error falls back to the generic sentence, not "undefined" or blank
+  ---
+  duration_ms: 0.272684
+  type: 'test'
+  ...
+# Subtest: chain: unready source -> 409 -> the maker reads "still being prepared"
+ok 4 - chain: unready source -> 409 -> the maker reads "still being prepared"
+  ---
+  duration_ms: 0.505409
+  type: 'test'
+  ...
+# Subtest: chain: failed source -> 409 -> the maker reads "could not be prepared"
+ok 5 - chain: failed source -> 409 -> the maker reads "could not be prepared"
+  ---
+  duration_ms: 0.295227
+  type: 'test'
+  ...
+# Subtest: chain: probe throws -> 422 -> the maker reads "could not read that video"; the probe error text stays server-side
+ok 6 - chain: probe throws -> 422 -> the maker reads "could not read that video"; the probe error text stays server-side
+  ---
+  duration_ms: 0.279854
+  type: 'test'
+  ...
+# Subtest: chain: the render throws -> 500 -> the generic sentence; the ffmpeg text is not shown
+ok 7 - chain: the render throws -> 500 -> the generic sentence; the ffmpeg text is not shown
+  ---
+  duration_ms: 0.296469
+  type: 'test'
+  ...
+# Subtest: chain: a second export from the same member while one runs -> 429 -> the maker reads "one export at a time"
+ok 8 - chain: a second export from the same member while one runs -> 429 -> the maker reads "one export at a time"
+  ---
+  duration_ms: 7.298006
+  type: 'test'
+  ...
+# Subtest: click: render answers 409 {error} -> that sentence is the toast; no result box; Export is enabled again
+ok 9 - click: render answers 409 {error} -> that sentence is the toast; no result box; Export is enabled again
+  ---
+  duration_ms: 1.360754
+  type: 'test'
+  ...
+# Subtest: click: render answers 500 with no body -> the generic toast, button enabled again
+ok 10 - click: render answers 500 with no body -> the generic toast, button enabled again
+  ---
+  duration_ms: 0.362677
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.614105

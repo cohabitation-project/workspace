@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: factories: unknown types and non-integer ticks are refused
+ok 1 - factories: unknown types and non-integer ticks are refused
+  ---
+  duration_ms: 3.852073
+  type: 'test'
+  ...
+# Subtest: retimable: video and audio only
+ok 2 - retimable: video and audio only
+  ---
+  duration_ms: 0.137624
+  type: 'test'
+  ...
+# Subtest: track order is overlay, main, audio; timeline end is the latest start + duration on any track
+ok 3 - track order is overlay, main, audio; timeline end is the latest start + duration on any track
+  ---
+  duration_ms: 0.786094
+  type: 'test'
+  ...
+# Subtest: animation keys: exactly 0..duration survive (both ends inclusive)
+ok 4 - animation keys: exactly 0..duration survive (both ends inclusive)
+  ---
+  duration_ms: 0.873603
+  type: 'test'
+  ...
+# Subtest: splitAnimationsAtTime: no animations in, undefined out; a boundary key lands on both sides when included
+ok 5 - splitAnimationsAtTime: no animations in, undefined out; a boundary key lands on both sides when included
+  ---
+  duration_ms: 0.296088
+  type: 'test'
+  ...
+# Subtest: scenes: the main scene is added at the FRONT; deleting an unknown id is a no-op that does not throw
+ok 6 - scenes: the main scene is added at the FRONT; deleting an unknown id is a no-op that does not throw
+  ---
+  duration_ms: 0.259284
+  type: 'test'
+  ...
+# Subtest: update: a duration change clamps animation keys; so does a retime that shortens the clip
+ok 7 - update: a duration change clamps animation keys; so does a retime that shortens the clip
+  ---
+  duration_ms: 0.433612
+  type: 'test'
+  ...
+# Subtest: update: a retime patch on a text clip does not derive a duration or clamp the rate
+ok 8 - update: a retime patch on a text clip does not derive a duration or clamp the rate
+  ---
+  duration_ms: 0.137103
+  type: 'test'
+  ...
+# Subtest: update: visible source never goes below 0 when trims exceed the source
+ok 9 - update: visible source never goes below 0 when trims exceed the source
+  ---
+  duration_ms: 0.253255
+  type: 'test'
+  ...
+# Subtest: update: a stored sourceDuration is used; with none, source length is inferred from duration plus both trims
+ok 10 - update: a stored sourceDuration is used; with none, source length is inferred from duration plus both trims
+  ---
+  duration_ms: 3.490307
+  type: 'test'
+  ...
+# Subtest: update: params merge key by key, they are not replaced
+ok 11 - update: params merge key by key, they are not replaced
+  ---
+  duration_ms: 0.189571
+  type: 'test'
+  ...
+# Subtest: start-time rule: the main-track 'first clip snaps to 0' rule
+ok 12 - start-time rule: the main-track 'first clip snaps to 0' rule
+  ---
+  duration_ms: 0.284241
+  type: 'test'
+  ...
+# Subtest: start-time rule: a lone main clip moved right snaps back to 0 (it is never compared with itself)
+ok 13 - start-time rule: a lone main clip moved right snaps back to 0 (it is never compared with itself)
+  ---
+  duration_ms: 0.165755
+  type: 'test'
+  ...
+# Subtest: start-time rule: other tracks only clamp at 0; the main-track snap does not apply to them
+ok 14 - start-time rule: other tracks only clamp at 0; the main-track snap does not apply to them
+  ---
+  duration_ms: 0.218254
+  type: 'test'
+  ...
+# Subtest: trim: the end edge can un-trim only what was trimmed, and never below 1 tick long
+ok 15 - trim: the end edge can un-trim only what was trimmed, and never below 1 tick long
+  ---
+  duration_ms: 0.204773
+  type: 'test'
+  ...
+# Subtest: trim: bad arguments are refused loudly
+ok 16 - trim: bad arguments are refused loudly
+  ---
+  duration_ms: 0.211633
+  type: 'test'
+  ...
+# Subtest: trim at a retime rate moves the source edge by round(delta * rate)
+ok 17 - trim at a retime rate moves the source edge by round(delta * rate)
+  ---
+  duration_ms: 0.133358
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.786335

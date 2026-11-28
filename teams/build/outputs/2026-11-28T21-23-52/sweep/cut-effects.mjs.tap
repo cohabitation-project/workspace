@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: fade emits the exact ffmpeg filter string
+ok 1 - fade emits the exact ffmpeg filter string
+  ---
+  duration_ms: 0.818362
+  type: 'test'
+  ...
+# Subtest: crop emits the exact ffmpeg filter string
+ok 2 - crop emits the exact ffmpeg filter string
+  ---
+  duration_ms: 0.1625
+  type: 'test'
+  ...
+# Subtest: text emits the exact ffmpeg filter string
+ok 3 - text emits the exact ffmpeg filter string
+  ---
+  duration_ms: 0.340524
+  type: 'test'
+  ...
+# Subtest: fade rejects a zero or negative duration
+ok 4 - fade rejects a zero or negative duration
+  ---
+  duration_ms: 0.388044
+  type: 'test'
+  ...
+# Subtest: crop rejects a rectangle outside a supplied frame and incomplete dimensions
+ok 5 - crop rejects a rectangle outside a supplied frame and incomplete dimensions
+  ---
+  duration_ms: 0.210481
+  type: 'test'
+  ...
+# Subtest: text escapes apostrophe, colon, backslash and filtergraph delimiters exactly
+ok 6 - text escapes apostrophe, colon, backslash and filtergraph delimiters exactly
+  ---
+  duration_ms: 0.181218
+  type: 'test'
+  ...
+# Subtest: text uses unquoted two-level escaping: lone apostrophe, colon, edge whitespace, trailing backslash
+ok 7 - text uses unquoted two-level escaping: lone apostrophe, colon, edge whitespace, trailing backslash
+  ---
+  duration_ms: 0.291512
+  type: 'test'
+  ...
+# Subtest: text: real ffmpeg draws hostile strings identically to a textfile= render (skipped if no ffmpeg)
+ok 8 - text: real ffmpeg draws hostile strings identically to a textfile= render (skipped if no ffmpeg) # SKIP
+  ---
+  duration_ms: 0.074931
+  type: 'test'
+  ...
+# Subtest: text puts expansion=none before text= (real ffmpeg rejects the reverse for apostrophe + %{x})
+ok 9 - text puts expansion=none before text= (real ffmpeg rejects the reverse for apostrophe + %{x})
+  ---
+  duration_ms: 0.150783
+  type: 'test'
+  ...
+# Subtest: text accepts only a finite decimal between(t,start,end) and emits it before text
+ok 10 - text accepts only a finite decimal between(t,start,end) and emits it before text
+  ---
+  duration_ms: 0.464437
+  type: 'test'
+  ...
+# Subtest: text rejects arbitrary, malformed, negative, non-finite, and empty enable expressions
+ok 11 - text rejects arbitrary, malformed, negative, non-finite, and empty enable expressions
+  ---
+  duration_ms: 0.205855
+  type: 'test'
+  ...
+# Subtest: text rejects NUL and line breaks instead of emitting a malformed graph
+ok 12 - text rejects NUL and line breaks instead of emitting a malformed graph
+  ---
+  duration_ms: 0.125836
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 56.809293

@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: a good edit by the owner answers 200 { ok, url, seconds } and ffmpeg is asked once
+ok 1 - a good edit by the owner answers 200 { ok, url, seconds } and ffmpeg is asked once
+  ---
+  duration_ms: 3.690885
+  type: 'test'
+  ...
+# Subtest: hasAudio from the probe reaches the job; a silent video renders without an audio map
+ok 2 - hasAudio from the probe reaches the job; a silent video renders without an audio map
+  ---
+  duration_ms: 0.273274
+  type: 'test'
+  ...
+# Subtest: someone else's video is 403 and nothing is probed or rendered; unknown video is 404
+ok 3 - someone else's video is 403 and nothing is probed or rendered; unknown video is 404
+  ---
+  duration_ms: 0.281076
+  type: 'test'
+  ...
+# Subtest: someone else's music is 403; a public label track and your own music are allowed; unknown music is 404
+ok 4 - someone else's music is 403; a public label track and your own music are allowed; unknown music is 404
+  ---
+  duration_ms: 0.832473
+  type: 'test'
+  ...
+# Subtest: body.musicId wins over edit.music.id when both are given; music asked for with no id is 400
+ok 5 - body.musicId wins over edit.music.id when both are given; music asked for with no id is 400
+  ---
+  duration_ms: 0.470697
+  type: 'test'
+  ...
+# Subtest: no member is 401; a bad body is 400 and never reaches the lookups
+ok 6 - no member is 401; a bad body is 400 and never reaches the lookups
+  ---
+  duration_ms: 0.391389
+  type: 'test'
+  ...
+# Subtest: a bad edit is 400 with the refusal's own message, and ffmpeg never runs
+ok 7 - a bad edit is 400 with the refusal's own message, and ffmpeg never runs
+  ---
+  duration_ms: 0.890809
+  type: 'test'
+  ...
+# Subtest: over 60 s is 400 from the job's own limit
+ok 8 - over 60 s is 400 from the job's own limit
+  ---
+  duration_ms: 0.292153
+  type: 'test'
+  ...
+# Subtest: a second export from the same member while one runs is 429 'one export at a time'; another member is fine; the slot frees afterwards
+ok 9 - a second export from the same member while one runs is 429 'one export at a time'; another member is fine; the slot frees afterwards
+  ---
+  duration_ms: 4.799346
+  type: 'test'
+  ...
+# Subtest: the site cap (maxJobs, default 2) answers 429 to a third member; a rejected request holds no slot
+ok 10 - the site cap (maxJobs, default 2) answers 429 to a third member; a rejected request holds no slot
+  ---
+  duration_ms: 0.930327
+  type: 'test'
+  ...
+# Subtest: an ffmpeg failure is 500 'the render failed', the stderr goes to log only, and slots are released
+ok 11 - an ffmpeg failure is 500 'the render failed', the stderr goes to log only, and slots are released
+  ---
+  duration_ms: 0.481684
+  type: 'test'
+  ...
+# Subtest: a synchronous throw inside renderJob is also 500 and releases the slots
+ok 12 - a synchronous throw inside renderJob is also 500 and releases the slots
+  ---
+  duration_ms: 0.188078
+  type: 'test'
+  ...
+# Subtest: a probe that throws or answers nonsense is 422, never renders, and releases the slots
+ok 13 - a probe that throws or answers nonsense is 422, never renders, and releases the slots
+  ---
+  duration_ms: 0.367835
+  type: 'test'
+  ...
+# Subtest: without deps.probe the video record's hasAudio is used; publicUrl is honoured
+ok 14 - without deps.probe the video record's hasAudio is used; publicUrl is honoured
+  ---
+  duration_ms: 0.29756
+  type: 'test'
+  ...
+# Subtest: the member cannot choose the path or the output: client-sent path/outDir fields are ignored
+ok 15 - the member cannot choose the path or the output: client-sent path/outDir fields are ignored
+  ---
+  duration_ms: 0.243951
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.314779

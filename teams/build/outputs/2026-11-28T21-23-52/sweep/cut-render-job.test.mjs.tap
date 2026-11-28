@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: a good edit runs ffmpeg once with the trim, the caption and the music; output is cut_<hex>.mp4 in outDir
+ok 1 - a good edit runs ffmpeg once with the trim, the caption and the music; output is cut_<hex>.mp4 in outDir
+  ---
+  duration_ms: 3.088804
+  type: 'test'
+  ...
+# Subtest: two renders get different file names
+ok 2 - two renders get different file names
+  ---
+  duration_ms: 0.37228
+  type: 'test'
+  ...
+# Subtest: a hostile caption cannot add an input or a flag
+ok 3 - a hostile caption cannot add an input or a flag
+  ---
+  duration_ms: 0.382966
+  type: 'test'
+  ...
+# Subtest: refuses a trimmed length over 60 s; exactly 60 s is allowed
+ok 4 - refuses a trimmed length over 60 s; exactly 60 s is allowed
+  ---
+  duration_ms: 0.547008
+  type: 'test'
+  ...
+# Subtest: refuses bad outDir, bad video and bad music paths before running anything
+ok 5 - refuses bad outDir, bad video and bad music paths before running anything
+  ---
+  duration_ms: 0.659765
+  type: 'test'
+  ...
+# Subtest: refuses bad video numbers; odd sizes round down to even
+ok 6 - refuses bad video numbers; odd sizes round down to even
+  ---
+  duration_ms: 0.522452
+  type: 'test'
+  ...
+# Subtest: a bad edit is refused by editToTracks and ffmpeg never runs
+ok 7 - a bad edit is refused by editToTracks and ffmpeg never runs
+  ---
+  duration_ms: 0.32453
+  type: 'test'
+  ...
+# Subtest: music given but not asked for by the edit is ignored
+ok 8 - music given but not asked for by the edit is ignored
+  ---
+  duration_ms: 0.228397
+  type: 'test'
+  ...
+# Subtest: a silent source (hasAudio false) gets generated silence in the graph
+ok 9 - a silent source (hasAudio false) gets generated silence in the graph
+  ---
+  duration_ms: 0.281306
+  type: 'test'
+  ...
+# Subtest: ffmpeg failure throws with the stderr tail and removes the half-written file
+ok 10 - ffmpeg failure throws with the stderr tail and removes the half-written file
+  ---
+  duration_ms: 0.572917
+  type: 'test'
+  ...
+# Subtest: real ffmpeg: a 3 s clip trimmed 0.5..1.5 with a caption comes out about 1 s
+ok 11 - real ffmpeg: a 3 s clip trimmed 0.5..1.5 with a caption comes out about 1 s # SKIP no ffmpeg
+  ---
+  duration_ms: 0.10839
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 66.579685

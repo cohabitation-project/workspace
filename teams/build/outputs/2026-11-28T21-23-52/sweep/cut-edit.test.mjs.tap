@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: refuses trimEnd <= trimStart
+ok 1 - refuses trimEnd <= trimStart
+  ---
+  duration_ms: 1.099678
+  type: 'test'
+  ...
+# Subtest: refuses a trim outside 0..durationSec
+ok 2 - refuses a trim outside 0..durationSec
+  ---
+  duration_ms: 0.184202
+  type: 'test'
+  ...
+# Subtest: refuses non-numbers and non-objects
+ok 3 - refuses non-numbers and non-objects
+  ---
+  duration_ms: 0.260226
+  type: 'test'
+  ...
+# Subtest: refuses text over 80 characters, a newline, or a control character
+ok 4 - refuses text over 80 characters, a newline, or a control character
+  ---
+  duration_ms: 0.807175
+  type: 'test'
+  ...
+# Subtest: refuses a text line that cannot fit the frame width, or that leaves the frame vertically
+ok 5 - refuses a text line that cannot fit the frame width, or that leaves the frame vertically
+  ---
+  duration_ms: 1.011478
+  type: 'test'
+  ...
+# Subtest: refuses music volume outside 0..1 and a bad music id
+ok 6 - refuses music volume outside 0..1 and a bad music id
+  ---
+  duration_ms: 0.350549
+  type: 'test'
+  ...
+# Subtest: refuses coverSec outside the trimmed range (inclusive ends are allowed)
+ok 7 - refuses coverSec outside the trimmed range (inclusive ends are allowed)
+  ---
+  duration_ms: 0.239645
+  type: 'test'
+  ...
+# Subtest: a good edit: integer ticks, the right trim, text and music elements, and buildRenderPlan accepts it
+ok 8 - a good edit: integer ticks, the right trim, text and music elements, and buildRenderPlan accepts it
+  ---
+  duration_ms: 1.8037
+  type: 'test'
+  ...
+# Subtest: no text and no music: only the main clip; blank text body draws nothing
+ok 9 - no text and no music: only the main clip; blank text body draws nothing
+  ---
+  duration_ms: 0.252935
+  type: 'test'
+  ...
+# Subtest: caption placement: middle is centred, top is above middle, bottom below; a long line gets a smaller font
+ok 10 - caption placement: middle is centred, top is above middle, bottom below; a long line gets a smaller font
+  ---
+  duration_ms: 0.450938
+  type: 'test'
+  ...
+# Subtest: end to end: a good edit -> editToTracks -> renderTimeline with a fake run: trim, text, music and a safe argv
+ok 11 - end to end: a good edit -> editToTracks -> renderTimeline with a fake run: trim, text, music and a safe argv
+  ---
+  duration_ms: 0.408995
+  type: 'test'
+  ...
+# Subtest: end to end: a hostile caption stays inside the filter string and never adds an argv flag
+ok 12 - end to end: a hostile caption stays inside the filter string and never adds an argv flag
+  ---
+  duration_ms: 0.305803
+  type: 'test'
+  ...
+# Subtest: real ffmpeg: a good edit (trim 2..4 + hostile-ish text + music) renders a ~2 s file
+ok 13 - real ffmpeg: a good edit (trim 2..4 + hostile-ish text + music) renders a ~2 s file # SKIP no ffmpeg
+  ---
+  duration_ms: 0.075251
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 63.698414

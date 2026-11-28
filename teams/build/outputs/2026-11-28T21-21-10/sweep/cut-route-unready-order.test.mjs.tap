@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: (a) not-ready source + edit with BAD CONTENT: 409 (guard is before edit-content validation); nothing ran
+ok 1 - (a) not-ready source + edit with BAD CONTENT: 409 (guard is before edit-content validation); nothing ran
+  ---
+  duration_ms: 1.615452
+  type: 'test'
+  ...
+# Subtest: (a2) the same bad content on a READY source still reaches the job (the job refuses it, 400) - so (a) is the guard, not the edit
+ok 2 - (a2) the same bad content on a READY source still reaches the job (the job refuses it, 400) - so (a) is the guard, not the edit
+  ---
+  duration_ms: 0.255979
+  type: 'test'
+  ...
+# Subtest: (a3) STRUCTURALLY bad edit on a not-ready source is 400 first (these checks sit above the guard)
+ok 3 - (a3) STRUCTURALLY bad edit on a not-ready source is 400 first (these checks sit above the guard)
+  ---
+  duration_ms: 0.29688
+  type: 'test'
+  ...
+# Subtest: (b) not-ready source + music that does not exist / is someone else's: 409, the music store is never asked
+ok 4 - (b) not-ready source + music that does not exist / is someone else's: 409, the music store is never asked
+  ---
+  duration_ms: 0.246215
+  type: 'test'
+  ...
+# Subtest: (b2) a MALFORMED music id is 400 even on a not-ready source (checked above the guard)
+ok 5 - (b2) a MALFORMED music id is 400 even on a not-ready source (checked above the guard)
+  ---
+  duration_ms: 0.172024
+  type: 'test'
+  ...
+# Subtest: (b3) READY source: missing music is still 404 and someone else's music still 403 (the guard changed nothing for ready sources)
+ok 6 - (b3) READY source: missing music is still 404 and someone else's music still 403 (the guard changed nothing for ready sources)
+  ---
+  duration_ms: 0.185265
+  type: 'test'
+  ...
+# Subtest: (403 first) another member's not-ready video is 403, never 409
+ok 7 - (403 first) another member's not-ready video is 403, never 409
+  ---
+  duration_ms: 0.139116
+  type: 'test'
+  ...
+# MEASURED failed=[409,409,409] pending=[409,409] renderFfmpegCalls=0
+# Subtest: booted server + fake ffmpeg: a REAL failed upload and a REAL preparing upload both get 409 from POST /api/cut/render; no render starts
+ok 8 - booted server + fake ffmpeg: a REAL failed upload and a REAL preparing upload both get 409 from POST /api/cut/render; no render starts
+  ---
+  duration_ms: 1112.02615
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1202.386469

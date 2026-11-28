@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: handoffHref only builds a link for a plain video id
+ok 1 - handoffHref only builds a link for a plain video id
+  ---
+  duration_ms: 0.755749
+  type: 'test'
+  ...
+# Subtest: the composer accepts exactly the ids the editor links with
+ok 2 - the composer accepts exactly the ids the editor links with
+  ---
+  duration_ms: 0.156903
+  type: 'test'
+  ...
+# Subtest: feed.js: a /cut video counts as a video at all four points
+ok 3 - feed.js: a /cut video counts as a video at all four points
+  ---
+  duration_ms: 0.171734
+  type: 'test'
+  ...
+# Subtest: the editor page has the post link, hidden until an export is saved, and cut.js uses the real upload
+ok 4 - the editor page has the post link, hidden until an export is saved, and cut.js uses the real upload
+  ---
+  duration_ms: 0.214528
+  type: 'test'
+  ...
+# Subtest: every POST fetch in cut.js sends X-Commons, so a signed-in member can export and import
+ok 5 - every POST fetch in cut.js sends X-Commons, so a signed-in member can export and import
+  ---
+  duration_ms: 0.246836
+  type: 'test'
+  ...
+# Subtest: the stock search fetch sends X-Commons too (its route is a write-gated houseWriter)
+ok 6 - the stock search fetch sends X-Commons too (its route is a write-gated houseWriter)
+  ---
+  duration_ms: 0.139226
+  type: 'test'
+  ...
+# Subtest: the editor previews /cut/?videoId=<id> by itself (src comes from /videos/<id>)
+ok 7 - the editor previews /cut/?videoId=<id> by itself (src comes from /videos/<id>)
+  ---
+  duration_ms: 0.097024
+  type: 'test'
+  ...
+# Subtest: removing a video from the ?cut= composer clears the id before submit
+ok 8 - removing a video from the ?cut= composer clears the id before submit
+  ---
+  duration_ms: 0.191323
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54.981948

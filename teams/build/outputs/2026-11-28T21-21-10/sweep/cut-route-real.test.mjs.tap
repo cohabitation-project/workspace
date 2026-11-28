@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: owner: 200; the video's file comes from fileFor, its size and audio from ffprobe, ffprobe is asked once
+ok 1 - owner: 200; the video's file comes from fileFor, its size and audio from ffprobe, ffprobe is asked once
+  ---
+  duration_ms: 3.039501
+  type: 'test'
+  ...
+# Subtest: stranger: 403, and ffprobe and ffmpeg are never started
+ok 2 - stranger: 403, and ffprobe and ffmpeg are never started
+  ---
+  duration_ms: 0.244161
+  type: 'test'
+  ...
+# Subtest: a phone clip flagged as rotated 90 degrees is measured as the frame ffmpeg will see (1920x1080 -> 1080x1920)
+ok 3 - a phone clip flagged as rotated 90 degrees is measured as the frame ffmpeg will see (1920x1080 -> 1080x1920)
+  ---
+  duration_ms: 0.253946
+  type: 'test'
+  ...
+# Subtest: a video with no audio stream renders with hasAudio:false; no video stream / ffprobe failure is 422
+ok 4 - a video with no audio stream renders with hasAudio:false; no video stream / ffprobe failure is 422
+  ---
+  duration_ms: 0.550795
+  type: 'test'
+  ...
+# Subtest: music from the audio store: your own 200 (its file reaches ffmpeg), someone else's 403, unknown 404
+ok 5 - music from the audio store: your own 200 (its file reaches ffmpeg), someone else's 403, unknown 404
+  ---
+  duration_ms: 0.668089
+  type: 'test'
+  ...
+# Subtest: the real child process: a bad edit comes back as 400 with the refusal text (type survives the fork); slots are released
+ok 6 - the real child process: a bad edit comes back as 400 with the refusal text (type survives the fork); slots are released
+  ---
+  duration_ms: 33.181328
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.521147

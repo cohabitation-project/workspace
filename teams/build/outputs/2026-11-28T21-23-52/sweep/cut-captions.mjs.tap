@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: Whisper sample creates ordered, timed Words-track caption blocks with preserved source duration
+ok 1 - Whisper sample creates ordered, timed Words-track caption blocks with preserved source duration
+  ---
+  duration_ms: 1.363129
+  type: 'test'
+  ...
+# Subtest: input order can be unsorted; blank speech is skipped without losing original segment index
+ok 2 - input order can be unsorted; blank speech is skipped without losing original segment index
+  ---
+  duration_ms: 0.177993
+  type: 'test'
+  ...
+# Subtest: captions remain correctable in text and timing without changing identity
+ok 3 - captions remain correctable in text and timing without changing identity
+  ---
+  duration_ms: 0.228188
+  type: 'test'
+  ...
+# Subtest: rejects invalid intervals and invalid corrections instead of fabricating timings
+ok 4 - rejects invalid intervals and invalid corrections instead of fabricating timings
+  ---
+  duration_ms: 0.433422
+  type: 'test'
+  ...
+# Subtest: tiny intervals collapse to one caption rather than creating zero-length blocks
+ok 5 - tiny intervals collapse to one caption rather than creating zero-length blocks
+  ---
+  duration_ms: 0.162571
+  type: 'test'
+  ...
+# Subtest: tick partition stays exact near the safe-integer limit
+ok 6 - tick partition stays exact near the safe-integer limit
+  ---
+  duration_ms: 0.161609
+  type: 'test'
+  ...
+# Subtest: rejects timestamps whose tick values cannot be represented safely
+ok 7 - rejects timestamps whose tick values cannot be represented safely
+  ---
+  duration_ms: 0.186546
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.374946

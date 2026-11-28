@@ -1,0 +1,188 @@
+{
+  "candidate": "teams/cut/outputs/2026-11-28T15-21-42/cut-render-provenance-v2.patch",
+  "sha256": "bd24d76d6484d75b7471bc021008823baecc8d6a9bab159b4747dcc8dadb91fd",
+  "sha_matches": true,
+  "selection": "v2 because no v3 patch or report existed when checked",
+  "runs": [
+    {
+      "file": "cut-cleanup.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-cover-range.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-edit.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-export-error-propagation.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-handoff.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-music-list.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-render-edit.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-render-error-text.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-render-job.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-route-http.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-route-real.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-route-unready-order.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-route.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-video-wait.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "cut-videos-mine.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "videos-delete-mid-convert.test.mjs",
+      "rc": 0,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    }
+  ],
+  "mutants": [
+    {
+      "name": "raw-value-echo",
+      "rc": 1,
+      "tests": null,
+      "pass": null,
+      "fail": null
+    },
+    {
+      "name": "list-contents-echo",
+      "rc": 1,
+      "tests": null,
+      "pass": null,
+      "fail": null
+    }
+  ],
+  "clone_rc": 0,
+  "head": "7bb6d070b6bc4b86687fa62e78cd65db935d5afe",
+  "node": "v24.22.3",
+  "ffmpeg": null,
+  "apply_check_rc": 0,
+  "apply_check_stderr": "",
+  "apply_rc": 0,
+  "apply_stderr": "",
+  "npm_ci_rc": 0,
+  "file_count": 16,
+  "restored_rc": 0,
+  "restored_tail": "  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 161.742893",
+  "totals": {
+    "tests": 0,
+    "pass": 0,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nonzero_files": []
+}

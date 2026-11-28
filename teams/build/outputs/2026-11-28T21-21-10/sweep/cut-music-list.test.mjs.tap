@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: cut.js fetches /api/cut/music, never the missing /api/label/tracks
+ok 1 - cut.js fetches /api/cut/music, never the missing /api/label/tracks
+  ---
+  duration_ms: 0.68178
+  type: 'test'
+  ...
+# Subtest: GET /api/cut/music: 401 signed out; own uploads only, newest first, no path; ids work in the render route's music rule
+ok 2 - GET /api/cut/music: 401 signed out; own uploads only, newest first, no path; ids work in the render route's music rule
+  ---
+  duration_ms: 847.591022
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 901.035151

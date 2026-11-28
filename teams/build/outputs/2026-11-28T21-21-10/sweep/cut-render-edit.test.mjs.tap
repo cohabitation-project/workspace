@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: runs ffmpeg with an argv array: -y, plan args, codec args, outPath last
+ok 1 - runs ffmpeg with an argv array: -y, plan args, codec args, outPath last
+  ---
+  duration_ms: 2.043345
+  type: 'test'
+  ...
+# Subtest: the music input is passed as a second -i and the result reports ignored overlay tracks
+ok 2 - the music input is passed as a second -i and the result reports ignored overlay tracks
+  ---
+  duration_ms: 0.312943
+  type: 'test'
+  ...
+# Subtest: ffmpeg exit != 0 throws with the last 20 stderr lines only
+ok 3 - ffmpeg exit != 0 throws with the last 20 stderr lines only
+  ---
+  duration_ms: 0.572748
+  type: 'test'
+  ...
+# Subtest: a failed spawn, a timeout and a signal each throw a clear message
+ok 4 - a failed spawn, a timeout and a signal each throw a clear message
+  ---
+  duration_ms: 0.481913
+  type: 'test'
+  ...
+# Subtest: planner refusals propagate as RenderPlanError and ffmpeg is never run
+ok 5 - planner refusals propagate as RenderPlanError and ffmpeg is never run
+  ---
+  duration_ms: 0.292593
+  type: 'test'
+  ...
+# Subtest: outPath that is empty, multi-line, or looks like an option is refused before running
+ok 6 - outPath that is empty, multi-line, or looks like an option is refused before running
+  ---
+  duration_ms: 0.369727
+  type: 'test'
+  ...
+# Subtest: real ffmpeg: a clip with audio plus a music element renders 1.0 s with a video and an audio stream
+ok 7 - real ffmpeg: a clip with audio plus a music element renders 1.0 s with a video and an audio stream # SKIP ffmpeg not available
+  ---
+  duration_ms: 0.072808
+  type: 'test'
+  ...
+# Subtest: real ffmpeg: a 2 s testsrc clip trimmed to 1 s renders a 1.0 +/- 0.1 s file
+ok 8 - real ffmpeg: a 2 s testsrc clip trimmed to 1 s renders a 1.0 +/- 0.1 s file # SKIP ffmpeg not available
+  ---
+  duration_ms: 0.065287
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 58.350329

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: inserts Words as an overlay text track and preserves other scene tracks
+ok 1 - inserts Words as an overlay text track and preserves other scene tracks
+  ---
+  duration_ms: 4.917411
+  type: 'test'
+  ...
+# Subtest: replaces the existing named Words track in place without changing other tracks
+ok 2 - replaces the existing named Words track in place without changing other tracks
+  ---
+  duration_ms: 0.180367
+  type: 'test'
+  ...
+# Subtest: replaces by matching Words name when the previous track id differs
+ok 3 - replaces by matching Words name when the previous track id differs
+  ---
+  duration_ms: 0.221318
+  type: 'test'
+  ...
+# Subtest: rejects ambiguous matches, ID collisions, and cross-track element collisions
+ok 4 - rejects ambiguous matches, ID collisions, and cross-track element collisions
+  ---
+  duration_ms: 0.447713
+  type: 'test'
+  ...
+# Subtest: does not replace a text track outside overlay and rejects malformed SceneTracks
+ok 5 - does not replace a text track outside overlay and rejects malformed SceneTracks
+  ---
+  duration_ms: 0.192104
+  type: 'test'
+  ...
+# Subtest: removes the Words overlay immutably and preserves every other track
+ok 6 - removes the Words overlay immutably and preserves every other track
+  ---
+  duration_ms: 0.206095
+  type: 'test'
+  ...
+# Subtest: removes by Words name when its id differs, but leaves unrelated text tracks untouched
+ok 7 - removes by Words name when its id differs, but leaves unrelated text tracks untouched
+  ---
+  duration_ms: 0.140478
+  type: 'test'
+  ...
+# Subtest: no matching Words track returns the exact original state
+ok 8 - no matching Words track returns the exact original state
+  ---
+  duration_ms: 0.113268
+  type: 'test'
+  ...
+# Subtest: refuses ambiguous matches, Words tracks outside overlay, and invalid selectors
+ok 9 - refuses ambiguous matches, Words tracks outside overlay, and invalid selectors
+  ---
+  duration_ms: 0.282659
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.569818

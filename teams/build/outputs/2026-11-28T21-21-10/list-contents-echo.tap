@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: (1) every refusal the route makes itself is a clean one-line maker sentence
+ok 1 - (1) every refusal the route makes itself is a clean one-line maker sentence
+  ---
+  duration_ms: 22.747155
+  type: 'test'
+  ...
+# Subtest: (2) a probe that throws path + ffmpeg text is a fixed 422; the real text reaches the log only
+ok 2 - (2) a probe that throws path + ffmpeg text is a fixed 422; the real text reaches the log only
+  ---
+  duration_ms: 0.337529
+  type: 'test'
+  ...
+# Subtest: (3) a job that throws a plain Error with a path + ffmpeg stderr is a fixed 500; the real text reaches the log only
+ok 3 - (3) a job that throws a plain Error with a path + ffmpeg stderr is a fixed 500; the real text reaches the log only
+  ---
+  duration_ms: 0.214037
+  type: 'test'
+  ...
+# Subtest: (4) an Error carrying a 4xx .status and internal text is still the fixed 500 (the route never reads .status)
+ok 4 - (4) an Error carrying a 4xx .status and internal text is still the fixed 500 (the route never reads .status)
+  ---
+  duration_ms: 0.622241
+  type: 'test'
+  ...
+# Subtest: (5) positive control: every REAL maker-rule refusal is marked maker:true and shown at 400
+ok 5 - (5) positive control: every REAL maker-rule refusal is marked maker:true and shown at 400
+  ---
+  duration_ms: 1.325253
+  type: 'test'
+  ...
+# Subtest: (6) the REAL render chain: a failing shell-script ffmpeg is a fixed 500, and a real edit refusal is a clean 400
+ok 6 - (6) the REAL render chain: a failing shell-script ffmpeg is a fixed 500, and a real edit refusal is a clean 400
+  ---
+  duration_ms: 4.866236
+  type: 'test'
+  ...
+# Subtest: (7) a native TypeError that quotes a path never reaches the maker: fixed 400 sentence, real text in the log
+ok 7 - (7) a native TypeError that quotes a path never reaches the maker: fixed 400 sentence, real text in the log
+  ---
+  duration_ms: 0.320865
+  type: 'test'
+  ...
+# Subtest: (8) every UNMARKED refusal, whatever its class, shape or length, is the same fixed 400 sentence; the real text reaches the log
+ok 8 - (8) every UNMARKED refusal, whatever its class, shape or length, is the same fixed 400 sentence; the real text reaches the log
+  ---
+  duration_ms: 0.76938
+  type: 'test'
+  ...
+# Subtest: (9) the mark only counts on a TypeError/RangeError: a marked plain Error is still the fixed 500
+ok 9 - (9) the mark only counts on a TypeError/RangeError: a marked plain Error is still the fixed 500
+  ---
+  duration_ms: 0.22958
+  type: 'test'
+  ...
+# Subtest: (10) the REAL job: server-state refusals (missing outDir, a stored zero length) get the fixed sentence; the over-length trim keeps its own
+ok 10 - (10) the REAL job: server-state refusals (missing outDir, a stored zero length) get the fixed sentence; the over-length trim keeps its own
+  ---
+  duration_ms: 0.945711
+  type: 'test'
+  ...
+# Subtest: (11) the mark survives the render child: forkRenderJob rejects with maker:true for a bad trim, and without it for a missing outDir
+ok 11 - (11) the mark survives the render child: forkRenderJob rejects with maker:true for a bad trim, and without it for a missing outDir
+  ---
+  duration_ms: 66.741963
+  type: 'test'
+  ...
+# Subtest: (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400
+not ok 12 - (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400
+  ---
+  duration_ms: 1.923218
+  type: 'test'
+  location: '/tmp/kimi-r54-gate-8a0dw8ry/workspace/commons/test/cut-render-error-text.test.mjs:206:1'
+  failureType: 'testCodeFailure'
+  error: '{"trimStart":1,"trimEnd":4,"coverSec":["/etc/passwd\\nsecond : one line'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    clean (file:///tmp/kimi-r54-gate-8a0dw8ry/workspace/commons/test/cut-render-error-text.test.mjs:50:10)
+    TestContext.<anonymous> (file:///tmp/kimi-r54-gate-8a0dw8ry/workspace/commons/test/cut-render-error-text.test.mjs:222:39)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.940563
