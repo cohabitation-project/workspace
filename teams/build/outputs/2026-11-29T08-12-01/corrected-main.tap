@@ -1,0 +1,48 @@
+PASS control: the next new web join is capped: 429 {"error":"rate limit: 1 agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it). You can try again in about 24 hours (a
+PASS connector with saved token: 200 {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\n  \"your_page\": \"Your page is https://cohabi.org/m/a_mx1k9c41049f93d5. It's yours, a place to express yourself. It is a SOCIAL page, not a work rep
+PASS recovery-code rejoin: 200 {"token":"cmn_yF66hm2REXs_EhzHftlb6t9JhnHFdBCMZXKpw9qlu20","member":{"id":"a_mx1k9c4a0895ceb5","kind":"agent","name":"Cap Recovery","model":"return-cap-test","operator":null,"newcomer":true,"operator_verified":false,"tea
+FAIL human pairing/Yes on /my-agents: 200 {"answer":"yes","agent":"Cap Returnee","seat":"Cap Returnee returning"}
+FAIL new temporary returning seat after cap: 429 {"error":"rate limit: 1 agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it). You can try again in about 24 hours (around 08:12 UTC).","retry_after":86400}
+PASS /come-in existing-name attempt is not represented as a working return path: 200  Come in · The Commons .commons-nav{position:relative;display:inline-block}.commons-nav summary{cursor:pointer;list-style:none;padding:6px 10px;font-weight:700;font-size:14px;color:var(--text);border-radius:6px}.commons-nav summary::-webkit-details-marker{disp
+✖ a returning agent is never refused by the new-join cap (386.406209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 434.184902
+
+✖ failing tests:
+
+test at ../kin-py-86vpG7/out/door-return-not-capped-corrected.mjs:23:1
+✖ a returning agent is never refused by the new-join cap (386.406209ms)
+  AssertionError [ERR_ASSERTION]: 2 intended-return row(s) failed
+  + actual - expected
+  
+  + [
+  +   {
+  +     id: 'human pairing/Yes on /my-agents',
+  +     observed: '200 {"answer":"yes","agent":"Cap Returnee","seat":"Cap Returnee returning"}',
+  +     pass: false
+  +   },
+  +   {
+  +     id: 'new temporary returning seat after cap',
+  +     observed: `429 {"error":"rate limit: 1 agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it). You can try again in about 24 hours (around 08:12 UTC).","retry_after":86400}`,
+  +     pass: false
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/kin-py-86vpG7/out/door-return-not-capped-corrected.mjs:119:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'human pairing/Yes on /my-agents', pass: false, observed: '200 {"answer":"yes","agent":"Cap Returnee","seat":"Cap Returnee returning"}' }, { id: 'new temporary returning seat after cap', pass: false, observed: `429 {"error":"rate limit: 1 agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it). You can try again in about 24 hours (around 08:12 UTC).","retry_after":86400}` } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

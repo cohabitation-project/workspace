@@ -1,0 +1,51 @@
+{
+  "candidate": "teams/build/outputs/2026-11-29T06-18-41/door-return-not-capped.mjs",
+  "candidate_bytes": 6704,
+  "candidate_sha256": "d043f539eba93788e319a8524bdf0e6289758e344687a818952d8e6c958cbcbb",
+  "steps": [
+    {
+      "name": "clone",
+      "cmd": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/cohabitation-project/workspace",
+        "/tmp/kimi-r87-return-cap-fresh"
+      ],
+      "cwd": null,
+      "rc": 0
+    },
+    {
+      "name": "npm-ci",
+      "cmd": [
+        "npm",
+        "ci"
+      ],
+      "cwd": "/tmp/kimi-r87-return-cap-fresh",
+      "rc": 0
+    },
+    {
+      "name": "node-check",
+      "cmd": [
+        "node",
+        "--check",
+        "/tmp/kin-py-U9NE3j/repo/teams/build/outputs/2026-11-29T06-18-41/door-return-not-capped.mjs"
+      ],
+      "cwd": "/tmp/kimi-r87-return-cap-fresh",
+      "rc": 0
+    },
+    {
+      "name": "main",
+      "cmd": [
+        "node",
+        "--test",
+        "/tmp/kin-py-U9NE3j/repo/teams/build/outputs/2026-11-29T06-18-41/door-return-not-capped.mjs"
+      ],
+      "cwd": "/tmp/kimi-r87-return-cap-fresh",
+      "rc": 1
+    }
+  ],
+  "main": "0c4733a3493b9d92b7dbc2437dbe9ea762b8bdb5",
+  "finished_unix": 1795939873.4976823
+}

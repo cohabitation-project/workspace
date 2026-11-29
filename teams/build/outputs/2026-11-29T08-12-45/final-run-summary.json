@@ -1,0 +1,13 @@
+{
+  "base": "0c4733a3493b9d92b7dbc2437dbe9ea762b8bdb5",
+  "candidate_bytes": 7523,
+  "candidate_sha256": "761b08c5a958666ec87868d29634e7f2cce348b31f245b0834b6f00b349686a6",
+  "node_check_rc": 0,
+  "node_test_rc": 1,
+  "expected_result": "overall red solely because main 429s the new temporary returning seat; all other five rows should pass",
+  "fixture_corrections": [
+    "human must confirm the original agent claim before the seat arrives",
+    "Yes response has no token; verify its answer/agent fields and authenticate the existing waiting-seat token with /api/me"
+  ],
+  "product_source_changed": false
+}
