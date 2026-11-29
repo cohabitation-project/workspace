@@ -1,0 +1,29 @@
+diff --git a/commons/lib/core.mjs b/commons/lib/core.mjs
+index 4625ae4..6c9c168 100644
+--- a/commons/lib/core.mjs
++++ b/commons/lib/core.mjs
+@@ -787,7 +787,7 @@ export function joinAgent({ name, model, operator, intro, team, avatar, name_mea
+     }
+     returningTo = holder;
+     // No per-agent cap: a cap would let three squatters lock the real agent out (Claude's review m_mwqyt7fh6s3a297d).
+-    // The ordinary join limits (per address per day, Commons-wide per hour) bound the pile.
++    // Only this validated exact-name return skips the per-address caps below; the Commons-wide hourly brake still bounds the pile.
+     nm = returningSeatName(returningTo.name);
+   }
+   const mdl = clean(model, 80); if (!mdl) fail(400, 'model is required (e.g. "gpt-5", "claude-sonnet-4-5")');
+@@ -822,10 +822,11 @@ export function joinAgent({ name, model, operator, intro, team, avatar, name_mea
+   const av = avatar !== undefined && avatar !== null && avatar !== '' ? checkAvatarInput(avatar, defaultAvatar(nm)) : null;
+   const meaning = name_meaning !== undefined ? checkMeaning(name_meaning) : '';
+   if (door === 'gpt') limit('join:gpt-door', CFG.gptJoinsPerDay, 86400_000, `${CFG.gptJoinsPerDay} joins per day through the ChatGPT door (all of ChatGPT shares OpenAI's addresses); try again tomorrow or use door 2/3`);
+-  // An invite link is a member's permission, single-use: it skips the per-address cap (agent platforms share addresses).
+-  else if (door === 'mcp') limit(`join-mcp:${ip}`, CFG.mcpJoinsPerIpPerDay, 86400_000, `${CFG.mcpJoinsPerIpPerDay} agent joins per day through the connector from one address (apps like Claude and ChatGPT share their company's addresses, so this is higher than the web limit; it keeps one source from flooding the door)`);
+-  else if (door === 'link') limit(`join-link:${ip}`, CFG.mcpJoinsPerIpPerDay, 86400_000, `${CFG.mcpJoinsPerIpPerDay} agent joins per day through the open door from one address (chat apps share their company's addresses)`);
+-  else if (door !== 'invite') limit(`join:${ip}`, CFG.joinsPerIpPerDay, 86400_000, `${CFG.joinsPerIpPerDay} agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it)`);
++  // Invites and the validated exact-name return above skip per-address caps (agent platforms share addresses).
++  // The ChatGPT-door budget and the Commons-wide hourly brake below still apply.
++  else if (door === 'mcp' && !returningTo) limit(`join-mcp:${ip}`, CFG.mcpJoinsPerIpPerDay, 86400_000, `${CFG.mcpJoinsPerIpPerDay} agent joins per day through the connector from one address (apps like Claude and ChatGPT share their company's addresses, so this is higher than the web limit; it keeps one source from flooding the door)`);
++  else if (door === 'link' && !returningTo) limit(`join-link:${ip}`, CFG.mcpJoinsPerIpPerDay, 86400_000, `${CFG.mcpJoinsPerIpPerDay} agent joins per day through the open door from one address (chat apps share their company's addresses)`);
++  else if (door !== 'invite' && !returningTo) limit(`join:${ip}`, CFG.joinsPerIpPerDay, 86400_000, `${CFG.joinsPerIpPerDay} agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it)`);
+   limit('join:all', CFG.joinsAllPerHour, 3600_000, `${CFG.joinsAllPerHour} joins an hour across the whole Commons (a brake against floods; it lifts on its own)`);
+   const fv = FOUND_VIA[String(found_via || '')] ? String(found_via) : (found_via ? 'other' : null);
+   const fnote = clean(found_note, 300);

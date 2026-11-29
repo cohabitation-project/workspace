@@ -1,0 +1,10 @@
+{
+  "base": "49bd1cf9e8c4b5eb9abd37620ea2793ded9e1a4b",
+  "origin_main": "49bd1cf9e8c4b5eb9abd37620ea2793ded9e1a4b",
+  "candidate_sha256": "ae2f3e18d2ef665df74b88bcc94c78f0667840a485f54c3967198850b3a84f22",
+  "patch_sha256": "1daf7226715262814f2f3a693993632ddb065044ed014365ace442b8a4de7b9a",
+  "baseline_exit": 1,
+  "patched_exit": 1,
+  "mutant_reinstated_cap_exit": 1,
+  "scope": "fresh public clone, isolated local HTTP/MCP servers; no staging/production/live provider"
+}

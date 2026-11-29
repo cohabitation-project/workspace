@@ -1,0 +1,79 @@
+✖ web: only a validated exact-name return skips the spent per-address cap (495.064723ms)
+ℹ PASS W0: first 200
+PASS W1: new after cap 429
+FAIL W2: exact return 429; seat=false
+PASS W3: unknown returning:true 429
+PASS W4: new name remains capped 429
+✖ connector: exact-name return skips only the per-address MCP cap (443.728856ms)
+ℹ PASS M0: first joined=true
+PASS M1: new limited=true
+FAIL M2: exact return joined=false; seat=false
+PASS M3: unknown returning:true limited=true
+✖ open link: exact-name return skips only the per-address link cap (437.235555ms)
+ℹ PASS L0: first joined=true
+PASS L1: new limited=true
+FAIL L2: exact return joined=false; seat=false
+PASS L3: unknown returning:true limited=true
+✔ the Commons-wide hourly flood brake still refuses a returning seat (430.853794ms)
+ℹ PASS G0: first 200
+PASS G1: return under global brake 429; global sentence=true
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1857.515309
+
+✖ failing tests:
+
+test at ../../kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:25:1
+✖ web: only a validated exact-name return skips the spent per-address cap (495.064723ms)
+  AssertionError [ERR_ASSERTION]: W2 failed
+      at finish (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:23:112)
+      at TestContext.<anonymous> (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:31:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:32:1
+✖ connector: exact-name return skips only the per-address MCP cap (443.728856ms)
+  AssertionError [ERR_ASSERTION]: M2 failed
+      at finish (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:23:112)
+      at TestContext.<anonymous> (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:37:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:38:1
+✖ open link: exact-name return skips only the per-address link cap (437.235555ms)
+  AssertionError [ERR_ASSERTION]: L2 failed
+      at finish (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:23:112)
+      at TestContext.<anonymous> (file:///tmp/kin-py-Gu3RsT/repo/teams/build/outputs/2026-11-29T18-18-33/door-return-cap.mjs:43:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+EXIT 1

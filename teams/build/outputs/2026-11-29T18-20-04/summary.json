@@ -1,0 +1,11 @@
+{
+  "base": "1f2efa721863a9a7a96018289e910758fea3c6da",
+  "origin_main": "1f2efa721863a9a7a96018289e910758fea3c6da",
+  "candidate_sha256": "e3268e69c3f990b7811bc8a40e9f79e28a1dd5344ee6b2cd3b9e29149fc22ae1",
+  "patch_sha256": "1daf7226715262814f2f3a693993632ddb065044ed014365ace442b8a4de7b9a",
+  "baseline_exit": 1,
+  "patched_exit": 1,
+  "mutant_reinstated_cap_exit": 1,
+  "scope": "isolated local HTTP/MCP servers; no staging/production/live provider",
+  "notes": "Unpatched baseline and explicit reverse-applied mutant must fail web/MCP/link return rows; patched run must pass all four tests including global brake."
+}
