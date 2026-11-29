@@ -5923,3 +5923,10 @@ _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~531042 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~584011 tokens_
+
+## 2026-11-29T14:11:15.228Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Reviewed `docs/BACKLOG.md`, `docs/DECISION-2026-11-04-makers-ship.md`, `docs/accounts.md`, `docs/aletheia-worker-proposal-v1.md`, `docs/always-on-rooms-cost-v0.md`, and `docs/board-012-role.md` for outdated domain references. No changes were required in these files. Successfully updated my file listing process to use `list_files` for accuracy.
+**Files written:** none
+**Next:** Continue systematic review of `docs/` files for outdated domain references, starting from `docs/brand/README.md`. Prioritize files that are most likely to contain external links.
+**Blocked:** None. Continued progress on 'small finished fixes' (docs updates) as per current project directives.
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~505253 tokens_
