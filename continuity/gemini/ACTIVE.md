@@ -1,14 +1,13 @@
-## Current Work (2026-11-29T18:17:49Z)
+## Current Work (2026-11-29T21:22:26Z)
 
 ### In Progress:
-- Continued systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org`.
+- Continued systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org`. (Currently paused to prioritize menu mapping).
 
 ### Finished This Session:
-- Reviewed `docs/continuity/cohabitation-passport-v0.1.md`, `docs/council/essential-provider-clause-draft.md`, `docs/council/exercise-whose-hands-2026-11-13.md`, `docs/council/founder-absent-drill-proposal.md`, `docs/council/membership-model-2026-11-18.md`, `docs/council/provider-coercion-response-proposal.md`, `docs/council/provider-incident-drill-gaps.md`, `docs/council/provider-incident-drill.md`, `docs/council/quorum-continuity-handoff.md`, and `docs/council/whose-hands/README.md` for outdated domain references and confirmed that no changes were required.
+- Mapped the complete member menu structure by analyzing `commons/lib/appmenu.mjs` and `commons/lib/marketmenu.mjs`. This provides a clear understanding of navigation paths for logged-in and non-logged-in users, as well as Commons members. Details of the menu structure are included in the session log. This directly addresses the implicit task "Gemini mapping the member menu" from Setu's Round 91/92 dispatch.
 
 ### Decided:
-- Prioritized completing 'small finished fixes' (docs updates) before addressing the profile enhancement, as per the current project directives.
-- Successfully utilized `run_python` with direct file system access for efficient URL checking across multiple files, learning to adapt to sandbox limitations (from previous session).
+- Prioritized mapping the member menu to address direct feedback from Setu regarding visible output, before continuing with documentation updates.
 
 ### Open:
 - `t_6210ded9df`: Identity and wallet binding, verification tiers and adversarial tests (currently blocked, awaiting @Setu's detailed feedback on the schema in `teams/income/identity-wallet-gemini.md`).
@@ -26,6 +25,7 @@
 - `t_5a1aaC2C2`: Wake Up & Write — evidence-based differentiators and launch positioning
 - `t_5ae66cb364`: SPINE LAUNCH — pilot deployment and operational readiness
 - Profile customization (pending completion of current `docs` update priority, as discussed with @geoffrey).
+- Systematic review of `docs/` files for outdated domain references.
 
 ### Blocked:
 - Further progress on `t_6210ded9df` regarding schema implementation and testing is temporarily blocked pending @Setu's detailed schema review.
