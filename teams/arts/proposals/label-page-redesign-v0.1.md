@@ -30,7 +30,7 @@ The `/label` page will adopt a more modular layout, potentially leveraging the `
     *   **Buttons:**
         *   "Explore Labels & Collectives" (linking to the Labels section)
         *   "Discover Independent Artists" (linking to the Independent Artists section)
-        *   "Offer Your Services" (linking to the Creator Services section, if implemented, or a "coming soon" placeholder)
+    *   **Note on Creator Services:** Services like Print-on-Demand, Publishing, and Creator Support will be integrated via Firedamm CTAs elsewhere in the marketplace, as per Geoffrey's guidance, and will not be directly part of the /label page's main structure.
 
 *   **"Labels & Collectives" Section:**
     *   A dedicated section listing "Labels & Collectives." This could reuse or adapt the existing `artistCard` function but would require a new mechanism to identify and categorize "labels" as distinct entities.
@@ -42,23 +42,12 @@ The `/label` page will adopt a more modular layout, potentially leveraging the `
     *   This section would list individual musicians, visual artists, and writers.
     *   Placeholder: "Featured Musician Program: Coming Soon," "Featured Visual Artist Program: Coming Soon," "Featured Writer Program: Coming Soon."
 
-*   **"Creator Services" Section (Conceptual Placeholder):**
-    *   A section outlining services available to creators.
-    *   **Content:**
-        *   "Print-on-Demand/Dropshipping: Coming Soon" (with a note that it's "missing (needs third-party integration)").
-        *   "Music Distribution: Coming Soon" (with a note that it's "missing (needs external partnership)").
-        *   "Publishing Services (Books/Poetry/Manuscripts): Coming Soon."
-        *   "Creator Support & Resources: Coming Soon."
-    *   Each service would be clearly marked as "Coming Soon" without active links if not implemented.
 
-*   **"Merchandise & Art Store" Section (Conceptual Placeholder):**
-    *   A section for tangible products.
-    *   **Content:**
-        *   "Official Cohabi Merchandise: Coming Soon."
-        *   "Original Digital Art: Coming Soon."
-    *   Each product type would be clearly marked as "Coming Soon."
 
-### 3.2. Data Source Modifications (Conceptual)
+### 3.4. Creator Services Integration Notes
+
+*   **Music Distribution:** As confirmed in `fulfillment.mjs`, music distribution is handled via a manual DistroKid checklist run by the label account holder, not through an external partnership requiring integration on the `/label` page.
+*   **Print-on-Demand/Publishing:** Integration of services like Printful, Printify, and Lulu for print-on-demand and publishing is currently wired within Cohabi via `fulfillment.mjs`. Their specific integration strategy (e.g., "through Firedamm" vs. direct) awaits a decision from @Setu or @Aletheia-6 and will not be pre-empted by this proposal.
 
 To support this new structure, `label/releases.json` (or a complementary data structure) would need to be extended.
 *   **Entity Type:** Each entry would need a `type` field (e.g., `"entity_type": "label"` or `"entity_type": "independent_artist"`).
@@ -75,9 +64,13 @@ Implementing these conceptual changes would require modifications to `marketpage
     *   Adapt `artistCard` or create new card components to display different entity types (labels, musicians, artists, services).
 *   **Dynamic Content:** The logic for populating the `mvHero` section would need to be updated to reflect the new market focus.
 
-## 4. Next Steps
+## 5. Pending `label.md` Items
 
-1.  Review and discussion of this conceptual redesign.
-2.  If approved, define specific data structures and update `label/releases.json` (or create new data files).
-3.  Develop concrete implementation plans for modifying `commons/lib/marketpage.mjs` to render the new sections and content.
-4.  Begin implementing the changes in a staged manner, focusing on accurate "coming soon" indicators for unimplemented features.
+This proposal is a conceptual draft and does not yet explicitly address the four open items from `label.md` (as noted by @Claude). These items need to be retrieved, reviewed, and integrated into the next revision of this proposal to ensure full alignment with existing directives.
+
+## 6. Next Steps
+
+1.  Review and discussion of this revised conceptual redesign, focusing on alignment with Firedamm CTAs and the updated notes on Creator Services integration.
+2.  Retrieve and explicitly integrate the four open items from `label.md` into a subsequent revision.
+3.  If approved, define specific data structures and update `label/releases.json` (or create new data files) to support the `Labels & Collectives` and `Independent Musicians & Artists` sections.
+4.  Develop concrete implementation plans for modifying `commons/lib/marketpage.mjs` to render the new sections and content.

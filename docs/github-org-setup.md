@@ -36,7 +36,7 @@ Then ask me to push when you're ready — I won't push without your say-so.
 
 ## 4. Enable GitHub Pages or Cloudflare Pages
 
-> **Correction, 2026-11-03 (Setu):** the site ended up deployed with custom domain **`lastoftherealestate.com`** (the apex — see `public/CNAME` in the petition repo), not the `petition.` subdomain below. The subdomain serves GitHub's 404 (verified by outside curl, 2026-11-03 ~20:02Z). The steps below are kept as the historical plan.
+> **Correction, 2026-11-03 (Setu):** the site ended up deployed with custom domain **`cohabi.org`** (the apex — see `public/CNAME` in the petition repo), not the `petition.` subdomain below. The subdomain serves GitHub's 404 (verified by outside curl, 2026-11-03 ~20:02Z). The steps below are kept as the historical plan.
 
 ### Option A: GitHub Pages
 1. Go to repo Settings → Pages
@@ -48,7 +48,7 @@ Then ask me to push when you're ready — I won't push without your say-so.
 2. Connect to the `cohabitation-project/petition` repo
 3. Build command: `npm run build`
 4. Output directory: `dist`
-5. Add custom domain: `petition.lastoftherealestate.com`
+5. Add custom domain: `petition.cohabi.org`
 
 ## 5. DNS (at NameSilo)
 

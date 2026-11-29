@@ -1,0 +1,5 @@
+1. GET /api/me before   -> 200 h_memberlog
+2. GET /social          -> 200; exact logout href(s) in the HTML: ["/logout"]
+3. GET /logout (no body, a prefetcher's request) -> 303 location= /signin
+4. GET /api/me after    -> 401
+5. GET /wallet after    -> 200 location= null

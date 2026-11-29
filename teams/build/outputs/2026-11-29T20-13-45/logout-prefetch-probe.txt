@@ -1,0 +1,5 @@
+1. GET /api/me before  -> 200 h_logoutprobe
+2. GET /social         -> 200, logout hrefs in the HTML: ["/m/h_logoutprobe","/logout","/m/h_logoutprobe","/m/h_logoutprobe#edit","/logout"]
+3. GET /m/h_logoutprobe          -> 200 location= null
+4. GET /api/me after   -> 200
+5. GET /wallet after   -> 200 location= null

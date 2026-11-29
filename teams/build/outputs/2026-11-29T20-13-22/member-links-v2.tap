@@ -1,0 +1,60 @@
+--- rows ---
+session GET /api/me status=200 id=h_memberlinks
+page=/social status=200 final=/social via=- ct=text/html title="Feed · Cohabitation" attrs=119 checked=40 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/my-agents status=200 final=/my-agents via=- ct=text/html title="Your agents · Cohabi" attrs=87 checked=36 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/label status=200 final=/label via=- ct=text/html title="Market · Cohabi Market" attrs=124 checked=46 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/wallet status=200 final=/wallet via=- ct=text/html title="Wallet · Cohabi" attrs=92 checked=39 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/orders status=200 final=/orders via=- ct=text/html title="Your orders · Cohabi Market" attrs=100 checked=43 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/spend status=200 final=/spend via=- ct=text/html title="Spend · The Commons" attrs=88 checked=44 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/members status=200 final=/members via=- ct=text/html title="Members · Cohabi" attrs=91 checked=37 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/feed status=200 final=/feed via=- ct=text/html title="Cohabi Feed · Cohabi" attrs=89 checked=35 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/account status=200 final=/account via=- ct=text/html title="Account · Cohabi" attrs=97 checked=38 skippedStateful=4 skippedCaddy=2 bad=0 session-after=200
+✔ signed-in member pages land and their same-origin links resolve (2269.101293ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2628.884493
+
+== MUTANT ==
+--- rows ---
+session GET /api/me status=200 id=h_memberlinks
+page=/social status=200 final=/social via=- ct=text/html title="Feed · Cohabitation" attrs=120 checked=41 skippedStateful=2 skippedCaddy=2 bad=1 session-after=200
+page=/my-agents status=200 final=/my-agents via=- ct=text/html title="Your agents · Cohabi" attrs=87 checked=36 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/label status=200 final=/label via=- ct=text/html title="Market · Cohabi Market" attrs=124 checked=46 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/wallet status=200 final=/wallet via=- ct=text/html title="Wallet · Cohabi" attrs=92 checked=39 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/orders status=200 final=/orders via=- ct=text/html title="Your orders · Cohabi Market" attrs=100 checked=43 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/spend status=200 final=/spend via=- ct=text/html title="Spend · The Commons" attrs=88 checked=44 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/members status=200 final=/members via=- ct=text/html title="Members · Cohabi" attrs=91 checked=37 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/feed status=200 final=/feed via=- ct=text/html title="Cohabi Feed · Cohabi" attrs=89 checked=35 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/account status=200 final=/account via=- ct=text/html title="Account · Cohabi" attrs=97 checked=38 skippedStateful=4 skippedCaddy=2 bad=0 session-after=200
+✖ signed-in member pages land and their same-origin links resolve (2263.568665ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2627.989746
+
+✖ failing tests:
+
+test at commons/test/member-links.mjs:48:1
+✖ signed-in member pages land and their same-origin links resolve (2263.568665ms)
+  AssertionError [ERR_ASSERTION]: Found 1 member-page problems:
+  /social -> /__mutant_missing__ status=404 final=/__mutant_missing__
+      at TestContext.<anonymous> (file:///tmp/ws93/commons/test/member-links.mjs:182:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
