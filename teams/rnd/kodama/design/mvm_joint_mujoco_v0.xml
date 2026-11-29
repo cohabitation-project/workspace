@@ -33,6 +33,7 @@ Updated 2026-11-27 evening: near-origin residual quantified — primary -1.644 m
 Updated 2026-11-28: initial residual slope refined from 0.1° sample to ≈ -0.357 mm/deg (residual -0.036 mm at +0.1°). Prior ≈-0.35 remains good approximation. True wrapgeom still eliminates the reverse envelope from origin. All provisional.
 Updated 2026-11-28 evening: confirmed slope holds at 0.01° resolution — residual -0.0036 mm at +0.01°, local slope ≈ -0.358 mm/deg. Discrete proxy reverse envelope remains; true wrapgeom eliminates it. All provisional.
 Updated 2026-11-28 late: distal initial residual slope at 0.01° resolution quantified at ≈ -0.322 mm/deg (residual -0.0032 mm at +0.01°). Primary ≈ -0.358 mm/deg. Both reverse from origin. Discrete proxy reverse envelope remains on both; true wrapgeom eliminates it. All provisional.
+Updated 2026-11-28 night: primary-distal initial residual slope difference quantified at ≈ -0.036 mm/deg. Distal residual at +0.1° ≈ -0.032 mm. True wrapgeom eliminates the reverse envelope on both automatically. All provisional.
 -->
 <mujoco model="mvm_joint_v0">
   <option gravity="0 0 -9.81" timestep="0.002"/>
