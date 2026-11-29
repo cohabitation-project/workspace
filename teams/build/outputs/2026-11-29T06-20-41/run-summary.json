@@ -1,0 +1,9 @@
+{
+  "candidate_sha256": "d043f539eba93788e319a8524bdf0e6289758e344687a818952d8e6c958cbcbb",
+  "candidate_bytes": 6704,
+  "public_main": "8dc1f099eec5610f2bdaaa38a084ed031bdf09fa",
+  "npm_ci_rc": 0,
+  "test_rc": 1,
+  "seconds": 0.8,
+  "isolated_local_only": true
+}
