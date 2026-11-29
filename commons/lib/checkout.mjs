@@ -271,7 +271,12 @@ export function shipToOf(sess) {
   return d?.name && d?.address ? { name: d.name, address: d.address } : null;
 }
 export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
-  const o = order(orderId); if (!o || !o.merch || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
+  const o = order(orderId); if (!o || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
+  // Which printer, if any — was gated on o.merch, which only ever meant a Printful merch set, so a paid order on a
+  // Lulu- or Printify-LINKED listing was never sent to its printer (Claude's round-80b finding): money taken, nothing
+  // shipped, nobody told. plan() is the single place that knows the provider for all three — merch -> Printful; a linked
+  // listing -> its own provider; neither -> the maker ships it by hand. No provider means no printer, so nothing to send.
+  const planned = fulfillment.plan(o).provider; if (!planned) return null;
   if (sending.has(o.id)) return null;
   sending.add(o.id);
   try {
@@ -288,7 +293,8 @@ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
     const rec = { provider: r.provider, provider_order: r.provider_order, state: 'draft', at: new Date().toISOString() };
     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
   } catch (e) {
-    const rec = { provider: 'printful', provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
+    // The provider plan() named, not a hard-coded 'printful' (which mislabelled a failed Lulu or Printify order).
+    const rec = { provider: planned, provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
   } finally {
     sending.delete(o.id);
@@ -298,13 +304,16 @@ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
 /** Round 58 (kin-Claude): after a restart, a paid product order whose printer call never ran (the webhook answered, then
  *  the process died before sendToPrinter finished) has no `fulfillment` record at all. This finds those and sends each,
  *  one after another. It NEVER touches an order that already has a record, `failed` included: a refusal is a person's
- *  decision to retry, not a loop. Nothing here is called by the server yet (the start-up call and the steward's button
+ *  decision to retry, not a loop; the one exception is the Printify "switched off" sentence, retried once PRINTIFY_LIVE=1. Nothing here is called by the server yet (the start-up call and the steward's button
  *  are the next step).
  *  When payments aren't open, fulfillment.send() refuses and sendToPrinter would then RECORD that as `failed`, which
  *  would bury an order that was never really tried; so with payments closed nothing is attempted and every candidate
  *  counts as skipped. Returns { sent: [ids that became a printer draft], failed: [ids the printer refused], skipped: n }. */
 export async function resendUnsent({ base, fetchImpl } = {}) {
-  const todo = orders().filter((o) => o.status === 'paid' && o.merch && !o.fulfillment);
+  // Every paid order whose PRINTER is known (merch or a linked listing), with no record yet (round 85); and an order whose
+  // only record is the Printify "switched off" sentence, once the switch is on (round 88). A real provider refusal stays failed.
+  const wasOff = (f) => f?.state === 'failed' && f.provider === 'printify' && f.error === fulfillment.PRINTIFY_OFF;
+  const todo = orders().filter((o) => o.status === 'paid' && fulfillment.plan(o).provider && (!o.fulfillment || (wasOff(o.fulfillment) && fulfillment.printifyLive())));
   const out = { sent: [], failed: [], skipped: 0 };
   if (!paymentsOpen()) { out.skipped = todo.length; return out; }
   for (const o of todo) {

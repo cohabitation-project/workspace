@@ -44,7 +44,7 @@ const attempt = async (o) => { calls = []; try { return { ok: true, r: await qui
 test('open payments in test mode and connect the three pipes with fake keys', () => {
   Object.assign(process.env, { COMMONS_PAYMENTS: 'stripe', STRIPE_SECRET_KEY: 'sk_test_reject_only',
     PRINTFUL_TOKEN: 'x', PRINTFUL_STORE_ID: 'x', PRINTFUL_API_URL: 'https://printful.invalid',
-    PRINTIFY_TOKEN: 'x', PRINTIFY_SHOP_ID: 'x', PRINTIFY_API_URL: 'https://printify.invalid',
+    PRINTIFY_LIVE: '1', PRINTIFY_TOKEN: 'x', PRINTIFY_SHOP_ID: 'x', PRINTIFY_API_URL: 'https://printify.invalid',
     LULU_CLIENT_KEY: 'x', LULU_CLIENT_SECRET: 'x', LULU_API_URL: 'https://lulu.invalid' });
   const s = ful.status(); assert.equal(s.printful.connected, true); assert.equal(s.printify.connected, true); assert.equal(s.lulu.connected, true);
 });
