@@ -167,6 +167,12 @@ export function buySpec(listingId, key, { color = null, size = null } = {}, prod
     title: `${shortTitle(it.title)}${kind === 'colors' ? `, ${color}` : ''}, ${sizeOf(v)}`, price: row.pays, printful_cost: row.printful,
     placement: p.placement, area: v.area || p.area, pos: { ...it.pos }, art: s.art, listing: s.listing };
 }
+/** buySpec priced from a FRESH Printful read, for the moment money is about to move (round 90). The six-hour cache can hold
+ *  a cost Printful has since raised; quote() and the product page stay on the cache, but starting a checkout asks again.
+ *  A read that fails passes Printful's own 502 ("The print partner isn't answering right now...") through, so nobody pays blind. */
+export async function buySpecFresh(listingId, key, sel) {
+  return buySpec(listingId, key, sel, await printful.products({ fresh: true }));
+}
 /** The print file and position for a paid order, worked out the same way the approved photo was (tick()). Async: it may
  *  make the PNG copy Printful needs. base is the public address Printful fetches the art from. */
 export async function printFile(spec, base) {

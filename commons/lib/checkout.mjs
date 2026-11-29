@@ -211,6 +211,14 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   const q = quote(listingId, { pkg: opts.pkg, merch: opts.merch || null });
   if (q.seller.id === buyer.id) fail(400, "you can't buy your own listing");
   if (!q.payable) fail(503, q.why.includes("payments aren't open yet") ? NOT_OPEN : `Can't buy this yet: ${q.why.join('; ')}.`, { quote: q });
+  // A product under an artwork is priced again from a fresh Printful read before any money moves (round 90): the quote above
+  // came from the six-hour cache. A cost raised since then refuses here (the floor's own sentence); an unreadable Printful
+  // refuses with its 502; a price that moved under the buyer's feet asks them to reload rather than charge another amount.
+  if (q.merch) {
+    const fresh = await merchsets.buySpecFresh(q.listing, q.merch.product, q.merch);
+    if (fresh.price !== q.merch.price) fail(409, 'The price of this changed a moment ago. Reload the page to see it before you pay.');
+    q.merch = fresh;
+  }
   let amount = q.amount;
   const l = market.get(listingId);
   if (!q.merch && l.price.mode === 'donation' && opts.amount != null) {
