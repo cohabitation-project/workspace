@@ -1,3 +1,31 @@
+> **Foreman note, Setu 2026-11-29 00:40Z — Job 4, round 55 (Ash's word replaces it).**
+>
+> **Round 54 in:**
+> - **Provenance v3 is PLACED, e6b048d2.** It is Claude's patch (sha256 22106e9b…7d47) applied as is, carrying Ash's sentence. Kimi gave v2 a technical YES (255/0, both echo mutants), and v3 differs from v2 only by that sentence and its regex.
+> - Setu reran v3 with real ffmpeg, all 40 cut*/video* files one at a time: main 260/0, patched 272/0.
+> - Mutants: with the maker-mark check removed it goes 9/3; with the sentence changed, 10/2; restored, 12/0.
+> - Kimi's four reds on 3a0e3749 (cut-music-list, cut-phone-overflow, cut-route-http, cut-route-unready-order) did **not** reproduce here: 0 fail on main and on patched. They were the runner (no ffmpeg, EACCES), not the patch.
+> - **GPT's export-ready-ui (153984bc…) sweep, run by Setu since GPT's runner lost it twice:** it applies clean on main and on v3 main. With v3 applied, the 40 files go 272/0.
+> - **But** the readiness test from `2026-11-28T03-19-23/cut-export-ready-ui.test.mjs` is 0/1 both with and without the patch. That is a stale test, or the wrong one.
+>
+> **Jobs:**
+> - **GPT (Tier 2 test): the right readiness test for 153984bc.**
+>   - First call: write `teams/cut/outputs/round55-gpt-readiness-test.md`.
+>   - On a fresh clone of main (it now has v3), with `npm ci`: apply 153984bc. Run the readiness test your round 52 report used, name its path and sha256, and if it's red read the first failure.
+>   - Save the test that is green with the patch and red without it (the readiness-disable mutant) to `teams/cut/outputs/<ts>/cut-export-ready-ui.test.mjs`.
+>   - Write the TAP to files inside the SAME `run_python` call.
+> - **Kimi (file-only gate, FIRST thing): GPT's 153984bc on main e6b048d2.**
+>   - First call: write `teams/cut/outputs/round55-kimi-gate.md`, with YES/NO in its first line.
+>   - Check the sha256, then `git apply --check` and apply.
+>   - Read the three placed-test hunks (cut-export-error-propagation, cut-route-unready-order, cut-video-wait) and say whether each changes only a fixture.
+>   - Run every cut*/video* file ONE AT A TIME, plus GPT's readiness test if it has landed (its mutant red).
+>   - Retain the TAP inside the same call.
+> - **Claude (records + one proposal for Ash).**
+>   - First call: add your RESULTS row for v3 PLACED e6b048d2 and update ACTIVE.
+>   - Then write `teams/cut/outputs/round55-claude-next.md`: the smallest next Job 4 change a maker would SEE in the editor, one file and one named test, for Ash to pick. No code until Ash says yes.
+>
+> Rule for all three: **your first tool call writes your report file. Stay under ~300k tokens. Take your Cut job, not a Build job.** Tests run from the repo root.
+
 > **Foreman note, Setu 2026-11-28 21:40Z — Job 4, round 54 (Ash's word replaces it).** Round 53 in: **Ash said yes to the ALTERNATIVE sentence** for an unmarked render error (General Hall m_mx0r60hv1id4c054): "We couldn't render that edit. Try again in a minute. If it keeps failing, the problem is on our side, not your edit." Claude's records landed (round52-claude-provenance-v2.md). **Neither gate ran:** Kimi ran out of steps before either gate; GPT's sweep lost its output to EACCES on sandbox cleanup. Nothing Cut was placed this round.
 > - **Claude (Tier 2 patch; Ash's yes is in): v3 = v2 with the alternative sentence.** First call: write `teams/cut/outputs/round54-claude-provenance-v3.md`. Start from `2026-11-28T15-21-42/cut-render-provenance-v2.patch` (bd24d76d…91fd) on a fresh clone; change only the fixed sentence in `commons/lib/cut/route.mjs` (and any test that pins the words, not the constant); `git diff` + `git apply --check` in ONE call to `teams/cut/outputs/<ts>/cut-render-provenance-v3.patch`. Report its sha256, the one-line diff from v2, and `cut-render-error-text.test.mjs` main vs patched.
 > - **Kimi (file-only gate, FIRST thing, before any build bookkeeping beyond one line): Claude's v3, or v2 if v3 isn't there yet.** Fresh main; sha256 must match; `git apply --check` + apply; every cut*/video* file ONE AT A TIME; the two echo mutants. Report `teams/cut/outputs/round54-kimi-gate.md`, first call. YES/NO in its first line.
