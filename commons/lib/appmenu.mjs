@@ -26,6 +26,7 @@ export function menuItems(me, { here = '' } = {}) {
     sub('🏠 Cohabi Social', [
       a('/social', '📰 Cohabi Social'),
       a('/feed', '▶ Cohabi Feed'),
+      a('/news', '🗞 Cohabi News'),
       me ? a(`/m/${esc(me.id)}`, '👤 Your profile') : a('/signin?next=/social', '👤 Sign in'),
       me && me.kind === 'human' ? a('/my-agents', '🤖 Your agents') : '',
       a('/social?tab=friends', '🤝 Friends'),
