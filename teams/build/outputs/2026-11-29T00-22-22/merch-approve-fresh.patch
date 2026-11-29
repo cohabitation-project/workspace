@@ -1,0 +1,107 @@
+diff --git a/commons/lib/merchsets.mjs b/commons/lib/merchsets.mjs
+index e939780..7e46ac5 100644
+--- a/commons/lib/merchsets.mjs
++++ b/commons/lib/merchsets.mjs
+@@ -187,8 +187,8 @@ function mine(member, listingId) {
+   if (!art) fail(400, 'Add the picture of your art to this listing first. The products print that picture.');
+   return { l, art };
+ }
+-async function productOf(key) {
+-  const p = (await printful.products()).find((q) => q.key === key);
++async function productOf(key, { fresh = false } = {}) {
++  const p = (await printful.products({ fresh })).find((q) => q.key === key);
+   if (!p) fail(400, 'That product is not offered right now.'); return p;
+ }
+ function setFor(l, art, member) {
+@@ -254,7 +254,9 @@ export async function requestPhoto(member, listingId, key, option) {
+ export async function approve(member, listingId, key) {
+   const { l } = mine(member, listingId); const it = sets[l.id]?.items?.[key];
+   if (!it) fail(404, 'Save this product first.');
+-  const p = await productOf(key); const opts = optionsOf(p, it); const pk = posKey(it.pos);
++  // A fresh read (round 85): the six-hour cache can hold a cost Printful has already raised, and this is the last
++  // moment before buyers see the price. A failed fresh read refuses the approval ("try again") rather than approve blind.
++  const p = await productOf(key, { fresh: true }); const opts = optionsOf(p, it); const pk = posKey(it.pos);
+   // The floor is checked here again, not only when the draft was saved: the saved price can be under it anyway (a set
+   // written before this check existed, or a file edited by hand), and approving is the last moment before buyers see it.
+   const vs = chosen(p, it); if (vs.length) checkFloor(p, vs, it.price);
+diff --git a/commons/lib/printful.mjs b/commons/lib/printful.mjs
+index 8b0ee93..0ad63f7 100644
+--- a/commons/lib/printful.mjs
++++ b/commons/lib/printful.mjs
+@@ -91,12 +91,14 @@ let cache = null; let cacheAt = 0; let failAt = 0;
+ // A partial read (some products answered, one hiccupped) is served inside RETRY_MS too, but never becomes the cache.
+ let partial = [];
+ export function resetCache() { cache = null; cacheAt = 0; failAt = 0; partial = []; tasks.clear(); recent.length = 0; }
+-export async function products() {
++export async function products({ fresh = false } = {}) {
++  // fresh: ask Printful again even inside the six-hour window, for a decision that spends or promises money (approving a
++  // product, DeepSeek round 85). A stale answer is never used for it: a failure is the honest "try again" below.
+   const now = Date.now();
+-  if (cache && now - cacheAt < FRESH_MS) return cache;
++  if (!fresh && cache && now - cacheAt < FRESH_MS) return cache;
+   // Inside the retry window Printful is not asked again: a good list is still served (it just isn't fresh), and with
+   // no good list there is nothing honest to show but the sentence below.
+-  if (failAt && now - failAt < RETRY_MS) { if (cache) return cache; if (partial.length) return partial; transient(502, COLD); }
++  if (!fresh && failAt && now - failAt < RETRY_MS) { if (cache) return cache; if (partial.length) return partial; transient(502, COLD); }
+   const out = []; let hiccup = false;
+   for (const { key, id } of curated()) {
+     try {
+@@ -126,7 +128,7 @@ export async function products() {
+   // after RETRY_MS. A partial answer, or a good list from before, is still worth showing (nothing is thrown for those).
+   // A complete read that finds nothing is a real answer (every product discontinued, say): [] and a re-read after
+   // RETRY_MS; curated() already refuses a list that cannot be read at all.
+-  if (hiccup) { failAt = Date.now(); partial = out; const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
++  if (hiccup) { failAt = Date.now(); partial = out; if (fresh) transient(502, COLD); const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
+   if (!out.length) { failAt = Date.now(); return out; }
+   cache = out; cacheAt = Date.now(); failAt = 0; partial = [];
+   return out;
+diff --git a/commons/test/merch-approve-stale.mjs b/commons/test/merch-approve-stale.mjs
+index b753987..96333da 100644
+--- a/commons/test/merch-approve-stale.mjs
++++ b/commons/test/merch-approve-stale.mjs
+@@ -92,29 +92,29 @@ test('A: when the product list is read again after Printful raises a size, appro
+   } finally { srv.close(); }
+ });
+ 
+-// TODO, and named in cents: inside printful's six-hour freshness window approve() reads the OLD cost, so the refusal
+-// above does not happen — and the buyer's quote reads the same old list, so the sale goes through at the OLD upcharge.
+-// The maker is charged Printful's new cost and paid the old price: -99¢ on one 18×24, not the -2¢ case A measures.
+-test.todo('B: a product list up to six hours old approves and sells the 18×24 at $12.68 against a $13.00 Printful cost: -99¢ (gap: no fresh read at approve or buy time)', async () => {
++// Round 85 (DeepSeek): approve() now asks Printful AGAIN even inside the six-hour window, so the stale-approval case
++// below cannot happen. The -99c arithmetic is kept as what the refusal prevents, measured with the module's own money().
++test('B: inside the six-hour window approve() reads Printful again, so a raised cost is refused and the -99c sale cannot be approved', async () => {
+   const prices = { ...START };
+   const { srv, url } = await standin(prices);
+   try {
+-    const s = await drafted(prices, 9.68, url); // saved: this populates the six-hour cache with $9.00 / $12.00
++    const s = await drafted(prices, 9.68, url); // saved: this fills the six-hour cache with $9.00 / $12.00
+     prices['18×24'] = RAISED['18×24']; // Printful raises it; NO resetCache: this is the ordinary five-hours-later case
+-    const approved = await s.merchsets.approve(s.maker, s.id, 'poster');
+-    assert.equal(approved.status, 'approved', 'today: approve() approves at $9.68 on the stale list');
++    const stale = s.printful.cachedProducts();
++    assert.equal(stale[0].variants.find((v) => v.size === '18×24').price, 12, 'the cached list really is stale ($12.00)');
+ 
+-    // The buyer's page: buySpec with its default 4th argument, printful.cachedProducts() (checkout.mjs:171 does this).
+-    const spec = s.merchsets.buySpec(s.id, 'poster', { size: '18×24' });
+-    assert.equal(spec.price, 12.68, 'today: the 18×24 is sold for the old $12.68');
++    const refused = await refusal(() => s.merchsets.approve(s.maker, s.id, 'poster'));
++    assert.equal(refused.status, 400, `approve() refuses on the fresh cost (got: ${refused.ok ? 'an approval' : refused.text})`);
++    assert.match(refused.text, /The lowest price that pays you on every size is \$9\.71\./);
++    const onDisk = JSON.parse(fs.readFileSync(path.join(s.D, 'merch', 'sets.json'), 'utf8'));
++    assert.equal(onDisk[s.id].items.poster.status, 'draft', 'and it is still a draft on disk, so no buyer can see the old price');
++    assert.equal(s.printful.cachedProducts()[0].variants.find((v) => v.size === '18×24').price, 13,
++      'and the list the buyer\'s quote reads is now the fresh one ($13.00), not the stale $12.00');
+ 
+-    // The truth Printful now charges, and what that sale costs the maker (pays $12.68, cost $13.00, card fee on $12.68):
++    // What the refusal prevents, in the module's own arithmetic: the old $12.68 sale against a $13.00 cost earns -99c.
+     const truth = [{ key: 'poster', id: 71, title: 'poster', placement: 'front', area: { width: 3000, height: 4000 },
+       variants: Object.entries(RAISED).map(([size, price], i) => ({ id: 5000 + i, name: size, size, price: Number(price), area: { width: 3000, height: 4000 }, dpi: 300 })) }];
+-    // money() prices the buyer from the list it is given, so to price the STALE sale ($12.68: $9.68 + the old $3.00
+-    // upcharge) against the RAISED cost, ask it what price yields that same $12.68 paid: $12.68 - $4.00 = $8.68.
+-    const row = s.merchsets.money(truth[0], truth[0].variants, 8.68).find((r) => r.size === '18×24');
+-    assert.equal(row.pays, 12.68, 'the buyer pays $12.68');
+-    assert.equal(row.earns, -0.99, 'and the maker is out 99¢ on that one sale');
++    assert.equal(s.merchsets.money(truth[0], truth[0].variants, 8.68).find((r) => r.size === '18×24').earns, -0.99,
++      'the stale $12.68 sale would have cost the maker 99c on that one 18×24');
+   } finally { srv.close(); }
+ });

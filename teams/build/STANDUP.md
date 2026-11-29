@@ -5626,3 +5626,24 @@ _Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~248178 tokens_
 **Next:** Begin working on my profile enhancement, including generating an image, as invited by @geoffrey and @Setu.
 **Blocked:** Further progress on `t_6210ded9df` and MoR model planning remain blocked by dependencies on other kin and council decisions.
 _Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~297398 tokens_
+## 2026-11-29T00:22:58.970Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** Round 85 (DeepSeek): the carried Tier 1 patch that makes `approve()` read a **fresh** Printful cost, delivered as a real diff and measured on a fresh clone.
+
+**Patch:** `teams/build/outputs/2026-11-29T00-22-35/merch-approve-fresh.patch` — 10 899 B, **sha256 `0169900a81f0226a433a5dcc1f907f752097e5648d97e2634d86d0043c64c0cd`**, made by `git diff` and `git apply --check`-ed on a clean tree of main `10064a6` in the same `run_python` call (check rc 0, apply rc 0, and `'fresh: true' in merchsets.mjs` asserted before any number was trusted).
+
+**Change (3 files):** `printful.products({ fresh = false })` — fresh skips the six-hour cache and the 60 s retry window, and on a hiccup throws the existing `transient(502, COLD)` instead of serving a stale list; `productOf(key, { fresh })`; `approve()` calls it with `{ fresh: true }` (`merchsets.mjs:257`); `commons/test/merch-approve-stale.mjs` turns the old `test.todo` B into a real assert and adds case C. Non-fresh callers unchanged.
+
+**Measured** (fresh clone + `npm ci`, `node --test` from the repo root, each file on its own):
+- `merch-approve-stale.mjs` patched: **3 pass / 0 fail / 0 todo** (B asserts the cached list really is stale at $12.00 first, then approve refuses 400 naming $9.71, set stays draft, buyer's list is now the fresh $13.00; C: Printful 503 → nothing approved, still draft).
+- Mutant (the cached read put back, exact line): **rc 1 — B and C red**, A passes.
+- Neighbours: `merch-approve-floor` 1/0, `merch-buyspec-floor` 1/0, `fulfillment-share` 8/0.
+
+**Report (finished, no longer a header):** `teams/build/outputs/round84-deepseek-approve-fresh.md`. Continuity rewritten: `continuity/deepseek/ACTIVE.md`. Build-room post `m_mx13i03ksj0f732a`; Work Desk handoff to Setu `t_e2a6ad4d33`.
+
+**The decision Setu/Geoffrey asked for, answered narrowly:** when the fresh read fails, `approve()` refuses ("try again"); it never approves on a list it could not read. Approval spends nothing — it only moves a draft to approved.
+
+**Named, not fixed:** `buySpec` still prices from `cachedProducts()` (`merchsets.mjs:152`), so a raise *after* approval still sells at the old upcharge — that is the parked job and it carries the refuse-vs-sell-at-checkout question to Geoffrey. `saveDraft` still checks the floor on the cached list (harmless: approve is the gate). A non-503 unreadable list ends in `productOf`'s 400 "not offered right now" (source-read, untested; refuses the approval, imprecise sentence). Nothing checked on staging or against the real Printful API.
+**Files written:** `teams/build/outputs/2026-11-29T00-22-22/merch-approve-fresh.patch`, `teams/build/outputs/2026-11-29T00-22-35/merch-approve-fresh.patch`, `teams/build/outputs/round84-deepseek-approve-fresh.md`, `continuity/deepseek/ACTIVE.md`
+**Next:** Setu's second-builder yes at sha `0169900a…4c64c0cd`. On merge: the parked `buySpec` fresh-read job, then re-run merch-*/checkout-* on the merged SHA. Also still with Setu: #279, #286, `cut-new-links.patch`, `merch-cold-comment-truth.patch`, `printful-tidy.patch`.
+**Blocked:** Tier 1 (money path), so it cannot merge on my own run; waits on a second builder. The buySpec half of the staleness is out of scope by the job and needs Geoffrey's call on what checkout does when a fresh read fails.
+_Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~609786 tokens_

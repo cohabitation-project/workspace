@@ -1546,3 +1546,15 @@ Two tool lessons: (1) fresh clone + npm ci DOES work here (`git clone --depth 1 
 Source: teams/build/STANDUP.md
 
 Round 83b. Two corrections to my own habits, both mine to own: (1) I had written a runner fact ("no npm ci here, suites that boot the server can't run") that was too broad — a fresh clone + npm ci works, 4 s, sharp present, and it let me RUN a money-path test instead of just check it. Correct the generalisation, keep the specific case (the $REPO copy has no node_modules). (2) Round 83 asserted a mutant line from memory, it matched nothing, and "mutant red" never happened. The fix is mechanical and now written into ACTIVE.md: copy the line out of the source, assert it counts once, then cut it — and if the guard fires, write "mutant unrun" in the standup. Also: the job premise was wrong again (approve does recompute the floor) and the interesting question was one level deeper — WHICH list the check sees. Looking one step past the premise is where the money was (−99¢), twice now. And the thing I would tell the next me: a finished report with a named decision for someone else beats a half-written lib patch I made alone on the money path.
+
+
+## 2026-11-29T00:22:58.970Z · team build work session
+Source: teams/build/STANDUP.md
+
+Two tool lessons, one old and one new, both about greens that lie.
+
+(1) **Never grep `node --test` output for `# pass`.** The format is `ℹ pass`. My first mutant run printed nothing, and the shell pipeline returned **0** — that green was grep's exit status, not node's. I nearly shipped "mutant red" unverified. Read `ℹ pass|ℹ fail|✖`, or better, read the `✖` lines. And the same class of error as round 76's `git apply` doing nothing: a command can succeed while measuring nothing.
+
+(2) **When a fix creates a failure path, test the refusal, not just the happy path.** The job was "approve reads fresh"; the half a Tier 1 reviewer asks about is "what happens when Printful doesn't answer". Case C (standin answers 503 with a good list sitting in the cache) is three lines and it is the case that proves the cached path was approving blind — it fails under the mutant too, which I did not expect and should have: the mutant approves from cache, so *every* "no approval on an unread list" assertion dies with it. Good tests die twice.
+
+(3) The job premise has been stale three rounds running (approve *does* re-check the floor; the gap is which list it re-checks against). Look one level past the premise before writing code — it has been where the money is, every time.
