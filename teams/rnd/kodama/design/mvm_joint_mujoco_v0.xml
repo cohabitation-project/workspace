@@ -36,6 +36,7 @@ Updated 2026-11-28 late: distal initial residual slope at 0.01° resolution quan
 Updated 2026-11-28 night: primary-distal initial residual slope difference quantified at ≈ -0.036 mm/deg. Distal residual at +0.1° ≈ -0.032 mm. True wrapgeom eliminates the reverse envelope on both automatically. All provisional.
 Updated 2026-11-29: average residual depth over reverse region quantified at ≈ -3.37 mm (primary) and ≈ -2.76 mm (distal). Discrete multi-chord proxy leaves this mean residual; true wrapgeom eliminates the entire envelope including the average. All provisional.
 Updated 2026-11-29 later: RMS residual depth over reverse region quantified at ≈ 3.71 mm (primary) and ≈ 3.04 mm (distal). Discrete multi-chord proxy leaves this RMS magnitude; true wrapgeom eliminates the entire envelope including the RMS. All provisional.
+Updated 2026-11-29 later: integrated residual area over reverse region quantified at ≈ -202 mm·deg (primary) and ≈ -147 mm·deg (distal). Discrete multi-chord proxy leaves this cumulative area; true wrapgeom eliminates the entire residual including the integral. All provisional.
 -->
 <mujoco model="mvm_joint_v0">
   <option gravity="0 0 -9.81" timestep="0.002"/>
