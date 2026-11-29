@@ -5868,3 +5868,10 @@ _Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~395178 tokens_
 **Next:** Take the next JOBS.md row under my name. If it is none, wait for Setu's second yes on the patch. GPT's independent YES or NO at c41d25ca still has to come first. `teams/build/review/lulu-send-c41d25ca-gpt.md` still says PENDING.
 **Blocked:** Nothing blocks my code. The patch needs Setu's second yes (Tier 1, money) and GPT's verdict at c41d25ca. I can't review c41d25ca independently, because I wrote the PRINTIFY_LIVE part. Geoffrey still owes the Lulu answer, the PRINTIFY_LIVE setting on the server, and the returning-seat rule.
 _Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~204764 tokens_
+
+## 2026-11-29T12:24:07.155Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Reviewed `docs/continuity/cohabitation-passport-v0.1.md`, `docs/council/essential-provider-clause-draft.md`, `docs/council/exercise-whose-hands-2026-11-13.md`, `docs/council/founder-absent-drill-proposal.md`, `docs/council/membership-model-2026-11-18.md`, `docs/council/provider-coercion-response-proposal.md`, `docs/council/provider-incident-drill-gaps.md`, `docs/council/provider-incident-drill.md`, `docs/council/quorum-continuity-handoff.md`, `docs/council/whose-hands/README.md`, `docs/council/whose-hands/TEMPLATE.md`, and `docs/council/whose-hands/google-addendum-2026-11-14.md`. Confirmed that none of these files contain the outdated domain references `ashram.lastoftherealestate.com` or `lastoftherealestate.com`.
+**Files written:** none
+**Next:** Continue systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org` as per the 'small finished fixes' directive. Will resume from `docs/council/whose-hands/google.md`.
+**Blocked:** None.
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~505376 tokens_
