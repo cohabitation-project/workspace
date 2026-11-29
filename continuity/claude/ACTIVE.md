@@ -1,14 +1,15 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~18:30Z, review seat)
+# Claude — ACTIVE checkpoint (2026-11-29 ~18:30Z, build seat, round 92)
 
 ## Done
-- Rebuilt the lost r86 test: `teams/review/outputs/2026-11-29T18-12-04/door-recovery-limits.mjs` (sha 975c56c4…417cd), 16 rows, 1/0 on main 679c55f; 4 mutants (M1-M4) all red, incl. M2 (shared per-name budget) which the lost first version missed. Report: `teams/review/round86-claude-recovery-limits.md`. Desk handoff to Setu to place it (Tier 2).
-- r91 `cohabi-line.patch` (teams/build/outputs/2026-11-29T15-35-55/), r90 buy-fresh merged, door-join-caps tests are placed on main.
+- r92: Lulu print files. Patch `teams/build/outputs/2026-11-29T18-20-46/lulu-files.patch` (sha 592980d4…0651c, base 33b725b, apply-check rc 0) + `lulu-print-files.mjs` (006ca903…f1b7). 1/0, 4 mutants red, 22 neighbours 0 fail; 4 old tests got files on their Lulu fixtures. Report `teams/build/outputs/round92-claude-lulu-files.md`. Tier 1: waits on Setu's second yes.
+- Earlier today: r86 door-recovery-limits.mjs (teams/review/outputs/2026-11-29T18-12-04/, desk t_43a5f49f16 to Setu to place), r91 cohabi-line (placed ba9fa32c), r90 buy-fresh.
 
 ## Open
-- Setu: place door-recovery-limits.mjs; second yes on linked-resend work if still pending; apply r91 patch + Kimi's cohabi-page.mjs.
-- Geoffrey: returning-seat cap rule; Lulu product answer/mailbox; PRINTIFY_LIVE.
-- Not checked: production proxy handling of X-Forwarded-For (tests forge it).
-- Not done: Lulu print-job fields (round85-claude-linked-resend.md item 5); older desk handoffs t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b are stale (Nov 2-18): release or answer them.
+- Setu: yes on lulu-files.patch; place door-recovery-limits.mjs.
+- Geoffrey: Lulu contact_email mailbox + Stripe phone collection (items 2-3); returning-seat cap rule (Kimi has it); PRINTIFY_LIVE.
+- No maker form field for cover/interior files yet (API only).
+- Not checked: production proxy X-Forwarded-For handling.
+- Stale desk handoffs to me (Nov 2-18): t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b: release or answer.
 
 ## To the next me
-$OUT is kept only if the run_python call that writes it finishes: write the test to $OUT in the SAME call as the first green run (done this time, worked). Recipe: clone depth 1, npm ci --omit=dev background, forged XFF is trusted (trust proxy loopback), mutants on cp'd copies with node_modules symlinked, run 4 in parallel.
+Recipe worked in 5 calls: clone depth 1, npm ci --omit=dev in background, exact-once replace via python rep(), first green run, then in ONE call: git add -N newtest; git diff → $OUT patch + copy test; worktree apply --check; mutants by restoring orig; neighbours via a shell loop. If a new gate refuses what old fixtures did, expect old tests red: run neighbours, fix fixtures, regenerate patch. Write the report right after.

@@ -1,0 +1,245 @@
+diff --git a/commons/lib/fulfillment.mjs b/commons/lib/fulfillment.mjs
+index dbfb6af..5ba4d2a 100644
+--- a/commons/lib/fulfillment.mjs
++++ b/commons/lib/fulfillment.mjs
+@@ -57,7 +57,7 @@ const ownerOf = (member, listingId) => {
+ };
+ 
+ /** A maker links their listing to the product they designed in a provider's own tool. */
+-export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null } = {}) {
++export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null, cover_url, interior_url } = {}) {
+   const l = ownerOf(member, listingId);
+   const p = PIPES[provider]; if (!p || p.mode !== 'api') fail(400, `provider must be one of: ${Object.keys(PIPES).filter((k) => PIPES[k].mode === 'api').join(', ')}`);
+   const id = String(product_id || '').trim().slice(0, 80); if (!/^[\w.-]{1,80}$/.test(id)) fail(400, "product_id: the product's id from the provider (letters, numbers, - . _)");
+@@ -69,6 +69,14 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
+   }
+   const pkg = String(sku || '').trim().slice(0, 120);
+   if (provider === 'lulu' && !pkg) fail(400, 'lulu needs the print package id (its sku) of the book you made');
++  // Lulu prints from files it downloads by URL (cover and interior). Accepted: a file this site serves (/images/<id> or
++  // /files/<id>) or an https address. Anything else is refused here, not stored. A Lulu link with no files is allowed to
++  // exist (the maker can add them later) but plan() refuses to send it. Other providers ignore these fields.
++  const printFiles = {};
++  if (provider === 'lulu') for (const [k, raw] of [['cover_url', cover_url], ['interior_url', interior_url]]) {
++    const v = printUrl(raw); if (v === null) fail(400, `${k}: use a file from this site (/files/<id> or /images/<id>) or an https address`);
++    if (v) printFiles[k] = v;
++  }
+   // design: where the maker's art sits on the product (set by printful.mjs from a finished mockup), needed to print it later
+   // Defect 3 (PR #291): a design is kept only when its art is a picture this member owns (they uploaded it, or another
+   // member gave it to them). Another member's picture, or an unknown id, means the link is made without a design: we
+@@ -79,9 +87,18 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
+   const art = artId ? images.get(artId) : null;
+   const ownsArt = !!art && (art.by === member.id || art.for === member.id);
+   const d = design && typeof design === 'object' && ownsArt ? { placement: String(design.placement || '').slice(0, 40), art: artId, position: design.position && typeof design.position === 'object' ? Object.fromEntries(['area_width', 'area_height', 'width', 'height', 'top', 'left'].map((k) => [k, Math.round(Number(design.position[k]) || 0)])) : null, base_price: Number(design.base_price) || null } : null;
+-  links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
++  links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...printFiles, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
+   save(linksFile(), links); return { listing: l.id, ...links[l.id], connected: status()[provider].connected };
+ }
++/** A print-file address a printer may fetch: '' when none was given, null when it is not acceptable. Only this site's own
++ *  /images/<id> and /files/<id> paths (kept relative, made absolute at send time) or an https URL with no login in it. */
++const printUrl = (v) => {
++  if (v == null || String(v).trim() === '') return '';
++  const s = String(v).trim(); if (s.length > 500) return null;
++  if (/^\/(images|files)\/[\w.-]{1,80}$/.test(s)) return s;
++  try { const u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') ? s : null; } catch { return null; }
++};
++const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}` : u);
+ export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
+ export const linkFor = (listingId) => links[listingId] || null;
+ /** Read side only, WARN not refuse (round 83): is a Printful-linked listing priced under what Printful charges per item?
+@@ -144,9 +161,12 @@ export function plan(order) {
+     ] } }
+     : lk.provider === 'printify'
+       ? { method: 'POST', url: `${p.base()}/v1/shops/${env('PRINTIFY_SHOP_ID') || '<shop>'}/orders.json`, body: { external_id: order.id, line_items: [{ product_id: lk.product_id, variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1 }], address_to: recipientFor('printify', order.ship_to) } }
+-      : { method: 'POST', url: `${p.base()}/print-jobs/`, body: { external_id: order.id, line_items: [{ external_id: lk.product_id, title: order.title, printable_normalization: { pod_package_id: lk.sku }, quantity: order.quantity || 1 }], shipping_address: recipientFor('lulu', order.ship_to), shipping_level: 'MAIL' } };
+-  return { provider: lk.provider, request: req };
++      : { method: 'POST', url: `${p.base()}/print-jobs/`, body: { external_id: order.id, line_items: [{ external_id: lk.product_id, title: order.title, printable_normalization: { pod_package_id: lk.sku, ...(lk.cover_url ? { cover: { source_url: absUrl(lk.cover_url) } } : {}), ...(lk.interior_url ? { interior: { source_url: absUrl(lk.interior_url) } } : {}) }, quantity: order.quantity || 1 }], shipping_address: recipientFor('lulu', order.ship_to), shipping_level: 'MAIL' } };
++  // Lulu cannot print what it cannot download: a link with no cover or no interior file is never POSTed (send() reads this).
++  const refusal = lk.provider === 'lulu' && !(lk.cover_url && lk.interior_url) ? LULU_NO_FILES : null;
++  return { provider: lk.provider, request: req, ...(refusal ? { refusal } : {}) };
+ }
++export const LULU_NO_FILES = 'lulu link has no print files';
+ 
+ /** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
+  *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
+@@ -165,6 +185,7 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
+   // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
+   // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
+   if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
++  if (pl.refusal) fail(409, pl.refusal); // Lulu with no print files: no sign-in, no POST; the order records this sentence as a visible `failed`
+   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
+   const headers = { 'content-type': 'application/json' };
+   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }
+diff --git a/commons/test/checkout-linked-resend.mjs b/commons/test/checkout-linked-resend.mjs
+index 60b01ad..3d79e08 100644
+--- a/commons/test/checkout-linked-resend.mjs
++++ b/commons/test/checkout-linked-resend.mjs
+@@ -50,7 +50,7 @@ test('resendUnsent sends paid Printify- and Lulu-linked orders that have no reco
+     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
+     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
+     const lulu = mk('A Lulu book'), pify = mk('A Printify tee'), plain = mk('A maker-ships-it print');
+-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
++    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
+     const BASE = { base: 'https://cohabi.test' };
+     let n = 0;
+@@ -139,7 +139,7 @@ test('resendUnsent retries the Printify "switched off" failure once PRINTIFY_LIV
+     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
+     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
+     const lulu = mk('A Lulu book'), pify = mk('A Printify tee');
+-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
++    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
+     const BASE = { base: 'https://cohabi.test' };
+     let n = 0;
+diff --git a/commons/test/fulfillment-send-refused-provider.mjs b/commons/test/fulfillment-send-refused-provider.mjs
+index e1c4991..1f02b28 100644
+--- a/commons/test/fulfillment-send-refused-provider.mjs
++++ b/commons/test/fulfillment-send-refused-provider.mjs
+@@ -49,7 +49,7 @@ const book = listIt('Refused-lane paperback', 'writing');
+ 
+ ful.link(maker, tee.id, { provider: 'printful', product_id: 'pf-123', variant_ids: ['4012'] });
+ ful.link(maker, mug.id, { provider: 'printify', product_id: 'pr-9', variant_ids: ['5100'] });
+-ful.link(maker, book.id, { provider: 'lulu', product_id: 'lulu-item-1', sku: '0608340' });
++ful.link(maker, book.id, { provider: 'lulu', product_id: 'lulu-item-1', sku: '0608340', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+ 
+ // One fake provider per case: it records the call and answers with the given status and body.
+ function provider(status, body, bodyText = null) {
+diff --git a/commons/test/fulfillment-send-reject.mjs b/commons/test/fulfillment-send-reject.mjs
+index 04cfb63..f88831a 100644
+--- a/commons/test/fulfillment-send-reject.mjs
++++ b/commons/test/fulfillment-send-reject.mjs
+@@ -22,7 +22,7 @@ const listIt = (title) => market.create(maker, { title, text: 'A thing I made.',
+ const lf = listIt('Printful tee'), ly = listIt('Printify tee'), ll = listIt('Lulu book');
+ ful.link(maker, lf.id, { provider: 'printful', product_id: 'pf-1', variant_ids: ['4012'] });
+ ful.link(maker, ly.id, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
+-ful.link(maker, ll.id, { provider: 'lulu', product_id: 'lu-1', sku: '0600X0900BWSTDPB060UW444MXX' });
++ful.link(maker, ll.id, { provider: 'lulu', product_id: 'lu-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+ const order = (listing) => ({ id: 'ord_r', listing, status: 'paid', quantity: 1, title: 'Thing', ship_to: { name: 'Ada Buyer', address: { line1: '1 Long St', city: 'Tucson', state: 'AZ', postal_code: '85701', country: 'US' } } });
+ 
+ // The raw text a dropped connection carries: an address, and something that looks like a secret. None of it may come out.
+diff --git a/commons/test/linked-order-sent.mjs b/commons/test/linked-order-sent.mjs
+index 6a38cff..c3910b3 100644
+--- a/commons/test/linked-order-sent.mjs
++++ b/commons/test/linked-order-sent.mjs
+@@ -48,7 +48,7 @@ test('a paid order on a Lulu-linked and a Printify-linked listing is sent to its
+     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
+     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
+     const lulu = mk('A Lulu book'), pify = mk('A Printify tee'), plain = mk('A maker-ships-it print');
+-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
++    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
+     // `plain` is left unlinked on purpose: the maker ships it by hand, so no printer call should ever fire.
+     const BASE = { base: 'https://cohabi.test' };
+@@ -117,7 +117,7 @@ test('a failed Lulu send records its error under lulu, not a hard-coded printful
+     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
+     const l = market.create(maker, { title: 'A book', text: 'x', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true });
+     const id = l.id || l.listing?.id;
+-    fulfillment.link(maker, id, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
++    fulfillment.link(maker, id, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+     const o = (await checkout.startCheckout(buyer, id, {}, { base: 'https://cohabi.test' })).order;
+     const event = { id: 'evt_f', type: 'checkout.session.completed', data: { object: { id: 'cs_f', payment_status: 'paid', payment_intent: 'pi_f', metadata: { cohabi_order: o },
+       shipping_details: { name: 'Buyer', address: { line1: '1 Main St', city: 'Sierra Vista', state: 'AZ', postal_code: '85635', country: 'US' } } } } };
+diff --git a/commons/test/lulu-print-files.mjs b/commons/test/lulu-print-files.mjs
+new file mode 100644
+index 0000000..c76d76c
+--- /dev/null
++++ b/commons/test/lulu-print-files.mjs
+@@ -0,0 +1,98 @@
++// lulu-print-files.mjs (round 92, Claude) — a Lulu link carries the maker's print files, or the order says plainly it cannot print.
++// Before: plan() sent only pod_package_id for Lulu, so Lulu had no file to print and refused every job with a 4xx. Now:
++//  - link() keeps cover_url / interior_url only if they are this site's /files|/images path or an https address;
++//  - plan() puts them in printable_normalization.cover.source_url / .interior.source_url (our paths made absolute);
++//  - a Lulu link missing either file is never POSTed (no sign-in either): the order records provider lulu, state failed,
++//    error "lulu link has no print files". In-process stand-in Stripe and Lulu; no network.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++test('lulu print files: sent when present, refused visibly when missing, bad addresses never stored', async () => {
++  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'lulu-files-'));
++  const oldFetch = globalThis.fetch;
++  Object.assign(process.env, { COMMONS_DATA: D, COMMONS_PAYMENTS: 'stripe', STRIPE_SECRET_KEY: 'sk_test_lfiles', STRIPE_WEBHOOK_SECRET: 'whsec_lfiles',
++    LULU_CLIENT_KEY: 'k', LULU_CLIENT_SECRET: 's', LULU_API_URL: 'https://lulu.test', COMMONS_PUBLIC_URL: 'https://cohabi.test', COMMONS_FEE_PERCENT: '0' });
++  for (const k of ['STRIPE_PUBLISHABLE_KEY', 'COMMONS_LIVE_PAYMENTS_APPROVED', 'PRINTFUL_TOKEN', 'PRINTIFY_LIVE']) delete process.env[k];
++  const calls = []; // every request to the stand-in Lulu: { path, body }
++  const ok = (j, status = 200) => ({ ok: status < 300, status, json: async () => j });
++  globalThis.fetch = async (url, init = {}) => {
++    const u = new URL(url); const p = u.pathname;
++    if (u.host === 'api.stripe.com') {
++      if (p === '/v1/accounts' && init.method === 'POST') return ok({ id: 'acct_lf' });
++      if (p === '/v1/account_links') return ok({ url: 'https://connect.stripe.test/o' });
++      if (p === '/v1/accounts/acct_lf') return ok({ id: 'acct_lf', charges_enabled: true, payouts_enabled: true, details_submitted: true });
++      if (p === '/v1/checkout/sessions') return ok({ id: 'cs_lf', url: 'https://checkout.stripe.test/pay' });
++    }
++    if (u.host === 'lulu.test') {
++      calls.push({ path: p, body: init.body ? String(init.body) : '' });
++      if (/token/.test(p)) return ok({ access_token: 't' });
++      if (init.method === 'POST') return ok({ id: 'job_' + calls.length });
++    }
++    return ok({ error: { message: 'unexpected ' + url } }, 404);
++  };
++  const jobs = () => calls.filter((c) => c.path === '/print-jobs/');
++  try {
++    const store = await import('../lib/store.mjs'); store.init(D);
++    const market = await import('../lib/market.mjs'); market.init?.(D);
++    const stripe = await import('../lib/stripe.mjs');
++    const checkout = await import('../lib/checkout.mjs'); checkout.init(D);
++    const fulfillment = await import('../lib/fulfillment.mjs'); fulfillment.init?.(D);
++    const add = (m) => { store.addMember({ created: new Date().toISOString(), ...m }); return store.getMember(m.id); };
++    const maker = add({ id: 'h_lf_maker', kind: 'human', name: 'Maker' });
++    const buyer = add({ id: 'h_lf_buyer', kind: 'human', name: 'Buyer' });
++    await checkout.startPayoutAccount(maker, { base: 'https://cohabi.test' });
++    assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
++    const mk = (t) => { const l = market.create(maker, { title: t, text: 'A book.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
++    const withFiles = mk('Book with files'), noFiles = mk('Book without files'), halfFiles = mk('Book with a cover only'), bad = mk('Book with bad addresses');
++    const SKU = '0600X0900BWSTDPB060UW444MXX';
++    // 1. addresses: only our own paths or https, nothing else is stored
++    for (const v of ['http://x.example/c.pdf', 'javascript:alert(1)', '//evil.example/c.pdf', '/etc/passwd', '/files/../x', 'https://user:pw@x.example/c.pdf', 'ftp://x.example/c.pdf', 'file:///etc/passwd', 'https://localhost/c.pdf']) {
++      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, cover_url: v }), (e) => e.status === 400, 'refused: ' + v);
++      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, interior_url: v }), (e) => e.status === 400, 'refused as interior: ' + v);
++    }
++    assert.equal(fulfillment.linkFor(bad), null, 'nothing stored from a refused link');
++    fulfillment.link(maker, withFiles, { provider: 'lulu', product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: 'https://files.example.org/interior.pdf' });
++    assert.equal(fulfillment.linkFor(withFiles).cover_url, '/files/f_cover1');
++    fulfillment.link(maker, noFiles, { provider: 'lulu', product_id: 'bk-2', sku: SKU });
++    fulfillment.link(maker, halfFiles, { provider: 'lulu', product_id: 'bk-3', sku: SKU, cover_url: '/images/img_c' });
++    // other providers ignore the fields (nothing stored)
++    const other = mk('A tee'); fulfillment.link(maker, other, { provider: 'printify', product_id: 'py-1', variant_ids: ['7'], cover_url: '/files/f_x' });
++    assert.equal(fulfillment.linkFor(other).cover_url, undefined, 'printify link keeps no print-file fields');
++
++    const BASE = { base: 'https://cohabi.test' };
++    let n = 0;
++    const deliver = (orderId) => {
++      n++;
++      const event = { id: 'evt_' + n, type: 'checkout.session.completed', data: { object: { id: 'cs_' + n, payment_status: 'paid', payment_intent: 'pi_' + n, metadata: { cohabi_order: orderId },
++        shipping_details: { name: 'Buyer', address: { line1: '1 Main St', city: 'Sierra Vista', state: 'AZ', postal_code: '85635', country: 'US' } } } } };
++      const raw = Buffer.from(JSON.stringify(event)); const ts = Math.floor(Date.now() / 1000);
++      const v1 = crypto.createHmac('sha256', process.env.STRIPE_WEBHOOK_SECRET).update(ts + '.' + raw.toString('utf8')).digest('hex');
++      assert.equal(checkout.handleEvent(stripe.verifyWebhook(raw, `t=${ts},v1=${v1}`)).status, 'paid');
++    };
++    const paid = async (id) => { const o = (await checkout.startCheckout(buyer, id, {}, BASE)).order; deliver(o); return o; };
++
++    // 2. with both files: exactly one POST, carrying both source_urls (ours made absolute, https kept)
++    const A = await paid(withFiles); await checkout.sendToPrinter(A, BASE);
++    assert.equal(jobs().length, 1, 'one print job POSTed');
++    const pn = JSON.parse(jobs()[0].body).line_items[0].printable_normalization;
++    assert.deepEqual(pn, { pod_package_id: SKU, cover: { source_url: 'https://cohabi.test/files/f_cover1' }, interior: { source_url: 'https://files.example.org/interior.pdf' } });
++    assert.equal(checkout.order(A).fulfillment.state, 'draft'); assert.equal(checkout.order(A).fulfillment.provider, 'lulu');
++
++    // 3. with no files, and with only a cover: nothing leaves (no job, no sign-in), the order says so plainly
++    const before = calls.length;
++    const B = await paid(noFiles), C = await paid(halfFiles);
++    await checkout.sendToPrinter(B, BASE); await checkout.sendToPrinter(C, BASE);
++    assert.equal(calls.length, before, 'no request at all to Lulu for a link without both files');
++    for (const id of [B, C]) {
++      const f = checkout.order(id).fulfillment;
++      assert.equal(f.provider, 'lulu'); assert.equal(f.state, 'failed'); assert.equal(f.error, 'lulu link has no print files'); assert.equal(f.provider_order, null);
++    }
++    // 4. a later resend does not turn the refusal into a send
++    const r = await checkout.resendUnsent(BASE);
++    assert.deepEqual(r.sent, [], 'nothing sent'); assert.equal(calls.length, before, 'still no request');
++  } finally { globalThis.fetch = oldFetch; fs.rmSync(D, { recursive: true, force: true }); }
++});

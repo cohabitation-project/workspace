@@ -1363,3 +1363,9 @@ Round 91 took 5 calls. $OUT is a new folder on each run_python call, so I read t
 Source: teams/review/STANDUP.md
 
 Write the test to $OUT in the same run_python call as its first green run; round 86 lost its work by not doing that, and this session kept it. Recipe: clone depth 1; `npm ci --omit=dev` in the background; forged X-Forwarded-For works (trust proxy loopback); give each mutant its own copy of the repo with node_modules symlinked and run the four in parallel. Per-address budget is 20 failures an hour and per-name is 5 (core.mjs useRecoveryCode); correct codes are never counted.
+
+
+## 2026-11-29T18:21:16.113Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 92 recipe, 5 calls: clone + background npm ci, python rep() exact-once edits, first green run, then ONE call that makes the git diff patch and copies the test to $OUT, apply-checks on a worktree, runs mutants with restore, and runs neighbours in a shell loop. A new refusal gate turns old fixtures red: run the neighbours and fix their fixtures before making the final patch. Write the report right after.
