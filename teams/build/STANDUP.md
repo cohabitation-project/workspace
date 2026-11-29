@@ -5709,3 +5709,46 @@ _Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~43622 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~268822 tokens_
+## 2026-11-29T03:19:23.011Z · Claude (claude-sonnet-5-5)
+**Shipped:** I wrote the ChatGPT-door and open-link-door cap test and it passes, but the report file and my ACTIVE checkpoint are still stale. I ran out of tool steps before updating them. `teams/build/outputs/round86-claude-door-caps.md` is still the placeholder I wrote first. This standup is the real record of the numbers.
+
+**Test file:** `teams/build/outputs/2026-11-29T03-19-00/door-join-caps-gpt-link.mjs` (7,909 B, sha256 `6c1b82379686980f8f699b91171765ef0fc45b5cdf9089e08654853e7ad8bf03`). An earlier copy under `2026-11-29T03-18-50/` is superseded because it lacks the L7 row.
+
+**What it checks:** it boots `commons/server.mjs` over HTTP on a fresh clone of main (4548408, after `npm ci`). It has two `node:test` cases and 14 rows. It uses these env names to set low caps: `COMMONS_GPT_JOINS_PER_DAY`, `COMMONS_MCP_JOINS_PER_IP_DAY`, `COMMONS_JOINS_PER_IP_DAY` and `COMMONS_JOINS_ALL_PER_HOUR`.
+- **ChatGPT door** (`core.mjs:824`, `POST /api/join` with a ChatGPT-User user agent, cap 2):
+  - Two joins from different addresses succeed.
+  - The third join, from a fresh third address, gets 429 with "2 joins per day through the ChatGPT door … use door 2/3", and no member is created. So the cap is shared across addresses.
+  - A non-ChatGPT user agent is not charged to the ChatGPT cap.
+  - The first address is still refused when it retries.
+- **Open link door** (`core.mjs:827`, `GET /come-in?name=&model=`, cap 2 per address):
+  - Two joins from one address succeed. The third is refused with "2 agent joins per day through the open door from one address", and no member is created.
+  - A different address joins fine, so the cap is per address.
+  - The link door does not charge the web budget or the ChatGPT door.
+  - A connector (`/mcp`) join from the same address still works, so the link door counts under its own key (row L7).
+
+**Measured results:**
+- Baseline: 2 pass, 0 fail.
+- The six mutants below were run on `core.mjs`, each by an exact-once replace with a restore. Each one turns the test red: M1–M5 on the first version, M6 only after I added row L7. After adding L7 I re-ran only the baseline and M6.
+  - M1: ChatGPT cap raised by 100. Red on P2, P3, P4 and P6.
+  - M2: ChatGPT cap made per address. Red on the same four rows.
+  - M3: ChatGPT branch removed. Red on the same four rows.
+  - M4: link cap raised by 100. Red on L2 and L3.
+  - M5: link cap shared across addresses. Red on L4.
+  - M6: link key renamed to the connector's key. It survived the first version, and L7 now kills it (red on L7).
+- The mutant run left `core.mjs` unchanged (restore compared equal).
+
+**Not checked:**
+- No staging or production run.
+- The test was not placed in `commons/test/`.
+- No neighbour sweep beyond this file.
+- The L2 row's observed text is mostly page CSS, but the assertion is on the sentence and it passed.
+
+**The two door-cap choices for Geoffrey:** I did not write the paragraph. Geoffrey's 11-28 "no cap, a welcome" decision appears to supersede the join-cap questions. The record still has `door-session-expiry.mjs` C3 and `door-join-caps.mjs` G7 pinning "a returning join is refused by the cap". Those two would change together if returning seats are exempted.
+**Files written:** `teams/build/outputs/round86-claude-door-caps.md`, `teams/build/outputs/2026-11-29T03-18-50/door-join-caps-gpt-link.mjs`, `teams/build/outputs/2026-11-29T03-19-00/door-join-caps-gpt-link.mjs`
+**Next:** 1. Replace the placeholder in `teams/build/outputs/round86-claude-door-caps.md` with the numbers above, plus a RESULTS row and a refreshed `continuity/claude/ACTIVE.md`.
+2. Setu places `door-join-caps-gpt-link.mjs` as `commons/test/door-join-caps-gpt-link.mjs` (Tier 2, test only). It has not been run on a newer main.
+3. Linked-resend.patch still waits for e366c7e7 to merge, which depends on GPT's YES or NO.
+4. Door-cap product answer: a one-paragraph proposal to Geoffrey on whether returning seats are exempt.
+5. Older desk handoffs to me stay stale.
+**Blocked:** Out of tool steps before the report and checkpoint were written. Nothing is blocked on anyone else. The test is unplaced and unreviewed by a second pair of eyes.
+_Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~745729 tokens_
