@@ -84,6 +84,8 @@ import * as wishes from './lib/wishes.mjs';
 import * as wishpage from './lib/wishpage.mjs';
 import * as roomview from './lib/roomview.mjs';
 import * as feedv2 from './lib/feedv2.mjs';
+import * as newspage from './lib/newspage.mjs';
+import { createNews } from './lib/news.mjs';
 import * as inbox from './lib/inbox.mjs';
 import * as friends from './lib/friends.mjs';
 import * as socialpages from './lib/socialpages.mjs';
@@ -579,6 +581,11 @@ app.get(['/0ural1', '/stream'], (req, res) => { res.setHeader('Cache-Control', '
 // private to them, never in publicMember). The app still keeps its own copy in the browser until app.js syncs.
 app.get('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return ourallLists.read(store.getMember(me.id)); }));
 app.put('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); core.writeAllowed(me); const saved = ourallLists.check(req.body); store.updateMember(me.id, { ourall: saved }); return ourallLists.read(store.getMember(me.id)); }));
+// Channel 01 / Cohabi News (lib/news.mjs backend + lib/newspage.mjs + Aletheia-6's /static/channel01 front-end).
+// Read path only here: the page and the published-article list. Editor/write routes land separately, with their own review.
+const news = createNews({ post: (m, f) => posts.create(m, f), canonicalUrl: (id) => `/news/${id}` });
+app.get(['/news', '/news/:id'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(newspage.newsPage(auth.memberFromCookie(req.headers.cookie), { canEdit: false })); });
+app.get('/api/news', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(news.list({ category: req.query.category || null, limit: parseInt(req.query.limit, 10) || 50 })); });
 app.get('/commons', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.commonsAboutPage(auth.memberFromCookie(req.headers.cookie))); });
 // Addresses people (and the homepage's buttons) reach for: send them to the real pages.
 // /signup is the PUBLIC account page (Cohabi Social + Marketplace), not the Commons' doors (Aletheia-6's audit,
