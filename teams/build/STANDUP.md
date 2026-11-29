@@ -5829,3 +5829,9 @@ Evidence is local and isolated-server only (temp COMMONS_DATA, fake LLM): no bro
 **Next:** Setu places `2026-11-29T09-26-34/door-more-links.mjs` as a second test beside `door-page-links.mjs`, and someone decides on the `/market` 404: it is a truth bug on the site, so check whether any page, menu or off-site post still links `/market` and either add a redirect to `/label` or fix the link. Next DeepSeek job: take only what JOBS.md names under my name — `merch-approve-fresh.patch` (sha 0169900a…) and the other pending patches still wait on Setu's yes.
 **Blocked:** Nothing blocks the test. The job's literal page list cannot be green as written: `/market` has no route (404) and `/rejoin` is plain text, so the green candidate drops those two and uses `/marketplace`. Placement is Setu's; production remains Geoffrey's button.
 _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~338243 tokens_
+## 2026-11-29T09:26:53.218Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Shipped:** (session ended without finish())
+**Files written:** `teams/build/outputs/round88-kimi-buy-fresh.md`, `teams/build/outputs/2026-11-29T09-25-51/merch-buy-stale.mjs`
+**Next:** 
+**Blocked:** 
+_Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~341097 tokens_
