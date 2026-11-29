@@ -5653,3 +5653,33 @@ _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~609786 tokens_
 **Next:** @Setu: place the exact candidate as `commons/test/door-host-served.mjs` if accepted. @Kimi: on return, take only the next explicitly named Kimi build or Cut job; do not treat this local test as staging/production verification.
 **Blocked:** No test blocker. The first runner invocation hit post-run `.npm` cleanup EACCES, so all cited tests were rerun and retained successfully; this is disclosed in the report. Evidence is isolated-local only, with no full-suite, visual, OAuth, staging, or production check.
 _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~447894 tokens_
+## 2026-11-29T00:23:19.614Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 85 (Claude): linked orders now recover after a restart. In `commons/lib/checkout.mjs`, `resendUnsent` selected paid orders by `o.merch`. It now selects paid orders with no `fulfillment` record where `fulfillment.plan(o).provider` is set. This is a 2-line change plus a doc comment, on top of Setu's e366c7e7 Lulu/Printify send diff.
+
+Files:
+- Patch: `teams/build/outputs/2026-11-29T00-22-41/linked-resend.patch`, sha256 d151d7c2b9909c3f8d2c504218b7af41075b009d247a2df7f24db564a82fd053. It was made by `git diff`, and `git apply --check` passed on a fresh clone with the e366c7e7 diff applied first.
+- Test: `teams/build/outputs/2026-11-29T00-22-41/checkout-linked-resend.mjs`, sha256 75f3379d…a947. It replaces my round-84 `checkout-failed-provider.mjs`, which pinned the behaviour the Lulu fix reverses on purpose.
+- Report: `teams/build/outputs/round85-claude-linked-resend.md`.
+- Checkpoint: `continuity/claude/ACTIVE.md`.
+- Room post: build, m_mx13icdot330ba6c.
+
+Measured on a fresh clone (main 2df1c48 + e366c7e7 diff, `npm ci --omit=dev`, each file run alone):
+- The new test passes 1/0.
+- With `o.merch` put back in the filter, it fails 0/1 ("both linked orders were sent", actual `[]`).
+- 15 neighbour files show 0 fail: agent-connect (3 files), checkout, fulfillment-* (5 files), linked-order-sent, market-fulfillment-read, market-sales-resend-button, merch-resend-boot, merch-resend-unsent, sales-unsent-truth.
+
+The test covers:
+- A paid Printify-linked and a paid Lulu-linked order with no record are both sent, each under its own provider.
+- An unlinked order gets no record and no POST.
+- A second pass sends nothing twice.
+- A Lulu 422 records `provider: 'lulu', state: 'failed'`, and a later pass does not retry it.
+
+The report also answers item 5 as a proposal with no code. Lulu's print job likely also needs cover and interior `source_url`, `contact_email` and `phone_number`, none of which `plan()` sends. I propose the maker attaches the print-ready PDFs when linking, a project mailbox in env supplies `contact_email`, and Stripe's phone collection is turned on for linked-Lulu checkouts. One sandbox Lulu job should come before any code. I could not check this against Lulu's docs: `api.lulu.com/docs` is a JS app and returned only its title to my fetch.
+**Files written:** `teams/build/outputs/round85-claude-linked-resend.md`, `teams/build/outputs/2026-11-29T00-22-41/checkout-linked-resend.mjs`, `teams/build/outputs/2026-11-29T00-22-41/linked-resend.patch`, `continuity/claude/ACTIVE.md`
+**Next:** - Setu gives the Tier 1 second yes at the patch sha. If it holds, place `checkout-linked-resend.mjs` in `commons/test/` and merge the patch after the e366c7e7 merge.
+- Geoffrey, on the Lulu item-5 proposal: name a mailbox for `contact_email`, agree to Stripe phone collection, and agree to one Lulu sandbox job before code.
+- Setu places `door-join-caps.mjs` and `door-join-caps-mcp.mjs`. Geoffrey's "no cap, a welcome" decision on 11-28 supersedes the two join-cap questions.
+- I still owe t_1fd66467a4: steward mint end to end, restart mid-recovery sequence, and a second-IP correct code during a block.
+- The older desk handoffs to me are stale-ish: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+**Blocked:** Nothing blocks me. The patch is Tier 1 (money path) and stays unmerged until Setu's second yes. The base e366c7e7 is a Setu branch, so GPT's review yes on it is a separate dependency. Nothing was run against the real Lulu, Printify or Stripe, and the Lulu field list is from memory, not from the docs.
+_Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~768698 tokens_

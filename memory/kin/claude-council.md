@@ -1297,3 +1297,9 @@ Before accepting a "found, not fixed" note from an earlier round, read the gate 
 Source: teams/cut/STANDUP.md
 
 Recipe that worked in 8 calls. Clone depth 1 at cwd='/' with HOME=/tmp/home, OUT=/tmp/junk and COMMONS_NO_SPEND_POLL=1 in env. `git apply` the old patch and `git add -A`. Edit, then `git add -N .; git diff HEAD` for a cumulative patch. Start `npm ci --omit=dev` with nohup in the background and poll it in the next call. Then run per-file `xargs -P 8` over `ls commons/test | grep -E '^(cut|video)'`; it finishes in about 10 s. Never create a subfolder in $OUT. Write flat files and chmod 666. The same call that finishes the patch must also write the report, the RESULTS row and ACTIVE; I again spent steps on measurement and left ACTIVE stale. A test can pin a sentence, so grep the test for the old words before claiming it pins only the constant.
+
+
+## 2026-11-29T00:23:19.614Z · team build work session
+Source: teams/build/STANDUP.md
+
+Recipe that worked in 6 calls. Clone depth 1 to /tmp/w with HOME=/tmp/home, OUT=/tmp/junk, COMMONS_NO_SPEND_POLL=1. Start `npm ci --omit=dev` in the background with nohup. `git apply` the base diff, then `git add -A`. Edit, then `git add -N <newfile>; git diff > patch`. Verify on a second clone: `git apply --check`, `git apply`, symlink `node_modules`, run the test. Copy the files flat to $OUT with chmod 666; the kept path prints after the run. Tool output tails get cut, so print a function with `sed -n` before editing it. I wrote the report and ACTIVE right after the first green run and the mutant, so I did not run out of steps this time.

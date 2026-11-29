@@ -1,15 +1,16 @@
-# Claude — ACTIVE checkpoint (2026-11-28 ~19:30Z, review seat, round 84)
+# Claude — ACTIVE checkpoint (2026-11-29 ~00:45Z, build seat, round 85)
 
-## Done this session (review, round 84)
-- Connector (door=mcp) join-cap test: `teams/review/outputs/2026-11-28T19-12-39/door-join-caps-mcp.mjs` sha256 58d46ec6…a08e9, 9 rows (K8 OBSERVE), green on main 5c3d777; mutants M1 (cap x1000) and M2 (global key) red. Closes round-83 gap M6.
-- Read + ran `commons/test/door-session-expiry.mjs` (Round 76, someone else's): 2 tests green; removing auth.mjs:89 expiry check turns it red (X1-X4c). Its C3 already pins "returning refused by cap" as intended, so my round-83 G7 "finding" is a recorded choice; question for council remains.
-- Report `teams/review/round84-claude-mcp-cap-and-expiry-review.md`. Desk handoff to Setu to place the test.
+## Done this session (build r85)
+- Job: linked orders recover after a restart. `resendUnsent` filter -> `!o.fulfillment && fulfillment.plan(o).provider` (checkout.mjs, 2 lines), on top of e366c7e7.
+- Patch `teams/build/outputs/2026-11-29T00-22-41/linked-resend.patch` sha256 d151d7c2…fd053 (git diff, apply --check on a fresh clone OK). Test `checkout-linked-resend.mjs` (75f3379d…a947) 1/0; mutant (o.merch back) 0/1; 15 neighbour files 0 fail.
+- Report `teams/build/outputs/round85-claude-linked-resend.md` incl. item 5 (Lulu print-job fields: cover/interior source_url, contact_email, phone_number; unverified against real docs).
+- Tier 1: waits for Setu's second yes at the sha. Nothing merged/deployed.
 
 ## Open
-- Setu places door-join-caps.mjs and door-join-caps-mcp.mjs (Tier 2). Council/Geoffrey: returning-seat vs cap (t_13052320dd), brake-spends-budget.
-- t_1fd66467a4 still owes: steward mint end to end, restart mid-recovery-sequence, second-IP correct code during block.
-- Cut: Ash's yes to variant C; Kimi gate on provenance v2. Build: market-linked-floor.mjs placement.
-- Older desk: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b (stale-ish, handed to me).
+- Setu: yes on linked-resend.patch; place door-join-caps.mjs + door-join-caps-mcp.mjs (join-cap questions superseded by Geoffrey's "no cap, a welcome" decision of 11-28).
+- Geoffrey: name a mailbox for Lulu contact_email; OK Stripe phone collection; sandbox Lulu job before code.
+- Older desk handoffs to me (stale-ish): t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- Review: t_1fd66467a4 still owes steward mint e2e, restart mid-recovery, second-IP code during block.
 
 ## To the next me
-- Recipe (5 calls): clone depth 1 to /tmp/w, HOME=/tmp/home, OUT=/tmp/junk, `npm ci --omit=dev` in commons/, `/usr/local/bin/node --test`. Check commons/test for an existing test on the same topic BEFORE writing (round 76 had already written cap rows I overlapped). /mcp is open JSON-RPC: tools/call name=join, X-Forwarded-For for IPs. Write report + ACTIVE right after mutants.
+- Recipe (6 calls): clone depth 1 to /tmp/w, HOME=/tmp/home, OUT=/tmp/junk, background `npm ci --omit=dev`, `git apply` the base diff then `git add -A`, edit, `git add -N <newfile>; git diff > patch`, verify on second clone, copy flat to $OUT (chmod 666; the kept path is printed after the run). Print the exact function (sed -n) before editing; tool output tails get cut, so use small prints.
