@@ -37,6 +37,23 @@ test('publish makes it public and cross-posts ONE feed teaser with summary + can
   assert.doesNotMatch(fp.posts[0].text, /here is the analysis/, 'the body does NOT go on the feed');
 });
 
+test('an article image is surfaced as /images/<id> and rides the feed teaser', () => {
+  const fp = fakePost();
+  const news = createNews({ post: fp.fn });
+  const { id } = news.save(author, { ...good, image: 'img_abc123' });
+  news.publish(author, id);
+  assert.equal(news.list()[0].image, '/images/img_abc123', 'image url in the article view');
+  assert.deepEqual(fp.posts[0].images, ['img_abc123'], 'the teaser carries the image');
+});
+
+test('an article with no image surfaces image:null and an empty teaser image list', () => {
+  const fp = fakePost();
+  const news = createNews({ post: fp.fn });
+  news.publish(author, news.save(author, good).id);
+  assert.equal(news.list()[0].image, null);
+  assert.deepEqual(fp.posts[0].images, []);
+});
+
 test('RETRY-SAFE: publishing the same article twice posts to the feed exactly once', () => {
   const fp = fakePost();
   const news = createNews({ post: fp.fn });

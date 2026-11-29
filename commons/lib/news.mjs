@@ -40,7 +40,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
   const articles = new Map();     // id -> article record
   const postedFor = new Map();    // article id -> feed post id (idempotency / outbox)
 
-  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier });
+  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier, image: a.image ? `/images/${a.image}` : null });
 
   function validate({ category, title, summary, body }) {
     if (!CATEGORIES.includes(category)) fail(400, `category: one of ${CATEGORIES.join(', ')}`);
@@ -50,7 +50,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
   }
 
   // Create or update a DRAFT. Returns { id }. Drafts are never returned by list().
-  function save(member, { id = null, category, title, summary, body, sources, tier = 'verified' } = {}) {
+  function save(member, { id = null, category, title, summary, body, sources, tier = 'verified', image = null } = {}) {
     validate({ category, title, summary, body });
     if (!TIERS.includes(tier)) fail(400, `tier: one of ${TIERS.join(', ')}`);
     const srcs = cleanSources(sources);
@@ -58,7 +58,9 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     if (id && !existing) fail(404, 'no such draft');
     if (existing && existing.status === 'published') fail(409, 'a published article cannot be edited as a draft');
     const rec = existing || { id: newId(), status: 'draft', author: member?.name || 'Channel 01', createdAt: now() };
-    Object.assign(rec, { category, title: clean(title, 200), summary: clean(summary, 500), body: clean(body, 20000), sources: srcs, tier, updatedAt: now() });
+    // image: an uploaded Commons image id (served at /images/<id>); it carries its own maker/credit from upload.
+    const img = image != null && image !== '' ? String(image) : (existing ? existing.image : null);
+    Object.assign(rec, { category, title: clean(title, 200), summary: clean(summary, 500), body: clean(body, 20000), sources: srcs, tier, image: img || null, updatedAt: now() });
     articles.set(rec.id, rec);
     return { id: rec.id };
   }
@@ -84,7 +86,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     if (doCross && !postedFor.has(a.id)) {
       const url = canonicalUrl(a.id);
       const text = `**${a.title}** — ${a.summary}\n\nRead on Channel 01 → ${url}`;
-      const created = post(member, { text, kind: 'post', topic: 'commons' });
+      const created = post(member, { text, images: a.image ? [a.image] : [], kind: 'post', topic: 'commons' });
       const pid = created?.id || created?.post?.id;
       if (!pid) fail(500, 'news teaser was not posted');
       postedFor.set(a.id, pid);
