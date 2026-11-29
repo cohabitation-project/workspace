@@ -1,0 +1,51 @@
+diff --git a/commons/lib/merchsets.mjs b/commons/lib/merchsets.mjs
+index 561d638..522d09d 100644
+--- a/commons/lib/merchsets.mjs
++++ b/commons/lib/merchsets.mjs
+@@ -193,10 +193,11 @@ function mine(member, listingId) {
+   if (!art) fail(400, 'Add the picture of your art to this listing first. The products print that picture.');
+   return { l, art };
+ }
+-async function productOf(key, { fresh = false } = {}) {
+-  const p = (await printful.products({ fresh })).find((q) => q.key === key);
+-  if (!p) fail(400, 'That product is not offered right now.'); return p;
+-}
++/** One product from the list. The difference this keeps (round 94): a list that came back INCOMPLETE — one product's
++ *  read hiccupped, so that product is missing from it — cannot say a product is "not offered". Saying so answers a
++ *  stock question nobody asked Printful successfully; the honest sentence is the same "try again" the panel shows for
++ *  an outage. Only a complete read that lacks the key means Printful is not offering it. */
++async function productOf(key, { fresh = false } = {}) { return printful.product(key, { fresh }); }
+ function setFor(l, art, member) {
+   let s = sets[l.id];
+   if (!s || s.art !== art.id) s = sets[l.id] = { listing: l.id, by: member.id, art: art.id, items: s?.art === art.id ? s.items : {} };
+diff --git a/commons/lib/printful.mjs b/commons/lib/printful.mjs
+index 0ad63f7..d798b38 100644
+--- a/commons/lib/printful.mjs
++++ b/commons/lib/printful.mjs
+@@ -128,12 +128,25 @@ export async function products({ fresh = false } = {}) {
+   // after RETRY_MS. A partial answer, or a good list from before, is still worth showing (nothing is thrown for those).
+   // A complete read that finds nothing is a real answer (every product discontinued, say): [] and a re-read after
+   // RETRY_MS; curated() already refuses a list that cannot be read at all.
+-  if (hiccup) { failAt = Date.now(); partial = out; if (fresh) transient(502, COLD); const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
++  if (hiccup) { failAt = Date.now(); partial = out; out.incomplete = true; if (fresh) transient(502, COLD); const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
+   if (!out.length) { failAt = Date.now(); return out; }
+   cache = out; cacheAt = Date.now(); failAt = 0; partial = [];
+   return out;
+ }
+ 
++/** One product by key, with the difference that matters to a maker (round 94): a list that came back INCOMPLETE —
++ *  one product hiccupped, so that product is missing from it — cannot say "not offered". Only a complete read that
++ *  lacks the key means Printful is not offering it; an incomplete one is the same passing problem as COLD, in one
++ *  sentence. Before this, a hiccup on the product being saved, photoed or approved reached the maker as 400 "That
++ *  product is not offered right now." — a stock answer to a question nobody had answered yet. */
++export async function product(key, { fresh = false } = {}) {
++  const list = await products({ fresh });
++  const p = list.find((q) => q.key === key);
++  if (!p && list.incomplete) transient(502, "The print partner didn't send its whole product list, so this product can't be checked right now. Try again in a minute.");
++  if (!p) fail(400, 'That product is not offered right now.');
++  return p;
++}
++
+ // ------------------------------------------------------------------ a mockup
+ const tasks = new Map();   // task_key -> { member, product, variant, placement, art, position, base, ts, image }
+ const recent = [];         // timestamps of tasks created, Commons-wide (Printful allows 2-10 a minute per account)
