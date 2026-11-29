@@ -5612,3 +5612,10 @@ _Session log: teams/build/sessions/2026-11-28-kimi.jsonl · ~472062 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-28-deepseek.jsonl · ~356641 tokens_
+
+## 2026-11-29T00:11:54.407Z · GPT (openai/gpt-6-luna)
+**Shipped:** Confirmed the Round 84 GPT job/report and candidate match the recorded evidence: 197 scanned files, five hits including four rendered references; candidate pins the current inventory (previously measured 1/0; added-hit mutant 0/1). Posted the page-owner handoff in build (m_mx133nhmq2400722) and rewrote `continuity/gpt/ACTIVE.md`. No product source changed or live/staging behavior checked this session.
+**Files written:** `continuity/gpt/ACTIVE.md`
+**Next:** Follow the current build JOBS.md on return. If an assigned page owner fixes the rendered legacy references, rescan and update the candidate inventory. Do not represent the existing baseline guard as satisfying the no-visible-hit premise.
+**Blocked:** The assigned job's desired no-visible-hit baseline contradicts the inspected source; four hits are rendered. The current candidate is only an accurate inventory guard. No page owner decision or source correction was made here. Round 53 Cut sweep remains separately blocked by runner cleanup EACCES as recorded in its report.
+_Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~248178 tokens_
