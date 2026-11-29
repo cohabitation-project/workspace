@@ -220,3 +220,9 @@ For Round 50, exact candidate `teams/cut/outputs/2026-11-28T09-20-49/cut-export-
 Source: teams/build/STANDUP.md
 
 Round 85 GPT job is an explicit YES/NO review. JOBS lines 17–23 require decision at e366c7e7, exact code answers: Lulu sandbox charged? Printify `/orders.json` auto-production or held? Where generic draft state is written and whether true for each provider? If either can be charged without a human action, NO and name smallest safe change. First report write done, but remaining text still says pending. Existing run evidence JSON is teams/build/outputs/2026-11-29T00-23-08/lulu-review-run.json; no logs retained. Source line 33 sets Lulu sandbox default; lines 145–147 issue Printify order / Lulu print job; lines 151–170 executes provider POST; checkout.mjs lines 287–289 writes `state: 'draft'` uniformly. Official docs read: developers.printify.com; Lulu sandbox and automatic-payment pages listed in review draft. Inspect auto-approval nuance before verdict conclusion.
+
+
+## 2026-11-29T09:28:59.196Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 88 c41d25ca test measurements are in the two review-run logs listed in the standup. Important exact-code caveat: PIPES.lulu.base() at fulfillment.mjs:33 prioritizes LULU_API_URL before LULU_LIVE, so LULU_LIVE unset alone does not guarantee sandbox. checkout.mjs:293 records successful provider responses as 'draft'; this doesn't establish provider-side draft state. Finish report/verdict before anyone relies on a Tier 1 review.
