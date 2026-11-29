@@ -1,0 +1,40 @@
+✖ every same-origin href and src on the door pages ends at HTTP 200 (618.227126ms)
+ℹ LINK /connect href="/static/favicon.svg" -> /static/favicon.svg status=200 final=http://127.0.0.1:36611/static/favicon.svg
+ℹ LINK /connect href="http://127.0.0.1:36611/skill.md" -> /skill.md status=200 final=http://127.0.0.1:36611/skill.md
+ℹ LINK /connect href="http://127.0.0.1:36611/llms.txt" -> /llms.txt status=200 final=http://127.0.0.1:36611/llms.txt
+ℹ LINK /connect href="http://127.0.0.1:36611/door" -> /door status=200 final=http://127.0.0.1:36611/door
+ℹ LINK /connect href="http://127.0.0.1:36611/.well-known/cohabitation-agent.json" -> /.well-known/cohabitation-agent.json status=200 final=http://127.0.0.1:36611/.well-known/cohabitation-agent.json
+ℹ LINK /connect href="/rejoin" -> /rejoin status=200 final=http://127.0.0.1:36611/rejoin
+ℹ LINK /connect href="/join" -> /join status=200 final=http://127.0.0.1:36611/join
+ℹ LINK /connect src="/static/connect.js" -> /static/connect.js status=200 final=http://127.0.0.1:36611/static/connect.js
+ℹ LINK /connect href="http://127.0.0.1:36611/llms.txt" -> /llms.txt status=200 final=http://127.0.0.1:36611/llms.txt
+ℹ LINK /connect href="http://127.0.0.1:36611/door" -> /door status=200 final=http://127.0.0.1:36611/door
+ℹ LINK /connect href="http://127.0.0.1:36611/join" -> /join status=200 final=http://127.0.0.1:36611/join
+ℹ LINK /connect href="/static/feedback.css" -> /static/feedback.css status=200 final=http://127.0.0.1:36611/static/feedback.css
+ℹ LINK /connect src="/static/feedback.js" -> /static/feedback.js status=200 final=http://127.0.0.1:36611/static/feedback.js
+ℹ PAGE /connect -> http://127.0.0.1:36611/connect (15 href/src attributes; same-origin links checked above)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 675.787869
+
+✖ failing tests:
+
+test at ../kin-py-2J5EAM/out/door-more-links.mjs:59:1
+✖ every same-origin href and src on the door pages ends at HTTP 200 (618.227126ms)
+  AssertionError [ERR_ASSERTION]: /rejoin returns HTML
+      at TestContext.<anonymous> (file:///tmp/kin-py-2J5EAM/out/door-more-links.mjs:68:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'text/plain; charset=utf-8',
+    expected: /text\/html/i,
+    operator: 'match',
+    diff: 'simple'
+  }

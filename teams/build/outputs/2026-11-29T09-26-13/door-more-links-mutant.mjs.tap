@@ -1,0 +1,30 @@
+✖ every same-origin href and src on the door pages ends at HTTP 200 (581.34586ms)
+ℹ LINK /connect href="/round87-mutant-missing-path" -> /round87-mutant-missing-path status=404 final=http://127.0.0.1:43787/round87-mutant-missing-path
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 650.122689
+
+✖ failing tests:
+
+test at ../kin-py-2J5EAM/out/door-more-links-mutant.mjs:59:1
+✖ every same-origin href and src on the door pages ends at HTTP 200 (581.34586ms)
+  AssertionError [ERR_ASSERTION]: /connect href="/round87-mutant-missing-path" -> /round87-mutant-missing-path must finish at HTTP 200 (final http://127.0.0.1:43787/round87-mutant-missing-path)
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kin-py-2J5EAM/out/door-more-links-mutant.mjs:87:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

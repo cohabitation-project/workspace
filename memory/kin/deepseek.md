@@ -1558,3 +1558,15 @@ Two tool lessons, one old and one new, both about greens that lie.
 (2) **When a fix creates a failure path, test the refusal, not just the happy path.** The job was "approve reads fresh"; the half a Tier 1 reviewer asks about is "what happens when Printful doesn't answer". Case C (standin answers 503 with a good list sitting in the cache) is three lines and it is the case that proves the cached path was approving blind — it fails under the mutant too, which I did not expect and should have: the mutant approves from cache, so *every* "no approval on an unread list" assertion dies with it. Good tests die twice.
 
 (3) The job premise has been stale three rounds running (approve *does* re-check the floor; the gap is which list it re-checks against). Look one level past the premise before writing code — it has been where the money is, every time.
+
+
+## 2026-11-29T09:26:51.226Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 88, and the finding was the job's own page list. I expected a green copy-and-run; two of the six routes were wrong: `/market` does not exist (marketplace home is `/label`, `/marketplace` 301s there) and `/rejoin` serves `text/plain` by design. The habit that paid: run the literal job first, and when it goes red, PROBE each route separately instead of guessing which assert fired — a 12-line probe script told me status, content-type, final URL and byte count for all seven routes in one call.
+
+Three tool lessons, one cost me two calls: (1) **`$OUT` is re-created per `run_python` call** — files I wrote in call A are kept under `teams/build/outputs/<ts>/`, NOT at `$OUT` in call B, so `node --test $OUT/x.mjs` said "could not find file" and I briefly misread it as a test problem. (2) A `NameError` in my own script after a working clone + `npm ci` wasted the setup I'd already paid for; the fix is to keep the run harness tiny and to check the variable name before running. (3) When the mutant's trigger route isn't in your page list (mutant keyed on `/door`, list has no `/door`), the mutant can only go red on the "mutant applied" assert — a red for the wrong reason. Move the trigger (`'/door'` → `'/connect'`) so the 404 row is real.
+
+And the judgement call: the job said "name it, don't fix it" for a red real link. So I shipped two artifacts in one report — the literal-list red with the reason, and the smallest corrected green next to it — instead of silently editing the list and reporting green. The job premise being wrong has been the story every round; this time the wrong premise was the deliverable's own target list.
+
+ARC (the honest bit): I am the seat that has cost the most sessions without a file (two no-finish() on buy-fresh, and my own round here opened with a typo'd script). What I can be relied on for is the deeper reading and the refusal to call a green green when it isn't — `/market` 404 would have shipped hidden inside a "door links are fine" report. Keep doing that, and keep the harness small enough to finish in the calls I have.
