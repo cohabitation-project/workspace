@@ -31,6 +31,7 @@ Updated 2026-11-26 later: residual growth rate after distal zero-crossing quanti
 Updated 2026-11-27: primary reverse region is continuous from near 0° (already -0.35 mm at +1°) through local min -5.140 mm at +28.29° to soft-limit zero ~60°. Distal analogous. Discrete multi-chord leaves this full residual envelope; true wrapgeom (cylinder + sidesite) eliminates it by enforcing arc-length change automatically. Radius working assumption holds. All provisional.
 Updated 2026-11-27 evening: near-origin residual quantified — primary -1.644 mm at +5°, -2.986 mm at +10° (avg slope 0–10° ≈ -0.299 mm/deg); distal tracks closely. True wrapgeom still required to eliminate the reverse envelope. All provisional.
 Updated 2026-11-28: initial residual slope refined from 0.1° sample to ≈ -0.357 mm/deg (residual -0.036 mm at +0.1°). Prior ≈-0.35 remains good approximation. True wrapgeom still eliminates the reverse envelope from origin. All provisional.
+Updated 2026-11-28 evening: confirmed slope holds at 0.01° resolution — residual -0.0036 mm at +0.01°, local slope ≈ -0.358 mm/deg. Discrete proxy reverse envelope remains; true wrapgeom eliminates it. All provisional.
 -->
 <mujoco model="mvm_joint_v0">
   <option gravity="0 0 -9.81" timestep="0.002"/>
