@@ -37,26 +37,34 @@ export const UI_FRAME_HEIGHT = 1920; // the frame height the phone's y offsets (
 export const MIN_FONT_PX = 16;
 export const WIDTH_FRACTION = 0.84;
 
+// Provenance for the render route (round 51): only a refusal made HERE, about the maker's own edit, is marked maker:true.
+// The route shows a marked refusal's message at 400 and nothing else's. Still a plain TypeError/RangeError, so instanceof holds.
+export function makerRefusal(Ctor, message) { return Object.assign(new Ctor(message), { maker: true }); }
+
 const ticks = (sec) => Math.round(sec * TICKS_PER_SECOND);
 
-function finite(name, v) {
-	if (typeof v !== "number" || !Number.isFinite(v)) throw new TypeError(`${name} must be a finite number, got ${String(v)}`);
+// What a refusal says it received. The maker's own free text is NEVER echoed (it could carry a newline, a path or markup):
+// a number that is NaN/Infinity is named, anything else is named by its type.
+function gotText(v) { return typeof v === "number" ? String(v) : v === null ? "null" : Array.isArray(v) ? "a list" : typeof v === "object" ? "an object" : `a ${typeof v}`; }
+
+function finite(name, v, maker = true) {
+	if (typeof v !== "number" || !Number.isFinite(v)) throw (maker ? makerRefusal : (C, m) => new C(m))(TypeError, `${name} must be a finite number, got ${gotText(v)}`);
 	return v;
 }
 
 function textElement(body, y, { durationTicks, width, height }) {
-	if (typeof body !== "string") throw new TypeError("text.body must be a string");
-	if (body.length > MAX_TEXT_CHARS) throw new RangeError(`text must be at most ${MAX_TEXT_CHARS} characters, got ${body.length}`);
-	if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(body)) throw new RangeError("text must be one line: no line breaks or control characters");
+	if (typeof body !== "string") throw makerRefusal(TypeError, "text.body must be a string");
+	if (body.length > MAX_TEXT_CHARS) throw makerRefusal(RangeError, `text must be at most ${MAX_TEXT_CHARS} characters, got ${body.length}`);
+	if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(body)) throw makerRefusal(RangeError, "text must be one line: no line breaks or control characters");
 	const yOffset = finite("text.y", y ?? 0);
 	let px = Math.max(MIN_FONT_PX, Math.round(height * 0.04));
 	const maxWidth = width * WIDTH_FRACTION;
 	while (px > MIN_FONT_PX && estimateTextWidth(body, px) > maxWidth) px--;
 	const w = estimateTextWidth(body, px);
-	if (w > maxWidth) throw new RangeError(`text is too long to fit on one line of a ${width}px frame at ${MIN_FONT_PX}px`);
+	if (w > maxWidth) throw makerRefusal(RangeError, `text is too long to fit on one line of a ${width}px frame at ${MIN_FONT_PX}px`);
 	const lh = Math.ceil(px * LINE_HEIGHT_FACTOR);
 	const centreY = height / 2 + (yOffset * height) / UI_FRAME_HEIGHT;
-	if (centreY - lh / 2 < 0 || centreY + lh / 2 > height) throw new RangeError(`text at y offset ${yOffset} would leave the ${height}px frame`);
+	if (centreY - lh / 2 < 0 || centreY + lh / 2 > height) throw makerRefusal(RangeError, `text at y offset ${yOffset} would leave the ${height}px frame`);
 	return {
 		id: "cut-caption-1",
 		type: "text",
@@ -76,19 +84,19 @@ function textElement(body, y, { durationTicks, width, height }) {
 }
 
 export function editToTracks(edit, { durationSec, width = 1080, height = 1920, videoSrc = "main-video", musicSrc } = {}) {
-	if (!edit || typeof edit !== "object" || Array.isArray(edit)) throw new TypeError("edit must be an object");
-	finite("durationSec", durationSec);
+	if (!edit || typeof edit !== "object" || Array.isArray(edit)) throw makerRefusal(TypeError, "edit must be an object");
+	finite("durationSec", durationSec, false); // the stored length: a server value, not the maker's
 	if (durationSec <= 0) throw new RangeError("durationSec must be greater than 0");
 	const trimStart = finite("trimStart", edit.trimStart);
 	const trimEnd = finite("trimEnd", edit.trimEnd);
-	if (trimEnd <= trimStart) throw new RangeError(`trimEnd (${trimEnd}) must be greater than trimStart (${trimStart})`);
-	if (trimStart < 0 || trimEnd > durationSec) throw new RangeError(`trim ${trimStart}..${trimEnd} must lie within 0..${durationSec} seconds of the video`);
+	if (trimEnd <= trimStart) throw makerRefusal(RangeError, `trimEnd (${trimEnd}) must be greater than trimStart (${trimStart})`);
+	if (trimStart < 0 || trimEnd > durationSec) throw makerRefusal(RangeError, `trim ${trimStart}..${trimEnd} must lie within 0..${durationSec} seconds of the video`);
 	const coverSec = finite("coverSec", edit.coverSec);
-	if (coverSec < trimStart || coverSec > trimEnd) throw new RangeError(`coverSec ${coverSec} must lie inside the trimmed range ${trimStart}..${trimEnd}`);
+	if (coverSec < trimStart || coverSec > trimEnd) throw makerRefusal(RangeError, `coverSec ${coverSec} must lie inside the trimmed range ${trimStart}..${trimEnd}`);
 
 	const startTick = ticks(trimStart);
 	const durationTicks = ticks(trimEnd) - startTick;
-	if (durationTicks < 1) throw new RangeError("the trimmed clip is shorter than one tick");
+	if (durationTicks < 1) throw makerRefusal(RangeError, "the trimmed clip is shorter than one tick");
 
 	const tracks = {
 		overlay: [],
@@ -109,7 +117,7 @@ export function editToTracks(edit, { durationSec, width = 1080, height = 1920, v
 	};
 
 	if (edit.text !== undefined && edit.text !== null) {
-		if (typeof edit.text !== "object" || Array.isArray(edit.text)) throw new TypeError("text must be an object { body, y }");
+		if (typeof edit.text !== "object" || Array.isArray(edit.text)) throw makerRefusal(TypeError, "text must be an object { body, y }");
 		// A blank body means "no text" (the page omits it, but a stray empty string must not draw an empty caption).
 		if (typeof edit.text.body === "string" && edit.text.body.trim() === "") {
 			// nothing to draw
@@ -120,10 +128,10 @@ export function editToTracks(edit, { durationSec, width = 1080, height = 1920, v
 
 	if (edit.music !== undefined && edit.music !== null) {
 		const m = edit.music;
-		if (typeof m !== "object" || Array.isArray(m)) throw new TypeError("music must be an object { id, volume }");
-		if (typeof m.id !== "string" || m.id.length === 0) throw new TypeError("music.id must be a non-empty string");
+		if (typeof m !== "object" || Array.isArray(m)) throw makerRefusal(TypeError, "music must be an object { id, volume }");
+		if (typeof m.id !== "string" || m.id.length === 0) throw makerRefusal(TypeError, "music.id must be a non-empty string");
 		const volume = finite("music.volume", m.volume);
-		if (volume < 0 || volume > 1) throw new RangeError(`music.volume must be from 0 to 1, got ${volume}`);
+		if (volume < 0 || volume > 1) throw makerRefusal(RangeError, `music.volume must be from 0 to 1, got ${volume}`);
 		tracks.audio.push({
 			id: "music",
 			type: "audio",

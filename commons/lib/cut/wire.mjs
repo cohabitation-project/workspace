@@ -80,6 +80,7 @@ export function forkRenderJob(job, { timeoutMs = 150000, child = new URL("./rend
 		p.once("message", (m) => {
 			if (m?.ok) return end(resolve, m.result);
 			const e = m?.name === "TypeError" ? new TypeError(m.message) : m?.name === "RangeError" ? new RangeError(m.message) : Object.assign(new Error(m?.message || "render failed"), { name: m?.name || "Error" });
+			if (m?.maker === true) e.maker = true; // provenance survives the fork: the route shows only marked refusals
 			end(reject, e);
 		});
 		p.once("error", (e) => end(reject, e));

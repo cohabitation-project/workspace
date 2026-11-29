@@ -57,7 +57,7 @@ test('(a2) the same bad content on a READY source still reaches the job (the job
   _resetCutRouteState();
   const calls = { n: 0 };
   const deps = { videos: { get: async () => READY }, probe: async () => ({ hasAudio: true, durationSec: 20, width: 1080, height: 1920 }), outDir: '/tmp',
-    renderJob: async () => { calls.n += 1; throw new RangeError('trimEnd must be after trimStart'); } };
+    renderJob: async () => { calls.n += 1; throw Object.assign(new RangeError('trimEnd must be after trimStart'), { maker: true }); } }; // round 51: the route shows a refusal only if it is marked maker:true (edit.mjs marks the real ones)
   const r = await handleCutRender({ member: alice, body: { videoId: 'vid_a', edit: BAD_CONTENT }, deps });
   assert.equal(r.status, 400); assert.match(r.json.error, /trimEnd/); assert.equal(calls.n, 1);
 });

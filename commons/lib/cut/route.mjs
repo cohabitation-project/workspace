@@ -16,10 +16,12 @@
 //
 // Answers:
 //   200 { ok:true, url, seconds }
-//   400 bad body / bad ids / the edit refused (the refusal's own message)
+//   400 bad body / bad ids / the edit refused: a refusal the maker's own edit caused (marked maker:true) shows its own message;
+//       any other refusal is REFUSED_TEXT, one fixed sentence, with the real text in deps.log
 //   401 no member
 //   403 the video (or music) is not yours
 //   404 no such video / music
+//   409 the video failed or is still being prepared (fixed sentences)
 //   422 the server could not read the video's audio
 //   429 "one export at a time" (this member already has a render) | "the editor is busy, try again in a minute" (site cap)
 //   500 "the render failed" (the ffmpeg text goes to deps.log only)
@@ -36,6 +38,7 @@ import { renderEditJob } from "./render-job.mjs";
 
 export const DEFAULT_MAX_JOBS = 2;
 const MAX_ID_LEN = 200;
+export const REFUSED_TEXT = "We couldn't render that edit. Try again in a minute. If it keeps failing, the problem is on our side, not your edit.";
 
 // Per-process counters. One map entry per member with a render running; `active` is the site-wide count.
 const memberBusy = new Set();
@@ -119,11 +122,14 @@ export async function handleCutRender({ member, body, deps } = {}) {
 		try {
 			res = await (typeof deps.renderJob === "function" ? deps.renderJob(job) : renderEditJob(job));
 		} catch (err) {
-			// TypeError/RangeError are the job's own refusals (bad edit, bad file, too long): safe to show.
-			if (err instanceof TypeError || err instanceof RangeError || (err && err.name === "RenderPlanError")) {
-				return fail(400, String(err.message || "the edit was refused"));
+			// Provenance, not class. A refusal is shown only if edit.mjs / render-job.mjs marked it maker:true (a rule the maker's own edit broke);
+			// the mark crosses the render child (render-child.mjs -> wire.mjs). Every other TypeError/RangeError/RenderPlanError can carry server
+			// state (a path, outDir, a stored value, Node's own text), so it goes to deps.log and the maker gets one fixed sentence.
+			if (err && err.maker === true && (err instanceof TypeError || err instanceof RangeError) && typeof err.message === "string" && err.message.length > 0) {
+				return fail(400, err.message);
 			}
 			if (typeof deps.log === "function") deps.log(`cut render failed: ${err && err.message}`);
+			if (err instanceof TypeError || err instanceof RangeError || (err && err.name === "RenderPlanError")) return fail(400, REFUSED_TEXT);
 			return fail(500, "the render failed");
 		}
 		const url = typeof deps.publicUrl === "function" ? deps.publicUrl(res.outPath) : `/cut/${basename(res.outPath)}`;

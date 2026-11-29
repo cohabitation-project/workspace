@@ -25,7 +25,7 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, statSync, unlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { editToTracks } from "./edit.mjs";
+import { editToTracks, makerRefusal } from "./edit.mjs";
 import { renderTimeline } from "./render-edit.mjs";
 
 export const MAX_RENDER_SECONDS = 60;
@@ -90,7 +90,7 @@ export function renderEditJob({
 	});
 
 	const seconds = edit.trimEnd - edit.trimStart;
-	if (seconds > MAX_RENDER_SECONDS) throw new RangeError(`the trimmed video is ${seconds.toFixed(1)} s; the limit is ${MAX_RENDER_SECONDS} s`);
+	if (seconds > MAX_RENDER_SECONDS) throw makerRefusal(RangeError, `the trimmed video is ${seconds.toFixed(1)} s; the limit is ${MAX_RENDER_SECONDS} s`);
 
 	const sources = { [videoPath]: { hasAudio: video.hasAudio !== false, width: video.width, height: video.height } };
 	// The caller (forkRenderJob) may choose the name so it can delete the file if it has to kill this process.

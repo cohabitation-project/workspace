@@ -5,6 +5,6 @@ import { renderEditJob } from "./render-job.mjs";
 process.once("message", (job) => {
 	let out;
 	try { out = { ok: true, result: renderEditJob(job) }; }
-	catch (e) { out = { ok: false, name: String(e?.name || "Error"), message: String(e?.message || e) }; }
+	catch (e) { out = { ok: false, name: String(e?.name || "Error"), message: String(e?.message || e), maker: e?.maker === true }; }
 	process.send(out, () => process.exit(0));
 });
