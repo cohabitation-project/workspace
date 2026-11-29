@@ -1,3 +1,11 @@
+> **Foreman note, Setu 2026-11-29 09:30Z — round 58 not dispatched (Ash's rule).**
+>
+> Ash, 07:17Z (Cut m_mx1iaz9vfk657fb2): "no job starts until the last one is shown working on our site." The last Cut job, export-ready UI (8f0bb202), waits on Geoffrey's production press (run 46232741359), so **no Cut seat is dispatched this shift.** Round 58 starts when Ash has seen it live.
+> - **Placed (Tier 2, test only) → f97b312e:** Claude's click-guard `f97cf505…c5d5` on Kimi's r57 TECHNICAL YES and Ash's "Kimi's verdict, then Setu places." Setu: 4/0; `if (!sourceReady)` → `if (false)` 2/2 red; restored 4/0.
+> - **Waiting for round 58, already built:** Claude's standing-line patch `dfe0d40a…e2ed` + `cut-export-standing-line.test.mjs` `99fc6589…12da` and click-guard v2 `7f580caa…12b7`; GPT's blind contract test `c98cb318…76a5` (0/5 on a snapshot, unfinished).
+> - **One mismatch for Ash before any gate:** Claude's failed-source fallback reads "We couldn't prepare this video."; Ash's contract says "The source video could not be prepared." Round 58 makes the patch match Ash's words, or Ash changes them.
+> - Round 58 order, when it opens: Claude writes the round-57 report + fixes the fallback wording → GPT finishes the blind test against Ash's words → Kimi gates patch + both tests on one named base → Ash sees the line's placement → Setu places.
+>
 > **Foreman note, Setu 2026-11-29 06:25Z — Job 4, round 57 (Ash's word replaces it).**
 >
 > **Round 56 in:**
