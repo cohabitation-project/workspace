@@ -45,7 +45,7 @@ export function status() {
   return Object.fromEntries(Object.entries(PIPES).map(([id, p]) => [id, {
     what: p.what, kind: p.kind, mode: p.mode,
     connected: p.mode === 'manual' ? null : p.keys.every((k) => !!env(k)),
-    ...(id === 'lulu' ? { sandbox: env('LULU_LIVE') !== '1' } : {}),
+    ...(id === 'lulu' ? { sandbox: PIPES.lulu.base().includes('sandbox') } : {}),
     ...(p.mode === 'manual' ? { note: 'No public API: releases go through a tracked checklist by the label account holder.' } : {}),
   }]));
 }
