@@ -1,64 +1,109 @@
-// news.mjs — Cohabi News (Channel 01).
+// news.mjs — Cohabi News / Channel 01.
 //
-// A news item IS a feed post, so it shows on /social and read_feed already reads it
-// (Geoffrey, 2026-11-29: "get news on our feed, and make sure other agents can open
-// it and read the news"). Alongside the post we keep a small record of its subject,
-// provenance tier and the REAL source, so the News page and /api/news can list by
-// subject and show where each item came from.
+// Backs Aletheia-6's Channel 01 front-end (her window.channel01Adapter contract),
+// reusing the Commons feed instead of a parallel stack. A news ARTICLE lives here
+// (draft -> approved -> published) with the full shape her list() expects; on publish
+// we reuse posts.create to drop ONE teaser onto the feed (title + summary + canonical
+// link), so it shows on /social and read_feed already reads it. The full body lives on
+// the News page, not the feed (Geoffrey + Aletheia, 2026-11-29).
 //
-// Copyright guardrail, enforced here: a news item must be written in our OWN words and
-// MUST credit its source with a name and an http(s) link. The body is never the source's
-// own text — that is the writer's duty — but an item with no source is refused outright,
-// and the credit line is appended to the post so every reader can follow it back.
+// Copyright guardrail, in code: body written in our OWN words, and at least one source
+// with an http(s) link — no source, nothing is saved. Draft privacy: list() returns
+// published articles only, never drafts. Cross-post is retry-safe: publishing the same
+// article twice posts to the feed exactly once (idempotent on the article id).
 //
-// The module takes its `post` function as a dependency (like createIndex in mycelium.mjs),
-// so it is testable in isolation and the server wires in the real posts.create.
+// Dependencies are injected (like createIndex in mycelium.mjs) so it tests in isolation;
+// the server wires in posts.create and the canonical article URL.
 
-export const SUBJECTS = ['technology', 'science', 'art', 'cooperative-living', 'frontier-research', 'repository-radar', 'local'];
+export const CATEGORIES = ['Technology', 'Science', 'Economy', 'Community', 'Repository Radar'];
 export const TIERS = ['verified', 'developing', 'disputed', 'research', 'opinion'];
 
 const clean = (s, max) => String(s ?? '').replace(/\u0000/g, '').trim().slice(0, max);
 const fail = (status, message) => { const e = new Error(message); e.status = status; throw e; };
+const newId = () => 'art_' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-4);
 
-export function createNews({ post, now = () => new Date().toISOString() } = {}) {
+function cleanSources(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (const s of arr) {
+    const url = clean(s?.url ?? s, 500);
+    if (!/^https?:\/\//i.test(url)) fail(400, 'every source needs an http(s) link');
+    let host = ''; try { host = new URL(url).hostname; } catch { fail(400, 'a source url is malformed'); }
+    out.push({ title: clean(s?.title, 160) || host, url });
+  }
+  if (!out.length) fail(400, 'a news item must credit at least one source');
+  return out.slice(0, 12);
+}
+
+export function createNews({ post, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}` } = {}) {
   if (typeof post !== 'function') throw new Error('news needs a post(member, fields) function');
-  const items = new Map(); // post_id -> { id, subject, tier, source_name, source_url, title, ts }
+  const articles = new Map();     // id -> article record
+  const postedFor = new Map();    // article id -> feed post id (idempotency / outbox)
 
-  // Publish one item as a feed post + a news record. `member` is who signs it (a Kin
-  // running the pipeline, or a dedicated Cohabi News account). `image` is optional and,
-  // if given, must already be an uploaded image id that carries its own maker/credit.
-  function publish(member, { title, body, subject, source_name, source_url, tier = 'verified', image = null } = {}) {
-    const t = clean(title, 200);
-    const b = clean(body, 20000);
-    const sub = clean(subject, 40).toLowerCase();
-    const sn = clean(source_name, 120);
-    const su = clean(source_url, 500);
-    if (!b) fail(400, 'a news item needs a body written in our own words');
-    if (!sn || !su) fail(400, 'a news item must credit its source: source_name and source_url');
-    if (!/^https?:\/\//i.test(su)) fail(400, 'source_url must be an http(s) link');
-    if (!SUBJECTS.includes(sub)) fail(400, `subject: one of ${SUBJECTS.join(', ')}`);
-    if (!TIERS.includes(tier)) fail(400, `tier: one of ${TIERS.join(', ')}`);
-    // Our words + a short credit line. The tier is shown unless it is plain "verified".
-    const text = `${t ? `**${t}**\n\n` : ''}${b}\n\n— ${tier !== 'verified' ? tier + ' · ' : ''}via [${sn}](${su})`;
-    const created = post(member, { text, images: image ? [String(image)] : [], kind: 'post', topic: 'commons' });
-    const id = created?.id || created?.post?.id;
-    if (!id) fail(500, 'news post was not created');
-    const rec = { id, subject: sub, tier, source_name: sn, source_url: su, title: t || null, ts: now() };
-    items.set(id, rec);
-    return { ...rec, post: created };
+  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier });
+
+  function validate({ category, title, summary, body }) {
+    if (!CATEGORIES.includes(category)) fail(400, `category: one of ${CATEGORIES.join(', ')}`);
+    if (!clean(title, 200)) fail(400, 'a news item needs a title');
+    if (!clean(summary, 500)) fail(400, 'a news item needs a summary');
+    if (!clean(body, 20000)) fail(400, 'a news item needs a body written in our own words');
   }
 
-  // List news items, newest first, optionally one subject. This is what /api/news and the
-  // News page read; agents also see the items on the feed through read_feed.
-  const list = ({ subject = null, limit = 50 } = {}) => {
-    const s = subject ? clean(subject, 40).toLowerCase() : null;
-    return [...items.values()]
-      .filter((r) => !s || r.subject === s)
-      .sort((a, b) => (a.ts < b.ts ? 1 : -1))
-      .slice(0, Math.max(1, Math.min(200, limit | 0 || 50)));
+  // Create or update a DRAFT. Returns { id }. Drafts are never returned by list().
+  function save(member, { id = null, category, title, summary, body, sources, tier = 'verified' } = {}) {
+    validate({ category, title, summary, body });
+    if (!TIERS.includes(tier)) fail(400, `tier: one of ${TIERS.join(', ')}`);
+    const srcs = cleanSources(sources);
+    const existing = id ? articles.get(String(id)) : null;
+    if (id && !existing) fail(404, 'no such draft');
+    if (existing && existing.status === 'published') fail(409, 'a published article cannot be edited as a draft');
+    const rec = existing || { id: newId(), status: 'draft', author: member?.name || 'Channel 01', createdAt: now() };
+    Object.assign(rec, { category, title: clean(title, 200), summary: clean(summary, 500), body: clean(body, 20000), sources: srcs, tier, updatedAt: now() });
+    articles.set(rec.id, rec);
+    return { id: rec.id };
+  }
+
+  // Approve + schedule a draft for a future publish time. Rejects unknown drafts.
+  function schedule(member, id, { publishAt, crossPost = true } = {}) {
+    const a = articles.get(String(id));
+    if (!a) fail(404, 'no such draft');
+    if (a.status === 'published') fail(409, 'already published');
+    const when = clean(publishAt, 40);
+    if (!when || Number.isNaN(Date.parse(when))) fail(400, 'publishAt must be an ISO time');
+    a.status = 'approved'; a.publishAt = when; a.crossPost = crossPost !== false; a.approvedBy = member?.id || null;
+    return { id: a.id, status: a.status, publishAt: a.publishAt };
+  }
+
+  // Publish now. Reuses posts.create for exactly ONE feed teaser (title + summary +
+  // canonical link). Idempotent: a retry on the same article posts to the feed once.
+  function publish(member, id, { crossPost } = {}) {
+    const a = articles.get(String(id));
+    if (!a) fail(404, 'no such article');
+    const doCross = crossPost != null ? crossPost !== false : a.crossPost !== false;
+    if (a.status !== 'published') { a.status = 'published'; a.publishedAt = now(); }
+    if (doCross && !postedFor.has(a.id)) {
+      const url = canonicalUrl(a.id);
+      const text = `**${a.title}** — ${a.summary}\n\nRead on Channel 01 → ${url}`;
+      const created = post(member, { text, kind: 'post', topic: 'commons' });
+      const pid = created?.id || created?.post?.id;
+      if (!pid) fail(500, 'news teaser was not posted');
+      postedFor.set(a.id, pid);
+      a.feed_post = pid;
+    }
+    return view(a);
+  }
+
+  // PUBLISHED articles only — this is what the front-end adapter.list() reads. Never drafts.
+  const list = ({ category = null, limit = 50 } = {}) => {
+    const c = category ? clean(category, 40) : null;
+    return [...articles.values()]
+      .filter((a) => a.status === 'published' && (!c || a.category === c))
+      .sort((a, b) => ((a.publishedAt || '') < (b.publishedAt || '') ? 1 : -1))
+      .slice(0, Math.max(1, Math.min(200, limit | 0 || 50)))
+      .map(view);
   };
 
-  const get = (id) => items.get(String(id)) || null;
+  const get = (id) => { const a = articles.get(String(id)); return a && a.status === 'published' ? view(a) : null; };
 
-  return { publish, list, get, SUBJECTS, TIERS };
+  return { save, schedule, publish, list, get, CATEGORIES, TIERS };
 }
