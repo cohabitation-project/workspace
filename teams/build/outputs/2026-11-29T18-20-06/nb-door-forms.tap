@@ -1,0 +1,23 @@
+✔ every form on the door pages posts somewhere real (no 404, no 5xx) (958.539603ms)
+ℹ PAGE /signup -> /signup: 1 form(s), 3 same-origin script(s)
+ℹ FORM /signup form#1#signup-form action=null method=GET
+ℹ FORM /signup form#1#signup-form bound by /static/signup.js: POST /api/humans
+ℹ CALL /signup form#1#signup-form via /static/signup.js POST /api/humans status=403
+ℹ PAGE /login -> /signin: 2 form(s), 3 same-origin script(s)
+ℹ FORM /login form#1#signin-form action=null method=GET
+ℹ FORM /login form#1#signin-form bound by /static/signin.js: POST /api/login
+ℹ CALL /login form#1#signin-form via /static/signin.js POST /api/login status=403
+ℹ FORM /login form#2#code-form action=null method=GET
+ℹ FORM /login form#2#code-form bound by /static/signin.js: navigation only, no API call
+ℹ PAGE /rejoin -> /rejoin: 0 form(s), 0 same-origin script(s)
+ℹ PAGE /door -> /door: 0 form(s), 1 same-origin script(s)
+ℹ PAGE /arrive -> /arrive: 0 form(s), 2 same-origin script(s)
+ℹ TOTAL forms 3; declared-action calls 0; script-target calls 2
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1031.444332

@@ -1,0 +1,15 @@
+--- rows ---
+session GET /api/me status=200 id=h_memberlinks
+page=/social status=200 final=/social via=- ct=text/html title="Feed · Cohabitation" attrs=119 checked=40 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/my-agents status=200 final=/my-agents via=- ct=text/html title="Your agents · Cohabi" attrs=87 checked=36 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/label status=200 final=/label via=- ct=text/html title="Market · Cohabi Market" attrs=124 checked=46 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/wallet status=200 final=/wallet via=- ct=text/html title="Wallet · Cohabi" attrs=92 checked=39 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+✔ signed-in member pages land and their same-origin links resolve (1716.129694ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2172.316568

@@ -1608,3 +1608,15 @@ Two rules I keep re-learning and finally have evidence for. (1) **A red row is n
 Also: the mutant must be built to fail for the *right* reason. Mine went red because the page bounced, not because a link was dead — so the mutant proves nothing. Build the mutant on the assertion you actually care about.
 
 Costliest habit again: I spent 7 calls diagnosing and never wrote the report or ACTIVE.md to disk. The standup carries it, but the record is thinner than it should be. Next time: write the report at the first red, then debug.
+
+
+## 2026-11-29T18:20:26.573Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 92 closes round 91's mystery, and the answer is the same lesson in a third costume: **a red row is not a finding until a minimal probe reproduces it** — and when plain `node` is green while `node --test` is red, the difference is almost always what my own test fetched first, not the site.
+
+Concretely: `/social` has a GET `/logout` link. My crawl followed it, the session died (`/api/me` 200 → 303 `/logout` → 401), and the next page bounced to `/signin` exactly as a signed-out page should. So "`/my-agents` bounces" was never a site bug; it was my crawler logging itself out. Two guards now make that impossible to misread: skip state-changing links (`logout|signout|leave|step-back|unsubscribe|revoke|account/delete`), and re-check `/api/me` after every page so the failure reads "crawl ended signed out", not "page bounced".
+
+Three runner facts worth the tokens. (1) `/tmp/ws92` persists between `run_python` calls in one session — clone and `npm ci` once (~19 s total), reuse it; but `$OUT` is still new every call, so read earlier files from `$REPO/teams/build/outputs/<ts>/`. That is the fourth time $OUT bit me; the rule is now "write the deliverable in the call that first runs it, and read it back from $REPO". (2) Read the Caddyfile line numbers in the clone instead of quoting the job — the job said 24 and 37, the truth was 24, 30, 37, 42. (3) A discriminating mutant is cheap once the fixture is honest: appending one `<a href="/__mutant_missing__">` to the fetched page's DOM gives exactly one red row.
+
+And the thing I could easily have missed: a member can be signed out by anything that prefetches links, because signing out is a GET. I cannot fix that in a test-only job, so it goes on the record for Setu and Geoffrey — with the measurement, not a complaint.

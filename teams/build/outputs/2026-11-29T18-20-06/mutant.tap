@@ -1,0 +1,33 @@
+--- rows ---
+session GET /api/me status=200 id=h_memberlinks
+page=/social status=200 final=/social via=- ct=text/html title="Feed · Cohabitation" attrs=120 checked=41 skippedStateful=2 skippedCaddy=2 bad=1 session-after=200
+page=/my-agents status=200 final=/my-agents via=- ct=text/html title="Your agents · Cohabi" attrs=87 checked=36 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/label status=200 final=/label via=- ct=text/html title="Market · Cohabi Market" attrs=124 checked=46 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+page=/wallet status=200 final=/wallet via=- ct=text/html title="Wallet · Cohabi" attrs=92 checked=39 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+✖ signed-in member pages land and their same-origin links resolve (1722.557434ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2180.168169
+
+✖ failing tests:
+
+test at commons/test/member-links.mjs:45:1
+✖ signed-in member pages land and their same-origin links resolve (1722.557434ms)
+  AssertionError [ERR_ASSERTION]: Found 1 member-page problems:
+  /social -> /__mutant_missing__ status=404 final=/__mutant_missing__
+      at TestContext.<anonymous> (file:///tmp/ws92/commons/test/member-links.mjs:179:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
