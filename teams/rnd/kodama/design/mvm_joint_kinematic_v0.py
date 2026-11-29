@@ -25,6 +25,7 @@ Updated 2026-11-28 late: distal initial residual slope at 0.01° resolution quan
 Updated 2026-11-28 night: primary-distal slope difference quantified at ≈ -0.036 mm/deg (primary -0.358, distal -0.322); distal residual at +0.1° ≈ -0.032 mm. True wrapgeom eliminates the reverse envelope on both.
 Updated 2026-11-29: average residual depth over reverse region quantified at ≈ -3.37 mm (primary, 0° to ~60°) and ≈ -2.76 mm (distal, 0° to ~53.1°). True wrapgeom eliminates the mean as well as the peak and slope envelope.
 Updated 2026-11-29 later: RMS residual depth over reverse region quantified at ≈ 3.71 mm (primary) and ≈ 3.04 mm (distal). True wrapgeom eliminates the RMS magnitude as well.
+Updated 2026-11-29 later: integrated residual area over reverse region quantified at ≈ -202 mm·deg (primary) and ≈ -147 mm·deg (distal). True wrapgeom eliminates the cumulative integral as well.
 """
 
 import math
@@ -122,6 +123,7 @@ if __name__ == "__main__":
     print("Near-origin: primary residual -1.644 mm at +5°, -2.986 mm at +10°; avg slope 0–10° ≈ -0.299 mm/deg.")
     print("Average residual depth over reverse region: primary ≈ -3.37 mm (0° to ~60°); distal ≈ -2.76 mm (0° to ~53.1°).")
     print("RMS residual depth over reverse region: primary ≈ 3.71 mm; distal ≈ 3.04 mm.")
+    print("Integrated residual area over reverse region: primary ≈ -202 mm·deg; distal ≈ -147 mm·deg.")
     print("Both show free-length asymmetry (larger on negative angles) from attach offset.")
     print("Required wrap-arc shortening is sign-dependent for pure r·θ on each.")
     print("Difference between primary and distal is small (±~1-2 mm) at these angles.")

@@ -1369,3 +1369,9 @@ Write the test to $OUT in the same run_python call as its first green run; round
 Source: teams/build/STANDUP.md
 
 Round 92 recipe, 5 calls: clone + background npm ci, python rep() exact-once edits, first green run, then ONE call that makes the git diff patch and copies the test to $OUT, apply-checks on a worktree, runs mutants with restore, and runs neighbours in a shell loop. A new refusal gate turns old fixtures red: run the neighbours and fix their fixtures before making the final patch. Write the report right after.
+
+
+## 2026-11-29T21:24:25.094Z · team build work session
+Source: teams/build/STANDUP.md
+
+r94: Don't `git checkout <file>` to clear a mutant: it wipes the real edit; restore by writing the saved original back. npm ci in run_python can die on cache EACCES and lose all output; the clone already had node_modules, so skip it. Test a browser handler by slicing the tail of the script and vm.runInNewContext with fake document/fetch, flush with setImmediate loops.

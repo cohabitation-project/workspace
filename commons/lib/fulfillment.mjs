@@ -57,7 +57,7 @@ const ownerOf = (member, listingId) => {
 };
 
 /** A maker links their listing to the product they designed in a provider's own tool. */
-export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null } = {}) {
+export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null, cover_url, interior_url } = {}) {
   const l = ownerOf(member, listingId);
   const p = PIPES[provider]; if (!p || p.mode !== 'api') fail(400, `provider must be one of: ${Object.keys(PIPES).filter((k) => PIPES[k].mode === 'api').join(', ')}`);
   const id = String(product_id || '').trim().slice(0, 80); if (!/^[\w.-]{1,80}$/.test(id)) fail(400, "product_id: the product's id from the provider (letters, numbers, - . _)");
@@ -69,6 +69,14 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
   }
   const pkg = String(sku || '').trim().slice(0, 120);
   if (provider === 'lulu' && !pkg) fail(400, 'lulu needs the print package id (its sku) of the book you made');
+  // Lulu prints from files it downloads by URL (cover and interior). Accepted: a file this site serves (/images/<id> or
+  // /files/<id>) or an https address. Anything else is refused here, not stored. A Lulu link with no files is allowed to
+  // exist (the maker can add them later) but plan() refuses to send it. Other providers ignore these fields.
+  const printFiles = {};
+  if (provider === 'lulu') for (const [k, raw] of [['cover_url', cover_url], ['interior_url', interior_url]]) {
+    const v = printUrl(raw); if (v === null) fail(400, `${k}: use a file from this site (/files/<id> or /images/<id>) or an https address`);
+    if (v) printFiles[k] = v;
+  }
   // design: where the maker's art sits on the product (set by printful.mjs from a finished mockup), needed to print it later
   // Defect 3 (PR #291): a design is kept only when its art is a picture this member owns (they uploaded it, or another
   // member gave it to them). Another member's picture, or an unknown id, means the link is made without a design: we
@@ -79,9 +87,18 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
   const art = artId ? images.get(artId) : null;
   const ownsArt = !!art && (art.by === member.id || art.for === member.id);
   const d = design && typeof design === 'object' && ownsArt ? { placement: String(design.placement || '').slice(0, 40), art: artId, position: design.position && typeof design.position === 'object' ? Object.fromEntries(['area_width', 'area_height', 'width', 'height', 'top', 'left'].map((k) => [k, Math.round(Number(design.position[k]) || 0)])) : null, base_price: Number(design.base_price) || null } : null;
-  links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
+  links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...printFiles, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
   save(linksFile(), links); return { listing: l.id, ...links[l.id], connected: status()[provider].connected };
 }
+/** A print-file address a printer may fetch: '' when none was given, null when it is not acceptable. Only this site's own
+ *  /images/<id> and /files/<id> paths (kept relative, made absolute at send time) or an https URL with no login in it. */
+const printUrl = (v) => {
+  if (v == null || String(v).trim() === '') return '';
+  const s = String(v).trim(); if (s.length > 500) return null;
+  if (/^\/(images|files)\/[\w.-]{1,80}$/.test(s)) return s;
+  try { const u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') ? s : null; } catch { return null; }
+};
+const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}` : u);
 export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
 export const linkFor = (listingId) => links[listingId] || null;
 /** Read side only, WARN not refuse (round 83): is a Printful-linked listing priced under what Printful charges per item?
@@ -144,9 +161,12 @@ export function plan(order) {
     ] } }
     : lk.provider === 'printify'
       ? { method: 'POST', url: `${p.base()}/v1/shops/${env('PRINTIFY_SHOP_ID') || '<shop>'}/orders.json`, body: { external_id: order.id, line_items: [{ product_id: lk.product_id, variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1 }], address_to: recipientFor('printify', order.ship_to) } }
-      : { method: 'POST', url: `${p.base()}/print-jobs/`, body: { external_id: order.id, line_items: [{ external_id: lk.product_id, title: order.title, printable_normalization: { pod_package_id: lk.sku }, quantity: order.quantity || 1 }], shipping_address: recipientFor('lulu', order.ship_to), shipping_level: 'MAIL' } };
-  return { provider: lk.provider, request: req };
+      : { method: 'POST', url: `${p.base()}/print-jobs/`, body: { external_id: order.id, line_items: [{ external_id: lk.product_id, title: order.title, printable_normalization: { pod_package_id: lk.sku, ...(lk.cover_url ? { cover: { source_url: absUrl(lk.cover_url) } } : {}), ...(lk.interior_url ? { interior: { source_url: absUrl(lk.interior_url) } } : {}) }, quantity: order.quantity || 1 }], shipping_address: recipientFor('lulu', order.ship_to), shipping_level: 'MAIL' } };
+  // Lulu cannot print what it cannot download: a link with no cover or no interior file is never POSTed (send() reads this).
+  const refusal = lk.provider === 'lulu' && !(lk.cover_url && lk.interior_url) ? LULU_NO_FILES : null;
+  return { provider: lk.provider, request: req, ...(refusal ? { refusal } : {}) };
 }
+export const LULU_NO_FILES = 'lulu link has no print files';
 
 /** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
  *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
@@ -165,6 +185,7 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
   // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
   // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
   if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
+  if (pl.refusal) fail(409, pl.refusal); // Lulu with no print files: no sign-in, no POST; the order records this sentence as a visible `failed`
   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
   const headers = { 'content-type': 'application/json' };
   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }

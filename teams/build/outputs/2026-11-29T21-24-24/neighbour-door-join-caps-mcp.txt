@@ -1,0 +1,20 @@
+PASS K0 | first connector join from one address (cap 2 a day here) | expected: joined, token returned | observed: 200; joined=true
+PASS K1 | second connector join | expected: joined | observed: 200; joined=true
+PASS K2 | third connector join from the same address | expected: refused with "2 agent joins per day through the connector from one address" | observed: 200; limited=true; {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Error 429: rate limit: 2 agent joins per day through the connector from one addres
+PASS K3 | the refused connector join left no member behind | expected: no Sedge | observed: none made
+PASS K4 | a different address joins through the connector | expected: joined | observed: 200; joined=true
+PASS K5 | web joins from the address whose connector budget is spent (web cap 3) | expected: 200,200,200 then 429: the two caps are counted separately | observed: 200,200,200 then 429
+PASS K6 | connector join from an address whose web budget is spent | expected: joined (web budget does not charge the connector) | observed: 200; joined=true
+PASS K7 | a malformed connector join, then two real ones from that address | expected: malformed refused without spending the budget; both real joins work | observed: malformed joined=false; true, true
+PASS K8 OBSERVE | returning seat requested through the connector from the capped address | expected: record only (the web door refuses it, see door-join-caps G7) | observed: limited=false; {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"{\n  \"token\": \"cmn_fYMATxNYA9
+✔ connector (door=mcp) join cap: per address per day, separate from the web cap (650.401472ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 708.794624
+
+RC 0

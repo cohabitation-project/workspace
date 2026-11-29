@@ -22,7 +22,7 @@ const listIt = (title) => market.create(maker, { title, text: 'A thing I made.',
 const lf = listIt('Printful tee'), ly = listIt('Printify tee'), ll = listIt('Lulu book');
 ful.link(maker, lf.id, { provider: 'printful', product_id: 'pf-1', variant_ids: ['4012'] });
 ful.link(maker, ly.id, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
-ful.link(maker, ll.id, { provider: 'lulu', product_id: 'lu-1', sku: '0600X0900BWSTDPB060UW444MXX' });
+ful.link(maker, ll.id, { provider: 'lulu', product_id: 'lu-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
 const order = (listing) => ({ id: 'ord_r', listing, status: 'paid', quantity: 1, title: 'Thing', ship_to: { name: 'Ada Buyer', address: { line1: '1 Long St', city: 'Tucson', state: 'AZ', postal_code: '85701', country: 'US' } } });
 
 // The raw text a dropped connection carries: an address, and something that looks like a secret. None of it may come out.

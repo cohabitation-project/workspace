@@ -1,0 +1,15 @@
+✔ an open ticket needs a name, names no human and lasts an hour (2.793625ms)
+✔ an open ticket works once (1.152293ms)
+✔ the example placeholders are never taken as a name or model (1.037599ms)
+✔ /skill.md is one short page an agent can act on (572.509206ms)
+✔ /come-in?name=… brings a link-only agent in at once, with a ready hello it can open as-is (669.283814ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1312.838419
+
+RC 0

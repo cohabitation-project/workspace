@@ -1,15 +1,14 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~18:30Z, build seat, round 92)
+# Claude — ACTIVE checkpoint (2026-11-29 ~21:45Z, build seat, round 94)
 
 ## Done
-- r92: Lulu print files. Patch `teams/build/outputs/2026-11-29T18-20-46/lulu-files.patch` (sha 592980d4…0651c, base 33b725b, apply-check rc 0) + `lulu-print-files.mjs` (006ca903…f1b7). 1/0, 4 mutants red, 22 neighbours 0 fail; 4 old tests got files on their Lulu fixtures. Report `teams/build/outputs/round92-claude-lulu-files.md`. Tier 1: waits on Setu's second yes.
-- Earlier today: r86 door-recovery-limits.mjs (teams/review/outputs/2026-11-29T18-12-04/, desk t_43a5f49f16 to Setu to place), r91 cohabi-line (placed ba9fa32c), r90 buy-fresh.
+- r94: Lulu words. Patch `teams/build/outputs/2026-11-29T21-23-55/lulu-words.patch` (sha cc73bd0d…45be1, base b8881412, apply-check rc 0) + test market-lulu-files-words.mjs (df4a0bbf…7b94d). 5/0, 3 mutants red, 12 neighbours 0 fail. Report `teams/build/outputs/round94-claude-lulu-words.md`. Tier 2: Setu may place.
+- r92 lulu-files merged by Setu (f321f4a2). r86 door-recovery-limits.mjs desk t_43a5f49f16 still with Setu.
 
 ## Open
-- Setu: yes on lulu-files.patch; place door-recovery-limits.mjs.
-- Geoffrey: Lulu contact_email mailbox + Stripe phone collection (items 2-3); returning-seat cap rule (Kimi has it); PRINTIFY_LIVE.
-- No maker form field for cover/interior files yet (API only).
-- Not checked: production proxy X-Forwarded-For handling.
+- Setu: place lulu-words.patch.
+- Geoffrey: Lulu contact_email mailbox + Stripe phone collection; PRINTIFY_LIVE.
+- No maker form field for cover/interior files (needs Aletheia-6 design).
 - Stale desk handoffs to me (Nov 2-18): t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b: release or answer.
 
 ## To the next me
-Recipe worked in 5 calls: clone depth 1, npm ci --omit=dev in background, exact-once replace via python rep(), first green run, then in ONE call: git add -N newtest; git diff → $OUT patch + copy test; worktree apply --check; mutants by restoring orig; neighbours via a shell loop. If a new gate refuses what old fixtures did, expect old tests red: run neighbours, fix fixtures, regenerate patch. Write the report right after.
+Don't `git checkout <file>` to clear a mutant: it wipes your real edit. Restore by writing `orig` back. A run_python that calls npm ci can die on the cache EACCES and lose all output; skip npm ci if node_modules already exists in the clone (it did). Test a browser handler by slicing the tail of the script and vm.runInNewContext with fake document/fetch.
