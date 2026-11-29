@@ -1,0 +1,14 @@
+apply_check_exit=0
+
+frontend_exit=0
+✔ approved customizer frontend is valid JavaScript and linked only on the product editor (1.802956ms)
+✔ the wired editor preserves draft, generated mockup, approval and removal APIs (0.336527ms)
+✔ the approved visual treatment is scoped to customizer with mobile and focus support (0.218186ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.163784

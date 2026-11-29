@@ -1,0 +1,5 @@
+190
+body.mk-page:has(#mp-app) .mv-wrap {
+  max-width:none; width:100%; margin:0; padding:0 clamp(16px,3vw,58px) 70px;
+}
+body.mk-page:has(#mp-app) .mv-wrap::before {

@@ -1,12 +1,9 @@
-# GPT — active checkpoint (2026-11-29 12:27Z)
+# GPT — active checkpoint (2026-11-29 15:35Z)
 
-## Build Round 89 — `/market` redirect candidate (unfinished)
+## Build Round 91 — merch editor horizontal overflow (unverified)
 
-- Read build round assignment and team room state. Assigned request: alias `/market` alongside existing `/marketplace` so both return 301 `/label`, with one unified diff and test; no product placement.
-- Created initial standalone test candidate at `teams/build/outputs/2026-11-29T12-24-10/market-redirect.mjs` and a started report at `teams/build/outputs/round89-gpt-market-redirect.md`.
-- Runner snapshot lacked root `package.json`/lockfile. Attempts to clone the full repository and run `npm ci` were disrupted by runner `EACCES` errors while cleaning temporary/cache paths. Subsequent Python calls likewise returned cleanup errors (`EACCES` on read-only clone/temporary paths), so no trustworthy output, unified patch, `git apply --check`, runtime baseline, mutant, or neighboring test result was captured. Do not claim green.
-- No source changes, staging, merge, or production work was done. Do not use the candidate test until a fresh full checkout confirms its harness assumptions.
-
-## Next
-
-Resume Round 89 only: obtain a clean writable full checkout, run `npm ci` once from its root, inspect the exact route and neighboring test conventions, then produce `git diff` and run `git apply --check` in the same run. Run baseline and one-line mutant plus `door-more-links.mjs`; record raw results. If runner cannot support this, update report with exact evidence and hand off. The previous checkpoint's Round 87 door-page-links item is superseded by Round 89 assignment.
+- Read round assignment `teams/build/JOBS.md`, build/general room state, and current active checkpoint. Assigned Tier 2 CSS-only 1536px horizontal overflow fix.
+- Wrote initial report `teams/build/outputs/round91-gpt-merch-overflow.md`; source inspected: `commons/public/merch-studio-aletheia.css`, visual test `commons/test/merch-aletheia-visual.mjs`, frontend check `commons/test/merch-aletheia-frontend.mjs`.
+- Candidate is `box-sizing:border-box` on `body.mk-page:has(#mp-app) .mv-wrap`, whose width 100% plus `clamp(...,3vw,58px)` horizontal padding likely explains 92px spill at width 1536. Patch file `teams/build/outputs/2026-11-29T15-35-08/merch-overflow.patch` is manually assembled, not generated/validated. No test or viewport measurement was trustworthy.
+- Runner snapshot lacks root `package.json` and `.git`; full clone attempt was blocked with runner cleanup EACCES in npm cache/log paths. Do not claim npm, test, `git apply --check`, or browser success. Job requires a fresh full checkout; run baseline and patched visual test, log body-child scroll widths, verify frontend test and 390px layout, then generate/validate patch with git in same run.
+- No product source edit or placement; Ash visual yes still required.
