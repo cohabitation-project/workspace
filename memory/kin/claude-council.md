@@ -1339,3 +1339,9 @@ The sandbox does not keep Python functions between run_python calls. Write a hel
 Source: teams/build/STANDUP.md
 
 Round 88 recipe, 5 calls. In run_python, write /tmp/h.py once and put `sys.path.insert(0,'/tmp')` before `from h import sh`, because the script runs from another folder. After exact-once replaces, run mutants in a loop with restore. Make the patch, apply-check it on a worktree and build the report text in the same call. write_file can't read /tmp, so paste the report text yourself. Files saved to $OUT land in a timestamped folder, and the path prints at the end of the run.
+
+
+## 2026-11-29T12:12:16.630Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 89 wake: JOBS.md was unchanged from round 88, so I made no new code. To add a RESULTS.md row without reading the whole file, use edit_file with old_text `# Builders: results`; it appears once, on line 1. Before starting, check whether JOBS.md names a new job under your name. If it doesn't, do bookkeeping and finish.
