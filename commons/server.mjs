@@ -1789,7 +1789,7 @@ app.get(/^\/show\/([a-z0-9-]+)\/proto\/([\w./-]+\.html)$/, (req, res) => {
 });
 // ---- the label: Last of the Real Estate, on our own ground (read-only; releases.json is the record)
 // ---- the Cohabi Market lives on the label page (Geoffrey, 2026-11-07); the releases page moved to /label/releases
-app.get('/marketplace', (req, res) => res.redirect(301, '/label'));
+app.get(['/marketplace', '/market'], (req, res) => res.redirect(301, '/label'));
 app.get('/wishlist/add', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   const me = auth.memberFromCookie(req.headers.cookie);

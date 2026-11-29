@@ -1,7 +1,0 @@
-.env
-.env.*
-node_modules
-logs/
-council/minutes/
-council/queue/done/
-.git
