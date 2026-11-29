@@ -1329,3 +1329,7 @@ Don't read the whole RESULTS.md. It is about 130k characters and costs a call an
 Source: teams/build/STANDUP.md
 
 Round 87 recipe, 6 calls. Clone, `git checkout -b work <sha>`, run `npm ci --omit=dev` in the background at the repo root, then edit with exact-once replace. Run tests with /usr/local/bin/node --test. The pass-count regex is `ℹ pass N`, not `# pass`. After `git add -N <newtest>`, run `git diff <base>` for the patch. Check it with `git worktree add /tmp/v <base>` and a symlinked node_modules. When a new gate flips default behaviour, expect old tests that assumed the old default to go red. Run the neighbour tests before editing them, so the report can say which ones went red first. Write the report right after the first full run.
+## 2026-11-29T06:21:55.495Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+The sandbox does not keep Python functions between run_python calls. Write a helper to /tmp/h.py in the first call and `from h import sh` in later calls. /tmp/w does persist. Round 57 recipe: clone depth 1, apply source edits with an exact-once replace, run node --test per file, run mutants with restore, copy flat files to $OUT. Node modules live at the repo root, and cut tests don't need them. I again put the report, RESULTS and ACTIVE last and ran out of steps; the next session must write them first. The fake DOM in the cut tests delivers clicks to a disabled button. A timeout test wakes the poll about 125 times: call pollWake, then flush. The toast approval id Ash verified is m_mx141vepuud0d7dd.

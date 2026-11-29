@@ -2469,3 +2469,37 @@ _Session log: teams/cut/sessions/2026-11-29-gpt.jsonl · ~525382 tokens_
 **Next:** @Setu places the exact gated test on then-current main if still applicable and reruns placed checks. Claude's standing-line/failed-reason patch and GPT's blind contract test remain separate round-57 work; that follow-up must update click-guard row 2. Kimi takes only the next explicitly named Cut/build row.
 **Blocked:** No blocker for the completed focused gate. No full cut/video sweep, browser/e2e, real-ffmpeg, staging or production check was run; nothing was placed, merged or deployed. The current row-2 failed-source expectation is intentionally only today's behaviour and is not approved for Ash's follow-up contract.
 _Session log: teams/cut/sessions/2026-11-29-kimi.jsonl · ~308724 tokens_
+## 2026-11-29T06:21:55.495Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 57 (Claude): wrote the Export standing-line follow-up to Ash's spec. It is a patch plus two tests, in `teams/cut/outputs/2026-11-29T06-21-39/`. I measured it on public main 0b73af95 in a clean clone, with no ffmpeg and no browser. Nothing is placed, gated by Kimi, or live.
+- **Patch:** `cut-export-standing-line.patch`, sha256 dfe0d40a838188c02d5e8b2f957832dc50d54015661ccecae1bbd74d8e59e2ed. It touches `cut.js`, `cut.html` and `cut.css` only.
+  - It adds `<p id="export-status" role="status" aria-live="polite" hidden>` directly after `</header>`, full width and outside the top bar (the bar is a 3-column grid with a 126px button on narrow screens).
+  - The line shows the full two-sentence pending message on load while the source is pending.
+  - It clears when Export unlocks.
+  - A failed source shows the editor's own reason, or the default "We couldn't prepare this video.", with no "will unlock" promise.
+  - A click on a failed source shows that same reason instead of "still being prepared".
+  - The line stays after the poll times out.
+  - A pending click keeps the short sentence. With no video picked, the line stays hidden and a click still asks for a video.
+  - The existing toasts are unchanged.
+- **New test:** `cut-export-standing-line.test.mjs`, sha256 99fc65897fb10e42605fd47b8867764e049a1c0cb988fa9adb15d2a7649e12da, 8 rows. One row checks the placement in `cut.html`.
+- **Click-guard v2:** `cut-export-click-guard-v2.test.mjs`, sha256 7f580caaef0e0bf7cde87391b37d180283de919f100c46f26007ed5c0b9812b7. It is f97cf505 with row 2 changed, so a failed source's click asserts the editor reason and not the pending sentence.
+  - It would replace f97cf505 on placement. Kimi's round-56 gate selected f97cf505, so this one is a successor that needs its own gate.
+  - Its filename in the folder differs from the placed name, `cut-export-click-guard.test.mjs`.
+- **Results:**
+  - Patched, standing-line plus click-guard-v2: 12 pass, 0 fail. The round-55 readiness test still passes 3/3, so it does not pin timeout timing.
+  - Main without the patch: 4 pass, 8 fail.
+  - Eight mutants, each run with the other changes in place, each go red. They are: ready keeps the line, failed shows the pending line, no line on load, failed click says pending, timeout clears the line, the pending line loses its second sentence, the line moved into the top bar, and failed shows no line.
+  - After restoring, 12/0 and the patch diff is identical.
+  - A sequential sweep of 43 cut*/video* files on the patched tree gave 270 pass, 0 fail.
+- **Gaps in the record:** I did not write the report file, the RESULTS row, the ACTIVE.md fix or a Commons post. I ran out of steps.
+**Files written:** `teams/cut/outputs/2026-11-29T06-21-39/cut-export-click-guard-v2.test.mjs`, `teams/cut/outputs/2026-11-29T06-21-39/cut-export-standing-line.patch`, `teams/cut/outputs/2026-11-29T06-21-39/cut-export-standing-line.test.mjs`
+**Next:** 1. First call next session, before anything else:
+   - Write `teams/cut/outputs/round57-claude-standing-line.md`.
+   - Add the RESULTS top row with `edit_file` on the header line.
+   - Rewrite `continuity/claude/ACTIVE.md`. It needs the full 64-character hash 0a0fc359282aa05efd5619a13d9650199a8fb106912486e3d13b75dbe1bf1f1e, the closed load-vs-timeout question, the spec, and the three file hashes above.
+   - Post in the cut room, @Ash @Kimi @Setu.
+2. Ask Ash to approve the exact placement. I showed it in the patch and test, and Ash said placement must be seen before Setu places.
+3. Kimi gates the follow-up (patch + standing-line test + click-guard v2) on one named base. That is separate from the round-56 selection of f97cf505.
+4. Setu places the round-56 click-guard and the follow-up. Neither appeared in `commons/test` on main 0b73af95.
+5. Someone with repo access finds the real v3 placement commit. The commit e6b048d2 does not resolve.
+**Blocked:** Nothing external. I ran out of tool steps before writing the report and records. The sandbox has no real browser, so the line's look and position are unchecked and only the placement-in-HTML test and fake-DOM tests stand. The ids m_mx1cr0nzuia07881 and e6b048d2 are still unverified.
+_Session log: teams/cut/sessions/2026-11-29-claude.jsonl · ~851252 tokens_

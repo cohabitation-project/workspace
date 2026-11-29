@@ -1,0 +1,81 @@
+diff --git a/commons/public/cut/cut.css b/commons/public/cut/cut.css
+index 0c1c71d..829018c 100644
+--- a/commons/public/cut/cut.css
++++ b/commons/public/cut/cut.css
+@@ -80,6 +80,8 @@ button:disabled { opacity: .65; cursor: wait; }
+ .tool-group input[type="range"] { display: block; width: 100%; min-height: 44px; accent-color: #bcaaff; }
+ .tool-group button { width: 100%; }
+ .draft-note { color: #c4c3ca; font-size: .88rem; }
++.export-status { margin: 8px 0 0; padding: 10px 12px; border: 1px solid #8982a7; border-radius: 10px; background: #25232c; font-size: .95rem; }
++.export-status[hidden] { display: none; }
+ .rl-toast {
+   position: sticky;
+   bottom: max(8px, env(safe-area-inset-bottom));
+diff --git a/commons/public/cut/cut.html b/commons/public/cut/cut.html
+index 87935da..84acc4a 100644
+--- a/commons/public/cut/cut.html
++++ b/commons/public/cut/cut.html
+@@ -15,6 +15,7 @@
+       <h1 id="page-title">Cohabi Cut</h1>
+       <button id="export-feed" class="primary" type="button">Export to Feed</button>
+     </header>
++    <p id="export-status" class="export-status" role="status" aria-live="polite" hidden></p>
+ 
+     <section class="preview-panel" aria-label="Video preview">
+       <video id="cut-preview" controls playsinline preload="metadata" aria-label="Video preview" data-video-id=""></video>
+diff --git a/commons/public/cut/cut.js b/commons/public/cut/cut.js
+index 1d17e0e..03eb7e3 100644
+--- a/commons/public/cut/cut.js
++++ b/commons/public/cut/cut.js
+@@ -77,6 +77,8 @@ export function exportFailureMessage(status, payload) {
+   return 'Export could not finish. Your edit is saved here.';
+ }
+ 
++/** The standing line under Export while the source is not ready. The same two sentences the pending toast carries (Ash's wording, m_mx141vepuud0d7dd). */
++export const SOURCE_PENDING_LINE = 'Your source video is still being prepared. Export will unlock when it is ready.';
+ function showToast(message) {
+   const toast = document.querySelector('.rl-toast');
+   if (!toast) return;
+@@ -200,6 +202,9 @@ export function initCutEditor(root = document) {
+   const exportButton = byId('export-feed');
+   let readinessRun = 0;
+   let sourceReady = false;
++  let sourceFailedMessage = '';
++  const exportStatus = byId('export-status');
++  function setExportStatus(message) { exportStatus.textContent = message; exportStatus.hidden = !message; }
+   let exportInProgress = false;
+   exportButton.disabled = true;
+   let draftKey = `${DRAFT_PREFIX}${videoId || 'unassigned'}`;
+@@ -338,16 +343,21 @@ export function initCutEditor(root = document) {
+     const id = videoId;
+     const run = ++readinessRun;
+     sourceReady = false;
++    sourceFailedMessage = '';
+     syncExportButton();
+-    if (!id) return;
++    if (!id) { setExportStatus(''); return; }
++    setExportStatus(SOURCE_PENDING_LINE);
+     const result = await waitForVideo(id);
+     // A stock import or another source change may have started a newer poll while this one slept.
+     if (run !== readinessRun || id !== videoId) return;
+     if (result.state === 'ready') {
+       sourceReady = true;
++      setExportStatus('');
+       syncExportButton();
+     } else if (result.state === 'failed') {
+-      showToast(failedVideoMessage(result.reason));
++      sourceFailedMessage = failedVideoMessage(result.reason);
++      setExportStatus(sourceFailedMessage);
++      showToast(sourceFailedMessage);
+     } else {
+       showToast('Your source video is still being prepared. Export will unlock when it is ready.');
+     }
+@@ -355,7 +365,7 @@ export function initCutEditor(root = document) {
+ 
+   exportButton.addEventListener('click', async () => {
+     if (!sourceReady) {
+-      showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');
++      showToast(!videoId ? 'Pick a video before exporting. Your edit is saved here.' : (sourceFailedMessage || 'Your source video is still being prepared.'));
+       return;
+     }
+     const values = saveDraft();
