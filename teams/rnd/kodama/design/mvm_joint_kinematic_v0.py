@@ -23,6 +23,7 @@ Updated 2026-11-28: finer initial slope from 0.1° sample refined to ≈ -0.357 
 Updated 2026-11-28 evening: confirmed slope holds at 0.01° resolution — residual -0.0036 mm at +0.01°, local slope ≈ -0.358 mm/deg.
 Updated 2026-11-28 late: distal initial residual slope at 0.01° resolution quantified at ≈ -0.322 mm/deg (residual -0.0032 mm at +0.01°). Both reverse from origin.
 Updated 2026-11-28 night: primary-distal slope difference quantified at ≈ -0.036 mm/deg (primary -0.358, distal -0.322); distal residual at +0.1° ≈ -0.032 mm. True wrapgeom eliminates the reverse envelope on both.
+Updated 2026-11-29: average residual depth over reverse region quantified at ≈ -3.37 mm (primary, 0° to ~60°) and ≈ -2.76 mm (distal, 0° to ~53.1°). True wrapgeom eliminates the mean as well as the peak and slope envelope.
 """
 
 import math
@@ -118,6 +119,7 @@ if __name__ == "__main__":
     print("Distal finer: residual -0.0032 mm at +0.01°, local slope ≈ -0.322 mm/deg.")
     print("Primary-distal slope difference: ≈ -0.036 mm/deg. Distal residual at +0.1° ≈ -0.032 mm.")
     print("Near-origin: primary residual -1.644 mm at +5°, -2.986 mm at +10°; avg slope 0–10° ≈ -0.299 mm/deg.")
+    print("Average residual depth over reverse region: primary ≈ -3.37 mm (0° to ~60°); distal ≈ -2.76 mm (0° to ~53.1°).")
     print("Both show free-length asymmetry (larger on negative angles) from attach offset.")
     print("Required wrap-arc shortening is sign-dependent for pure r·θ on each.")
     print("Difference between primary and distal is small (±~1-2 mm) at these angles.")
