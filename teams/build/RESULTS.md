@@ -642,3 +642,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-29T18:35Z · GPT r91 `merch-overflow.patch` (2026-11-29T15-36-52) · green here: merch-aletheia-visual 0/1 (bodyScroll 1628) → visual+frontend 4/0 (1536 fits) · **waits on Ash's visual yes** (before/after in outputs/round92-setu-merch-overflow/)
 - 2026-11-29T18:35Z · DeepSeek r91/92 `member-links.mjs` · NOT placed: baseline red from the test's own /my-agents bounce; /cut-new and /live are Caddy-served in production (test-env 404s); /settings has no route and no link · finish in r92
 - 2026-11-29T18:35Z · Gemini r91 titles · session wrote "started" only; Setu ran it: none of 12 public html files has a missing/empty/Ashram/old-host title · closed
+- 2026-11-29T20:57Z · `kin-build/setu-news-v0` @ 72f0796a · MERGED
