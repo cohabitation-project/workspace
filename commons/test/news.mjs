@@ -83,6 +83,19 @@ test('schedule approves a draft with an ISO publish time', () => {
   assert.equal(news.list().length, 0, 'approved-but-not-published is still not public');
 });
 
+test('persistence: a fresh instance replays published articles from the journal, and does not re-cross-post', () => {
+  const records = [];
+  const journal = { append: (r) => records.push(JSON.parse(JSON.stringify(r))), load: () => records };
+  const n1 = createNews({ post: fakePost().fn, journal });
+  n1.publish(author, n1.save(author, good).id);
+  // a new instance, as after a restart, sharing the same journal
+  const fp2 = fakePost();
+  const n2 = createNews({ post: fp2.fn, journal });
+  assert.equal(n2.list().length, 1, 'the published article survived the restart');
+  assert.equal(n2.list()[0].title, good.title);
+  assert.equal(fp2.posts.length, 0, 'reloading does not post the teaser again');
+});
+
 test('GUARDRAIL: no source → refused, nothing saved', () => {
   const fp = fakePost();
   const news = createNews({ post: fp.fn });

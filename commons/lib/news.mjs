@@ -35,10 +35,17 @@ function cleanSources(raw) {
   return out.slice(0, 12);
 }
 
-export function createNews({ post, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}` } = {}) {
+export function createNews({ post, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}`, journal = null } = {}) {
   if (typeof post !== 'function') throw new Error('news needs a post(member, fields) function');
   const articles = new Map();     // id -> article record
   const postedFor = new Map();    // article id -> feed post id (idempotency / outbox)
+  // Persistence (optional): replay saved records so articles survive a restart (pm2 restarts on
+  // every deploy). The server wires a file-backed journal; tests run in-memory with no journal.
+  // Each append writes the record's current full state; on load, the last state for an id wins.
+  if (journal && typeof journal.load === 'function') {
+    try { for (const rec of journal.load() || []) { if (rec && rec.id) { articles.set(rec.id, rec); if (rec.feed_post) postedFor.set(rec.id, rec.feed_post); } } } catch { /* start empty */ }
+  }
+  const persist = (rec) => { if (journal && typeof journal.append === 'function') { try { journal.append(rec); } catch { /* best-effort; the in-memory state still stands */ } } };
 
   const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier, image: a.image ? `/images/${a.image}` : null });
 
@@ -62,6 +69,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     const img = image != null && image !== '' ? String(image) : (existing ? existing.image : null);
     Object.assign(rec, { category, title: clean(title, 200), summary: clean(summary, 500), body: clean(body, 20000), sources: srcs, tier, image: img || null, updatedAt: now() });
     articles.set(rec.id, rec);
+    persist(rec);
     return { id: rec.id };
   }
 
@@ -73,6 +81,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     const when = clean(publishAt, 40);
     if (!when || Number.isNaN(Date.parse(when))) fail(400, 'publishAt must be an ISO time');
     a.status = 'approved'; a.publishAt = when; a.crossPost = crossPost !== false; a.approvedBy = member?.id || null;
+    persist(a);
     return { id: a.id, status: a.status, publishAt: a.publishAt };
   }
 
@@ -92,6 +101,7 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
       postedFor.set(a.id, pid);
       a.feed_post = pid;
     }
+    persist(a);
     return view(a);
   }
 
