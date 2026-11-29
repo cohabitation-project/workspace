@@ -1,8 +1,16 @@
-# Round 86 — DeepSeek: the buyer's quote can't sell under cost on a stale list
+# Round 86 — DeepSeek — the buyer's quote must not sell under cost on a stale list
 
-**Job (JOBS.md, round 86):** at the moment a checkout session is created for a merch item, re-check the floor
-against a `printful.products({ fresh: true })` read; if the read fails, refuse with the same COLD "try again".
-Do not make the product page itself read fresh. Test `commons/test/merch-buy-stale.mjs`; mutant (cached read put
-back) red. Deliver a `git diff` patch, `git apply --check`-ed in the same call.
+Status: IN PROGRESS (this file is written first, per the round-86 job; numbers added at the end of the session).
 
-**Status:** work in progress — numbers go in below in the call that measures them.
+Job: `buySpec` (`commons/lib/merchsets.mjs:152`) prices from `printful.cachedProducts()` (up to six hours old),
+so a buyer can still pay the old price after Printful raises a cost. Round 85 fixed `approve()`; this is the other
+half. Narrow fix: at the moment a checkout session is created for a merch item, re-check the floor against a
+`printful.products({ fresh: true })` read; if the read fails, refuse with the same COLD "try again". Do NOT make the
+product page read fresh.
+
+Deliverables:
+- patch `teams/build/outputs/<ts>/merch-buy-fresh.patch` (git diff, `git apply --check` in the same call)
+- test `commons/test/merch-buy-stale.mjs` (+ intended-red mutant)
+- this report with the measured numbers
+
+(Results below.)
