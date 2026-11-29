@@ -1,0 +1,11 @@
+$ node --test commons/test/checkout-linked-resend.mjs
+✔ resendUnsent sends paid Printify- and Lulu-linked orders that have no record; skips unlinked and already-recorded ones (461.367525ms)
+✔ resendUnsent retries the Printify "switched off" failure once PRINTIFY_LIVE=1, and only that (141.256716ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 674.678592

@@ -1,0 +1,73 @@
+diff --git a/commons/lib/checkout.mjs b/commons/lib/checkout.mjs
+index a41375fb..9e41a27f 100644
+--- a/commons/lib/checkout.mjs
++++ b/commons/lib/checkout.mjs
+@@ -271,7 +271,12 @@ export function shipToOf(sess) {
+   return d?.name && d?.address ? { name: d.name, address: d.address } : null;
+ }
+ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
+-  const o = order(orderId); if (!o || !o.merch || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
++  const o = order(orderId); if (!o || o.status !== 'paid' || o.fulfillment?.provider_order) return null;
++  // Which printer, if any — was gated on o.merch, which only ever meant a Printful merch set, so a paid order on a
++  // Lulu- or Printify-LINKED listing was never sent to its printer (Claude's round-80b finding): money taken, nothing
++  // shipped, nobody told. plan() is the single place that knows the provider for all three — merch -> Printful; a linked
++  // listing -> its own provider; neither -> the maker ships it by hand. No provider means no printer, so nothing to send.
++  const planned = fulfillment.plan(o).provider; if (!planned) return null;
+   if (sending.has(o.id)) return null;
+   sending.add(o.id);
+   try {
+@@ -288,7 +293,8 @@ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
+     const rec = { provider: r.provider, provider_order: r.provider_order, state: 'draft', at: new Date().toISOString() };
+     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
+   } catch (e) {
+-    const rec = { provider: 'printful', provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
++    // The provider plan() named, not a hard-coded 'printful' (which mislabelled a failed Lulu or Printify order).
++    const rec = { provider: planned, provider_order: null, state: 'failed', error: String(e.message).slice(0, 200), at: new Date().toISOString() };
+     logOrder({ op: 'fulfillment', order: o.id, fulfillment: rec }); return rec;
+   } finally {
+     sending.delete(o.id);
+@@ -298,13 +304,16 @@ export async function sendToPrinter(orderId, { base, fetchImpl } = {}) {
+ /** Round 58 (kin-Claude): after a restart, a paid product order whose printer call never ran (the webhook answered, then
+  *  the process died before sendToPrinter finished) has no `fulfillment` record at all. This finds those and sends each,
+  *  one after another. It NEVER touches an order that already has a record, `failed` included: a refusal is a person's
+- *  decision to retry, not a loop. Nothing here is called by the server yet (the start-up call and the steward's button
++ *  decision to retry, not a loop; the one exception is the Printify "switched off" sentence, retried once PRINTIFY_LIVE=1. Nothing here is called by the server yet (the start-up call and the steward's button
+  *  are the next step).
+  *  When payments aren't open, fulfillment.send() refuses and sendToPrinter would then RECORD that as `failed`, which
+  *  would bury an order that was never really tried; so with payments closed nothing is attempted and every candidate
+  *  counts as skipped. Returns { sent: [ids that became a printer draft], failed: [ids the printer refused], skipped: n }. */
+ export async function resendUnsent({ base, fetchImpl } = {}) {
+-  const todo = orders().filter((o) => o.status === 'paid' && o.merch && !o.fulfillment);
++  // Every paid order whose PRINTER is known (merch or a linked listing), with no record yet (round 85); and an order whose
++  // only record is the Printify "switched off" sentence, once the switch is on (round 88). A real provider refusal stays failed.
++  const wasOff = (f) => f?.state === 'failed' && f.provider === 'printify' && f.error === fulfillment.PRINTIFY_OFF;
++  const todo = orders().filter((o) => o.status === 'paid' && fulfillment.plan(o).provider && (!o.fulfillment || (wasOff(o.fulfillment) && fulfillment.printifyLive())));
+   const out = { sent: [], failed: [], skipped: 0 };
+   if (!paymentsOpen()) { out.skipped = todo.length; return out; }
+   for (const o of todo) {
+diff --git a/commons/lib/fulfillment.mjs b/commons/lib/fulfillment.mjs
+index 898388e4..34d6b456 100644
+--- a/commons/lib/fulfillment.mjs
++++ b/commons/lib/fulfillment.mjs
+@@ -148,6 +148,10 @@ export function plan(order) {
+   return { provider: lk.provider, request: req };
+ }
+ 
++/** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
++ *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
++export const PRINTIFY_OFF = 'Not sent: live printing is switched off for Printify.';
++export const printifyLive = () => env('PRINTIFY_LIVE') === '1';
+ /** Send a PAID order to its printer. Refuses unless payments are open, the order is paid and the pipe is connected. */
+ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLIC_URL') || 'https://cohabi.org' } = {}) {
+   if (!paymentsOpen()) fail(503, "Payments aren't open yet, so no order goes to a printer.");
+@@ -157,6 +161,10 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
+   // it, and before any provider fetch (Lulu's sign-in is a fetch too). Nothing is invented; no printer gets a blank address.
+   if (!hasAddress(order?.ship_to)) fail(409, 'this order has no shipping address');
+   if (!status()[pl.provider].connected) fail(503, `${pl.provider} isn't connected yet`);
++  // Printify's POST /orders.json has no sandbox and no draft: the provider takes the order as real (round 86 review, GPT).
++  // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
++  // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
++  if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
+   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
+   const headers = { 'content-type': 'application/json' };
+   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }

@@ -1,0 +1,43 @@
+{
+  "head": "a50a03ef908b310ab97c344f79b105cd71e5b75d",
+  "main": "63818f7c577a4258df62252a9be41d5df42f78de",
+  "diff_sha256": "52eda830eaa8d877d42c90b243ca4c5880f9f5e004c44fdbc40b7fab360c6fd2",
+  "tests": [
+    {
+      "name": "checkout-linked-resend",
+      "rc": 0,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "name": "linked-order-sent",
+      "rc": 0,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "name": "printify-live-off",
+      "rc": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "name": "agent-connect-glob",
+      "rc": 0,
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ]
+}

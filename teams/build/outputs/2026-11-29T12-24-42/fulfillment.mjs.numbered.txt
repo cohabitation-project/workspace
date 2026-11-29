@@ -1,0 +1,258 @@
+   1: /**
+   2:  * fulfillment.mjs — the wiring for who makes and ships what a maker sells (Geoffrey, 2026-11-14: "drop shipping and
+   3:  * our publishing and our distribution... we have to wire that all in"). Pipes chosen in Ash's spec (c_mwgw6dj81v036621):
+   4:  *   merch  → Printful and Printify (print-on-demand: they print and ship each order; the artist designs in their tool)
+   5:  *   books  → Lulu Print API (prints and ships paperbacks; ebooks are downloads)
+   6:  *   music  → DistroKid (streaming services). DistroKid has NO public API, so a release is a tracked checklist that the
+   7:  *            label account holder works through by hand; nothing here pretends to automate it.
+   8:  * What is live today: the shapes. A maker can link a listing to a provider product; anyone can see each pipe's status.
+   9:  * What is NOT live: sending an order to a printer. That happens only after a paid order exists, which needs payments
+  10:  * open (checkout.mjs). The send functions are written and tested against a fake server, and refuse to run otherwise.
+  11:  * Accounts and keys: held by the cooperative, set by the operator in the server .env, never in git.
+  12:  */
+  13: import fs from 'node:fs';
+  14: import path from 'node:path';
+  15: import * as store from './store.mjs';
+  16: import * as market from './market.mjs';
+  17: import { CommonsError } from './core.mjs';
+  18: import { paymentsOpen } from './checkout.mjs';
+  19: import * as images from './images.mjs';
+  20: import * as merchsets from './merchsets.mjs';
+  21: 
+  22: const fail = (s, m) => { throw new CommonsError(s, m); };
+  23: const env = (k) => (process.env[k] || '').trim();
+  24: let DIR = null;
+  25: const linksFile = () => path.join(DIR, 'links.json');
+  26: const releasesFile = () => path.join(DIR, 'releases.json');
+  27: let links = {}; let releases = {};
+  28: const save = (f, o) => { const t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(o, null, 1), { mode: 0o600 }); fs.renameSync(t, f); };
+  29: 
+  30: export const PIPES = {
+  31:   printful: { what: 'Merch: shirts, mugs, posters, prints', kind: 'merch', mode: 'api', keys: ['PRINTFUL_TOKEN', 'PRINTFUL_STORE_ID'], base: () => env('PRINTFUL_API_URL') || 'https://api.printful.com' },
+  32:   printify: { what: 'Merch from 90+ print partners, cheapest base prices', kind: 'merch', mode: 'api', keys: ['PRINTIFY_TOKEN', 'PRINTIFY_SHOP_ID'], base: () => env('PRINTIFY_API_URL') || 'https://api.printify.com' },
+  33:   lulu: { what: 'Books: paperbacks printed and shipped per order', kind: 'books', mode: 'api', keys: ['LULU_CLIENT_KEY', 'LULU_CLIENT_SECRET'], base: () => env('LULU_API_URL') || (env('LULU_LIVE') === '1' ? 'https://api.lulu.com' : 'https://api.sandbox.lulu.com') },
+  34:   distrokid: { what: 'Music to Spotify, Apple Music and 150+ services', kind: 'music', mode: 'manual', keys: [] },
+  35: };
+  36: 
+  37: export function init(dataDir) {
+  38:   DIR = path.join(dataDir, 'fulfillment'); fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
+  39:   try { links = JSON.parse(fs.readFileSync(linksFile(), 'utf8')) || {}; } catch { links = {}; }
+  40:   try { releases = JSON.parse(fs.readFileSync(releasesFile(), 'utf8')) || {}; } catch { releases = {}; }
+  41: }
+  42: 
+  43: /** Which pipes are connected. Says only configured or not: never a key. */
+  44: export function status() {
+  45:   return Object.fromEntries(Object.entries(PIPES).map(([id, p]) => [id, {
+  46:     what: p.what, kind: p.kind, mode: p.mode,
+  47:     connected: p.mode === 'manual' ? null : p.keys.every((k) => !!env(k)),
+  48:     ...(id === 'lulu' ? { sandbox: env('LULU_LIVE') !== '1' } : {}),
+  49:     ...(p.mode === 'manual' ? { note: 'No public API: releases go through a tracked checklist by the label account holder.' } : {}),
+  50:   }]));
+  51: }
+  52: 
+  53: const ownerOf = (member, listingId) => {
+  54:   const l = market.get(listingId); if (!l) fail(404, 'no such listing');
+  55:   if (!member || l.by?.id !== member.id) fail(403, 'only the maker of this listing can connect it');
+  56:   return l;
+  57: };
+  58: 
+  59: /** A maker links their listing to the product they designed in a provider's own tool. */
+  60: export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null } = {}) {
+  61:   const l = ownerOf(member, listingId);
+  62:   const p = PIPES[provider]; if (!p || p.mode !== 'api') fail(400, `provider must be one of: ${Object.keys(PIPES).filter((k) => PIPES[k].mode === 'api').join(', ')}`);
+  63:   const id = String(product_id || '').trim().slice(0, 80); if (!/^[\w.-]{1,80}$/.test(id)) fail(400, "product_id: the product's id from the provider (letters, numbers, - . _)");
+  64:   const vids = (Array.isArray(variant_ids) ? variant_ids : []).map((v) => String(v).trim()).filter((v) => /^[\w.-]{1,80}$/.test(v)).slice(0, 100);
+  65:   // A print order can't be placed without these, and silently dropping the field is worse than saying no here:
+  66:   // Printful and Printify address the exact variant; Lulu the exact print package (see plan() and each provider's docs).
+  67:   if ((provider === 'printful' || provider === 'printify') && !vids.length) {
+  68:     fail(400, `${provider} needs at least one variant id: the variant you sell, from the product you made in their tool`);
+  69:   }
+  70:   const pkg = String(sku || '').trim().slice(0, 120);
+  71:   if (provider === 'lulu' && !pkg) fail(400, 'lulu needs the print package id (its sku) of the book you made');
+  72:   // design: where the maker's art sits on the product (set by printful.mjs from a finished mockup), needed to print it later
+  73:   // Defect 3 (PR #291): a design is kept only when its art is a picture this member owns (they uploaded it, or another
+  74:   // member gave it to them). Another member's picture, or an unknown id, means the link is made without a design: we
+  75:   // never hand the printer an address we have no right to print. NOT images.ownedBy(): that one deliberately allows any
+  76:   // library picture that isn't "uploaded for" someone else and isn't another member's portrait, so it is a
+  77:   // may-I-wear-this check, not an ownership check.
+  78:   const artId = design && typeof design === 'object' ? String(design.art || '').trim().slice(0, 40) : '';
+  79:   const art = artId ? images.get(artId) : null;
+  80:   const ownsArt = !!art && (art.by === member.id || art.for === member.id);
+  81:   const d = design && typeof design === 'object' && ownsArt ? { placement: String(design.placement || '').slice(0, 40), art: artId, position: design.position && typeof design.position === 'object' ? Object.fromEntries(['area_width', 'area_height', 'width', 'height', 'top', 'left'].map((k) => [k, Math.round(Number(design.position[k]) || 0)])) : null, base_price: Number(design.base_price) || null } : null;
+  82:   links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
+  83:   save(linksFile(), links); return { listing: l.id, ...links[l.id], connected: status()[provider].connected };
+  84: }
+  85: export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
+  86: export const linkFor = (listingId) => links[listingId] || null;
+  87: /** Read side only, WARN not refuse (round 83): is a Printful-linked listing priced under what Printful charges per item?
+  88:  *  Only Printful's cost is known here (design.base_price, set when the maker designed it with us). Printify and Lulu are
+  89:  *  not checked: we hold no cost for them. No cost, or a price that isn't a fixed amount, says nothing (unknown is not fine).
+  90:  *  Nothing is refused and no order or money path reads this. Card fees and shipping are extra, so this is a lower bound. */
+  91: export function costCheck(listing) {
+  92:   const lk = listing ? links[listing.id] : null; const base = Number(lk?.design?.base_price);
+  93:   if (!lk || lk.provider !== 'printful' || !(base > 0)) return {};
+  94:   const p = listing.price;
+  95:   if (!p || p.mode !== 'fixed' || !Number.isFinite(Number(p.amount))) return {};
+  96:   return Number(p.amount) < base ? { below_cost: true, cost_usd: base } : { below_cost: false };
+  97: }
+  98: 
+  99: const txt = (v) => (v == null ? '' : String(v).trim().slice(0, 200));
+ 100: /** The address a printer is sent, in that printer's own shape. checkout stores Stripe's shape:
+ 101:  *  { name, address: { line1, line2, city, state, postal_code, country } }; each printer names those fields differently
+ 102:  *  and refuses one in another's names. Nothing is invented here: no email, no phone. */
+ 103: const addressOf = (ship_to) => {
+ 104:   if (!ship_to || typeof ship_to !== 'object') return null;
+ 105:   const a = ship_to.address && typeof ship_to.address === 'object' ? ship_to.address : ship_to;
+ 106:   return String(a.line1 || '').trim() ? a : null;
+ 107: };
+ 108: export const hasAddress = (ship_to) => !!addressOf(ship_to);
+ 109: export function recipientFor(provider, ship_to) {
+ 110:   // undefined, not null: JSON.stringify then drops the key, so a plan with no address carries no address key at all
+ 111:   // (the fact fulfillment-plan-providers case 7 pins). null would post "address_to": null to a printer. send() refuses
+ 112:   // a no-address order on its own, with hasAddress.
+ 113:   const a = addressOf(ship_to); if (!a) return undefined;
+ 114:   const name = txt(ship_to.name);
+ 115:   const city = txt(a.city), postal = txt(a.postal_code), state = txt(a.state), country = txt(a.country);
+ 116:   if (provider === 'printful') return { name, address1: txt(a.line1), address2: txt(a.line2), city, state_code: state, country_code: country, zip: postal };
+ 117:   if (provider === 'printify') {
+ 118:     const i = name.lastIndexOf(' ');
+ 119:     return { first_name: i > 0 ? name.slice(0, i) : name, last_name: i > 0 ? name.slice(i + 1) : '', address1: txt(a.line1), address2: txt(a.line2), city, region: state, country, zip: postal };
+ 120:   }
+ 121:   if (provider === 'lulu') return { name, street1: txt(a.line1), street2: txt(a.line2), city, state_code: state, country_code: country, postcode: postal };
+ 122:   return undefined;
+ 123: }
+ 124: 
+ 125: /** What would be sent to the printer for a paid order, without sending it. */
+ 126: export function plan(order) {
+ 127:   // A product bought under an artwork (merch sets): Printful's catalog variant plus the approved print file, which
+ 128:   // send() works out (it may need a PNG copy). Always Printful; no store link involved.
+ 129:   if (order?.merch) return { provider: 'printful', request: { method: 'POST', url: `${PIPES.printful.base()}/orders`, body: { external_id: order.id, recipient: recipientFor('printful', order.ship_to), items: [{ variant_id: order.merch.variant_id, quantity: order.quantity || 1, files: [] }] } } };
+ 130:   const lk = links[order.listing]; if (!lk) return { provider: null, why: 'this listing has no print or fulfillment link: the maker ships it' };
+ 131:   const p = PIPES[lk.provider];
+ 132:   const req = lk.provider === 'printful'
+ 133:     // Two honest cases, one per Printful order shape (https://developers.printful.com/docs/ — order items take either):
+ 134:     //  - the maker designed it HERE (PR #291: a design with their own art): the item is the catalog `variant_id` plus
+ 135:     //    the design's file, printed on the fly — a store variant id would print nothing;
+ 136:     //  - the maker made the product in Printful's own tool and pasted its id (no design here): the item is that store
+ 137:     //    product's `sync_variant_id`, whose art Printful already holds (round 42, DeepSeek).
+ 138:     // Merged 2026-11-23 by Setu when #291 met round 42; both tests hold.
+ 139:     ? { method: 'POST', url: `${p.base()}/orders`, body: { external_id: order.id, recipient: recipientFor('printful', order.ship_to), items: [
+ 140:       lk.design?.art && lk.design.placement
+ 141:         ? { variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1,
+ 142:           files: [{ type: lk.design.placement, url: `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}/images/${lk.design.art}`, ...(lk.design.position ? { position: lk.design.position } : {}) }] }
+ 143:         : { sync_variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1 },
+ 144:     ] } }
+ 145:     : lk.provider === 'printify'
+ 146:       ? { method: 'POST', url: `${p.base()}/v1/shops/${env('PRINTIFY_SHOP_ID') || '<shop>'}/orders.json`, body: { external_id: order.id, line_items: [{ product_id: lk.product_id, variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1 }], address_to: recipientFor('printify', order.ship_to) } }
+ 147:       : { method: 'POST', url: `${p.base()}/print-jobs/`, body: { external_id: order.id, line_items: [{ external_id: lk.product_id, title: order.title, printable_normalization: { pod_package_id: lk.sku }, quantity: order.quantity || 1 }], shipping_address: recipientFor('lulu', order.ship_to), shipping_level: 'MAIL' } };
+ 148:   return { provider: lk.provider, request: req };
+ 149: }
+ 150: 
+ 151: /** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
+ 152:  *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
+ 153: export const PRINTIFY_OFF = 'Not sent: live printing is switched off for Printify.';
+ 154: export const printifyLive = () => env('PRINTIFY_LIVE') === '1';
+ 155: /** Send a PAID order to its printer. Refuses unless payments are open, the order is paid and the pipe is connected. */
+ 156: export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLIC_URL') || 'https://cohabi.org' } = {}) {
+ 157:   if (!paymentsOpen()) fail(503, "Payments aren't open yet, so no order goes to a printer.");
+ 158:   if (order?.status !== 'paid') fail(409, 'only a paid order goes to the printer');
+ 159:   const pl = plan(order); if (!pl.provider) fail(409, pl.why);
+ 160:   // An order with no shipping address stops HERE: after plan() has said which printer it is, or that the maker ships
+ 161:   // it, and before any provider fetch (Lulu's sign-in is a fetch too). Nothing is invented; no printer gets a blank address.
+ 162:   if (!hasAddress(order?.ship_to)) fail(409, 'this order has no shipping address');
+ 163:   if (!status()[pl.provider].connected) fail(503, `${pl.provider} isn't connected yet`);
+ 164:   // Printify's POST /orders.json has no sandbox and no draft: the provider takes the order as real (round 86 review, GPT).
+ 165:   // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
+ 166:   // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
+ 167:   if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
+ 168:   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
+ 169:   const headers = { 'content-type': 'application/json' };
+ 170:   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }
+ 171:   if (pl.provider === 'printify') headers.authorization = `Bearer ${env('PRINTIFY_TOKEN')}`;
+ 172:   if (pl.provider === 'lulu') headers.authorization = `Bearer ${await luluToken(fetchImpl)}`;
+ 173:   let r;
+ 174:   try { r = await fetchImpl(pl.request.url, { method: 'POST', headers, body: JSON.stringify(pl.request.body) }); }
+ 175:   catch { fail(502, `${pl.provider} could not be reached`); } // a network error is the same short sentence a refusal gets: no stack, nothing logged, nothing raw reaches the order record
+ 176:   const j = await r.json().catch(() => ({}));
+ 177:   if (!r.ok) fail(502, `${pl.provider} refused the order (${r.status})`);
+ 178:   return { provider: pl.provider, provider_order: j.result?.id || j.id || null };
+ 179: }
+ 180: async function luluToken(fetchImpl) {
+ 181:   const base = PIPES.lulu.base();
+ 182:   let r;
+ 183:   try { r = await fetchImpl(`${base}/auth/realms/glasstree/protocol/openid-connect/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + Buffer.from(`${env('LULU_CLIENT_KEY')}:${env('LULU_CLIENT_SECRET')}`).toString('base64') }, body: 'grant_type=client_credentials' }); }
+ 184:   catch { fail(502, 'Lulu sign-in failed: the printer could not be reached'); } // a network error is the same short sentence a refusal gets: no stack, nothing logged
+ 185:   const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) fail(502, 'Lulu sign-in failed'); return j.access_token;
+ 186: }
+ 187: 
+ 188: // ---------------------------------------------------------------- book publishing: read-only cost quotes (t_e50fd534c2)
+ 189: // Asks Lulu what a book would cost to print and ship. A COST CALCULATION ONLY: this endpoint of theirs creates no
+ 190: // print job, uploads no file, moves no money — the hard test boundary (no paid jobs without council) is untouched.
+ 191: // Measured live 2026-11-27 (teams/income/lulu-pricing-2026-11-27.md): fulfillment $0.75 flat; US shipping flat by
+ 192: // level ($5.69 MAIL / $20.74 EXPEDITED), so only pages and binding move the price.
+ 193: const BOOK_BINDS = { PB: 'paperback', CW: 'hardcover' }; // 6x9 B&W standard, 60# white — the starting specs
+ 194: const QUOTE_ADDRESS = { name: 'Cost Estimate', street1: '100 Main St', city: 'Sierra Vista', state_code: 'AZ', country_code: 'US', postcode: '85635', phone_number: '5205550100' }; // estimation only; nothing ships from a quote
+ 195: export async function luluCost({ pages, bind = 'PB', level = 'MAIL', quantity = 1 } = {}, fetchImpl = fetch) {
+ 196:   const p = Math.trunc(Number(pages));
+ 197:   if (!Number.isFinite(p) || p < 30 || p > 800) fail(400, 'pages must be a whole number from 30 to 800');
+ 198:   if (!BOOK_BINDS[bind]) fail(400, `bind must be one of: ${Object.keys(BOOK_BINDS).join(', ')}`);
+ 199:   if (!['MAIL', 'EXPEDITED'].includes(level)) fail(400, 'level must be MAIL or EXPEDITED');
+ 200:   if (!env('LULU_CLIENT_KEY') || !env('LULU_CLIENT_SECRET')) fail(503, 'the print cost service is not configured on this server');
+ 201:   const base = PIPES.lulu.base();
+ 202:   const tok = await luluToken(fetchImpl);
+ 203:   let r;
+ 204:   try {
+ 205:     r = await fetchImpl(`${base}/print-job-cost-calculations/`, {
+ 206:       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+ 207:       body: JSON.stringify({ line_items: [{ pod_package_id: `0600X0900BWSTD${bind}060UW444MXX`, page_count: p, quantity: Math.max(1, Math.min(100, Math.trunc(Number(quantity) || 1))) }], shipping_address: QUOTE_ADDRESS, shipping_level: level }),
+ 208:     });
+ 209:   } catch { fail(502, 'the print cost service could not be reached'); } // same short sentence as a refusal; no stack, nothing logged
+ 210:   const j = await r.json().catch(() => ({}));
+ 211:   if (!r.ok) fail(502, `the print cost service answered ${r.status}`);
+ 212:   const li = (j.line_item_costs || [])[0] || {};
+ 213:   const n = (v) => { const x = Number(v); return Number.isFinite(x) ? Math.round(x * 100) / 100 : null; };
+ 214:   return {
+ 215:     spec: { trim: '6x9', color: 'B&W', bind: BOOK_BINDS[bind], pages: p }, level,
+ 216:     print_usd: n(li.total_cost_excl_discounts ?? li.total_cost_excl_tax),
+ 217:     fulfillment_usd: n(j.fulfillment_cost?.total_cost_excl_tax),
+ 218:     shipping_usd: n(j.shipping_cost?.total_cost_excl_tax),
+ 219:     total_usd: n(j.total_cost_excl_tax), currency: j.currency || 'USD',
+ 220:     live: env('LULU_LIVE') === '1' || /api\.lulu\.com/.test(base), sandbox: PIPES.lulu.base().includes('sandbox'),
+ 221:   };
+ 222: }
+ 223: /** The lowest list price the Market will accept for a spec, so nobody sells at a loss: landed cost + the PROPOSED
+ 224:  *  10% co-op cut (council's number to vote, teams/income/lulu-pricing-2026-11-27.md §4) + card processing, leaving
+ 225:  *  the author at least $1.50. Rounded up to .99. */
+ 226: export function bookPriceFloor(printUsd, shippingUsd = 0, fulfillmentUsd = 0.75) {
+ 227:   const print = Number(printUsd), ship = Number(shippingUsd), ful = Number(fulfillmentUsd);
+ 228:   if (!Number.isFinite(print) || print <= 0) fail(400, 'a real print cost is required');
+ 229:   if (!Number.isFinite(ship) || ship < 0 || !Number.isFinite(ful) || ful < 0) fail(400, 'shipping and fulfillment must be real costs');
+ 230:   // The card charge is on book + shipping (the buyer pays both), so the 2.9% on shipping comes out of the author's share
+ 231:   // too: floor = (print + fulfillment + author min + card fixed + 2.9% of shipping) / (1 − cut − card %).
+ 232:   const raw = (print + ful + 1.50 + 0.30 + ship * 0.029) / (1 - 0.10 - 0.029);
+ 233:   // Rounded up to .99, then checked in whole cents EXACTLY the way the page's split rounds them (cut and card each to the
+ 234:   // cent): if the displayed author share would still be under $1.50, step up a dollar. Never below what the page promises.
+ 235:   const keepCents = (p) => Math.round(p * 100) - Math.round(print * 100) - Math.round(ful * 100) - Math.round(Math.round(p * 0.10 * 100) / 100 * 100) - Math.round(Math.round(((p + ship) * 0.029 + 0.30) * 100));
+ 236:   let price = Math.ceil(raw) - 0.01;
+ 237:   while (price < raw || keepCents(price) < 150) price = Math.round((price + 1) * 100) / 100;
+ 238:   return price;
+ 239: }
+ 240: 
+ 241: // ---------------------------------------------------------------- music releases (DistroKid, by hand)
+ 242: export const RELEASE_STEPS = [
+ 243:   ['files', 'Final audio (WAV) and cover art (3000×3000) ready'],
+ 244:   ['rights', 'Every writer and performer has agreed in writing; splits written down'],
+ 245:   ['pro', 'Songwriters registered with a performing rights organization (ASCAP or BMI)'],
+ 246:   ['mlc', 'Songs registered with The MLC (mechanical royalties)'],
+ 247:   ['upload', 'Uploaded through the cooperative label DistroKid account, with a release date'],
+ 248:   ['legacy', '"Leave a Legacy" bought for the release, so it stays up if the account ever lapses'],
+ 249:   ['live', 'Live on the streaming services; links added to the listing'],
+ 250: ];
+ 251: export function release(listingId) { const r = releases[listingId] || {}; return { listing: listingId, steps: RELEASE_STEPS.map(([k, t]) => ({ step: k, what: t, done: !!r[k], when: r[k] || null })) }; }
+ 252: export function markRelease(member, listingId, step, done = true) {
+ 253:   const l = ownerOf(member, listingId);
+ 254:   if (l.category !== 'music') fail(400, 'release steps are for music listings');
+ 255:   if (!RELEASE_STEPS.some(([k]) => k === step)) fail(400, `step must be one of: ${RELEASE_STEPS.map(([k]) => k).join(', ')}`);
+ 256:   releases[l.id] = { ...(releases[l.id] || {}) }; if (done) releases[l.id][step] = new Date().toISOString(); else delete releases[l.id][step];
+ 257:   save(releasesFile(), releases); return release(l.id);
+ 258: }

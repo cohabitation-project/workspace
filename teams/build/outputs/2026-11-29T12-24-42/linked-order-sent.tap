@@ -1,0 +1,11 @@
+$ node --test commons/test/linked-order-sent.mjs
+✔ a paid order on a Lulu-linked and a Printify-linked listing is sent to its printer; an unlinked order is not (118.188967ms)
+✔ a failed Lulu send records its error under lulu, not a hard-coded printful (3.737197ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.56338
