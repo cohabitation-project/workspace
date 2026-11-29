@@ -101,6 +101,21 @@ if (cmd === 'list') {
   fs.appendFileSync(path.join(DATA, 'station', `meta-${new Date().toISOString().slice(0, 10)}.jsonl`), JSON.stringify({ ts: new Date().toISOString(), type: 'session', session: cmd === 'station-on' ? 'gate-on' : 'gate-off', by: 'operator (admin.mjs)' }) + '\n');
   console.log(`Station gate ${cmd === 'station-on' ? 'ON' : 'OFF'} (durable: survives every restart). Takes effect on restart: pm2 restart commons`);
   process.exit(0);
+} else if (cmd === 'robot-on' || cmd === 'robot-off') {
+  // The robot relay's durable switch: a file in the data dir, immune to pm2 env resets. A human act, logged.
+  // The relay stays dark regardless until a bridge secret is also set (ROBOT_BRIDGE_SECRET env, or the file
+  // data/commons/robot/bridge-secret). node commons/admin.mjs robot-on | robot-off ; then: pm2 restart commons
+  const dir = path.join(DATA, 'robot');
+  fs.mkdirSync(dir, { recursive: true });
+  const flag = path.join(dir, 'ENABLED');
+  const offFlag = path.join(dir, 'DISABLED');
+  if (cmd === 'robot-on') { fs.writeFileSync(flag, `on since ${new Date().toISOString()} by the operator (admin.mjs)\n`); try { fs.unlinkSync(offFlag); } catch { /* none */ } }
+  else { try { fs.unlinkSync(flag); } catch { /* already off */ } fs.writeFileSync(offFlag, `off since ${new Date().toISOString()} by the operator (admin.mjs)\n`); }
+  const secretSet = Boolean((process.env.ROBOT_BRIDGE_SECRET || '').trim() || fs.existsSync(path.join(dir, 'bridge-secret')));
+  fs.appendFileSync(path.join(dir, `${new Date().toISOString().slice(0, 10)}.jsonl`), JSON.stringify({ ts: new Date().toISOString(), type: 'gate', gate: cmd === 'robot-on' ? 'on' : 'off', by: 'operator (admin.mjs)' }) + '\n');
+  console.log(`Robot relay gate ${cmd === 'robot-on' ? 'ON' : 'OFF'} (durable: survives every restart). Takes effect on restart: pm2 restart commons`);
+  if (cmd === 'robot-on' && !secretSet) console.log('WARNING: no bridge secret set yet — the relay will stay OFF until you set ROBOT_BRIDGE_SECRET or write data/commons/robot/bridge-secret.');
+  process.exit(0);
 } else if (cmd === 'station-grant' || cmd === 'station-revoke') {
   // Station guest list from the operator CLI (Geoffrey, 2026-10-31: "make sure everyone can get in") —
   // the same human-held grant the council required, exercised from the server instead of the web page.

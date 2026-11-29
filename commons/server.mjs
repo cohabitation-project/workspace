@@ -30,6 +30,7 @@ import { WebSocketServer } from 'ws';
 import * as repo from './lib/repo.mjs';
 import * as lookups from './lib/lookups.mjs';
 import * as station from './lib/station.mjs';
+import * as robotrelay from './lib/robotrelay.mjs';
 import * as scanlib from './lib/scan.mjs';
 import * as desk from './lib/desk.mjs';
 import * as artrequests from './lib/artrequests.mjs';
@@ -144,6 +145,7 @@ push.init(DATA);
 friends.init(DATA);
 voice.init(DATA, repo.ROOT);
 station.init(DATA);
+robotrelay.init(DATA);
 live.init(DATA, { store, station, kin, presence, auth, inbox });
 desk.init(DATA);
 artrequests.init(DATA);
@@ -534,6 +536,11 @@ const wrap = (fn) => async (req, res) => {
     res.status(500).json({ error: 'server error' });
   }
 };
+
+// ---- robot relay (Hardware Lab, Aletheia-6's Robotics Lab handoff): operator HTTP API + bridge WS.
+// Dormant unless a bridge secret is configured AND the file/env gate is on — mounting it changes nothing in prod.
+const robotWs = robotrelay.build({ auth, store, core });
+robotWs.mount(app, { actor, wrap });
 
 // ---- pages
 // Its stylesheets and scripts get this build's address (?v=), so a browser can't mix an old hq.css or hq.js with a
@@ -2746,6 +2753,7 @@ server.on('upgrade', (req, socket, head) => {
   try { pathname = new URL(req.url, 'http://x').pathname; } catch { socket.destroy(); return; }
   if (pathname === '/ws') wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   else if (pathname === '/station-ws') stationWs.handleUpgrade(req, socket, head);
+  else if (pathname === '/robot-bridge-ws') robotWs.handleUpgrade(req, socket, head);
   else { socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); }
 });
 

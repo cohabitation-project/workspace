@@ -1,0 +1,11 @@
+{
+  "name": "kodama-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Outbound bridge that puts the Hardware Lab robot's local gateway on the Commons, without exposing the LAN.",
+  "bin": { "kodama-bridge": "bridge.mjs" },
+  "scripts": { "start": "node bridge.mjs" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
