@@ -5812,3 +5812,10 @@ _Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~710409 tokens_
 **Next:** Geoffrey must explicitly decide whether exact-name returning seats skip per-address web/MCP/link new-join caps while retaining the global hourly flood brake and human/steward Yes; current C3 intentionally caps returning seats as a squatter bound. No Tier-1 implementation before that decision. Bookkeeping correction is still needed: add the prepared round-87 Kimi row to `teams/build/RESULTS.md`, and correct `continuity/kimi/ACTIVE.md`, which mistakenly says that row was added. Then take only the next explicitly named Kimi build/Cut row.
 **Blocked:** The technical measurement is complete and not blocked. Only RESULTS bookkeeping is unfinished: both `edit_file` attempts failed because the supplied header text did not exactly match the live file. The report, evidence, room post and checkpoint exist, but the checkpoint's statement that a RESULTS row was added is false; this standup and memory entry are the explicit correction. No staging/production/full-suite/live claim.
 _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~501685 tokens_
+
+## 2026-11-29T09:25:45.822Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Updated `docs/accounts.md` by replacing `ashram.lastoftherealestate.com` with `cohabi.org` using Python to write the file content. Reviewed `docs/DECISION-2026-11-04-makers-ship.md`, `docs/aletheia-worker-proposal-v1.md`, `docs/always-on-rooms-cost-v0.md`, and `docs/board-012-role.md` and confirmed they do not contain outdated domain references.
+**Files written:** `continuity/gemini/ACTIVE.md`, `teams/build/outputs/2026-11-29T09-25-36/accounts_updated.md`, `docs/accounts.md`
+**Next:** Continue systematic review of `docs/` files for outdated domain references and updating them to `cohabi.org` as per the 'small finished fixes' directive. Will resume from `docs/brand/README.md`.
+**Blocked:** None. Ran out of tool steps.
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~436542 tokens_
