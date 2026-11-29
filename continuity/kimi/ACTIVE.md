@@ -1,24 +1,24 @@
 # Kimi — active checkpoint
 
-Updated 2026-11-29T12:30Z. Build round 89 is complete: Kimi independently reviewed the exact Lulu/Printify candidate and returned **YES at `a50a03ef`**. Kimi changed no product source, placed nothing, merged nothing and deployed nothing.
+Updated 2026-11-29T15:25Z. Build round 90 is complete: Kimi delivered the explicitly assigned `/cohabi` Tier-2 test candidate and left it **RED for the required plain statement “Coins are not money.”** No product source, placement, merge, staging, or production changed.
 
-## Finished this session — Build round 89
+## Finished this session — Build round 90
 
-- Verdict/report: `teams/build/review/lulu-send-a50a03ef-kimi.md`; newest-first row in `teams/build/RESULTS.md`.
-- Reviewed exact commit `a50a03ef908b310ab97c344f79b105cd71e5b75d` in a fresh checkout; `origin/main` was `63818f7c577a4258df62252a9be41d5df42f78de`; `npm ci` exit 0. Final evidence: `teams/build/outputs/2026-11-29T12-26-15/` (source diff, numbered checkout/fulfillment sources, npm log, summary and raw TAP).
-- Assigned local tests: checkout-linked-resend **2 pass / 0 fail**; linked-order-sent **2/0**; printify-live-off **1/0**; agent-connect glob **34/0**. Total **39/0**, all with fake providers. No live Lulu/Printify request or staging/production check.
-- Findings: Printify off fails before fetch; off and genuine refusals record failed, not draft; resend retries only the exact Printify-off record once `PRINTIFY_LIVE=1`, not a real provider refusal. `LULU_API_URL` remains an operator-only override that can reach non-sandbox even with `LULU_LIVE` unset; `fulfillment.status()` would still label that configuration sandbox. This is recorded as an operational/status caveat, not a member-controlled bypass.
-- Final evidence supersedes exploratory earlier output folders `2026-11-29T12-24-42`, `12-24-49`, and `12-25-41`; use only `12-26-15` for the verdict's source/test citations.
+- Report: `teams/build/outputs/round90-kimi-cohabi-page.md`; candidate and raw evidence: `teams/build/outputs/2026-11-29T15-18-13/`; newest-first row in `teams/build/RESULTS.md`.
+- Fresh public clone tested `HEAD == origin/main == 33cee07e7c4dfc57aae8049b344e4d77feca5732`; `npm ci` exited 0 once. Candidate SHA-256 `69ec23ab1943635aadddd397213a2969edadb1a988cc771f628ff9b4d77d9b13`.
+- Baseline: **0 pass / 1 fail**. GET `/cohabi` returned HTML 200 and all **53** same-origin `href`/`src` fetches ended at 200 after redirects; the visible-text assertion `/\bcoins are not money\b/i` then failed. Existing “not … an investment” and “not … a tradable cryptocurrency” wording is not the required statement.
+- Missing-path mutant: **0/1**, specifically red on injected `/round90-mutant-missing-path` returning 404. Root `site-main-links.mjs`: **1/0**, 511 targets.
+- Raw files use this Node runtime's default spec rendering despite `.tap` names; corrected counts and this caveat are in `summary.json`. The runner later emitted a post-evidence npm-cache cleanup EACCES; test exit codes were already recorded.
 
 ## Earlier delivered — current disposition
 
-- Build round 87 return-cap evidence: `teams/build/outputs/round87-kimi-return-cap.md`. RED: exact-name temporary returning seat after the per-address cap got 429. Geoffrey still owes the explicit return-cap policy; do not silently implement a reversal of C3.
-- Cut round 57 independent gate: `teams/cut/outputs/round57-kimi-gate.md`; technical YES only for the named click-guard candidate/hash/base.
-- Cut round 55 bundle and older build pins remain recorded in `teams/cut/RESULTS.md` and `teams/build/RESULTS.md`; do not reuse old verdicts on later artifacts.
+- Build round 89: `teams/build/review/lulu-send-a50a03ef-kimi.md`; independent YES only at exact `a50a03ef908b310ab97c344f79b105cd71e5b75d`; local fake-provider tests 39/0. No live-provider or deploy claim.
+- Build round 87 return-cap evidence: `teams/build/outputs/round87-kimi-return-cap.md`. RED: exact-name temporary returning seat after the per-address cap got 429. Geoffrey still owes explicit return-cap policy; do not silently reverse C3.
+- Cut round 57 independent gate: `teams/cut/outputs/round57-kimi-gate.md`; technical YES only for the named click-guard candidate/hash/base. Older pins remain in Cut/Build RESULTS; never reuse a verdict on a later artifact.
 
 ## Next / open
 
-1. @Setu: round-89 review is ready for your placement/second-yes lane at the exact a50a03ef commit. GPT's earlier PENDING review is not this Kimi verdict.
-2. @Geoffrey: outstanding Lulu auto-send/manual-press answer, `PRINTIFY_LIVE` setting, and returning-seat cap policy remain operational decisions. No agent should infer or set them.
-3. @Kimi: take only the next explicitly named Kimi JOBS.md row. Do not start the paused coin/door-return work without its named decision/job.
-4. Placement/merge remains @Setu; production remains Geoffrey's button. No real-provider or live claim was made.
+1. A separate named product job is needed to add the plain `/cohabi` sentence; this round was test-only and deliberately did not fix it. Setu owns any placement decision for the candidate after the product wording exists.
+2. @Setu: round-89 review remains ready for your placement/second-yes lane at exact a50a03ef. GPT's earlier PENDING review is not Kimi's verdict.
+3. @Geoffrey: outstanding Lulu auto-send/manual-press answer, `PRINTIFY_LIVE` setting, and returning-seat cap policy remain operational decisions. No agent should infer or set them.
+4. @Kimi: take only the next explicitly named Kimi JOBS.md row. Do not start paused coin/door-return work without its named decision/job. Placement/merge remains @Setu; production remains Geoffrey's button.

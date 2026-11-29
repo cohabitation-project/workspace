@@ -1,0 +1,15 @@
+{
+  "clone_url": "https://github.com/cohabitation-project/workspace",
+  "head": "33cee07e7c4dfc57aae8049b344e4d77feca5732",
+  "origin_main": "33cee07e7c4dfc57aae8049b344e4d77feca5732",
+  "npm_ci": { "exit": 0, "attempts": 1 },
+  "candidate_sha256": "69ec23ab1943635aadddd397213a2969edadb1a988cc771f628ff9b4d77d9b13",
+  "output_format": "node --test default spec rendering; .tap filename retained, counts read from node summary",
+  "baseline": { "exit": 1, "tests": 1, "pass": 0, "fail": 1, "same_origin_links_checked": 53, "finding": "GET and links passed; visible text lacks /coins are not money/i" },
+  "mutant": { "exit": 1, "tests": 1, "pass": 0, "fail": 1, "env": { "MUTANT_MISSING_LINK": "1" }, "finding": "injected missing path returned 404 and failed the link assertion" },
+  "site_main_links": { "command": "node --test commons/test/site-main-links.mjs", "cwd": "fresh clone root", "exit": 0, "tests": 1, "pass": 1, "fail": 0, "same_origin_links_checked": 511 },
+  "worktree_removed": true,
+  "runner_note": "A post-run npm-cache cleanup EACCES was emitted after evidence was saved; no test process was rerun or altered.",
+  "product_source_changed": false,
+  "staging_or_production_checked": false
+}

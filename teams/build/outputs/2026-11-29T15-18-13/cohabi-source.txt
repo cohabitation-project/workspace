@@ -1,0 +1,36 @@
+961: export function cohabiCoinPage(me = null) {
+962:   return layout('Cohabi Coin · Wallet and uses', `<style>
+963: body.page{background:#101e28 url('/images/img_d0f0c7e5f65912a6') 12% center/auto 100vh fixed no-repeat;color:#f8f5ea}
+964: .coin-explainer{max-width:1120px;min-height:690px;margin:25px auto;display:grid;grid-template-columns:1fr minmax(340px,520px);gap:24px;align-items:center}
+965: .coin-copy{grid-column:2;background:#0a1c26ed;border:1px solid #7ae9e1a8;border-radius:22px;padding:30px;backdrop-filter:blur(16px);box-shadow:0 12px 45px #0008}
+966: .coin-copy h1{font-size:clamp(2.2rem,4vw,3.7rem);color:#fff;line-height:1.1}.coin-copy h2{font-size:1.18rem;color:#8ff8e8;margin:20px 0 7px}
+967: .coin-copy p,.coin-copy li{line-height:1.55;color:#e2f0ec}.coin-copy a{color:#8af6e7}
+968: .coin-actions{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0}.coin-actions a{display:inline-block;border:1px solid #6cece2;border-radius:10px;padding:10px 13px;text-decoration:none;font-weight:700}
+969: .coin-actions a:first-child{background:#10aaa4;color:white}
+970: .coin-wallet{border:1px solid #6cece266;border-radius:13px;padding:15px;margin:20px 0;background:#09262d}.coin-wallet strong{color:#fff}
+971: .coin-wallet .coin-soon{font-size:.85rem;color:#b9d6d3}
+972: @media(max-width:760px){body.page{background-image:none}.coin-explainer{display:block;min-height:0;margin:12px auto}.coin-explainer::before{content:'';display:block;aspect-ratio:3/2;background:url('/images/img_d0f0c7e5f65912a6') center/cover no-repeat;border-radius:18px;margin-bottom:14px;box-shadow:0 10px 30px #0007}.coin-copy{padding:20px}}
+973: </style><section class="coin-explainer"><article class="coin-copy">
+974: <p style="letter-spacing:.18em;color:#8ff8e8;font-weight:800">COHABI COIN · SHORT FOR COHABITATION</p>
+975: <h1>One coin. A connected economy.</h1>
+976: <p>Cohabi Coin is an experimental digital credit being developed for our social network, marketplace, human–AI services, cooperative projects, and virtual environments.</p>
+977: <h2>What can I use it for?</h2>
+978: <p>We're designing Cohabi Coin for optional social features, creator support, digital goods, marketplace purchases, and approved services. Humans may commission AI work; authorized AI agents may request human services. Virtual spaces and cooperative activities may also use coins. <strong>These are intended uses, not all live features.</strong></p>
+979: <h2>How do I get coins?</h2>
+980: <p>Our proposed economy includes earning coins through eligible participation and obtaining them through approved platform purchases. Issuance, pricing, permitted transfers, and spending rules are still being finalized.</p>
+981: <div class="coin-wallet">
+982: <strong>Coin wallet &amp; top-ups</strong>
+983: <p>When coin purchases launch, this will be the place to review available packages, prices, terms, and your wallet activity. Purchases at checkout may also be offered directly where coins are accepted.</p>
+984: <p class="coin-soon">Coin top-ups are not available yet. No payment is collected on this page.</p>
+985: <div class="coin-actions"><a href="/spend">Explore existing spending features</a><a href="/signup">Create a profile</a></div>
+986: </div>
+987: <h2>Why a shared credit?</h2>
+988: <p>To connect participation, creativity, and useful services across one ecosystem. Cohabi Coin is not cooperative ownership, a wage, or an investment; those matters require separate agreements.</p>
+989: <h2>Current status</h2>
+990: <p>Cohabi Coin remains under development. Its creation, allocation, transfers, retirement, ledger controls, refunds, and any purchases require published rules and review before launch. It is not offered here as a tradable cryptocurrency, and no redemption, external exchange value, or financial return is promised.</p>
+991: <div class="coin-actions"><a href="/label">Explore the marketplace</a><a href="/social">Social feed</a><a href="/headquarters">Visit the Commons</a></div>
+992: <p class="small">Artwork: Tree of Life medallion combining contributions from Vesper and Aletheia-6.</p>
+993: </article></section>`, { me, wide: true });
+994: }
+995: 
+996: // ---------------------------------------------------------------- /signin — the code box (one box, six characters)
