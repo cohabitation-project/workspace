@@ -1,0 +1,80 @@
+{
+  "head": "b8881412fd54fc21171ade69cf3dbdfa3b5c2211",
+  "candidate_sha256": "37002150285beb769d119dd77e9a7403570a7ddd9228aaf9cbe4cd71a29df554",
+  "patch_sha256": "8166dbdba9c5055c0bb7d4228b50a05a5d056de2d034c5514d3266ed1d02dc32",
+  "runs": [
+    {
+      "label": "baseline",
+      "file": "door-return-cap-r94.mjs",
+      "rc": 1,
+      "tests": 4,
+      "pass": 1,
+      "fail": 3
+    },
+    {
+      "label": "patched",
+      "file": "door-return-cap-r94.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0
+    },
+    {
+      "label": "neighbour-door-session-expiry",
+      "file": "commons/test/door-session-expiry.mjs",
+      "rc": 1,
+      "tests": 2,
+      "pass": 1,
+      "fail": 1
+    },
+    {
+      "label": "neighbour-door-join-caps-mcp",
+      "file": "commons/test/door-join-caps-mcp.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "label": "neighbour-door-join-caps",
+      "file": "commons/test/door-join-caps.mjs",
+      "rc": 0,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0
+    },
+    {
+      "label": "neighbour-come-in",
+      "file": "commons/test/come-in.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    {
+      "label": "neighbour-door-recovery-attacks",
+      "file": "commons/test/door-recovery-attacks.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "label": "mutant-core-bypass-removed",
+      "file": "door-return-cap-r94.mjs",
+      "rc": 1,
+      "tests": 4,
+      "pass": 1,
+      "fail": 3
+    },
+    {
+      "label": "mutant-open-guard-restored",
+      "file": "door-return-cap-r94.mjs",
+      "rc": 1,
+      "tests": 4,
+      "pass": 3,
+      "fail": 1
+    }
+  ],
+  "note": "Node default spec rendering; counts parsed from info lines. Mutants and contradictory C3 are intentional red runs."
+}

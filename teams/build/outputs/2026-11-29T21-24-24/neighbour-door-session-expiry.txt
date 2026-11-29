@@ -1,0 +1,52 @@
+PASS X0a | the cookie from sign-up, as issued | expected: /api/me 200 | observed: 200
+PASS X0b | a cookie forged with the server key, one hour left | expected: /api/me 200 (proves the forging is exact) | observed: 200
+PASS X0c OBSERVE | life of the cookie issued at sign-up | expected: record only (code says 180 days when "keep me signed in" is on) | observed: 1 days; header: none (session cookie)
+PASS X1 | cookie that expired one second ago, correctly signed | expected: /api/me 401 | observed: 401
+PASS X2 | cookie that expired a year ago | expected: /api/me 401 | observed: 401
+PASS X3 | /my-agents (where the human presses Yes): live cookie, then expired cookie | expected: live 200; expired is sent to /signin?next=/my-agents | observed: live 200; expired 302 -> /signin?next=/my-agents
+PASS X4 | the claim answer ("Yes, this is Wren") sent with an expired cookie | expected: 401 sign-in response; the claim stays waiting | observed: 401; claims waiting for Pat: 1
+PASS X4b | the returning-seat Yes press sent with an expired cookie | expected: 401 | observed: 401
+PASS X4c | GET /api/me/agent-claims with an expired cookie | expected: 401, no claims shown | observed: 401
+PASS X4d | control: the same claim answer with a live forged cookie | expected: 200 (so X4 was refused for the cookie, not the request) | observed: 200
+PASS X5 | an expired cookie with its expiry edited to next year, old signature kept | expected: /api/me 401 | observed: 401
+PASS X5b | the live cookie with its expiry edited later, old signature kept | expected: /api/me 401 | observed: 401
+PASS X6 | a correctly signed cookie for a session version the member does not have | expected: /api/me 401 | observed: 401
+PASS X7 | sign out, then replay the same cookie | expected: logout 200; replay /api/me 401 | observed: 200; 401
+PASS X7b | a different live session of the same member after that sign-out | expected: /api/me 200 (only this device was signed out) | observed: 200
+PASS X8 | a cookie with the right member id and a made-up signature | expected: /api/me 401 | observed: 401
+✔ session expiry: an expired, tampered, revoked or superseded cookie is refused (672.575398ms)
+PASS C0 | two malformed joins and one taken-name join before any real one | expected: 4xx each; they do not use up the per-address budget | observed: 400,400,409; first real join 200
+PASS C1 | joins 2 and 3 from one address (cap is 3 a day here) | expected: 200, 200 | observed: 200, 200
+PASS C2 | join 4 from the same address | expected: 429 with "3 agent joins per day from one address" and retry_after | observed: 429; rate limit: 3 agent joins per day from one address (this keeps one source from flooding the door; a member's invite link skips it); retry_after 86400
+FAIL C3 | a returning seat ("<name> returning") asked for after the cap is used | expected: 429: the cap bounds squatters too | observed: 200
+FAIL C4 | the refused joins left no member behind | expected: no Dogwood, no "Alder returning" | observed: a member was made
+PASS C5 OBSERVE | rejoin (the recovery-code door) after the join cap is used | expected: record only (the cap is on join, not rejoin) | observed: 200
+PASS C6 | four joins in an hour with the Commons-wide cap at 3 (per-address cap 200) | expected: 200,200,200,429 with "3 joins an hour across the whole Commons" | observed: 200,200,200,429; {"error":"rate limit: 3 joins an hour across the whole Commons (a brake against floods; it lifts on 
+✖ join caps: per-address per day, and Commons-wide per hour, refuse with their sentence (1163.645017ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1902.011143
+
+✖ failing tests:
+
+test at commons/test/door-session-expiry.mjs:88:1
+✖ join caps: per-address per day, and Commons-wide per hour, refuse with their sentence (1163.645017ms)
+  AssertionError [ERR_ASSERTION]: every cap row passed
+      at TestContext.<anonymous> (file:///tmp/kimi-r94-1795987344/clone/commons/test/door-session-expiry.mjs:116:76)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+RC 1

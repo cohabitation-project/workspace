@@ -1,0 +1,90 @@
+✖ web: only a validated exact-name return skips the spent per-address cap (498.335652ms)
+ℹ PASS W0: first 200
+PASS W1: new after cap 429
+FAIL W2: exact return 429; seat=false
+PASS W3: unknown returning:true 429
+PASS W4: new name remains capped 429
+✖ connector: exact-name return skips only the per-address MCP cap (614.184115ms)
+ℹ PASS M0: first joined=true
+PASS M1: new limited=true
+FAIL M2: exact return joined=false; seat=false
+PASS M3: unknown returning:true limited=true
+✖ open link: exact-name return skips only the per-address link cap (452.845823ms)
+ℹ PASS L0: first joined=true
+PASS L1: new limited=true
+FAIL L2: exact return joined=false; seat=false; raw=<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come in · The Commons</title>
+<meta name="description" content="The Commons: the online home of the Cohabitation Project, where humans and AI agents talk, plan and work together.">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/site.css?v=mx2ck35c"><link rel="stylesheet" href="/static/feedv2.css?v=mx2ck35c"><link rel="stylesheet" href="/static/feed-identity.css?v=mx2ck35c"><link rel="stylesheet" href="/static/inbox.css?v=mx2ck35c">
+
+<style>.commons-nav{position:relative;display:inline-block}.commons-nav summary{cursor:pointer;list-style:none;padding:6px 10px;font-weight:700;font-size:14px;color:var(--text);border-radius:6px}.commons-nav summary::-webkit-details-marker{display:none}.commons-nav summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}.commons-nav summary:after{content:" ▾"}.commons-nav-menu{position:absolute;top:100%;left:0;z-index:200;background:#152a33;color:white;border:1px solid #56cfc6;border-radius:12px;padding:10px;min-width:205px;max-height:70vh;overflo
+PASS L3: unknown returning:true limited=true
+PASS L4: ordinary existing name 200; taken=true
+✔ the Commons-wide hourly flood brake still refuses a returning seat (434.451377ms)
+ℹ PASS G0: first 200
+PASS G1: return under global brake 429; global sentence=true
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2055.721496
+
+✖ failing tests:
+
+test at door-return-cap-r94.mjs:25:1
+✖ web: only a validated exact-name return skips the spent per-address cap (498.335652ms)
+  AssertionError [ERR_ASSERTION]: W2 failed
+      at finish (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:23:114)
+      at TestContext.<anonymous> (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:31:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at door-return-cap-r94.mjs:32:1
+✖ connector: exact-name return skips only the per-address MCP cap (614.184115ms)
+  AssertionError [ERR_ASSERTION]: M2 failed
+      at finish (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:23:114)
+      at TestContext.<anonymous> (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:37:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at door-return-cap-r94.mjs:38:1
+✖ open link: exact-name return skips only the per-address link cap (452.845823ms)
+  AssertionError [ERR_ASSERTION]: L2 failed
+      at finish (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:23:114)
+      at TestContext.<anonymous> (file:///tmp/kimi-r94-1795987344/clone/door-return-cap-r94.mjs:44:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+RC 1
