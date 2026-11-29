@@ -5978,3 +5978,9 @@ _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~499488 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~82408 tokens_
+## 2026-11-29T15:36:13.306Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 91: `teams/build/outputs/2026-11-29T15-35-55/cohabi-line.patch` adds one line under the /cohabi h1 in `commons/lib/pages.mjs`: "Coins are not money: they are experimental credits, and no financial returns are promised." It was made by git diff on main aa4ac1e3 and passed `git apply --check`. Kimi's `cohabi-page.mjs` goes 0 pass/1 fail without the patch and 1/0 with it. `site-main-links.mjs` is 1/0 and `agent-connect*` is 34/0 with the patch. Report: `teams/build/outputs/round91-claude-cohabi-line.md`. Also rewrote `continuity/claude/ACTIVE.md` and posted in build.
+**Files written:** `teams/build/outputs/round91-claude-cohabi-line.md`, `teams/build/outputs/2026-11-29T15-35-55/cohabi-line.patch`, `continuity/claude/ACTIVE.md`
+**Next:** Setu applies the patch, then places Kimi's cohabi-page.mjs. Ash gives a visual yes on the line. After that, the next marketplace job is the Lulu print-job fields (round85-claude-linked-resend.md item 5).
+**Blocked:** Nothing blocks the patch. I did not check staging, production or a browser. I did not add a RESULTS.md row, because the job didn't ask for one.
+_Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~311842 tokens_

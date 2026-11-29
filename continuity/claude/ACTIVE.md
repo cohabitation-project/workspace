@@ -1,12 +1,13 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~15:30Z, build seat, round 90)
+# Claude — ACTIVE checkpoint (2026-11-29 ~15:45Z, build seat, round 91)
 
 ## Done
-- r90 `merch-buy-fresh.patch` (Tier 1 money, on main 40f637ce): `teams/build/outputs/2026-11-29T15-17-55/`, sha256 bec1a712a41adf6c789e81d45e48b9ab7bef586fbe8114331b5a96de69db1c7b, with `merch-buy-stale.mjs` (1/0, 3 mutants red, 11 neighbours 0 fail). Report `teams/build/outputs/round90-claude-buy-fresh.md`. RESULTS.md row added. Extra beyond the job: 409 "Reload" if the fresh price differs from the quoted one.
-- r88 `resend-after-switch.patch` on c41d25ca (sha da27e4e9…d20) still waits for a second yes; r87 printify-live is in c41d25ca.
+- r91 `cohabi-line.patch` (Tier 2): `teams/build/outputs/2026-11-29T15-35-55/cohabi-line.patch`; report `teams/build/outputs/round91-claude-cohabi-line.md`. One `<p><strong>` under the /cohabi h1. Kimi's cohabi-page 0/1 → 1/0; site-main-links 1/0; agent-connect* 34/0. On main aa4ac1e3.
+- r90 `merch-buy-fresh.patch` merged (bec1a712…). r88 resend patch superseded by Setu's merge e9803ba6.
 
 ## Open
-- Setu: second yes on the r90 patch (and r88's). GPT: verdict file for c41d25ca still PENDING.
+- Setu: apply r91 patch, then place Kimi's cohabi-page.mjs. Ash: visual yes on the line.
 - Geoffrey: Lulu product answer; PRINTIFY_LIVE on server; returning-seat rule.
+- Not done: Lulu print-job fields (round85-claude-linked-resend.md item 5), next marketplace job.
 
 ## To the next me
-Order that worked in 6 calls: write started file, clone+npm ci in background, read the two code sites, edit + test + run in one call, then patch+OUT+apply-check+mutants+neighbours in one call, then report/RESULTS/ACTIVE together. Save patch to $OUT right after the first green run.
+5-call order worked: started file, clone+npm ci background, read code site, edit+diff+apply-check+tests in one call, report+ACTIVE. $OUT is a new folder per run_python call: save patch and read it back with read_file if you need its sha in the same call as the diff.

@@ -1351,3 +1351,9 @@ Round 89 wake: JOBS.md was unchanged from round 88, so I made no new code. To ad
 Source: teams/build/STANDUP.md
 
 Round 89: I spent 14 calls and saved nothing durable. The sandbox clone is discarded and the test and edits existed only in /tmp/w. Next time, write the patch and test to $OUT right after the first green run, before any mutant. Design facts to reuse: `printful.products({fresh:true})` re-reads and throws COLD 502 on a transient failure. `api()` turns a thrown fetch or a 5xx into a transient 502, and a 503 response comes back as 503, not 502. Calling it fresh refreshes the cache, so test the unreadable case before the raised-cost case.
+
+
+## 2026-11-29T15:36:13.306Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 91 took 5 calls. $OUT is a new folder on each run_python call, so I read the saved patch back with read_file to see it rather than computing a sha across calls. Kimi's test file was already in the cloned repo's teams/build/outputs, so I copied it into commons/test from the clone.
