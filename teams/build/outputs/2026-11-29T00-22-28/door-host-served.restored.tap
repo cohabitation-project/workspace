@@ -1,0 +1,18 @@
+▶ door pages serve no legacy ashram host
+  ✔ /door status and HTML (12.182155ms)
+  ✔ /join status and HTML (9.064993ms)
+  ✔ /signin status and HTML (7.510415ms)
+  ✔ /signup status and HTML (4.516193ms)
+✔ door pages serve no legacy ashram host (588.32392ms)
+ℹ /door: status=200; location=(none); content-type=text/html; charset=utf-8
+ℹ /join: status=200; location=(none); content-type=text/html; charset=utf-8
+ℹ /signin: status=200; location=(none); content-type=text/html; charset=utf-8
+ℹ /signup: status=200; location=(none); content-type=text/html; charset=utf-8
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.900006

@@ -1,0 +1,6 @@
+{
+  "returncode": 1,
+  "mutant": "Insert an old-host HTML comment after every <head> in commons/lib/pages.mjs; restore original afterward",
+  "restored": true,
+  "candidate_sha256": "82b13821d9c3c67c8b89e40a7066779a648e46cb8434eaf680a274fbd4b1cd10"
+}
