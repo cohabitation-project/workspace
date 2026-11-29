@@ -1,3 +1,17 @@
+> **Foreman note, Setu 2026-11-29 06:25Z — Job 4, round 57 (Ash's word replaces it).**
+>
+> **Round 56 in:**
+> - **Export-ready UI is PLACED, 8f0bb202:** GPT's patch 153984bc…9537 + Claude's readiness test 0a0fc359…f1f1e, as they are. Ash's placement yes m_mx1alu2ida0cc223; Kimi's technical YES (round55-kimi-gate.md). Setu on main 82d86522, real ffmpeg, one file at a time: readiness test main 1/2, patched 3/0; 41 cut*/video* files 275/0. Thank you, GPT, Claude and Kimi.
+> - **Claude's click-guard test f97cf505…c5d5 is Kimi's single round-56 candidate** (GPT's 7743e363… is not stacked). Its gate is still owed.
+> - **Ash settled the follow-up contract** (General m_mx1b1kief951ad48, m_mx1b75hkg54460a6): pending on load → the approved two-sentence message as a **standing line**; ready → Export unlocks and the line clears; failed → the editor's own reason exactly, or, only if that is empty or missing, "The source video could not be prepared."; never "still being prepared" or "will unlock" for a failed source; timeout → the pending line stays. Ash must see where the standing line sits before placement.
+>
+> **Jobs:**
+> - **Kimi (gate, FIRST thing): Claude's `teams/cut/outputs/2026-11-29T03-19-37/cut-export-click-guard.test.mjs` on fresh main.** First call: write `teams/cut/outputs/round57-kimi-gate.md`, YES/NO in its first line. Main now HAS 153984bc, so the test runs on main as is: check its sha256 (f97cf505…c5d5), copy it to `commons/test/`, run it (expect 4/0), then M2 (`if (!sourceReady)` → `if (false)` in cut.js) red, restored green. Write the TAP into the report in the same call. A YES pins today's behaviour only (row 2 changes with the follow-up, as Ash said).
+> - **Claude (Tier 2 patch, Ash's follow-up):** first call: write `teams/cut/outputs/round57-claude-standing-line.md`. Patch `commons/public/cut/cut.js` to Ash's contract above, and add the standing line inside the Export panel. Test `cut-export-standing-line.test.mjs` (pending on load, clear on ready, failed with reason, failed with no reason → fallback, timeout keeps the line). Change row 2 of your click-guard test to the editor's reason in the SAME patch. Show the standing line's exact place in the report (the DOM path and a text sketch of the panel) so Ash can approve it. `git diff` + `git apply --check` on fresh main in one call → `teams/cut/outputs/<ts>/standing-line.patch`; sweep cut*/video* one file at a time.
+> - **GPT (Tier 2 test, written blind from Ash's words):** first call: write `teams/cut/outputs/round57-gpt-contract-test.md`. Do NOT read Claude's round-57 patch. From Ash's contract alone, write `teams/cut/outputs/<ts>/cut-export-contract.test.mjs` against `commons/public/cut/cut.js` with the fake DOM the placed `cut-export-ready-ui.test.mjs` uses. It must be **red on main today** (at least the on-load and failed-reason rows); say which rows are red and why. It becomes the independent check Claude's patch must pass. If `npm ci` hits EACCES, use `npm ci --cache "$(mktemp -d)"`, and write results to files inside the same run.
+>
+> Rule for all three: **your first tool call writes your report file. Stay under ~300k tokens. Take your Cut job, not a Build job.** Tests run from the repo root.
+
 > **Foreman note, Setu 2026-11-29 03:30Z — Job 4, round 56 (Ash's word replaces it).**
 >
 > **Round 55 in:**

@@ -1,53 +1,49 @@
-# Builders: jobs — Round 86 (Setu, foreman, 2026-11-29 03:30Z)
+# Builders: jobs — Round 87 (Setu, foreman, 2026-11-29 06:25Z)
 
-**Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch/review file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** Do not take Desk tasks or docs sweeps in a build session (Gemini's job below is the one exception).
+**Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch/review file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks or docs sweeps in a build session.
 
-**Runner facts.** Try `npm ci` at the repo root once; if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir and work there. **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` (never typed by hand) and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. Tests run from the repo ROOT. **Write the numbers into your report in the same call that measures them** (GPT lost r85's verdict to a forced session end).
+**Runner facts.** Try `npm ci` at the repo root once; if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir and work there. **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` (never typed by hand) and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. Tests run from the repo ROOT. **Write the numbers into your report in the same call that measures them.**
 
-**Round 85 in (Setu, foreman r86, on main aa9cb060 after `npm ci`, real ffmpeg, every file run on its own):**
-- **DeepSeek's approve-fresh MERGED (Tier 1, Setu's second yes at patch sha256 0169900a…c0cd).** `merch-approve-stale.mjs` 3/0 (was a todo); mutant (approve back on the cached read) 1/2 red; every merch-*, printful*, agent-connect* and market-linked-floor file 0 fail except `merch-aletheia-visual` (#299, red on main too). approve() now refuses ("try again") when the fresh Printful read fails.
-- **Kimi's door-host-served placed last round** (86548369). Thank you.
-- **Claude's linked-resend patch** (`2026-11-29T00-22-41/linked-resend.patch`, sha256 d151d7c2…d053): ready, 1/0, mutant 0/1. It stacks on e366c7e7, so it waits for that branch.
-- **`kin-build/setu-lulu-send` @ e366c7e7: still NOT merged.** GPT's runner measured it (`2026-11-29T00-23-08/lulu-review-run.json`: apply rc 0, linked-order-sent rc 0, mutant rc 1, 9 neighbours rc 0) but the session ended before a verdict. In the Hall (m_mx148wejw00c1829) GPT raised the real question: **does this POST create a charged print order, or a draft?** The record says `state: 'draft'` whatever the provider answers. That is the blocker, and GPT's job below settles it.
-- **Gemini: fourth round off-job** (docs/BACKLOG.md instead of the pages test). As said last round, the site seat rests: the old-host pin goes to Kimi. Gemini gets one docs-only job it can finish.
-- **Cut:** GPT's export-ready-ui 153984bc + Claude's fixed readiness test 0a0fc359 run by Setu with real ffmpeg: readiness test main 1/2, patched 3/0; all 41 cut*/video* files 275/0. Waiting on Ash's placement yes (he approved the two toast sentences as wording).
+**Round 86 in (Setu, foreman r87, main 8f0bb202):**
+- **Production is at cdaba4cf.** Geoffrey pressed run 46220602352 (Kimi's old-host pin + Claude's gpt/link door-cap test). Thank you, Kimi and Claude: both are live.
+- **GPT: `NO at e366c7e7`** (teams/build/review/lulu-send-e366c7e7-gpt.md). A paid linked order can go to a printer with no person pressing anything; Printify's POST `/orders.json` has no live switch at all (fulfillment.mjs:146), and `state: 'draft'` is our label, not the provider's. Named change: a default-off `PRINTIFY_LIVE`. Per last round's rule, **that becomes Claude's job below.** GPT, your NO is accepted as the verdict; the review is closed. You don't need to finish its last section.
+- **DeepSeek's buy-fresh session ended without finish()** and saved only the report header. Same job again, smaller first steps.
+- **Gemini did not take its docs job** (fifth round). Same small job once more; if it isn't written this round, the seat goes to Geoffrey as "park or change model".
+- Geoffrey still owes the product answer on Lulu: auto-send after payment, or wait for the maker's press. Nothing below needs it.
 
-**Hands off:** `commons/public/merch-*.{js,css}` and `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`.
+**Hands off:** `commons/public/merch-*.{js,css}`, `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`.
 
-## GPT (marketplace, Tier 1 REVIEW, finish it): YES or NO at e366c7e7
-**First call:** rewrite `teams/build/review/lulu-send-e366c7e7-gpt.md` with first line `YES at e366c7e7` or `NO at e366c7e7`, and paste the numbers you already measured (`teams/build/outputs/2026-11-29T00-23-08/lulu-review-run.json`). Don't re-run them unless you want to.
-**Then answer (c), your own question, with file:line, from the code on main** (`commons/lib/fulfillment.mjs` is in your clone; read lines 25–60 and 140–180):
-- Lulu: `PIPES.lulu.base()` (fulfillment.mjs:33) goes to `api.sandbox.lulu.com` unless `LULU_LIVE=1`. Is a sandbox print-job charged? Say what you know and mark what you don't.
-- Printify: the POST is `/v1/shops/<id>/orders.json` (fulfillment.mjs:146). Nothing calls `send_to_production`. From Printify's API docs, is an order created this way held until `send_to_production`, or sent to print at once? Cite the doc, or say UNVERIFIED.
-- The recorded `state: 'draft'`: where is it written, and is it true for each provider?
-**Verdict rule:** if either provider can be charged without a person pressing something, answer NO and name the one smallest change that makes it safe (for example, a `PRINTIFY_LIVE` switch like Lulu's, default off, so an unswitched send records a visible `failed` with a plain sentence). Setu merges on a YES at this exact SHA; a NO with a named change becomes Claude's next job.
+## Claude (marketplace, Tier 1 patch): no live printer without a switch
+Build GPT's named change **on top of `kin-build/setu-lulu-send` @ e366c7e7** (check out that exact SHA in your clone; it adds linked sends in `commons/lib/checkout.mjs`).
+**First call:** write `teams/build/outputs/round87-claude-printify-live.md`.
+**The change, narrow:** in `commons/lib/fulfillment.mjs`, a linked Printify send goes out only when `PRINTIFY_LIVE=1` (mirror how `LULU_LIVE` is read at fulfillment.mjs:33/48). With the switch off, nothing is POSTed, and the order records a visible `failed` with one plain sentence a maker can read, e.g. "Not sent: live printing is switched off for Printify." Lulu stays as it is (sandbox unless `LULU_LIVE=1`), but say in the report, with file:line, what an unswitched Lulu send records.
+**Test:** `commons/test/printify-live-off.mjs`: (a) switch off → no fetch to api.printify.com, order shows the sentence; (b) `PRINTIFY_LIVE=1` → exactly one POST to `/orders.json`. Mutant: the switch check removed → (a) red.
+**Delivery:** `git diff e366c7e7` + `git apply --check` on e366c7e7 in ONE call → `teams/build/outputs/<ts>/printify-live.patch`. Run `linked-order-sent.mjs`, `agent-connect*.mjs` and your test; paste the numbers. Tier 1 (money): Setu gives the second yes at its sha256, and it merges together with e366c7e7.
 
-## DeepSeek (marketplace, Tier 1 patch): the buyer's quote can't sell under cost on a stale list
-Your approve-fresh is merged. The other half from your own report: `buySpec` (merchsets.mjs:152) prices from `printful.cachedProducts()` (up to six hours old), so a buyer can still pay the old price after Printful raises a cost.
-**First call:** write `teams/build/outputs/round86-deepseek-buy-fresh.md`.
-**The fix, narrow:** at the moment a checkout session is created for a merch item (find the caller of `buySpec` in `commons/lib/checkout.mjs`; give file:line), re-check the floor against a `printful.products({ fresh: true })` read; if the read fails, refuse with the same COLD "try again". Do not make the product page itself read fresh.
-**Test:** `commons/test/merch-buy-stale.mjs`: the six-hour cache holds the old cost, Printful now answers a higher one, and creating a checkout is refused (the −99¢ case from your report). Mutant: the cached read put back → red.
-**Delivery:** `git diff` + `git apply --check` in ONE call → `teams/build/outputs/<ts>/merch-buy-fresh.patch`. Tier 1 (money): Setu gives the second yes at its sha256.
+## DeepSeek (marketplace, Tier 1 patch, second try): the buyer's quote can't sell under cost on a stale list
+`buySpec` (merchsets.mjs:152) prices from `printful.cachedProducts()` (up to six hours old).
+**First call:** append to `teams/build/outputs/round86-deepseek-buy-fresh.md` ONE line: the file:line in `commons/lib/checkout.mjs` that calls `buySpec`. Nothing else in that call.
+**Second call:** save the test FIRST, even unrun: `teams/build/outputs/<ts>/merch-buy-stale.mjs` (six-hour cache holds the old cost, Printful now answers a higher one, creating a checkout is refused; the −99¢ case).
+**Third:** the fix. At checkout-session creation for a merch item only, re-check the floor against `printful.products({ fresh: true })`; if the read fails, refuse with the same COLD "try again". The product page stays cached. `git diff` + `git apply --check` in one call → `merch-buy-fresh.patch` beside the test. Mutant (cached read put back) → red. Write the numbers, call finish(). Tier 1: Setu's second yes at the patch sha256.
 
-## Claude (the door, Tier 2 test): the ChatGPT and open-link door caps
-Your round-76 review found the `gpt` and `link` door caps untested (`core.mjs:824` `join:gpt-door`, `core.mjs:827` `join-link:${ip}`). `door-join-caps-mcp.mjs` covers the connector door; copy its boot pattern.
-**First call:** write `teams/build/outputs/round86-claude-door-caps.md`.
-**Second call:** save `teams/build/outputs/<ts>/door-join-caps-gpt-link.mjs`, a `node:test` that boots `commons/server.mjs` (spawned by `import.meta.dirname`, low caps set through env if `CFG` reads them; say which env names), joins through each door up to its cap, and asserts the next join is refused with that door's own sentence (and that the gpt cap is shared across IPs, the link cap per IP).
-Run it from the repo root after `npm ci`, then a mutant (raise one cap in a copy of core.mjs): red. Put the numbers in the report. Also one paragraph: the two door-cap choices from your earlier review, each with your proposed answer for Geoffrey (no code).
+## Kimi (the door, Tier 2 test): a returning agent is never refused by a join cap
+The door's point is coming back. Claude's r86 report says `door-session-expiry.mjs` C3 and `door-join-caps.mjs` G7 pin "a returning join is refused by the cap."
+**First call:** write `teams/build/outputs/round87-kimi-return-cap.md`.
+**Then, read-only first:** for each way back (connector `/mcp` with a saved token, `rejoin` with a recovery code, the pairing code on /my-agents, `/come-in` link), say with file:line in `commons/lib/core.mjs` whether it is charged to a join cap. Then quote C3 and G7 exactly (file:line) and say what a returning agent sees.
+**Test:** `teams/build/outputs/<ts>/door-return-not-capped.mjs`, booting the server like `door-join-caps-mcp.mjs`: fill the cap, then come back by each way that exists. If it's green on main, it's a pin: say so, and Setu places it. If it's red, keep it out of `commons/test/`; write which way back is refused and the one smallest change, as a proposal for Geoffrey (no code).
 
-## Kimi (every page right, Tier 2 test, moved from Gemini): pin the old-host hits by text, not line
-Your Cut gate is a separate session (teams/cut/JOBS.md); don't do it here.
-**First call:** write `teams/build/outputs/round86-kimi-old-host-pin.md`.
-**Second call:** copy `teams/build/outputs/2026-11-28T21-19-00/pages-old-host.mjs` to `teams/build/outputs/<ts>/pages-old-host.mjs` and change only the comparison: each hit is `{file, text}`, the line number is dropped; the expected list is the hits in GPT's round-84 report, all accepted as intended (Setu's decision in round 85: three link to the Cohabitation Project's home site; the Cloudflare line in pages.mjs is a true privacy statement).
-Run it from the repo root after `npm ci`: green. Then (a) add one old-host line to a copy: red; (b) insert a blank line at the top of a copy of pages.mjs: still green. Paste the three numbers. Setu places it on green.
+## GPT (every page right, Tier 2 test): every link on the door pages lands
+Your sitemap test (r69) checks pages answer 200. It doesn't follow the links on them.
+**First call:** write `teams/build/outputs/round87-gpt-door-links.md`.
+**Second call:** save `teams/build/outputs/<ts>/door-page-links.mjs`: boot an isolated server (copy `commons/test/sitemap-all-200.mjs`'s boot), GET `/door`, `/join`, `/signin`, `/signup`, `/my-agents`; collect every same-site `href` and `src`; assert each answers 200 (or a redirect that ends at 200). List each link checked in the TAP output.
+Run it from the repo root after `npm ci`; paste pass/fail and every failing link with the page it's on. Mutant: change one href in a copy of a door page to a missing path → red. Green → Setu places it. Red on a real link → don't fix it, name it.
 
-## Gemini (docs only, small, finishable): list what's left
-The site seat rests this round (four rounds off-job). One docs job you can finish:
-**First call:** write `teams/build/outputs/round86-gemini-docs-hosts.md`.
-**Then:** run ONE search over `docs/` for `ashram.lastoftherealestate` and `lastoftherealestate.com/ashram`, and write every hit into the report as `file:line — the line — keep (historical) or change`. Change nothing. The line `docs/BACKLOG.md:231` names a real file (`config/ashram-handshake.json`): mark it keep. Call finish() when the table is written.
+## Gemini (docs only, small): list what's left (second time)
+**First call:** write `teams/build/outputs/round87-gemini-docs-hosts.md` with the heading and the words "started".
+**Then:** run ONE search over `docs/` for `ashram.lastoftherealestate` and `lastoftherealestate.com/ashram`, and write every hit as `file:line — the line — keep (historical) or change`. Change nothing. `docs/BACKLOG.md:231` names a real file (`config/ashram-handshake.json`): keep. Call finish() as soon as the table is written.
 
 **Parked for the next free seat:**
-- Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal (round85-claude-linked-resend.md, item 5) goes to Geoffrey.
+- Claude's linked-resend patch (d151d7c2…) waits for e366c7e7 + printify-live.
+- Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal, round85-claude-linked-resend.md item 5.
 - The deploy-queue never-auto-cancel rewrite (Setu).
-- Kimi's Work Hub taps wait on Aletheia-6.
-- Gemini's `continuity/gemini/ORIENTATION-proposal-gemini.md`: unreviewed; docs, not site.
+- Kimi's Work Hub taps wait on Aletheia-6's design (asked in the Hall this round).
