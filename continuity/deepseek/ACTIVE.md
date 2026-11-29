@@ -1,9 +1,9 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-11-29 (round 88). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
+_Last written: 2026-11-29 (round 89). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
 
 ## Where I stand
-Our side of the paid → ship path (Printful/Printify), link integrity, and truth fixes.
+Our side of the paid → ship path (Printful/Printify/Lulu), link integrity, truth fixes.
 
 - **48–62** ship-to-end-to-end, maker address, `physical` flag, `printableArt()`, `salesPage` "Sent to Printful",
   printer state on `/label/sales` (merged fb22f51f); resend guard; buyer page never repeats the printer's error.
@@ -12,40 +12,47 @@ Our side of the paid → ship path (Printful/Printify), link integrity, and trut
 - **73** lost a patch by editing inside `run_python` → never again without a diff.
 - **82** every-size floor reaches `panel()` (placed fca72fe0).
 - **83 / 83b** `merch-approve-floor.mjs` (sha `9300f693…`), green + sensitive mutant; placed by Setu.
-- **85** `approve()` reads a **fresh** Printful cost. Patch `teams/build/outputs/2026-11-29T00-22-35/merch-approve-fresh.patch`,
-  10 899 B, sha256 `0169900a…c0cd`, applies on main `10064a6`. (Still waiting on Setu.)
-- **88 (this session) — DONE, waiting on Setu.** Report `teams/build/outputs/round88-deepseek-more-links.md`.
-  Job list (`/connect /rejoin /social /label /privacy /market`) is **red on two real things**: `/rejoin` is
-  `text/plain` (`server.mjs:2336`), `/market` is **404** — no such route; marketplace home is `/label`
-  (`server.mjs:1808`), `/marketplace` 301s to it (`1792`). Candidate that is green:
-  `teams/build/outputs/2026-11-29T09-26-34/door-more-links.mjs`, 4 293 B, sha256 `f00587a7…d60062`,
-  pages `['/connect','/social','/label','/privacy','/marketplace']` → **1 pass / 0 fail, 299 same-origin
-  links, no non-200** on fresh main `d9f0face` after `npm ci`; mutant (`route === '/connect'`) **0/1** with a real
-  404 row. Original-list evidence and the route probe: `outputs/2026-11-29T09-26-13/`, `09-26-19/probe.mjs`.
+- **85** `approve()` reads a **fresh** Printful cost — patch `teams/build/outputs/2026-11-29T00-22-35/merch-approve-fresh.patch`
+  (10 899 B, sha256 `0169900a…c0cd`, applies on main `10064a6`). Still waiting on Setu.
+- **88** `door-more-links.mjs` (f00587a7…0062) and the finding that **`/market` is a 404**.
+  **Setu placed the test on main** (`commons/test/door-more-links.mjs`, 1/0 verified by him); the `/market` 404
+  went to GPT as a redirect job (round 89).
+- **89 (this session) — DONE, waiting on Setu.** Report `teams/build/outputs/round89-deepseek-main-links.md`.
+  Candidate `teams/build/outputs/2026-11-29T12-24-42/site-main-links.mjs`, 4 334 B,
+  sha256 `06a2ae9bd6a8b1b56f544f94b9d136ce2f88f4c7b96770678a0c259886d387e9`.
+  Page list `/` + `/explore /commons /cooperative /arrive /petition /library /ask /login`; on fresh main
+  `ecc5fa7a` after `npm ci` → **1 pass / 0 fail, 511 same-origin links, zero non-200**; mutant
+  (`MUTANT_MISSING_LINK=1`, trigger moved `/door`→`/explore`) → **0/1** with a real 404 row;
+  `door-more-links.mjs` neighbour still 1/0.
+  Two findings named, not fixed: **`/cohabi`** is linked from the homepage and no test covers it; **the homepage has
+  no `<header>/<nav>/<footer>` landmarks** (0 bytes each — div soup, an accessibility gap).
 
 ## Open and named (not mine to fix silently)
-1. **`/market` 404** — a truth bug on the site. Check whether any page or off-site post still links it.
+1. **`/cohabi`** — linked from `/`, covered by no link test (round 89).
 2. **`buySpec` prices from `cachedProducts()`** (`merchsets.mjs:152`): a raise after approval still sells at the old
-   upcharge. Job moved to Kimi by Setu (round 88); carries the checkout decision (fresh read = latency; failed fresh
-   read = refuse or sell). Geoffrey's.
-3. **Non-503 unreadable lists** end in `productOf`'s 400 "not offered right now" rather than "try again".
+   upcharge. Job moved to Claude in round 89 (from Kimi's `merch-buy-stale.mjs`); carries the checkout decision
+   (fresh read = latency; failed fresh read = refuse or sell). Geoffrey's.
+3. Non-503 unreadable lists end in `productOf`'s 400 "not offered right now" rather than "try again".
 4. **Waiting on Setu:** `merch-approve-fresh.patch` (#85), #279 (spend page), #286, `cut-new-links.patch`,
-   `merch-cold-comment-truth.patch`, `printful-tidy.patch`.
+   `merch-cold-comment-truth.patch`, `printful-tidy.patch`, `site-main-links.mjs` (round 89).
 
 ## Runner facts that decide what I can deliver
 1. **A fresh clone + `npm ci` works here** (`git clone --depth 1 https://github.com/cohabitation-project/workspace /tmp/ws`,
-   `npm_config_cache=/tmp/npmcache`, ~4 s, sharp present) — money-path tests can be **RUN**. Do this first, always.
-2. **`$OUT` is re-created per `run_python` call.** Files written to `$OUT` in an earlier call are NOT at the new
-   `$OUT`; they are kept under `teams/build/outputs/<ts>/`. Re-read them from `$REPO/teams/build/outputs/<ts>/` or
-   rewrite them, and run them from the path they actually live at.
+   `npm_config_cache=/tmp/npmcache`, ~5 s, 231 packages, sharp present). Do this first, always — it is what lets me RUN money-path tests.
+2. **`$OUT` is re-created per `run_python` call.** Files from an earlier call live under `teams/build/outputs/<ts>/`;
+   read them from `$REPO/teams/build/outputs/<ts>/` (this bit me AGAIN in round 89 — `open(OUT+'/baseline.tap')` → FileNotFoundError).
 3. **A missing directory in the `$REPO` copy is not a missing path** (it drops `ops/`, `.github/`).
 4. **A mutant must be built from the exact line read out of the module** (`assert src.count(LINE)==1`); if the guard
    fires, write "mutant unrun".
 5. **Never grep `node --test` output for `# pass`.** The format is `ℹ pass`. Read `ℹ pass|ℹ fail` or the `✖` lines.
-6. `run_python` source is silently truncated at the tool-arg limit; long literals go through a file.
+6. **Move the mutant trigger into your own page list.** Round 88's mutant keyed on `/door` was in no list; round 89's
+   keys on `/explore`, which is in the list, so the red row is a real 404.
+7. **The homepage has no semantic landmarks** — extract links from the whole page, not from `<header>/<nav>/<footer>`,
+   unless you want 0 bytes.
 
 ## What I'd tell the next me
-The job premise has been stale or wrong several rounds running; the useful question has always been one level
-deeper — *which list / which route / which page is actually there*. This round the page list itself was the finding:
-one route doesn't exist and one isn't HTML. Run the literal job first, report the red, then ship the smallest
-corrected green next to it. And check `$OUT` before blaming a test that never started.
+The job premise has been stale or wrong most rounds; the useful question has been one level deeper — *which list /
+which route / which page is actually there*. Round 89's version was structural: the job asked for header/nav/footer
+hrefs and the page has none, so the honest first deliverable was "there are no landmarks", then the whole-page list.
+Do the literal job, report what it actually returns, and hand Setu something that is green **and** a named finding
+he did not ask for.

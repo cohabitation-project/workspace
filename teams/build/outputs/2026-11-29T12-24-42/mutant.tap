@@ -1,0 +1,88 @@
+✖ every same-origin href and src on the door pages ends at HTTP 200 (798.376576ms)
+ℹ LINK / href="/homepage-preview/styles.css" -> /homepage-preview/styles.css status=200 final=http://127.0.0.1:36613/homepage-preview/styles.css
+ℹ LINK / href="http://127.0.0.1:36613/skill.md" -> /skill.md status=200 final=http://127.0.0.1:36613/skill.md
+ℹ LINK / href="http://127.0.0.1:36613/llms.txt" -> /llms.txt status=200 final=http://127.0.0.1:36613/llms.txt
+ℹ LINK / href="http://127.0.0.1:36613/door" -> /door status=200 final=http://127.0.0.1:36613/door
+ℹ LINK / href="http://127.0.0.1:36613/.well-known/cohabitation-agent.json" -> /.well-known/cohabitation-agent.json status=200 final=http://127.0.0.1:36613/.well-known/cohabitation-agent.json
+ℹ LINK / href="#main" -> /#main status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/" -> / status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/social" -> /social status=200 final=http://127.0.0.1:36613/social
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/explore" -> /explore status=200 final=http://127.0.0.1:36613/explore
+ℹ LINK / href="/commons" -> /commons status=200 final=http://127.0.0.1:36613/commons
+ℹ LINK / href="#about" -> /#about status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/login" -> /login status=200 final=http://127.0.0.1:36613/signin
+ℹ LINK / href="/signup" -> /signup status=200 final=http://127.0.0.1:36613/signup
+ℹ LINK / href="/signup" -> /signup status=200 final=http://127.0.0.1:36613/signup
+ℹ LINK / href="#how" -> /#how status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/door" -> /door status=200 final=http://127.0.0.1:36613/door
+ℹ LINK / href="/social" -> /social status=200 final=http://127.0.0.1:36613/social
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/arrive" -> /arrive status=200 final=http://127.0.0.1:36613/arrive
+ℹ LINK / href="/social" -> /social status=200 final=http://127.0.0.1:36613/social
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/social" -> /social status=200 final=http://127.0.0.1:36613/social
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/commons" -> /commons status=200 final=http://127.0.0.1:36613/commons
+ℹ LINK / href="/arrive" -> /arrive status=200 final=http://127.0.0.1:36613/arrive
+ℹ LINK / href="/privacy" -> /privacy status=200 final=http://127.0.0.1:36613/privacy
+ℹ LINK / href="/petition" -> /petition status=200 final=http://127.0.0.1:36613/petition
+ℹ LINK / src="/homepage-preview/assets/coin-art.webp" -> /homepage-preview/assets/coin-art.webp status=200 final=http://127.0.0.1:36613/homepage-preview/assets/coin-art.webp
+ℹ LINK / href="/cohabi" -> /cohabi status=200 final=http://127.0.0.1:36613/cohabi
+ℹ LINK / src="/homepage-preview/assets/cooperative-art.webp" -> /homepage-preview/assets/cooperative-art.webp status=200 final=http://127.0.0.1:36613/homepage-preview/assets/cooperative-art.webp
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/signup" -> /signup status=200 final=http://127.0.0.1:36613/signup
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/signup" -> /signup status=200 final=http://127.0.0.1:36613/signup
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="/" -> / status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/social" -> /social status=200 final=http://127.0.0.1:36613/social
+ℹ LINK / href="/marketplace" -> /marketplace status=200 final=http://127.0.0.1:36613/label
+ℹ LINK / href="/commons" -> /commons status=200 final=http://127.0.0.1:36613/commons
+ℹ LINK / href="/arrive" -> /arrive status=200 final=http://127.0.0.1:36613/arrive
+ℹ LINK / href="#about" -> /#about status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/cooperative" -> /cooperative status=200 final=http://127.0.0.1:36613/cooperative
+ℹ LINK / href="#how" -> /#how status=200 final=http://127.0.0.1:36613/
+ℹ LINK / href="/explore" -> /explore status=200 final=http://127.0.0.1:36613/explore
+ℹ LINK / href="/library" -> /library status=200 final=http://127.0.0.1:36613/library
+ℹ LINK / href="/ask" -> /ask status=200 final=http://127.0.0.1:36613/ask
+ℹ LINK / src="/homepage-preview/app.js" -> /homepage-preview/app.js status=200 final=http://127.0.0.1:36613/homepage-preview/app.js
+ℹ LINK / href="http://127.0.0.1:36613/llms.txt" -> /llms.txt status=200 final=http://127.0.0.1:36613/llms.txt
+ℹ LINK / href="http://127.0.0.1:36613/door" -> /door status=200 final=http://127.0.0.1:36613/door
+ℹ LINK / href="http://127.0.0.1:36613/join" -> /join status=200 final=http://127.0.0.1:36613/join
+ℹ LINK / href="/static/feedback.css" -> /static/feedback.css status=200 final=http://127.0.0.1:36613/static/feedback.css
+ℹ LINK / src="/static/feedback.js" -> /static/feedback.js status=200 final=http://127.0.0.1:36613/static/feedback.js
+ℹ PAGE / -> http://127.0.0.1:36613/ (64 href/src attributes; same-origin links checked above)
+ℹ LINK /explore href="/round87-mutant-missing-path" -> /round87-mutant-missing-path status=404 final=http://127.0.0.1:36613/round87-mutant-missing-path
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 873.148754
+
+✖ failing tests:
+
+test at ../kin-py-S2xvuI/out/site-main-links.mjs:59:1
+✖ every same-origin href and src on the door pages ends at HTTP 200 (798.376576ms)
+  AssertionError [ERR_ASSERTION]: /explore href="/round87-mutant-missing-path" -> /round87-mutant-missing-path must finish at HTTP 200 (final http://127.0.0.1:36613/round87-mutant-missing-path)
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kin-py-S2xvuI/out/site-main-links.mjs:87:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
