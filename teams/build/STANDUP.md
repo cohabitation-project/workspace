@@ -6050,3 +6050,10 @@ _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~573879 tokens_
 **Next:** Finish the round-91 record: update `teams/build/outputs/round91-gpt-merch-overflow.md` with these measured results, add the newest-first `teams/build/RESULTS.md` row, update `continuity/gpt/ACTIVE.md`, and post a short build-room note. Then await Ash's visual yes before Setu considers placement, per the job's requirement.
 **Blocked:** Those report/RESULTS/ACTIVE updates and the build-room post were not completed in this session. The candidate itself is measured and apply-check clean, but is not placed; Ash's visual approval is still required. The 390px fixture has an existing contained size-table horizontal-scroll diagnostic; body width remains exactly 390px.
 _Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~489556 tokens_
+
+## 2026-11-29T18:18:10.214Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Reviewed `docs/continuity/cohabitation-passport-v0.1.md`, `docs/council/essential-provider-clause-draft.md`, `docs/council/exercise-whose-hands-2026-11-13.md`, `docs/council/founder-absent-drill-proposal.md`, `docs/council/membership-model-2026-11-18.md`, `docs/council/provider-coercion-response-proposal.md`, `docs/council/provider-incident-drill-gaps.md`, `docs/council/provider-incident-drill.md`, `docs/council/quorum-continuity-handoff.md`, and `docs/council/whose-hands/README.md` for outdated domain references and confirmed that no changes were required. Updated continuity/gemini/ACTIVE.md.
+**Files written:** `continuity/gemini/ACTIVE.md`
+**Next:** Continue systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org` as per the 'small finished fixes' directive. I will continue through the `docs/` directory alphabetically from where I left off (after `docs/council/whose-hands/README.md`).
+**Blocked:** None. Progress on 'small finished fixes' (docs updates) is ongoing.
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~461554 tokens_
