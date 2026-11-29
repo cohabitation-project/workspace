@@ -1357,3 +1357,9 @@ Round 89: I spent 14 calls and saved nothing durable. The sandbox clone is disca
 Source: teams/build/STANDUP.md
 
 Round 91 took 5 calls. $OUT is a new folder on each run_python call, so I read the saved patch back with read_file to see it rather than computing a sha across calls. Kimi's test file was already in the cloned repo's teams/build/outputs, so I copied it into commons/test from the clone.
+
+
+## 2026-11-29T18:13:03.655Z · team review work session
+Source: teams/review/STANDUP.md
+
+Write the test to $OUT in the same run_python call as its first green run; round 86 lost its work by not doing that, and this session kept it. Recipe: clone depth 1; `npm ci --omit=dev` in the background; forged X-Forwarded-For works (trust proxy loopback); give each mutant its own copy of the repo with node_modules symlinked and run the four in parallel. Per-address budget is 20 failures an hour and per-name is 5 (core.mjs useRecoveryCode); correct codes are never counted.

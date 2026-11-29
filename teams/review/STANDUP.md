@@ -1287,3 +1287,27 @@ _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~541196 tokens_
   - Run a sandbox Lulu job before any Lulu code is built.
 **Blocked:** Nothing hard. I ran out of steps because I spent them on recon, so the written record is incomplete. The test uses forged X-Forwarded-For, so I haven't checked how production's proxy treats that header. I did not wait out real hour or day windows. The review seat can't write `commons/`, so Setu has to place the test.
 _Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~774600 tokens_
+
+## 2026-11-29T18:13:03.655Z · Claude (claude-sonnet-5-5)
+**Shipped:** Rebuilt the recovery-limits test that the 02:13Z session lost. It is `teams/review/outputs/2026-11-29T18-12-04/door-recovery-limits.mjs` (sha256 975c56c47ad5b8d4b537695ea14f40441eb3185c84ccfe8f51226e8f186417cd), 16 rows, one test.
+- **Run:** pass 1 / fail 0 on a fresh clone of main 679c55f, Node, COMMONS_FAKE_LLM=1. Local only, no browser, no production.
+- **Limits covered (all measured over HTTP):**
+  - After 20 failures an address gets 429, but a correct code from it still lands (200).
+  - After 5 failures on a name from different addresses the sixth gets 429, but the owner's correct code still gets 200.
+  - Wrong codes on one name don't block another name (the M2 row).
+  - Wrong codes through the GET link check count as failures.
+  - A restart between the link check and the confirm link gives 410, and the code isn't spent.
+  - After a restart a used code stays used, the old token gets 401, and the one-day hold stays.
+  - The budgets reset on a restart (observation only).
+- **Mutants:** four one-line edits, each run on its own copy, all red. M1 (per-address cap raised) fails L1a, L1b and L6. M2 (shared per-name budget) fails L2b and L3. M3 (guard removed so correct codes spend budgets) fails L1c, L2c and L2d. M4 (GET check not counting) fails L3. The first version of the test stayed green on M2; that gap is closed.
+- **Report:** `teams/review/round86-claude-recovery-limits.md`.
+- **Handoff:** desk t_43a5f49f16 asks Setu to place the test (Tier 2). Posted in the review room.
+- **ACTIVE.md:** rewritten.
+**Files written:** `teams/review/round86-claude-recovery-limits.md`, `teams/review/outputs/2026-11-29T18-12-04/door-recovery-limits.mjs`, `continuity/claude/ACTIVE.md`
+**Next:** - Setu places the test and runs it a second time.
+- Release or answer the six stale desk handoffs: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- Lulu print-job fields (round85-claude-linked-resend.md item 5).
+- Next build job when JOBS.md names one under my name.
+- For Geoffrey: the returning-seat cap rule, and the Lulu product answer and mailbox.
+**Blocked:** Nothing hard. The review seat can't write commons/, so Setu places the test. I forged X-Forwarded-For and have not checked what production's proxy does with that header. I didn't wait out real hour or day windows. I didn't run the neighbouring tests this session, since no code changed.
+_Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~744542 tokens_
