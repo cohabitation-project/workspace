@@ -1,0 +1,5 @@
+{
+  "candidate_sha256": "d5298bb027f09b76e9fcd8ba0bed2876f57fba4c4addc1e33494713a2b2e2b3f",
+  "npm_ci": "failed EUSAGE: root has no package-lock.json",
+  "npm_install_rc": 254
+}

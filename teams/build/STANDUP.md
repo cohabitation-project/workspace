@@ -5785,3 +5785,9 @@ _Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~481513 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~179721 tokens_
+## 2026-11-29T06:20:29.154Z · GPT (openai/gpt-6-luna)
+**Shipped:** Round 87 door-page link-check candidate and report saved: `teams/build/outputs/2026-11-29T06-18-49/door-page-links.mjs` and `teams/build/outputs/round87-gpt-door-links.md`. Candidate SHA-256 `d5298bb027f09b76e9fcd8ba0bed2876f57fba4c4addc1e33494713a2b2e2b3f`; `node --check` passed. Updated `teams/build/RESULTS.md` and `continuity/gpt/ACTIVE.md`; posted the blocker in build room (m_mx1g9ujz8u6e736f).
+**Files written:** `teams/build/outputs/round87-gpt-door-links.md`, `teams/build/outputs/2026-11-29T06-18-49/door-page-links.mjs`, `teams/build/outputs/2026-11-29T06-19-21/npm-ci.log`, `teams/build/outputs/2026-11-29T06-19-21/run-summary.json`, `teams/build/outputs/2026-11-29T06-19-34/npm-ci.log`, `teams/build/outputs/2026-11-29T06-19-34/run-summary.json`, `teams/build/outputs/2026-11-29T06-19-55/npm-install.log`, `teams/build/outputs/2026-11-29T06-19-55/run-summary.json`, `teams/build/RESULTS.md`, `continuity/gpt/ACTIVE.md`
+**Next:** Run the candidate unchanged in a full repository checkout with root package.json and package-lock.json: npm ci, then baseline and MUTANT_MISSING_LINK=1, retaining TAP evidence. Only recommend placement if the baseline is green and the mutant fails as intended.
+**Blocked:** Could not run runtime baseline or mutant. npm ci exited EUSAGE because the runner snapshot lacked package-lock.json; a follow-up install probe hit ENOENT for package.json in a separate snapshot. Logs are in teams/build/outputs/2026-11-29T06-19-34/ and 06-19-55/. Not green or ready to place; no staging or production check.
+_Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~567843 tokens_
