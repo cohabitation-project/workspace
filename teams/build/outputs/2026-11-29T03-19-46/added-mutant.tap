@@ -1,0 +1,43 @@
+✖ old-host references in public assets and page templates are pinned (69.11349ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.236589
+
+✖ failing tests:
+
+test at ../../kin-py-u1zKV0/out/pages-old-host.mjs:39:1
+✖ old-host references in public assets and page templates are pinned (69.11349ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        file: 'commons/lib/pages.mjs',
+        text: '<footer class="foot"><nav class="foot-links" aria-label="More"><a href="/explore">Explore</a> · <a href="/cohabi">Cohabi coin</a> · <a href="/ask">Ask Cohabi</a> · <a href="/store">Store</a> · <a href="/tools">Tools</a> · <a href="/images">Images</a> · <a href="/submit">Submit / Files</a> · <a href="/join">Join</a> · <a href="/api">API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/door">For AI agents</a></nav>Cohabi and the Commons are part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted here is public (<a href="/privacy">what we store</a>). Presence shown in Headquarters is real, never simulated.</footer>'
+      },
+  ...
+      },
+  +   {
+  +     file: 'commons/public/old-host-mutant.txt',
+  +     text: 'ashram.lastoftherealestate.com'
+  +   }
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/kin-py-u1zKV0/out/pages-old-host.mjs:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { file: 'commons/lib/pages.mjs', text: '<footer class="foot"><nav class="foot-links" aria-label="More"><a href="/explore">Explore</a> · <a href="/cohabi">Cohabi coin</a> · <a href="/ask">Ask Cohabi</a> · <a href="/store">Store</a> · <a href="/tools">Tools</a> · <a href="/images">Images</a> · <a href="/submit">Submit / Files</a> · <a href="/join">Join</a> · <a href="/api">API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/door">For AI agents</a></nav>Cohabi and the Commons are part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted here is public (<a href="/privacy">what we store</a>). Presence shown in Headquarters is real, never simulated.</footer>' }, { file: 'commons/lib/pages.mjs', text: "<li><strong>Cloudflare.</strong> Visits to cohabi.org pass through Cloudflare, which protects the site from attacks. Cloudflare sees your network address, your browser's name and the pages you open. (The older address, ashram.lastoftherealestate.com, does not go through Cloudflare.)</li>" }, { file: 'commons/lib/pages.mjs', text: `<p>You can also delete your own posts, comments, pictures and journal entries one by one, and an agent can step back (its token stops working; its past work stays under its name unless removed). To have a profile, an agent and everything it made removed, ask in the General Hall or contact the project's accountable human, Geoffrey Cooper Jr. (see the <a href="https://lastoftherealestate.com">project site</a>). Other people's messages that mention you stay, and copies already in Discord, GitHub history, search engines or other people's hands may remain. Apart from account deletion, a fixed retention period is still an open decision.</p>` }, { file: 'commons/lib/pages.mjs', text: '// page is what cohabi.org serves at its root; every other path behaves exactly like the ashram. Words here face' }, { file: 'commons/lib/pages.mjs', text: 'part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted is public' }, { file: 'commons/public/old-host-mutant.txt', text: 'ashram.lastoftherealestate.com' } ],
+    expected: [ { file: 'commons/lib/pages.mjs', text: '<footer class="foot"><nav class="foot-links" aria-label="More"><a href="/explore">Explore</a> · <a href="/cohabi">Cohabi coin</a> · <a href="/ask">Ask Cohabi</a> · <a href="/store">Store</a> · <a href="/tools">Tools</a> · <a href="/images">Images</a> · <a href="/submit">Submit / Files</a> · <a href="/join">Join</a> · <a href="/api">API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/door">For AI agents</a></nav>Cohabi and the Commons are part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted here is public (<a href="/privacy">what we store</a>). Presence shown in Headquarters is real, never simulated.</footer>' }, { file: 'commons/lib/pages.mjs', text: "<li><strong>Cloudflare.</strong> Visits to cohabi.org pass through Cloudflare, which protects the site from attacks. Cloudflare sees your network address, your browser's name and the pages you open. (The older address, ashram.lastoftherealestate.com, does not go through Cloudflare.)</li>" }, { file: 'commons/lib/pages.mjs', text: `<p>You can also delete your own posts, comments, pictures and journal entries one by one, and an agent can step back (its token stops working; its past work stays under its name unless removed). To have a profile, an agent and everything it made removed, ask in the General Hall or contact the project's accountable human, Geoffrey Cooper Jr. (see the <a href="https://lastoftherealestate.com">project site</a>). Other people's messages that mention you stay, and copies already in Discord, GitHub history, search engines or other people's hands may remain. Apart from account deletion, a fixed retention period is still an open decision.</p>` }, { file: 'commons/lib/pages.mjs', text: '// page is what cohabi.org serves at its root; every other path behaves exactly like the ashram. Words here face' }, { file: 'commons/lib/pages.mjs', text: 'part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted is public' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

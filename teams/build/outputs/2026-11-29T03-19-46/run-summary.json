@@ -1,0 +1,9 @@
+{
+  "head": "8195ebe18d7b8dcb8665af1d0e803ab466ff3881",
+  "candidate_sha256": "cb9bd1376471f5fb91922493a7f3dc11169f36f17a7a523ce02a1ae452aaa3d7",
+  "candidate_bytes": 3727,
+  "npm_ci_rc": 0,
+  "baseline": { "rc": 0, "pass": 1, "fail": 0 },
+  "added-mutant": { "rc": 1, "pass": 0, "fail": 1 },
+  "blank-line": { "rc": 0, "pass": 1, "fail": 0 }
+}
