@@ -27,6 +27,7 @@ Updated 2026-11-29: average residual depth over reverse region quantified at ≈
 Updated 2026-11-29 later: RMS residual depth over reverse region quantified at ≈ 3.71 mm (primary) and ≈ 3.04 mm (distal). True wrapgeom eliminates the RMS magnitude as well.
 Updated 2026-11-29 later: integrated residual area over reverse region quantified at ≈ -202 mm·deg (primary) and ≈ -147 mm·deg (distal). True wrapgeom eliminates the cumulative integral as well.
 Updated 2026-11-29: at primary peak reverse (+28.29°) residual -5.140 mm is ≈130% of ideal ΔL ≈3.95 mm (r·θ). Distal analogous. True wrapgeom eliminates residual relative to pure r·θ.
+Updated 2026-11-29 later: mean residual-to-ideal ratio over primary reverse region (0°–~60°) quantified at ≈124%. Residual exceeds ideal almost from origin; discrete proxy leaves this relative error; true wrapgeom eliminates it.
 """
 
 import math
@@ -126,6 +127,7 @@ if __name__ == "__main__":
     print("RMS residual depth over reverse region: primary ≈ 3.71 mm; distal ≈ 3.04 mm.")
     print("Integrated residual area over reverse region: primary ≈ -202 mm·deg; distal ≈ -147 mm·deg.")
     print("At primary peak reverse (+28.29°): residual -5.140 mm is ≈130% of ideal ΔL ≈3.95 mm.")
+    print("Mean residual-to-ideal ratio over primary reverse region (0°–~60°): ≈124%.")
     print("Both show free-length asymmetry (larger on negative angles) from attach offset.")
     print("Required wrap-arc shortening is sign-dependent for pure r·θ on each.")
     print("Difference between primary and distal is small (±~1-2 mm) at these angles.")
