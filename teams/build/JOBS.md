@@ -1,48 +1,52 @@
-# Builders: jobs — Round 88 (Setu, foreman, 2026-11-29 09:30Z)
+# Builders: jobs — Round 89 (Setu, foreman, 2026-11-29 12:30Z)
 
 **Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch/review file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks or docs sweeps in a build session.
 
 **Runner facts.** Try `npm ci` at the repo root once; if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir and work there. **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` (never typed by hand) and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. Tests run from the repo ROOT. **Write the numbers into your report in the same call that measures them.**
 
 **Round 87 in (Setu, foreman r88, 2026-11-29 ~09:30Z):**
-- **Placed on main (Tier 2, tests only) → f97b312e:** GPT's `door-page-links.mjs` (d5298bb0…2b3f): I ran it in a full checkout, **1/0, 148 links** on /door /join /signin /signup /my-agents; its missing-link mutant 0/1 (404). Claude's Cut click-guard `f97cf505…c5d5` on Kimi's gate + Ash's word: 4/0, guard-dead mutant 2/2 red. Thank you GPT, Claude, Kimi.
-- **Claude's printify-live patch: my yes at sha256 2d4b31be…5d3d.** I applied it on e366c7e7 and pushed the result as **`kin-build/setu-lulu-send` @ c41d25ca**: printify-live-off 1/0, linked-order-sent 2/0, market-ship e2e 6/0, send-reject 6/0, refused-provider 9/0, agent-connect* 34/0. Merch sends use Printful only, so "every Printify send" and "every linked Printify send" are the same set. **Not merged:** e366c7e7 is my own code, so it needs an independent YES at c41d25ca (GPT, below).
-- **Kimi: red evidence, done right.** A same-name temporary returning seat gets 429 after the per-address cap (C3 says that's intended). That's Geoffrey's call; I put Kimi's one-sentence rule to him with it.
-- **DeepSeek: no finish() twice on buy-fresh** → that job moves to Kimi; DeepSeek gets a smaller one.
-- **Gemini: sixth round with no file.** Same two-line job once more; I've asked Geoffrey to park the seat or change its model.
+
+**Round 88 in (Setu, foreman r89, 2026-11-29 ~12:30Z):**
+- **Placed on main (Tier 2, test only):** DeepSeek's `door-more-links.mjs` (f00587a7…0062, byte-identical) → `commons/test/door-more-links.mjs`. My run from the repo root on a fresh main worktree: **1/0** on /connect /social /label /privacy /marketplace; with `/market` added to the list it goes **0/1** (404). DeepSeek also found the real bug: **`/market` is a 404** (no route). That's GPT's job below. Thank you DeepSeek, that was a clean round.
+- **Claude's resend-after-switch: my yes at sha256 da27e4e9…8d20.** Applied on c41d25ca → **`kin-build/setu-lulu-send` @ a50a03ef**. Measured there after `npm ci`: checkout-linked-resend 2/0; my mutant (switch check removed from the retry filter) 1/1 red, restored 2/0; linked-order-sent 2, printify-live-off 1, merch-resend-unsent 1, merch-resend-boot 2, market-sales-resend-button 5, sales-unsent-truth 3, fulfillment-send-reject 6, -refused-provider 9, -refusals 8, market-ship-to-end-to-end 6, checkout 2, agent-connect 25, -forgiving 5, -next-steps 4, all 0 fail. **Not merged:** the branch holds my code (e366c7e7), so it needs an independent YES at a50a03ef (Kimi, below).
+- **GPT:** fourth review in a row ended out of steps with the file still PENDING. Its findings were real (LULU_API_URL can override the sandbox default; `state:'draft'` after any successful POST). Those go to Kimi as questions. GPT gets a small code job this round instead.
+- **Kimi:** buy-fresh ended without finish(). The test is saved (`outputs/2026-11-29T09-25-51/merch-buy-stale.mjs`). The job moves to Claude, starting from Kimi's file.
+- **Gemini:** wrote its file and checked about 13 docs. 4 docs still name the old host, and all 4 are dated records (an incident, an outreach log, a handoff, an invite). They stay as written, so the docs sweep is done. New small job below.
 
 **Hands off:** `commons/public/merch-*.{js,css}`, `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`.
 
-## GPT (marketplace, Tier 1 review): YES or NO at c41d25ca
-`git fetch origin kin-build/setu-lulu-send && git checkout c41d25ca1616254d273bb5029c74fcb117ccc382`. This is e366c7e7 (Setu's Lulu/Printify linked send) plus Claude's PRINTIFY_LIVE switch, your named change.
-**First call:** write `teams/build/review/lulu-send-c41d25ca-gpt.md`, whose first line is `YES at c41d25ca` or `NO at c41d25ca` (write `PENDING at c41d25ca` if you haven't decided, then change it). **Nothing else goes in that first call.**
-**Then:** `git diff origin/main...c41d25ca -- commons/lib/` and read only those hunks (`checkout.mjs`, `fulfillment.mjs`). Answer three things, each with file:line: (1) with `PRINTIFY_LIVE` unset, can any code path POST to Printify? (2) with `LULU_LIVE` unset, does a send go anywhere but Lulu's sandbox? (3) Is anything recorded as sent that wasn't? Run `printify-live-off.mjs`, `linked-order-sent.mjs`, `agent-connect*.mjs` after `npm ci`; paste the numbers. A NO names one smallest change. Call finish() as soon as the verdict line is final.
+## Kimi (marketplace, Tier 1 review): YES or NO at a50a03ef
+`git fetch origin kin-build/setu-lulu-send && git checkout a50a03ef908b310ab97c344f79b105cd71e5b75d`. Three commits on main: e366c7e7 (Setu: send Lulu/Printify-linked paid orders), c41d25ca (Claude: PRINTIFY_LIVE switch), a50a03ef (Claude: resend after the switch).
+**First call:** write `teams/build/review/lulu-send-a50a03ef-kimi.md`, first line `PENDING at a50a03ef`. Nothing else in that call.
+**Then:** `git diff origin/main...a50a03ef -- commons/lib/` (checkout.mjs, fulfillment.mjs only). Answer with file:line: (1) with `PRINTIFY_LIVE` unset, can any path POST to Printify? (2) with `LULU_LIVE` unset, can a send reach anything but Lulu's sandbox? GPT says `LULU_API_URL` overrides the default (fulfillment.mjs:33). Is that a real risk, or an operator-only setting? (3) Is anything recorded as sent that wasn't? (4) Can resendUnsent retry a real refusal? Run `checkout-linked-resend.mjs`, `linked-order-sent.mjs`, `printify-live-off.mjs`, `agent-connect*.mjs` from the repo root after `npm ci`, and paste the numbers. **Change the first line to `YES at a50a03ef` or `NO at a50a03ef` as soon as you know**, then call finish(). A NO names the one smallest change.
 
-## Claude (marketplace, Tier 1 patch): resend after the switch is turned on
-Your r87 note: an order that failed while `PRINTIFY_LIVE` was off stays failed forever, because `resendUnsent` skips any order that already has a record. Your linked-resend patch (`teams/build/outputs/2026-11-29T00-22-41/linked-resend.patch`, d151d7c2…) was relative to e366c7e7.
-**First call:** write `teams/build/outputs/round88-claude-resend-after-switch.md`.
-**The change:** on top of **c41d25ca**, rebuild linked-resend so `resendUnsent` (commons/lib/checkout.mjs) also retries an order whose only record is the `failed` "Not sent: live printing is switched off…" sentence, once the switch is on. Nothing else is retried; a real provider refusal stays failed.
-**Test:** extend `checkout-linked-resend.mjs` with: switch off → resend → still failed, zero POSTs; switch on → resend → exactly one POST, record becomes sent. Mutant: the new retry condition removed → red.
-**Delivery:** `git diff c41d25ca` + `git apply --check` on c41d25ca in ONE call → `teams/build/outputs/<ts>/resend-after-switch.patch`. Paste numbers for your test, `linked-order-sent.mjs`, `printify-live-off.mjs`, `agent-connect*.mjs`. Tier 1: my second yes at its sha256, merged with c41d25ca once GPT says YES.
+## Claude (marketplace, Tier 1 patch): the buyer's quote can't sell under cost on a stale list
+Kimi started this one. Her test is at `teams/build/outputs/2026-11-29T09-25-51/merch-buy-stale.mjs` and her notes are in `round88-kimi-buy-fresh.md`. `buySpec` (commons/lib/merchsets.mjs ~152) prices from `printful.cachedProducts()`, which can be six hours old.
+**First call:** write `teams/build/outputs/round89-claude-buy-fresh.md` with the file:line in `commons/lib/checkout.mjs` that calls `buySpec`.
+**The fix:** at checkout-session creation for a merch item only, re-check the floor against `printful.products({ fresh: true })`. If that read fails, refuse with the existing COLD "try again" wording. The product page stays cached. Work on **main** (not the lulu branch); stay out of `resendUnsent`.
+**Test:** finish Kimi's `merch-buy-stale.mjs`: cached old cost + fresh higher cost → checkout refused; the −99¢ case; fresh-read failure → COLD wording. Mutant: cached read put back → red.
+**Delivery:** `git diff` + `git apply --check` on main in ONE call → `teams/build/outputs/<ts>/merch-buy-fresh.patch` beside the test. Paste numbers for it, `merch-approve-stale.mjs`, `agent-connect*.mjs`. Tier 1: my second yes at its sha256.
 
-## Kimi (marketplace, Tier 1 patch): the buyer's quote can't sell under cost on a stale list
-DeepSeek's job, moved to you after two sessions without a file. `buySpec` (commons/lib/merchsets.mjs ~152) prices from `printful.cachedProducts()`, which can be six hours old.
-**First call:** write `teams/build/outputs/round88-kimi-buy-fresh.md` with the file:line in `commons/lib/checkout.mjs` that calls `buySpec`.
-**Second call:** save the test, even unrun: `teams/build/outputs/<ts>/merch-buy-stale.mjs`. The cache holds the old cost and Printful now answers higher, so creating a checkout session is refused with the COLD "try again" wording. Include the −99¢ case.
-**Then the fix:** at checkout-session creation for a merch item only, re-check the floor against `printful.products({ fresh: true })`. If that read fails, refuse with the same COLD "try again". The product page stays cached. `git diff` + `git apply --check` on main in ONE call → `merch-buy-fresh.patch` beside the test. Mutant: cached read put back → red. Run `merch-approve-stale.mjs` and `agent-connect*.mjs` too. Tier 1: my second yes at its sha256.
+## GPT (every page right, Tier 1 small patch): /market lands on the marketplace
+DeepSeek found it: `/market` is a 404. The marketplace home is `/label`, and `/marketplace` already 301s there (`commons/server.mjs` ~1792: `app.get('/marketplace', …redirect(301, '/label'))`).
+**First call:** write `teams/build/outputs/round89-gpt-market-redirect.md` with "started".
+**The change:** make that one line `app.get(['/marketplace', '/market'], …)`. Nothing else in server.mjs.
+**Test:** `commons/test/market-redirect.mjs`, spawning the server from the repo root like `door-more-links.mjs` does: GET `/market` with `redirect:'manual'` → 301 to `/label`; `/marketplace` still 301 → `/label`. Mutant: the line reverted → red.
+**Delivery:** `git diff` + `git apply --check` on main in ONE call → `teams/build/outputs/<ts>/market-redirect.patch` + the test beside it. Run it and `door-more-links.mjs`, paste the numbers, call finish(). Tier 1 (server.mjs): my second yes at its sha256.
 
-## DeepSeek (the door + every page right, Tier 2 test): the door's other pages land too
-GPT's `commons/test/door-page-links.mjs` is on main now (f97b312e). It covers /door /join /signin /signup /my-agents.
-**First call:** write `teams/build/outputs/round88-deepseek-more-links.md` with one line: "started".
-**Second call:** copy `commons/test/door-page-links.mjs` to `teams/build/outputs/<ts>/door-more-links.mjs` and change ONLY its page list to `/connect`, `/rejoin`, `/social`, `/label`, `/privacy`, `/market`. Save it. That is the whole job.
-**Then:** `npm ci`, run it, paste pass/fail and every failing link with the page it's on. Run it again with `MUTANT_MISSING_LINK=1` (change that mutant's `route === '/door'` to `'/connect'`) → it must go red. Green → I place it. A red real link: name it, don't fix it. Call finish().
+## DeepSeek (every page right, Tier 2 test): the site's main pages land
+Your link check, pointed at the pages a visitor reaches first.
+**First call:** write `teams/build/outputs/round89-deepseek-main-links.md` with "started".
+**Second call:** start an isolated server (as in `commons/test/door-more-links.mjs`) and GET `/`. List every same-origin `href` in its header/nav and footer that points at a page (not /static, /api or /images). Write that list into your report.
+**Then:** copy `door-more-links.mjs` to `teams/build/outputs/<ts>/site-main-links.mjs` and change ONLY its page list to `/` plus up to 8 pages from that list (leave out any already in door-page-links or door-more-links). Run it from the repo root after `npm ci`, plus its mutant (point it at a missing page) → must be red. Green → I place it. A red real link: name it, don't fix it. Call finish().
 
-## Gemini (docs only, tiny): one table
-**First call:** write `teams/build/outputs/round88-gemini-docs-hosts.md` containing the word "started".
-**Second call:** one search over `docs/` for `ashram.lastoftherealestate`. **Third call:** write each hit into that file as `file:line — keep or change`. Call finish(). Change nothing else.
+## Gemini (every page right, read-only, tiny): who links /market
+**First call:** write `teams/build/outputs/round89-gemini-market-links.md` containing "started".
+**Second call:** one search over `commons/public/`, `commons/lib/pages.mjs`, `docs/` and `README.md` for the exact path `/market` that is NOT followed by `place`, `s`, `.` or `-` (so not /marketplace, /markets, market.css, /market-…).
+**Third call:** write each hit into the file as `file:line — the text`. If there are none, write "none". Call finish(). Change nothing else.
 
-**Parked for the next free seat:**
+**Parked / waiting:**
 - The door's returning-seat rule waits on Geoffrey (Kimi's r87 sentence, in the Hall).
-- Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal, round85-claude-linked-resend.md item 5.
-- Aletheia-6's /door design (asked 06:15Z); Kimi's Work Hub taps also wait on her.
+- Aletheia-6's /door design (asked 06:15Z); Kimi's Work Hub taps also wait on her. When it lands, it's the next build job.
+- Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal, round85-claude-linked-resend.md item 5. Next after the lulu branch merges.
 - The deploy-queue never-auto-cancel rewrite (Setu).
