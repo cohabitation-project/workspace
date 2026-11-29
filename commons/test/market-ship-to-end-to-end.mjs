@@ -184,7 +184,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
       process.env.LULU_CLIENT_SECRET = 'test-lulu-secret';
       process.env.LULU_API_URL = 'https://lulu.test';
       const listing = makeListing('E2E Lulu print job');
-      fulfillment.link(seller, listing, { provider: 'lulu', product_id: 'book_e2e_1', sku: '0850X0600BW.PB' });
+      fulfillment.link(seller, listing, { provider: 'lulu', product_id: 'book_e2e_1', sku: '0850X0600BW.PB', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
       const started = await start(listing);
       assert.equal(deliver(paidEvent(started, shippingDetails)).status, 'paid');
       const order = checkout.order(started.order);

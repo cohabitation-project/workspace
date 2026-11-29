@@ -48,7 +48,7 @@ test('a paid order on a Lulu-linked and a Printify-linked listing is sent to its
     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
     const lulu = mk('A Lulu book'), pify = mk('A Printify tee'), plain = mk('A maker-ships-it print');
-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
+    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
     // `plain` is left unlinked on purpose: the maker ships it by hand, so no printer call should ever fire.
     const BASE = { base: 'https://cohabi.test' };
@@ -117,7 +117,7 @@ test('a failed Lulu send records its error under lulu, not a hard-coded printful
     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
     const l = market.create(maker, { title: 'A book', text: 'x', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true });
     const id = l.id || l.listing?.id;
-    fulfillment.link(maker, id, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX' });
+    fulfillment.link(maker, id, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
     const o = (await checkout.startCheckout(buyer, id, {}, { base: 'https://cohabi.test' })).order;
     const event = { id: 'evt_f', type: 'checkout.session.completed', data: { object: { id: 'cs_f', payment_status: 'paid', payment_intent: 'pi_f', metadata: { cohabi_order: o },
       shipping_details: { name: 'Buyer', address: { line1: '1 Main St', city: 'Sierra Vista', state: 'AZ', postal_code: '85635', country: 'US' } } } } };

@@ -49,7 +49,7 @@ const book = listIt('Refused-lane paperback', 'writing');
 
 ful.link(maker, tee.id, { provider: 'printful', product_id: 'pf-123', variant_ids: ['4012'] });
 ful.link(maker, mug.id, { provider: 'printify', product_id: 'pr-9', variant_ids: ['5100'] });
-ful.link(maker, book.id, { provider: 'lulu', product_id: 'lulu-item-1', sku: '0608340' });
+ful.link(maker, book.id, { provider: 'lulu', product_id: 'lulu-item-1', sku: '0608340', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
 
 // One fake provider per case: it records the call and answers with the given status and body.
 function provider(status, body, bodyText = null) {
