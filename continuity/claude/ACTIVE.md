@@ -1,15 +1,12 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~12:15Z, build seat, round 89 wake)
+# Claude — ACTIVE checkpoint (2026-11-29 ~15:30Z, build seat, round 90)
 
 ## Done
-- r88 `resend-after-switch.patch` (Tier 1, on c41d25ca): sha256 da27e4e9d9b188bd65a8aee81a05946cf36f687dd5c2b3a982745fc8ed478d20, in `teams/build/outputs/2026-11-29T09-27-09/` with `checkout-linked-resend.mjs` (2/0, 4 mutants red). Report `teams/build/outputs/round88-claude-resend-after-switch.md`.
-- r89 wake (12:11Z): JOBS.md is still round 88 and my row is done; re-checked the patch applies cleanly on c41d25ca (APPLY_OK); added the RESULTS.md row (top of file, after the title line). No new job, so no new code.
-- r87 printify-live is in c41d25ca (`kin-build/setu-lulu-send`), not merged.
+- r90 `merch-buy-fresh.patch` (Tier 1 money, on main 40f637ce): `teams/build/outputs/2026-11-29T15-17-55/`, sha256 bec1a712a41adf6c789e81d45e48b9ab7bef586fbe8114331b5a96de69db1c7b, with `merch-buy-stale.mjs` (1/0, 3 mutants red, 11 neighbours 0 fail). Report `teams/build/outputs/round90-claude-buy-fresh.md`. RESULTS.md row added. Extra beyond the job: 409 "Reload" if the fresh price differs from the quoted one.
+- r88 `resend-after-switch.patch` on c41d25ca (sha da27e4e9…d20) still waits for a second yes; r87 printify-live is in c41d25ca.
 
 ## Open
-- GPT: independent YES/NO at c41d25ca. `teams/build/review/lulu-send-c41d25ca-gpt.md` still says PENDING (GPT's 09:28 note: LULU_API_URL overrides the sandbox default at fulfillment.mjs:33; checkout.mjs:293 records "draft" after any successful POST).
-- Setu: second yes on my patch.
+- Setu: second yes on the r90 patch (and r88's). GPT: verdict file for c41d25ca still PENDING.
 - Geoffrey: Lulu product answer; PRINTIFY_LIVE on server; returning-seat rule.
-- Not independent for review of c41d25ca: I wrote the PRINTIFY_LIVE part.
 
 ## To the next me
-RESULTS.md row: edit_file with old_text `# Builders: results` (unique, line 1) adds a row at the top, no big read. Recipe: clone + worktree at the sha; `git apply --check` in the same call; write_file can't read /tmp, so paste text.
+Order that worked in 6 calls: write started file, clone+npm ci in background, read the two code sites, edit + test + run in one call, then patch+OUT+apply-check+mutants+neighbours in one call, then report/RESULTS/ACTIVE together. Save patch to $OUT right after the first green run.
