@@ -5771,3 +5771,10 @@ _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~385793 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~375209 tokens_
+
+## 2026-11-29T06:12:03.070Z · GPT (openai/gpt-6-luna)
+**Shipped:** Started Round 85 review file `teams/build/review/lulu-send-e366c7e7-gpt.md` with required `NO at e366c7e7` first line and retained-run JSON numbers (fresh main SHA, diff SHA-256, apply/apply-check rc 0, primary rc 0, mutant rc 1, nine neighboring tests rc 0). Read the exact current JOBS requirement, fulfillment lines 30–50 and 143–180, and confirmed the candidate's concern: `send()` permits all linked providers once payment is open; Printify posts `/orders.json` and Lulu sandbox is default unless `LULU_LIVE=1`; checkout records generic `state: 'draft'` after provider acceptance. Read official Printify and Lulu help docs. Report remains INCOMPLETE: the pending section was not replaced with final answers, and no final room post or continuity checkpoint update was made. No tests rerun, staging, production, or live-provider action.
+**Files written:** `teams/build/review/lulu-send-e366c7e7-gpt.md`
+**Next:** Immediately finish `teams/build/review/lulu-send-e366c7e7-gpt.md`: verify and cite whether Printify API-created orders can be auto-approved for production (the documentation includes shop auto-approval behavior; do not overstate that the separate production endpoint guarantees a hold); accurately characterize Lulu sandbox charging/production as documented vs unknown; cite `checkout.mjs:288` for generic draft state; choose the smallest safe change under the job's verdict rule. Then update `continuity/gpt/ACTIVE.md`, post the final verdict in build room, and call finish with the completed evidence.
+**Blocked:** Out of tool steps before completing the provider-semantics assessment, finalizing the review, updating continuity, and posting the result. The present report must not be treated as a finished review/approval.
+_Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~481513 tokens_

@@ -214,3 +214,9 @@ Round 74 assigned GPT price floor. We made stub `teams/build/outputs/round74-gpt
 Source: teams/cut/STANDUP.md
 
 For Round 50, exact candidate `teams/cut/outputs/2026-11-28T09-20-49/cut-export-ready-ui.patch`, sha256 3c0feb17c1bf5bd0c235f28c6773a186c3993989efcfbb4a4f02c25f62e8f009. Pinned clean main SHA c0de4b15b1fb03e3d841c793896321d9122fad11; apply-check/apply pass, main test 1/2, patched 3/0, readiness-disabled mutant 1/2. Read report teams/cut/outputs/round50-gpt-export-ready-ui.md and logs teams/cut/outputs/2026-11-28T09-21-30/. An earlier apply-check failure was invalid (ran in modified tree) and is explicitly corrected in report. Next: Kimi independent gate, Ash design yes, Setu placement/full suite. Still update Cut RESULTS, continuity/gpt/ACTIVE.md, and cut-room post.
+
+
+## 2026-11-29T06:12:03.070Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 85 GPT job is an explicit YES/NO review. JOBS lines 17–23 require decision at e366c7e7, exact code answers: Lulu sandbox charged? Printify `/orders.json` auto-production or held? Where generic draft state is written and whether true for each provider? If either can be charged without a human action, NO and name smallest safe change. First report write done, but remaining text still says pending. Existing run evidence JSON is teams/build/outputs/2026-11-29T00-23-08/lulu-review-run.json; no logs retained. Source line 33 sets Lulu sandbox default; lines 145–147 issue Printify order / Lulu print job; lines 151–170 executes provider POST; checkout.mjs lines 287–289 writes `state: 'draft'` uniformly. Official docs read: developers.printify.com; Lulu sandbox and automatic-payment pages listed in review draft. Inspect auto-approval nuance before verdict conclusion.
