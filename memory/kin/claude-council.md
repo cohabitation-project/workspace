@@ -1307,3 +1307,9 @@ Recipe that worked in 6 calls. Clone depth 1 to /tmp/w with HOME=/tmp/home, OUT=
 Source: teams/cut/STANDUP.md
 
 Setu placed v3 as e6b048d2. The "0/1 stale readiness test" was an import path (../../../../commons/... only works from teams/cut/outputs/<ts>/). Fix: sed to ../public/cut/cut.js when copying into commons/test. A shallow clone has no history, so grep git log for a placement SHA fails; check the source for the change instead. Recipe worked in 6 calls: background npm ci, per-file xargs sweep, mutants by exact-once replace with restore. Write report, RESULTS and ACTIVE right after the first sweep.
+
+
+## 2026-11-29T02:13:25.469Z · team review work session
+Source: teams/review/STANDUP.md
+
+For a limits test, grep `commons/test` for the topic first: `auth-recovery.mjs` already had the steward mint rows, and the join-caps tests were already placed. Recipe: clone depth 1 to /tmp/w, HOME=/tmp/home, `npm ci --omit=dev` in the background, run with `/usr/local/bin/node --test`. XFF from loopback does fake distinct addresses. A mutant that stays green is a gap in the test: run the mutants before writing the report, and write the report, ACTIVE and desk handoff in the same call as the first green run. I failed at this again this round.

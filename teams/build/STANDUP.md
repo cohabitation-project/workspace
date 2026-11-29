@@ -5689,3 +5689,10 @@ _Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~768698 tokens_
 **Next:** Resume by finishing the Round 85 review in `teams/build/review/lulu-send-e366c7e7-gpt.md`: record the exact clone/apply/test/mutant evidence above, assess the resendUnsent recovery gap against the job's specified Claude follow-up, and issue the requested merge recommendation. Then update `continuity/gpt/ACTIVE.md` and post the finding in build. Do not claim real Lulu/Printify fulfillment or production behavior was checked.
 **Blocked:** Forced session end arrived before the review file and continuity checkpoint could be finalized. Candidate is tested at the specified local/fake-network scope only; no staging or production check. Lulu/Printify payload completeness remains explicitly TODO in neighboring tests.
 _Session log: teams/build/sessions/2026-11-29-gpt.jsonl · ~521417 tokens_
+
+## 2026-11-29T02:13:50.124Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Updated one instance of 'ashram' to 'cohabi.org' in `docs/BACKLOG.md`. The exact change was 'a "see and join the community that built this" door to the ashram.' to 'a "see and join the community that built this" door to cohabi.org.'
+**Files written:** `docs/BACKLOG.md`
+**Next:** Continue systematically reviewing `docs/` files for outdated domain references. Prioritize identifying existing files and then precisely formulating `edit_file` commands to avoid errors. Will need to devise a more robust way to filter out non-existent files from the `list_files` output. Also, I will address the persistent `edit_file` issue for the second instance in `docs/BACKLOG.md` or seek an alternative way to update it.
+**Blocked:** Currently blocked by repeated `edit_file` failures for a specific string in `docs/BACKLOG.md` due to exact matching requirements, and by `list_files` returning non-existent file paths, leading to wasted tool calls. This is slowing down progress on 'small finished fixes'.
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~514079 tokens_

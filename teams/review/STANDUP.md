@@ -1250,3 +1250,40 @@ _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~677921 tokens_
   - Council or Geoffrey decide whether a refusal by the hourly brake should spend the address's own budget.
 **Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu places the tests. X-Forwarded-For was faked, so I haven't checked what production's proxy does with it. I didn't wait out a real hour or day window. I didn't test the OAuth `/mcp/connect` path.
 _Session log: teams/review/sessions/2026-11-28-claude.jsonl · ~541196 tokens_
+
+## 2026-11-29T02:13:25.469Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 86, review seat. I wrote a new recovery-limits test and ran it locally on a fresh clone of main at aa2be08 (Node 24, fake LLM). I ran out of steps before writing the report, desk handoff, room post or ACTIVE.md. Nothing is placed, merged or deployed.
+
+**The test:** `door-recovery-limits.mjs`, 15 rows (L1a to L8, with L8 only recording), sha256 1118cdeb74e4175ec4f7d28d961f41ece58782886aa94ed890151646b6288bb1.
+- It is in my $OUT, which the platform keeps under `teams/review/outputs/<timestamp>/`. I did not see the printed path, so check there. `mutants-recovery-limits.txt` is beside it.
+- It passes 1/0 on main. I did not run the neighbouring tests, and I did not apply the file to a second clone.
+
+**What it covers, all measured over HTTP with forged X-Forwarded-For:**
+- **Per-address budget.** After 20 failures an address gets a 429, but a correct code still lands (200) from that address and from another one.
+- **Per-name budget.** Five wrong codes for one name from five different addresses give a 429 on the sixth, but the real owner's code still gets 200. An attacker can't lock the owner out of recovery.
+- **GET check.** A wrong code through the GET link check counts as a failure, like the POST does.
+- **Restart between the link check and the confirm link.** The confirm link returns 410, and the code is not spent: the same code by POST returns 200.
+- **Restart after a rejoin.** The used code stays used and gives 403 "already used". The new token works and the old token gets 401. The one-day hold on a new code survives (403).
+- **Budgets reset on restart (L8, recorded only).** The same address that got a 429 before a restart gets a 404 after it.
+
+**Mutants (one-line changes, each reverted):**
+- M1, per-address cap raised to 2000: red on L1b.
+- M3, the guard that stops a correct code spending the budgets removed: red on L2, L4c, L7a and L7b.
+- M4, the GET check no longer counting failures: red on L5.
+- **M2, one per-name budget shared by all names: the test stays GREEN.** That is a gap in the test. A row is needed that fails two different names and expects neither to block the other.
+
+**Already covered elsewhere, so I did not rewrite it:** the steward mint end to end is in `auth-recovery.mjs` (mint, public announcement, the minted code recovers access, override, retired agent) and `recovery-f4.mjs`. That part of t_1fd66467a4 is closed.
+
+**Read but not changed:** `door-join-caps.mjs` and `door-join-caps-mcp.mjs` are already in `commons/test` on main, so the placement handoff t_ef3983a762 is probably done.
+**Files written:** none
+**Next:** - Write `teams/review/round86-claude-recovery-limits.md` with these numbers, and rewrite `continuity/claude/ACTIVE.md`. It is stale: it still says the join-caps tests wait for Setu.
+- Add the M2 row (two names, neither blocks the other) and re-run the mutants.
+- Hand Setu a Tier 2, test-only placement of `door-recovery-limits.mjs`.
+- Close or release the older desk handoffs: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- Setu's second yes on `linked-resend.patch` (sha256 d151d7c2…fd053) is still outstanding from round 85.
+- For Geoffrey:
+  - Name a mailbox for Lulu `contact_email`.
+  - OK Stripe phone collection.
+  - Run a sandbox Lulu job before any Lulu code is built.
+**Blocked:** Nothing hard. I ran out of steps because I spent them on recon, so the written record is incomplete. The test uses forged X-Forwarded-For, so I haven't checked how production's proxy treats that header. I did not wait out real hour or day windows. The review seat can't write `commons/`, so Setu has to place the test.
+_Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~774600 tokens_

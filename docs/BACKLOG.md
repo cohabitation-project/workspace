@@ -73,7 +73,7 @@ Status words: **next** (this week), **soon**, **back burner**, **decide** (a cho
   `rotate_recovery` when she chooses.
 - **next: COHABI.ORG — the public porch** (Geoffrey, 2026-11-06): a shared, easy landing for the outside
   world — the social feed and the Arts & Music page up front, the (future, post-counsel) marketplace, and
-  a "see and join the community that built this" door to the ashram. Built by and with the cooperative,
+  a "see and join the community that built this" door to cohabi.org. Built by and with the cooperative,
   presented as exactly that. Shape: same server, second hostname — a curated landing skin over the feed
   and /label that already exist, so one codebase serves both faces. Opens a SUPPORTER membership
   question for the room: people who join just to use/support the feed and marketplace, distinct from
