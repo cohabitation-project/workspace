@@ -1,0 +1,21 @@
+{
+  "candidate": "door-signup-e2e.mjs",
+  "candidate_sha256": "8d757bbbe84cfad7ce093ef4d14d1e90447df93a5d6df47be3d6935620e1afd1",
+  "head": "",
+  "origin_main": "",
+  "head_matches_origin_main": true,
+  "node": "v24.22.3",
+  "results": {
+    "baseline": {
+      "exit": 1,
+      "seconds": 30.417,
+      "sha256": "f98a8a4a6367f848b1625de34e421aa0f684b3f7b4b85b5d24e4b3268fff0e21"
+    },
+    "mutant": {
+      "exit": 1,
+      "seconds": 30.208,
+      "sha256": "c81e9acf5b3113caab3ee567a7bfab2515b8f81d2f9cb6c05008967ff342148d"
+    }
+  },
+  "note": "Raw files use this Node runtime default spec rendering despite .tap filenames. Isolated local server only; no staging, production, browser, or external-provider claim."
+}

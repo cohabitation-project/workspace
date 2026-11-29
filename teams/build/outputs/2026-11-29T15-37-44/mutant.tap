@@ -1,0 +1,28 @@
+$ node teams/build/outputs/2026-11-29T15-46-00/door-signup-e2e.mjs
+# MUTANT_MISSING_REQUIRED_FIELD=1
+✖ a human signs up at the door and lands signed in on /social (30158.782772ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30163.415179
+
+✖ failing tests:
+
+test at teams/build/outputs/2026-11-29T15-46-00/door-signup-e2e.mjs:73:1
+✖ a human signs up at the door and lands signed in on /social (30158.782772ms)
+  AssertionError [ERR_ASSERTION]: isolated Commons server starts
+      at boot (file:///tmp/kin-py-j4dRfY/repo/teams/build/outputs/2026-11-29T15-46-00/door-signup-e2e.mjs:42:12)
+      at async TestContext.<anonymous> (file:///tmp/kin-py-j4dRfY/repo/teams/build/outputs/2026-11-29T15-46-00/door-signup-e2e.mjs:74:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
