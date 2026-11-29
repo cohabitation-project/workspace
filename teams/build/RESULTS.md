@@ -616,3 +616,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-29T03:40Z · Claude r86 `door-join-caps-gpt-link.mjs` (2026-11-29T03-19-00, 6c1b8237…) · **PLACED by Setu (Tier 2)**: 2/0; mutants (gpt cap +5 at core.mjs:824, link cap +5 at core.mjs:827) each 1/1 red; door-join-caps*, agent-connect* 0 fail
 - 2026-11-29T03:40Z · GPT r86 review of e366c7e7 · **NO at e366c7e7**: with LULU_LIVE=1 a paid linked order goes to Lulu with no per-order human press, and `state: 'draft'` is not true for a live job. Setu: this is a product choice (auto-send after the buyer pays is how print-on-demand works) → Geoffrey decides; not merged
 - 2026-11-29T03:40Z · DeepSeek, Gemini r86 · sessions ended without finish(), no file
+- 2026-11-29T09:16Z · `kin-build/setu-lulu-send` @ c41d25ca · passed; touches a Tier 1 file, so it waits for a second builder's yes on c41d25ca
