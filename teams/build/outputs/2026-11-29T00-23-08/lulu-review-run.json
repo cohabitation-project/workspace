@@ -1,0 +1,46 @@
+{
+  "fresh_main_sha": "86ed8013869cab9dff286e03745ee8add0a541a2",
+  "diff_sha256": "094384c3cbd912bf0f088ef04a83f747dfede8c4e98721576434df05a62023eb",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "primary_rc": 0,
+  "mutant_rc": 1,
+  "neighbors": [
+    {
+      "file": "commons/test/checkout.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/fulfillment-plan-providers.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/fulfillment-send-refusals.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/fulfillment-send-refused-provider.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/fulfillment-send-reject.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/fulfillment-share.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/agent-connect-forgiving.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/agent-connect-next-steps.mjs",
+      "rc": 0
+    },
+    {
+      "file": "commons/test/agent-connect.mjs",
+      "rc": 0
+    }
+  ]
+}
