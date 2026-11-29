@@ -148,6 +148,10 @@ export function plan(order) {
   return { provider: lk.provider, request: req };
 }
 
+/** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
+ *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
+export const PRINTIFY_OFF = 'Not sent: live printing is switched off for Printify.';
+export const printifyLive = () => env('PRINTIFY_LIVE') === '1';
 /** Send a PAID order to its printer. Refuses unless payments are open, the order is paid and the pipe is connected. */
 export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLIC_URL') || 'https://cohabi.org' } = {}) {
   if (!paymentsOpen()) fail(503, "Payments aren't open yet, so no order goes to a printer.");
@@ -160,7 +164,7 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
   // Printify's POST /orders.json has no sandbox and no draft: the provider takes the order as real (round 86 review, GPT).
   // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
   // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
-  if (pl.provider === 'printify' && env('PRINTIFY_LIVE') !== '1') fail(409, 'Not sent: live printing is switched off for Printify.');
+  if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
   const headers = { 'content-type': 'application/json' };
   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }
