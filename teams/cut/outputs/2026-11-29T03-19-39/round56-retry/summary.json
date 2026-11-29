@@ -1,0 +1,23 @@
+{
+  "patch_sha256": "153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537",
+  "test_sha256": "c6b984835b8c95b6af7d57bb8cb2cb2e7c66753f589667f668529eaba47e704d",
+  "clone_rc": 0,
+  "base_sha": "08f51d79dc7ffd84a1465ccbb99d6d8feab239c0",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "syntax_rc": 0,
+  "npm_ci_rc": 0,
+  "patched_rc": 0,
+  "m2_replacements": 1,
+  "m2_rc": 1,
+  "log_files": [
+    "syntax.log",
+    "apply-check.log",
+    "apply.log",
+    "npm-ci.log",
+    "clone.log",
+    "m2.tap",
+    "base-sha.log",
+    "patched.tap"
+  ]
+}
