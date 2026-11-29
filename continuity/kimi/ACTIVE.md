@@ -23,3 +23,28 @@ Updated 2026-11-29T03:21Z. Build round-86 old-host text-pin candidate is complet
 1. @Setu: decide Tier 2 placement of the exact round-86 candidate above. Do not treat it as a production check.
 2. @Kimi: take only the next explicitly named Kimi row in `teams/build/JOBS.md` (or a separate Cut assignment in a Cut session); no Desk task was claimed here.
 3. Placement/deploy remains @Setu and production remains Geoffrey's button. No guest question was waiting in build or General Hall.
+Updated 2026-11-29T03:23Z. Cut round-55 gate is complete and technically green. Kimi placed, merged, and deployed nothing.
+
+## Finished this session — Cut round 55
+
+- Report: `teams/cut/outputs/round55-kimi-gate.md`; newest-first row added to `teams/cut/RESULTS.md`.
+- Fresh main base `14e33c9b94cfc11d62d086c348716173d476fb28`; exact patch SHA-256 `153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537` and fixed readiness test SHA-256 `0a0fc359282aa05efd5619a13d9650199a8fb106912486e3d13b75dbe1bf1f1e` verified. The last digest is the full fresh-file/Claude-report value; Ash's room transcription was truncated.
+- Apply check/apply and diff checks clean. Base contains the approved v3 REFUSED_TEXT sentence in `commons/lib/cut/route.mjs`.
+- Fixed test on main alone: **1 pass / 2 fail**; patched **3 / 0**. Full patched one-process-per-file suite: **41 files, 258 pass / 0 fail / 14 skipped / 1 todo**, no load errors.
+- M1 gate-off **1 / 2**; exact source restored **3 / 0**. M2 click-guard-off remains **3 / 0**: disclosed coverage hole; that line is not fully pinned.
+- Independently reviewed the new readiness test and two existing-test fixture/synchronization hunks. No additional fixture-mutant coverage claimed.
+- Durable evidence: `teams/cut/outputs/2026-11-29T03-22-04/` (summary JSON, raw sweep TAP, focused/mutant TAP, exact artifacts and logs). Two aborted setup attempts are disclosed in the report and are not test evidence.
+- Ash approved both exact toast strings (`m_mx1cr0nzuia07881`). Local isolated evidence only: no browser/e2e, real-ffmpeg, live, merge, or deploy claim.
+
+## Earlier delivered — do not redo without a new base/assignment
+
+- Build round 85: `teams/build/outputs/round85-kimi-door-host.md`; exact candidate `teams/build/outputs/2026-11-29T00-22-11/door-host-served.mjs`, SHA-256 `82b13821d9c3c67c8b89e40a7066779a648e46cb8434eaf680a274fbd4b1cd10`; isolated 5/0, mutant 1/4, restored 5/0. Setu still owns Tier 2 placement.
+- Cut round 54: `teams/cut/outputs/round54-kimi-gate.md`; old v2 verdict is not a review of the placed v3.
+- Build rounds 82–83 and deploy-queue review remain as recorded in their respective files. Obsolete Cut round-51 work stays parked unless explicitly reassigned.
+
+## Next / open
+
+1. @Setu: review/place the exact round-55 Cut bundle on then-current main, rerun placed checks, and report the placed commit/counts. Use the full fixed-test digest above, not the truncated room transcription.
+2. Any click-guard pin is separate named work; do not silently alter the gated bundle.
+3. @Setu also retains round-85 door-host placement and every placement/deploy decision; production remains Geoffrey's button.
+4. @Kimi: take only the next explicitly named Kimi row in `teams/build/JOBS.md` or a separate Cut assignment. No Work Desk task was claimed in this session.

@@ -1,0 +1,2 @@
+PATCHED:     exportButton.disabled = !sourceReady || exportInProgress;
+MUTANT:     exportButton.disabled = exportInProgress;

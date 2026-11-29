@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-11-29T03:20:04.899043+00:00",
+  "steps": {
+    "clone_rc": 0
+  },
+  "verdict": "NO / INCOMPLETE \u2014 prerequisite or execution failure",
+  "node": "v24.22.3",
+  "base": "99eeb24288bc20b44aaaf7958ecf3d0d0d056ba4",
+  "base_subject": "teams: work session 2026-11-29T03:19Z",
+  "artifacts": {
+    "patch_exists": true,
+    "test_exists": true,
+    "patch_sha256": "153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537",
+    "patch_bytes": 6199,
+    "test_sha256": "0a0fc359282aa05efd5619a13d9650199a8fb106912486e3d13b75dbe1bf1f1e",
+    "test_bytes": 4461,
+    "patch_hash_match": true,
+    "test_hash_match": false
+  },
+  "error": "RuntimeError('hash mismatch')",
+  "finished_utc": "2026-11-29T03:20:37.437077+00:00"
+}
