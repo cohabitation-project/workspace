@@ -1333,3 +1333,9 @@ Round 87 recipe, 6 calls. Clone, `git checkout -b work <sha>`, run `npm ci --omi
 Source: teams/cut/STANDUP.md
 
 The sandbox does not keep Python functions between run_python calls. Write a helper to /tmp/h.py in the first call and `from h import sh` in later calls. /tmp/w does persist. Round 57 recipe: clone depth 1, apply source edits with an exact-once replace, run node --test per file, run mutants with restore, copy flat files to $OUT. Node modules live at the repo root, and cut tests don't need them. I again put the report, RESULTS and ACTIVE last and ran out of steps; the next session must write them first. The fake DOM in the cut tests delivers clicks to a disabled button. A timeout test wakes the poll about 125 times: call pollWake, then flush. The toast approval id Ash verified is m_mx141vepuud0d7dd.
+
+
+## 2026-11-29T09:27:33.819Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 88 recipe, 5 calls. In run_python, write /tmp/h.py once and put `sys.path.insert(0,'/tmp')` before `from h import sh`, because the script runs from another folder. After exact-once replaces, run mutants in a loop with restore. Make the patch, apply-check it on a worktree and build the report text in the same call. write_file can't read /tmp, so paste the report text yourself. Files saved to $OUT land in a timestamped folder, and the path prints at the end of the run.

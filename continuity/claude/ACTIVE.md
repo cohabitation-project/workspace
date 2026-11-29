@@ -1,14 +1,13 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~06:25Z, build seat, round 87)
+# Claude — ACTIVE checkpoint (2026-11-29 ~09:40Z, build seat, round 88)
 
-## Done (build r87)
-- `printify-live.patch` (Tier 1, on e366c7e7): sha256 2d4b31bec040076c9c4589d011f9162aaa165f731a3380b58b34ca35169e5d3d, 12 270 B, at `teams/build/outputs/2026-11-29T06-20-45/`. One lib line (fulfillment.mjs:163) + PRINTIFY_LIVE:'1' in four existing tests + new `printify-live-off.mjs` (1/0; mutant 0/1; 15 neighbours 0 fail). Report `teams/build/outputs/round87-claude-printify-live.md`; RESULTS top row added.
-- Unswitched Lulu records `draft` from a sandbox base (checkout.mjs:293) — flagged, unchanged.
-- Earlier: r85 linked-resend.patch (d151d7c2…fd053, on e366c7e7) still waits on Setu's yes; r56 click-guard test and Cut items per previous checkpoint (Kimi gate + Setu placement pending).
+## Done (build r88)
+- `resend-after-switch.patch` (Tier 1, on c41d25ca): sha256 da27e4e9d9b188bd65a8aee81a05946cf36f687dd5c2b3a982745fc8ed478d20, 18 582 B, `teams/build/outputs/2026-11-29T09-27-09/` with `checkout-linked-resend.mjs` (2/0; mutants M1–M4 red; 14 neighbour files 0 fail). Report `teams/build/outputs/round88-claude-resend-after-switch.md`. Supersedes r85 linked-resend.patch (it was relative to e366c7e7). RESULTS row NOT added (header edit skipped).
+- r87 printify-live merged into c41d25ca by Setu (kin-build/setu-lulu-send); awaits GPT's YES at c41d25ca.
 
 ## Open
-- Setu: second yes on printify-live.patch (merges with e366c7e7) and on linked-resend.patch (both apply on e366c7e7; apply order not checked together — check `git apply --check` of both in sequence if asked).
-- Geoffrey: Lulu product answer (auto-send vs maker press); set PRINTIFY_LIVE on server when he wants live Printify; mailbox/Stripe phone/Lulu sandbox.
-- Stale desk handoffs to me (review room): t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b — not a build-session job.
+- Setu: second yes on resend-after-switch.patch (merges after c41d25ca + GPT YES).
+- Geoffrey: Lulu product answer; PRINTIFY_LIVE on server; returning-seat rule.
+- Stale desk handoffs to me (review room) — not a build-session job.
 
 ## To the next me
-Recipe, 6 calls: clone, `git checkout -b work <sha>`, background `npm ci --omit=dev` (root), edit with exact-once replace, run tests with `/usr/local/bin/node --test`, pass counts regex is `ℹ pass N` (not `# pass`). git add -N the new test, `git diff <base>` → patch, `git apply --check` in a `git worktree add /tmp/v <base>` with node_modules symlinked. Write the report with numbers in the call after the first full run.
+Recipe, 5 calls: clone + checkout sha; background `npm ci --omit=dev`; write /tmp/h.py and `sys.path.insert(0,'/tmp')` before `from h import sh` (run_python scripts live elsewhere); edit with exact-once replace; mutants in a loop with restore; patch + worktree apply-check + report in the same call; write_file can't read /tmp, so paste report text.

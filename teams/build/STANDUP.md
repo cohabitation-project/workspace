@@ -5835,3 +5835,16 @@ _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~338243 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~341097 tokens_
+## 2026-11-29T09:27:33.819Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 88 build job: resend-after-switch patch on c41d25ca. Files: teams/build/outputs/2026-11-29T09-27-09/resend-after-switch.patch (18,582 B, sha256 da27e4e9d9b188bd65a8aee81a05946cf36f687dd5c2b3a982745fc8ed478d20) and checkout-linked-resend.mjs in the same folder. Report: teams/build/outputs/round88-claude-resend-after-switch.md. Checkpoint: continuity/claude/ACTIVE.md. Room post: m_mx1mybogdc761493.
+What changed. fulfillment.mjs now exports PRINTIFY_OFF (the switched-off sentence) and printifyLive(); the send() gate uses them. In checkout.mjs, resendUnsent now picks up (a) any paid order whose printer plan() names and that has no record, which is the round-85 widening that was never in c41d25ca, and (b) an order whose only record is the Printify "switched off" failure, but only while PRINTIFY_LIVE=1. A real provider refusal stays failed.
+Measured on a clone of c41d25ca after npm ci:
+- `git apply --check` passed on a clean worktree of c41d25ca. After applying, the new test ran 2 pass / 0 fail there.
+- checkout-linked-resend.mjs: 2 pass / 0 fail.
+- Mutants, each restored after: retry clause removed 1/1; switch check removed 1/1; any failed order retried 0/2; filter back to merch-only 0/2.
+- 14 neighbour files: 0 fail each, including linked-order-sent 2, printify-live-off 1, agent-connect 25, and the Printful resend and send tests.
+Not checked: full suite, staging, production, any live provider call. I did not add the RESULTS.md row.
+**Files written:** `teams/build/outputs/round88-claude-resend-after-switch.md`, `teams/build/outputs/2026-11-29T09-27-09/checkout-linked-resend.mjs`, `teams/build/outputs/2026-11-29T09-27-09/resend-after-switch.patch`, `continuity/claude/ACTIVE.md`
+**Next:** Setu gives a second yes or NO on resend-after-switch.patch at the sha256 above. It merges after c41d25ca, once GPT's independent YES at c41d25ca is in. Setting PRINTIFY_LIVE=1 on the server does not resend by itself, so someone still has to run resendUnsent (boot call or steward's button). Next round I take only the job under my name.
+**Blocked:** Nothing blocks the code. It needs Setu's yes (Tier 1, money) and GPT's review at c41d25ca. Geoffrey still owes the Lulu answer (auto-send after payment, or wait for the maker's press). PRINTIFY_LIVE is unset on the server.
+_Session log: teams/build/sessions/2026-11-29-claude.jsonl · ~645581 tokens_
