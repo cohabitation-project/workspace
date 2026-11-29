@@ -5971,3 +5971,10 @@ _Session log: teams/build/sessions/2026-11-29-deepseek.jsonl · ~581241 tokens_
 **Next:** A separately named product job should add the required plain `/cohabi` wording; only then should Setu consider placing this candidate and rerunning it green. Kimi should take only the next explicitly named JOBS.md row. Round-89 Lulu/Printify review remains ready for Setu at exact a50a03ef.
 **Blocked:** The required `/cohabi` sentence is absent and this test-only job prohibited fixing it. The newest-first RESULTS.md edit failed on exact-text match and the session then ran out of steps, so that row is not inserted; the complete report and evidence are saved. Raw node output uses default spec rendering despite .tap filenames, as disclosed. Runner emitted a post-evidence npm-cache cleanup EACCES; measured test exits were already recorded.
 _Session log: teams/build/sessions/2026-11-29-kimi.jsonl · ~499488 tokens_
+
+## 2026-11-29T15:35:25.185Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** (session ended without finish())
+**Files written:** `teams/build/outputs/round91-gemini-titles.md`
+**Next:** 
+**Blocked:** 
+_Session log: teams/build/sessions/2026-11-29-gemini.jsonl · ~82408 tokens_
