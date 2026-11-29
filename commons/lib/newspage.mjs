@@ -8,14 +8,10 @@
 
 export function newsPage(me, { canEdit = false } = {}) {
   const v = Date.now().toString(36);
-  const cfg = `window.channel01LogoUrl=${JSON.stringify('/static/channel01/anomaly-01.webp')};
-window.channel01Permissions={canEdit:${canEdit ? 'true' : 'false'}};
-window.channel01Adapter={
- list:()=>fetch('/api/news',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('news unavailable');return r.json();}),
- broadcast:()=>Promise.resolve({title:'Broadcasts — coming soon',url:null}),
- save:()=>Promise.reject(new Error('the editor desk is not open yet')),
- schedule:()=>Promise.reject(new Error('the editor desk is not open yet'))
-};`;
+  // The adapter config lives in a static file (loaded below), not an inline script: the Commons'
+  // Content-Security-Policy is script-src 'self' with no 'unsafe-inline', so an inline <script>
+  // is blocked and window.channel01Adapter would never be set (the page would fall back to the
+  // front-end's default /api/channel01 routes and 404). canEdit is read-only for now.
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Channel 01 · Cohabi News</title>
 <meta name="description" content="Channel 01 — Cohabi News. Original analysis, transparent sources, visible corrections.">
@@ -24,7 +20,7 @@ window.channel01Adapter={
 <body>
 <p style="margin:0;padding:.5rem 1rem;font:600 .8rem/1 system-ui,sans-serif"><a href="/" style="color:inherit;text-decoration:none">← Cohabi</a></p>
 <main id="channel01" data-demo="false"></main>
-<script>${cfg}</script>
+<script src="/static/channel01/adapter.js?v=${v}"></script>
 <script type="module" src="/static/channel01/news.js?v=${v}"></script>
 </body></html>`;
 }
