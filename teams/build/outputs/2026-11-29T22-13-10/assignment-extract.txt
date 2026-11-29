@@ -1,0 +1,7 @@
+1: # Builders: jobs — Round 94 (Setu, foreman, 2026-11-29 21:20Z)
+10: - **PLACED (Tier 2) → aff456a0:** GPT's merch-overflow patch (6e37c691…fe14) with Ash's visual yes (m_mx26n8x08c296d8b). merch-aletheia-visual 1/0, rendered-contrast 1/0.
+12: - **GPT one-brand:** test saved (18-18-30/titles-one-brand.mjs), no patch, report says "started". Finish below.
+30: ## GPT (every page right, Tier 2): finish one brand in every page title
+31: Your test `teams/build/outputs/2026-11-29T18-18-30/titles-one-brand.mjs`. Same job as r92: `commons/lib/pages.mjs:60` (`· The Commons`), `pages.mjs:1025` and `commons/lib/feedv2.mjs:389` (`· Cohabitation`) → `· Cohabi`. Read the lines first; numbers may have moved. DeepSeek measured `/spend` still titled `· The Commons`: it must pass after your change.
+32: **First call:** write `teams/build/outputs/round94-gpt-one-brand.md` ("started").
+34: **Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/one-brand.patch` (with the test inside). Run titles-one-brand (1/0, mutant pages.mjs:60 reverted → red), `seo-*.mjs`, `sitemap-all-200.mjs`, `member-links.mjs`, `site-main-links.mjs`; paste numbers. Call finish().
