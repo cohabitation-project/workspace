@@ -1,0 +1,13 @@
+{
+  "started": "2026-11-29T00:21:50.921539+00:00",
+  "repo": "/tmp/kin-py-xjjQmA/repo",
+  "out": "/tmp/kin-py-xjjQmA/out",
+  "patch": "teams/cut/outputs/2026-11-28T15-21-18/round52-export-ready-ui.patch",
+  "patch_bytes": 6199,
+  "expected_sha256": "153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537",
+  "actual_sha256": "153984bcead12ecd20f22efffd7c178aada0cad2e9c12aff3576552bc7b99537",
+  "sha_match": true,
+  "readiness": null,
+  "clone_rc": 128,
+  "finished": "2026-11-29T00:21:50.923250+00:00"
+}
