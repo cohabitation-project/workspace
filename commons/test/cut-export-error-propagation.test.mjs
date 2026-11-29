@@ -75,11 +75,13 @@ async function clickExport(renderStatus, renderBody) {
   globalThis.localStorage = { getItem: () => null, setItem() {} };
   globalThis.setTimeout = (fn) => { queueMicrotask(fn); return 0; };
   globalThis.fetch = async (url) => {
+    if (String(url).startsWith('/api/videos?by=me')) return { ok: true, json: async () => ({ videos: [{ id: 'vid_0123456789abcdef', ready: true }] }) };
     if (url === '/api/cut/render') return { ok: false, status: renderStatus, json: async () => { if (renderBody === undefined) throw new Error('no body'); return renderBody; } };
     return { ok: false, status: 404, json: async () => ({}) };
   };
   try {
     initCutEditor({ getElementById: (id) => (els[id] ||= fakeEl()) });
+    await new Promise((resolve) => setImmediate(resolve)); // ready source makes this test reach its render response
     els['cut-preview'].duration = 5; els['cut-preview'].fire('loadedmetadata');
     Object.defineProperty(toast, 'textContent', { get: () => seen[seen.length - 1], set: (v) => seen.push(v) });
     els['export-result'].hidden = true;

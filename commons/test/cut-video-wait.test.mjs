@@ -45,15 +45,20 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF
     queueMicrotask(fn);
     return 0;
   };
+  let initialReadyRead = false;
   globalThis.fetch = async (url, opts) => {
     if (url === '/api/cut/render') return { ok: true, json: async () => ({ url: '/cut/cut_x.mp4' }) };
     if (url === '/cut/cut_x.mp4') return { ok: true, blob: async () => new Blob(['x']) };
-    if (String(url).startsWith('/api/videos?by=me')) return { ok: true, json: async () => ({ videos: listVideos }) };
+    if (String(url).startsWith('/api/videos?by=me')) {
+      if (!initialReadyRead) { initialReadyRead = true; return { ok: true, json: async () => ({ videos: [{ id: 'vid_0123456789abcdef', ready: true }] }) }; }
+      return { ok: true, json: async () => ({ videos: listVideos }) };
+    }
     if (String(url).startsWith('/api/videos?alt=')) return { ok: uploadStatus < 400, status: uploadStatus, json: async () => { if (uploadJsonFails) throw new Error('no response body'); return uploadBody; } };
     return { ok: false, status: 404, json: async () => ({}) };
   };
   try {
     initCutEditor({ getElementById: (id) => (els[id] ||= fakeEl()) });
+    await new Promise((resolve) => setImmediate(resolve)); // readiness applies to the editor's source, before this test's upload flow
     els['cut-preview'].duration = 5; els['cut-preview'].fire('loadedmetadata');
     const seen = []; Object.defineProperty(toast, 'textContent', { get: () => seen[seen.length - 1], set: (v) => seen.push(v) });
     els['export-result'].hidden = true;
