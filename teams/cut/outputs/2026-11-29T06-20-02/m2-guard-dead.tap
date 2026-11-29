@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: click guard: a click that reaches the handler while the source is pending starts no render and says why
+not ok 1 - click guard: a click that reaches the handler while the source is pending starts no render and says why
+  ---
+  duration_ms: 6.117033
+  type: 'test'
+  location: '/tmp/kimi-r57-76ewknym/workspace/commons/test/cut-export-click-guard.test.mjs:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    guard stops the render
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/kimi-r57-76ewknym/workspace/commons/test/cut-export-click-guard.test.mjs:63:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: click guard: a failed source also starts no render
+not ok 2 - click guard: a failed source also starts no render
+  ---
+  duration_ms: 3.190179
+  type: 'test'
+  location: '/tmp/kimi-r57-76ewknym/workspace/commons/test/cut-export-click-guard.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/kimi-r57-76ewknym/workspace/commons/test/cut-export-click-guard.test.mjs:73:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: click guard: with no video picked a click starts no render and asks for one
+ok 3 - click guard: with no video picked a click starts no render and asks for one
+  ---
+  duration_ms: 4.442755
+  type: 'test'
+  ...
+# Subtest: click guard: a ready source is not blocked by the guard (control)
+ok 4 - click guard: a ready source is not blocked by the guard (control)
+  ---
+  duration_ms: 0.897113
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71.808375

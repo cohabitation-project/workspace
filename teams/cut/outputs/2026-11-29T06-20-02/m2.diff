@@ -1,0 +1,13 @@
+diff --git a/commons/public/cut/cut.js b/commons/public/cut/cut.js
+index 1d17e0e..65f92c3 100644
+--- a/commons/public/cut/cut.js
++++ b/commons/public/cut/cut.js
+@@ -354,7 +354,7 @@ export function initCutEditor(root = document) {
+   }
+ 
+   exportButton.addEventListener('click', async () => {
+-    if (!sourceReady) {
++    if (false) {
+       showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');
+       return;
+     }

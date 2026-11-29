@@ -1,0 +1,7 @@
+ 202:   let sourceReady = false;
+ 335:     exportButton.disabled = !sourceReady || exportInProgress;
+ 340:     sourceReady = false;
+ 347:       sourceReady = true;
+ 352:       showToast('Your source video is still being prepared. Export will unlock when it is ready.');
+ 357:     if (!sourceReady) {
+ 358:       showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');

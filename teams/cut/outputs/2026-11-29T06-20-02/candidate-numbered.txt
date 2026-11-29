@@ -1,0 +1,95 @@
+   1: // Pins the click guard in cut-export-ready-ui.patch (round 56). Real buttons ignore clicks while disabled; this fake does NOT,
+   2: // so the handler's own `if (!sourceReady)` guard is what is under test. Candidate regressions (round 55) are in cut-export-ready-ui.test.mjs. The readiness test uses the existing member-list contract,
+   3: // and a manual poll wake so pending/ready states are deterministic. Run only after applying the candidate source patch.
+   4: import test from 'node:test';
+   5: import assert from 'node:assert/strict';
+   6: import { initCutEditor } from '../public/cut/cut.js';
+   7: 
+   8: const SOURCE = 'vid_0123456789abcdef';
+   9: function fakeEl() {
+  10:   const listeners = {};
+  11:   return {
+  12:     value: '', dataset: {}, hidden: false, options: [], disabled: false, href: '', textContent: '',
+  13:     addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+  14:     fire(type) {
+  15:       return Promise.all((listeners[type] || []).map((fn) => fn({ preventDefault() {} })));
+  16:     },
+  17:     focus() {}, load() {}, append() {}, replaceChildren() {},
+  18:   };
+  19: }
+  20: async function flush() { await new Promise((resolve) => setImmediate(resolve)); }
+  21: function startEditor({ noVideo = false, listState, renderStatus = 200, renderBody = { url: '/cut/test.mp4' } }) {
+  22:   const els = {};
+  23:   const toast = fakeEl();
+  24:   const toasts = [];
+  25:   Object.defineProperty(toast, 'textContent', { get: () => toasts.at(-1) || '', set: (value) => toasts.push(value) });
+  26:   const previous = {
+  27:     location: globalThis.location, document: globalThis.document, fetch: globalThis.fetch,
+  28:     localStorage: globalThis.localStorage, setTimeout: globalThis.setTimeout,
+  29:   };
+  30:   let pollWake = null;
+  31:   let renderCalls = 0;
+  32:   let state = listState;
+  33:   globalThis.location = { search: noVideo ? '' : `?videoId=${SOURCE}` };
+  34:   globalThis.document = { querySelector: () => toast };
+  35:   globalThis.localStorage = { getItem: () => null, setItem() {} };
+  36:   globalThis.setTimeout = (fn, ms) => {
+  37:     if (ms === 1500) { pollWake = fn; return 0; }
+  38:     queueMicrotask(fn); return 0;
+  39:   };
+  40:   globalThis.fetch = async (url) => {
+  41:     if (String(url).startsWith('/api/videos?by=me')) return { ok: true, json: async () => ({ videos: [{ id: SOURCE, ...state }] }) };
+  42:     if (url === '/api/cut/music') return { ok: false };
+  43:     if (url === '/api/cut/render') { renderCalls++; return { ok: renderStatus < 400, status: renderStatus, json: async () => renderBody }; }
+  44:     return { ok: false, status: 404, json: async () => ({}) };
+  45:   };
+  46:   initCutEditor({ getElementById: (id) => { const el = (els[id] ||= fakeEl()); if (id === 'export-result') el.hidden = true; return el; } });
+  47:   els['cut-preview'].duration = 5;
+  48:   els['cut-preview'].fire('loadedmetadata');
+  49:   return {
+  50:     els, toasts, toast, get pollWake() { return pollWake; }, set state(value) { state = value; },
+  51:     get renderCalls() { return renderCalls; }, restore() { Object.assign(globalThis, previous); },
+  52:   };
+  53: }
+  54: 
+  55: 
+  56: const PENDING_CLICK = 'Your source video is still being prepared.';
+  57: 
+  58: test('click guard: a click that reaches the handler while the source is pending starts no render and says why', async () => {
+  59:   const app = startEditor({ listState: { ready: false, failed: false } });
+  60:   try {
+  61:     await flush();
+  62:     await app.els['export-feed'].fire('click'); // fake delivers it even though disabled
+  63:     assert.equal(app.renderCalls, 0, 'guard stops the render');
+  64:     assert.equal(app.toasts.at(-1), PENDING_CLICK);
+  65:   } finally { app.restore(); }
+  66: });
+  67: 
+  68: test('click guard: a failed source also starts no render', async () => {
+  69:   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
+  70:   try {
+  71:     await flush();
+  72:     await app.els['export-feed'].fire('click');
+  73:     assert.equal(app.renderCalls, 0);
+  74:     assert.equal(app.toasts.at(-1), PENDING_CLICK);
+  75:   } finally { app.restore(); }
+  76: });
+  77: 
+  78: test('click guard: with no video picked a click starts no render and asks for one', async () => {
+  79:   const app = startEditor({ noVideo: true, listState: { ready: true, failed: false } });
+  80:   try {
+  81:     await flush();
+  82:     await app.els['export-feed'].fire('click');
+  83:     assert.equal(app.renderCalls, 0);
+  84:     assert.equal(app.toasts.at(-1), 'Pick a video before exporting. Your edit is saved here.');
+  85:   } finally { app.restore(); }
+  86: });
+  87: 
+  88: test('click guard: a ready source is not blocked by the guard (control)', async () => {
+  89:   const app = startEditor({ listState: { ready: true, failed: false } });
+  90:   try {
+  91:     await flush();
+  92:     await app.els['export-feed'].fire('click');
+  93:     assert.equal(app.renderCalls, 1);
+  94:   } finally { app.restore(); }
+  95: });

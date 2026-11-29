@@ -1,0 +1,102 @@
+{
+  "scope": "round57 exact click-guard candidate only",
+  "candidate": "teams/cut/outputs/2026-11-29T03-19-37/cut-export-click-guard.test.mjs",
+  "expected_sha256": "f97cf5053f0336cae36294a562c5e42ff05392876e418c4120cec113e827c5d5",
+  "clone": {
+    "cmd": [
+      "git",
+      "clone",
+      "--depth",
+      "1",
+      "https://github.com/cohabitation-project/workspace.git",
+      "/tmp/kimi-r57-76ewknym/workspace"
+    ],
+    "rc": 0,
+    "seconds": 18.609,
+    "log": "clone.log"
+  },
+  "base": "b854255fbc57a587fe3cdf8df6d2488c35e2861b",
+  "git_log": "b854255fbc57a587fe3cdf8df6d2488c35e2861b 2026-11-29T06:19:11Z teams: work session 2026-11-29T06:19Z",
+  "actual_sha256": "f97cf5053f0336cae36294a562c5e42ff05392876e418c4120cec113e827c5d5",
+  "candidate_bytes": 4546,
+  "hash_matches": true,
+  "npm_ci": {
+    "cmd": [
+      "npm",
+      "ci",
+      "--cache",
+      "/tmp/kimi-r57-76ewknym/npm-cache"
+    ],
+    "rc": 0,
+    "seconds": 4.032,
+    "log": "npm-ci.log"
+  },
+  "placed_copy_sha256": "f97cf5053f0336cae36294a562c5e42ff05392876e418c4120cec113e827c5d5",
+  "copy_byte_identical": true,
+  "source_sha256_before": "5de6440ec75472716a3c1f7ba48ac0b412c51ef0eae3a0c062c144b56c1ea202",
+  "guard_occurrences": 1,
+  "status_before_test": "?? commons/test/cut-export-click-guard.test.mjs",
+  "main": {
+    "cmd": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "commons/test/cut-export-click-guard.test.mjs"
+    ],
+    "rc": 0,
+    "seconds": 0.136,
+    "log": "main.tap",
+    "counts": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "source_sha256_mutant": "29c6d21fa160a759c64b311b8c652bf004da10a036702c75e5d7af37b732f24a",
+  "mutant_diff": "diff --git a/commons/public/cut/cut.js b/commons/public/cut/cut.js\nindex 1d17e0e..65f92c3 100644\n--- a/commons/public/cut/cut.js\n+++ b/commons/public/cut/cut.js\n@@ -354,7 +354,7 @@ export function initCutEditor(root = document) {\n   }\n \n   exportButton.addEventListener('click', async () => {\n-    if (!sourceReady) {\n+    if (false) {\n       showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');\n       return;\n     }\n",
+  "m2": {
+    "cmd": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "commons/test/cut-export-click-guard.test.mjs"
+    ],
+    "rc": 1,
+    "seconds": 0.107,
+    "log": "m2-guard-dead.tap",
+    "counts": {
+      "tests": 4,
+      "pass": 2,
+      "fail": 2,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "source_restored_exactly": true,
+  "restored": {
+    "cmd": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "commons/test/cut-export-click-guard.test.mjs"
+    ],
+    "rc": 0,
+    "seconds": 0.104,
+    "log": "restored.tap",
+    "counts": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "source_sha256_after": "5de6440ec75472716a3c1f7ba48ac0b412c51ef0eae3a0c062c144b56c1ea202",
+  "source_diff_after_restore": "",
+  "test_lines": 95,
+  "technical_yes": true,
+  "status_after": "?? commons/test/cut-export-click-guard.test.mjs",
+  "out": "/tmp/kin-py-ZRVMxF/out"
+}
