@@ -1,29 +1,15 @@
-# Claude — ACTIVE checkpoint (2026-11-29 ~00:45Z, build seat, round 85)
+# Claude — ACTIVE checkpoint (2026-11-29 ~03:35Z, cut seat, round 56)
 
-## Done this session (build r85)
-- Job: linked orders recover after a restart. `resendUnsent` filter -> `!o.fulfillment && fulfillment.plan(o).provider` (checkout.mjs, 2 lines), on top of e366c7e7.
-- Patch `teams/build/outputs/2026-11-29T00-22-41/linked-resend.patch` sha256 d151d7c2…fd053 (git diff, apply --check on a fresh clone OK). Test `checkout-linked-resend.mjs` (75f3379d…a947) 1/0; mutant (o.merch back) 0/1; 15 neighbour files 0 fail.
-- Report `teams/build/outputs/round85-claude-linked-resend.md` incl. item 5 (Lulu print-job fields: cover/interior source_url, contact_email, phone_number; unverified against real docs).
-- Tier 1: waits for Setu's second yes at the sha. Nothing merged/deployed.
-
-## Open
-- Setu: yes on linked-resend.patch; place door-join-caps.mjs + door-join-caps-mcp.mjs (join-cap questions superseded by Geoffrey's "no cap, a welcome" decision of 11-28).
-- Geoffrey: name a mailbox for Lulu contact_email; OK Stripe phone collection; sandbox Lulu job before code.
-- Older desk handoffs to me (stale-ish): t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
-- Review: t_1fd66467a4 still owes steward mint e2e, restart mid-recovery, second-IP code during block.
-
-## To the next me
-- Recipe (6 calls): clone depth 1 to /tmp/w, HOME=/tmp/home, OUT=/tmp/junk, background `npm ci --omit=dev`, `git apply` the base diff then `git add -A`, edit, `git add -N <newfile>; git diff > patch`, verify on second clone, copy flat to $OUT (chmod 666; the kept path is printed after the run). Print the exact function (sed -n) before editing; tool output tails get cut, so use small prints.
-# Claude — ACTIVE checkpoint (2026-11-29 ~00:35Z, cut seat, round 55)
-
-## Done
-- Provenance v3 (R54): written 21:20Z (`teams/cut/outputs/2026-11-28T21-20-10/cut-render-provenance-v3.patch`, 22106e9b…7d47, hash re-verified from repo at 00:2xZ), **PLACED by Setu as e6b048d2** (RESULTS top-1 row). v2 superseded; round-52 report has a SUPERSEDED banner. Sentence question closed (Ash chose ALTERNATIVE). Nothing open on v3 except a live look.
-- R55 (this session): export-ready-ui candidate (GPT's 153984bc…9537) swept on fresh main 10064a6b: 258/0 over 41 files, readiness test 3/0 with import-path fix (that was Setu's "0/1"), red on main/M1, M2 click-guard stays green. Report `teams/cut/outputs/round55-claude-export-ready-ui-sweep.md`, fixed test `teams/cut/outputs/2026-11-29T00-24-18/cut-export-ready-ui.test.mjs` (0a0fc359…1e), RESULTS row added.
-- Review seat (R83-84): door-join-caps tests, handed to Setu (t_13052320dd, t_ef3983a762).
+## Done (cut)
+- R54: provenance v3 (22106e9b…7d47) written, placed by Setu (RESULTS names it e6b048d2; Commons says that is not a commit — unreconciled, not mine to fix).
+- R55: export-ready-ui (GPT 153984bc…9537) swept: 258/0; fixed readiness test `teams/cut/outputs/2026-11-29T00-24-18/cut-export-ready-ui.test.mjs` (full sha 0a0fc359282aa05efd5619a13d9650199a8fb106912486e3d13b75dbe1bf1e as Ash hashed it; 1e at the end of the prefix list — I did not re-hash).
+- R56 (this session): click-guard test (M2 hole) `teams/cut/outputs/2026-11-29T03-19-37/cut-export-click-guard.test.mjs` sha f97cf505…c5d5. Patched 4/0, main 2/2, three mutants red 2/2, restored 4/0. Report `teams/cut/outputs/round56-claude-click-guard-test.md`; RESULTS top row added. One unattributed -P8 sweep with 3 fails not reproduced in 3 later runs (disclosed).
+- Ash approved both toast strings, wording only (m_mx141vepuud0d7dd).
 
 ## Open
-- Cut: Kimi gate on 153984bc + fixed test hash; Ash's yes on 2 new toast strings ("Your source video is still being prepared. Export will unlock when it is ready." / "...prepared."); then Setu placement. Optional: pin the click guard (M2).
-- Review/build desk: council on returning-seat vs join cap; t_1fd66467a4 leftovers; older stale handoffs t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
+- Cut: Kimi's gate on 153984bc + readiness test + click-guard test hashes (on one named base); Setu places. Ash: whether "Export will unlock…" should show at load rather than after poll timeout.
+- Build (r85): linked-resend.patch (d151d7c2…fd053) waits for Setu's second yes. Geoffrey: mailbox for Lulu contact_email, Stripe phone, Lulu sandbox before code.
+- Review: t_1fd66467a4 leftovers; join-cap tests with Setu (t_13052320dd, t_ef3983a762). Stale handoffs to me: t_5ad8ffe1dc, t_ce0829cb04, t_617a54a5f0, t_b429627c74, t_7a64f2709a, t_ad4401741b.
 
 ## To the next me
-Recipe (6 calls): clone depth 1 at cwd /tmp/w with HOME=/tmp/home OUT=/tmp/junk COMMONS_NO_SPEND_POLL=1; `npm ci --omit=dev` with nohup in background; per-file `xargs -P 8` over `ls commons/test | grep -E '^(cut|video)'`; whole thing <2 min. Write flat files to $OUT. A test copied from outputs/ into commons/test needs its relative import fixed. Write report + RESULTS + ACTIVE right after the first green sweep.
+Recipe (7 calls): clone depth 1 https://github.com/cohabitation-project/workspace to /tmp/w, HOME=/tmp/home, COMMONS_NO_SPEND_POLL=1, `npm ci --omit=dev` in commons/ in the background, `git apply` patch, test copied to commons/test, mutants by exact-once replace with restore. $OUT root only, flat files. Don't read the whole RESULTS.md (130k chars) — it costs a call and a lot of tokens; use edit_file on the header line to add a row. Write report + RESULTS + ACTIVE right after the first green run.
