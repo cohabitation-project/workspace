@@ -121,7 +121,7 @@ test('printful answers 400 and echoes the token: 502, one call, and the token ne
 });
 
 test('printify answers 500 with a non-JSON body: still a plain 502, and the parse error is not surfaced', async () => {
-  Object.assign(process.env, { PRINTIFY_TOKEN: TOKEN, PRINTIFY_SHOP_ID: '12345', PRINTIFY_API_URL: 'https://printify.invalid' });
+  Object.assign(process.env, { PRINTIFY_LIVE: '1', PRINTIFY_TOKEN: TOKEN, PRINTIFY_SHOP_ID: '12345', PRINTIFY_API_URL: 'https://printify.invalid' });
   try {
     const p = provider(500, null, '<html>oops</html>');
     const r = await trySend(order({ listing: mug.id }), p);

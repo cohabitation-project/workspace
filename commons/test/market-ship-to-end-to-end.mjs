@@ -24,6 +24,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
     // Both pipes "connected" by keys that go nowhere: the printer fetch is faked below, never sent.
     process.env.PRINTFUL_TOKEN = 'test-printful-token';
     process.env.PRINTFUL_STORE_ID = '12345';
+    process.env.PRINTIFY_LIVE = '1';
     process.env.PRINTIFY_TOKEN = 'test-printify-token';
     process.env.PRINTIFY_SHOP_ID = '999';
     process.env.PRINTFUL_API_URL = 'https://printful.test';

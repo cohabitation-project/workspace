@@ -16,7 +16,7 @@ test('a paid order on a Lulu-linked and a Printify-linked listing is sent to its
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'linked-sent-'));
   const oldFetch = globalThis.fetch;
   Object.assign(process.env, { COMMONS_DATA: D, COMMONS_PAYMENTS: 'stripe', STRIPE_SECRET_KEY: 'sk_test_linked', STRIPE_WEBHOOK_SECRET: 'whsec_linked',
-    LULU_CLIENT_KEY: 'k', LULU_CLIENT_SECRET: 's', LULU_API_URL: 'https://lulu.test', PRINTIFY_TOKEN: 'pt', PRINTIFY_SHOP_ID: '9', PRINTIFY_API_URL: 'https://printify.test',
+    LULU_CLIENT_KEY: 'k', LULU_CLIENT_SECRET: 's', LULU_API_URL: 'https://lulu.test', PRINTIFY_TOKEN: 'pt', PRINTIFY_LIVE: '1', PRINTIFY_SHOP_ID: '9', PRINTIFY_API_URL: 'https://printify.test',
     COMMONS_PUBLIC_URL: 'https://cohabi.test', COMMONS_FEE_PERCENT: '0' });
   for (const k of ['STRIPE_PUBLISHABLE_KEY', 'COMMONS_LIVE_PAYMENTS_APPROVED', 'PRINTFUL_TOKEN']) delete process.env[k];
   const posts = [];

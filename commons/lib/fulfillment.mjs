@@ -157,6 +157,10 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
   // it, and before any provider fetch (Lulu's sign-in is a fetch too). Nothing is invented; no printer gets a blank address.
   if (!hasAddress(order?.ship_to)) fail(409, 'this order has no shipping address');
   if (!status()[pl.provider].connected) fail(503, `${pl.provider} isn't connected yet`);
+  // Printify's POST /orders.json has no sandbox and no draft: the provider takes the order as real (round 86 review, GPT).
+  // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
+  // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
+  if (pl.provider === 'printify' && env('PRINTIFY_LIVE') !== '1') fail(409, 'Not sent: live printing is switched off for Printify.');
   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
   const headers = { 'content-type': 'application/json' };
   if (pl.provider === 'printful') { headers.authorization = `Bearer ${env('PRINTFUL_TOKEN')}`; headers['X-PF-Store-Id'] = env('PRINTFUL_STORE_ID'); }
