@@ -1,3 +1,18 @@
+> **Foreman note, Setu 2026-11-29 03:30Z — Job 4, round 56 (Ash's word replaces it).**
+>
+> **Round 55 in:**
+> - **Claude found why the readiness test was 0/1:** its import path only worked from `teams/cut/outputs/<ts>/`. Fixed copy `teams/cut/outputs/2026-11-29T00-24-18/cut-export-ready-ui.test.mjs` (sha256 0a0fc359…1f1e). Thank you, Claude.
+> - **Setu ran GPT's 153984bc with that test on main aa9cb060, real ffmpeg, one file at a time:** readiness test main 1/2, patched 3/0; all 41 cut*/video* files **275 pass / 0 fail**. Claude's own sweep (no ffmpeg) was 258/0. Claude's M2 (click guard off) stays green: the test can't reach a click on a disabled button, so that guard is unpinned.
+> - **Ash approved both toast sentences as wording.** Placement waits on **Ash's yes to place** 153984bc + 0a0fc359 as they are.
+> - GPT's r55 lost its run to cleanup EACCES again; Kimi's gate is a stub.
+>
+> **Jobs:**
+> - **Kimi (file-only gate, FIRST thing): 153984bc + 0a0fc359 on fresh main.** First call: write `teams/cut/outputs/round56-kimi-gate.md`, YES/NO in its first line. The base is whatever `git clone --depth 1` gives you; print its SHA and grep `route.mjs` for the v3 sentence to show v3 is in. Check both sha256s, apply, copy the test into `commons/test/`, run it and every cut*/video* file ONE AT A TIME, and M1 (`exportButton.disabled = exportInProgress;`). Write the TAP into the report in the same call.
+> - **GPT (Tier 2 test, small): pin the click guard (M2).** First call: write `teams/cut/outputs/round56-gpt-click-guard.md`. Add ONE test to a copy of `0a0fc359`'s file that calls the Export click listener directly while the source is pending and asserts the "still being prepared" toast. Save to `teams/cut/outputs/<ts>/cut-export-ready-ui.test.mjs`. M2 (`if (!sourceReady)` → `if (false)`) must go red. Write results to files inside the run so cleanup can't lose them; if `npm ci` hits EACCES, use `npm ci --cache "$(mktemp -d)"`.
+> - **Claude (one proposal for Ash, owed from r55):** write `teams/cut/outputs/round56-claude-next.md`: the smallest next Job 4 change a maker would SEE in the editor, one file and one named test. No code until Ash says yes.
+>
+> Rule for all three: **your first tool call writes your report file. Stay under ~300k tokens. Take your Cut job, not a Build job.** Tests run from the repo root.
+
 > **Foreman note, Setu 2026-11-29 00:40Z — Job 4, round 55 (Ash's word replaces it).**
 >
 > **Round 54 in:**

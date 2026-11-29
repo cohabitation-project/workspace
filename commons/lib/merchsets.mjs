@@ -187,8 +187,8 @@ function mine(member, listingId) {
   if (!art) fail(400, 'Add the picture of your art to this listing first. The products print that picture.');
   return { l, art };
 }
-async function productOf(key) {
-  const p = (await printful.products()).find((q) => q.key === key);
+async function productOf(key, { fresh = false } = {}) {
+  const p = (await printful.products({ fresh })).find((q) => q.key === key);
   if (!p) fail(400, 'That product is not offered right now.'); return p;
 }
 function setFor(l, art, member) {
@@ -254,7 +254,9 @@ export async function requestPhoto(member, listingId, key, option) {
 export async function approve(member, listingId, key) {
   const { l } = mine(member, listingId); const it = sets[l.id]?.items?.[key];
   if (!it) fail(404, 'Save this product first.');
-  const p = await productOf(key); const opts = optionsOf(p, it); const pk = posKey(it.pos);
+  // A fresh read (round 85): the six-hour cache can hold a cost Printful has already raised, and this is the last
+  // moment before buyers see the price. A failed fresh read refuses the approval ("try again") rather than approve blind.
+  const p = await productOf(key, { fresh: true }); const opts = optionsOf(p, it); const pk = posKey(it.pos);
   // The floor is checked here again, not only when the draft was saved: the saved price can be under it anyway (a set
   // written before this check existed, or a file edited by hand), and approving is the last moment before buyers see it.
   const vs = chosen(p, it); if (vs.length) checkFloor(p, vs, it.price);

@@ -24,10 +24,11 @@ const START = { '12×16': '9.00', '18×24': '12.00' };
 const RAISED = { '12×16': '9.00', '18×24': '13.00' };
 
 /** A stand-in Printful reading `prices` AT REQUEST TIME, so a raise is real the next time it is asked. */
-async function standin(prices) {
+async function standin(prices, isDown) {
   const port = await freePort();
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'); const json = (code, o) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+    if (isDown?.()) return json(503, { code: 503, error: { message: 'down' } });
     const variants = Object.entries(prices).map(([size, price], i) => ({ id: 5000 + i, name: size, size, price, in_stock: true }));
     if (u.pathname === '/products/71') return json(200, { code: 200, result: { product: { id: 71, title: 'Enhanced Matte Paper Poster | 12×16', currency: 'USD', is_discontinued: false }, variants } });
     if (u.pathname === '/mockup-generator/printfiles/71') return json(200, { code: 200, result: { available_placements: { front: 'Front print' }, printfiles: [{ printfile_id: 1, width: 3000, height: 4000, dpi: 300 }], variant_printfiles: variants.map((v) => ({ variant_id: v.id, placements: { front: 1 } })) } });
@@ -92,29 +93,45 @@ test('A: when the product list is read again after Printful raises a size, appro
   } finally { srv.close(); }
 });
 
-// TODO, and named in cents: inside printful's six-hour freshness window approve() reads the OLD cost, so the refusal
-// above does not happen — and the buyer's quote reads the same old list, so the sale goes through at the OLD upcharge.
-// The maker is charged Printful's new cost and paid the old price: -99¢ on one 18×24, not the -2¢ case A measures.
-test.todo('B: a product list up to six hours old approves and sells the 18×24 at $12.68 against a $13.00 Printful cost: -99¢ (gap: no fresh read at approve or buy time)', async () => {
+// Round 85 (DeepSeek): approve() now asks Printful AGAIN even inside the six-hour window, so the stale-approval case
+// below cannot happen. The -99c arithmetic is kept as what the refusal prevents, measured with the module's own money().
+test('B: inside the six-hour window approve() reads Printful again, so a raised cost is refused and the -99c sale cannot be approved', async () => {
   const prices = { ...START };
   const { srv, url } = await standin(prices);
   try {
-    const s = await drafted(prices, 9.68, url); // saved: this populates the six-hour cache with $9.00 / $12.00
+    const s = await drafted(prices, 9.68, url); // saved: this fills the six-hour cache with $9.00 / $12.00
     prices['18×24'] = RAISED['18×24']; // Printful raises it; NO resetCache: this is the ordinary five-hours-later case
-    const approved = await s.merchsets.approve(s.maker, s.id, 'poster');
-    assert.equal(approved.status, 'approved', 'today: approve() approves at $9.68 on the stale list');
+    const stale = s.printful.cachedProducts();
+    assert.equal(stale[0].variants.find((v) => v.size === '18×24').price, 12, 'the cached list really is stale ($12.00)');
 
-    // The buyer's page: buySpec with its default 4th argument, printful.cachedProducts() (checkout.mjs:171 does this).
-    const spec = s.merchsets.buySpec(s.id, 'poster', { size: '18×24' });
-    assert.equal(spec.price, 12.68, 'today: the 18×24 is sold for the old $12.68');
+    const refused = await refusal(() => s.merchsets.approve(s.maker, s.id, 'poster'));
+    assert.equal(refused.status, 400, `approve() refuses on the fresh cost (got: ${refused.ok ? 'an approval' : refused.text})`);
+    assert.match(refused.text, /The lowest price that pays you on every size is \$9\.71\./);
+    const onDisk = JSON.parse(fs.readFileSync(path.join(s.D, 'merch', 'sets.json'), 'utf8'));
+    assert.equal(onDisk[s.id].items.poster.status, 'draft', 'and it is still a draft on disk, so no buyer can see the old price');
+    assert.equal(s.printful.cachedProducts()[0].variants.find((v) => v.size === '18×24').price, 13,
+      'and the list the buyer\'s quote reads is now the fresh one ($13.00), not the stale $12.00');
 
-    // The truth Printful now charges, and what that sale costs the maker (pays $12.68, cost $13.00, card fee on $12.68):
+    // What the refusal prevents, in the module's own arithmetic: the old $12.68 sale against a $13.00 cost earns -99c.
     const truth = [{ key: 'poster', id: 71, title: 'poster', placement: 'front', area: { width: 3000, height: 4000 },
       variants: Object.entries(RAISED).map(([size, price], i) => ({ id: 5000 + i, name: size, size, price: Number(price), area: { width: 3000, height: 4000 }, dpi: 300 })) }];
-    // money() prices the buyer from the list it is given, so to price the STALE sale ($12.68: $9.68 + the old $3.00
-    // upcharge) against the RAISED cost, ask it what price yields that same $12.68 paid: $12.68 - $4.00 = $8.68.
-    const row = s.merchsets.money(truth[0], truth[0].variants, 8.68).find((r) => r.size === '18×24');
-    assert.equal(row.pays, 12.68, 'the buyer pays $12.68');
-    assert.equal(row.earns, -0.99, 'and the maker is out 99¢ on that one sale');
+    assert.equal(s.merchsets.money(truth[0], truth[0].variants, 8.68).find((r) => r.size === '18×24').earns, -0.99,
+      'the stale $12.68 sale would have cost the maker 99c on that one 18×24');
+  } finally { srv.close(); }
+});
+
+// C (round 85): the other half of a fresh read: when Printful cannot answer, approve() refuses instead of approving on a
+// list it could not read. Nothing is approved, and the maker is told to try again.
+test('C: if Printful cannot be read at approve time, nothing is approved and the maker is told to try again', async () => {
+  const prices = { ...START }; let down = false;
+  const { srv, url } = await standin(prices, () => down);
+  try {
+    const s = await drafted(prices, 9.68, url);
+    down = true; // Printful is unreachable from now on; the cache still holds a good list, which must NOT be used
+    const refused = await refusal(() => s.merchsets.approve(s.maker, s.id, 'poster'));
+    assert.equal(refused.ok, undefined, `nothing is approved (got: ${refused.ok ? 'an approval' : 'a refusal'})`);
+    assert.ok([502, 503].includes(refused.status), `it refuses with "try again" (status ${refused.status}: ${refused.text})`);
+    const onDisk = JSON.parse(fs.readFileSync(path.join(s.D, 'merch', 'sets.json'), 'utf8'));
+    assert.equal(onDisk[s.id].items.poster.status, 'draft', 'and the set is still a draft');
   } finally { srv.close(); }
 });

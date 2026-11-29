@@ -91,12 +91,14 @@ let cache = null; let cacheAt = 0; let failAt = 0;
 // A partial read (some products answered, one hiccupped) is served inside RETRY_MS too, but never becomes the cache.
 let partial = [];
 export function resetCache() { cache = null; cacheAt = 0; failAt = 0; partial = []; tasks.clear(); recent.length = 0; }
-export async function products() {
+export async function products({ fresh = false } = {}) {
+  // fresh: ask Printful again even inside the six-hour window, for a decision that spends or promises money (approving a
+  // product, DeepSeek round 85). A stale answer is never used for it: a failure is the honest "try again" below.
   const now = Date.now();
-  if (cache && now - cacheAt < FRESH_MS) return cache;
+  if (!fresh && cache && now - cacheAt < FRESH_MS) return cache;
   // Inside the retry window Printful is not asked again: a good list is still served (it just isn't fresh), and with
   // no good list there is nothing honest to show but the sentence below.
-  if (failAt && now - failAt < RETRY_MS) { if (cache) return cache; if (partial.length) return partial; transient(502, COLD); }
+  if (!fresh && failAt && now - failAt < RETRY_MS) { if (cache) return cache; if (partial.length) return partial; transient(502, COLD); }
   const out = []; let hiccup = false;
   for (const { key, id } of curated()) {
     try {
@@ -126,7 +128,7 @@ export async function products() {
   // after RETRY_MS. A partial answer, or a good list from before, is still worth showing (nothing is thrown for those).
   // A complete read that finds nothing is a real answer (every product discontinued, say): [] and a re-read after
   // RETRY_MS; curated() already refuses a list that cannot be read at all.
-  if (hiccup) { failAt = Date.now(); partial = out; const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
+  if (hiccup) { failAt = Date.now(); partial = out; if (fresh) transient(502, COLD); const worth = cache || out; if (worth.length) return worth; transient(502, COLD); }
   if (!out.length) { failAt = Date.now(); return out; }
   cache = out; cacheAt = Date.now(); failAt = 0; partial = [];
   return out;
