@@ -1,0 +1,30 @@
+✖ every form on the door pages posts somewhere real (no 404, no 5xx) (629.013852ms)
+ℹ PAGE /signup -> /signup: 1 form(s), 3 same-origin script(s)
+ℹ FORM /signup form#1#signup-form action="/round90-missing" method=GET
+ℹ CALL /signup form#1#signup-form GET /round90-missing status=404
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.691681
+
+✖ failing tests:
+
+test at .r90-door-forms.mjs:91:1
+✖ every form on the door pages posts somewhere real (no 404, no 5xx) (629.013852ms)
+  AssertionError [ERR_ASSERTION]: /signup form#1#signup-form: GET /round90-missing must not be 404
+      at call (file:///tmp/ws/.r90-door-forms.mjs:106:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///tmp/ws/.r90-door-forms.mjs:142:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 404,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

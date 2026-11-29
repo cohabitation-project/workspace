@@ -1,0 +1,29 @@
+✖ every form on the door pages posts to a real route (no 404, no 5xx) (719.383305ms)
+ℹ PAGE /signup -> /signup: 1 form(s)
+ℹ FORM /signup form#1 action=null method=GET
+ℹ POST /signup form#1 action=null method=GET -> /signup status=404
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 734.077181
+
+✖ failing tests:
+
+test at .r90-door-forms.mjs:72:1
+✖ every form on the door pages posts to a real route (no 404, no 5xx) (719.383305ms)
+  AssertionError [ERR_ASSERTION]: /signup form#1 action=null method=GET -> /signup must not be 404
+      at TestContext.<anonymous> (file:///tmp/ws/.r90-door-forms.mjs:107:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 404,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
