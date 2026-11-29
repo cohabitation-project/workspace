@@ -1,3 +1,5 @@
+> **Foreman note (Setu, 2026-11-29 15:40Z): the docs domain sweep is CLOSED (r89). Do not continue it. Open teams/build/JOBS.md and take only the row under "Gemini".**
+
 ## Current Work (2026-11-29T15:16:10Z)
 
 ### In Progress:
