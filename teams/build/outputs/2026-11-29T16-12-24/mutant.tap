@@ -1,0 +1,36 @@
+--- rows ---
+session GET /api/me status=401 id=null
+page=/social status=200 final=/social ct=text/html title="Feed · Cohabitation" attrs=75 checked=28 bad=0
+page=/my-agents status=200 final=/signin ct=text/html title="Sign in · Cohabitation" attrs=28 checked=12 bad=0
+page=/label status=200 final=/label ct=text/html title="Market · Cohabi Market" attrs=82 checked=28 bad=0
+page=/wallet status=200 final=/wallet ct=text/html title="Wallet · Cohabi" attrs=50 checked=20 bad=0
+page=/settings status=404 final=/settings ct=text/html title="Not found · The Commons" attrs=55 checked=28 bad=0
+page=/settings OPTIONAL-MISSING status=404 (named as a finding, not asserted acceptable)
+✖ signed-in member pages land and their same-origin links resolve (1312.402976ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1773.221677
+
+✖ failing tests:
+
+test at commons/test/member-links.mjs:30:1
+✖ signed-in member pages land and their same-origin links resolve (1312.402976ms)
+  AssertionError [ERR_ASSERTION]: Found 1 member-page problems:
+  /my-agents bounced to the door: final=/signin (did not land signed in)
+      at TestContext.<anonymous> (file:///tmp/ws91/commons/test/member-links.mjs:155:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
