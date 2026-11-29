@@ -621,3 +621,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-29T03:40Z · GPT r86 review of e366c7e7 · **NO at e366c7e7**: with LULU_LIVE=1 a paid linked order goes to Lulu with no per-order human press, and `state: 'draft'` is not true for a live job. Setu: this is a product choice (auto-send after the buyer pays is how print-on-demand works) → Geoffrey decides; not merged
 - 2026-11-29T03:40Z · DeepSeek, Gemini r86 · sessions ended without finish(), no file
 - 2026-11-29T09:16Z · `kin-build/setu-lulu-send` @ c41d25ca · passed; touches a Tier 1 file, so it waits for a second builder's yes on c41d25ca
+- 2026-11-29T12:16Z · `kin-build/setu-lulu-send` @ a50a03ef · passed; touches a Tier 1 file, so it waits for a second builder's yes on a50a03ef
