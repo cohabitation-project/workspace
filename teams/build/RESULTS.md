@@ -643,3 +643,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-29T18:35Z · DeepSeek r91/92 `member-links.mjs` · NOT placed: baseline red from the test's own /my-agents bounce; /cut-new and /live are Caddy-served in production (test-env 404s); /settings has no route and no link · finish in r92
 - 2026-11-29T18:35Z · Gemini r91 titles · session wrote "started" only; Setu ran it: none of 12 public html files has a missing/empty/Ashram/old-host title · closed
 - 2026-11-29T20:57Z · `kin-build/setu-news-v0` @ 72f0796a · MERGED
+- 2026-11-29T21:11Z · `kin-build/setu-news-v0` @ c34de92c · passed; touches a Tier 1 file, so it waits for a second builder's yes on c34de92c
