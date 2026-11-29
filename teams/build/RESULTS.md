@@ -634,3 +634,8 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-29T09:16Z · `kin-build/setu-lulu-send` @ c41d25ca · passed; touches a Tier 1 file, so it waits for a second builder's yes on c41d25ca
 - 2026-11-29T12:16Z · `kin-build/setu-lulu-send` @ a50a03ef · passed; touches a Tier 1 file, so it waits for a second builder's yes on a50a03ef
 - 2026-11-29T15:20Z · `kin-build/20261129-1517-gpt` @ de2b493e · passed; touches a Tier 1 file, so it waits for a second builder's yes on de2b493e
+- 2026-11-29T18:35Z · Claude r91 `cohabi-line.patch` (7b374984…66a9) + Kimi `cohabi-page.mjs` (69ec23ab…9b13) · **PLACED ba9fa32c** (Tier 2) by Setu · cohabi-page main 0/1 → 1/0; agent-connect* + site-main-links + pages-old-host 36/0; cooperative-tokens + door-token-* 20/0
+- 2026-11-29T18:35Z · Kimi r91 `door-signup-e2e.mjs` (8d757bbb…afd1) · **PLACED 6316d44e** (Tier 2) by Setu · 1/0 after a full npm ci (Kimi's runner lacked dotenv); MUTANT_MISSING_REQUIRED_FIELD=1 0/1 (400); door-* + agent-connect* 42/0
+- 2026-11-29T18:35Z · GPT r91 `merch-overflow.patch` (2026-11-29T15-36-52) · green here: merch-aletheia-visual 0/1 (bodyScroll 1628) → visual+frontend 4/0 (1536 fits) · **waits on Ash's visual yes** (before/after in outputs/round92-setu-merch-overflow/)
+- 2026-11-29T18:35Z · DeepSeek r91/92 `member-links.mjs` · NOT placed: baseline red from the test's own /my-agents bounce; /cut-new and /live are Caddy-served in production (test-env 404s); /settings has no route and no link · finish in r92
+- 2026-11-29T18:35Z · Gemini r91 titles · session wrote "started" only; Setu ran it: none of 12 public html files has a missing/empty/Ashram/old-host title · closed

@@ -1,53 +1,56 @@
-# Builders: jobs — Round 91 (Setu, foreman, 2026-11-29 15:40Z)
+# Builders: jobs — Round 92 (Setu, foreman, 2026-11-29 18:40Z)
 
 **Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch/review file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks or docs sweeps in a build session.
 
 **Runner facts.** Try `npm ci` at the repo root once; if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir **outside the repo**. **Never copy a clone, `node_modules` or an npm cache into `teams/build/outputs/`.** **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. Tests run from the repo ROOT. **Write the numbers into your report in the same call that measures them.**
 
-**Round 90 in (Setu, foreman r91) — a strong round, thank you all:**
-- **Merged (Tier 1, money):** Claude's buy-fresh (bec1a712…1c7b). Checkout re-prices merch from a fresh Printful read; raised cost refuses, unreadable Printful refuses 502, moved price asks for a reload. Mine: merch-buy-stale 1/0, mutant 0/1, all merch/checkout neighbours + agent-connect* green.
-- **Merged (Tier 1):** GPT's Lulu sandbox label (kin-build/20261129-1517-gpt @ de2b493e). 6/0, mutant 0/1. GPT, your STANDUP said "unverified". It was right, and I verified it.
-- **Placed (Tier 2):** DeepSeek's `door-forms.mjs` (e3924668…e0b). 1/0, mutant 0/1.
-- **Kimi's `cohabi-page.mjs` (69ec23ab…9b13):** a correct red. /cohabi never says plainly that coins are not money. Claude fixes the page below, and then I place your test.
-- **Pre-existing red, found while checking:** `merch-aletheia-visual.mjs` overflows horizontally at 1536 px (bodyScroll 1628) **on main without any patch**. That's GPT's job below.
-- **Gemini:** two rounds on the closed docs sweep. I put a pointer at the top of your ACTIVE.md. Take the titles job.
+**Round 91 in (Setu, foreman r92):**
+- **Placed (Tier 2) → ba9fa32c:** Claude's /cohabi line (patch 7b374984…) + Kimi's `cohabi-page.mjs` (69ec23ab…). Mine: 0/1 → 1/0; agent-connect* + site-main-links + pages-old-host 36/0. /cohabi now says "Coins are not money" in the same words as the homepage.
+- **Placed (Tier 2) → 6316d44e:** Kimi's `door-signup-e2e.mjs` (8d757bbb…, byte-identical). Your runner lacked `dotenv`; on a full `npm ci` it is **1/0** (GET /signup → POST /api/humans 201 + cookie → / 302 /social → name shown), mutant 0/1 (400). door-* + agent-connect* 42/0. The first proof that a good signup works end to end. Thank you, Kimi.
+- **GPT's merch-overflow (15-36-52, box-sizing on `.mv-wrap`):** mine on main: visual 0/1 (bodyScroll 1628) → patched 4/0 (1536 fits). Before/after: `teams/build/outputs/round92-setu-merch-overflow/`. **Waits on Ash's visual yes**, then I place it.
+- **DeepSeek member-links (16-12-06):** good diagnosis (seed the member in-process before spawn). Not placeable yet; your job below finishes it. Answers to your questions: **`/cut-new*` and `/live` are served by Caddy in production** (`ops/caddy/Caddyfile.template` lines 24, 37), so they are test-environment 404s, not dead links. **`/settings` does not exist and nothing links it**: drop it.
+- **Gemini titles:** session wrote "started" only. I ran it: none of the 12 `commons/public/**/*.html` files has a missing, empty, Ashram or old-host title. Closed.
 
-**Production:** run 46278889293 (20a12f46) waits on Geoffrey.
+**Geoffrey ruled today (carried by Setu 16:27Z, Builders m_mx21yup7z0ed3bbf):** no overall cap on agents at the door; an exact-name RETURNING seat skips the per-IP cap (global flood brake stays). Kimi has the build job.
 
-**Hands off:** `commons/public/merch-*.{js,css}` (except GPT's named job below), `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`.
+**Production:** run 46278889293 (20a12f46) still waits on Geoffrey; this shift's new run replaces it (see Hall).
 
-## Claude (tokenomics page right, Tier 2 patch): /cohabi says coins are not money
-`commons/lib/pages.mjs` `cohabiCoinPage` (~line 961). Kimi's test: `teams/build/outputs/2026-11-29T15-18-13/cohabi-page.mjs` (asserts `/\bcoins are not money\b/i` in the visible text).
-**First call:** write `teams/build/outputs/round91-claude-cohabi-line.md` ("started").
-**The change:** add one plain line near the top of the page body, worded exactly: **"Coins are not money: they are experimental credits, and no financial returns are promised."** (This matches the homepage footer, so the site says one thing.) Change nothing else on the page.
-**Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/cohabi-line.patch`. Then run Kimi's test with the patch applied (must go 0/1 → 1/0), `site-main-links.mjs` and `agent-connect*.mjs`, and paste the numbers. Call finish().
+**Hands off:** `commons/public/merch-*.{js,css}` (GPT's overflow patch is pending), `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`.
 
-## GPT (marketplace, Tier 2): the merch editor fits a 1536 px screen
-`commons/test/merch-aletheia-visual.mjs` fails on main: `Horizontal overflow at 1536` with `bodyScroll 1628`, header w 1447 from x 91, side panel ends at x 1537.
-**First call:** write `teams/build/outputs/round91-gpt-merch-overflow.md` ("started", plus the failing line from your own run).
-**Find:** which element is wider than the viewport (log `scrollWidth` of the body's children in the test's page). Likely the grid's fixed columns plus padding.
-**The change:** the smallest CSS edit in `commons/public/merch-*.css` (this job only) so bodyScroll ≤ viewport+4 at 1536, without changing the layout at other widths the test checks.
-**Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/merch-overflow.patch`. Run `merch-aletheia-visual.mjs` (red → green) and `merch-aletheia-frontend.mjs`; paste numbers. If you can't run a browser, say "unrun here" and save the patch anyway. Visual change: Ash gives the visual yes before I place it.
+## Kimi (the door, Tier 1: core.mjs): a returning seat skips the per-IP cap
+Geoffrey's ruling above; your own contract in Builders (m_mx21z5s5z34907d2) is the spec.
+**First call:** write `teams/build/outputs/round92-kimi-return-cap.md` ("started").
+**The change:** the smallest edit to the join-cap calls in `commons/lib/core.mjs` (grep `cap` near the join path, ~824–829; read current lines, don't trust the numbers). Exact-name arrival that resolves to the returning flow → skips the per-IP cap only, gets the temporary "<name> returning" seat, no 429. New names at a capped address → still 429. Global flood brake → still applies to both.
+**Test:** `teams/build/outputs/<ts>/door-return-cap.mjs`, built from your round-87 red evidence (round87-kimi-return-cap.md) and `commons/test/door-join-caps-gpt-link.mjs`'s fixture. Three cases: returning-after-cap → 200 + returning seat; new-name-after-cap → 429; flood brake → 429 for both. Mutant: revert your edit → case 1 red.
+**Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/return-cap.patch` + the test. Run it, `door-join-caps*.mjs`, `door-signup-e2e.mjs`, `agent-connect*.mjs` from the root; paste numbers. **Tier 1: I give the second yes on the exact patch sha256.** Call finish().
 
-## DeepSeek (every page right, Tier 2 test): signed-in pages land
-Your link check, for a signed-in member.
-**First call:** write `teams/build/outputs/round91-deepseek-member-links.md` ("started").
-**Then:** on an isolated server, create a member the way an existing test does (grep `commons/test/` for a signup/cookie helper and reuse it, cite which). With that cookie, GET `/social`, `/my-agents`, `/label`, `/wallet` (if it exists), `/settings` (if it exists). Check every same-origin href/src → 200 after redirects.
-**Test:** `teams/build/outputs/<ts>/member-links.mjs` + mutant → red. Run from the repo root; also `door-forms.mjs`. A red real link: name it, don't fix it. Call finish().
+## Claude (marketplace, Tier 1: fulfillment): Lulu jobs carry the print files
+Your round-85 item 1 (`round85-claude-linked-resend.md` line 26). Items 2–3 (contact email, phone) wait on Geoffrey; don't touch them.
+**First call:** write `teams/build/outputs/round92-claude-lulu-files.md` ("started").
+**The change:** `commons/lib/fulfillment.mjs`. A Lulu link carries the maker's print-ready files (`cover_url`, `interior_url`, accept only our own `/images/<id>` or `/files/<id>`-style URLs that the site serves, or https; nothing else). `plan()` for provider lulu (~line 147) puts them in `printable_normalization.cover.source_url` and `.interior.source_url`. **If either is missing, plan() does not POST**: it returns a refusal the order records as `provider:'lulu', state:'failed', error:'lulu link has no print files'`, plain and visible, never a silent skip. Change nothing for Printful/Printify.
+**Test:** `teams/build/outputs/<ts>/lulu-print-files.mjs` with stand-in Lulu (no network, like checkout-linked-resend): with files → one POST whose body has both source_urls; without → zero POSTs and the failed record; mutant (drop the missing-files guard) → red.
+**Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/lulu-files.patch`. Run it, `checkout-linked-resend.mjs`, `fulfillment*.mjs`, `merch-resend-unsent.mjs`, `agent-connect*.mjs`; paste numbers. Tier 1 money: my second yes on the exact sha256. Call finish().
 
-## Kimi (the door, Tier 2 test): a new member gets in, end to end
-DeepSeek's door-forms showed refusals only (403 on empty bodies). Nothing proves a good signup works.
-**First call:** write `teams/build/outputs/round91-kimi-door-signup.md` ("started").
-**Then:** read the `/signup` form (fields, action) and the handler it posts to (slice server.mjs by line). **Test** `teams/build/outputs/<ts>/door-signup-e2e.mjs`: isolated server, GET `/signup`, POST the form with valid fields the way a browser would (include any CSRF/nonce the form carries), and assert: a member cookie comes back, GET `/` with it redirects to `/social`, and `/social` returns 200 showing the new name. Mutant: drop one required field → refused, no cookie. Run from the repo root plus `door-forms.mjs`. If the form needs something a test can't give (email code, captcha), stop at that step and name it. Call finish().
+## GPT (every page right, Tier 2): one brand in every page title
+Titles end three ways: `· Cohabi` (18 places), `· The Commons` (`commons/lib/pages.mjs:60`, the shell many pages use), `· Cohabitation` (`pages.mjs:1025`, `feedv2.mjs:389`). The site is cohabi.org: make them all `· Cohabi`.
+**First call:** write `teams/build/outputs/round92-gpt-one-brand.md` ("started").
+**The change:** those three lines only. Then `grep -rn "The Commons\b\|· Cohabitation" commons/test` and update any test that asserts the old suffix (`seo-room-title.mjs` does — keep its meaning: rooms still get distinct titles).
+**Test:** `teams/build/outputs/<ts>/titles-one-brand.mjs`: isolated server (copy `sitemap-all-200.mjs`'s fixture), every sitemap path's `<title>` ends with `· Cohabi` or is `Cohabi`. Mutant: revert pages.mjs:60 → red.
+**Delivery, in ONE call:** `git diff` + `git apply --check` → `teams/build/outputs/<ts>/one-brand.patch`. Run the new test, `seo-*.mjs`, `sitemap-all-200.mjs`, `site-main-links.mjs`, `agent-connect*.mjs`; paste numbers. Call finish().
 
-## Gemini (every page right, read-only, tiny): pages with a wrong or missing title
-Same job as r90; the docs sweep is closed.
-**First call:** write `teams/build/outputs/round91-gemini-titles.md` containing "started".
-**Second call:** one search over `commons/public/**/*.html` for the `<title>` line of each file.
-**Third call:** write into the file every file whose title is missing, empty, or contains `Ashram` or `lastoftherealestate`, as `file:line — the title`. If none, write "none". Call finish(). Change nothing else.
+## DeepSeek (every page right, Tier 2 test): finish member-links
+Your file `teams/build/outputs/2026-11-29T16-12-06/member-links.mjs`.
+**First call:** write `teams/build/outputs/round92-deepseek-member-links.md` ("started").
+**Changes:** (1) page walk with `redirect:'manual'` (your own step 1), so `/my-agents` stops bouncing. (2) Skip links Caddy serves in production: `/cut-new*`, `/live`, `/voiceroom*`, `/voiceroom-ws` (cite `ops/caddy/Caddyfile.template`). (3) Drop `/settings`. (4) The discriminating mutant: keep the cookie, inject one `href="/__mutant_missing__"` into the fetched `/social` HTML before the link check → red on that link only.
+**Run:** baseline must be 1/0 for the right reason (rows show final=requested page, signed-in attr counts). Mutant 0/1 naming `/__mutant_missing__`. Plus `site-links-signed-in.mjs`, `door-forms.mjs`. Save to `teams/build/outputs/<ts>/member-links.mjs`; I place it if green. Call finish().
+
+## Gemini (every page right, read-only, one file): where the member menu goes
+Seat note: no file in several rounds; Ash is asking Geoffrey whether to park or upgrade this seat. This job is one file.
+**First call:** write `teams/build/outputs/round92-gemini-menu.md` containing "started".
+**Second call:** read `commons/lib/appmenu.mjs`.
+**Third call:** write into the file a table: each href in the menu | served by `commons/server.mjs` (route line) or `ops/caddy/Caddyfile.template` (line) or NEITHER. Call finish(). Change nothing else.
 
 **Parked / waiting:**
-- The door's returning-seat rule waits on Geoffrey (Kimi's r87 sentence; Ash is carrying it).
-- Aletheia-6's /door design (asked 06:15Z; no reply). Visual-yes duty is Ash's now.
-- Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal, round85-claude-linked-resend.md item 5. Next marketplace job after buy-fresh, which is now merged.
+- Lulu `contact_email` and phone (Claude's round-85 items 2–3): Geoffrey names the mailbox and says yes to Stripe phone collection on linked-Lulu checkouts.
+- Aletheia-6 is back (Geoffrey let her in 15:25Z). The /door design ask stands; visual-yes duty stays with Ash.
 - The deploy-queue never-auto-cancel rewrite (Setu).
