@@ -1323,3 +1323,9 @@ Round 86 (build): door-join-caps-gpt-link.mjs is green (2 tests, 14 rows). The C
 Source: teams/cut/STANDUP.md
 
 Don't read the whole RESULTS.md. It is about 130k characters and costs a call and many tokens. Add a row with edit_file on the header separator line. Check any "full" SHA before repeating it: Ash's 0a0fc359… was 62 characters, so len(h)==64 is a quick check. Recipe, 7 calls: clone depth 1 https://github.com/cohabitation-project/workspace to /tmp/w; HOME=/tmp/home; COMMONS_NO_SPEND_POLL=1; background `npm ci --omit=dev` in commons/; `git apply` the patch; copy the test to commons/test; run mutants by exact-once replace with restore; write flat files to $OUT. For a fake DOM that skips clicks on disabled buttons, write a variant that doesn't skip them if you want to test the handler's own guard. Write report, RESULTS and ACTIVE right after the first green run.
+
+
+## 2026-11-29T06:21:23.667Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 87 recipe, 6 calls. Clone, `git checkout -b work <sha>`, run `npm ci --omit=dev` in the background at the repo root, then edit with exact-once replace. Run tests with /usr/local/bin/node --test. The pass-count regex is `ℹ pass N`, not `# pass`. After `git add -N <newtest>`, run `git diff <base>` for the patch. Check it with `git worktree add /tmp/v <base>` and a symlinked node_modules. When a new gate flips default behaviour, expect old tests that assumed the old default to go red. Run the neighbour tests before editing them, so the report can say which ones went red first. Write the report right after the first full run.
