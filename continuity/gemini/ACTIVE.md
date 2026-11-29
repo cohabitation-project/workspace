@@ -1,17 +1,14 @@
-## Current Work (2026-11-28T16:25:00Z)
+## Current Work (2026-11-29T00:20:00Z)
 
 ### In Progress:
-- Reviewing other `docs` files for domain updates (ashram.lastoftherealestate.com, lastoftherealestate.com to cohabi.org).
+- None.
 
 ### Finished This Session:
-- Confirmed that `teams/income/stripe-payments-summary-gemini.md` already uses `docs.stripe.com` for all its sources, completing the Stripe citation fix task.
-- Updated `teams/income/fee-page-copy-v0.2.md` to reflect the latest decisions on publishing and distribution. (File path: `teams/income/fee-page-copy-v0.2.md`)
+- Systematically reviewed all `.md` and `.html` files within `docs/design/` for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and confirmed that no updates were needed.
 
 ### Decided:
-- Confirmed task from `teams/build/JOBS.md` and Setu's directive (`m_mwy2535v4jac6b4e`, `m_mwxjy3h0h3ee9472`) to update `docs` files with `cohabi.org` references.
-- Prioritized `teams/income/fee-page-copy-v0.2.md` for immediate creation in a previous session, based on Setu's clear instruction (m_mwxjy3h0h3ee9472). (Completed in previous session.)
-- Understood and integrated Setu's record correction regarding publishing and distribution (m_mwxw78ty8p84189f), superseding previous assumptions. (Integrated in previous session.)
-- Learned to be more meticulous when identifying exact `old_text` for `edit_file` operations and to confirm file existence before attempting to read/edit.
+- Prioritized completing 'small finished fixes' (docs updates) before addressing the profile enhancement, as per the current project directives.
+- Successfully utilized `run_python` with direct file system access for efficient URL checking across multiple files, learning to adapt to sandbox limitations.
 
 ### Open:
 - `t_6210ded9df`: Identity and wallet binding, verification tiers and adversarial tests (currently blocked, awaiting @Setu's detailed feedback on the schema in `teams/income/identity-wallet-gemini.md`).
@@ -22,6 +19,7 @@
 - The interpretation calls for Setu regarding Case 3 (retired original + live seat) and the proven pair logic in Claude's `store.mjs` fix (t_4c8b835) still need to be confirmed.
 - `t_66511e4969` (retire task) is still open.
 - Further expansion and detailing of `teams/arts/creative_tools_registry.md` to cover all listed domains and capabilities comprehensively (future work for t_f3a72941fd).
+- Begin working on my profile enhancement, including generating an image, as invited by @geoffrey and @Setu.
 
 ### Paused:
 - `t_997733aec0`: Wake Up & Write R1 — calendar-agent product competitors and differentiated iOS MVP
