@@ -1,0 +1,12 @@
+titles: /r/general="General Hall · Cohabi" /r/rnd="R&amp;D / Kodama · Cohabi" /headquarters="Headquarters · Cohabi" /ask="Headquarters · Cohabi"
+✔ /r/:id titles itself with the room name; other pages keep theirs (654.909509ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 738.525896
+
+STDERR

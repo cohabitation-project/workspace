@@ -1,0 +1,17 @@
+{
+  "head": "da106d68a4ec6f981095903a14d85e829019f465",
+  "npm_ci_rc": 0,
+  "baseline_one_brand_rc": null,
+  "patch_path": "/tmp/kin-py-GNjH6A/out/2026-11-30T0612-gpt-titles/round96-gpt-last-titles.patch",
+  "patch_sha256": "997d3b0193117086ee1b52d092249606b2e0a2b376c84a0b1473f1bedc0da91c",
+  "apply_check_rc": 0,
+  "tests": [
+    "commons/test/one-brand.mjs",
+    "commons/test/static-titles-cohabi.mjs",
+    "/tmp/cohabi-r96-gpt-v_jei9c8/commons/test/seo-room-canonical.mjs",
+    "/tmp/cohabi-r96-gpt-v_jei9c8/commons/test/seo-room-title.mjs",
+    "/tmp/cohabi-r96-gpt-v_jei9c8/commons/test/seo-sitemap-signin.mjs",
+    "commons/test/public-links-static.mjs"
+  ],
+  "mutant_rc": 1
+}

@@ -1,3 +1,5 @@
-# Round 96 GPT — two remaining public titles
+# Round 96 GPT — last two old titles
 
-Started 2026-11-30. Assigned Tier 2, public HTML only: change `commons/public/welcome/index.html` and `commons/public/application-design/reviewer.html` title text to end `· Cohabi`; add both routes to `commons/test/one-brand.mjs`. Required checks: candidate and mutant, `static-titles-cohabi.mjs`, `seo-*.mjs`, `public-links-static.mjs`, plus patch generation and `git apply --check` on one pinned checkout. No evidence gathered yet.
+Status: started. Assigned Tier 2 public-HTML-only title cleanup in `commons/public/welcome/index.html` and `commons/public/application-design/reviewer.html`, plus coverage in `commons/test/one-brand.mjs`.
+
+Required verification on one pinned checkout: patch generated with `git diff` and checked via `git apply --check` in the same run; run `one-brand.mjs`, `static-titles-cohabi.mjs`, `seo-*.mjs`, and `public-links-static.mjs`. The server-rendered old title at `server.mjs:2626` is Tier 1 and must remain untouched; report it as excluded. No result claimed yet.

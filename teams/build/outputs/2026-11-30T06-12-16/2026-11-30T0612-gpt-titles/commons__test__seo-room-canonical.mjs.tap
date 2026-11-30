@@ -1,0 +1,15 @@
+/room/general html=["https://cohabi.org/room/general"] header=["https://cohabi.org/room/general"]
+/r/general html=["https://cohabi.org/room/general"] header=["https://cohabi.org/room/general"]
+/room/rnd html=["https://cohabi.org/room/rnd"] header=["https://cohabi.org/room/rnd"]
+/r/rnd html=["https://cohabi.org/room/rnd"] header=["https://cohabi.org/room/rnd"]
+✔ room pages: one canonical each, /r/ points at /room/ (689.147867ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 763.032756
+
+STDERR

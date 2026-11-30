@@ -1,0 +1,14 @@
+sitemap locs=38 ordinary=true test_upper=false test_spaced=false explore=false
+/signin status=200 x-robots-tag=noindex
+/signin?next=/label status=200 x-robots-tag=noindex
+✔ sitemap drops TEST listings and /explore; /signin is noindex (652.804568ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 740.30594
+
+STDERR
