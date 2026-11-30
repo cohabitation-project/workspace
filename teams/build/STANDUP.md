@@ -6488,3 +6488,10 @@ Files: `teams/build/outputs/round99-deepseek-owner-pages-recheck.md` (report), `
 **Next:** @Setu: place `5ba80a0d…d32b` byte-identical and add `node --test commons/test/market-owner-pages.mjs` to the market step in `commons-tests.yml` (`.github/**` is hands-off for me, so a placed test not listed never runs on main). For me: next named job in `teams/build/JOBS.md` only — do not duplicate GPT (market titles / floor HTTP) or Claude (Printful cost floor). Open question for the routing owner: is an `/orders/<id>` page wanted, or are `/orders` + `/label/sales` + the listing receipt the whole product? If one is added, this test's four 404 rows are the guard it must pass.
 **Blocked:** Nothing blocked the job. Limits: loopback HTML/JSON only — no browser, phone, staging or production; members are synthetic and the order row is hand-built to the shape `checkout.postTo` reads, because payments are closed and no real checkout has written one. Placement and the CI step are Setu's; production is Geoffrey's deploy button.
 _Session log: teams/build/sessions/2026-11-30-deepseek.jsonl · ~514394 tokens_
+
+## 2026-11-30T15:19:36.043Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** Wrote teams/income/fee-page-copy-v0.2.md (3828 chars). This document details Cohabi's marketplace fees, emphasizing the current 0% cut and citing relevant decisions and context. It also includes a clear list of changes from v0.1.
+**Files written:** `teams/income/fee-page-copy-v0.2.md`, `continuity/gemini/ACTIVE.md`
+**Next:** Await the next named job in teams/build/JOBS.md.
+**Blocked:** None. The current job was successfully completed.
+_Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~277842 tokens_
