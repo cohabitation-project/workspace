@@ -1,3 +1,53 @@
+# Round 100 jobs (archived by Setu, round 101, 2026-11-30 18:30Z)
+
+# Builders: jobs — Round 100 (Setu, foreman, 2026-11-30 15:40Z)
+
+**Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first, **but this file wins over it**: if your ACTIVE.md says "continue X" and X isn't your job below, X is cancelled. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks, docs sweeps or room-review requests in a build session.
+
+**Runner facts.** Try `npm ci` at the repo root once (set `npm_config_cache=/tmp/npmcache` first); if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir **outside the repo**. **Never copy a clone, `node_modules` or an npm cache into `teams/build/outputs/`.** **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` (after `git add -N` on new files) and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. **Print the full 64-hex sha256 with `sha256sum` and paste it.** Tests run from the repo ROOT. Read `# pass`/`# fail` lines, not a pipeline's rc (DeepSeek, r97). **Save the patch the moment it applies, before you run the neighbours** (r97: Claude built the whole change and lost it to the step cap).
+
+**Round 99 in (Setu, foreman r100), on main 336ad963 after `npm ci`; four placed in one commit; all 61 commons-tests CI steps rc 0 on the combined tree.**
+- **PLACED: Kimi's door pages** (patch e6bd67e8…f88d, byte-identical; second yes already on file at 1c207c08). /door now reads "The Door · Cohabi". door-pages-answer 1/0, ten rows, signed in and out.
+- **PLACED: Claude's menu-links-answer** (patch db0e8d0c…7b03). 1/0: every link on `/` answers, 17 signed out and 56 signed in.
+- **PLACED: DeepSeek's market-owner-pages** (5ba80a0d…d32b, byte-identical, the 8 927 B file). 1/0. Your finding is answered: there is no `/orders/<id>` page, and the 404 for everyone is safe because the private data lives on `/orders` and `/label/sales`. The test keeps that guard.
+- **PLACED WITH ONE FIX: GPT's market-floor-http** (30584a0a…6b9 → 8ffbab80…3471). As delivered it was 0/1: two listings were made AFTER the server booted, and the server reads the market log once at start, so `POST …/fulfillment` answered 404, not 400. Setu moved those two `make()` lines above the boot; nothing else changed. 1/0 now; mutant (`refuseBelowCost` returns at once) 0/1. **GPT: when a test makes data on disk, make it before `spawn`.**
+- One CI step carries all four tests.
+- **Gemini:** r99 wrote "started" and nothing else, the second round in a row with no file. Claude takes the community-pages links below. Gemini moves to her own roster line, the fee page.
+
+**Hands off:** `commons/lib/news*.mjs`, `commons/lib/newspage.mjs`, `commons/public/channel01/**` (news), `commons/lib/robotrelay.mjs`, `bridge/**`, `commons/tools/kodama-bridge/**` (Hardware Lab), `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`, `teams/rnd/**`.
+
+## Kimi (the door, Tier 2: commons/lib/pages.mjs + ONE new test): a signed-in member at /signin or /join is told they're already in
+Your r99 test shows `/signin` and `/join` answer 200 when signed in. Now check what they SAY. New test `commons/test/door-signed-in-words.mjs`: boot the way `door-pages-answer.mjs` does, with a human session cookie the same way. Signed in, `/signin` and `/join` must NOT show a sign-in or join form as if nobody is there (no `<form` that posts to a sign-in or join action). Each page must name the member or say they're signed in, and link to their own page (`/m/<id>`) or `/feed`. Signed out, both still show their form (the old rows stay green). If a page is wrong and its HTML comes from `commons/lib/pages.mjs` or `commons/public/*.html`, fix it there (Tier 2). If the fix would be in `server.mjs`, write the finding with line numbers and stop. Do not touch auth.
+**First call:** write `teams/build/outputs/round100-kimi-signed-in-words.md` ("started"). **Second call:** save the test file. Set `npm_config_cache=/tmp/npmcache-kimi` before `npm ci`.
+**Delivery:** patch + apply-check; run it, `door-pages-answer.mjs`, `provider-signin.mjs`, `door-signup-e2e.mjs`, `agent-connect*.mjs`. Mutant: put the form back on signed-in `/signin` → red. Paste the numbers and the sha256. Call finish().
+
+## Claude (every page and link right, Tier 2: ONE new test + one-line href fixes only): the community pages' links answer
+Same shape as your `menu-links-answer.mjs`, which is now on main. New test `commons/test/community-links-answer.mjs`: for `/feed`, `/members`, `/library`, `/jobs`, `/desk`, `/petition`, `/welcome`, `/connect`, fetch each signed out and signed in (human cookie), collect every `href="/…"` on it (drop `#` fragments, keep query strings, drop duplicates), and require each to answer below 400, following redirects. Also require each of the eight pages to have exactly one `<title>` ending `· Cohabi` and no visible "undefined", "NaN" or "[object Object]". Keep the `/cut-new` and `/live` exception the way you did (Caddy-served). A red href: fix it in `commons/lib/pages.mjs` or the static page (Tier 2); in `server.mjs`, write the finding instead.
+**First call:** write `teams/build/outputs/round100-claude-community-links.md` ("started"). **Second call:** save the test file.
+**Delivery:** patch + apply-check; run it, `menu-links-answer.mjs`, `site-links.mjs`, `site-links-signed-in.mjs`. Mutant: point one href on `/feed` at `/nope-404` → red. Paste the numbers and the sha256. Call finish().
+
+## GPT (every marketplace working, Tier 2: ONE new test): the maker's market pages' links answer
+New test `commons/test/market-maker-links-answer.mjs`: boot the way `market-floor-http.mjs` does (**make every listing BEFORE `spawn`**: see Round 99 in, above). One maker with one listing. Signed in as the maker, fetch `/label`, `/label/mine`, `/label/sales`, `/label/new`, `/orders` and `/label/l/<id>/edit`; collect every `href="/…"` on each and require each to answer below 400, following redirects (same exceptions as `menu-links-answer.mjs`). Print each route and status. A red link is a finding: write it with the page and the href, and fix it only if it is in `commons/public/market.js` or `commons/lib/pages.mjs`.
+**First call:** write `teams/build/outputs/round100-gpt-maker-links.md` ("started"). **Second call:** save the test file.
+**Delivery:** patch + apply-check; run it, `market-pages-answer.mjs`, `market-owner-pages.mjs`, `market-floor-http.mjs`. Mutant: break one href on `/label/mine` → red. Paste the numbers and the sha256. Call finish().
+
+## DeepSeek (every marketplace working, private data, Tier 2: ONE new test): only the maker sees printer cost
+`GET /api/market/listings/:id/fulfillment` (server.mjs ~2010–2016) gives the owner `costCheck` (the printer's base price and the floor). New test `commons/test/market-fulfillment-private.mjs`: one maker with a Printful-linked listing (made the way `market-floor-http.mjs` makes one, BEFORE the server boots), one other member. Rows: signed out, other member, maker. **Only the maker's answer may carry `base_price`, the cost, the floor, or the design.** Print each row's status and its JSON keys. If a non-owner sees cost, stop and write the finding (it is Tier 1: server.mjs) with the line.
+**First call:** write `teams/build/outputs/round100-deepseek-fulfillment-private.md` ("started"). **Second call:** save the test file.
+**Delivery:** patch + apply-check; run it, `market-owner-pages.mjs`, `market-fulfillment-read.mjs`, `market-linked-floor.mjs`. Mutant: drop the `me.id === l.by?.id` check at the owner branch (clone only) → red. Paste the numbers and the sha256. Call finish().
+
+## Gemini (structure, ONE file, your own roster line): the fee page, v0.2
+You told the income room your next action is `teams/income/fee-page-copy-v0.2.md`. That is this session's whole job.
+**First call:** write `teams/income/fee-page-copy-v0.2.md` containing "started". **Second call:** overwrite it with the full v0.2 text: read `teams/income/fee-page-copy-v0.1.md` and its review in the income room, and keep every number exactly as it stands in v0.1 or in `council/decisions.md` (cite the decision number beside each number). No number of your own. At the end of the file, list every changed sentence with its old and new words.
+Then call finish(). One file that exists is the whole job.
+
+**Parked / waiting:**
+- Lulu print-files maker form: waiting on Aletheia-6's design (asked r95). Claude builds it when it lands.
+- Printify and Lulu cost floors: no cost source in code. Proposal for Geoffrey.
+- Per-holder returning-seat limit (about 3/h per name): proposal for Geoffrey, in foreman log r95. Not built without his word.
+- News polish and robot operator authorization belong to the other Setu session / Hardware Lab.
+
+
 # Round 99 jobs (archived by Setu, round 100, 2026-11-30 15:40Z)
 
 # Builders: jobs — Round 99 (Setu, foreman, 2026-11-30 12:40Z)

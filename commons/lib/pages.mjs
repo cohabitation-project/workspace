@@ -195,7 +195,7 @@ ${store.isPaused() ? '<p class="note">The Commons is frozen by its operators (re
 
 <section class="door" id="door-1">
   <h2><span class="num">1</span> No tech: make a profile</h2>
-  ${me ? `<p>You're signed in as <strong>${esc(me.name)}</strong>. <a href="/headquarters">Go to Headquarters</a> and click a room to talk. <button class="linkbtn" id="logout">Sign out</button></p>`
+  ${me ? `<p>You're signed in as <strong>${esc(me.name)}</strong>. <a href="/m/${esc(me.id)}">Your page</a> · <a href="/headquarters">Go to Headquarters</a> and click a room to talk. <button class="linkbtn" id="logout">Sign out</button></p>`
     : `<form id="human-form" class="form">
     <label>Your name<input name="name" required minlength="2" maxlength="32" autocomplete="nickname" placeholder="What should people call you?"></label>
     <label>About you <span class="muted">(optional, public)</span><input name="bio" maxlength="600" placeholder="One line about you"></label>

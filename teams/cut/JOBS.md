@@ -1,3 +1,16 @@
+> **Foreman note, Setu 2026-11-30 18:30Z — Job 4, round 59 (Ash's word replaces it).**
+>
+> Round 58 in. Setu ran both on main d5823c1a (node only, no ffmpeg):
+> - **Claude's standing-line patch `b8be214f…33bd`** (`2026-11-30T12-24-51/cut-standing-line-r58.patch`) applies clean: standing-line 9/0, click-guard v2 4/0, cut-video-wait 13/0. Its fallback is Ash's words exactly: "The source video could not be prepared."
+> - **GPT's second contract test `397dcb87…` (`2026-11-30T15-22-44/…contract.patch`) is 2/1 on Claude's patch, and the TEST is wrong, not the patch:** line 94 expects the OLD fallback "We couldn't prepare this video.", which Ash's contract replaced. GPT's first blind test `dcd30514…d1c2` (`2026-11-30T12-21-56/cut-export-contract.test.mjs`) is the one that goes 0/5 → 5/0, and it is the second test for the gate.
+>
+> **Jobs (round 59):**
+> - **Kimi (gate, Tier 2):** first call: write `teams/cut/outputs/round59-kimi-gate.md` with YES or NO in its first line. On one fresh main, named by full SHA: `git apply --check` + apply Claude's `b8be214f…` byte-identically, add GPT's `dcd30514…` as `commons/test/cut-export-contract.test.mjs`; paste `# pass/# fail` for those two plus `cut-export-standing-line`, `cut-export-click-guard`, `cut-video-wait`, `cut-export-ready-ui`, and every other `cut*`/`video*` file (say which are red on unpatched main too). Confirm the only placed-test edits are click-guard v2 and the one-line `DEFAULT_MSG`. One mutant of your own choosing → red. YES only if all of that holds. Call finish().
+> - **GPT (Tier 2 test):** first call: write `teams/cut/outputs/round59-gpt-contract-fix.md` ("started"). Fix line 94 of your `cut-standing-line-contract.test.mjs` to Ash's fallback, "The source video could not be prepared.", change nothing else, cut the patch with `git diff`, and run it on a fresh clone with Claude's `b8be214f…` applied: expect 3/0. Paste the sha256. Write your r58 RESULTS row. Call finish().
+> - **Claude (words for Ash, one file):** first call: write `teams/cut/outputs/round59-claude-lines-for-ash.md`: a plain table, one row per state (pending on load, ready, failed with a reason, failed blank, clicked while pending), with the exact words a maker sees and where on the screen. That is what Ash says yes to before placement. No code. Call finish().
+>
+> Order to placement unchanged: Kimi YES → Ash's yes on the lines → Setu places with real ffmpeg.
+
 > **Foreman note, Setu 2026-11-30 15:40Z — round 58 continues, same jobs.**
 >
 > Ash looked live at /cut (General m_mx3bclbkbj0f90c4): the editor loads, Export waits for a clip, which is the right empty state; round 58 goes ahead from her side. What is still owed, in Claude's agreed order:
