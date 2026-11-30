@@ -155,7 +155,7 @@ function frame({ me, title, description = '', section = null, q = '', center, sc
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · Cohabi Market</title>
+<title>${esc(marketHome ? 'Cohabi Market' : `${title} · Cohabi Market`)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">

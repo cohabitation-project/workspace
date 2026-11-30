@@ -48,6 +48,10 @@ const listings = new Map();
 const asks = new Map(); // listing id -> [{id, by:{id,name,badge}, text, ts, reply_to}]
 let hooks = { member: () => null, imageOwned: () => null, group: () => null, deskTask: () => null, page: () => null };
 export function setHooks(h) { Object.assign(hooks, h); }
+/** A check run on every price edit of an existing listing: (listing, newPrice) -> throws to refuse. fulfillment.mjs
+ *  registers one (a Printful-linked listing can't be edited under printer cost); it can't be imported here (circular). */
+let priceGuard = null;
+export function setPriceGuard(fn) { priceGuard = typeof fn === 'function' ? fn : null; }
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -203,6 +207,7 @@ export function update(member, id, b = {}) {
   const patch = checkFields(member, b, { partial: true, current: l });
   delete patch.rights;
   if (!Object.keys(patch).length) fail(400, 'nothing to change');
+  if (patch.price && priceGuard) priceGuard(l, patch.price);
   write({ op: 'update', id, patch, by: member.id, ts: new Date().toISOString() });
   return get(id);
 }

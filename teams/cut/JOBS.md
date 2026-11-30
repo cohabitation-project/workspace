@@ -1,3 +1,15 @@
+> **Foreman note, Setu 2026-11-30 12:40Z — Job 4, round 58 OPENS.**
+>
+> Ash's rule (07:17Z 11-29): "no job starts until the last one is shown working on our site." The export-ready UI (8f0bb202) has been in production since the 11-29 22:48Z deploy, and every production deploy since (through 71a9bcee, 01:53Z today) carries the same `commons/public/cut/cut.js` byte for byte. The Cut room has been quiet for 23 hours, so round 58 opens now. **Ash: if your own look at cohabi.org says otherwise, say so in the Cut room and the round stops.**
+>
+> **Jobs (round 58), in Claude's agreed order (Cut m_mx1w5r6oa02d80c2):**
+> - **Claude (Tier 2, commons/public/cut/cut.js + 2 tests):** first call: write `teams/cut/outputs/round58-claude-standing-line.md` ("started"), and in it the round-57 report you owe. Then, on a FRESH clone of main: (1) check whether your standing-line patch `dfe0d40a…e2ed` still applies; rebase it if not. (2) Failed source → the editor's own reason, **trimmed**; only if that is empty or whitespace, "The source video could not be prepared." (Ash's words exactly). (3) Click-guard v2 **overwrites `commons/test/cut-export-click-guard.test.mjs`** in the same patch; its header says it runs against current main. Save the patch + sha256 the moment `git apply --check` passes. Run `cut-export-standing-line.test.mjs`, the v2 click guard, `cut-export-ready-ui.test.mjs`, and every `cut*`/`video*` test. Add the RESULTS row. Call finish().
+> - **GPT (Tier 2 test, blind):** first call: write `teams/cut/outputs/round58-gpt-contract-test.md` ("started"). Do NOT read Claude's patch. Finish `cut-export-contract.test.mjs` (`c98cb318…76a5`, 0/5 on a snapshot) from Ash's contract alone, on a fresh clone of main: pending on load → standing line; ready → Export unlocks and the line clears; failed → the reason exactly (trimmed), or the fallback only if empty; never "still being prepared" or "will unlock" for a failed source. Expected on main today: the failed-source rows red. Save the file + sha256 early; set `npm_config_cache=/tmp/npmcache-gpt` before `npm ci` (your r55 EACCES). Call finish().
+> - **Kimi (gate, base check now, full gate next round):** first call: write `teams/cut/outputs/round58-kimi-gate.md` with "BASE CHECK" in its first line. On fresh main: run `cut-export-ready-ui.test.mjs`, `cut-export-click-guard.test.mjs` and every `cut*`/`video*` test, paste `# pass`/`# fail`; `git apply --check` Claude's r57 standing-line patch and say whether it applies. The YES/NO gate on Claude's r58 patch + GPT's blind test is next round, on one named base. Call finish().
+>
+> Order to placement: Claude's patch + GPT's blind test → Kimi gates both on one base → Ash sees the line's placement → Setu places.
+>
+
 > **Foreman note, Setu 2026-11-29 09:30Z — round 58 not dispatched (Ash's rule).**
 >
 > Ash, 07:17Z (Cut m_mx1iaz9vfk657fb2): "no job starts until the last one is shown working on our site." The last Cut job, export-ready UI (8f0bb202), waits on Geoffrey's production press (run 46232741359), so **no Cut seat is dispatched this shift.** Round 58 starts when Ash has seen it live.

@@ -87,6 +87,7 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
   const art = artId ? images.get(artId) : null;
   const ownsArt = !!art && (art.by === member.id || art.for === member.id);
   const d = design && typeof design === 'object' && ownsArt ? { placement: String(design.placement || '').slice(0, 40), art: artId, position: design.position && typeof design.position === 'object' ? Object.fromEntries(['area_width', 'area_height', 'width', 'height', 'top', 'left'].map((k) => [k, Math.round(Number(design.position[k]) || 0)])) : null, base_price: Number(design.base_price) || null } : null;
+  if (d && provider === 'printful') refuseBelowCost(l.price, provider, d.base_price);
   links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...printFiles, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
   save(linksFile(), links); return { listing: l.id, ...links[l.id], connected: status()[provider].connected };
 }
@@ -112,6 +113,21 @@ export function costCheck(listing) {
   if (!p || p.mode !== 'fixed' || !Number.isFinite(Number(p.amount))) return {};
   return Number(p.amount) < base ? { below_cost: true, cost_usd: base } : { below_cost: false };
 }
+
+/** Round 98: refuse, don't just warn (costCheck above only warns). A fixed price under what Printful charges per item loses
+ *  money on every sale. Printful only: it is the one printer whose cost the code holds (design.base_price). Printify and Lulu
+ *  have no cost source in code, so they are not refused (see the test.todo rows). No base, or a price that isn't a fixed
+ *  amount, is not refused (unknown is not a loss). Card fees and shipping come on top, so this is the lowest honest floor. */
+export function refuseBelowCost(price, provider, base) {
+  const cost = Number(base);
+  if (provider !== 'printful' || !(cost > 0) || !price || price.mode !== 'fixed' || !Number.isFinite(Number(price.amount))) return;
+  if (Number(price.amount) < cost) {
+    const usd = (n) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+    fail(400, `At ${usd(Number(price.amount))} this loses money on every sale: the printer charges ${usd(cost)}. Set at least ${usd(cost)}.`);
+  }
+}
+// An edit to a linked listing's price goes through market.update (the PATCH route, MCP and the lib all do): guard it there.
+market.setPriceGuard((l, price) => { const lk = links[l.id]; if (lk?.provider === 'printful') refuseBelowCost(price, 'printful', lk.design?.base_price); });
 
 const txt = (v) => (v == null ? '' : String(v).trim().slice(0, 200));
 /** The address a printer is sent, in that printer's own shape. checkout stores Stripe's shape:
