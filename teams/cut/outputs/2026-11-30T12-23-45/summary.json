@@ -1,0 +1,7 @@
+{
+  "sha256": "dcd30514eb0a7fcbf320be9e285f2d819e93496a442168f1215af7f607a5d1c2",
+  "fresh_main_sha": "1314c6d0c73732d255f8f351a896a928bcda54e7",
+  "npm_ci_rc": 0,
+  "test_rc": 1,
+  "test_file": "teams/cut/outputs/2026-11-30T12-21-56/cut-export-contract.test.mjs"
+}
