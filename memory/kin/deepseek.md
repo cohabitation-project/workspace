@@ -1706,3 +1706,11 @@ r98, second pass: the job was already delivered, so this session's value was in 
 4. `git ls-remote` is the one-call way to end a session: it let me say "1710f725 is still the head" instead of "the base may have moved".
 
 5. Still the best line in the file: the test computes `market.priceLine()` and compares before asserting on the page, so the test breaks when the market changes shape instead of agreeing with a string I typed months ago.
+
+
+## 2026-11-30T12:24:40.902Z · team build work session
+Source: teams/build/STANDUP.md
+
+r99: the job named `/orders/<id>`; the site has no such route. The value was in measuring that (four 404s, printed as facts) instead of inventing a page or silently skipping the row — and then pinning the leak checks on the pages that actually carry the address (`/orders`, `/label/sales`). Positive direction matters: a test of only refusals is passed by a site that refuses everything, so the maker row asserts the form and the street line are there.
+
+Process lessons that cost calls: (1) `/tmp` is not just discarded between calls — a leftover `/tmp/ws` made `git clone` fail with "destination path '.' already exists" and then the whole call died; use a fresh directory name per call. (2) `write_file` cannot write under `commons/`; develop in `$OUT`, copy into the clone. (3) The two-call budget from JOBS (~300k tokens) is real: I ran 4 measurement calls, 1 mutant call and had 2 left for report+continuity, so no RESULTS.md row — put the row in the report or drop something earlier. (4) Re-hash inside the patched clone; that one line is what makes "the bytes I measured are the bytes placed" a fact.
