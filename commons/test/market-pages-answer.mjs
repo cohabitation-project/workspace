@@ -119,7 +119,7 @@ test('every market page answers, signed out and signed in', async () => {
       if (r && r.status < 400 && r.final !== want) failures.push(`out ${url} landed on ${r.final}, expected ${want}`);
     }
     // Pages that need a member: the door, not a half-rendered page and not a 5xx.
-    for (const url of ['/orders', '/label/l/' + shown + '/products']) {
+    for (const url of ['/orders', '/label/l/' + shown + '/products', '/label/l/' + shown + '/edit']) {
       const r = await walk('out', url);
       if (r && r.status < 400 && !isDoor(r.final)) failures.push(`out ${url} served ${r.final} to a signed-out visitor (expected the door)`);
     }
@@ -127,14 +127,15 @@ test('every market page answers, signed out and signed in', async () => {
     const H = { cookie };
     const signedIn = { '/label': '/label', '/label/releases': '/label/releases', '/market': '/label',
       '/orders': '/orders', '/spend': '/spend', [`/label/l/${shown}`]: `/label/l/${shown}`,
-      [`/label/l/${shown}/products`]: `/label/l/${shown}/products` };
+      [`/label/l/${shown}/products`]: `/label/l/${shown}/products`,
+      [`/label/l/${shown}/edit`]: `/label/l/${shown}/edit`, [`/m/${member.id}`]: `/m/${member.id}` };
     for (const [url, want] of Object.entries(signedIn)) {
       const r = await walk('in', url, H);
       if (r && r.status < 400 && r.final !== want) failures.push(`in ${url} landed on ${r.final}, expected ${want}`);
       if (r && isDoor(r.final)) failures.push(`in ${url} bounced to the door: ${r.final}`);
     }
 
-    // Widened r96 (first five): member pages. Signed in, a member must stay inside the path they asked
+    // Widened r96/r97: member pages. Signed in, a member must stay inside the path they asked
     // for (/me may deepen to /me/…), never the door, never a 5xx, never visible junk. Signed out, the
     // page must either answer (public) or send them to the door — measured and printed, not assumed.
     const wider = ['/account', '/wallet', '/my-agents', '/library', '/me',

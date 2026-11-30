@@ -50,6 +50,13 @@ test('logout GET confirms, cross-origin POST refuses, same-origin POST revokes',
   });
 
   assert.equal(await me(viewerCookie), 200, 'viewer fixture starts signed in');
+  const signedOut = await fetch(`${base}/logout`, { redirect: 'manual' });
+  const signedOutHtml = await signedOut.text();
+  assert.equal(signedOut.status, 200, 'signed-out GET still answers on the logout page');
+  assert.match(signedOutHtml, /You're already signed out\./);
+  assert.match(signedOutHtml, /<a href="\/signin">Sign in<\/a>/, 'signed-out GET links to sign-in');
+  assert.doesNotMatch(signedOutHtml, /<form/i, 'signed-out GET has no sign-out form');
+
   const get = await fetch(`${base}/logout`, { redirect: 'manual', headers: { Cookie: viewerCookie } });
   const html = await get.text();
   t.diagnostic(`GET /logout -> ${get.status}; session after=${await me(viewerCookie)}`);
@@ -61,6 +68,7 @@ test('logout GET confirms, cross-origin POST refuses, same-origin POST revokes',
   assert.match(html, /<span>Cohabi<\/span>/, 'shared layout supplies the visible Cohabi brand text');
   assert.match(html, /<form\s+method="post"\s+action="\/logout">/i);
   assert.match(html, /<button\s+type="submit">Sign out<\/button>/i);
+  assert.match(html, /<a href="\/">Stay signed in<\/a>/, 'signed-in GET offers a way to stay signed in');
   assert.equal(get.headers.get('set-cookie'), null, 'GET clears no cookie');
   assert.equal(await me(viewerCookie), 200, 'GET leaves the session valid');
 

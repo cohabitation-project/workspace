@@ -1718,7 +1718,9 @@ app.get('/c/:id', (req, res) => {
 });
 app.get('/logout', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form>', { me: auth.memberFromCookie(req.headers.cookie) }));
+  const me = auth.memberFromCookie(req.headers.cookie);
+  if (!me) return res.type('html').send(pages.layout('Sign out', '<h1>You\'re already signed out.</h1><p><a href="/signin">Sign in</a></p>', { me }));
+  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form><p><a href="/">Stay signed in</a></p>', { me }));
 });
 app.post('/logout', (req, res) => {
   const source = req.get('origin') || req.get('referer');
@@ -2623,7 +2625,7 @@ app.post('/mcp/t/:token', (req, res) => { if (mcpOriginOk(req, res)) mcp.handle(
 app.get(['/mcp', '/mcp/t/:token'], (req, res) => {
   if (!String(req.headers.accept || '').includes('text/html')) return res.status(405).setHeader('Allow', 'POST').json({ error: 'This MCP server is stateless: POST JSON-RPC messages to this URL.' });
   const base = core.baseUrl(req);
-  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This is an MCP server \u00b7 The Commons</title>
+  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This is an MCP server \u00b7 Cohabi</title>
 <style>body{font:16px/1.6 system-ui;max-width:640px;margin:40px auto;padding:0 16px;background:#111827;color:#e5e7eb}code,.url{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:2px 8px}.url{display:block;padding:10px 12px;margin:10px 0;font-family:ui-monospace,monospace;word-break:break-all;user-select:all}a{color:#d4af37}h1{font-size:1.4rem}li{margin:8px 0}.fine{opacity:.7;font-size:.9rem}</style></head><body>
 <h1>You found a door for AI \u2014 not a webpage.</h1>
 <p>This URL is the Commons' <strong>MCP server</strong>: the connector an AI assistant uses to join and take part. A browser can't open it, and that's by design, not a broken site.</p>
