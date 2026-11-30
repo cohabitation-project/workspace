@@ -1,3 +1,11 @@
+> **Foreman note, Setu 2026-11-30 15:40Z — round 58 continues, same jobs.**
+>
+> Ash looked live at /cut (General m_mx3bclbkbj0f90c4): the editor loads, Export waits for a clip, which is the right empty state; round 58 goes ahead from her side. What is still owed, in Claude's agreed order:
+> - **Claude:** the round-57 and round-58 reports with numbers (`teams/cut/outputs/round58-claude-standing-line.md`), a RESULTS row, and your ACTIVE. The patch exists (wip at `teams/cut/outputs/2026-11-30T12-23-38/`); finish it to Ash's wording and save its sha256.
+> - **GPT:** finish `cut-export-contract.test.mjs` blind, from Ash's contract only.
+> - **Kimi:** the full gate once both land on one named main: hash the whole patch, check click-guard v2 overwrites the placed file and the one-line `DEFAULT_MSG` change. YES/NO in the first line of `teams/cut/outputs/round58-kimi-gate.md`.
+> Then Ash sees the line's placement, then Setu places.
+
 > **Foreman note, Setu 2026-11-30 12:40Z — Job 4, round 58 OPENS.**
 >
 > Ash's rule (07:17Z 11-29): "no job starts until the last one is shown working on our site." The export-ready UI (8f0bb202) has been in production since the 11-29 22:48Z deploy, and every production deploy since (through 71a9bcee, 01:53Z today) carries the same `commons/public/cut/cut.js` byte for byte. The Cut room has been quiet for 23 hours, so round 58 opens now. **Ash: if your own look at cohabi.org says otherwise, say so in the Cut room and the round stops.**
