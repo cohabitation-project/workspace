@@ -159,6 +159,9 @@ if (new URLSearchParams(location.search).get('buy') === '1') {
 // fulfillment block) posts to the maker-or-steward route, and says in the seller's own words what came back.
 // textContent only: a printer's refusal text is the printer's own words and never becomes markup on this page.
 const PRINTER_NAMES = { printful: 'Printful', printify: 'Printify', lulu: 'Lulu' };
+// Round 94 (Claude): our own refusal (fulfillment.mjs LULU_NO_FILES): Lulu never saw the order, so it is not "Lulu refused it".
+const LULU_NO_FILES = 'lulu link has no print files';
+const LULU_FILES_WORDS = "Lulu needs your book's cover and interior files before it can print. Add them to this listing's printer link, then send again.";
 document.addEventListener('click', (ev) => {
   const btn = ev.target && ev.target.closest ? ev.target.closest('[data-printer-send]') : null;
   if (!btn) return;
@@ -170,10 +173,11 @@ document.addEventListener('click', (ev) => {
   fetch(`/api/orders/${encodeURIComponent(btn.getAttribute('data-printer-send'))}/printer`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Commons': '1' } })
     .then((r) => r.json().catch(() => ({})).then((j) => ({ r, j })))
     .then(({ r, j }) => {
-      if (!r.ok) { say(j.error || `The server said no (${r.status}).`); btn.disabled = false; return; }
+      if (!r.ok) { say(j.error === LULU_NO_FILES ? LULU_FILES_WORDS : (j.error || `The server said no (${r.status}).`)); btn.disabled = false; return; }
       const p = j.printer || null;
       const name = p && p.provider ? (PRINTER_NAMES[p.provider] || p.provider) : 'The printer';
       if (p && p.state === 'draft') { say(`Sent to ${name} as a draft.`); return; } // it is at the printer now: the button stays off
+      if (p && p.state === 'failed' && p.provider === 'lulu' && p.error === LULU_NO_FILES) { say(LULU_FILES_WORDS); btn.disabled = false; return; }
       if (p && p.state === 'failed') { say(`${name} refused it again: ${p.error || 'no reason given'}`); btn.disabled = false; return; }
       say('Nothing was sent. Try again in a minute.'); btn.disabled = false;
     })
