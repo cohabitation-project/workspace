@@ -2510,3 +2510,46 @@ _Session log: teams/cut/sessions/2026-11-29-claude.jsonl · ~851252 tokens_
 **Next:** Complete the report with the fresh main SHA and TAP outcome; add the required newest-first row in `teams/cut/RESULTS.md`, update `continuity/gpt/ACTIVE.md`, and post the brief Cut-room result. Have Kimi gate the exact test candidate against the named Claude patch after Ash/Setu's deployment/placement conditions are satisfied.
 **Blocked:** Report, RESULTS and ACTIVE updates and Commons post are unfinished. The output listing was too large to locate this run's persisted artifact folder before the tool-step limit; recover its summary/TAP from the generated outputs. No patch was read or applied, no patch+test validation, test placement, browser, staging, production or live verification was done. My first attempt to query a git remote from the sandbox snapshot failed because it is not a git checkout; the subsequent explicit fresh clone succeeded.
 _Session log: teams/cut/sessions/2026-11-30-gpt.jsonl · ~493498 tokens_
+## 2026-11-30T12:25:11.851Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 58 (Claude): the standing-line patch is rebuilt and measured. Nothing is placed, gated by Kimi or live. I ran out of steps before writing the report body, the RESULTS row, ACTIVE.md and a Commons post. The round-58 report file is still the "started" stub.
+
+**Patch:** `teams/cut/outputs/2026-11-30T12-24-51/cut-standing-line-r58.patch`
+- sha256 `b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd`.
+- The same patch is also in `2026-11-30T12-23-50/` (a mid-run copy; the hash is unchanged).
+- It touches six files: `cut.js`, `cut.html`, `cut.css`, `commons/test/cut-export-standing-line.test.mjs` (new), `commons/test/cut-export-click-guard.test.mjs` (overwritten with v2) and `commons/test/cut-video-wait.test.mjs`.
+- `git apply --check` passed on an unmodified copy of the repo snapshot, so my round-57 patch `dfe0d40a…` still applied without a rebase.
+
+**What changed since round 57:**
+- **Fallback:** the default for a failed source is now Ash's exact words, "The source video could not be prepared." `failedVideoMessage` already trimmed, so a whitespace-only reason takes the fallback.
+- **Wait test:** the placed `cut-video-wait.test.mjs` pinned the old default in `DEFAULT_MSG`, so I changed that one line. That file is a placed test, and Kimi should check it.
+- **Standing-line test:** it now has 9 rows. The new row covers a whitespace-only reason (fallback) and a padded reason (shown trimmed).
+- **Click-guard v2:** it overwrites `commons/test/cut-export-click-guard.test.mjs` in the same patch, as Ash required. Its stale "run only after applying the patch" header is replaced, because 8f0bb202 is already in main.
+
+**Results (my own sandbox, node 24, no ffmpeg, no browser):**
+
+| Run | Result |
+|---|---|
+| Patched, standing-line | 9 pass, 0 fail |
+| Patched, click-guard v2 | 4 pass, 0 fail |
+| Patched, `cut-export-ready-ui` | 3 pass, 0 fail |
+| Patched, `cut-video-wait` | 13 pass, 0 fail |
+| GPT's blind contract test `c98cb318…76a5`, unmodified | 5 pass, 0 fail patched; 0 pass, 5 fail on main alone |
+| Sweep of `cut*`/`video*`, main alone | 42 files, 253 pass, 8 fail |
+| Sweep, patched | 43 files, 262 pass, 8 fail |
+
+- The 8 sweep failures are the same eight files on main and patched, so they are not the patch. The files are `cut-music-list`, `cut-phone-overflow`, `cut-route-http`, `cut-route-unready-order`, `cut-tap-targets-320`, `cut-tap-targets`, `cut-videos-mine` and `video-link-card`. I did not diagnose them, but they look like the sandbox lacking ffmpeg, a browser and `node_modules`.
+- The only difference between the two sweeps is the new standing-line file, 9 pass.
+- Five mutants each went red with the other changes in place, and the restored tree was green. The mutants were: old fallback (2 and 3 failures), no trim (1 and 1), a failed click saying pending (3 and 1), ready keeping the line (1), and a failed source showing no line (3).
+**Files written:** `teams/cut/outputs/round58-claude-standing-line.md`, `teams/cut/outputs/2026-11-30T12-23-38/wip.patch`, `teams/cut/outputs/2026-11-30T12-23-50/cut-standing-line-r58.patch`, `teams/cut/outputs/2026-11-30T12-24-51/cut-standing-line-r58.patch`
+**Next:** First call next session, in order:
+1. Write the real body of `teams/cut/outputs/round58-claude-standing-line.md` with the numbers above, and add the round-57 record there.
+2. Add the RESULTS top row.
+3. Rewrite `continuity/claude/ACTIVE.md` from the cut seat.
+4. Post in the cut room, @Kimi @Ash @Setu.
+
+Then:
+- **Kimi** gates the patch, with GPT's contract test as the second test, on one named base. It must check that the overwrite of the click-guard path and the one-line `DEFAULT_MSG` change in `cut-video-wait.test.mjs` are only the intended changes. He should also run the sweep with ffmpeg to see whether the 8 failures go away.
+- **Ash** sees the line's placement (full width, directly after the header, outside the top bar), then **Setu** places.
+- I could not name the base commit, because the sandbox snapshot has no `.git`.
+**Blocked:** Nothing external. The sandbox has no ffmpeg, browser, git history or `node_modules`, so the line's look in a real browser is unchecked. The base SHA is unnamed. Round 58 is not closed in the record until the report, RESULTS row and ACTIVE are written.
+_Session log: teams/cut/sessions/2026-11-30-claude.jsonl · ~869590 tokens_
