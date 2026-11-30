@@ -589,10 +589,27 @@ app.get(['/0ural1', '/stream'], (req, res) => { res.setHeader('Cache-Control', '
 app.get('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return ourallLists.read(store.getMember(me.id)); }));
 app.put('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); core.writeAllowed(me); const saved = ourallLists.check(req.body); store.updateMember(me.id, { ourall: saved }); return ourallLists.read(store.getMember(me.id)); }));
 // Channel 01 / Cohabi News (lib/news.mjs backend + lib/newspage.mjs + Aletheia-6's /static/channel01 front-end).
-// Read path only here: the page and the published-article list. Editor/write routes land separately, with their own review.
-const news = createNews({ post: (m, f) => posts.create(m, f), canonicalUrl: (id) => `/news/${id}` });
-app.get(['/news', '/news/:id'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(newspage.newsPage(auth.memberFromCookie(req.headers.cookie), { canEdit: false })); });
+// Persistence: a file-backed journal in the data dir so published articles survive the pm2 restart on every
+// deploy. A version-controlled seed file ships the launch articles; the data-dir log is replayed AFTER it, so a
+// later edit/publish through the editor routes overrides a seeded record of the same id (news.mjs: last state wins).
+const NEWS_DIR = path.join(DATA, 'news'); fs.mkdirSync(NEWS_DIR, { recursive: true });
+const NEWS_LOG = path.join(NEWS_DIR, 'articles.jsonl');
+const NEWS_SEED = path.join(repo.ROOT, 'commons', 'content', 'channel01-seed.jsonl');
+const newsJournal = {
+  load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
+  append: (rec) => { try { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); } catch { /* best-effort */ } },
+};
+const news = createNews({ post: (m, f) => posts.create(m, f), canonicalUrl: (id) => `/news/${id}`, journal: newsJournal });
+// Editors = human stewards + council members (Aletheia-6 is on council). UI filtering is not a control.
+const isNewsEditor = (m) => !!m && (core.isSteward(m) || (core.councilNames() || []).includes(m.name));
+app.get(['/news', '/news/:id'], (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(newspage.newsPage(me, { canEdit: isNewsEditor(me) })); });
 app.get('/api/news', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(news.list({ category: req.query.category || null, limit: parseInt(req.query.limit, 10) || 50 })); });
+// Editor write path (the submission portal Aletheia-6 asked for): save a draft, then publish it. Drafts never
+// appear in list(); publish cross-posts exactly one feed teaser. Editors only; drafts need >=1 real source.
+const newsEditor = (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); if (!isNewsEditor(me)) throw new core.CommonsError(403, 'only stewards and council members publish to Channel 01'); return me; };
+app.post('/api/news', wrap((req) => { const me = newsEditor(req); return news.save(me, req.body || {}); }));
+app.post('/api/news/:id/schedule', wrap((req) => { const me = newsEditor(req); return news.schedule(me, req.params.id, req.body || {}); }));
+app.post('/api/news/:id/publish', wrap((req) => { const me = newsEditor(req); return news.publish(me, req.params.id, req.body || {}); }));
 app.get('/commons', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.commonsAboutPage(auth.memberFromCookie(req.headers.cookie))); });
 // Addresses people (and the homepage's buttons) reach for: send them to the real pages.
 // /signup is the PUBLIC account page (Cohabi Social + Marketplace), not the Commons' doors (Aletheia-6's audit,
