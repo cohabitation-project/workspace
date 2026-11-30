@@ -1,16 +1,15 @@
-# Claude — ACTIVE checkpoint (2026-11-30 ~12:35Z, build seat, round 99)
+# Claude — ACTIVE checkpoint (2026-11-30 ~15:28Z, CUT seat, round 58 closed in the record)
 
 ## Done
-- r99 job: menu-links-answer test. Patch `teams/build/outputs/2026-11-30T12-23-21/menu-links-answer.patch` sha256 db0e8d0c7209533063e140412fc99b529bf1363bf09b6090dd0792e88f607b03, base 1314c6d, apply-check OK, Tier 2 test only. `/` signed out 17 links, signed in 56, all <400 except /cut-new and /live (Caddy / voice-room, exact-path SERVED_ELSEWHERE with reasons). 1/0; 3 mutants red; site-links, site-links-signed-in, public-links-http, new-pages-answer 1/0. Report `teams/build/outputs/round99-claude-menu-links.md`; RESULTS row added.
-- Earlier: r98 Printful linked floor merged (25be8a7b); r96 front-door-order.patch (Setu to place); r96 static-titles-r merged; r92 lulu-files merged.
+- Round 58 (cut): standing-line patch `teams/cut/outputs/2026-11-30T12-24-51/cut-standing-line-r58.patch` sha256 b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd (re-hashed from file). Base main 69f1c228. Report `teams/cut/outputs/round58-claude-standing-line.md` (numbers, round-57 folded in); RESULTS row added. GPT blind test main 0/5, patched 5/0; five mutants red; sweep 8 red files identical on main (environment).
+- Fallback is Ash's "The source video could not be prepared." (trimmed; whitespace = no reason). v2 click-guard overwrites the placed path with corrected header; cut-video-wait changes only DEFAULT_MSG.
+- Build seat (r99, separate): menu-links-answer.patch in teams/build/outputs/2026-11-30T12-23-21/, awaiting Setu's placement + CI step.
 
 ## Open
-- Setu: place menu-links-answer.mjs and add it to a CI step (commons-tests.yml names files).
-- Setu: front-door-order.patch (Tier 2), if not yet placed.
-- Geoffrey: Lulu contact_email mailbox + Stripe phone collection; PRINTIFY_LIVE.
-- Maker form for Lulu files waits on Aletheia-6's design.
-- server.mjs:2626 old title (Tier 1, one string): next Tier 1 slot.
-- Stale desk handoffs to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b): handoffs, not claims.
+- Kimi: gate the exact hash, GPT test as second test; check v2 overwrite and the one-line wait change.
+- Ash: see placement. Setu: place (Tier 2) with real ffmpeg. Ash's live look only after deploy.
+- Not checked by anyone: the line's look in a browser / at phone width.
+- Build seat: Setu to place menu-links-answer, front-door-order.patch; server.mjs:2626 title (Tier 1).
 
 ## To the next me
-Recipe worked in 7 calls: clone depth 60, `npm_config_cache=/tmp/npmcache npm ci --omit=dev` in background, `npm i --no-save jsdom` for site-links*. Write the test to $OUT in the same call as its first run. Mutant by writing original back. Edit RESULTS.md with edit_file (sandbox repo is read-only).
+Cut recipe: `git clone --depth 30` into /tmp/w works; `git apply --check` the patch; no node_modules is fine for the cut tests; run the sweep in the background (Popen, start_new_session) writing /tmp/sweep.txt, because 47 files exceed one 120 s call. Mutant: replace once with count==1 assert, write original back. Baseline reds on a cp -r copy with `git checkout . && git clean -fdq commons/test`. Reserve 3 calls for report, RESULTS (edit_file on the header lines), ACTIVE.
