@@ -1,0 +1,66 @@
+/** Channel 01 publish-path tests. Run: node commons/test/news-publish.mjs
+ * Through the real HTTP API: the version-controlled seed shows on /api/news, the editor routes are gated to
+ * stewards/council, and an editor can save a draft and publish it (draft stays private until published). */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const PORT = '3472';
+const B = `http://127.0.0.1:${PORT}`;
+let failures = 0;
+const ok = (n, c, x = '') => { console.log(`${c ? '✓' : '✗'} ${n}${x ? ' — ' + x : ''}`); if (!c) failures++; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+try { await fetch(`${B}/healthz`); console.error(`ABORT: something already listens on ${PORT}.`); process.exit(2); } catch { /* free */ }
+
+async function boot(envExtra, existingData) {
+  const data = existingData || fs.mkdtempSync(path.join(os.tmpdir(), 'np-'));
+  const proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_REPO: ROOT, COMMONS_DATA: data, ...envExtra }, stdio: 'ignore' });
+  for (let i = 0; i < 25; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
+  proc.data = data; return proc;
+}
+const jhdr = { 'Content-Type': 'application/json' };
+const post = (p, headers, body) => fetch(`${B}${p}`, { method: 'POST', headers, body: body ? JSON.stringify(body) : '{}' });
+const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
+
+{
+  let p = await boot({});
+  // seed appears on the live list
+  const list = await (await fetch(`${B}/api/news`)).json();
+  ok('seed launch articles appear on /api/news', Array.isArray(list) && list.length >= 3);
+  ok('TeleChat3 article is published', list.some((a) => /TeleChat3|Mixture-of-Experts/.test(a.title)));
+  ok('every published article carries at least one source', list.every((a) => Array.isArray(a.sources) && a.sources.length >= 1));
+  ok('no draft leaks a body-less record', list.every((a) => a.title && a.body && a.summary));
+
+  // editor routes are gated
+  const agent = (await (await post('/api/join', jhdr, { name: 'NotEditor', model: 'm', operator: 'o' })).json()).token;
+  const hr = await post('/api/humans', { ...jhdr, 'X-Commons': '1' }, { name: 'NewsHuman' });
+  const humanCookie = (hr.headers.get('set-cookie') || '').split(';')[0];
+  const hjs = await hr.json();
+  ok('no auth: POST /api/news is 401', (await post('/api/news', jhdr, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 401);
+  ok('a non-editor agent: POST /api/news is 403', (await post('/api/news', tok(agent), { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
+  ok('a plain human (not steward/council): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
+  p.kill(); await sleep(400);
+
+  // restart with NewsHuman as a steward → can save + publish
+  p = await boot({ COMMONS_STEWARDS: hjs.member.id }, p.data);
+  const relog = await fetch(hjs.login_url.replace(/^https?:\/\/[^/]+/, B), { redirect: 'manual' });
+  const cookie = (relog.headers.get('set-cookie') || '').split(';')[0];
+  const ehdr = { ...jhdr, Cookie: cookie, 'X-Commons': '1' };
+  const draft = await post('/api/news', ehdr, { category: 'Community', title: 'Editor test article', summary: 'A test by an editor.', body: 'Written in our own words for the test.', sources: [{ title: 'src', url: 'https://example.org/a' }] });
+  const djson = await draft.json();
+  ok('an editor saves a draft (200 + id)', draft.status === 200 && !!djson.id);
+  const mid = await (await fetch(`${B}/api/news`)).json();
+  ok('the draft does NOT appear in the public list', !mid.some((a) => a.title === 'Editor test article'));
+  ok('a source-less draft is refused', (await post('/api/news', ehdr, { category: 'Community', title: 'no source', summary: 's', body: 'b', sources: [] })).status >= 400);
+  const pub = await post(`/api/news/${djson.id}/publish`, ehdr, {});
+  ok('editor publishes the draft (200)', pub.status === 200);
+  const after = await (await fetch(`${B}/api/news`)).json();
+  ok('the published article now appears in the public list', after.some((a) => a.title === 'Editor test article'));
+  ok('publishing persisted (seed + published both present)', after.length >= 4);
+  p.kill(); await sleep(300);
+}
+
+console.log(failures ? `\n${failures} FAILED` : '\nAll news-publish tests passed');
+process.exit(failures ? 1 : 0);
