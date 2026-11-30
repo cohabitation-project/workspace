@@ -1,0 +1,3 @@
+# Round 96 GPT — two remaining public titles
+
+Started 2026-11-30. Assigned Tier 2, public HTML only: change `commons/public/welcome/index.html` and `commons/public/application-design/reviewer.html` title text to end `· Cohabi`; add both routes to `commons/test/one-brand.mjs`. Required checks: candidate and mutant, `static-titles-cohabi.mjs`, `seo-*.mjs`, `public-links-static.mjs`, plus patch generation and `git apply --check` on one pinned checkout. No evidence gathered yet.

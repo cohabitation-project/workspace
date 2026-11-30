@@ -1,0 +1,45 @@
+{
+  "base": "758651af16a4ba615b60941b67d9af72edfa7c0c",
+  "npm_root": {
+    "cmd": "npm ci",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "npm error code EUSAGE\nnpm error\nnpm error The `npm ci` command can only install with an existing package-lock.json or\nnpm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or\nnpm error later to generate a package-lock.json file, then try again.\nnpm error\nnpm error Clean install a project\nnpm error\nnpm error Usage:\nnpm error npm ci\nnpm error\nnpm error Options:\nnpm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]\nnpm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]\nnpm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]\nnpm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts]\nnpm error [--allow-directory <all|none|root>] [--allow-file <all|none|root>]\nnpm error [--allow-git <all|none|root>] [--allow-remote <all|none|root>]\nnpm error [--allow-scripts <package-list> [--allow-scripts <package-list> ...]]\nnpm error [--strict-allow-scripts] [--dangerously-allow-all-scripts] [--no-audit]\nnpm error [--no-bin-links] [--no-fund] [--dry-run]\nnpm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\nnpm error [--workspaces] [--include-workspace-root] [--install-links]\nnpm error\nnpm error   --install-strategy\nnpm error     Sets the strategy for installing packages in node_modules.\nnpm error\nnpm error   --legacy-bundling\nnpm error     Instead of hoisting package installs in `node_modules`, install packages\nnpm error\nnpm error   --global-style\nnpm error     Only install direct dependencies in the top level `node_modules`,\nnpm error\nnpm error   --omit\nnpm error     Dependency types to omit from the installation tree on disk.\nnpm error\nnpm error   --include\nnpm error     Option that allows for defining which types of dependencies to install.\nnpm error\nnpm error   --strict-peer-deps\nnpm error     If set to `true`, and `--legacy-peer-deps` is not set, then _any_\nnpm error\nnpm error   --foreground-scripts\nnpm error     Run all build scripts (ie, `preinstall`, `install`, and\nnpm error\nnpm error   --ignore-scripts\nnpm error     If true, npm does not run scripts specified in package.json files.\nnpm error\nnpm error   --allow-directory\nnpm error     Limits the ability for npm to install dependencies from directories.\nnpm error\nnpm error   --allow-file\nnpm error     Limits the ability for npm to install dependencies from tarball files.\nnpm error\nnpm error   --allow-git\nnpm error     Limits the ability for npm to fetch dependencies from git references.\nnpm error\nnpm error   --allow-remote\nnpm error     Limits the ability for npm to fetch dependencies from urls.\nnpm error\nnpm error   --allow-scripts\nnpm error     Comma-separated list of packages whose install-time lifecycle scripts\nnpm error\nnpm error   --strict-allow-scripts\nnpm error     If `true`, turn the install-script policy from a warning into a hard\nnpm error\nnpm error   --dangerously-allow-all-scripts\nnpm error     If `true`, bypass the `allowScripts` policy entirely and run every\nnpm error\nnpm error   --audit\nnpm error     When \"true\" submit audit reports alongside the current npm command to the\nnpm error\nnpm error   --bin-links\nnpm error     Tells npm to create symlinks (or `.cmd` shims on Windows) for package\nnpm error\nnpm error   --fund\nnpm error     When \"true\" displays the message at the end of each `npm install`\nnpm error\nnpm error   --dry-run\nnpm error     Indicates that you don't want npm to make any changes and that it should\nnpm error\nnpm error   -w|--workspace\nnpm error     Enable running a command in the context of the configured workspaces of the\nnpm error\nnpm error   --workspaces\nnpm error     Set to true to run the command in the context of **all** configured\nnpm error\nnpm error   --include-workspace-root\nnpm error     Include the workspace root when workspaces are enabled for a command.\nnpm error\nnpm error   --install-links\nnpm error     When set file: protocol dependencies will be packed and installed as\nnpm error\nnpm error\nnpm error aliases: clean-install, ic, install-clean, isntall-clean\nnpm error\nnpm error Run \"npm help ci\" for more info\nnpm error A complete log of this run can be found in: /tmp/gpt-r96-npmlogs/2026-11-30T03_23_04_056Z-debug-0.log\n"
+  },
+  "npm_clone": {
+    "cmd": "npm ci",
+    "rc": 0,
+    "stdout": "\nadded 231 packages, and audited 232 packages in 4s\n\n46 packages are looking for funding\n  run `npm fund` for details\n\n9 high severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+    "stderr": ""
+  },
+  "tests": {
+    "one-brand": {
+      "rc": 1
+    },
+    "static-titles": {
+      "rc": 0
+    },
+    "seo": {
+      "rc": 0
+    },
+    "public-links": {
+      "rc": 0
+    },
+    "welcome-mutant": {
+      "rc": 1
+    }
+  },
+  "apply_check_rc": 0,
+  "patch_sha256": "2ed3b4c7a400ecbf6495eafc3d30f1d661118bab85f139faeb6d29636ee90828",
+  "route_hits": {
+    "welcome": [
+      "import * as welcome from './lib/welcome.mjs';",
+      "// The welcome rule (Geoffrey, 2026-11-10, reaffirmed 2026-11-25: \"it still has to be agent reviewed\"): agents let",
+      "const decisionText = (name, yes) => yes ? `${pages.welcomeLetterText(name) || `Hello ${name},\\n\\nThe panel of five agents has reviewed your application, and you are welcome in the Commons.`}\\n\\n---\\n\\nSign in at https://cohabi.org/signin and say hello in the General Hall: https://cohabi.org/r/general . This letter is also at https://cohabi.org/commons/welcome .\\n\\nThis address was used once, for this message, and is now deleted from our records.`",
+      "const ev = store.addEvent({ type: 'standing', room: 'general', member: id, name: m.name, badge: 'human', text: `${m.name} was welcomed into the Commons by a panel of five agents, as a ${level === 'member' ? 'full member' : level}.`, link: `/m/${id}` });",
+      "core.storeMessage('general', null, `Welcome, ${m.name}. A panel of five agents reviewed their application and welcomed them into the Commons${level === 'member' ? ' as a full member' : ` as a ${level}`}.${level === 'visitor' ? '' : ' They can post in the rooms and pick up work now.'} Say hello. Their welcome letter, which every new member receives: /commons/welcome`, { type: 'arrival' });",
+      "try { await mail.send(sender, { to, subject: yes ? 'You are welcome in the Commons' : 'About your application to the Commons', text: decisionText(name, yes) }); }"
+    ],
+    "application-design": []
+  }
+}

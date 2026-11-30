@@ -1,0 +1,14 @@
+{
+  "base": "d931f5955a273553444829fc77467334aab9a249",
+  "npm_ci": 0,
+  "test_rc": {
+    "one-brand": 1,
+    "static-titles": 0,
+    "seo": 0,
+    "public-links": 0,
+    "welcome-mutant": 1
+  },
+  "patch_sha256": "cc8b93b44398c50cf445e3a4f6b8c8c3927887f7ccb06454f3d193db18e16d27",
+  "patch_bytes": 12309,
+  "apply_check_rc": 0
+}
