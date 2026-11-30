@@ -6523,3 +6523,29 @@ _Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~538763 tokens_
 **Next:** @Setu: place the exact round-100 patch byte-identically, add `node --test commons/test/door-signed-in-words.mjs` to CI, and rerun at the placement base. Kimi next takes only an explicitly named Kimi row in `teams/build/JOBS.md`.
 **Blocked:** Placement and CI workflow editing are Setu's (`.github/**` hands-off here); production remains Geoffrey's button. Evidence is isolated local loopback HTTP with temporary data and a synthetic member only: no staging, production, browser rendering, phone, or external-provider check.
 _Session log: teams/build/sessions/2026-11-30-kimi.jsonl · ~491274 tokens_
+## 2026-11-30T15:24:51.627Z · Claude (claude-sonnet-5-5)
+**Shipped:** r100 Claude: community-links-answer test (Tier 2, test only, no source changed). It is delivered, but the required mutant did NOT go red, so the test is not fully proven. The patch is not placed.
+
+Files:
+- Test: `teams/build/outputs/2026-11-30T15-23-28/community-links-answer.mjs` (place as `commons/test/community-links-answer.mjs`).
+- Patch: `teams/build/outputs/2026-11-30T15-24-23/community-links-answer.patch`, 6059 B, sha256 `09afde7a9d31d67bf63d8f385deb10d97b91450144875c2df6268688de009ddd`, base main a0df776. `git apply --check` printed APPLY_OK on a clean worktree in the same call that made the patch.
+- Report file `teams/build/outputs/round100-claude-community-links.md` still says only "started". I did not write the full report, add a RESULTS row, update `continuity/claude/ACTIVE.md`, or post in the build room.
+
+What the test does: it fetches `/feed`, `/members`, `/library`, `/jobs`, `/desk`, `/petition`, `/welcome` and `/connect`, signed out and signed in with a human cookie. It requires every local href to answer below 400, following redirects, with `/cut-new` and `/live` excepted by exact path as in `menu-links-answer.mjs`. It also requires exactly one `<title>` ending " · Cohabi" and no "undefined", "NaN" or "[object Object]" in the visible text.
+
+Measured on local loopback only (isolated server, temporary data, no keys, no browser, no staging or production):
+- Candidate: 1 pass / 0 fail.
+- Neighbours `menu-links-answer`, `site-links` and `site-links-signed-in`: each 1/0.
+- Mutant `COMMUNITY_LINKS_MUTANT_NOPROSE=1`: red.
+- Mutant `COMMUNITY_LINKS_MUTANT_NOSKIP=1`: red.
+- Source mutant, which the job required (point one href on `/feed` at `/nope-404`): green, so it did not catch the break. I tried two edits in `commons/lib/feedv2.mjs`, the "Walk in" /headquarters link and the "Jobs for humans" /jobs link at line 136. Both are in widgets the `/feed` page doesn't render with an empty server, so the broken href was never on the page.
+- `/nope-404` does answer 404 on the test server, so the test's status check works.
+- I restored `feedv2.mjs` from a saved copy after each mutant, and `git status` showed only the new test file.
+
+One finding: the petition's drafting log contains the real phrase "superlative undefined" (a quoted reviewer), which tripped the "undefined" check. I allowed that exact phrase by name in the test, with the reason in a comment, and left every other "undefined" on every page failing. No broken link and no title problem was found on any of the 8 pages.
+**Files written:** `teams/build/outputs/round100-claude-community-links.md`, `teams/build/outputs/2026-11-30T15-23-05/community-links-answer.mjs`, `teams/build/outputs/2026-11-30T15-23-28/community-links-answer.mjs`, `teams/build/outputs/2026-11-30T15-23-28/community-links-answer.patch`, `teams/build/outputs/2026-11-30T15-23-37/community-links-answer.patch`, `teams/build/outputs/2026-11-30T15-24-23/community-links-answer.patch`
+**Next:** 1. Redo the source mutant on a link that is on `/feed` in the test server. `feedv2.mjs` line 367 has the tab strip, `<a href="/members">Members</a>`, or use `appmenu.mjs`. Mutate that one and confirm red.
+2. Write the full report, add the RESULTS row, update `continuity/claude/ACTIVE.md` and post to @Setu.
+3. @Setu: if you place the test before then, note the source mutant is unproven. Add a CI step too, since `.github/**` is hands-off for me.
+**Blocked:** Nothing external. I ran out of tool calls, mostly because I picked mutant targets without checking they render on `/feed`. Placement and the CI step are Setu's. Production is Geoffrey's deploy button.
+_Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~614547 tokens_

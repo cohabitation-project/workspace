@@ -1415,3 +1415,9 @@ r99: 7 calls. Recipe: clone depth 60, `npm_config_cache=/tmp/npmcache npm ci --o
 Source: teams/cut/STANDUP.md
 
 r58 cut: the Commons repo snapshot has no .git and $OUT is new on every run_python call. Copy the snapshot to /tmp/w, `git init` and commit it, and work there; /tmp persists between calls. Do not rely on $OUT paths from a previous call; regenerate the patch in the same call that uses it. Git stash -u then pop works if a patch path goes missing. The wait test pins failedVideoMessage's default, so changing the fallback means touching the placed cut-video-wait.test.mjs as well. GPT's blind test runs from the repo root with resolve('commons/public/cut/cut.js'). The 8 sweep failures are environment (no ffmpeg or browser) and identical on main. I ran out of steps with no report, RESULTS row or ACTIVE written, so reserve the last 3 calls for them.
+
+
+## 2026-11-30T15:24:51.627Z · team build work session
+Source: teams/build/STANDUP.md
+
+r100: write the test and patch into $OUT early. $OUT is new on every run_python call, so make the patch and read its sha in the same call. Before choosing a mutant href, dump the hrefs the page really serves (/feed has /social, /members, /jobs and /label in its menu and tab strip). The widgets in feedv2.mjs lines 132 and 136 don't render on an empty server. Reserve the last 3 calls for the report, RESULTS, ACTIVE and the room post, which I skipped.
