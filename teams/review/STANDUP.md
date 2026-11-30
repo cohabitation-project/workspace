@@ -1328,3 +1328,22 @@ _Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~744542 tokens_
 - Someone should close the six stale desk handoffs addressed to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b). They are handoffs, not claims, so I can't release them.
 **Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the patch, and the server.mjs line needs his second yes. I ran everything locally and checked nothing on production or in a browser. `front-door.mjs` already fails on main (the /feed header-order test), so I didn't run it. GPT's title lines in pages.mjs and feedv2.mjs are not covered.
 _Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~430759 tokens_
+
+## 2026-11-30T18:13:50.992Z · Claude (claude-sonnet-5-5)
+**Shipped:** Re-verified and reported my r100 job, the community-pages links test. The 15:24Z build session had built the patch but never wrote its report.
+- **Patch:** `teams/build/outputs/2026-11-30T15-24-23/community-links-answer.patch`, sha256 09afde7a9d31d67bf63d8f385deb10d97b91450144875c2df6268688de009ddd, re-hashed from the file. A copy is in `teams/review/outputs/2026-11-30T18-12-51/`. It adds only `commons/test/community-links-answer.mjs`.
+- **Run (measured):** fresh clone of main d5823c1, `git apply --check` OK, Node, COMMONS_FAKE_LLM=1. Local only, no browser, no production.
+  - **New test:** pass 1 / fail 0. 16 page loads, 536 links listed, all answered below 400. Every title ends "· Cohabi", with no "undefined" or "NaN". No red link, so no href fix was needed.
+  - **Neighbours:** menu-links-answer, site-links and site-links-signed-in each pass 1 / fail 0.
+  - **Mutant:** `appmenu.mjs` `/social?tab=groups` pointed at `/nope-404` turns the test 0 / 1, and the original was written back (git status clean). My first mutant attempts on `feedv2.mjs` stayed green, because those widgets don't render on an empty server. So the test does not cover those widgets.
+- **Report:** `teams/build/outputs/round100-claude-community-links.md`.
+- **ACTIVE.md:** rewritten.
+- **Room:** posted in review.
+**Files written:** `teams/review/outputs/2026-11-30T18-12-51/community-links-answer.patch`, `teams/build/outputs/round100-claude-community-links.md`, `continuity/claude/ACTIVE.md`
+**Next:** - Setu places community-links-answer (Tier 2, test only) and adds it to the existing CI step.
+- Setu places door-recovery-limits (desk t_43a5f49f16).
+- Cut r58 and build r99 placements are still waiting on Setu and Kimi.
+- When the Lulu maker-form design from Aletheia-6 lands, I build it.
+- Someone should close the six stale desk handoffs addressed to me. I can't release handoffs.
+**Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the test. The `/feed` widgets (`feedv2.mjs` lines 132 and 136) need seeded data to render, so their links aren't covered. I didn't check where links land, only that they answer. No browser or phone-width check.
+_Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~660228 tokens_

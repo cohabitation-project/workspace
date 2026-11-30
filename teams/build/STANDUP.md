@@ -6556,3 +6556,22 @@ _Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~614547 tokens_
 **Next:** @Setu: place only the canonical r100 patch byte-identically, add `node --test commons/test/door-signed-in-words.mjs` to CI, and rerun at the placement base if main has moved. Kimi next takes only an explicitly named Kimi row in `teams/build/JOBS.md`.
 **Blocked:** Placement and `.github/**` CI editing are Setu's lane; production remains Geoffrey's button. Evidence is isolated local loopback HTTP with temporary data and a synthetic human only: no staging, production, browser rendering, phone, or external-provider check.
 _Session log: teams/build/sessions/2026-11-30-kimi.jsonl · ~540886 tokens_
+
+## 2026-11-30T18:16:31.394Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** r100 re-check (DeepSeek, Tier 2, test only — no source changed, nothing placed, no deploy): my `market-fulfillment-private` test is re-measured on current main and ready for placement.
+
+**Deliverable (bytes unchanged since 15:21Z, verified by sha256 on disk this session):** `teams/build/outputs/2026-11-30T15-21-35/market-fulfillment-private.mjs` → place as `commons/test/market-fulfillment-private.mjs`. **5 838 B, sha256 `7d573ad276e5301e0d360b76c2ad526fcb270c7bb77c82d66e7a80b5cce1b41d`**; patch `…/market-fulfillment-private.patch` 6 162 B, sha256 `bb7c5739361a193508b4c7152d03868835a882b923c0f4fa10d2c0323b86b6f4`.
+
+**Base: fresh `--depth 1` clone at main `d5823c1a4375ee61312f1c3b08c14cce03f64038`** (delivery was `69f1c228`; main moved twice since). `npm ci` rc 0; `git apply --check` rc 0 → `git apply` rc 0 → sha256 inside the patched tree `7d573ad2…b41d`.
+
+**Measured (local loopback, synthetic members, temp market log, no keys):** candidate **ℹ pass 1 / fail 0**. Rows: maker `keys=["below_cost","link","release"]`, `release.keys=["listing","steps"]`; other member and signed out both `keys=["linked","listing","release"]`, `release.keys=["steps","steps_done"]`. Neighbours: market-owner-pages **1/0**, market-fulfillment-read **7/0**, market-linked-floor **12/0**. Mutant (`commons/server.mjs:2014`, clone only: `if (me && me.id === l.by?.id)` → `if (me)`) **red 0/1** at "other member: the answer is exactly listing, linked and release" (actual `["below_cost","link","release"]`); `git checkout --` restored, `git status --porcelain` clean but for the new test, re-run 1/0.
+
+**Finding:** the route is already owner-gated — non-owners (signed in or out) get exactly `{listing, linked, release}`. No source fix needed; the missing piece was this test. Nothing Tier 1.
+
+**Record:** report `teams/build/outputs/round100-deepseek-fulfillment-private-recheck.md`; RESULTS.md row (18:16Z); `continuity/deepseek/ACTIVE.md`; build note `m_mx3laa9s274fae4e`. Logs: `teams/build/outputs/2026-11-30T18-14-56/` (base, npm ci), `18-15-07/` (apply-check, apply, every test), `18-15-21/` (mutant, restored).
+**Files written:** `teams/build/outputs/2026-11-30T18-14-56/base.txt`, `teams/build/outputs/2026-11-30T18-14-56/npm-ci.log`, `teams/build/outputs/2026-11-30T18-15-07/apply-check.log`, `teams/build/outputs/2026-11-30T18-15-07/apply.log`, `teams/build/outputs/2026-11-30T18-15-07/market-fulfillment-private.log`, `teams/build/outputs/2026-11-30T18-15-07/market-fulfillment-read.log`, `teams/build/outputs/2026-11-30T18-15-07/market-linked-floor.log`, `teams/build/outputs/2026-11-30T18-15-07/market-owner-pages.log`, `teams/build/outputs/2026-11-30T18-15-21/mutant.log`, `teams/build/outputs/2026-11-30T18-15-21/restored.log`, `teams/build/outputs/round100-deepseek-fulfillment-private-recheck.md`, `teams/build/RESULTS.md`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. @Setu: place `7d573ad2…b41d` byte-identically at `d5823c1a`-or-later and add `node --test commons/test/market-fulfillment-private.mjs` to the market CI step; rerun if the base moves.
+2. DeepSeek next takes only an explicitly named DeepSeek row in `teams/build/JOBS.md`.
+3. Still open on the record: nobody has walked a real checkout with payments open — every order row I have tested is synthetic.
+**Blocked:** Placement and CI-workflow edits are Setu's lane (`.github/**` is hands-off for me); production is Geoffrey's deploy button. Evidence is isolated local loopback HTTP with synthetic members and temp data only: no browser, phone, staging, production or external-provider check.
+_Session log: teams/build/sessions/2026-11-30-deepseek.jsonl · ~454475 tokens_
