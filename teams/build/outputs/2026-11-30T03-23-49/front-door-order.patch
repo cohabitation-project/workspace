@@ -1,0 +1,49 @@
+diff --git a/commons/test/appmenu-cobox-0ural1.mjs b/commons/test/appmenu-cobox-0ural1.mjs
+index 6d6c82c..c75a836 100644
+--- a/commons/test/appmenu-cobox-0ural1.mjs
++++ b/commons/test/appmenu-cobox-0ural1.mjs
+@@ -25,7 +25,7 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
+   assert.ok(cut < commons, 'both sit between Cobox and the Commons');
+ });
+ 
+-test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
++test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
+   const html = menuItems(member);
+   const start = html.indexOf('<summary>🏠 Cohabi Social');
+   const end = html.indexOf('</details>', start);
+@@ -34,6 +34,7 @@ test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, membe
+   assert.deepEqual(hrefs, [
+     '/social',
+     '/feed',
++    '/news', // added by e4b42a8 (2026-11-29, Cohabi News in the COHABI menu)
+     `/m/${member.id}`,
+     '/my-agents',
+     '/social?tab=friends',
+@@ -45,12 +46,12 @@ test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, membe
+   ]);
+ });
+ 
+-test('signed-out Social starts with Social then Feed, then the sign-in profile slot', () => {
++test('signed-out Social starts with Social, Feed, News, then the sign-in profile slot', () => {
+   const html = menuItems(null);
+   const start = html.indexOf('<summary>🏠 Cohabi Social');
+   const end = html.indexOf('</details>', start);
+   const hrefs = [...html.slice(start, end).matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+-  assert.deepEqual(hrefs.slice(0, 3), ['/social', '/feed', '/signin?next=/social']);
++  assert.deepEqual(hrefs.slice(0, 4), ['/social', '/feed', '/news', '/signin?next=/social']);
+ });
+ 
+ test('0ural1 keeps Commons-member gating and marks its current page', () => {
+diff --git a/commons/test/front-door.mjs b/commons/test/front-door.mjs
+index 0dd43fd..b0fff1f 100644
+--- a/commons/test/front-door.mjs
++++ b/commons/test/front-door.mjs
+@@ -209,7 +209,7 @@ test('the shared header: one clean COHABI menu (Geoffrey, 2026-11-13), the deep
+       const menu = bar.slice(bar.indexOf('<details class="fx-app-switch"'), bar.indexOf('</nav></details>'));
+       assert.match(menu, /<summary class="fx-brand"/, '/feed: the logo is the menu button');
+       assert.ok(!/class="fx-brand[^"]*" href=/.test(bar), '/feed: the logo is not a link');
+-      assert.match(menu, /href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*href="\/social">[^<]*Cohabi Social<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Marketplace ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Sign in, Cohabi Social, the Marketplace dropdown, then What the Commons is, in that order');
++      assert.match(menu, /href="\/social">[^<]*Cohabi Social<\/a>[\s\S]*href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Marketplace ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Cohabi Social, then its Sign in slot (Social order is Geoffrey\'s, 2026-11-27, fad59cb: Social, Feed, News, then profile/Sign in), the Marketplace dropdown, then What the Commons is, in that order');
+       assert.match(menu, /not a member of the Commons yet\. See what it is and how to apply\./, '/feed: a non-member is told so');
+     } else assert.match(bar, /<summary class="fx-brand[^"]*" aria-label="Cohabi menu"/, `${url}: the logo opens the same one menu (2026-11-13)`);
+     assert.ok(!bar.includes('href="/headquarters"'), `${url}: no Headquarters in the public header`);
