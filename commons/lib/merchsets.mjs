@@ -193,10 +193,11 @@ function mine(member, listingId) {
   if (!art) fail(400, 'Add the picture of your art to this listing first. The products print that picture.');
   return { l, art };
 }
-async function productOf(key, { fresh = false } = {}) {
-  const p = (await printful.products({ fresh })).find((q) => q.key === key);
-  if (!p) fail(400, 'That product is not offered right now.'); return p;
-}
+/** One product from the list. The difference this keeps (round 94): a list that came back INCOMPLETE — one product's
+ *  read hiccupped, so that product is missing from it — cannot say a product is "not offered". Saying so answers a
+ *  stock question nobody asked Printful successfully; the honest sentence is the same "try again" the panel shows for
+ *  an outage. Only a complete read that lacks the key means Printful is not offering it. */
+async function productOf(key, { fresh = false } = {}) { return printful.product(key, { fresh }); }
 function setFor(l, art, member) {
   let s = sets[l.id];
   if (!s || s.art !== art.id) s = sets[l.id] = { listing: l.id, by: member.id, art: art.id, items: s?.art === art.id ? s.items : {} };
