@@ -1,0 +1,7 @@
+{
+  "base_sha": "a4e8b12c79e97f73cd82907986fb40403955d00d",
+  "claude_patch_sha256": "b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd",
+  "gpt_test_patch_sha256": "0b6c1dcfa9e7d10ce487797e25157c11a932a34f17855cc6f96127a5351aaa7d",
+  "candidate_rc": 0,
+  "git_diff_stat": " commons/public/cut/cut.css                   |  2 ++\n commons/public/cut/cut.html                  |  1 +\n commons/public/cut/cut.js                    | 18 ++++++++++++++----\n commons/test/cut-export-click-guard.test.mjs | 12 +++++++-----\n commons/test/cut-video-wait.test.mjs         |  2 +-\n 5 files changed, 25 insertions(+), 10 deletions(-)\n"
+}

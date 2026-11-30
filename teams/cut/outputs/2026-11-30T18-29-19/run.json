@@ -1,0 +1,10 @@
+{
+  "base_sha": "29aa796fb23134759670efc731a37b71c7cc12f9",
+  "baseline_rc": 1,
+  "candidate_rc": 0,
+  "claude_apply_check_rc": 0,
+  "corrected_test_sha256": "b6d585636438a25552898fe230f18b07c347a353c91508efc47b55faf21e390c",
+  "corrected_test_patch_sha256": "0b6c1dcfa9e7d10ce487797e25157c11a932a34f17855cc6f96127a5351aaa7d",
+  "claude_patch_sha256": "b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd",
+  "scope_note": "exact fallback expectation corrected and progress predicate narrowed to avoid treating the approved fallback word \"prepared\" as progress"
+}

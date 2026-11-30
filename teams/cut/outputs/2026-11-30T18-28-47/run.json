@@ -1,0 +1,9 @@
+{
+  "base_sha": "50afe709af5fab981a9f6177c9b434054067f7c0",
+  "baseline_rc": 1,
+  "candidate_rc": 1,
+  "claude_apply_check_rc": 0,
+  "corrected_test_sha256": "a8389408953d459cdb2c556bb6600723702a861d3715444bb40311ec6f0fcd87",
+  "corrected_test_patch_sha256": "6c06704ca4665386d9a1500827acb3f1eaedb2f655cc52c9830c3f47517f19f5",
+  "claude_patch_sha256": "b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd"
+}
