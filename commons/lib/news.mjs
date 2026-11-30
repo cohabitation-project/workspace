@@ -47,7 +47,9 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
   }
   const persist = (rec) => { if (journal && typeof journal.append === 'function') { try { journal.append(rec); } catch { /* best-effort; the in-memory state still stands */ } } };
 
-  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier, image: a.image ? `/images/${a.image}` : null });
+  // image may be an uploaded Commons image id (served at /images/<id>) OR an absolute path already (e.g. a
+  // /static/channel01/... cover that ships with the code). A leading slash means it's already a path.
+  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier, image: a.image ? (String(a.image).startsWith('/') ? a.image : `/images/${a.image}`) : null });
 
   function validate({ category, title, summary, body }) {
     if (!CATEGORIES.includes(category)) fail(400, `category: one of ${CATEGORIES.join(', ')}`);

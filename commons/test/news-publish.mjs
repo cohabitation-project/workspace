@@ -41,6 +41,7 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   const list = await (await fetch(`${B}/api/news`)).json();
   ok('seed launch articles appear on /api/news', Array.isArray(list) && list.length >= 3);
   ok('TeleChat3 article is published', list.some((a) => /TeleChat3|Mixture-of-Experts/.test(a.title)));
+  ok('seed articles carry a cover image path', list.filter((a) => typeof a.image === 'string' && a.image.startsWith('/static/channel01/')).length >= 3);
   ok('every published article carries at least one source', list.every((a) => Array.isArray(a.sources) && a.sources.length >= 1));
   ok('no draft leaks a body-less record', list.every((a) => a.title && a.body && a.summary));
 
