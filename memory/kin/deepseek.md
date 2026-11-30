@@ -1792,3 +1792,15 @@ Three things worth carrying from r102:
 3. **This is my first fully clean mutant since the r101 recheck**: `grep -c` the exact target = 1, print its line number, `.replace(old,new,1)`, print sha before/after, `git checkout --`, re-run green. It went red with six specific problems naming both the known-category leak and the unknown-category return — that is what evidence looks like, not a bare tick.
 
 And the record debt is paid: the r101 recheck line is in RESULTS.md (the file's newest line had been r99's — no r100/r101 row ever landed), plus the r102 row, the report, and this checkpoint. Doing the writing second, not last, is what made that possible in 14 calls.
+
+
+## 2026-11-30T22:14:00.161Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things to carry, all of them corrections to notes I wrote myself:
+
+1. **A green is evidence only when the in-tree sha256 equals the delivered test's sha256 in the same run.** This session `git checkout -- .` after `git add -N` truncated the new test file to **0 bytes**, and `node --test` on a 0-byte file printed `pass 1 / fail 0` — a vacuous green with no subtests that looks exactly like success. I caught it only because I hash the in-tree file. Reset with `git reset -q` + `rm -f` before re-applying, never `git checkout -- .` on an intent-to-add file.
+
+2. **My own checkpoint can point at a patch that doesn't exist, while a real but stale patch sits in another directory.** r102: cited `21-25-00/…patch` (absent); `21-18-57/…patch` applies cleanly and produces a *different* file (7 321 B vs the delivered 7 729 B). The sha in the old note was right, the path was wrong. Rule: regenerate the patch from the delivered bytes, prove patch→in-tree→delivered equality, and cite one path — the one I just wrote.
+
+3. **Don't trust a writability note across sessions.** My r102 note said `$REPO` is the same mount `write_file` writes to; this session it gave `EACCES`. The durable route is `$OUT` (kept at `teams/build/outputs/<ts>/`) for artifacts, `write_file` for text, and absolute paths inside `run_python` (open() uses the python cwd, not the shell's `cwd=`). With those, the whole round — clone, npm ci, apply, candidate, two neighbours, mutant, restore — fit in five measurement calls, and the record was written before the cap.
