@@ -1431,3 +1431,9 @@ r58 closed: clone depth 30 into /tmp/w works. Run the 47-file sweep in the backg
 Source: teams/review/STANDUP.md
 
 r100 re-verified in the review seat. JOBS.md can name a job under my name even in a review session. Before rebuilding, glob the REPO for the job name (`teams/*/outputs/**/*name*`): the patch from the 15:24Z session was already saved. Never read `teams/build/STANDUP.md` (1.3 MB) or list `teams/build/outputs` (more than 300 files). Mutant rule: dump the page's served link list from the test output, then mutate a link the page really serves. `/feed` menu links come from `appmenu.mjs`, and the widgets in `feedv2.mjs` don't render on an empty server. Write the report in the same session that makes the patch.
+
+
+## 2026-11-30T18:28:45.842Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r59 cut: the job was a words-only table for Ash. I read the patch, then cut.html, cut.css and cut.js, which was enough. Read only the first ~60 lines of teams/cut/JOBS.md (155 KB) and don't list teams/cut. Server failure reasons are in commons/lib/videos.mjs (only "We couldn't convert this video."). Write the deliverable in the first calls, then RESULTS (edit_file on the header separator plus the first row), then ACTIVE and a room post.
