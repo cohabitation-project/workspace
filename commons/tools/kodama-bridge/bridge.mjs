@@ -7,8 +7,8 @@
  * WebSocket open, so the Commons never needs — and never gets — a path into this LAN. The Commons relays commands
  * from whoever holds the driving lease; this bridge executes them against the local gateway and nothing else.
  *
- * It only ever calls the gateway endpoints the remote operator is allowed to use: /cmd, /stop, /wake, /status,
- * /camera/snapshot. It NEVER calls the gateway's local /send fallback — that stays local-only, by design.
+ * It only ever calls the gateway endpoints the remote operator is allowed to use: /control/cmd, /stop,
+ * /control/wake, /status, /camera/snapshot. It NEVER calls the gateway's local /send fallback — that stays local-only, by design.
  *
  * Setup (on the robot box, Node 18+):
  *   cd commons/tools/kodama-bridge && npm install
@@ -75,8 +75,10 @@ function connect() {
       gwJson('POST', '/session/request', { operator: CFG.operator })
         .then((r) => { const g = r.data && (r.data.granted ?? r.ok); console.error('[bridge] local gateway session:', g ? 'granted' : 'DENIED', r.data && r.data.reason ? '- ' + r.data.reason : ''); })
         .catch((e) => console.error('[bridge] local session request failed:', e.message));
-      // Keep the local session warm WELL within the gateway's ~5s control watchdog (review #3), not every 60s.
-      timers.push(setInterval(() => gwJson('POST', '/heartbeat', { operator: CFG.operator }).catch(() => {}), 3000));
+      // Keep the gateway operator lease (LEASE_DURATION = 120s) warm by RE-REQUESTING the session — the gateway
+      // renews the lease on each /session/request from the same operator. There is no /heartbeat endpoint on the
+      // gateway; the old ping hit a 404 and the seat silently expired. 30s gives a comfortable 4x margin.
+      timers.push(setInterval(() => gwJson('POST', '/session/request', { operator: CFG.operator }).catch(() => {}), 30000));
       // heartbeat so the Commons server knows the bridge is alive
       timers.push(setInterval(() => send({ type: 'heartbeat' }), CFG.heartbeatMs));
       // push camera frames up; the server keeps only the latest, in memory
@@ -97,12 +99,12 @@ function connect() {
       return;
     }
     if (msg.type === 'cmd') {
-      try { const r = await gwJson('POST', '/cmd', { cmd: msg.cmd }); reply(msg.id, r.ok, r.data); }
+      try { const r = await gwJson('POST', '/control/cmd', { cmd: msg.cmd }); reply(msg.id, r.ok, r.data); }
       catch (e) { reply(msg.id, false, { error: String(e.message || e) }); }
       return;
     }
     if (msg.type === 'wake') {
-      try { const r = await gwJson('POST', '/wake'); reply(msg.id, r.ok, r.data); }
+      try { const r = await gwJson('POST', '/control/wake'); reply(msg.id, r.ok, r.data); }
       catch (e) { reply(msg.id, false, { error: String(e.message || e) }); }
       return;
     }
