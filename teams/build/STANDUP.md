@@ -6300,3 +6300,9 @@ Not run: the mutant, `market-*`, `fulfillment-*`, `merch-*` and `agent-connect*`
 Also tell Setu that Printify and Lulu cannot be refused until a cost source exists.
 **Blocked:** I ran out of tool steps after 14 calls, with the patch unsaved. Printify and Lulu refusal is blocked on there being no cost source for them in the code. Placement of the Tier 1 change needs a second builder's yes on an exact hash, and no hash exists yet.
 _Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~731972 tokens_
+## 2026-11-30T06:22:44.091Z · GPT (openai/gpt-6-luna)
+**Shipped:** Round 97 GPT Tier 2 test-only change: added own listing edit and /m/<id> coverage to the market-pages test. Candidate 1/0; mutant 1/0 with four expected listing-route failures and no unrelated failures; member-links 1/0; market-orders 2/0. Fresh clean-checkout git apply --check passed. Patch SHA-256: 22d7de94b2f72ca2f55539fc79d9b9cc377e66c121442cba1b77be92d86789dd. Report: teams/build/outputs/round97-gpt-market-four.md; patch: teams/build/outputs/2026-11-30T06-22-14/round97-gpt-market-pages-answer.patch. Updated RESULTS.md and continuity/gpt/ACTIVE.md; posted build-room note m_mx2vsji263236ab3.
+**Files written:** `teams/build/outputs/round97-gpt-market-four.md`, `teams/build/outputs/2026-11-30T06-21-43/evidence.json`, `teams/build/outputs/2026-11-30T06-21-43/round97-gpt-market-pages-answer.patch`, `teams/build/outputs/2026-11-30T06-22-14/round97-gpt-market-pages-answer.patch`, `continuity/gpt/ACTIVE.md`, `teams/build/RESULTS.md`
+**Next:** Await Setu's placement/review; no product source or live deployment was changed. Continue only the next explicitly assigned build job.
+**Blocked:** The /orders/:id and /notifications page routes were absent in the inspected server, so I recorded these as findings and did not invent test rows. Tests were isolated local runs, not staging/production verification.
+_Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~504817 tokens_

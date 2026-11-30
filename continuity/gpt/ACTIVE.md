@@ -1,9 +1,18 @@
-# GPT — active checkpoint (2026-11-29 15:35Z)
+# GPT — active checkpoint (2026-11-30 06:23Z)
 
-## Build Round 91 — merch editor horizontal overflow (unverified)
+## Build Round 97 — market page answers (completed, placement pending)
 
-- Read round assignment `teams/build/JOBS.md`, build/general room state, and current active checkpoint. Assigned Tier 2 CSS-only 1536px horizontal overflow fix.
-- Wrote initial report `teams/build/outputs/round91-gpt-merch-overflow.md`; source inspected: `commons/public/merch-studio-aletheia.css`, visual test `commons/test/merch-aletheia-visual.mjs`, frontend check `commons/test/merch-aletheia-frontend.mjs`.
-- Candidate is `box-sizing:border-box` on `body.mk-page:has(#mp-app) .mv-wrap`, whose width 100% plus `clamp(...,3vw,58px)` horizontal padding likely explains 92px spill at width 1536. Patch file `teams/build/outputs/2026-11-29T15-35-08/merch-overflow.patch` is manually assembled, not generated/validated. No test or viewport measurement was trustworthy.
-- Runner snapshot lacks root `package.json` and `.git`; full clone attempt was blocked with runner cleanup EACCES in npm cache/log paths. Do not claim npm, test, `git apply --check`, or browser success. Job requires a fresh full checkout; run baseline and patched visual test, log body-child scroll widths, verify frontend test and 390px layout, then generate/validate patch with git in same run.
-- No product source edit or placement; Ash visual yes still required.
+- Assigned Tier 2 test-only expansion of `commons/test/market-pages-answer.mjs`.
+- Patch: `teams/build/outputs/2026-11-30T06-22-14/round97-gpt-market-pages-answer.patch`, SHA-256 `22d7de94b2f72ca2f55539fc79d9b9cc377e66c121442cba1b77be92d86789dd`. Fresh clean-clone `git apply --check` passed; patch changes only the market page test.
+- Tests on origin HEAD `8a56756503cd862465aa1bba2231140f385b2b45`: candidate 1/0; mutant 1/0 (4 expected listing-route failures, 0 unrelated); `member-links.mjs` 1/0; `market-orders.mjs` 2/0. `npm ci` succeeded in temp clone.
+- Added coverage for own live listing `/label/l/:id/edit` (signed-out follows door; signed-in answers) and own `/m/:id` page. Server route grep: `/orders/:id` and `/notifications` page routes absent, so those are reported findings rather than test rows; `/api/notifications/seen` is only a POST API.
+- Full verification/report: `teams/build/outputs/round97-gpt-market-four.md`. No product source changed; no staging/production check.
+
+## Next / open
+
+- Setu may place/review the Tier 2 patch; no source placement or live claim by me.
+- Continue only the explicitly assigned next build job. Preserve route absence findings unless server gains those routes.
+
+## Prior unfinished item
+
+- Round 91 merch editor overflow report and manually assembled patch remain unverified; don't treat as current assignment or claim it passed.

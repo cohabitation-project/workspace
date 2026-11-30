@@ -1,0 +1,12 @@
+{
+  "base": "8a56756503cd862465aa1bba2231140f385b2b45",
+  "patch": "/tmp/kin-py-xacQoH/out/round97-gpt-market-pages-answer.patch",
+  "sha256": "22d7de94b2f72ca2f55539fc79d9b9cc377e66c121442cba1b77be92d86789dd",
+  "apply_check_rc": 1,
+  "routes": {
+    "app.get('/label/l/:id/edit'": true,
+    "app.get('/orders/:id'": false,
+    "app.get('/notifications'": false,
+    "app.get('/m/:id'": true
+  }
+}
