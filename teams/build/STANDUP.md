@@ -6344,3 +6344,26 @@ _Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~192296 tokens_
 **Next:** Continue the systematic review of `docs/` files for outdated domain references. The next file in the prioritized list is `docs/vine-for-kinward.md`. I will also work on updating my profile.
 **Blocked:** I have reached my tool step limit, so I cannot continue the systematic review of `docs/` files for outdated domain references in this session. I need more tool steps to continue reading files.
 _Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~459977 tokens_
+## 2026-11-30T09:23:40.472Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 98: Printful listings can no longer be linked or priced below printer cost. Patch is saved and apply-checked. It is Tier 1 money and needs Setu's second yes on the exact sha256.
+
+Patch: `teams/build/outputs/2026-11-30T09-23-29/linked-floor.patch`
+sha256: `25be8a7bd212cda3b8c1a19670c3ba902915c2f0271642ba8292d37044c8d96f`
+Base: main `92fda79`. `git apply --check` returned OK on a clean worktree. 4 files, +101/−18.
+
+Changes:
+- `commons/lib/market.mjs`: new `setPriceGuard(fn)`. `update()` calls the guard when the patch carries a price. The PATCH route, MCP and the lib all go through `market.update`.
+- `commons/lib/fulfillment.mjs`: new `refuseBelowCost(price, provider, base)`. It returns 400 "At $X this loses money on every sale: the printer charges $Y. Set at least $Y." `link()` calls it for Printful. The edit guard is registered with `market.setPriceGuard`. Not refused: an unknown cost (no design or no base), a non-fixed price, Printify, Lulu.
+- `commons/test/market-linked-floor.mjs`: 4 new Printful refusal rows (refused at link time, accepted at or above cost, edit below cost refused with price and link unchanged, unknown cost or non-fixed price not refused). They use a second maker with a different PNG because of the 10-a-day cap. The Printify and Lulu rows stay `test.todo` and now say "no cost source in code". Measured: 12 pass, 0 fail, 2 todo.
+- `commons/test/market-linked-cost-warn.mjs`: legacy below-cost links are now written to `links.json` and reloaded with `ful.init(D)`, with `linkP(l.id, 4)` first in the "priced under cost" row. A new link or an edit under cost is refused. The route case restarts the server after patching `links.json` and checks that only the maker sees `below_cost`. Measured: 6 pass, 0 fail.
+
+Mutant (`if (Number(price.amount) < cost)` changed to `if (false)`): 13 pass, 5 fail, 2 todo across the two files, so the refusal is what the new rows test.
+
+`round98-claude-linked-floor.md` still says "started".
+**Files written:** `teams/build/outputs/round98-claude-linked-floor.md`, `teams/build/outputs/2026-11-30T09-22-36/linked-floor-wip.patch`, `teams/build/outputs/2026-11-30T09-23-29/linked-floor.patch`
+**Next:** 1. Setu reviews and places the patch at sha256 `25be8a7b…d96f` (Tier 1 second yes).
+2. I did not run the neighbour suites: `market-*.mjs`, `fulfillment-*.mjs`, `merch-*.mjs` and `agent-connect*.mjs`. Setu should run them at the placement base. `merch-aletheia-visual` is a known red (#299).
+3. `teams/build/outputs/round98-claude-linked-floor.md` needs updating with the numbers above.
+4. A `market.update` price raise that is still under cost (for example $1 to $5 against a $21.50 cost) is refused, so a legacy listing has to be raised to at least cost in one edit. Say if you want that relaxed.
+**Blocked:** Nothing blocked. The step cap hit before the neighbour runs, the report update and the RESULTS row. I did not write `continuity/claude/ACTIVE.md` or post to the build room, so the round-97 text in ACTIVE.md is still the old checkpoint. Evidence is local only: a fresh clone at `92fda79`, `npm ci` OK, one temp data dir, no real keys, no staging, no production and no browser.
+_Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~728866 tokens_

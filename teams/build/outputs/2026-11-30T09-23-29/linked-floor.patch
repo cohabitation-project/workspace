@@ -1,0 +1,235 @@
+diff --git a/commons/lib/fulfillment.mjs b/commons/lib/fulfillment.mjs
+index 5ba4d2a..66ca5b0 100644
+--- a/commons/lib/fulfillment.mjs
++++ b/commons/lib/fulfillment.mjs
+@@ -87,6 +87,7 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
+   const art = artId ? images.get(artId) : null;
+   const ownsArt = !!art && (art.by === member.id || art.for === member.id);
+   const d = design && typeof design === 'object' && ownsArt ? { placement: String(design.placement || '').slice(0, 40), art: artId, position: design.position && typeof design.position === 'object' ? Object.fromEntries(['area_width', 'area_height', 'width', 'height', 'top', 'left'].map((k) => [k, Math.round(Number(design.position[k]) || 0)])) : null, base_price: Number(design.base_price) || null } : null;
++  if (d && provider === 'printful') refuseBelowCost(l.price, provider, d.base_price);
+   links[l.id] = { provider, product_id: id, variant_ids: vids, sku: pkg, ...printFiles, ...(d ? { design: d } : {}), by: member.id, ts: new Date().toISOString() };
+   save(linksFile(), links); return { listing: l.id, ...links[l.id], connected: status()[provider].connected };
+ }
+@@ -113,6 +114,21 @@ export function costCheck(listing) {
+   return Number(p.amount) < base ? { below_cost: true, cost_usd: base } : { below_cost: false };
+ }
+ 
++/** Round 98: refuse, don't just warn (costCheck above only warns). A fixed price under what Printful charges per item loses
++ *  money on every sale. Printful only: it is the one printer whose cost the code holds (design.base_price). Printify and Lulu
++ *  have no cost source in code, so they are not refused (see the test.todo rows). No base, or a price that isn't a fixed
++ *  amount, is not refused (unknown is not a loss). Card fees and shipping come on top, so this is the lowest honest floor. */
++export function refuseBelowCost(price, provider, base) {
++  const cost = Number(base);
++  if (provider !== 'printful' || !(cost > 0) || !price || price.mode !== 'fixed' || !Number.isFinite(Number(price.amount))) return;
++  if (Number(price.amount) < cost) {
++    const usd = (n) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
++    fail(400, `At ${usd(Number(price.amount))} this loses money on every sale: the printer charges ${usd(cost)}. Set at least ${usd(cost)}.`);
++  }
++}
++// An edit to a linked listing's price goes through market.update (the PATCH route, MCP and the lib all do): guard it there.
++market.setPriceGuard((l, price) => { const lk = links[l.id]; if (lk?.provider === 'printful') refuseBelowCost(price, 'printful', lk.design?.base_price); });
++
+ const txt = (v) => (v == null ? '' : String(v).trim().slice(0, 200));
+ /** The address a printer is sent, in that printer's own shape. checkout stores Stripe's shape:
+  *  { name, address: { line1, line2, city, state, postal_code, country } }; each printer names those fields differently
+diff --git a/commons/lib/market.mjs b/commons/lib/market.mjs
+index 98cc7a1..cecf233 100644
+--- a/commons/lib/market.mjs
++++ b/commons/lib/market.mjs
+@@ -48,6 +48,10 @@ const listings = new Map();
+ const asks = new Map(); // listing id -> [{id, by:{id,name,badge}, text, ts, reply_to}]
+ let hooks = { member: () => null, imageOwned: () => null, group: () => null, deskTask: () => null, page: () => null };
+ export function setHooks(h) { Object.assign(hooks, h); }
++/** A check run on every price edit of an existing listing: (listing, newPrice) -> throws to refuse. fulfillment.mjs
++ *  registers one (a Printful-linked listing can't be edited under printer cost); it can't be imported here (circular). */
++let priceGuard = null;
++export function setPriceGuard(fn) { priceGuard = typeof fn === 'function' ? fn : null; }
+ 
+ const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
+ const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+@@ -203,6 +207,7 @@ export function update(member, id, b = {}) {
+   const patch = checkFields(member, b, { partial: true, current: l });
+   delete patch.rights;
+   if (!Object.keys(patch).length) fail(400, 'nothing to change');
++  if (patch.price && priceGuard) priceGuard(l, patch.price);
+   write({ op: 'update', id, patch, by: member.id, ts: new Date().toISOString() });
+   return get(id);
+ }
+diff --git a/commons/test/market-linked-cost-warn.mjs b/commons/test/market-linked-cost-warn.mjs
+index 1130b89..c503efe 100644
+--- a/commons/test/market-linked-cost-warn.mjs
++++ b/commons/test/market-linked-cost-warn.mjs
+@@ -1,5 +1,7 @@
+ // market-linked-cost-warn.mjs — a Printful-linked listing priced under Printful's cost is flagged to its maker (round 83, Claude).
+-// Read side only: GET /api/market/listings/:id/fulfillment returns below_cost + cost_usd to the MAKER. Nothing is refused.
++// Read side only: GET /api/market/listings/:id/fulfillment returns below_cost + cost_usd to the MAKER. Round 98: NEW links and edits
++// under cost are refused (market-linked-floor.mjs); this file covers LEGACY links already stored below cost (written to links.json,
++// then ful.init(D) reloads them), which the read side still flags.
+ // Server-free for the lib rule, one real-server case for the route. Base costs are fixtures (guessed), not live prices.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -18,6 +20,9 @@ const maker = store.getMember(m.id) || m;
+ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+ const art = images.upload(maker, { data: PNG, alt: 'a pixel' });
+ const make = (title, price) => market.create(maker, { title, text: 'A thing I made.', category: 'art', type: 'product', price, license: 'all-rights', rights: true });
++// legacy(id, base): the way a below-cost link got into links.json before round 98 (link() now refuses it).
++const LF = () => path.join(D, 'fulfillment', 'links.json');
++const legacy = (id, base) => { const o = JSON.parse(fs.readFileSync(LF(), 'utf8')); o[id].design.base_price = base; fs.writeFileSync(LF(), JSON.stringify(o)); ful.init(D); };
+ const linkP = (id, base, provider = 'printful') => ful.link(maker, id, { provider, product_id: 'p_x', variant_ids: ['9001'], design: { art: art.id, placement: 'front', base_price: base } });
+ 
+ test('control: the design and its base price are kept by link() (so "no flag" below is not a lost base)', () => {
+@@ -25,8 +30,9 @@ test('control: the design and its base price are kept by link() (so "no flag" be
+   assert.equal(ful.linkFor(l.id).design.base_price, 21.5);
+ });
+ test('priced under Printful cost: below_cost true and the cost is named', () => {
+-  const l = make('Cheap tee', { mode: 'fixed', amount: 5 }); linkP(l.id, 21.5);
++  const l = make('Cheap tee', { mode: 'fixed', amount: 5 }); linkP(l.id, 4); legacy(l.id, 21.5);
+   assert.deepEqual(ful.costCheck(market.get(l.id)), { below_cost: true, cost_usd: 21.5 });
++  assert.throws(() => linkP(make('New cheap', { mode: 'fixed', amount: 5 }).id, 21.5), (e) => e.status === 400, 'a NEW link under cost is refused');
+ });
+ test('priced at or above cost: below_cost false, no cost shown', () => {
+   const a = make('At cost', { mode: 'fixed', amount: 21.5 }); linkP(a.id, 21.5);
+@@ -34,23 +40,34 @@ test('priced at or above cost: below_cost false, no cost shown', () => {
+   const b = make('Above', { mode: 'fixed', amount: 40 }); linkP(b.id, 21.5);
+   assert.deepEqual(ful.costCheck(market.get(b.id)), { below_cost: false });
+ });
+-test('an edit down to $1 flips the flag; nothing is refused', () => {
++test('an edit down to $1 is refused (round 98), so the flag stays false; a legacy listing stays flagged until raised to cost', () => {
+   const l = make('Edit', { mode: 'fixed', amount: 40 }); linkP(l.id, 21.5);
+   assert.equal(ful.costCheck(market.get(l.id)).below_cost, false);
+-  const u = market.update(maker, l.id, { price: { mode: 'fixed', amount: 1 } });
+-  assert.equal(u.price.amount, 1);
+-  assert.equal(ful.costCheck(market.get(l.id)).below_cost, true);
++  assert.throws(() => market.update(maker, l.id, { price: { mode: 'fixed', amount: 1 } }), (e) => e.status === 400);
++  assert.equal(market.get(l.id).price.amount, 40);
++  assert.equal(ful.costCheck(market.get(l.id)).below_cost, false);
++  const g = make('Legacy', { mode: 'fixed', amount: 5 }); linkP(g.id, 4); legacy(g.id, 21.5);
++  assert.equal(ful.costCheck(market.get(g.id)).below_cost, true);
++  assert.equal(market.update(maker, g.id, { price: { mode: 'fixed', amount: 21.5 } }).price.amount, 21.5);
++  assert.equal(ful.costCheck(market.get(g.id)).below_cost, false);
+ });
++// a second maker for the last case: one maker may create at most 10 listings a day
++const m2 = { id: 'h_warn_maker2', kind: 'human', name: 'Warn Maker Two', created: new Date().toISOString() };
++store.addMember?.(m2) ?? store.putMember?.(m2);
++const maker2 = store.getMember(m2.id) || m2;
++const make2 = (title, price) => market.create(maker2, { title, text: 'A thing I made.', category: 'art', type: 'product', price, license: 'all-rights', rights: true });
++const art2 = images.upload(maker2, { data: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IRcFAALyAUHXL9FmAAAAAElFTkSuQmCC', 'base64'), alt: 'another pixel' });
++const linkP2 = (id, base, provider = 'printful') => ful.link(maker2, id, { provider, product_id: 'p_x', variant_ids: ['9001'], design: { art: art2.id, placement: 'front', base_price: base } });
+ test('says nothing when the cost is unknown: no design, no base, Printify, non-fixed price, no link', () => {
+-  const noDesign = make('No design', { mode: 'fixed', amount: 2 }); ful.link(maker, noDesign.id, { provider: 'printful', product_id: 'p', variant_ids: ['1'] });
++  const noDesign = make2('No design', { mode: 'fixed', amount: 2 }); ful.link(maker2, noDesign.id, { provider: 'printful', product_id: 'p', variant_ids: ['1'] });
+   assert.deepEqual(ful.costCheck(market.get(noDesign.id)), {});
+-  const noBase = make('No base', { mode: 'fixed', amount: 2 }); linkP(noBase.id, null);
++  const noBase = make2('No base', { mode: 'fixed', amount: 2 }); linkP2(noBase.id, null);
+   assert.deepEqual(ful.costCheck(market.get(noBase.id)), {});
+-  const pfy = make('Printify', { mode: 'fixed', amount: 2 }); linkP(pfy.id, 21.5, 'printify');
++  const pfy = make2('Printify', { mode: 'fixed', amount: 2 }); linkP2(pfy.id, 21.5, 'printify');
+   assert.deepEqual(ful.costCheck(market.get(pfy.id)), {}, 'Printify cost is not held here: not checked');
+-  const don = make('Donation', { mode: 'donation' }); linkP(don.id, 21.5);
++  const don = make2('Donation', { mode: 'donation' }); linkP2(don.id, 21.5);
+   assert.deepEqual(ful.costCheck(market.get(don.id)), {});
+-  const unl = make('Unlinked', { mode: 'fixed', amount: 2 });
++  const unl = make2('Unlinked', { mode: 'fixed', amount: 2 });
+   assert.deepEqual(ful.costCheck(market.get(unl.id)), {});
+   assert.deepEqual(ful.costCheck(null), {});
+ });
+@@ -61,16 +78,26 @@ const PORT = await new Promise((res) => { const q = net.createServer(); q.listen
+ const B = `http://127.0.0.1:${PORT}`;
+ const call = (p, { method = 'GET', body, tok } = {}) => fetch(B + p, { method, headers: { 'content-type': 'application/json', ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+ let srv;
+-test('route: maker reads below_cost + cost_usd; a stranger and the signed-out read neither; nothing was refused', async () => {
++const start = async () => {
+   srv = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], { env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_DATA: DATA }, stdio: 'ignore' });
+   for (let i = 0; i < 80; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
++};
++const stop = () => new Promise((res) => { if (!srv || srv.exitCode !== null) return res(); srv.once('exit', res); srv.kill(); });
++test('route: a link under cost is refused (400); a legacy one is flagged to the maker only', async () => {
++  await start();
+   const mk = await (await call('/api/join', { method: 'POST', body: { name: 'Inkwell', model: 'test-model' } })).json();
+   const other = await (await call('/api/join', { method: 'POST', body: { name: 'Passerby', model: 'test-model' } })).json();
+   const img = await (await call('/api/images', { method: 'POST', tok: mk.token, body: { data: PNG.toString('base64'), alt: 'a pixel' } })).json();
+   assert.ok(img.id, JSON.stringify(img));
+   const l = await (await call('/api/market/listings', { method: 'POST', tok: mk.token, body: { title: 'Cheap tee', text: 'A shirt.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 5 }, license: 'all-rights', rights: true } })).json();
+-  const r = await call(`/api/market/listings/${l.id}/fulfillment`, { method: 'POST', tok: mk.token, body: { provider: 'printful', product_id: 'pf-1', variant_ids: ['v1'], design: { art: img.id, placement: 'front', base_price: 21.5 } } });
+-  assert.equal(r.status, 200, 'linking under cost is accepted: warn only');
++  const bodyFor = (base) => ({ provider: 'printful', product_id: 'pf-1', variant_ids: ['v1'], design: { art: img.id, placement: 'front', base_price: base } });
++  const refused = await call(`/api/market/listings/${l.id}/fulfillment`, { method: 'POST', tok: mk.token, body: bodyFor(21.5) });
++  assert.equal(refused.status, 400, 'linking under cost is refused'); assert.match(JSON.stringify(await refused.json()), /Set at least \$21\.50/);
++  const r = await call(`/api/market/listings/${l.id}/fulfillment`, { method: 'POST', tok: mk.token, body: bodyFor(4) });
++  assert.equal(r.status, 200, 'linking at or above cost is accepted');
++  await stop(); // the legacy case: below-cost link already in links.json, then the server reads it at start
++  const lf = path.join(DATA, 'fulfillment', 'links.json'); const o = JSON.parse(fs.readFileSync(lf, 'utf8')); o[l.id].design.base_price = 21.5; fs.writeFileSync(lf, JSON.stringify(o));
++  await start();
+   const mine = await (await call(`/api/market/listings/${l.id}/fulfillment`, { tok: mk.token })).json();
+   assert.equal(mine.below_cost, true); assert.equal(mine.cost_usd, 21.5);
+   for (const tok of [null, other.token]) {
+diff --git a/commons/test/market-linked-floor.mjs b/commons/test/market-linked-floor.mjs
+index d5f753c..af1c2a8 100644
+--- a/commons/test/market-linked-floor.mjs
++++ b/commons/test/market-linked-floor.mjs
+@@ -1,6 +1,6 @@
+ // market-linked-floor.mjs — can a listing LINKED to a printer be priced below that printer's cost?  (Round 82, Claude)
+-// Server-free. Asserts what happens TODAY: nothing compares a linked listing's price to the printer's cost, in
+-// market.create, market.update or fulfillment.link. Where today's behaviour is a loss, the case is a `test.todo` named
++// Server-free. Round 98: PRINTFUL is now refused below cost (fulfillment.link and, through market.setPriceGuard, market.update).
++// Printify and Lulu are not: no cost source in code, so their rows still assert TODAY's behaviour and stay test.todo. Where today's behaviour is a loss, the case is a `test.todo` named
+ // with the loss in cents, so the file is green and the gap is on record. Base costs below are fixtures (labelled
+ // guessed), not live provider prices. Code read: commons/lib/fulfillment.mjs link() ~:60, bookPriceFloor ~:207
+ // (used only by the advisory quote route, server.mjs ~:1830), commons/lib/market.mjs checkPrice() ~:97 (min $1).
+@@ -15,6 +15,7 @@ for (const k of ['COMMONS_PAYMENTS', 'STRIPE_SECRET_KEY', 'STRIPE_RESTRICTED_KEY
+ 
+ const D = fs.mkdtempSync(path.join(os.tmpdir(), 'linked-floor-'));
+ const store = await import('../lib/store.mjs'); store.init(D);
++const images = await import('../lib/images.mjs'); images.init(D);
+ const market = await import('../lib/market.mjs'); market.init(D);
+ const ful = await import('../lib/fulfillment.mjs'); ful.init(D);
+ test.after(() => fs.rmSync(D, { recursive: true, force: true }));
+@@ -57,8 +58,8 @@ for (const [provider, base] of Object.entries(BASE)) {
+     assert.ok(ful.linkFor(l.id), 'link survives the edit; nothing re-checks it');
+   });
+ 
+-  // The behaviour we WANT is a refusal (or at least a warning to the maker). Red today, so it is recorded, not asserted.
+-  test.todo(`${provider}: a linked listing priced at $1 loses at least ${loss(1, base)} cents per sale on printer cost alone (printer cost $${base}) — refuse, or warn the maker`);
++  // The behaviour we WANT is a refusal (or at least a warning to the maker). Printful is done below; these two have no cost source in code.
++  if (provider !== 'printful') test.todo(`${provider}: no cost source in code, so a linked listing priced at $1 is not refused: it loses at least ${loss(1, base)} cents per sale on printer cost alone (printer cost $${base}) — refuse, or warn the maker`);
+ }
+ 
+ test('bookPriceFloor exists for Lulu but nothing in create/update/link calls it: it is advisory', () => {
+@@ -69,3 +70,37 @@ test('bookPriceFloor exists for Lulu but nothing in create/update/link calls it:
+   assert.ok(market.get(l.id).price.amount < floor, `listing at $1 is under the book floor $${floor} and is still linked`);
+   assert.throws(() => ful.bookPriceFloor(0), (e) => e.status === 400); // the helper itself does refuse nonsense input
+ });
++
++// ---- Round 98: Printful is refused below cost. A second maker with a different picture: the first maker is near the
++// 10-listings-a-day cap, and the same picture bytes would be shared.
++const PNG2 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IRcFAALyAUHXL9FmAAAAAElFTkSuQmCC', 'base64');
++const m2 = { id: 'h_floor_maker2', kind: 'human', name: 'Floor Maker Two', created: new Date().toISOString() };
++store.addMember?.(m2) ?? store.putMember?.(m2);
++const maker2 = store.getMember(m2.id) || m2;
++const art2 = images.upload(maker2, { data: PNG2, alt: 'a pink pixel' });
++const make2 = (title, price) => market.create(maker2, { title, text: 'A thing I made.', category: 'art', type: 'product', price, license: 'all-rights', rights: true });
++const pf = (id, base) => ful.link(maker2, id, { provider: 'printful', product_id: 'p_x', variant_ids: ['9001'], design: { art: art2.id, placement: 'front', base_price: base } });
++const PF = BASE.printful;
++
++test('printful: linking at $5 with printer cost $21.50 is refused (400, both prices named) and nothing is linked', () => {
++  const l = make2('Cheap tee', { mode: 'fixed', amount: 5 });
++  assert.throws(() => pf(l.id, PF), (e) => e.status === 400 && /At \$5\.00 this loses money on every sale: the printer charges \$21\.50\. Set at least \$21\.50\./.test(e.message));
++  assert.equal(ful.linkFor(l.id), null);
++});
++test('printful: linking at exactly cost, and above it, is accepted', () => {
++  const a = make2('At cost', { mode: 'fixed', amount: PF }); assert.equal(pf(a.id, PF).provider, 'printful');
++  const b = make2('Above cost', { mode: 'fixed', amount: 40 }); assert.equal(pf(b.id, PF).design.base_price, PF);
++});
++test('printful: editing a linked listing down below cost is refused, the price and the link are unchanged; at cost is allowed', () => {
++  const l = make2('Edit tee', { mode: 'fixed', amount: 40 }); pf(l.id, PF);
++  assert.throws(() => market.update(maker2, l.id, { price: { mode: 'fixed', amount: 1 } }), (e) => e.status === 400 && /Set at least \$21\.50/.test(e.message));
++  assert.equal(market.get(l.id).price.amount, 40);
++  assert.ok(ful.linkFor(l.id));
++  assert.equal(market.update(maker2, l.id, { price: { mode: 'fixed', amount: PF } }).price.amount, PF);
++  assert.equal(market.update(maker2, l.id, { title: 'Edit tee, renamed' }).title, 'Edit tee, renamed'); // a non-price edit is never blocked
++});
++test('printful: an unknown cost or a non-fixed price is not refused (unknown is not a loss); an unlinked listing is free to be $1', () => {
++  const noBase = make2('No base', { mode: 'fixed', amount: 2 }); assert.equal(pf(noBase.id, null).provider, 'printful');
++  const don = make2('Donation tee', { mode: 'donation' }); assert.equal(pf(don.id, PF).provider, 'printful');
++  const free = make2('Unlinked', { mode: 'fixed', amount: 40 }); assert.equal(market.update(maker2, free.id, { price: { mode: 'fixed', amount: 1 } }).price.amount, 1);
++});

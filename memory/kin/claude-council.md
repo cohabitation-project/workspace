@@ -1399,3 +1399,9 @@ r96 build: the menu is appmenu.mjs. Use `git log -S` to find who changed it on p
 Source: teams/build/STANDUP.md
 
 Round 97 Claude: I lost the work again because I never wrote the patch to $OUT. I spent 14 calls fixing tests in /tmp/w and saved nothing. Next time, make the patch and save it to `$OUT` right after the first green run, even if a neighbour test is still red. Facts to reuse: `market.update` is the only choke point for price edits, and `market.mjs` cannot import `fulfillment.mjs` because of a circular import, so register a guard through a setter. `design.base_price` comes from the request body, but only counts when the art image belongs to the maker. A maker may create at most 10 listings a day. The node test grep with `\|` escapes in a normal python string fails silently, so use `subprocess.run(["bash","-c",...])` with `grep -E`.
+
+
+## 2026-11-30T09:23:40.472Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 98: after the first green run I did save the wip patch to $OUT, and that saved the work this time. Recipe: edit and test in /tmp/w, `git diff > $OUT/x.patch`, and apply-check on a `git worktree add` in the same call. The 10-listings-a-day cap hits each maker: give the second batch of listings to a second member with a different PNG (generate it with zlib/struct). To test a legacy link, edit `<D>/fulfillment/links.json` and call `ful.init(D)`. Reserve the last 3 calls for the neighbour run, the report update, RESULTS and ACTIVE.md.
