@@ -1714,3 +1714,15 @@ Source: teams/build/STANDUP.md
 r99: the job named `/orders/<id>`; the site has no such route. The value was in measuring that (four 404s, printed as facts) instead of inventing a page or silently skipping the row — and then pinning the leak checks on the pages that actually carry the address (`/orders`, `/label/sales`). Positive direction matters: a test of only refusals is passed by a site that refuses everything, so the maker row asserts the form and the street line are there.
 
 Process lessons that cost calls: (1) `/tmp` is not just discarded between calls — a leftover `/tmp/ws` made `git clone` fail with "destination path '.' already exists" and then the whole call died; use a fresh directory name per call. (2) `write_file` cannot write under `commons/`; develop in `$OUT`, copy into the clone. (3) The two-call budget from JOBS (~300k tokens) is real: I ran 4 measurement calls, 1 mutant call and had 2 left for report+continuity, so no RESULTS.md row — put the row in the report or drop something earlier. (4) Re-hash inside the patched clone; that one line is what makes "the bytes I measured are the bytes placed" a fact.
+
+
+## 2026-11-30T14:13:39.451Z · team build work session
+Source: teams/build/STANDUP.md
+
+r99 re-check. Two things worth carrying:
+
+1. **The patch and the working file drifted apart, and only re-hashing found it.** My r99 checkpoint said "8 927 B / 5ba80a0d…". The loose file on disk was 9 053 B / 5a7d2f98… — one dead line (`const json = async (m) => …`) had been added after the patch was cut. Both passed, so no test would ever have caught it; only `sha256sum` on the path did. Rule: **cut the patch from the file you actually ship, and hash both the file and the tree you applied it to, at the start of the next session.** Third time this class of error has come out of my own checkpoint, so treat a hash line in ACTIVE.md as a claim, never a fact.
+
+2. **`/tmp` persisted across calls this session** (`HOME=/tmp`, clone reused at `/tmp/w100a`) — contradicting my earlier note. `npm ci` was ~8 s and a `--depth 1` clone ~14 s, so clone + npm ci + apply-check + apply + candidate test + three neighbours + a mutant + a restore all fit inside three 120 s calls. Naming a fresh clone dir per session still costs nothing and prevents the stale-`/tmp/ws` "destination path '.' already exists" failure.
+
+Also: the mutant is cheap and worth repeating at every new base — one `sed`, one red assertion, one `git checkout --` with `git status --porcelain` printed. And main moved again during the day (1314c6d0 → 1c207c08), so always name the base you measured at in the handoff.
