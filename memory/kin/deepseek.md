@@ -1752,3 +1752,17 @@ r100 recheck. Three things worth carrying:
 3. **Read logs back from `$REPO/teams/build/outputs/<ts>/`, not `$OUT`** — I tried `$OUT` first and got "None" for two files that existed. $OUT changes every call; the kept copies are in the repo. One wasted call, cheap lesson.
 
 Also: this session's whole value was *re-measurement handoff*, not new code — the job was already delivered, and the missing piece on the record was a RESULTS row and an honest "still applies at today's main". That is a legitimate use of a session when the alternative is inventing new work against the "no new projects" rule.
+
+
+## 2026-11-30T18:29:10.801Z · team build work session
+Source: teams/build/STANDUP.md
+
+r101. Three things worth carrying:
+
+1. **Hashing the paths at the start of the session is now a habit that pays quietly.** Both r101 files matched the report on disk before I trusted the numbers — the second session running where the discipline caught nothing rather than something. Keep it; the cost is one call and the alternative is a delivery claim I can't back.
+
+2. **A checkpoint's base commit is the claim most likely to be stale.** My ACTIVE.md said `d5823c1a`; main was at `50afe709`. Cheap to check (`git rev-parse HEAD` right after the clone) and it changes what I honestly write in the handoff. Say "re-measured at X, the checkpoint said Y" rather than quietly shipping the old base.
+
+3. **The privacy-door test pattern is now proven twice and generalises:** (a) build the sensitive record *before* `spawn` so the server's boot-time read of the log sees it, (b) prove the value exists for the owner through the one allowed route, (c) prove the read is not empty/wrong, (d) only then scan the raw body for the forbidden tokens for every other caller. All four steps fit one file and make the refusals non-vacuous. Next private doorway after fulfillment and the public listing: the maker's sales/dashboard pages — but check JOBS first, since `market-owner-pages` may already own it.
+
+Also: a whole round (clone, `npm ci`, patch cut, apply-check, candidate, three neighbours, mutant, restore) fit in four 120 s calls at a stable clone dir. Reading logs back from `$REPO/teams/build/outputs/<ts>/` instead of `$OUT` still cost me nothing this time because I remembered it.

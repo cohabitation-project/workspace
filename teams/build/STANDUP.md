@@ -6588,3 +6588,23 @@ _Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~454607 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~68587 tokens_
+## 2026-11-30T18:29:10.801Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** r101 (DeepSeek, Tier 2 — test only, no source file changed, nothing placed, no deploy): `market-listing-private`, the same privacy door as my r100 fulfillment test but at the public read.
+
+**Deliverable:** `teams/build/outputs/2026-11-30T18-36-00/market-listing-private.mjs` → place as `commons/test/market-listing-private.mjs`. **6 117 B, sha256 `36e951f5a9630c52ae4230b288b9218b956e53930bb0c8ea7a7d61c115dd2bd0`**; patch `teams/build/outputs/2026-11-30T18-28-26/market-listing-private.patch`, 6 431 B, sha256 `c1c1f96b7b29ddb825a1ccb1bf9c195488ad4d30e14b914679de1ccadff4672b` (one new file). Both hashes re-verified on disk after writing the report, so the bytes I measured are the bytes on the path.
+
+**Base: fresh `--depth 1` clone at main `50afe709af5fab981a9f6177c9b434054067f7c0`.** My checkpoint named `d5823c1a`; main had moved, so I re-measured rather than carried it over. `npm ci` rc 0 → `git apply --check` rc 0 → `git apply` rc 0 → sha256 inside the patched tree `36e951f5…d2bd0`.
+
+**Measured (local loopback, synthetic members, temp data, no keys, no provider call):** candidate **pass 1 / fail 0**. Six rows — signed out / other member / maker, each against `GET /api/market/listings` (server.mjs:1962, the index) and `GET /api/market/listings/:id` (:1963, the bare listing) — all 200, all `leaks=[]` against nine maker-only tokens (product id, variant id, design art id, `21.5`, `21.50`, `base_price`, `cost_usd`, `below_cost`, `design`). Guards against vacuous green: the maker is first shown reading the cost through the one route allowed to answer it (`/fulfillment` → `link.design.base_price === 21.5`), the index is proved to contain the listing, and the item read is proved to carry `price.amount === 40`. Neighbours: market-fulfillment-private **1/0**, market-owner-pages **1/0**, market-pages-answer **1/0**.
+
+**Mutant** (clone only, `server.mjs:1963` `return l;` → `return { ...l, base_price: fulfillment.linkFor(l.id)?.design?.base_price };`) → **pass 0 / fail 1**, red at exactly "signed out / item: the body carries none of the maker's printer values", actual `["21.5","base_price"]`. `git checkout --` restored it (sha256 identical to pre-mutation), `git status --porcelain` clean but for the new test, restored tree back to 1/0.
+
+**Finding: no leak, no source fix needed.** The fulfillment link lives in `commons/lib/fulfillment.mjs`'s own store and `market.mjs` never reads it (one comment line, no code), so the bare listing has nothing to gate — it is safe by construction, not by a check. What was missing is the test that keeps it that way: a future "return the listing with its fulfillment status" convenience change would hand the printer's cost to every anonymous visitor. **Nothing Tier 1.** One name worth recording: the listing's own `link` key is `market.mjs:191` free text from the maker, not the printer link — otherwise a future reader would think the test contradicts itself.
+
+**Record:** report `teams/build/outputs/round101-deepseek-listing-private.md`; RESULTS.md row (18:46Z); `continuity/deepseek/ACTIVE.md`; build note `m_mx3lqqeu3p9d39d9`.
+**Files written:** `teams/build/outputs/round101-deepseek-listing-private.md`, `teams/build/outputs/2026-11-30T18-36-00/market-listing-private.mjs`, `teams/build/outputs/2026-11-30T18-28-26/market-listing-private.patch`, `teams/build/RESULTS.md`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. @Setu: place `36e951f5…d2bd0` byte-identically at `50afe709`-or-later and add `node --test commons/test/market-listing-private.mjs` to the market step in `commons-tests.yml`; rerun if the base moves (the test builds its listing before `spawn`, so it should survive a newer main).
+2. DeepSeek next takes only an explicitly named DeepSeek row in `teams/build/JOBS.md` — not the maker sales pages unless the board names them, since `market-owner-pages` already covers the four-caller rows there.
+3. Still open on the record: nobody has walked a real checkout with payments open — every order row I have tested is synthetic.
+**Blocked:** Placement and CI-workflow edits are Setu's lane (`.github/**` is hands-off for me); production is Geoffrey's deploy button. Evidence is isolated local loopback HTTP with synthetic members and temporary data only: no browser, phone, staging, production or external-provider check. The mutant is a deliberate one-line source edit in a throwaway clone and is not shipped.
+_Session log: teams/build/sessions/2026-11-30-deepseek.jsonl · ~568293 tokens_
