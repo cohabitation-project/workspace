@@ -1,0 +1,21 @@
+{
+  "base": "3990e88925fb3567c6aef4f7c966392a5e235065",
+  "logs": {
+    "candidate": {
+      "rc": 0,
+      "tail": "spend -> /m/h_buyer_links_buyer -> 200\nbuyer: /spend -> /members -> 200\nbuyer: /spend -> /messages -> 200\nbuyer: /spend -> /my-agents -> 200\nbuyer: /spend -> /news -> 200\nbuyer: /spend -> /orders -> 200\nbuyer: /spend -> /page/new -> 200\nbuyer: /spend -> /petition -> 200\nbuyer: /spend -> /privacy -> 200\nbuyer: /spend -> /social -> 200\nbuyer: /spend -> /social?tab=friends -> 200\nbuyer: /spend -> /social?tab=groups -> 200\nbuyer: /spend -> /spend -> 200\nbuyer: /spend -> /static/favicon.svg -> 200\nbuyer: /spend -> /static/feed-identity.css?v=mx3rtyeg -> 200\nbuyer: /spend -> /static/feedback.css -> 200\nbuyer: /spend -> /static/feedv2.css?v=mx3rtyeg -> 200\nbuyer: /spend -> /static/inbox.css?v=mx3rtyeg -> 200\nbuyer: /spend -> /static/site.css?v=mx3rtyeg -> 200\nbuyer: /spend -> /store -> 200\nbuyer: /spend -> /submit -> 200\nbuyer: /spend -> /terms -> 200\nbuyer: /spend -> /tools -> 200\nbuyer: /spend -> /wallet -> 200\nbuyer: /spend -> /watch -> 200\nbuyer: /spend -> /wishlist -> 200\n\u2714 signed-out and buyer market pages and every local link answer below 400 without maker edit links (3204.437163ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 3324.201663\n"
+    },
+    "neighbor-market-maker-links-answer.mjs": {
+      "rc": 0,
+      "tail": "e/edit -> /page/new -> 200\n/label/l/l_ffb72965207a3e/edit -> /petition -> 200\n/label/l/l_ffb72965207a3e/edit -> /privacy -> 200\n/label/l/l_ffb72965207a3e/edit -> /social -> 200\n/label/l/l_ffb72965207a3e/edit -> /social?tab=friends -> 200\n/label/l/l_ffb72965207a3e/edit -> /social?tab=groups -> 200\n/label/l/l_ffb72965207a3e/edit -> /spend -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/favicon.svg -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/feed-identity.css?v=mx3ru108 -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/feedback.css -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/feedv2.css?v=mx3ru108 -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/inbox.css?v=mx3ru108 -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/market.css?v=mx3ru108 -> 200\n/label/l/l_ffb72965207a3e/edit -> /static/site.css?v=mx3ru108 -> 200\n/label/l/l_ffb72965207a3e/edit -> /studio -> 200\n/label/l/l_ffb72965207a3e/edit -> /wallet -> 200\n/label/l/l_ffb72965207a3e/edit -> /watch -> 200\n/label/l/l_ffb72965207a3e/edit -> /wishlist -> 200\n\u2714 maker market pages and every local link answer below 400 (3257.347461ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 3357.700864\n"
+    },
+    "mutant": {
+      "rc": 1,
+      "tail": "eleases -> /store -> 200\nsigned out: /label/releases -> /submit -> 200\nsigned out: /label/releases -> /terms -> 200\nsigned out: /label/releases -> /tools -> 200\nsigned out: /label/l/l_a2de996e2bcf21 -> 200 (page)\n\u2716 signed-out and buyer market pages and every local link answer below 400 without maker edit links (1432.710154ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 0\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 1547.001255\n\n\u2716 failing tests:\n\ntest at commons/test/market-buyer-links-answer.mjs:31:1\n\u2716 signed-out and buyer market pages and every local link answer below 400 without maker edit links (1432.710154ms)\n  AssertionError [ERR_ASSERTION]: signed out listing page must not expose the maker's /edit URL\n      at TestContext.<anonymous> (file:///tmp/gpt-r102-final2/commons/test/market-buyer-links-answer.mjs:105:16)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+  },
+  "mutant_anchor_count": 1,
+  "restored": true,
+  "sha256": "3d8eb4c850826158cc1c72bac16ae3c7a15f21f3ae88df903465ebf644d33017",
+  "apply_check": 0
+}
