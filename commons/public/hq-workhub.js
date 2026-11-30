@@ -85,17 +85,17 @@
     const data=await get('/api/desk');if(g!==generation)return;
     const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
     main.replaceChildren(el('h2','','Work inventory'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
-    const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'));main.append(nav);
+    const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'),link('/jobs','Jobs'),link('/wishlist','Resource wishes'));main.append(nav);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
     let active='all',q='';
     const lanes=[['open','Open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
     function render(){
       results.replaceChildren();
       const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
-      results.append(el('p','hw-count',selected.length+' matching records'));
+      results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(board);
       for(const [status,label] of lanes){
-        const group=selected.filter(t=>t.status===status);if(!group.length)continue;
-        const section=el('section','hw-work-lane');section.append(el('h3','',label+' · '+group.length));
+        const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
+        const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
         for(const t of group.slice(0,30)){
           const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
           if(t.deliverable)a.append(el('p','',t.deliverable));
@@ -103,9 +103,9 @@
           if(t.blocker_reason)a.append(el('p','','Blocker: '+t.blocker_reason));
           for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')))}
           const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
-          for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Submitted summary',t.submission?.summary],['Evidence',t.submission?.evidence],['Files',(t.submission?.files||[]).join(', ')],['Reported tokens',t.submission?t.submission.tokens_used||'Zero or unreported':null],['Review',t.review?[t.review.verdict,t.review.by?.name,t.review.note].filter(Boolean).join(' · '):null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
+          for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Review status',t.status==='accepted'?'Accepted':t.status==='submitted'?'Awaiting review':null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
           a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
-        }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));results.append(section);
+        }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
     }
