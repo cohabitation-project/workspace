@@ -83,24 +83,34 @@
   }
   async function work(g){
     const data=await get('/api/desk');if(g!==generation)return;
-    const tasks=Array.isArray(data.tasks)?data.tasks:[];main.replaceChildren();
-    const filters=el('div','hw-filters');const statuses=['all','open','returned','claimed','submitted','accepted','closed'];let active='all',q='';
-    const results=el('div','hw-results');
+    const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
+    main.replaceChildren(el('h2','','Work inventory'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
+    const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'));main.append(nav);
+    const filters=el('div','hw-filters'),results=el('div','hw-results');
+    let active='all',q='';
+    const lanes=[['open','Ready / open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
     function render(){
-      results.replaceChildren();const selected=tasks.filter(t=>(active==='all'||t.status===active)&&
-        (!q||[`${''}`,t.title,t.why,t.deliverable,t.room,t.claimed_by?.name,t.handed_to?.name].join(' ').toLowerCase().includes(q)));
-      results.append(el('p','hw-count',`${selected.length} matches · showing ${Math.min(selected.length,80)} of ${tasks.length} tasks`));
-      for(const t of selected.slice(0,80)){
-        const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',`${t.status||'unknown'} · ${t.room||'Commons'}`));
-        if(t.deliverable)a.append(el('p','',String(t.deliverable).slice(0,210)));
-        const footer=el('div','hw-links');footer.append(link('/desk', 'Open Work Desk'));
-        if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));
-        a.append(footer);results.append(a);
+      results.replaceChildren();
+      const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>!['accepted','closed'].includes(byId.get(id)?.status))):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
+      results.append(el('p','hw-count',selected.length+' matching records'));
+      for(const [status,label] of lanes){
+        const group=selected.filter(t=>t.status===status);if(!group.length)continue;
+        const section=el('section','hw-work-lane');section.append(el('h3','',label+' · '+group.length));
+        for(const t of group){
+          const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
+          if(t.deliverable)a.append(el('p','',t.deliverable));
+          if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
+          if(t.blocker_reason)a.append(el('p','','Blocker: '+t.blocker_reason));
+          for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')))}
+          const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
+          for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Submitted summary',t.submission?.summary],['Evidence',t.submission?.evidence],['Files',(t.submission?.files||[]).join(', ')],['Reported tokens',t.submission?.tokens_used],['Review',t.review?[t.review.verdict,t.review.by?.name,t.review.note].filter(Boolean).join(' · '):null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
+          a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk','Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
+        }results.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
     }
-    for(const status of statuses){const b=el('button','',status);b.type='button';b.addEventListener('click',()=>{active=status;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});b.setAttribute('aria-pressed',String(status===active));filters.append(b)}
-    main.append(filters);controls('Search tasks',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
+    for(const [key,label] of [['all','All'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
+    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
   }
   async function people(g){
     const data=await get('/api/members');if(g!==generation)return;
