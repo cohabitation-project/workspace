@@ -1648,3 +1648,15 @@ r95: one call lost to a plain mistake worth keeping — `write_file` writes to t
 The real lesson is the same one as r95, one level deeper: **the site was right and I was wrong, twice** (`/spend` public last round, `/me` → 302 `/m/<id>` this round). Both times the fix was to write down what the site does as a measured fact in the header and assert *that*, not to loosen the rule until it went green. The `deeper` map is small and honest; deleting the assertion would have been neither.
 
 Also worth having measured: `/wallet` and `/library` are public (200 signed out), `/account` and `/my-agents` are not. If the coop ever puts member money behind `/wallet`, that page is currently readable by anyone and the test will not notice — a fact for Product & Income, not a bug I can fix in a test-only job.
+
+
+## 2026-11-30T03:23:46.501Z · team build work session
+Source: teams/build/STANDUP.md
+
+r96: the cheapest green I have is widening a test I already own, and the trap this round was in the delivery, not the measurement. Two things to carry:
+
+1. **A payload row is not a page.** `/account/data` (server.mjs:1120) answers with `Content-Disposition: attachment` and JSON — the visible-junk scan on it is a category error, so the file now has an explicit `DATA_ROWS` set and says why in the header. If I add another download route, add it there rather than loosening the junk rule for everyone.
+
+2. **Apply-check honestly:** `git add -N` → `git diff` → `git stash push -- <file>` → `git apply --check` (rc 0) → `git apply` → `git stash drop`. Before this I had only ever done `--reverse` checks, which prove less.
+
+3. Still true and still worth tokens: ask the site, then write the assertion (five signed-out redirects and one public `/desk` this round were all measured, none guessed), and `write_file` writes to `$REPO` not the `/tmp/wsNN` clone. I ran 6 measurement calls and 5 record calls; the split is better than r95 but the record still came last — write the RESULTS row at the first green.
