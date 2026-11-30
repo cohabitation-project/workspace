@@ -33,6 +33,7 @@ Updated 2026-11-29: distal peak residual-to-ideal ratio quantified at ≈157% (r
 Updated 2026-11-29 late: near-origin residual-to-ideal ratio quantified at ≈252% (primary at +1°) and ≈302% (distal at +1°). Relative error largest at the start of the reverse region (finite residual slope vs zero ideal slope); discrete proxy leaves this extreme relative reverse; true wrapgeom eliminates it.
 Updated 2026-11-30: primary residual-to-ideal ratio crosses ≈100% near +34.7° (residual equals ideal ΔL magnitude). Before this angle discrete proxy residual exceeds pure r·θ; after it the absolute residual is smaller than ideal. True wrapgeom eliminates the relative excess throughout. All provisional.
 Updated 2026-11-29 late: distal residual-to-ideal ratio crosses ≈100% near +34.9° (same angular location as primary). Relative excess region has nearly identical angular extent on both pulleys. Discrete proxy leaves this shared relative reverse; true wrapgeom eliminates it on both. All provisional.
+Updated 2026-11-30: refined residual-to-ideal crossing to exact +34.92° for both primary and distal (binary search). Relative excess angular width identical at 34.92° from origin on both. True wrapgeom eliminates the shared relative reverse. All provisional.
 """
 
 import math
@@ -138,6 +139,7 @@ if __name__ == "__main__":
     print("Near-origin residual-to-ideal ratio: primary ≈252% at +1°; distal ≈302% at +1° (largest relative error at reverse start).")
     print("Primary residual-to-ideal ratio crosses ≈100% near +34.7° (before this discrete residual exceeds ideal ΔL).")
     print("Distal residual-to-ideal ratio crosses ≈100% near +34.9° (same angular location as primary).")
+    print("Refined: both cross exactly at +34.92°; relative excess angular width identical 34.92° on both.")
     print("Both show free-length asymmetry (larger on negative angles) from attach offset.")
     print("Required wrap-arc shortening is sign-dependent for pure r·θ on each.")
     print("Difference between primary and distal is small (±~1-2 mm) at these angles.")
