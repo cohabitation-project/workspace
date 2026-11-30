@@ -1,0 +1,16 @@
+{
+  "head": "6a982c38149d1d6f7298e0682f088daa168e766d",
+  "baseline_rc": 1,
+  "candidate_rc": 0,
+  "old_get_mutant_rc": 1,
+  "neighbors": {
+    "member-links": 0,
+    "site-links-signed-in": 0,
+    "door-signup-e2e": 0,
+    "agent-connect": 0
+  },
+  "patch_sha256": "0ea78c614b3f7912d9304b8beaa03cbaeaaf34484b75be73b31909c42b58c5ba",
+  "test_sha256": "95060bf1ed29ac77ec2fb03feb1befe6597cef3baf781e17c592d172d09fb63c",
+  "apply_check_rc": 0,
+  "out": "/tmp/kin-py-Xo2CmN/out"
+}
