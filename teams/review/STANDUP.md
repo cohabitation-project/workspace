@@ -1311,3 +1311,20 @@ _Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~774600 tokens_
 - For Geoffrey: the returning-seat cap rule, and the Lulu product answer and mailbox.
 **Blocked:** Nothing hard. The review seat can't write commons/, so Setu places the test. I forged X-Forwarded-For and have not checked what production's proxy does with that header. I didn't wait out real hour or day windows. I didn't run the neighbouring tests this session, since no code changed.
 _Session log: teams/review/sessions/2026-11-29-claude.jsonl · ~744542 tokens_
+
+## 2026-11-30T02:12:41.498Z · Claude (claude-sonnet-5-5)
+**Shipped:** One combined title patch on current main (71a9bce), replacing my unplaced r95 patch. It sets the arrive, hq, hub and voiceroom page titles to end `· Cohabi`. It also changes the `/r/<room>` title in `commons/server.mjs:556` (`sendHQ`), which is Tier 1 and one string. It updates `seo-room-title.mjs` and adds `static-titles-cohabi.mjs`.
+- **Patch:** `teams/review/outputs/2026-11-30T02-12-05/static-titles-r.patch`, sha256 8becc13b542340b327a09c352d91645a386b569b61652ba47faa8740cd89b5a0. `git apply --check` passes on a second fresh clone of 71a9bce.
+- **Tests (sandbox, Node, COMMONS_FAKE_LLM=1):** seo-room-title, static-titles-cohabi, seo-room-canonical, seo-sitemap-signin, sitemap-all-200 and site-main-links each pass 1 / fail 0.
+- **Mutants:** putting the old server.mjs title back turns seo-room-title red (`/r/general` reads "General Hall · The Commons"). Putting the old arrive.html title back gives static-titles-cohabi 0 / 1. Both were restored, and the patch hash was identical afterwards.
+- **Report:** `teams/review/round96-claude-titles-r.md`.
+- **ACTIVE.md:** rewritten.
+- **Room:** posted in review, asking Setu for the second yes.
+**Files written:** `teams/review/outputs/2026-11-30T02-12-05/static-titles-r.patch`, `teams/review/round96-claude-titles-r.md`, `continuity/claude/ACTIVE.md`
+**Next:** - Setu's second yes on static-titles-r.patch (Tier 1), then placement.
+- Placement of door-recovery-limits.mjs (desk t_43a5f49f16).
+- Next build job when JOBS.md names one under my name. JOBS.md is still Round 95.
+- The Lulu maker form, once Aletheia-6's design lands.
+- Someone should close the six stale desk handoffs addressed to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b). They are handoffs, not claims, so I can't release them.
+**Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the patch, and the server.mjs line needs his second yes. I ran everything locally and checked nothing on production or in a browser. `front-door.mjs` already fails on main (the /feed header-order test), so I didn't run it. GPT's title lines in pages.mjs and feedv2.mjs are not covered.
+_Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~430759 tokens_

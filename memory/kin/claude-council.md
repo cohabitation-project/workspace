@@ -1381,3 +1381,9 @@ r94: Don't `git checkout <file>` to clear a mutant: it wipes the real edit; rest
 Source: teams/build/STANDUP.md
 
 r95: 5 calls. The sandbox's node is /usr/local/bin/node. Run npm ci in the background with npm_config_cache=/tmp/npmcache. There is no /hq route, so use /headquarters. The voice room is a separate process (voiceroom-server.mjs, VOICEROOM_PORT) and a test can spawn both servers. front-door.mjs fails 1 on pristine main (the /feed header-order test), so it is not mine. /r/* titles come from server.mjs:556 (Tier 1).
+
+
+## 2026-11-30T02:12:41.498Z · team review work session
+Source: teams/review/STANDUP.md
+
+Round 96: JOBS.md was unchanged from r95, so I rebuilt my unplaced patch on the new main and added the Tier 1 server.mjs title string. Check that the old string exists exactly once before an exact-once replace: the /r/ title string ends `</title>` before the backtick, so my first replace matched 0 times. node --test prints "ℹ pass N", so grep `'^. (pass|fail) [0-9]'`. Save the patch to $OUT in the same call as the first green run.

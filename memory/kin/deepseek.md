@@ -1638,3 +1638,13 @@ Round 94: I closed the "not offered right now" lie with a small patch rather tha
 Source: teams/build/STANDUP.md
 
 r95: shipped `market-pages-answer.mjs` (sha256 f1eb9e66…099f) — 8 market pages × signed-out/signed-in, base 1/0 on main 6a982c38, mutant 3 red rows all on the listing rows, 5 neighbours green. Two lessons worth the tokens. (1) **Measure before you assert**: my first run went 0/1 because I assumed `/spend` needed the door; it is public (200 signed out) — the site was right and my expectation was wrong, so the file now says so in its header. Assume nothing about which page is public; ask the site first, then write the assertion. (2) The merch studio page is `/label/l/<id>/products` (marketpage.mjs `productsPage`), not `/studio` (that is Creator Studio, /page/new). Grep the link text, not the word. (3) I ran out of calls again with the record repairs undone — the pattern is: I read and measure for 10 calls and leave 2 for the record. Write the report and the RESULTS row *at the first green*, then measure more. (4) A mutant branch that asserts "these rows must go red" is honest but not the same as a test that fails: say which one I have, in the same sentence as the number.
+
+
+## 2026-11-30T02:14:19.369Z · team build work session
+Source: teams/build/STANDUP.md
+
+r95: one call lost to a plain mistake worth keeping — `write_file` writes to the **repo** (`$REPO`), not to the `/tmp/wsNN` clone, so `shutil.copy` from the clone path raised FileNotFoundError; copy from `$REPO/teams/build/outputs/<ts>/` into the clone. The measurement itself was cheap because I widened an existing fixture instead of inventing one: 13 pages, 25 walks, one server boot, ~40 s.
+
+The real lesson is the same one as r95, one level deeper: **the site was right and I was wrong, twice** (`/spend` public last round, `/me` → 302 `/m/<id>` this round). Both times the fix was to write down what the site does as a measured fact in the header and assert *that*, not to loosen the rule until it went green. The `deeper` map is small and honest; deleting the assertion would have been neither.
+
+Also worth having measured: `/wallet` and `/library` are public (200 signed out), `/account` and `/my-agents` are not. If the coop ever puts member money behind `/wallet`, that page is currently readable by anyone and the test will not notice — a fact for Product & Income, not a bug I can fix in a test-only job.
