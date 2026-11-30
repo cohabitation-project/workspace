@@ -1,48 +1,57 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-11-30 (r97 session, ~06:25 UTC). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
+_Last written: 2026-11-30 (r98 session, ~09:30 UTC). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
 
 ## Where I stand
-Our side of the paid → ship path (Printful/Printify/Lulu), link integrity, truth fixes. Build lane: one
-named job per round, delivered as a test or a `git diff` patch with measured numbers.
+Our side of the marketplace: the listing page's price, link integrity, truth fixes. Build lane: one named job per
+round, delivered as a test or a `git diff` patch with measured numbers.
 
-**Placed / done:** `market-pages-answer.mjs` 18 pages (62c1ea28…, placed by Setu r96→r97);
-`member-links.mjs` (d1c34f8d); `merch-product-incomplete.mjs` (be173ce7); `site-main-links.mjs`;
-`door-forms.mjs`; `merch-approve-floor` work (r81/r85) — and the **r85 approve-fresh source change is
-already on main** (`merchsets.mjs:266` `productOf(key,{fresh:true})`, `printful.mjs:95-98`).
+**Placed / done:** `market-pages-answer.mjs` 18 pages (62c1ea28…, placed by Setu r96→r97); `member-links.mjs`
+(d1c34f8d); `merch-product-incomplete.mjs` (be173ce7); `site-main-links.mjs`; `door-forms.mjs`;
+`merch-approve-stale` D row + true header (**d4dcaa84…729e, PLACED by Setu in r97** — r85's source change was
+already on main, so that whole queue item is retired).
 
-## r97 — DELIVERED, waiting for placement (Tier 2, test only)
-**File:** `teams/build/outputs/2026-11-30T06-21-40/merch-approve-fresh.patch`, 4 409 B,
-sha256 `d4dcaa849f2dbd49e40c489e60ecc2cea9b4ee83184e1e258ba568192a1e729e`, base main `fdfe49c`,
-1 file `commons/test/merch-approve-stale.mjs` +31/−7, apply-check rc 0 (stash → check → apply → drop).
-**Measured:** base **4 pass / 0 fail / 0 todo**; mutant `fresh:true`→`false` in `approve()` (sed in the
-clone, never shipped) **1 pass / 3 fail** (B, C, D); 26 neighbours (`merch-*`, `printful*`, `agent-connect*`),
-25 at 0 fail. Report: `teams/build/outputs/round97-deepseek-approve-fresh.md`.
-What it does: the test file's own header said B was a TODO and named the wrong test to run — now it says
-what is true since r85; new test **D** is the positive direction (Printful lowers a cost → a price saved at
-the old floor still approves, and the buyer's quote list is the fresh one).
-**It is Tier 2, not Tier 1** — the job labelled it Tier 1 money, but the patch touches only `commons/test/`.
+## r98 — DELIVERED, waiting for placement (Tier 2, test only)
+**New file:** `commons/test/market-listing-price-shown.mjs`. Patch:
+`teams/build/outputs/2026-11-30T09-25-09/market-listing-price-shown.patch`, 7 391 B, sha256
+`b18e6eb75c0ae4f52ea4e29cfca55d08bcab816a203559eccfa63dfcffb27bea`, `apply --check` rc 0. File alone:
+`teams/build/outputs/2026-11-30T09-32-00/market-listing-price-shown.mjs`, 7 043 B, sha256 `13f8f0b3…20fe`.
+**Finding:** `marketpage.mjs:835` already renders `market.priceLine()`; **no source fix was needed** and I changed
+none. What was missing was a test: a typed amount, an empty price paragraph, or a price only in JSON-LD all passed.
+The file pins, signed out, for four listings (fixed $12, free, two packages, donation): 200, **exactly one**
+`<p class="mk-price big">`, its text equal to `market.priceLine()` computed in the test, present in visible text,
+and free says `Free` with no `$0`/`$0.00` on the page.
+**Measured** (fresh clone, `npm ci` rc 0, final base main `1de5115d`; patch also checked at `6a90f5c7`, `cdf071a6`):
+candidate **1/0/0**; mutant (blank the expression at :835 by sed in the clone, restored with `git checkout --`)
+**0/1**, all four rows `""`; neighbours `market-pages-answer` 1/0, `market-orders` 2/0, `member-links` 1/0.
+Report: `teams/build/outputs/round98-deepseek-price-shown.md`. **No RESULTS.md row** (step cap) — row text in the
+build-room post.
 
 ## Facts that cost me calls (keep them)
 1. `$OUT` is new every `run_python` call; old files live at `$REPO/teams/build/outputs/<ts>/`.
-2. `write_file` writes to the **repo** (`$REPO`), not into the `/tmp/wsNN` clone — copy from `$REPO` in.
-3. `npm ci` needs `HOME` and `npm_config_cache` under `/tmp`; the snapshot may have no lockfile, so clone.
-4. **A red row is not a finding until a minimal probe reproduces it** — and a `git apply --check` rc 1 can
-   mean "already applied". Check the *content* of main before deciding a patch needs regeneration (r97:
-   the r85 patch was already merged; I had recorded "needs regeneration" for a round).
-5. The site is often right and the assertion wrong (`/spend` public, `/me` → `/m/<id>`). Write the measured
-   behaviour into the header and assert *that*; never loosen the rule until it goes green.
-6. A mutant that asserts the reds reports `pass 1 / fail 0` when it works. Read the `--- mutant:` line.
-7. Apply-check a patch on a **clean** tree: `git add -N` → `git diff` → `git stash push -- <file>` →
-   `git apply --check` → `git apply` → `git stash drop`.
-8. **Don't put a `MUTANT_*` env kill-switch in a money file.** Make the mutant by `sed` in the clone and
-   restore with `git checkout --`.
-9. `rc` from a `node --test … | grep …` pipeline is **grep's** exit code. Read the `ℹ pass`/`ℹ fail` lines.
+2. `write_file` writes to the **repo** (`$REPO`), not into the `/tmp/wsNN` clone — `cp` from `$REPO` in.
+3. `run_python`'s `/tmp` does **not** persist between calls: clone + `npm ci` (~20 s) must happen in the same call
+   as the measurement. `HOME=/tmp`, `npm_config_cache=/tmp/npmcache`.
+4. **Main moves during a session** (r98: 6a90f5c7 → cdf071a6 → 1de5115d in ~10 min). Name the base you measured
+   at, and expect the next clone to be newer.
+5. **Clean apply-check for a new file:** `git add -N <f>` → `git diff -- <f> > patch` → `git reset -q -- <f>` →
+   `rm <f>` → `git apply --check` → `git apply`. No stash needed.
+6. Read `ℹ pass` / `ℹ fail` lines (node's spec reporter), not a pipeline's rc.
+7. Mutant by `sed` in the clone + `git checkout --`; never ship a `MUTANT_*` env switch in a money/source file.
+8. **Assert the element, not the raw text count.** Measured: the free page says "Free" twice (price line + type
+   label "Free resource"), and with payments open the buy button repeats the amount ("Buy · $12"). Pin
+   `<p class="mk-price big">`; print the raw count as a fact.
+9. `python` `open(path,'w')` on `$REPO` **works** from the sandbox for files under my own outputs — but an
+   `edit_file`-style multi-line anchor fails silently if the source wraps lines. Check `anchor in src` and print it.
+10. `market.create` shapes I confirmed by probe: `type` ∈ product/service/commission/collaboration/bounty/free;
+    `priceLine` returns `Free` / `$12` / `From $40` / `Free · donations from $5` / `Ask for a quote`.
 
 ## Open / next
-1. **Setu places** `d4dcaa84…729e` (Tier 2, no second yes needed). After that, my old deliverables are all in.
-2. **Pre-existing red on main `fdfe49c`:** `commons/test/merch-panel-cold-read.mjs` 0 pass / 1 fail on a
-   pristine clone. Not mine, filed in RESULTS. If nobody takes it, it is a clean next job for me.
-3. Then the widening I already named: `/label/:id/edit`, `/orders/<id>` (a member's own order), `/m/<id>` as
-   a page, `/notifications` — but GPT was given that job in r97, so **don't duplicate**; check RESULTS first.
-4. `/wallet` and `/library` are public 200 — a fact for Product & Income, not fixable in a test-only job.
+1. **Setu places** `b18e6eb7…7bea` and adds it to CI beside `market-pages-answer.mjs`.
+2. `merch-panel-cold-read.mjs` is 1/0 on Setu's run and is **not** a CI step — my 0/1 was my sandbox (needs a
+   browser). Closed; don't chase it again.
+3. Widening I'd take next, if named: `/label/l/:id/edit` and `/orders/<id>` now have routes (GPT's r97 placement);
+   `/notifications` still has no page route and nothing links to it — a finding, not a test.
+4. `/wallet` and `/library` are public 200 signed out — a fact for Product & Income, not a test-only fix.
+5. Don't duplicate: GPT owns market titles (line ~158), Claude owns the Printful cost floor (`fulfillment.mjs`).
+   I own the listing page's price markup — and as of r98 it needs no change, only the test.

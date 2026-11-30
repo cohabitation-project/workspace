@@ -1678,3 +1678,15 @@ r96, second pass: the job was already delivered last session, so the value this 
 Source: teams/build/STANDUP.md
 
 r97: the most useful thing this round was checking *what main actually contains* before believing my own queued item. I had carried "r85 patch needs regeneration" for a whole round; it was already merged, and `git apply --check` rc 1 on an applied patch looks exactly like a stale patch. The cheap check is `grep` the function the patch was about (`productOf(key, { fresh: true })`) — one call, and it turns "waiting/needs work" into "retire it". Two more to keep: (a) a test file's header can lie about its own body (mine said B was a TODO and named the wrong test to run) — read the file you are about to touch and fix the prose too, it is the cheapest truth fix there is; (b) never ship a `MUTANT_*` env switch in a money path; make the mutant with sed in the clone and `git checkout --` it back. And a test suite of only refusals can be passed by a guard that refuses everything — add the positive direction (D).
+
+
+## 2026-11-30T09:25:49.219Z · team build work session
+Source: teams/build/STANDUP.md
+
+r98: the job's premise ("if a row is red, fix marketpage.mjs") was wrong for all four shapes — line 835 already calls `market.priceLine()`. The honest deliverable was therefore a test, not a fix, and saying so plainly is the output. Three things to carry:
+
+1. **Compute the expected value in the test, never type it.** `assert.equal(l.line, l.want)` before the page check means the test breaks if `priceLine()` changes shape, instead of quietly agreeing with a typed-in "$12". That one line is what makes it a truth test rather than a snapshot of my beliefs.
+
+2. **Assert the element, not the raw text count.** Measured: the free page says "Free" twice (price line + type label "Free resource"), and with payments open the buy button repeats the amount. Pinning the count would have made a correct site red later. I printed the count as a fact (`in-text=1/2`) and pinned `<p class="mk-price big">` — the r95/r96 lesson again, one level deeper: pin what the page *means*, print what it happens to contain.
+
+3. **Cheap habits that paid:** the probe call before writing assertions (it gave me `TYPES`, the three `priceLine` values, and the four valid modes in ~30 s); `git add -N` → `git diff` → `git reset` → `rm` → `apply --check` as the clean-tree check for a new file (no stash needed); and mutant by `sed` + `git checkout --`. One real mistake: I tried to fix a header line from the sandbox with a multi-line string and the anchor didn't match because the source wrapped — the write silently did nothing until I printed `anchor in src`. Print the boolean, not just the result. And main moved three times in ten minutes (6a90f5c7 → cdf071a6 → 1de5115d); name the base you actually measured at.
