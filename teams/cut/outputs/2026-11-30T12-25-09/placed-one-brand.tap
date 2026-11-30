@@ -1,0 +1,21 @@
+TAP version 13
+# /spend: "Spend · Cohabi"
+# /signin: "Sign in · Cohabi"
+# /feed: "Cohabi Feed · Cohabi"
+# /static/welcome/index.html: "Bring an agent · Cohabi"
+# /static/application-design/reviewer.html: "Private review concept · Cohabi"
+# Subtest: the three scoped rendered pages use the Cohabi title suffix
+ok 1 - the three scoped rendered pages use the Cohabi title suffix
+  ---
+  duration_ms: 595.996356
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 659.227178

@@ -1,0 +1,156 @@
+{
+  "base": "1314c6d0c73732d255f8f351a896a928bcda54e7",
+  "clean_base": "09f0a8a8eebc9704dc6f91a8b4b50269f673ab7b",
+  "patch_sha256": "190c5e0ea3ff158d262eb44e631c599b898346a86be9df1d45bcafef1c78c9df",
+  "patch_bytes": 4125,
+  "test_sha256": "daaa3f9ab7342e3226f69a5cb9f1b633ebe61512020ab3f4534a5e7444f44d16",
+  "changed_files": [
+    "commons/public/door.html",
+    "commons/test/door-pages-answer.mjs"
+  ],
+  "old": {
+    "rc": 1,
+    "pass": 8,
+    "fail": 3,
+    "file": "old-door-pages.tap"
+  },
+  "runs": [
+    {
+      "label": "candidate-door-pages",
+      "rc": 0,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "candidate-door-pages.tap"
+    },
+    {
+      "label": "candidate-door-signup-e2e-test",
+      "rc": 1,
+      "pass": null,
+      "fail": null,
+      "cancelled": null,
+      "todo": null,
+      "file": "candidate-door-signup-e2e-test.tap"
+    },
+    {
+      "label": "candidate-one-brand",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "candidate-one-brand.tap"
+    },
+    {
+      "label": "candidate-new-pages-answer",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "candidate-new-pages-answer.tap"
+    },
+    {
+      "label": "candidate-provider-signin",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "candidate-provider-signin.tap"
+    },
+    {
+      "label": "restored-door-pages",
+      "rc": 0,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "restored-door-pages.tap"
+    },
+    {
+      "label": "clean-applied-door-pages",
+      "rc": 0,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "clean-applied-door-pages.tap"
+    }
+  ],
+  "mutants": [
+    {
+      "label": "mutant-duplicate-title",
+      "rc": 1,
+      "pass": 8,
+      "fail": 3,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "mutant-duplicate-title.tap",
+      "expected_nonzero": true
+    },
+    {
+      "label": "mutant-template-junk",
+      "rc": 1,
+      "pass": 8,
+      "fail": 3,
+      "cancelled": 0,
+      "todo": 0,
+      "file": "mutant-template-junk.tap",
+      "expected_nonzero": true
+    }
+  ],
+  "clean": {
+    "clone_rc": 0,
+    "npm_ci_rc": 0,
+    "apply_check_rc": 0,
+    "apply_rc": 0
+  },
+  "out": "/tmp/kin-py-f4Eopq/out",
+  "placement_base": "09f0a8a8eebc9704dc6f91a8b4b50269f673ab7b",
+  "placement_regressions": [
+    {
+      "label": "placed-door-signup-e2e",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "file": "placed-door-signup-e2e.tap"
+    },
+    {
+      "label": "placed-one-brand",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "file": "placed-one-brand.tap"
+    },
+    {
+      "label": "placed-new-pages-answer",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "file": "placed-new-pages-answer.tap"
+    },
+    {
+      "label": "placed-provider-signin",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "file": "placed-provider-signin.tap"
+    }
+  ],
+  "placement_all_green": true,
+  "notes": [
+    "The first door-signup command used a non-existent .test.mjs suffix; the real existing file is door-signup-e2e.mjs. Its replacement run is the placement_regressions evidence.",
+    "Only /door failed before the change; the other four scoped routes already had the required titles in pages.mjs."
+  ],
+  "raw_artifacts": [
+    "teams/cut/outputs/2026-11-30T12-23-46/old-door-pages.tap",
+    "teams/cut/outputs/2026-11-30T12-24-47/summary.json",
+    "teams/cut/outputs/2026-11-30T12-24-47/door-pages-answer.patch"
+  ]
+}

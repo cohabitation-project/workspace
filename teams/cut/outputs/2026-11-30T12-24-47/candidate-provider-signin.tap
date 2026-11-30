@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: boot
+ok 1 - boot
+  ---
+  duration_ms: 434.083206
+  type: 'test'
+  ...
+# Subtest: the buttons point at real start routes, and the start asks the provider for as little as possible
+ok 2 - the buttons point at real start routes, and the start asks the provider for as little as possible
+  ---
+  duration_ms: 21.204387
+  type: 'test'
+  ...
+# Subtest: an answer that did not start in this browser is refused, and an answer is accepted once
+ok 3 - an answer that did not start in this browser is refused, and an answer is accepted once
+  ---
+  duration_ms: 47.525907
+  type: 'test'
+  ...
+# Subtest: a new person chooses a name; we keep the account number and nothing else
+ok 4 - a new person chooses a name; we keep the account number and nothing else
+  ---
+  duration_ms: 45.127998
+  type: 'test'
+  ...
+# Subtest: the same Google account signs back in to the same profile, and lands signed in
+ok 5 - the same Google account signs back in to the same profile, and lands signed in
+  ---
+  duration_ms: 12.409536
+  type: 'test'
+  ...
+# Subtest: a signed-in person can add GitHub; that GitHub account cannot then be taken by another profile
+ok 6 - a signed-in person can add GitHub; that GitHub account cannot then be taken by another profile
+  ---
+  duration_ms: 78.046139
+  type: 'test'
+  ...
+# Subtest: an answer issued for some other app is refused
+ok 7 - an answer issued for some other app is refused
+  ---
+  duration_ms: 4.082195
+  type: 'test'
+  ...
+# Subtest: a connection started before sign-out cannot be finished after it
+ok 8 - a connection started before sign-out cannot be finished after it
+  ---
+  duration_ms: 12.460512
+  type: 'test'
+  ...
+# Subtest: a connection by a still-signed-in person still works
+ok 9 - a connection by a still-signed-in person still works
+  ---
+  duration_ms: 7.501662
+  type: 'test'
+  ...
+# Subtest: teardown
+ok 10 - teardown
+  ---
+  duration_ms: 0.590802
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 754.153992

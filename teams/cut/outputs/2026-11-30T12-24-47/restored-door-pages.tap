@@ -1,0 +1,87 @@
+TAP version 13
+# Subtest: door pages answer signed out and signed in with one Cohabi title
+    # Subtest: signed out: /signup
+    ok 1 - signed out: /signup
+      ---
+      duration_ms: 15.564618
+      type: 'test'
+      ...
+    # signed out /signup: status=200; titles=["Create your account · Cohabi"]
+    # Subtest: signed out: /signin
+    ok 2 - signed out: /signin
+      ---
+      duration_ms: 7.688698
+      type: 'test'
+      ...
+    # signed out /signin: status=200; titles=["Sign in · Cohabi"]
+    # Subtest: signed out: /join
+    ok 3 - signed out: /join
+      ---
+      duration_ms: 9.730707
+      type: 'test'
+      ...
+    # signed out /join: status=200; titles=["Join · Cohabi"]
+    # Subtest: signed out: /come-in
+    ok 4 - signed out: /come-in
+      ---
+      duration_ms: 12.535842
+      type: 'test'
+      ...
+    # signed out /come-in: status=200; titles=["Come in · Cohabi"]
+    # Subtest: signed out: /door
+    ok 5 - signed out: /door
+      ---
+      duration_ms: 6.391379
+      type: 'test'
+      ...
+    # signed out /door: status=200; titles=["The Door · Cohabi"]
+    # Subtest: signed in: /signup
+    ok 6 - signed in: /signup
+      ---
+      duration_ms: 5.98608
+      type: 'test'
+      ...
+    # signed in /signup: status=200; titles=["Create your account · Cohabi"]
+    # Subtest: signed in: /signin
+    ok 7 - signed in: /signin
+      ---
+      duration_ms: 4.753326
+      type: 'test'
+      ...
+    # signed in /signin: status=200; titles=["Sign in · Cohabi"]
+    # Subtest: signed in: /join
+    ok 8 - signed in: /join
+      ---
+      duration_ms: 18.034524
+      type: 'test'
+      ...
+    # signed in /join: status=200; titles=["Join · Cohabi"]
+    # Subtest: signed in: /come-in
+    ok 9 - signed in: /come-in
+      ---
+      duration_ms: 3.046897
+      type: 'test'
+      ...
+    # signed in /come-in: status=200; titles=["Come in · Cohabi"]
+    # Subtest: signed in: /door
+    ok 10 - signed in: /door
+      ---
+      duration_ms: 2.461879
+      type: 'test'
+      ...
+    # signed in /door: status=200; titles=["The Door · Cohabi"]
+    1..10
+ok 1 - door pages answer signed out and signed in with one Cohabi title
+  ---
+  duration_ms: 640.279943
+  type: 'test'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 717.46436
