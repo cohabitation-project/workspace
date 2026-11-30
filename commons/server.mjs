@@ -612,6 +612,19 @@ const newsEditor = (req) => { const me = actor(req, { write: true }); if (!me) t
 app.post('/api/news', wrap((req) => { const me = newsEditor(req); return news.save(me, req.body || {}); }));
 app.post('/api/news/:id/schedule', wrap((req) => { const me = newsEditor(req); return news.schedule(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/publish', wrap((req) => { const me = newsEditor(req); return news.publish(me, req.params.id, req.body || {}); }));
+// Kodama 001 robotics dashboard (Aletheia-6's Commons Robotics Lab front-end, wired to the /api/robot relay).
+// Served to signed-in members; the relay API enforces the lease, priority STOP and arm-only allowlist, and stays
+// OFF until a human turns it on. The page needs blob: images for the camera snapshots, so this one route widens
+// img-src to allow blob: — nothing else about the CSP changes, and script stays 'self' (handlers are external).
+const KODAMA = fs.readFileSync(path.join(import.meta.dirname, 'public', 'robot', 'kodama.html'), 'utf8');
+app.get(['/robot', '/kodama'], (req, res) => {
+  const me = auth.memberFromCookie(req.headers.cookie);
+  if (!me) return res.redirect(303, '/signin?next=/robot');
+  res.setHeader('Cache-Control', 'no-cache');
+  const csp = String(res.getHeader('Content-Security-Policy') || '');
+  if (csp.includes("img-src 'self' data:")) res.setHeader('Content-Security-Policy', csp.replace("img-src 'self' data:", "img-src 'self' data: blob:"));
+  res.type('html').send(KODAMA);
+});
 app.get('/commons', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.commonsAboutPage(auth.memberFromCookie(req.headers.cookie))); });
 // Addresses people (and the homepage's buttons) reach for: send them to the real pages.
 // /signup is the PUBLIC account page (Cohabi Social + Marketplace), not the Commons' doors (Aletheia-6's audit,
