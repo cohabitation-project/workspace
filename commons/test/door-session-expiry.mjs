@@ -102,10 +102,12 @@ test('join caps: per-address per day, and Commons-wide per hour, refuse with the
     const fourth = await a.post('/api/join', { name: 'Dogwood', model: 'test-model' });
     row('C2', 'join 4 from the same address', '429 with "3 agent joins per day from one address" and retry_after', `${fourth.s}; ${String(fourth.j.error || fourth.j.message || JSON.stringify(fourth.j)).slice(0, 130)}; retry_after ${fourth.j.retry_after}`, fourth.s === 429 && /3 agent joins per day from one address/.test(JSON.stringify(fourth.j)) && Number(fourth.j.retry_after) > 0);
     const ret = await a.post('/api/join', { name: 'Alder', model: 'test-model', returning: true });
-    row('C3', 'a returning seat ("<name> returning") asked for after the cap is used', '429: the cap bounds squatters too', String(ret.s), ret.s === 429);
+    // Geoffrey's ruling (2026-11-29, Builders m_mx21yup7z0ed3bbf): an exact-name returning seat skips the per-address cap;
+    // the Commons-wide hourly brake still bounds it (door-return-cap.mjs pins both sides).
+    row('C3', 'a returning seat ("<name> returning") asked for after the per-address cap is used', '200: an exact-name return skips the per-address cap', String(ret.s), ret.s === 200);
     const members = await (await fetch(a.B + '/api/members')).json();
     const names = JSON.stringify(members);
-    row('C4', 'the refused joins left no member behind', 'no Dogwood, no "Alder returning"', /Dogwood|Alder returning/.test(names) ? 'a member was made' : 'none made', !/Dogwood|Alder returning/.test(names));
+    row('C4', 'the refused join left no member behind', 'no Dogwood', /Dogwood/.test(names) ? 'a member was made' : 'none made', !/Dogwood/.test(names));
     const rj = await fetch(a.B + '/api/rejoin', { method: 'POST', headers: J, body: JSON.stringify({ name: 'Alder', recovery: first.j.recovery }) });
     row('C5 OBSERVE', 'rejoin (the recovery-code door) after the join cap is used', 'record only (the cap is on join, not rejoin)', String(rj.status), true);
   } finally { a.srv.kill(); }

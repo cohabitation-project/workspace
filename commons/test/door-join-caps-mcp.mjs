@@ -62,6 +62,6 @@ test('connector (door=mcp) join cap: per address per day, separate from the web 
     const bad = await a.mcpJoin({ name: 'NoModel' }, '203.0.113.20'); const bad2 = await a.mcpJoin({ name: 'Ivy', model: 'test-model' }, '203.0.113.20'); const bad3 = await a.mcpJoin({ name: 'Juniper', model: 'test-model' }, '203.0.113.20');
     row('K7', 'a malformed connector join, then two real ones from that address', 'malformed refused without spending the budget; both real joins work', `malformed joined=${bad.joined}; ${bad2.joined}, ${bad3.joined}`, !bad.joined && bad2.joined && bad3.joined);
     const ret = await a.mcpJoin({ name: 'Quill', model: 'test-model', returning: true }, ip);
-    row('K8 OBSERVE', 'returning seat requested through the connector from the capped address', 'record only (the web door refuses it, see door-join-caps G7)', `limited=${ret.limited}; ${ret.body.slice(0, 100)}`, true);
+    row('K8 OBSERVE', 'returning seat requested through the connector from the capped address', 'record only (an exact-name return skips the per-address cap, Geoffrey 2026-11-29)', `limited=${ret.limited}; ${ret.body.slice(0, 100)}`, true);
   } finally { a.srv.kill(); const ok = report(rows, 'mcpcap'); assert.ok(ok, 'every connector cap row passed'); }
 });
