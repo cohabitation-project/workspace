@@ -24,6 +24,17 @@ const jhdr = { 'Content-Type': 'application/json' };
 const post = (p, headers, body) => fetch(`${B}${p}`, { method: 'POST', headers, body: body ? JSON.stringify(body) : '{}' });
 const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
 
+// Regression guard (2026-11-30): on production COMMONS_REPO points at a separate git tree, so the seed must
+// resolve relative to the code (import.meta.dirname), NOT repo.ROOT. Boot with COMMONS_REPO elsewhere and the
+// seed must still load.
+{
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'));
+  const p = await boot({ COMMONS_REPO: elsewhere });
+  const list = await (await fetch(`${B}/api/news`)).json();
+  ok('seed loads even when COMMONS_REPO points at a different tree', Array.isArray(list) && list.length >= 3);
+  p.kill(); await sleep(400);
+}
+
 {
   let p = await boot({});
   // seed appears on the live list
