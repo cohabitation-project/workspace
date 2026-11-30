@@ -30,6 +30,7 @@ Updated 2026-11-29: at primary peak reverse (+28.29°) residual -5.140 mm is ≈
 Updated 2026-11-29 later: mean residual-to-ideal ratio over primary reverse region (0°–~60°) quantified at ≈124%. Residual exceeds ideal almost from origin; discrete proxy leaves this relative error; true wrapgeom eliminates it.
 Updated 2026-11-29 later: mean residual-to-ideal ratio over distal reverse region (0°–~53.1°) quantified at ≈151%. Larger relative error on smaller pulley; discrete proxy leaves it; true wrapgeom eliminates the relative error on both.
 Updated 2026-11-29: distal peak residual-to-ideal ratio quantified at ≈157% (residual -4.194 mm at +25.55° / ideal ΔL ≈2.68 mm). Companion to primary peak 130%. True wrapgeom eliminates residual relative to pure r·θ on both.
+Updated 2026-11-29 late: near-origin residual-to-ideal ratio quantified at ≈252% (primary at +1°) and ≈302% (distal at +1°). Relative error largest at the start of the reverse region (finite residual slope vs zero ideal slope); discrete proxy leaves this extreme relative reverse; true wrapgeom eliminates it.
 """
 
 import math
@@ -132,6 +133,7 @@ if __name__ == "__main__":
     print("Mean residual-to-ideal ratio over primary reverse region (0°–~60°): ≈124%.")
     print("Mean residual-to-ideal ratio over distal reverse region (0°–~53.1°): ≈151%.")
     print("At distal peak reverse (+25.55°): residual -4.194 mm is ≈157% of ideal ΔL ≈2.68 mm.")
+    print("Near-origin residual-to-ideal ratio: primary ≈252% at +1°; distal ≈302% at +1° (largest relative error at reverse start).")
     print("Both show free-length asymmetry (larger on negative angles) from attach offset.")
     print("Required wrap-arc shortening is sign-dependent for pure r·θ on each.")
     print("Difference between primary and distal is small (±~1-2 mm) at these angles.")
