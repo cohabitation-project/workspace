@@ -42,13 +42,15 @@ async function gwJson(method, p, body) {
     method,
     headers: { ...hdr, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(4000),
   });
   let data = null; try { data = await r.json(); } catch { /* some endpoints return no body */ }
-  return { ok: r.ok, status: r.status, data };
+  // Treat an application-level ok:false as a failure, not just the HTTP status (Aletheia-6 review #4).
+  return { ok: r.ok && !(data && data.ok === false), status: r.status, data };
 }
 async function gwSnapshot() {
-  const r = await fetch(CFG.gateway + '/camera/snapshot', { headers: hdr, signal: AbortSignal.timeout(2500) });
+  // The ESP32 camera is slow; give snapshots a generous window so a slow frame isn't dropped (review #1).
+  const r = await fetch(CFG.gateway + '/camera/snapshot', { headers: hdr, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null;
   const buf = Buffer.from(await r.arrayBuffer());
   return buf.length ? buf.toString('base64') : null;
@@ -68,11 +70,14 @@ function connect() {
     let msg; try { msg = JSON.parse(String(raw)); } catch { return; }
     if (msg.type === 'hello') {
       clearTimers();
-      // Establish a session with the LOCAL gateway so our relayed commands satisfy its own operator lease
-      // (the remote Commons lease does not by itself satisfy the gateway's local lease). Keep it warm.
-      gwJson('POST', '/session/request', { operator: CFG.operator }).catch(() => { /* gateway may not require one */ });
-      timers.push(setInterval(() => gwJson('POST', '/heartbeat', { operator: CFG.operator }).catch(() => {}), 60_000));
-      // heartbeat so the server knows we're alive (it fails movement closed if we go stale)
+      // Establish a session with the LOCAL gateway and SURFACE the result (review #2): if the gateway refuses
+      // (e.g. the local control panel still holds the operator lease), log it so the failure isn't silent.
+      gwJson('POST', '/session/request', { operator: CFG.operator })
+        .then((r) => { const g = r.data && (r.data.granted ?? r.ok); console.error('[bridge] local gateway session:', g ? 'granted' : 'DENIED', r.data && r.data.reason ? '- ' + r.data.reason : ''); })
+        .catch((e) => console.error('[bridge] local session request failed:', e.message));
+      // Keep the local session warm WELL within the gateway's ~5s control watchdog (review #3), not every 60s.
+      timers.push(setInterval(() => gwJson('POST', '/heartbeat', { operator: CFG.operator }).catch(() => {}), 3000));
+      // heartbeat so the Commons server knows the bridge is alive
       timers.push(setInterval(() => send({ type: 'heartbeat' }), CFG.heartbeatMs));
       // push camera frames up; the server keeps only the latest, in memory
       timers.push(setInterval(async () => {

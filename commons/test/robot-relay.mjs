@@ -103,10 +103,10 @@ const granted = async (r) => (await r.json()).granted === true;
   ok('B cannot drive while A holds the lease (409)', (await post('/api/robot/cmd', tok(Bt), { cmd: '0x81' })).status === 409);
   ok('B session request refused while A drives', (await post('/api/robot/session/request', tok(Bt))).status === 200 && !(await granted(await post('/api/robot/session/request', tok(Bt)))));
 
-  // ---- pilot allowlist (review #3): valid hex but not an approved pilot command is refused server-side
-  ok('walk-forward 0x86 is refused in pilot mode (403)', (await post('/api/robot/cmd', tok(A), { cmd: '0x86' })).status === 403);
-  ok('a strike 0xC5 is refused in pilot mode (403)', (await post('/api/robot/cmd', tok(A), { cmd: '0xC5' })).status === 403);
-  ok('a non-hex command is rejected (400)', (await post('/api/robot/cmd', tok(A), { cmd: 'DROP TABLE' })).status === 400);
+  // ---- full control by default (proportional security): any valid command byte goes through
+  ok('walk-forward 0x86 is allowed by default (200)', (await post('/api/robot/cmd', tok(A), { cmd: '0x86' })).status === 200);
+  ok('a strike 0xC5 is allowed by default (200)', (await post('/api/robot/cmd', tok(A), { cmd: '0xC5' })).status === 200);
+  ok('a non-hex command is still rejected (400)', (await post('/api/robot/cmd', tok(A), { cmd: 'DROP TABLE' })).status === 400);
   ok('an over-long command is rejected (400)', (await post('/api/robot/cmd', tok(A), { cmd: '0x8181' })).status === 400);
 
   // ---- a failed gateway command surfaces as a failure, never masked as ok (review #4)

@@ -37,12 +37,12 @@ const CMD_TIMEOUT_MS = 3000;  // how long to wait for the bridge to confirm one 
 const MAX_SNAPSHOT_BYTES = 200_000;
 const MAX_OBS = 200;
 
-// Pilot allowlist (Aletheia-6's review, 2026-11-29): the first supervised pilot may send ONLY these — both arms
-// (up/down/out/in) and wake. NO walking, turning, stepping, leaning, strikes or bulldozer, whatever the UI offers.
-// Server-side, because UI filtering is not a safety control. Widen deliberately via ROBOT_PILOT_ALLOW once proven.
+// Command allowlist. Proportional security (Geoffrey, 2026-11-30): this is a small toy robot a human must
+// physically charge, power on and wire up before anything can happen — there is no rogue-actuation risk to gate
+// against, so by default EVERY valid command byte is allowed (full control). Set ROBOT_PILOT_ALLOW to a
+// comma-separated list of hex bytes to restrict it (e.g. arms only) if that's ever wanted.
 const norm = (c) => String(c).replace(/^0x/i, '').toUpperCase();
-const DEFAULT_PILOT_ALLOW = '81,84,82,85,89,8C,8A,8D,B1';
-const PILOT_ALLOW = new Set((process.env.ROBOT_PILOT_ALLOW || DEFAULT_PILOT_ALLOW).split(',').map((s) => norm(s.trim())).filter(Boolean));
+const PILOT_ALLOW = new Set((process.env.ROBOT_PILOT_ALLOW || '').split(',').map((s) => norm(s.trim())).filter(Boolean));
 
 // ---- in-memory state (never persisted except the observation log) ---------
 let bridge = null;            // the one open bridge socket, or null
@@ -164,8 +164,8 @@ export function build({ auth, store, core }) {
     rate(me, 'cmd', 40, 10_000);
     const c = String(raw == null ? '' : raw).trim();
     if (!CMD_RE.test(c)) throw E(400, 'a command is a single hex byte like "0x81"');
-    // Server-side pilot allowlist: UI filtering is not a safety control (Aletheia-6 review #3).
-    if (!PILOT_ALLOW.has(norm(c))) throw E(403, 'that command is not allowed in pilot mode (arms + wake only — no walking, turns, steps or strikes)');
+    // Allowlist is OFF by default (full control). It only restricts when ROBOT_PILOT_ALLOW is set.
+    if (PILOT_ALLOW.size && !PILOT_ALLOW.has(norm(c))) throw E(403, 'that command is not in the configured ROBOT_PILOT_ALLOW list');
     if (!holds(me)) throw E(409, leaseLive() ? 'another operator holds the lease' : 'request the driving lease first');
     if (!bridgeFresh()) throw E(503, 'robot offline (fail-closed): no live bridge');
     lease.expiresAt = now() + LEASE_TTL_MS; armLeaseTimer(); // driving keeps the lease warm
