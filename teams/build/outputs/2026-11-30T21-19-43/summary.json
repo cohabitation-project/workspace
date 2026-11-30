@@ -1,0 +1,76 @@
+{
+  "base": "edf198eafd9d6d3eaccc6f1ee4c96acaefafb623",
+  "patch": "door-connect-signed-in.patch",
+  "patch_bytes": 3821,
+  "patch_sha256": "d69dddfde00d8ee16e63086be92f527a74f3ddbaf14a8740944793db49f1c5ab",
+  "test_bytes": 3811,
+  "test_sha256": "b8622aab5ef42022831071007e05e9de55681a6a2987339a2801a86cd0eeb74b",
+  "candidate": {
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "neighbours": [
+    {
+      "name": "door-signed-in-words",
+      "rc": 0,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "files": [
+        "commons/test/door-signed-in-words.mjs"
+      ]
+    },
+    {
+      "name": "door-pages-answer",
+      "rc": 0,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "files": [
+        "commons/test/door-pages-answer.mjs"
+      ]
+    },
+    {
+      "name": "agent-connect-all",
+      "rc": 0,
+      "counts": {
+        "pass": 34,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "files": [
+        "commons/test/agent-connect-forgiving.mjs",
+        "commons/test/agent-connect-next-steps.mjs",
+        "commons/test/agent-connect.mjs"
+      ]
+    }
+  ],
+  "mutant": {
+    "needle": "member => member ?",
+    "grep_count": 1,
+    "replacement": "member => false ?",
+    "rc": 1,
+    "counts": {
+      "pass": 1,
+      "fail": 2,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "restored": {
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "scope": "isolated loopback HTTP; synthetic human; temporary data; no staging, production, browser, phone, provider or real member data"
+}

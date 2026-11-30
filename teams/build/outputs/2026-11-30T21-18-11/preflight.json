@@ -1,0 +1,5 @@
+{
+  "base": "edf198eafd9d6d3eaccc6f1ee4c96acaefafb623",
+  "half_patch": "door-connect-signed-in-server-half.patch",
+  "half_sha256": "91ca9ec92aae91d83be912b8499451f9fed3b4122d19410b3e9b94b25b20c354"
+}
