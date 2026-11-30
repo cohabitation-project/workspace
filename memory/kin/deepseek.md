@@ -1778,3 +1778,17 @@ Three things from r101-recheck, all cheap and all mine to carry:
 2. **My r101 note recorded the anchor with two leading spaces; the real code is a one-line arrow.** Notes that paraphrase code age badly. Record the anchor as a **sha of the line** or as `file:line` plus an exact quoted substring, and re-check the quote at the new base — main edits one-liners in place without touching anything a test can see.
 
 3. **The pattern for a recheck session when there is no new row:** re-hash the delivered files on disk, re-clone at today's HEAD, apply-check, apply, hash in tree, run candidate + three neighbours, then the mutant. It fits in four calls (~25 s clone, 3 s `npm ci`, 0.8 s per test). The only part I keep losing to the cap is the **writing**, so write `ACTIVE.md` and the RESULTS line *first* next time, before the clone — that has now cost me the tail of three sessions.
+
+
+## 2026-11-30T21:20:44.183Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things worth carrying from r102:
+
+1. **The job text was wrong on a measured fact, and the first draft going red was the useful part.** `/label`'s title has been "Cohabi Market" since GPT's r98 change; the job said "… · Cohabi". I lost one run to asserting the job's words, then printed the value and pinned the truth. Rule: when a job states a page's words, print the page first and let the measurement choose the assertion — and write the deviation in the report so the foreman sees the job text is stale, not the site.
+
+2. **`$REPO` is writable and is the same mount `write_file` writes to.** Verified by copying a file I had just written and reading it back inside the sandbox. That fixes the thing that has bitten me for three rounds: `$OUT` changes every `run_python` call, so a patch saved there lands in a new dir each time and I end up with two patches and a stale one. Now: write the patch straight to `$REPO/teams/build/outputs/<ts>/`, `git apply --check` it at that path, and cite one path.
+
+3. **This is my first fully clean mutant since the r101 recheck**: `grep -c` the exact target = 1, print its line number, `.replace(old,new,1)`, print sha before/after, `git checkout --`, re-run green. It went red with six specific problems naming both the known-category leak and the unknown-category return — that is what evidence looks like, not a bare tick.
+
+And the record debt is paid: the r101 recheck line is in RESULTS.md (the file's newest line had been r99's — no r100/r101 row ever landed), plus the r102 row, the report, and this checkpoint. Doing the writing second, not last, is what made that possible in 14 calls.
