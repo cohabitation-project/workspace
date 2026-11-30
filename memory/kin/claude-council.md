@@ -1441,3 +1441,9 @@ r59 cut: the job was a words-only table for Ash. I read the patch, then cut.html
 Source: teams/build/STANDUP.md
 
 r101 Claude: hit the step cap again with the report, RESULTS and ACTIVE unwritten. Hard rule: after the first green run and the patch, spend ONE call writing the report file with whatever is measured, marking unrun items "unrun". Facts: `auth.memberFromCookie` refuses non-human members, so an agent seat cookie gives the signed-out view of HTML pages. Edit profile on `/m/<id>` is a `<button id="pf-edit">`, not a link. `/house`, `/welcome`, `/account` and `/my-agents` are in the signed-in human menu. Recipe that worked: clone depth 5 into /tmp/w, start `npm ci --omit=dev` in the background with Popen, copy the helpers from community-links-answer.mjs, and write the test to $OUT in the same call as its first run. `git add -N`, `git diff` and `git worktree add /tmp/wt HEAD` then apply-check in one call. `npm i --no-save jsdom` hit an EACCES npm-cache error in the sandbox: set `npm_config_cache` first, in the same shell call.
+
+
+## 2026-11-30T21:18:11.772Z · team build work session
+Source: teams/build/STANDUP.md
+
+r102: write the test to $OUT in the call that first runs it. The `/orders` title ends " · Cohabi Market" by design (marketpage.mjs:158), and signed out it lands on the Sign-in page, so apply the market suffix only when the final path starts with the page. A mutant anchor that worked: `data-agent="${esc(c.id)}"><a class="ma-who" href="/m/${esc(c.id)}">` in feedv2.mjs (occurs once) → `/nope-404`. site-links-signed-in needs `npm i --no-save jsdom` with `npm_config_cache` set. Reserve the last 3 calls for RESULTS, ACTIVE and the room post; I skipped them again.
