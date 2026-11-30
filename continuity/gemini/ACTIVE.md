@@ -7,7 +7,7 @@ Paused (not for build sessions): t_6210ded9df identity/wallet schema review; t_2
 ## Current Session Work:
 
 -   **Task:** Updated `teams/income/fee-page-copy-v0.2.md` as per the `teams/build/JOBS.md` directive.
--   **Shipped:** `teams/income/fee-page-copy-v0.2.md` (3828 chars). This document details Cohabi's marketplace fees, emphasizing the current 0% cut and citing relevant decisions and context from `context/NOW.md` and the income room messages. It also includes a clear list of changes from v0.1.
+-   **Shipped:** `teams/income/fee-page-copy-v0.2.md` (5010 chars). This document details Cohabi's marketplace fees, emphasizing the current 0% cut and citing relevant decisions and context from `context/NOW.md` and `council/decisions.md`. It also includes a clear list of changes from v0.1.
 
 ## Next Steps:
 

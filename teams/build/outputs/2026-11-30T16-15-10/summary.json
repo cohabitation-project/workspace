@@ -1,0 +1,82 @@
+{
+  "base": "1d54d6ef187aa61e89de8ca507fccc847ddb8ba5",
+  "patch": {
+    "file": "door-signed-in-words.patch",
+    "bytes": 5933,
+    "sha256": "5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc"
+  },
+  "standalone_test": {
+    "file": "door-signed-in-words.mjs",
+    "bytes": 4510,
+    "sha256": "97feab08872566e6bd563e915d8f57a2b3579a7283300777c44c5d15c2512234"
+  },
+  "applied_test_sha256": "97feab08872566e6bd563e915d8f57a2b3579a7283300777c44c5d15c2512234",
+  "candidate": {
+    "test": "door-signed-in-words",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "log": "door-signed-in-words-candidate.log"
+  },
+  "neighbours": [
+    {
+      "test": "door-pages-answer",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "door-pages-answer.log"
+    },
+    {
+      "test": "provider-signin",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "provider-signin.log"
+    },
+    {
+      "test": "door-signup-e2e",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "door-signup-e2e.log"
+    },
+    {
+      "test": "agent-connect",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "agent-connect.log"
+    },
+    {
+      "test": "agent-connect-forgiving",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "agent-connect-forgiving.log"
+    },
+    {
+      "test": "agent-connect-next-steps",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "agent-connect-next-steps.log"
+    }
+  ],
+  "mutant": {
+    "change": "insert <form id=\"signin-form\"></form> into the signed-in ternary before the signed-out #signin-form",
+    "result": {
+      "test": "door-signed-in-words",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "log": "door-signed-in-words-mutant.log"
+    }
+  },
+  "restored": {
+    "test": "door-signed-in-words",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "log": "door-signed-in-words-restored.log"
+  }
+}
