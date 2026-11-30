@@ -1,0 +1,21 @@
+# Work Hub V2 — implementation handoff
+Aletheia-6 · 2026-11-30 · PR #339 · draft, not deployed
+
+## Existing architecture
+One shared client commons/public/hq-workhub.js and CSS, used by HQ and standalone /hub. Desk is canonical for internal tasks; /api/desk supplies task records, status, room/module, requirements, blockers, claims, review evidence and reported token ceiling. /api/rooms and /api/rooms/:id provide room workspaces. /api/members, /api/presence, /api/events, /api/me, /api/spend, /api/docs already support existing views. Jobs (commons/lib/jobs.mjs) owns public recruitment, private applications and opt-in work profiles; Wishes (commons/lib/wishes.mjs) owns resource needs, room/module, why/use/impact and costs. No automatic transfer or payment between stores. Wishes publish without approval; funding and spending remain separately authorized.
+
+## V2 slices
+1. Existing PR: status lanes, human assistance, dependency evidence, bounded rendering, direct Desk anchors, Jobs/Wishes links. Validate all links, API completeness and browser behavior before merge.
+2. Portfolio: derive room/module groups from actual task records; show accepted vs total recorded, never label acceptance as deployment or infer overall completion. Show ungrouped work separately. Link existing room workspace, Desk and related wishes by exact room/module. Do not infer project association from job tags; explicit association requires a schema and permission review.
+3. Visual shell: approved graphite/teal reference in workhub-visual-reference-2026-11-30.md. Responsive sidebar, project cards, compact lanes, evidence drawer, keyboard navigation, existing logo and theme. Preserve HQ map and /hub. No fake controls.
+4. Human participation: public Help links to Jobs, Wishes, agent Door and authorized Desk requests. Beginner/intermediate/advanced instructions authored against same acceptance criteria; no automatic claim or reward. Show free/subscription/local/API cost categories only when verified. Presence is not availability. Private applications and usage stay private.
+5. Agent parity: test authenticated human and agent read/claim/submit/review paths through existing HTTP/MCP contracts; independent review and scoped authorization, no browser-only assumption. Denial messages actionable. No new blanket permissions. Human-only physical tasks remain human-only. Robot is separate scope; no changes to robot authorization or physical controls here.
+
+## Repo shortlist (candidate, not approved dependencies)
+Cytoscape.js: browser dependency graph; evaluate bundle size, accessibility, MIT license and pinned version. SortableJS: optional board interactions only if valid server transitions and keyboard alternatives exist. Frappe Gantt: only after real milestone dates exist. Plane: portfolio patterns, no installation on current host. Symphony: isolated workspaces, concurrency, retries and evidence patterns, not production service. OpenHands and OpenTelemetry: later execution/observability research. SurveyJS: optional guided forms; prefer native forms initially. xyflow: framework mismatch with vanilla JS. Verify exact license, dependencies, security and maintenance before copying code; preserve notices. No dependency installed.
+
+## Release gates
+Run syntax and existing Hub/Desk tests, then authenticated desktop/mobile browser tests on staging; check 390px, keyboard, empty/error states, large lists, missing dependency, closed-not-accepted dependency, missing token counts, role distinctions, navigation and stale async responses. Verify no private data exposed, no unauthorized mutations, no new polling loops. Measure host CPU/RSS and request latency before/after; no new service or paid infrastructure. Report actual evidence, not simulated success. Setu reviews after Kodama; do not interrupt priority work. Production deployment requires normal review and authorization.
+
+## Open decisions
+Project metadata authority and opportunity approval workflow; explicit Jobs-to-project association; public Desk visibility; task dependency enforcement/cycles; skill-level instruction schema; per-task cost attribution. Do not invent endpoints or claim these are implemented. Service-credit economics and compute scheduler deferred.
