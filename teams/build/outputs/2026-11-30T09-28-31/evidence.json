@@ -1,0 +1,25 @@
+{
+  "clone_url": "https://github.com/cohabitation-project/workspace",
+  "head": "62ee94d0fa0b5f3c6fa7853ff774ec513e02013a",
+  "job_base": "262add3f\u2026 (JOBS.md)",
+  "runs": [
+    {
+      "name": "01-base-new-test",
+      "file": "door-pages-answer.mjs",
+      "rc": 1,
+      "pass": 0,
+      "fail": 11,
+      "todo": 0,
+      "skipped": 0
+    },
+    {
+      "name": "02-candidate-new-test",
+      "file": "door-pages-answer.mjs",
+      "rc": 1,
+      "pass": 0,
+      "fail": 11,
+      "todo": 0,
+      "skipped": 0
+    }
+  ]
+}
