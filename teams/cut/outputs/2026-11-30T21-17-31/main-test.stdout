@@ -1,0 +1,70 @@
+✖ pending source wording stays unchanged; ready clears it and unlocks Export (28.283342ms)
+✖ give-up line ends with the reload instruction (7.88936ms)
+✖ failed source shows reason plus Pick another clip, with no toast on arrival or click (0.796787ms)
+✖ blank failure reason uses the approved fallback plus next step (0.768054ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.919396
+
+✖ failing tests:
+
+test at repo/teams/cut/outputs/round60-gpt-contract.test.mjs:61:1
+✖ pending source wording stays unchanged; ready clears it and unlocks Export (28.283342ms)
+  AssertionError [ERR_ASSERTION]: pending progress remains visible outside a toast
+      at TestContext.<anonymous> (file:///tmp/kin-py-eCdJvR/repo/teams/cut/outputs/round60-gpt-contract.test.mjs:66:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at repo/teams/cut/outputs/round60-gpt-contract.test.mjs:76:1
+✖ give-up line ends with the reload instruction (7.88936ms)
+  AssertionError [ERR_ASSERTION]: give-up line has Ash’s exact ending
+      at TestContext.<anonymous> (file:///tmp/kin-py-eCdJvR/repo/teams/cut/outputs/round60-gpt-contract.test.mjs:85:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at repo/teams/cut/outputs/round60-gpt-contract.test.mjs:89:1
+✖ failed source shows reason plus Pick another clip, with no toast on arrival or click (0.796787ms)
+  AssertionError [ERR_ASSERTION]: visible status combines the trimmed reason and approved next step
+      at TestContext.<anonymous> (file:///tmp/kin-py-eCdJvR/repo/teams/cut/outputs/round60-gpt-contract.test.mjs:96:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at repo/teams/cut/outputs/round60-gpt-contract.test.mjs:105:1
+✖ blank failure reason uses the approved fallback plus next step (0.768054ms)
+  AssertionError [ERR_ASSERTION]: visible status uses the exact fallback and next step
+      at TestContext.<anonymous> (file:///tmp/kin-py-eCdJvR/repo/teams/cut/outputs/round60-gpt-contract.test.mjs:110:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
