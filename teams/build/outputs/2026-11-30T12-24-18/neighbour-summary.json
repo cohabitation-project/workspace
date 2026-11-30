@@ -1,0 +1,37 @@
+{
+  "logout-post-only.mjs": {
+    "rc": 0,
+    "pass": "1",
+    "fail": "0"
+  },
+  "provider-signin.mjs": {
+    "rc": 0,
+    "pass": "10",
+    "fail": "0"
+  },
+  "member-links.mjs": {
+    "rc": 0,
+    "pass": "1",
+    "fail": "0"
+  },
+  "one-brand.mjs": {
+    "rc": 0,
+    "pass": "1",
+    "fail": "0"
+  },
+  "agent-connect-next-steps.mjs": {
+    "rc": 0,
+    "pass": "4",
+    "fail": "0"
+  },
+  "agent-connect-forgiving.mjs": {
+    "rc": 0,
+    "pass": "5",
+    "fail": "0"
+  },
+  "agent-connect.mjs": {
+    "rc": 0,
+    "pass": "25",
+    "fail": "0"
+  }
+}
