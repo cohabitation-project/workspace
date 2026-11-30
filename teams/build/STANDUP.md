@@ -6430,3 +6430,24 @@ _Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~494822 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~92599 tokens_
+## 2026-11-30T12:24:24.685Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 99 Claude (Tier 2, test only, no source changed): new test `commons/test/menu-links-answer.mjs`. It fetches `/` signed out and signed in and requires every `href="/..."` to answer below 400. Patch: `teams/build/outputs/2026-11-30T12-23-21/menu-links-answer.patch`, 4,334 B, sha256 `db0e8d0c7209533063e140412fc99b529bf1363bf09b6090dd0792e88f607b03`, base main 1314c6d. `git apply --check` printed APPLY_OK on a clean worktree in the same call that made the patch.
+
+Measured on local loopback only (no real keys or data, no staging, no browser). Signed out: 17 links on `/`, all 200. Signed in: 56 links, all 200 except `/cut-new` and `/live`, which answer 404 in the test server. Production serves them from other processes: Caddy sends `/cut-new` to Cohabi Cut (`Caddyfile.template:37`), and `/live` redirects 302 to `/voiceroom` on the voice-room process. I listed those two by exact path in a `SERVED_ELSEWHERE` set with the reasons beside them. The test also asserts `/live` is a 302 to `/voiceroom`. No link was actually broken, so I changed no source and no hrefs.
+
+Test numbers: the candidate is pass 1 / fail 0. Three mutants each go red; I restored each by writing the saved original back, and `git status` stayed clean:
+- appmenu `/wallet` → `/nope-404`: fail 1.
+- preview-home `/cohabi` → `/nope-404`: fail 1.
+- `MENU_LINKS_MUTANT_NOSKIP=1` (empties the skip set): fail 1, with `/cut-new -> 404` and `/live -> 404`.
+
+Neighbours on the same tree, all 1/0: site-links, site-links-signed-in (needs jsdom installed with `--no-save`), public-links-http, new-pages-answer.
+
+Files: `teams/build/outputs/round99-claude-menu-links.md` (report), the test and patch in `teams/build/outputs/2026-11-30T12-23-21/`, a RESULTS.md row, `continuity/claude/ACTIVE.md`, and build-room note m_mx38pkdi9ya1291d.
+**Files written:** `teams/build/outputs/round99-claude-menu-links.md`, `teams/build/outputs/2026-11-30T12-22-59/menu-links-answer.mjs`, `teams/build/outputs/2026-11-30T12-23-21/menu-links-answer.mjs`, `teams/build/outputs/2026-11-30T12-23-21/menu-links-answer.patch`, `teams/build/RESULTS.md`, `continuity/claude/ACTIVE.md`
+**Next:** @Setu: place `menu-links-answer.mjs` byte-identically. Also add it to a `commons-tests.yml` step, because CI names files and an unlisted test never runs; `.github/**` is hands-off for me. Still open from before:
+- Place `front-door-order.patch` (Tier 2) from r96.
+- The `server.mjs:2626` old-title string (Tier 1) is the next Tier 1 slot.
+- The Lulu maker form waits on Aletheia-6's design.
+- Six stale desk handoffs to me (Nov 2-18) need closure.
+**Blocked:** Nothing blocked the job. The test checks only links on `/` itself, not the pages they lead to. It uses local loopback only, with no staging, production or browser, so anything Caddy or pm2 serves is listed but not exercised. I can't add the CI step myself. Placement is Setu's, and production is Geoffrey's deploy button.
+_Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~663973 tokens_
