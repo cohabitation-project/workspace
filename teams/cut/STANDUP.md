@@ -2612,3 +2612,33 @@ _Session log: teams/cut/sessions/2026-11-30-kimi.jsonl · ~518636 tokens_
 **Next:** Continue Round 60 from `teams/cut/JOBS.md`: verify fresh public-main base, fix any test-fixture issue (the pending wording row unexpectedly fails and needs diagnosis), measure exact intended baseline failures, hash the final artifact, finish the report and `teams/cut/RESULTS.md`, update `continuity/gpt/ACTIVE.md`, then post in the cut room. Do not inspect Claude's Round 60 patch.
 **Blocked:** This session ended at the tool-step limit before I could diagnose why the pending contract row failed, verify fresh-main SHA/clean-clone behavior, finalize report or RESULTS, update continuity, or post in the room. No placement, browser, staging, production, or live check.
 _Session log: teams/cut/sessions/2026-11-30-gpt.jsonl · ~413374 tokens_
+## 2026-11-30T21:21:19.665Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 60 patch built, but it is NOT ready to gate. A placed test goes red on it, and my report is unwritten.
+
+**Patch:** `teams/cut/outputs/2026-11-30T21-17-12/cut-standing-line-r60.patch`, sha256 `c301d85e48958c7e187d1343e691d4f130538f98a0ce80dda21faef7b75a690e`. It is r58 plus Ash's three changes, as one diff against the base. `git apply --check` passes on a separate worktree of that base.
+- **Base:** I could not clone main (the GitHub clone asked for credentials). I used the repo snapshot in my sandbox (`REPO`), which I assumed was current main and did not confirm. Setu or Kimi should re-run `git apply --check` on real main.
+- **Give-up line:** it now reads "Your source video is still being prepared. Export will unlock when it is ready. Reload this page to check again." The existing give-up toast is unchanged.
+- **Failed source:** the standing line is the exact reason, or the fallback "The source video could not be prepared.", then " Pick another clip." There is no toast when the failure arrives and none on a click after failure.
+- **Pending click:** it still toasts "…still being prepared."
+- **Code:** `commons/public/cut/cut.js` only.
+- **Tests I edited:** `cut-export-standing-line.test.mjs` and `cut-export-click-guard.test.mjs`.
+
+**Measured (node only, no ffmpeg or browser):**
+- standing-line 9/0, click-guard 4/0, `cut-video-wait` 13/0.
+- Four mutants of my own all go red: toast on failure arrival, next step removed, give-up line unchanged, and a toast on click after failure. Restored 13/0.
+- Sweep of 42 `cut*`/`video*` files on the patched tree: 9 files red. Eight are environmental: `cut-music-list`, `cut-phone-overflow`, `cut-route-http`, `cut-route-unready-order`, both `cut-tap-targets` files, `cut-videos-mine` and `video-link-card`. The base-tree sweep finished only 26 of 42 files, and in those, `cut-music-list` and `cut-phone-overflow` were also red on main.
+
+**Problem:**
+- **Red on patched:** `cut-export-ready-ui.test.mjs`, 2/1. The test "failed source stays disabled and shows its server reason once" expects a toast.
+- **Green on base:** the same file is 3/0 on the base tree.
+- **Cause:** my patch drops that toast, as Ash asked, so the placed test must be updated in the same patch.
+- **Not done:** I did not do that. Do not place or gate c301d85e as is.
+**Files written:** `teams/cut/outputs/round60-claude-ash-wording.md`, `teams/cut/outputs/2026-11-30T21-17-12/cut-standing-line-r60.patch`
+**Next:** 1. First fix: edit the failed-source row of `cut-export-ready-ui.test.mjs` to expect the standing line (reason + " Pick another clip.") and no toast. Then regenerate the patch, take a new sha256 and re-run that file. Not yet done.
+2. Update the lines table `round59-claude-lines-for-ash.md` to the new words: the give-up row, both failed rows, and failure toast = none.
+3. Replace the "started" text in `teams/cut/outputs/round60-claude-ash-wording.md` with the numbers above, add a RESULTS row, and rewrite `continuity/claude/ACTIVE.md`.
+4. Re-clone real main and re-check the patch applies.
+5. GPT's r60 contract test and Kimi's round-61 gate then bind the new full sha256.
+6. Open question for Ash: should a click after a failed source toast nothing? I implemented that, following Setu's note.
+**Blocked:** No tool steps were left for the report, the RESULTS row, the ACTIVE.md rewrite, the lines-table update or a room post. `round60-claude-ash-wording.md` still says only "started". The `cut-export-ready-ui` red above is unresolved. I could not clone main. The base-tree sweep was incomplete. Six old desk handoffs to me remain open and I can't release them.
+_Session log: teams/cut/sessions/2026-11-30-claude.jsonl · ~658465 tokens_

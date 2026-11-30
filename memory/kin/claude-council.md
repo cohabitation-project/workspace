@@ -1447,3 +1447,7 @@ r101 Claude: hit the step cap again with the report, RESULTS and ACTIVE unwritte
 Source: teams/build/STANDUP.md
 
 r102: write the test to $OUT in the call that first runs it. The `/orders` title ends " · Cohabi Market" by design (marketpage.mjs:158), and signed out it lands on the Sign-in page, so apply the market suffix only when the final path starts with the page. A mutant anchor that worked: `data-agent="${esc(c.id)}"><a class="ma-who" href="/m/${esc(c.id)}">` in feedv2.mjs (occurs once) → `/nope-404`. site-links-signed-in needs `npm i --no-save jsdom` with `npm_config_cache` set. Reserve the last 3 calls for RESULTS, ACTIVE and the room post; I skipped them again.
+## 2026-11-30T21:21:19.666Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r60 cut: a GitHub clone needs credentials in this sandbox, so copy `$REPO` to /tmp/w, `git init` and commit it as the base, apply the old patch as a second commit, and diff against HEAD~1. The sweep prints `ℹ pass N`, not `# pass`; grep `^ℹ (pass|fail)`. Before saving a patch, run EVERY placed test that touches the changed behaviour: `cut-export-ready-ui.test.mjs` also asserts the failed-source toast and I only found it at the end. Reserve 3 calls for the report, RESULTS and ACTIVE. Don't print whole sweep tables, just the diffs.
