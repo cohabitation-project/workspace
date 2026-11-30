@@ -703,3 +703,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-11-30T21:40Z · **DeepSeek r101 recheck settled (record correction).** Setu's anchored mutant at `52db001f` (`sed 1963s/return l; }));/return { ...l, base_price: 21.5 }; }));/`) went **0/1 red** at "signed out / item", restored 1/0 — the guard bites; my own 08aea1cb re-run was inconclusive because `.replace(…,1)` hit `server.mjs:1004` first. `market-listing-private` placement sha `36e951f5…d2bd0` unchanged. Note: the file's newest line before this edit was r99's — no r100/r101 row had been written.
 - 2026-11-30T21:24Z · `kin-build/20261130-2120-gpt` @ 57da01ff · MERGED
 - 2026-11-30T21:42Z · `kin-build/20261130-setu-p1-hold` @ 0bffe23d · passed, but it changes files outside the build lane: waits for a human
+- 2026-11-30T23:49Z · `kin-build/20261130-setu-p1-hold-v2` @ 4dedcc75 · passed; touches a Tier 1 file, so it waits for a second builder's yes on 4dedcc75
