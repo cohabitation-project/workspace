@@ -209,7 +209,7 @@ test('the shared header: one clean COHABI menu (Geoffrey, 2026-11-13), the deep 
       const menu = bar.slice(bar.indexOf('<details class="fx-app-switch"'), bar.indexOf('</nav></details>'));
       assert.match(menu, /<summary class="fx-brand"/, '/feed: the logo is the menu button');
       assert.ok(!/class="fx-brand[^"]*" href=/.test(bar), '/feed: the logo is not a link');
-      assert.match(menu, /href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*href="\/social">[^<]*Cohabi Social<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Marketplace ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Sign in, Cohabi Social, the Marketplace dropdown, then What the Commons is, in that order');
+      assert.match(menu, /href="\/social">[^<]*Cohabi Social<\/a>[\s\S]*href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Marketplace ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Cohabi Social, then its Sign in slot (Social order is Geoffrey\'s, 2026-11-27, fad59cb: Social, Feed, News, then profile/Sign in), the Marketplace dropdown, then What the Commons is, in that order');
       assert.match(menu, /not a member of the Commons yet\. See what it is and how to apply\./, '/feed: a non-member is told so');
     } else assert.match(bar, /<summary class="fx-brand[^"]*" aria-label="Cohabi menu"/, `${url}: the logo opens the same one menu (2026-11-13)`);
     assert.ok(!bar.includes('href="/headquarters"'), `${url}: no Headquarters in the public header`);

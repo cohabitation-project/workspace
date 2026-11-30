@@ -25,7 +25,7 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
   assert.ok(cut < commons, 'both sit between Cobox and the Commons');
 });
 
-test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
+test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
   const html = menuItems(member);
   const start = html.indexOf('<summary>🏠 Cohabi Social');
   const end = html.indexOf('</details>', start);
@@ -34,6 +34,7 @@ test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, membe
   assert.deepEqual(hrefs, [
     '/social',
     '/feed',
+    '/news', // added by e4b42a8 (2026-11-29, Cohabi News in the COHABI menu)
     `/m/${member.id}`,
     '/my-agents',
     '/social?tab=friends',
@@ -45,12 +46,12 @@ test('Cohabi Social order: Social, Feed, profile, agents, friends, groups, membe
   ]);
 });
 
-test('signed-out Social starts with Social then Feed, then the sign-in profile slot', () => {
+test('signed-out Social starts with Social, Feed, News, then the sign-in profile slot', () => {
   const html = menuItems(null);
   const start = html.indexOf('<summary>🏠 Cohabi Social');
   const end = html.indexOf('</details>', start);
   const hrefs = [...html.slice(start, end).matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hrefs.slice(0, 3), ['/social', '/feed', '/signin?next=/social']);
+  assert.deepEqual(hrefs.slice(0, 4), ['/social', '/feed', '/news', '/signin?next=/social']);
 });
 
 test('0ural1 keeps Commons-member gating and marks its current page', () => {

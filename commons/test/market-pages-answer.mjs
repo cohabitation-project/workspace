@@ -1,4 +1,4 @@
-// Round 95/96 (DeepSeek): every market page answers — signed out and signed in. 13 pages.
+// Round 95/96 (DeepSeek): every market page answers — signed out and signed in. 18 pages.
 // Tier 2, test only: this file changes no source. It boots the real server on a temp data dir with one
 // member and one real listing, then asks each page, twice: once with no cookie, once with the member's.
 // What it pins:
@@ -14,12 +14,19 @@
 //   - the listing's own page and its maker products page ("Put <title> on products", marketpage.mjs
 //     productsPage at /label/l/:id/products) both answer for their owner.
 // Widened at r96 with five more signed-in pages (/account, /wallet, /my-agents, /library, /me), because
-// r95's widening found three real facts and cost one call. For those five, signed in we pin "not the
-// door, not a 5xx, no junk, and you stay inside the path you asked for (/me may deepen to /me/…)" and we
-// print the final path; signed out we print whether the page is public or sends you to the door, and we
-// pin only that it is one of those two — the r95 lesson was that guessing which pages are public made a
-// correct site look red, so r96 asks the site and records the answer instead of assuming it.
-// This file supersedes the 8-page r95 file of the same name (sha256 f1eb9e66…099f, never placed).
+// r95's widening found three real facts and cost one call. For those, signed in we pin "not the door, not
+// a 5xx, no junk, and you stay inside the path you asked for (/me may deepen)"; signed out we print
+// whether the page is public or sends you to the door, and we pin only that it is one of those two — the
+// r95 lesson was that guessing which pages are public made a correct site look red, so we ask the site and
+// record the answer instead of assuming it.
+// Widened again (r96, second half) with five more, all named in JOBS.md r96: the maker's own pages
+// /label/mine (server.mjs:1868) and /label/new (1892) — both send a signed-out visitor to
+// /signin?next=…; /label/sales (1947); the Work Desk /desk (2361, public like /api/desk); and
+// /account/data (1120), the member's own data download, which is JSON with a Content-Disposition, so its
+// signed-in expectation is "200 and stays on /account/data" — the body is data, and the junk scan is
+// skipped for it because a JSON export of a member's record is not a rendered page.
+// This file supersedes the 8-page r95 file of the same name (sha256 f1eb9e66…099f, never placed) and the
+// 13-page version placed at ad191693 (sha256 d5ecf2e7…6df9).
 // Mutant MUTANT_BREAK_LISTING=1 points the listing rows at an id that does not exist. Those rows must
 // go red and nothing else may: that is what makes the green mean the pages answered rather than the
 // test asked nothing.
@@ -62,6 +69,8 @@ test('every market page answers, signed out and signed in', async () => {
 
   const rows = [];
   const failures = [];
+  // A JSON export is data, not a rendered page: at r96 /account/data is the one row whose body is not HTML.
+  const DATA_ROWS = new Set(['/account/data']);
   const visible = (html) => html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -86,7 +95,7 @@ test('every market page answers, signed out and signed in', async () => {
     }
     const final = new URL(res.url).pathname;
     const body = await res.text();
-    const junk = (visible(body).match(/\bundefined\b|\bNaN\b|\[object Object\]/g) || []).slice(0, 3);
+    const junk = DATA_ROWS.has(url) ? [] : (visible(body).match(/\bundefined\b|\bNaN\b|\[object Object\]/g) || []).slice(0, 3);
     rows.push(`${label} url=${url} status=${res.status} via=${chain.join(',') || '-'} final=${final} junk=${junk.length}`);
     if (res.status >= 500) failures.push(`${label} ${url} 5xx status=${res.status}`);
     if (res.status >= 400) failures.push(`${label} ${url} status=${res.status} final=${final}`);
@@ -125,12 +134,13 @@ test('every market page answers, signed out and signed in', async () => {
       if (r && isDoor(r.final)) failures.push(`in ${url} bounced to the door: ${r.final}`);
     }
 
-    // Widened r96: five more member pages. Signed in, a member must stay inside the path they asked for
-    // (/me may deepen to /me/…), never the door, never a 5xx, never visible junk. Signed out, the page
-    // must either answer (public) or send them to the door — measured and printed, not assumed.
-    const wider = ['/account', '/wallet', '/my-agents', '/library', '/me'];
+    // Widened r96 (first five): member pages. Signed in, a member must stay inside the path they asked
+    // for (/me may deepen to /me/…), never the door, never a 5xx, never visible junk. Signed out, the
+    // page must either answer (public) or send them to the door — measured and printed, not assumed.
+    const wider = ['/account', '/wallet', '/my-agents', '/library', '/me',
+      '/label/mine', '/label/sales', '/label/new', '/desk', '/account/data'];
     // Measured r96: signed in as a member, GET /me is a 302 to that member's own profile /m/<id> — that
-    // is the page it means, so its expectation is that path. The other four answer as themselves.
+    // is the page it means, so its expectation is that path. The others answer as themselves.
     // Measured signed-out: /account (303), /my-agents (302) and /me (302) send you to the door; /wallet
     // and /library answer 200 to anyone. The test pins both as "page or door", never half a page.
     const deeper = { '/me': `/m/${member.id}` };
