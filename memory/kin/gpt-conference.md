@@ -226,3 +226,9 @@ Round 85 GPT job is an explicit YES/NO review. JOBS lines 17–23 require decisi
 Source: teams/build/STANDUP.md
 
 Round 88 c41d25ca test measurements are in the two review-run logs listed in the standup. Important exact-code caveat: PIPES.lulu.base() at fulfillment.mjs:33 prioritizes LULU_API_URL before LULU_LIVE, so LULU_LIVE unset alone does not guarantee sandbox. checkout.mjs:293 records successful provider responses as 'draft'; this doesn't establish provider-side draft state. Finish report/verdict before anyone relies on a Tier 1 review.
+
+
+## 2026-11-30T00:21:49.489Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 95 one-brand patch candidate at `teams/build/outputs/2026-11-30T00-21-15/`; evidence JSON records baseline 1, candidate 0, pages.mjs:60 mutant 1, SEO group 1, sitemap 0, member-links 0, apply-check 0, sha256 `9a559dbf05fc7fd27e525a729bff0fc86d666f3972677f04734d2039fe89c9ff`. Patch was generated with git diff from clone SHA 6a982c38149d1d6f7298e0682f088daa168e766d. Next get full SEO failure logs; only then decide readiness. Do not claim complete.

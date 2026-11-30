@@ -1,0 +1,20 @@
+{
+  "base_sha": "6a982c38149d1d6f7298e0682f088daa168e766d",
+  "baseline_exit": 1,
+  "candidate_exit": 0,
+  "mutant_exit": 1,
+  "neighbors_exit": [
+    1,
+    0,
+    0
+  ],
+  "neighbor_files": [
+    "commons/test/seo-room-canonical.mjs",
+    "commons/test/seo-room-title.mjs",
+    "commons/test/seo-sitemap-signin.mjs",
+    "commons/test/sitemap-all-200.mjs",
+    "commons/test/member-links.mjs"
+  ],
+  "apply_check_exit": 0,
+  "patch_sha256": "9a559dbf05fc7fd27e525a729bff0fc86d666f3972677f04734d2039fe89c9ff"
+}

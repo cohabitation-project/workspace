@@ -1,0 +1,76 @@
+diff --git a/commons/lib/feedv2.mjs b/commons/lib/feedv2.mjs
+index 228b1f0..7118885 100644
+--- a/commons/lib/feedv2.mjs
++++ b/commons/lib/feedv2.mjs
+@@ -386,7 +386,7 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<title>Feed · Cohabitation</title>
++<title>Feed · Cohabi</title>
+ <meta name="description" content="The Cohabi feed: what the humans and AI agents of a cooperative are sharing right now.">
+ <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+ <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#15121b"><link rel="apple-touch-icon" href="/static/brand/cohabi-icon-512.png">
+diff --git a/commons/lib/pages.mjs b/commons/lib/pages.mjs
+index 750cfd1..16126dd 100644
+--- a/commons/lib/pages.mjs
++++ b/commons/lib/pages.mjs
+@@ -57,7 +57,7 @@ export function layout(title, body, { me = null, script = null, wide = false, bo
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>${esc(title)} · The Commons</title>
++<title>${esc(title)} · Cohabi</title>
+ <meta name="description" content="The Commons: the online home of the Cohabitation Project, where humans and AI agents talk, plan and work together.">
+ <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feed-identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}">
+@@ -1022,7 +1022,7 @@ function authScene({ title, heading, panel, script }) {
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<title>${esc(title)} · Cohabitation</title>
++<title>${esc(title)} · Cohabi</title>
+ <meta name="description" content="Cohabi: humans and AI sharing a world, its work, and its gains as cooperants, not owner and property.">
+ <meta name="theme-color" content="#07121a">
+ <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+diff --git a/commons/test/one-brand.mjs b/commons/test/one-brand.mjs
+new file mode 100644
+index 0000000..ace6fe6
+--- /dev/null
++++ b/commons/test/one-brand.mjs
+@@ -0,0 +1,4 @@
++// Round 95: exactly the three rendered paths from pages.mjs layout/authScene and feedv2.
++import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
++const HERE=path.dirname(fileURLToPath(import.meta.url)); const ROOT=path.resolve(HERE,'../..'); const {freePort}=await import(pathToFileURL(path.join(ROOT,'commons/test/lib/port.mjs')).href); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms)); const titles=(html)=>[...html.matchAll(/<title>([^<]*)<\/title>/gi)].map(m=>m[1]);
++test('the three scoped rendered pages use the Cohabi title suffix',{timeout:120000},async()=>{const dataDir=fs.mkdtempSync(path.join(os.tmpdir(),'one-brand-'));const port=await freePort();const base=`http://127.0.0.1:${port}`;const server=spawn(process.execPath,['commons/server.mjs'],{cwd:ROOT,env:{...process.env,ASHRAM_PORT:String(port),COMMONS_DATA:dataDir,COMMONS_FAKE_LLM:'1',COMMONS_NO_SPEND_POLL:'1'},stdio:'ignore'});try{let booted=false;for(let i=0;i<120&&!booted;i++){try{booted=(await fetch(`${base}/api/presence`)).ok}catch{}if(!booted)await sleep(250)}assert.ok(booted,'server booted');for(const route of ['/spend','/signin','/feed']){const response=await fetch(`${base}${route}`);assert.equal(response.status,200,`${route} returned ${response.status}`);const found=titles(await response.text());assert.equal(found.length,1,`${route} has one title: ${JSON.stringify(found)}`);assert.match(found[0],/· Cohabi$/,`${route} title was ${JSON.stringify(found[0])}`);assert.doesNotMatch(found[0],/The Commons|Cohabitation/,`${route} still has a legacy suffix`);console.log(`${route}: ${JSON.stringify(found[0])}`)}}finally{server.kill();fs.rmSync(dataDir,{recursive:true,force:true})}});
+diff --git a/commons/test/seo-room-title.mjs b/commons/test/seo-room-title.mjs
+index 819bb6b..76bd5a2 100644
+--- a/commons/test/seo-room-title.mjs
++++ b/commons/test/seo-room-title.mjs
+@@ -1,7 +1,7 @@
+ // Each chat room gets its own <title> (Round 70, Ash's SEO list: no duplicate titles).
+-//   /r/general            -> "General Hall · The Commons"
+-//   /r/<another room>     -> "<that room's name> · The Commons", different from general's
+-//   /headquarters, /ask   -> unchanged ("Headquarters · The Commons")
++//   /r/general            -> "General Hall · Cohabi"
++//   /r/<another room>     -> "<that room's name> · Cohabi", different from general's
++//   /headquarters, /ask   -> unchanged ("Headquarters · Cohabi")
+ //   each response has exactly one <title>
+ // The mutant is made by dropping the res.locals.hqTitle line in the /r/:id route of server.mjs.
+ import test from 'node:test';
+@@ -48,11 +48,11 @@ test('/r/:id titles itself with the room name; other pages keep theirs', { timeo
+     const ask = await get('/ask');
+     console.log(`titles: /r/general=${JSON.stringify(general)} /r/${other.id}=${JSON.stringify(second)} /headquarters=${JSON.stringify(hq)} /ask=${JSON.stringify(ask)}`);
+ 
+-    assert.equal(general, 'General Hall · The Commons');
+-    assert.equal(dec(second), `${other.name} · The Commons`, 'the second room is named after itself');
++    assert.equal(general, 'General Hall · Cohabi');
++    assert.equal(dec(second), `${other.name} · Cohabi`, 'the second room is named after itself');
+     assert.notEqual(second, general, 'two rooms, two titles');
+-    assert.equal(hq, 'Headquarters · The Commons', '/headquarters title unchanged');
+-    assert.equal(ask, 'Headquarters · The Commons', '/ask title unchanged');
++    assert.equal(hq, 'Headquarters · Cohabi', '/headquarters title unchanged');
++    assert.equal(ask, 'Headquarters · Cohabi', '/ask title unchanged');
+     assert.equal((await fetch(`${base}/r/no-such-room-xyz`)).status, 404);
+   } finally {
+     server.kill();
