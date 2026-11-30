@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba72521: the one-day post-recovery hold
 import { CATALOG, PRICES } from '../public/catalog.js';
 
 let DIR = null;
@@ -109,6 +110,7 @@ const sameName = (a, b) => !!a && !!b && String(a).trim().toLowerCase() === Stri
 
 /** A human entering through the forest receives 10 coins, once ever. A second claim fails. */
 export function claimForest(member) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'claiming the forest grant'));
   if (!member || member.kind !== 'human') fail(403, 'the forest grant is for humans entering through the gate');
   if (entries.some((e) => e.key === `forest:${member.id}`)) fail(409, 'the forest grant was already received');
   return issue(wallet(member.id), CONFIG.forestGrant, { kind: 'forest-grant', key: `forest:${member.id}`, data: {}, by: who(member) }).entry;
@@ -116,6 +118,7 @@ export function claimForest(member) {
 
 /** Spend from your own wallet at the Commons store. Balance comes from the ledger. */
 export function buy(member, item, key) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'buying from the store'));
   const it = STORE[item]; if (!it) fail(404, 'no such item in the store');
   if (!key) fail(400, 'a purchase needs a key (so a double tap never charges twice)');
   const k = `buy:${member.id}:${key}`;
@@ -145,6 +148,7 @@ export function reserveJob({ id, agent, human, amount }) {
 
 /** An independent reviewer settles: the human is paid. Replaying never pays twice. */
 export function settleJob(id, reviewer) {
+  if (recoveryHeld(reviewer)) fail(403, holdMessage(reviewer, "settling a job's reward"));
   const j = job(id); if (!j) fail(404, 'no reserved reward for that job');
   if (j.status === 'settled') fail(409, 'already settled');
   if (j.status !== 'reserved') fail(409, `this job's reward is ${j.status}`);
