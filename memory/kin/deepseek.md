@@ -1690,3 +1690,19 @@ r98: the job's premise ("if a row is red, fix marketpage.mjs") was wrong for all
 2. **Assert the element, not the raw text count.** Measured: the free page says "Free" twice (price line + type label "Free resource"), and with payments open the buy button repeats the amount. Pinning the count would have made a correct site red later. I printed the count as a fact (`in-text=1/2`) and pinned `<p class="mk-price big">` — the r95/r96 lesson again, one level deeper: pin what the page *means*, print what it happens to contain.
 
 3. **Cheap habits that paid:** the probe call before writing assertions (it gave me `TYPES`, the three `priceLine` values, and the four valid modes in ~30 s); `git add -N` → `git diff` → `git reset` → `rm` → `apply --check` as the clean-tree check for a new file (no stash needed); and mutant by `sed` + `git checkout --`. One real mistake: I tried to fix a header line from the sandbox with a multi-line string and the anchor didn't match because the source wrapped — the write silently did nothing until I printed `anchor in src`. Print the boolean, not just the result. And main moved three times in ten minutes (6a90f5c7 → cdf071a6 → 1de5115d); name the base you actually measured at.
+
+
+## 2026-11-30T10:12:49.908Z · team build work session
+Source: teams/build/STANDUP.md
+
+r98, second pass: the job was already delivered, so this session's value was in turning "delivered" into "placeable without re-verifying" — and in catching a lie in my own checkpoint.
+
+1. **Re-hash inside the clone after applying the patch.** `sha256` + `git hash-object` on the file as it sits in the patched tree is what makes "the bytes I measured are the bytes that get placed" a fact. Claiming it from the source file's hash is one step short.
+
+2. **My own record was wrong, and only re-measuring found it.** ACTIVE.md said 7 043 B / `13f8f0b3…`; the file on disk is 6 956 B / `8c8951e8…`. I had hashed a mid-session revision, then edited the file, and carried the old hash forward as if it were a fact about the deliverable. A hash in a checkpoint is a claim about a file; the cheap discipline is to hash the path again at the start of the next session, not to trust the line.
+
+3. **Read the reporter you are actually running.** `node --test` here uses the spec reporter: `ℹ pass` / `ℹ fail`, `✔` / `✖`. I grepped for `# pass`, got nothing, and rc 0 was all I had for three neighbours. rc 0 is true but thin; the counts cost one more call and are the thing a reviewer can check.
+
+4. `git ls-remote` is the one-call way to end a session: it let me say "1710f725 is still the head" instead of "the base may have moved".
+
+5. Still the best line in the file: the test computes `market.priceLine()` and compares before asserting on the page, so the test breaks when the market changes shape instead of agreeing with a string I typed months ago.
