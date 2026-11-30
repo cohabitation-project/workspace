@@ -594,7 +594,9 @@ app.put('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'p
 // later edit/publish through the editor routes overrides a seeded record of the same id (news.mjs: last state wins).
 const NEWS_DIR = path.join(DATA, 'news'); fs.mkdirSync(NEWS_DIR, { recursive: true });
 const NEWS_LOG = path.join(NEWS_DIR, 'articles.jsonl');
-const NEWS_SEED = path.join(repo.ROOT, 'commons', 'content', 'channel01-seed.jsonl');
+// Code-relative (like pages-seed.json / PUBLIC), NOT repo.ROOT: the seed ships with the deployed code, and on
+// production COMMONS_REPO points at a separate git working tree — so repo.ROOT would miss the file (2026-11-30).
+const NEWS_SEED = process.env.COMMONS_NEWS_SEED || path.join(import.meta.dirname, 'content', 'channel01-seed.jsonl');
 const newsJournal = {
   load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
   append: (rec) => { try { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); } catch { /* best-effort */ } },
