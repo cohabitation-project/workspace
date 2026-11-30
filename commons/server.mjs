@@ -1716,7 +1716,19 @@ app.get('/c/:id', (req, res) => {
   if (!c) return res.status(404).type('html').send(pages.notFound('No such contribution.', { me }));
   res.type('html').send(pages.contributionPage(c, { me }));
 });
-app.get('/logout', (req, res) => { auth.revokeFromCookie(req.headers.cookie); res.setHeader('Set-Cookie', [auth.clearCookie(), oauth.clear(oauth.STATE), oauth.clear(oauth.PENDING)]); res.redirect(303, '/signin'); });
+app.get('/logout', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign out · Cohabi</title></head><body><main><h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form></main></body></html>`);
+});
+app.post('/logout', (req, res) => {
+  const source = req.get('origin') || req.get('referer');
+  let sameHost = false;
+  try { sameHost = !!source && new URL(source).host === req.get('host'); } catch { /* a malformed source is not same-origin */ }
+  if (!sameHost) return res.status(403).type('html').send('Cross-origin sign-out refused.');
+  auth.revokeFromCookie(req.headers.cookie);
+  res.setHeader('Set-Cookie', [auth.clearCookie(), oauth.clear(oauth.STATE), oauth.clear(oauth.PENDING)]);
+  res.redirect(303, '/signin');
+});
 app.get('/cohabi', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.cohabiCoinPage(auth.memberFromCookie(req.headers.cookie))); });
 // Cohabi Mail (2026-11-13): /mail and /api/mail/*. Opens a mailbox only as its owner; see lib/mail.mjs.
 const mailRoute = (fn) => wrap(async (req, res) => { try { return await fn(req, res); } catch (e) { if (Number.isInteger(e?.status) && e.message && !(e instanceof core.CommonsError)) { res.status(e.status).json({ error: e.message }); return; } throw e; } });

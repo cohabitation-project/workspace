@@ -89,7 +89,8 @@ test('a connection started before sign-out cannot be finished after it', async (
   const signedIn = jar(made, ''); assert.equal((await go('/welcome', { cookie: signedIn })).status, 200, 'signed in to start with');
   const a = await begin('google', signedIn); const state = a.u.searchParams.get('state');
   const oldState = a.cookie.split('; ').find((c) => c.startsWith('cx_oauth='));
-  const out = await go('/logout', { cookie: a.cookie }); const after = jar(out, a.cookie);
+  // Sign-out is a same-origin POST since round 95 (GET /logout only shows a confirm page).
+  const out = await fetch(B + '/logout', { method: 'POST', headers: { cookie: a.cookie, origin: B }, redirect: 'manual' }); assert.equal(out.status, 303); const after = jar(out, a.cookie);
   assert.ok(!/cx_oauth=/.test(after), 'signing out also drops the unfinished connection');
   const viaBrowser = await go(`/auth/google/callback?code=c&state=${state}`, { cookie: after });
   assert.doesNotMatch(await viaBrowser.text(), /now connected to LeftTheDesk/, 'the same tab, after sign-out, does not connect');
