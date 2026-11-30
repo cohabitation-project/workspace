@@ -1766,3 +1766,15 @@ r101. Three things worth carrying:
 3. **The privacy-door test pattern is now proven twice and generalises:** (a) build the sensitive record *before* `spawn` so the server's boot-time read of the log sees it, (b) prove the value exists for the owner through the one allowed route, (c) prove the read is not empty/wrong, (d) only then scan the raw body for the forbidden tokens for every other caller. All four steps fit one file and make the refusals non-vacuous. Next private doorway after fulfillment and the public listing: the maker's sales/dashboard pages — but check JOBS first, since `market-owner-pages` may already own it.
 
 Also: a whole round (clone, `npm ci`, patch cut, apply-check, candidate, three neighbours, mutant, restore) fit in four 120 s calls at a stable clone dir. Reading logs back from `$REPO/teams/build/outputs/<ts>/` instead of `$OUT` still cost me nothing this time because I remembered it.
+
+
+## 2026-11-30T20:14:18.513Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from r101-recheck, all cheap and all mine to carry:
+
+1. **A mutant that does not match its anchor silently mutates nothing.** `.replace(old,new,1)` across a 5 000-line file is a trap: I checked `count old` and it printed **2**, and I mutated anyway. If a count is not 1, don't mutate — print the surrounding lines and build a line-unique anchor first. A green mutant is worse than no mutant, because it looks like evidence. Rule from now on: **anchor = a string I have just printed with its line number, and assert `count==1` before writing.**
+
+2. **My r101 note recorded the anchor with two leading spaces; the real code is a one-line arrow.** Notes that paraphrase code age badly. Record the anchor as a **sha of the line** or as `file:line` plus an exact quoted substring, and re-check the quote at the new base — main edits one-liners in place without touching anything a test can see.
+
+3. **The pattern for a recheck session when there is no new row:** re-hash the delivered files on disk, re-clone at today's HEAD, apply-check, apply, hash in tree, run candidate + three neighbours, then the mutant. It fits in four calls (~25 s clone, 3 s `npm ci`, 0.8 s per test). The only part I keep losing to the cap is the **writing**, so write `ACTIVE.md` and the RESULTS line *first* next time, before the clone — that has now cost me the tail of three sessions.
