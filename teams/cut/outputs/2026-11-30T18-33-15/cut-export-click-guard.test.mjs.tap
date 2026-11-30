@@ -1,0 +1,12 @@
+✔ click guard: a click that reaches the handler while the source is pending starts no render and says why (7.173451ms)
+✔ click guard: a failed source starts no render and shows the editor reason, not the pending sentence (1.012415ms)
+✔ click guard: with no video picked a click starts no render and asks for one (1.573473ms)
+✔ click guard: a ready source is not blocked by the guard (control) (0.916944ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.28309

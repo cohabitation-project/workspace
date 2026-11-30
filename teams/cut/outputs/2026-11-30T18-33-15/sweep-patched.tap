@@ -1,0 +1,741 @@
+## cut-captions-words-insert.mjs rc=0 pass=9 fail=0
+✔ inserts Words as an overlay text track and preserves other scene tracks (2.172449ms)
+✔ replaces the existing named Words track in place without changing other tracks (0.189039ms)
+✔ replaces by matching Words name when the previous track id differs (0.171043ms)
+✔ rejects ambiguous matches, ID collisions, and cross-track element collisions (0.462664ms)
+✔ does not replace a text track outside overlay and rejects malformed SceneTracks (0.194507ms)
+✔ removes the Words overlay immutably and preserves every other track (0.210511ms)
+✔ removes by Words name when its id differs, but leaves unrelated text tracks untouched (0.184883ms)
+✔ no matching Words track returns the exact original state (0.127909ms)
+✔ refuses ambiguous matches, Words tracks outside overlay, and invalid selectors (0.266403ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.414125
+
+
+## cut-captions-words.mjs rc=0 pass=4 fail=0
+✔ maps caption blocks to a Words TextTrack and flat text-element params (1.579843ms)
+✔ IDs are deterministic, URL-escaped, unique across blocks, and collision-checked (1.074967ms)
+✔ preserves integer tick timing exactly, including safe large tick values (0.160918ms)
+✔ rejects malformed blocks, unsafe/non-integer timing, and overflowing end ticks (0.252303ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.144209
+
+
+## cut-captions.mjs rc=0 pass=7 fail=0
+✔ Whisper sample creates ordered, timed Words-track caption blocks with preserved source duration (1.398856ms)
+✔ input order can be unsorted; blank speech is skipped without losing original segment index (0.210632ms)
+✔ captions remain correctable in text and timing without changing identity (0.275647ms)
+✔ rejects invalid intervals and invalid corrections instead of fabricating timings (0.412148ms)
+✔ tiny intervals collapse to one caption rather than creating zero-length blocks (0.165184ms)
+✔ tick partition stays exact near the safe-integer limit (0.172926ms)
+✔ rejects timestamps whose tick values cannot be represented safely (0.188979ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.672286
+
+
+## cut-cleanup.test.mjs rc=0 pass=6 fail=0
+✔ sweepRenders treats a not-yet-created render directory as empty (5.337333ms)
+✔ sweepRenders removes expired eligible files and preserves recent and unrelated entries (4.689296ms)
+✔ sweepRenders does not follow or remove symlinks (2.067243ms)
+✔ size cap removes the oldest eligible files first (1.915109ms)
+✔ size cap keeps deleting oldest files until eligible bytes fit (2.08522ms)
+✔ sweepRenders refuses invalid path and limits (1.253151ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.654052
+
+
+## cut-cover-range.test.mjs rc=0 pass=8 fail=0
+✔ coverInRange keeps a cover inside the range and pulls an outside one to the nearest end (0.748585ms)
+✔ coverInRange does not hide a broken range or a non-number from the server (0.150312ms)
+✔ the untouched-cover case: trim 1..3 with cover 0 is refused raw, accepted after coverInRange (0.6501ms)
+✔ the export click builds its edit through coverInRange (0.171433ms)
+✔ trim 1..3 with the cover at 0: the scrubber itself shows 1 after the trim moves, not only the Export body (0.896735ms)
+✔ a cover already inside the trim is left alone, and one beyond the trim end is pulled to it (0.300133ms)
+✔ a draft saved with trim 2..4 and cover 0 loads with the scrubber at 2 (0.304149ms)
+✔ a draft cover inside its trim is restored as saved, and one past the trim end loads at the end (0.999907ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.460777
+
+
+## cut-edit.test.mjs rc=0 pass=12 fail=0
+✔ refuses trimEnd <= trimStart (1.151ms)
+✔ refuses a trim outside 0..durationSec (0.195109ms)
+✔ refuses non-numbers and non-objects (0.288646ms)
+✔ refuses text over 80 characters, a newline, or a control character (0.962982ms)
+✔ refuses a text line that cannot fit the frame width, or that leaves the frame vertically (1.002941ms)
+✔ refuses music volume outside 0..1 and a bad music id (0.306343ms)
+✔ refuses coverSec outside the trimmed range (inclusive ends are allowed) (0.224661ms)
+✔ a good edit: integer ticks, the right trim, text and music elements, and buildRenderPlan accepts it (1.925804ms)
+✔ no text and no music: only the main clip; blank text body draws nothing (0.299402ms)
+✔ caption placement: middle is centred, top is above middle, bottom below; a long line gets a smaller font (0.418568ms)
+✔ end to end: a good edit -> editToTracks -> renderTimeline with a fake run: trim, text, music and a safe argv (0.457375ms)
+✔ end to end: a hostile caption stays inside the filter string and never adds an argv flag (0.277981ms)
+﹣ real ffmpeg: a good edit (trim 2..4 + hostile-ish text + music) renders a ~2 s file (0.064756ms) # no ffmpeg
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 63.412108
+
+
+## cut-effects.mjs rc=0 pass=11 fail=0
+✔ fade emits the exact ffmpeg filter string (0.883215ms)
+✔ crop emits the exact ffmpeg filter string (0.166095ms)
+✔ text emits the exact ffmpeg filter string (0.362685ms)
+✔ fade rejects a zero or negative duration (0.393251ms)
+✔ crop rejects a rectangle outside a supplied frame and incomplete dimensions (0.224712ms)
+✔ text escapes apostrophe, colon, backslash and filtergraph delimiters exactly (0.174478ms)
+✔ text uses unquoted two-level escaping: lone apostrophe, colon, edge whitespace, trailing backslash (0.25041ms)
+﹣ text: real ffmpeg draws hostile strings identically to a textfile= render (skipped if no ffmpeg) (0.072107ms) # SKIP
+✔ text puts expansion=none before text= (real ffmpeg rejects the reverse for apostrophe + %{x}) (0.215919ms)
+✔ text accepts only a finite decimal between(t,start,end) and emits it before text (0.428673ms)
+✔ text rejects arbitrary, malformed, negative, non-finite, and empty enable expressions (0.194548ms)
+✔ text rejects NUL and line breaks instead of emitting a malformed graph (0.126677ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 61.327049
+
+
+## cut-export-body.mjs rc=0 pass=4 fail=0
+✔ every top-level key in the editor's Export body is read by the render handler (2.452121ms)
+✔ the server forwards the parsed request body without renaming or dropping keys (0.282437ms)
+✔ the complete edit object reaches the render job; no nested edit keys are picked off (0.214947ms)
+✔ the comparison detects a future browser key that the route does not read (0.28482ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.887628
+
+
+## cut-export-click-guard.test.mjs rc=0 pass=4 fail=0
+✔ click guard: a click that reaches the handler while the source is pending starts no render and says why (7.173451ms)
+✔ click guard: a failed source starts no render and shows the editor reason, not the pending sentence (1.012415ms)
+✔ click guard: with no video picked a click starts no render and asks for one (1.573473ms)
+✔ click guard: a ready source is not blocked by the guard (control) (0.916944ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.28309
+
+
+## cut-export-contract.test.mjs rc=0 pass=5 fail=0
+✔ pending source shows the approved standing line on load, not only after polling (3.904174ms)
+✔ ready source clears the standing pending line and unlocks Export (1.070671ms)
+✔ failed source shows its trimmed editor reason and never pending language (1.712538ms)
+✔ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (1.054757ms)
+✔ pending standing line remains through readiness timeout (3.917995ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.089867
+
+
+## cut-export-duration.mjs rc=0 pass=0 fail=0
+﹣ POST /api/cut/render: three trims reuse one 4s upload and export the expected durations (0.653194ms) # real export not run: missing ffmpeg and ffprobe; install it or set FFMPEG/FFPROBE
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 68.831506
+
+
+## cut-export-error-propagation.test.mjs rc=0 pass=10 fail=0
+✔ client: 400, 409, 422, 429 show the server sentence, trimmed of nothing else (0.937785ms)
+✔ client: 500 never shows server text; 404 says export is not open; unknown 4xx/5xx are generic (0.258692ms)
+✔ client: a 409/422 with no usable error falls back to the generic sentence, not "undefined" or blank (0.252783ms)
+✔ chain: unready source -> 409 -> the maker reads "still being prepared" (0.508781ms)
+✔ chain: failed source -> 409 -> the maker reads "could not be prepared" (0.379781ms)
+✔ chain: probe throws -> 422 -> the maker reads "could not read that video"; the probe error text stays server-side (0.28455ms)
+✔ chain: the render throws -> 500 -> the generic sentence; the ffmpeg text is not shown (0.420391ms)
+✔ chain: a second export from the same member while one runs -> 429 -> the maker reads "one export at a time" (4.207242ms)
+✔ click: render answers 409 {error} -> that sentence is the toast; no result box; Export is enabled again (1.825556ms)
+✔ click: render answers 500 with no body -> the generic toast, button enabled again (0.688466ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.256238
+
+
+## cut-export-handoff-live.mjs rc=0 pass=0 fail=0
+﹣ /cut/ at 375x812: a finished export offers a Post it link (>=44px) to the Feed composer carrying the new video id (0.5887ms) # browser hand-off check not run: missing ffmpeg and ffprobe and playwright; install it or set FFMPEG/FFPROBE/CHROME_PATH
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 71.785428
+
+
+## cut-export-ready-ui.test.mjs rc=0 pass=3 fail=0
+✔ pending source keeps Export disabled; a later ready list row enables it (6.929852ms)
+✔ failed source stays disabled and shows its server reason once (1.131801ms)
+✔ 409 render response shows the server sentence once and keeps the draft screen (2.039221ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.776822
+
+
+## cut-export-standing-line.test.mjs rc=0 pass=9 fail=0
+✔ pending on load: the full two-sentence line is standing and visible while Export is locked (7.625579ms)
+✔ ready: the line is gone and no preparing text remains (1.653942ms)
+✔ failed: the line is the editor reason, with no pending sentence and no unlock promise; a click shows the reason too (0.935902ms)
+✔ failed with no reason: the plain default, still no unlock promise (0.761484ms)
+✔ failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed (0.642879ms)
+✔ timeout: the poll gives up, the source is still pending, so the line stays (2.573579ms)
+✔ no video picked: no standing line; a click still asks for a video (0.499828ms)
+✔ pending click keeps the short sentence (control for the failed change) (0.552986ms)
+✔ placement: the status line is one full-width element right after the header, not inside the top bar (1.335852ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.672486
+
+
+## cut-failed-ui-live.mjs rc=0 pass=0 fail=0
+﹣ /cut/ at 390x844: an export whose saved video cannot be converted shows the failure message and no Post control (0.563021ms) # browser failure check not run: missing ffmpeg and ffprobe and playwright; install it or set FFMPEG/FFPROBE/CHROME_PATH
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 67.730922
+
+
+## cut-handoff.test.mjs rc=0 pass=8 fail=0
+✔ handoffHref only builds a link for a plain video id (0.821713ms)
+✔ the composer accepts exactly the ids the editor links with (0.165955ms)
+✔ feed.js: a /cut video counts as a video at all four points (0.179205ms)
+✔ the editor page has the post link, hidden until an export is saved, and cut.js uses the real upload (0.187406ms)
+✔ every POST fetch in cut.js sends X-Commons, so a signed-in member can export and import (0.330338ms)
+✔ the stock search fetch sends X-Commons too (its route is a write-gated houseWriter) (0.144023ms)
+✔ the editor previews /cut/?videoId=<id> by itself (src comes from /videos/<id>) (0.09503ms)
+✔ removing a video from the ?cut= composer clears the id before submit (0.19657ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.763619
+
+
+## cut-model.mjs rc=0 pass=17 fail=0
+✔ factories: unknown types and non-integer ticks are refused (4.028848ms)
+✔ retimable: video and audio only (0.140277ms)
+✔ track order is overlay, main, audio; timeline end is the latest start + duration on any track (1.531371ms)
+✔ animation keys: exactly 0..duration survive (both ends inclusive) (0.201217ms)
+✔ splitAnimationsAtTime: no animations in, undefined out; a boundary key lands on both sides when included (0.298261ms)
+✔ scenes: the main scene is added at the FRONT; deleting an unknown id is a no-op that does not throw (0.200876ms)
+✔ update: a duration change clamps animation keys; so does a retime that shortens the clip (0.450045ms)
+✔ update: a retime patch on a text clip does not derive a duration or clamp the rate (0.165234ms)
+✔ update: visible source never goes below 0 when trims exceed the source (0.190561ms)
+✔ update: a stored sourceDuration is used; with none, source length is inferred from duration plus both trims (3.504655ms)
+✔ update: params merge key by key, they are not replaced (0.194798ms)
+✔ start-time rule: the main-track 'first clip snaps to 0' rule (0.252102ms)
+✔ start-time rule: a lone main clip moved right snaps back to 0 (it is never compared with itself) (0.153187ms)
+✔ start-time rule: other tracks only clamp at 0; the main-track snap does not apply to them (0.205083ms)
+✔ trim: the end edge can un-trim only what was trimmed, and never below 1 tick long (0.272583ms)
+✔ trim: bad arguments are refused loudly (0.159596ms)
+✔ trim at a retime rate moves the source edge by round(delta * rate) (0.127208ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.99176
+
+
+## cut-music-list.test.mjs rc=124 pass=None fail=None
+✔ cut.js fetches /api/cut/music, never the missing /api/label/tracks (0.709086ms)
+
+TIMEOUT
+
+
+## cut-phone-overflow.mjs rc=124 pass=None fail=None
+
+TIMEOUT
+
+
+## cut-render-edit.test.mjs rc=0 pass=6 fail=0
+✔ runs ffmpeg with an argv array: -y, plan args, codec args, outPath last (2.087171ms)
+✔ the music input is passed as a second -i and the result reports ignored overlay tracks (0.305751ms)
+✔ ffmpeg exit != 0 throws with the last 20 stderr lines only (0.553817ms)
+✔ a failed spawn, a timeout and a signal each throw a clear message (0.48113ms)
+✔ planner refusals propagate as RenderPlanError and ffmpeg is never run (0.267825ms)
+✔ outPath that is empty, multi-line, or looks like an option is refused before running (0.358789ms)
+﹣ real ffmpeg: a clip with audio plus a music element renders 1.0 s with a video and an audio stream (0.071586ms) # ffmpeg not available
+﹣ real ffmpeg: a 2 s testsrc clip trimmed to 1 s renders a 1.0 +/- 0.1 s file (0.065857ms) # ffmpeg not available
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 62.532187
+
+
+## cut-render-error-text.test.mjs rc=0 pass=12 fail=0
+✔ (1) every refusal the route makes itself is a clean one-line maker sentence (21.941092ms)
+✔ (2) a probe that throws path + ffmpeg text is a fixed 422; the real text reaches the log only (0.367913ms)
+✔ (3) a job that throws a plain Error with a path + ffmpeg stderr is a fixed 500; the real text reaches the log only (0.275587ms)
+✔ (4) an Error carrying a 4xx .status and internal text is still the fixed 500 (the route never reads .status) (0.640586ms)
+✔ (5) positive control: every REAL maker-rule refusal is marked maker:true and shown at 400 (1.424043ms)
+✔ (6) the REAL render chain: a failing shell-script ffmpeg is a fixed 500, and a real edit refusal is a clean 400 (5.130414ms)
+✔ (7) a native TypeError that quotes a path never reaches the maker: fixed 400 sentence, real text in the log (0.314855ms)
+✔ (8) every UNMARKED refusal, whatever its class, shape or length, is the same fixed 400 sentence; the real text reaches the log (0.797948ms)
+✔ (9) the mark only counts on a TypeError/RangeError: a marked plain Error is still the fixed 500 (0.228878ms)
+✔ (10) the REAL job: server-state refusals (missing outDir, a stored zero length) get the fixed sentence; the over-length trim keeps its own (1.06339ms)
+✔ (11) the mark survives the render child: forkRenderJob rejects with maker:true for a bad trim, and without it for a missing outDir (68.598254ms)
+✔ (12) a maker value that is not a number is named by TYPE, never echoed: newlines, slashes and markup in it do not reach the 400 (1.711276ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.471459
+
+
+## cut-render-job.test.mjs rc=0 pass=10 fail=0
+✔ a good edit runs ffmpeg once with the trim, the caption and the music; output is cut_<hex>.mp4 in outDir (3.308955ms)
+✔ two renders get different file names (0.367343ms)
+✔ a hostile caption cannot add an input or a flag (0.350677ms)
+✔ refuses a trimmed length over 60 s; exactly 60 s is allowed (0.573417ms)
+✔ refuses bad outDir, bad video and bad music paths before running anything (0.729737ms)
+✔ refuses bad video numbers; odd sizes round down to even (0.470014ms)
+✔ a bad edit is refused by editToTracks and ffmpeg never runs (0.342385ms)
+✔ music given but not asked for by the edit is ignored (0.234576ms)
+✔ a silent source (hasAudio false) gets generated silence in the graph (0.283729ms)
+✔ ffmpeg failure throws with the stderr tail and removes the half-written file (0.605263ms)
+﹣ real ffmpeg: a 3 s clip trimmed 0.5..1.5 with a caption comes out about 1 s (0.077084ms) # no ffmpeg
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 71.842192
+
+
+## cut-render-music-fade.mjs rc=0 pass=0 fail=0
+Cut music-fade render test ffmpeg: unavailable (render test will skip)
+﹣ placed planner fades music in: first 0.1s RMS is at least 12 dB below 0.6s RMS (0.510884ms) # real-ffmpeg test requires FFMPEG or ffmpeg on PATH (spawnSync ffmpeg ENOENT)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 53.17318
+
+
+## cut-render-plan.mjs rc=0 pass=33 fail=0
+✔ two-clip sample: exact trim + concat plan (5.888443ms)
+✔ retime 1.5: source span is duration*rate, video setpts divides, audio gets atempo (0.349305ms)
+✔ retime with a trim: source window starts at trimStart and is duration*rate long (0.217972ms)
+✔ a rate outside 0.01..5 is clamped the same way the model clamps it (video and audio agree) (0.229539ms)
+✔ plan.maps names the concat outputs, video first (0.241797ms)
+✔ atempoChain: every instance in 0.5..2 and the product equals the rate (seeded sweep over 0.01..5) (2.03183ms)
+✔ gap between clips becomes black video + silence of the gap length (0.543772ms)
+✔ a gap before the first clip is filled too (0.300464ms)
+✔ clips are placed by startTime, not by array order (0.259623ms)
+✔ a source with hasAudio:false gets silence, and no [n:a] pad is read (0.329016ms)
+✔ the same file used twice gets two inputs, so no pad is reused (0.224601ms)
+✔ nothing silently dropped: overlay and main-track text elements are reported in `ignored` (0.233485ms)
+✔ one music element: exact trim + delay + amix plan; a second is refused (0.550513ms)
+✔ music volume: 0.5 is emitted before adelay, default/explicit 1 is omitted, invalid values are refused (0.505497ms)
+✔ music fades: exact afade chain, zero omitted, invalid timings refused (1.112352ms)
+✔ overlay Words track: exact timed drawtext chain after concat, not ignored (0.694645ms)
+✔ a hostile src stays one argv element and never enters a filter string (0.118084ms)
+✔ refuses what it cannot plan, with a RenderPlanError (0.361965ms)
+✔ an element asking for slightly past the source end by rounding is allowed (0.177792ms)
+✔ secs: exact text for common ticks, and always within a microsecond of the tick (seeded sweep) (0.836125ms)
+✔ seeded sweep: random timelines always yield a closed label graph and the right total length (4.302131ms)
+✔ fade in + crop + fade out on one clip: exact string, in array order, between trim and scale (0.39961ms)
+✔ effects are per clip: the clip next to an effect clip is unchanged, and the audio chain never gets a video filter (0.171283ms)
+✔ effects with retime: the fade time is measured on the clip's output, after setpts (0.119186ms)
+✔ an empty or missing effects list changes nothing; an effect with no params uses the registry defaults (0.125455ms)
+✔ a source size with only one dimension is ignored, not half-applied (0.177923ms)
+✔ an unknown effect id is a RenderPlanError naming the clip and the id (prototype keys included) (0.362735ms)
+✔ malformed effects entries are refused, not skipped (0.385929ms)
+✔ a registry guard failure comes out as a RenderPlanError that names the effect (0.37256ms)
+✔ crop is checked against the source size when the caller supplies it, and not when it doesn't (0.360743ms)
+✔ a half-given frame size in the effect still fails, even when the source map has a size (0.153476ms)
+✔ an error that is not a registry guard (a bug) is rethrown as itself, not hidden (0.145655ms)
+✔ text effect: hostile text is escaped by the registry and stays inside one filter in one chain (0.18258ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.774726
+
+
+## cut-render-real.mjs rc=0 pass=0 fail=0
+Cut Words render test ffmpeg: unavailable (render test will skip)
+Cut Words render test fc-match sans: DejaVuSans.ttf: "DejaVu Sans" "Book"
+﹣ placed planner renders a timed Words caption: absent / visible / absent (0.519206ms) # real-ffmpeg test requires FFMPEG or ffmpeg on PATH (spawnSync ffmpeg ENOENT)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 59.986319
+
+
+## cut-render-timeout-orphan.mjs rc=0 pass=2 fail=0
+✔ a timed-out render leaves no ffmpeg process running (1907.330406ms)
+✔ a render that finishes in time still resolves (41.199178ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1999.72651
+
+
+## cut-render-timeout-unlink.mjs rc=0 pass=5 fail=0
+✔ timeout: the half file is there while it runs, gone after the timeout (804.684329ms)
+✔ child dies without an answer: its file is removed too (28.131596ms)
+✔ success: the finished file is kept (25.12798ms)
+✔ a path arriving in the job is ignored: the parent only ever deletes a name it chose (602.715161ms)
+✔ render-job: uses the outPath it is given, refuses one outside outDir or off-pattern (2.772363ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1522.410319
+
+
+## cut-route-http.test.mjs rc=124 pass=None fail=None
+✔ applyHunk puts all four pieces in, once each, and leaves every other line of server.mjs alone (6.622017ms)
+✔ the placed-versus-unplaced switch: a server.mjs that already holds the hunk is not given it twice; an unplaced one gets all of it (1.078192ms)
+✔ the hunk in this test is the hunk in route-wire.md (skipped when that note is not in the checkout) (0.23037ms)
+
+TIMEOUT
+
+
+## cut-route-real.test.mjs rc=0 pass=6 fail=0
+✔ owner: 200; the video's file comes from fileFor, its size and audio from ffprobe, ffprobe is asked once (3.917384ms)
+✔ stranger: 403, and ffprobe and ffmpeg are never started (0.393531ms)
+✔ a phone clip flagged as rotated 90 degrees is measured as the frame ffmpeg will see (1920x1080 -> 1080x1920) (0.323137ms)
+✔ a video with no audio stream renders with hasAudio:false; no video stream / ffprobe failure is 422 (0.927039ms)
+✔ music from the audio store: your own 200 (its file reaches ffmpeg), someone else's 403, unknown 404 (1.010001ms)
+✔ the real child process: a bad edit comes back as 400 with the refusal text (type survives the fork); slots are released (36.108071ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.879868
+
+
+## cut-route-unready-order.test.mjs rc=124 pass=None fail=None
+✔ (a) not-ready source + edit with BAD CONTENT: 409 (guard is before edit-content validation); nothing ran (1.74682ms)
+✔ (a2) the same bad content on a READY source still reaches the job (the job refuses it, 400) - so (a) is the guard, not the edit (0.285322ms)
+✔ (a3) STRUCTURALLY bad edit on a not-ready source is 400 first (these checks sit above the guard) (0.251451ms)
+✔ (b) not-ready source + music that does not exist / is someone else's: 409, the music store is never asked (0.228788ms)
+✔ (b2) a MALFORMED music id is 400 even on a not-ready source (checked above the guard) (0.170241ms)
+✔ (b3) READY source: missing music is still 404 and someone else's music still 403 (the guard changed nothing for ready sources) (0.222208ms)
+✔ (403 first) another member's not-ready video is 403, never 409 (0.157733ms)
+
+TIMEOUT
+
+
+## cut-route-unready.mjs rc=0 pass=6 fail=0
+✔ not ready -> 409 with the maker sentence; no probe, no render (1.592271ms)
+✔ failed conversion -> 409 with its own sentence (retrying will never help); render never runs (0.272772ms)
+✔ ready -> the render runs (200) (0.247335ms)
+✔ a store that does not report ready (older fakes) is not refused (0.228768ms)
+✔ someone else's not-ready video is still 403, so the 409 does not leak another member's state (0.319772ms)
+✔ through the real adapter: a pending upload (publicVideo shape) reaches the route as 409; the same upload once ready renders (0.450656ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.539053
+
+
+## cut-route.test.mjs rc=0 pass=15 fail=0
+✔ a good edit by the owner answers 200 { ok, url, seconds } and ffmpeg is asked once (3.868181ms)
+✔ hasAudio from the probe reaches the job; a silent video renders without an audio map (0.281355ms)
+✔ someone else's video is 403 and nothing is probed or rendered; unknown video is 404 (0.327894ms)
+✔ someone else's music is 403; a public label track and your own music are allowed; unknown music is 404 (0.900399ms)
+✔ body.musicId wins over edit.music.id when both are given; music asked for with no id is 400 (0.544253ms)
+✔ no member is 401; a bad body is 400 and never reaches the lookups (0.474251ms)
+✔ a bad edit is 400 with the refusal's own message, and ffmpeg never runs (0.862183ms)
+✔ over 60 s is 400 from the job's own limit (0.284219ms)
+✔ a second export from the same member while one runs is 429 'one export at a time'; another member is fine; the slot frees afterwards (4.66011ms)
+✔ the site cap (maxJobs, default 2) answers 429 to a third member; a rejected request holds no slot (0.826109ms)
+✔ an ffmpeg failure is 500 'the render failed', the stderr goes to log only, and slots are released (0.347153ms)
+✔ a synchronous throw inside renderJob is also 500 and releases the slots (0.177602ms)
+✔ a probe that throws or answers nonsense is 422, never renders, and releases the slots (0.350327ms)
+✔ without deps.probe the video record's hasAudio is used; publicUrl is honoured (0.202999ms)
+✔ the member cannot choose the path or the output: client-sent path/outDir fields are ignored (0.157152ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.684806
+
+
+## cut-tap-targets-320.mjs rc=124 pass=None fail=None
+
+TIMEOUT
+
+
+## cut-tap-targets.mjs rc=124 pass=None fail=None
+
+TIMEOUT
+
+
+## cut-timeline.mjs rc=0 pass=18 fail=0
+✔ media time: round half away from zero, -0 normalised, integers only (1.012495ms)
+✔ split: halves add up to the total at rate 1.5 with odd ticks (4.485493ms)
+✔ split at an edge or outside does nothing; retainSide works; old tracks untouched (undo) (0.247986ms)
+✔ split carries animation keys: left keeps <= split, right keeps >= split, shifted (0.258962ms)
+✔ ripple: deleting a middle clip pulls later clips left, never right (0.572966ms)
+✔ ripple: shortening a clip closes the gap; adding or lengthening makes no adjustment (0.387422ms)
+✔ ripple: a clip moved to another track is not a gap; a replacement fills the gap (0.284621ms)
+✔ snapping: threshold is 10 px, 50 px/s base: 24000 ticks at zoom 1, 240 ticks at zoom 100 (0.140909ms)
+✔ snapping: snaps inside the threshold to the nearest point, not outside it (0.446209ms)
+✔ update pipeline: retime 1.5 rounds duration, clamps the rate (0.449614ms)
+✔ update pipeline: main track startTime rule (0.293483ms)
+✔ trim: start trim moves the clip and the source offset; end trim shortens; limits hold (0.237421ms)
+✔ scenes: one main scene; it cannot be deleted; others can (0.353171ms)
+✔ split invariant holds over many odd splits and rates (kills 'right half rounded on its own') (4.8298ms)
+✔ ripple: two gaps on one track are applied latest first, so a later clip moves by both (0.278662ms)
+✔ snapping: exactly at the threshold snaps; nearest of two candidates wins; order does not matter (0.172625ms)
+✔ zoom clamps to 0.1 .. 100 (0.129912ms)
+✔ no React or DOM in the port (0.863755ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.748507
+
+
+## cut-video-failed-http.mjs rc=0 pass=0 fail=0
+﹣ POST /api/videos: failed conversion is visible through GET /api/videos?by=me (0.598694ms) # real conversion-failure route not run: missing ffmpeg; install it or set FFMPEG
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 69.220611
+
+
+## cut-video-noprobe.mjs rc=0 pass=1 fail=0
+﹣ no ffprobe, real ffmpeg: a short clip still converts and becomes ready (ffprobe is not needed for convert) (0.626355ms) # no ffmpeg on PATH
+﹣ no ffprobe: a clip over 2 minutes is ACCEPTED, silently (current behaviour, the finding) (0.101851ms) # no ffmpeg on PATH
+✔ no ffprobe: a clip over 2 minutes is refused with a 413 the maker can read (videos.mjs:52 only checks when secs != null) (0.066458ms) # TODO
+﹣ no ffprobe, conversion failure: maker sees a failure in their own video list (0.078205ms) # no ffmpeg on PATH
+✔ no ffmpeg and no ffprobe: upload reports ready:true at once and serves the original; no length, no poster (35.995265ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 1
+ℹ duration_ms 89.358283
+
+
+## cut-video-wait.test.mjs rc=0 pass=13 fail=0
+✔ ready after two polls (2.03847ms)
+✔ failed returns the server reason, so Cut can show it and withhold "Post it" (0.170722ms)
+✔ only the asked-for id counts (another ready video does not end the wait) (0.188579ms)
+✔ a failed fetch or network error is retried, then times out; it never claims ready (0.246364ms)
+✔ export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box (6.446188ms)
+✔ export flow: the upload response itself says failed -> same message, nothing to post (0.620877ms)
+✔ export flow: a video that becomes ready still offers Post it (the failure path did not break success) (0.804318ms)
+✔ export flow: failed with no reason from the poll -> the plain default sentence, once (0.574558ms)
+✔ export flow: failed on the upload answer with no reason -> the plain default sentence (0.518836ms)
+✔ failedVideoMessage: reason alone, trimmed; blank or non-string gives the default (0.341193ms)
+✔ waitForVideo: failed with no reason resolves reason "" (the page supplies the default) (0.163671ms)
+✔ export save HTTP 500 with server error: exactly one Disk is full toast, Post box hidden (1.007598ms)
+✔ export save HTTP 500 with no response body: status fallback, Post box hidden (0.506608ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.966394
+
+
+## cut-videos-mine.test.mjs rc=124 pass=None fail=None
+
+TIMEOUT
+
+
+## cut-words-to-text.mjs rc=0 pass=3 fail=0
+✔ maps Words text elements to text effects with tick-derived on-screen enable times (1.685789ms)
+✔ empty Words track maps to no effects; Unicode and punctuation remain data (0.244411ms)
+✔ rejects invalid track, element schema, duplicate IDs, content and timing (1.337845ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.949916
+
+
+## video-link-card.mjs rc=1 pass=0 fail=1
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from /tmp/kimi-r59-node/commons/lib/merchsets.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ commons/test/video-link-card.mjs (85.385538ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.974857
+
+✖ failing tests:
+
+test at commons/test/video-link-card.mjs:1:1
+✖ commons/test/video-link-card.mjs (85.385538ms)
+  'test failed'
+
+
+## video-topics.mjs rc=0 pass=5 fail=0
+✔ a video uploads, and only its maker can post it (6.658071ms)
+✔ topics: guessed when not chosen, chosen when given (1.142557ms)
+✔ political posts stay off every feed but Political (0.35915ms)
+✔ a steward can move a post to Political; others cannot move someone else's (0.513718ms)
+✔ the video filter shows only video posts (0.1625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.721332
+
+
+## videos-delete-mid-convert.test.mjs rc=124 pass=None fail=None
+
+TIMEOUT

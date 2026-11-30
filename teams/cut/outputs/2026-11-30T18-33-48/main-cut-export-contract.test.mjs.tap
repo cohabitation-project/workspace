@@ -1,0 +1,85 @@
+✖ pending source shows the approved standing line on load, not only after polling (4.132491ms)
+✖ ready source clears the standing pending line and unlocks Export (2.264523ms)
+✖ failed source shows its trimmed editor reason and never pending language (4.127063ms)
+✖ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (0.885988ms)
+✖ pending standing line remains through readiness timeout (4.739328ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.10318
+
+✖ failing tests:
+
+test at commons/test/cut-export-contract.test.mjs:69:1
+✖ pending source shows the approved standing line on load, not only after polling (4.132491ms)
+  AssertionError [ERR_ASSERTION]: pending line is visible in the editor, independent of toast
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-pristine/commons/test/cut-export-contract.test.mjs:73:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-export-contract.test.mjs:79:1
+✖ ready source clears the standing pending line and unlocks Export (2.264523ms)
+  AssertionError [ERR_ASSERTION]: pending line is present before the source becomes ready
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-pristine/commons/test/cut-export-contract.test.mjs:83:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-export-contract.test.mjs:91:1
+✖ failed source shows its trimmed editor reason and never pending language (4.127063ms)
+  AssertionError [ERR_ASSERTION]: standing line contains the trimmed source reason exactly
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-pristine/commons/test/cut-export-contract.test.mjs:96:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-export-contract.test.mjs:101:1
+✖ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (0.885988ms)
+  AssertionError [ERR_ASSERTION]: missing/empty reason uses the exact approved fallback
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-pristine/commons/test/cut-export-contract.test.mjs:110:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-export-contract.test.mjs:116:1
+✖ pending standing line remains through readiness timeout (4.739328ms)
+  AssertionError [ERR_ASSERTION]: timeout leaves the standing line in place
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-pristine/commons/test/cut-export-contract.test.mjs:121:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

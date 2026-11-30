@@ -1,0 +1,32 @@
+file:///tmp/kimi-r59-node/commons/public/cut/cut.js:72
+  return r || 'We couldn't prepare this video.';
+                         ^
+
+SyntaxError: Unexpected identifier 't'
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.22.3
+✖ commons/test/cut-export-standing-line.test.mjs (34.048251ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.520647
+
+✖ failing tests:
+
+test at commons/test/cut-export-standing-line.test.mjs:1:1
+✖ commons/test/cut-export-standing-line.test.mjs (34.048251ms)
+  'test failed'

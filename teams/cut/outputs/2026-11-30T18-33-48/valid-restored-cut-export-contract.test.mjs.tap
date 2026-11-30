@@ -1,0 +1,13 @@
+✔ pending source shows the approved standing line on load, not only after polling (6.721544ms)
+✔ ready source clears the standing pending line and unlocks Export (1.137078ms)
+✔ failed source shows its trimmed editor reason and never pending language (1.88281ms)
+✔ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (1.055198ms)
+✔ pending standing line remains through readiness timeout (3.771829ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.927435

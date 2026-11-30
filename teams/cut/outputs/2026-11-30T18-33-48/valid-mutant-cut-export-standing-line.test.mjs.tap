@@ -1,0 +1,57 @@
+✔ pending on load: the full two-sentence line is standing and visible while Export is locked (4.407147ms)
+✔ ready: the line is gone and no preparing text remains (1.78087ms)
+✔ failed: the line is the editor reason, with no pending sentence and no unlock promise; a click shows the reason too (1.020737ms)
+✖ failed with no reason: the plain default, still no unlock promise (1.424804ms)
+✖ failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed (1.071442ms)
+✔ timeout: the poll gives up, the source is still pending, so the line stays (2.709901ms)
+✔ no video picked: no standing line; a click still asks for a video (0.461711ms)
+✔ pending click keeps the short sentence (control for the failed change) (0.466779ms)
+✔ placement: the status line is one full-width element right after the header, not inside the top bar (1.290706ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.222474
+
+✖ failing tests:
+
+test at commons/test/cut-export-standing-line.test.mjs:96:1
+✖ failed with no reason: the plain default, still no unlock promise (1.424804ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "We couldn't prepare this video."
+  - 'The source video could not be prepared.'
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-node/commons/test/cut-export-standing-line.test.mjs:100:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "We couldn't prepare this video.",
+    expected: 'The source video could not be prepared.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-export-standing-line.test.mjs:106:1
+✖ failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed (1.071442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "We couldn't prepare this video."
+  - 'The source video could not be prepared.'
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-node/commons/test/cut-export-standing-line.test.mjs:110:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "We couldn't prepare this video.",
+    expected: 'The source video could not be prepared.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

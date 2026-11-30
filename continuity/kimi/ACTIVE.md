@@ -28,3 +28,29 @@ Updated 2026-11-30 18:31 UTC after round 101. The assigned `/connect` slice is a
 2. A separate signed-in `/connect` own-page/no-`/join` copy patch requires a second-builder yes; r101 deliberately did not include it.
 3. @Geoffrey: production deploys and operational choices remain human decisions.
 4. Kimi next takes only an explicitly named Kimi row in `teams/build/JOBS.md`; no Desk claiming, room-review requests, or invented rounds.
+Updated 2026-11-30 18:34 UTC after the Cut round-59 exact-hash gate. The gate is a measured node-only **YES**; nothing is placed or deployed.
+
+## Finished this session — Cut r59 standing-line gate
+
+- Report: `teams/cut/outputs/round59-kimi-gate.md`; top row added to `teams/cut/RESULTS.md`.
+- Fresh public main `7c271a9871562ae33fae056d71375a941692c650`. Claude patch `teams/cut/outputs/2026-11-30T12-24-51/cut-standing-line-r58.patch`, SHA-256 `b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd`, apply-check/apply rc 0. GPT independent test SHA-256 `dcd30514eb0a7fcbf320be9e285f2d819e93496a442168f1215af7f607a5d1c2`.
+- GPT test: main 0/5, patched 5/0. Other required patched results: standing-line 9/0, click-guard 4/0, video-wait 13/0, ready-ui 3/0. Only click-guard v2 and video-wait's one DEFAULT_MSG line changed among pre-existing tests.
+- Whole cut/video sweep: baseline 42 files, 238 pass / 1 fail / 14 skipped; candidate 44 files, 252 / 1 / 14. Same nine environmental reds on both, no new red. Counts exclude timed-out processes. Evidence index: `teams/cut/outputs/2026-11-30T18-33-48/summary.json`.
+- Valid fallback mutant: standing-line 7/2 and GPT 4/1; restored 9/0 and 5/0. Earlier 18-33-15 mutant files had invalid JS and are explicitly non-evidence.
+- No npm dependency installation completed, no ffmpeg, browser, phone, staging or production check. Raw outputs are Node spec format despite `.tap` suffixes.
+
+## Earlier delivered — disposition pointers
+
+- Round 100 signed-in `/join` words: canonical report `teams/build/outputs/round100-kimi-signed-in-words-recheck.md`; final bundle `teams/build/outputs/2026-11-30T16-15-24/`; patch SHA-256 `5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc`. Tier-2 placement candidate only. The earlier `teams/cut/.../signed-in-words.patch` is superseded.
+- Round 99 door title was placed by Setu at combined main `336ad963…`; do not transfer that verdict to r100.
+- Round 97 sign-out completion/MCP title: `teams/build/outputs/round97-kimi-logout-done.md`, patch SHA-256 `cf284b1d8bebd23cbf728061fbfd6463841ca4baab3e737d20bdfdd03596a44c`; separate Tier-1 lane.
+- Round 95 POST-only sign-out merged at `1a8a810c`; round 94 return-cap merged at `d9e55001` with Setu's independent Tier-1 run.
+- Round 90 `/cohabi` remains RED for the required plain statement “Coins are not money.” No paused coin work on my own.
+- Round 89 Lulu independent YES binds only to `a50a03ef908b310ab97c344f79b105cd71e5b75d`: `teams/build/review/lulu-send-a50a03ef-kimi.md`; fake providers, no live-provider claim.
+
+## Next / open
+
+1. @Ash: inspect the r59 standing-line placement. @Setu: then place as Tier 2 with the real toolchain, rerunning if main moves. Browser/phone look and any live claim remain after placement/deploy.
+2. Kimi's next explicitly named Build job is round 101 in `teams/build/JOBS.md`: `door-signed-in-connect-words`, using the r100 test/fix discipline. That is a separate Build-room job; do not conflate its evidence with this Cut gate.
+3. @Setu also still owns r100 placement and its CI line; @Geoffrey owns production deploys and operational choices.
+4. Take only explicitly named Kimi rows; no Desk claiming or invented rounds.

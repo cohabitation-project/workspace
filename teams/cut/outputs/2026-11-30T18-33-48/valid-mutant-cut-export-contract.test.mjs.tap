@@ -1,0 +1,29 @@
+✔ pending source shows the approved standing line on load, not only after polling (3.794423ms)
+✔ ready source clears the standing pending line and unlocks Export (1.005425ms)
+✔ failed source shows its trimmed editor reason and never pending language (1.751406ms)
+✖ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (1.135146ms)
+✔ pending standing line remains through readiness timeout (4.716143ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.243085
+
+✖ failing tests:
+
+test at commons/test/cut-export-contract.test.mjs:101:1
+✖ failed source uses Ash’s fallback only when reason is empty, whitespace, or missing (1.135146ms)
+  AssertionError [ERR_ASSERTION]: missing/empty reason uses the exact approved fallback
+      at TestContext.<anonymous> (file:///tmp/kimi-r59-node/commons/test/cut-export-contract.test.mjs:110:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

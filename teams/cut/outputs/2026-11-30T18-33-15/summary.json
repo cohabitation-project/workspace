@@ -1,0 +1,445 @@
+{
+  "base": "7c271a9871562ae33fae056d71375a941692c650",
+  "patch_sha256": "b8be214f12afd23bcbf02ac5b2c8b485af6266513cc146843181086c19f633bd",
+  "gpt_sha256": "dcd30514eb0a7fcbf320be9e285f2d819e93496a442168f1215af7f607a5d1c2",
+  "apply_check_rc": 0,
+  "baseline": [],
+  "patched": [
+    {
+      "file": "cut-captions-words-insert.mjs",
+      "rc": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-captions-words.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-captions.mjs",
+      "rc": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-cleanup.test.mjs",
+      "rc": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-cover-range.test.mjs",
+      "rc": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-edit.test.mjs",
+      "rc": 0,
+      "tests": 13,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-effects.mjs",
+      "rc": 0,
+      "tests": 12,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-export-body.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-click-guard.test.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-contract.test.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-duration.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-export-error-propagation.test.mjs",
+      "rc": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-handoff-live.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-export-ready-ui.test.mjs",
+      "rc": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-failed-ui-live.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-handoff.test.mjs",
+      "rc": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-model.mjs",
+      "rc": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-music-list.test.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-phone-overflow.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-render-edit.test.mjs",
+      "rc": 0,
+      "tests": 8,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 2
+    },
+    {
+      "file": "cut-render-error-text.test.mjs",
+      "rc": 0,
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-render-job.test.mjs",
+      "rc": 0,
+      "tests": 11,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-render-music-fade.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-render-plan.mjs",
+      "rc": 0,
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-render-real.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-render-timeout-orphan.mjs",
+      "rc": 0,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-render-timeout-unlink.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-route-http.test.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-route-real.test.mjs",
+      "rc": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-route-unready-order.test.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-route-unready.mjs",
+      "rc": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-route.test.mjs",
+      "rc": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-tap-targets-320.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-tap-targets.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-timeline.mjs",
+      "rc": 0,
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-video-failed-http.mjs",
+      "rc": 0,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    {
+      "file": "cut-video-noprobe.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 3
+    },
+    {
+      "file": "cut-video-wait.test.mjs",
+      "rc": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-videos-mine.test.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    {
+      "file": "cut-words-to-text.mjs",
+      "rc": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "video-link-card.mjs",
+      "rc": 1,
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0
+    },
+    {
+      "file": "video-topics.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "videos-delete-mid-convert.test.mjs",
+      "rc": 124,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    }
+  ],
+  "required": {
+    "cut-export-click-guard.test.mjs": {
+      "file": "cut-export-click-guard.test.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "cut-export-contract.test.mjs": {
+      "file": "cut-export-contract.test.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "cut-export-ready-ui.test.mjs": {
+      "file": "cut-export-ready-ui.test.mjs",
+      "rc": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "cut-export-standing-line.test.mjs": {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    "cut-video-wait.test.mjs": {
+      "file": "cut-video-wait.test.mjs",
+      "rc": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "status": " M commons/public/cut/cut.css\n M commons/public/cut/cut.html\n M commons/public/cut/cut.js\n M commons/test/cut-export-click-guard.test.mjs\n M commons/test/cut-video-wait.test.mjs\n?? commons/cut-http-inject.tmp.mjs\n?? commons/server.cut-http-8943.tmp.mjs\n?? commons/test/cut-export-contract.test.mjs\n?? commons/test/cut-export-standing-line.test.mjs\n",
+  "placed_test_diff": "diff --git a/commons/test/cut-export-click-guard.test.mjs b/commons/test/cut-export-click-guard.test.mjs\nindex dae4b2e..8b9a3b5 100644\n--- a/commons/test/cut-export-click-guard.test.mjs\n+++ b/commons/test/cut-export-click-guard.test.mjs\n@@ -1,6 +1,7 @@\n-// Pins the click guard in cut-export-ready-ui.patch (round 56). Real buttons ignore clicks while disabled; this fake does NOT,\n-// so the handler's own `if (!sourceReady)` guard is what is under test. Candidate regressions (round 55) are in cut-export-ready-ui.test.mjs. The readiness test uses the existing member-list contract,\n-// and a manual poll wake so pending/ready states are deterministic. Run only after applying the candidate source patch.\n+// v2 (round 58, replaces the round-57 placed file at this same path): row 2 changed. A failed source's click shows the editor's own reason, never 'still being prepared' (Ash, m_mx1b4bypfh079faa).\n+// Pins the click guard in cut.js (the ready-UI change, 8f0bb202). Real buttons ignore clicks while disabled; this fake does NOT,\n+// so the handler's own `if (!sourceReady)` guard is what is under test. The readiness test uses the existing member-list contract,\n+// and a manual poll wake so pending/ready states are deterministic. Runs against current main with the standing-line patch applied (the ready-UI change of 8f0bb202 is already in main).\n import test from 'node:test';\n import assert from 'node:assert/strict';\n import { initCutEditor } from '../public/cut/cut.js';\n@@ -65,13 +66,14 @@ test('click guard: a click that reaches the handler while the source is pending\n   } finally { app.restore(); }\n });\n \n-test('click guard: a failed source also starts no render', async () => {\n+test('click guard: a failed source starts no render and shows the editor reason, not the pending sentence', async () => {\n   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });\n   try {\n     await flush();\n     await app.els['export-feed'].fire('click');\n     assert.equal(app.renderCalls, 0);\n-    assert.equal(app.toasts.at(-1), PENDING_CLICK);\n+    assert.equal(app.toasts.at(-1), 'We could not convert this video.');\n+    assert.notEqual(app.toasts.at(-1), PENDING_CLICK);\n   } finally { app.restore(); }\n });\n \ndiff --git a/commons/test/cut-video-wait.test.mjs b/commons/test/cut-video-wait.test.mjs\nindex 6f59947..371fb01 100644\n--- a/commons/test/cut-video-wait.test.mjs\n+++ b/commons/test/cut-video-wait.test.mjs\n@@ -68,7 +68,7 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF\n   } finally { Object.assign(globalThis, { location: prev.location, document: prev.document, fetch: prev.fetch, localStorage: prev.ls, setTimeout: prev.setTimeout }); }\n }\n const MSG = \"We couldn't convert this video.\";\n-const DEFAULT_MSG = \"We couldn't prepare this video.\";\n+const DEFAULT_MSG = 'The source video could not be prepared.';\n test('export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box', async () => {\n   const { els, seen } = await runExport({ id: 'vid_0123456789abcdef', ready: false }, [{ id: 'vid_0123456789abcdef', ready: false, failed: true, reason: \"We couldn't convert this video.\" }]);\n   assert.equal(seen[seen.length - 1], MSG);\n",
+  "mutant_replacements": 1,
+  "mutant": [
+    {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 1,
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-contract.test.mjs",
+      "rc": 1,
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0
+    }
+  ],
+  "restored": [
+    {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "cut-export-contract.test.mjs",
+      "rc": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "ffmpeg": null,
+  "dependency_install": "not run; environmental reds compared with unpatched main",
+  "browser": "not run"
+}

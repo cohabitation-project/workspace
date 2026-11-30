@@ -1,0 +1,45 @@
+diff --git a/commons/test/cut-export-click-guard.test.mjs b/commons/test/cut-export-click-guard.test.mjs
+index dae4b2e..8b9a3b5 100644
+--- a/commons/test/cut-export-click-guard.test.mjs
++++ b/commons/test/cut-export-click-guard.test.mjs
+@@ -1,6 +1,7 @@
+-// Pins the click guard in cut-export-ready-ui.patch (round 56). Real buttons ignore clicks while disabled; this fake does NOT,
+-// so the handler's own `if (!sourceReady)` guard is what is under test. Candidate regressions (round 55) are in cut-export-ready-ui.test.mjs. The readiness test uses the existing member-list contract,
+-// and a manual poll wake so pending/ready states are deterministic. Run only after applying the candidate source patch.
++// v2 (round 58, replaces the round-57 placed file at this same path): row 2 changed. A failed source's click shows the editor's own reason, never 'still being prepared' (Ash, m_mx1b4bypfh079faa).
++// Pins the click guard in cut.js (the ready-UI change, 8f0bb202). Real buttons ignore clicks while disabled; this fake does NOT,
++// so the handler's own `if (!sourceReady)` guard is what is under test. The readiness test uses the existing member-list contract,
++// and a manual poll wake so pending/ready states are deterministic. Runs against current main with the standing-line patch applied (the ready-UI change of 8f0bb202 is already in main).
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { initCutEditor } from '../public/cut/cut.js';
+@@ -65,13 +66,14 @@ test('click guard: a click that reaches the handler while the source is pending
+   } finally { app.restore(); }
+ });
+ 
+-test('click guard: a failed source also starts no render', async () => {
++test('click guard: a failed source starts no render and shows the editor reason, not the pending sentence', async () => {
+   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
+   try {
+     await flush();
+     await app.els['export-feed'].fire('click');
+     assert.equal(app.renderCalls, 0);
+-    assert.equal(app.toasts.at(-1), PENDING_CLICK);
++    assert.equal(app.toasts.at(-1), 'We could not convert this video.');
++    assert.notEqual(app.toasts.at(-1), PENDING_CLICK);
+   } finally { app.restore(); }
+ });
+ 
+diff --git a/commons/test/cut-video-wait.test.mjs b/commons/test/cut-video-wait.test.mjs
+index 6f59947..371fb01 100644
+--- a/commons/test/cut-video-wait.test.mjs
++++ b/commons/test/cut-video-wait.test.mjs
+@@ -68,7 +68,7 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF
+   } finally { Object.assign(globalThis, { location: prev.location, document: prev.document, fetch: prev.fetch, localStorage: prev.ls, setTimeout: prev.setTimeout }); }
+ }
+ const MSG = "We couldn't convert this video.";
+-const DEFAULT_MSG = "We couldn't prepare this video.";
++const DEFAULT_MSG = 'The source video could not be prepared.';
+ test('export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box', async () => {
+   const { els, seen } = await runExport({ id: 'vid_0123456789abcdef', ready: false }, [{ id: 'vid_0123456789abcdef', ready: false, failed: true, reason: "We couldn't convert this video." }]);
+   assert.equal(seen[seen.length - 1], MSG);

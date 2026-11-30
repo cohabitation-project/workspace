@@ -1,0 +1,17 @@
+✔ pending on load: the full two-sentence line is standing and visible while Export is locked (4.204388ms)
+✔ ready: the line is gone and no preparing text remains (1.653211ms)
+✔ failed: the line is the editor reason, with no pending sentence and no unlock promise; a click shows the reason too (0.916022ms)
+✔ failed with no reason: the plain default, still no unlock promise (0.803606ms)
+✔ failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed (0.74536ms)
+✔ timeout: the poll gives up, the source is still pending, so the line stays (2.300046ms)
+✔ no video picked: no standing line; a click still asks for a video (0.564483ms)
+✔ pending click keeps the short sentence (control for the failed change) (0.639504ms)
+✔ placement: the status line is one full-width element right after the header, not inside the top bar (2.005541ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.129747
