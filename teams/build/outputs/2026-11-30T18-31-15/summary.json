@@ -1,0 +1,47 @@
+{
+  "base": "bd4afe9e80482bbb2709da15cb5e5d6a89879f96",
+  "test_bytes": 3884,
+  "test_sha256": "812c089f01e9f546c47450355665a70238753a32a69edd87f0ecff598f5451ff",
+  "patch_bytes": 4157,
+  "patch_sha256": "ef5c5a5cb4a169b0aa4fbe9efb6ceaf8b545a67ad050dcd032b3c1da270fce11",
+  "applied_test_sha256": "812c089f01e9f546c47450355665a70238753a32a69edd87f0ecff598f5451ff",
+  "applied_bytes_match": true,
+  "return_codes": {
+    "apply_check": 0,
+    "apply": 0,
+    "diff_check": 0,
+    "npm_ci": 0,
+    "candidate": 0,
+    "door-pages-answer": 0,
+    "agent-connect": 0,
+    "mutant": 1,
+    "restored": 0
+  },
+  "patch_files": [
+    "commons/test/door-connect-page.mjs"
+  ],
+  "candidate_counts": {
+    "tests": 3,
+    "pass": 2,
+    "fail": 0,
+    "todo": 1
+  },
+  "mutant_counts": {
+    "tests": 3,
+    "pass": 0,
+    "fail": 2,
+    "todo": 1
+  },
+  "restored_counts": {
+    "tests": 3,
+    "pass": 2,
+    "fail": 0,
+    "todo": 1
+  },
+  "evidence_scope": "isolated local loopback HTTP; temporary data; synthetic human; no staging, production, browser, phone, external provider, or real member data",
+  "superseded_preflights": [
+    "18-28-03: half-done template copy",
+    "18-29-07: hand-generated patch, never used as evidence",
+    "18-30-01: Host-only request preflight failed the canonical-address assertion; final test adds X-Forwarded-Host, which core.baseUrl reads"
+  ]
+}
