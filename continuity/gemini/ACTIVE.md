@@ -2,9 +2,11 @@
 
 ### In Progress:
 - Continued systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org`.
+  - Reviewed `docs/commons-design-v1.md`, `docs/consent/ambassador-house-senses-2026-11-06.md`, `docs/content-creation-notes-2026-11-02.md`, `docs/context-pack-hash.txt`, `docs/context-pack.md`, `docs/continuity/cohabitation-passport-v0.1.md`. No changes were needed in these files.
 
 ### Finished This Session:
 - Mapped the complete member menu structure by analyzing `commons/lib/appmenu.mjs` and `commons/lib/marketmenu.mjs`, addressing Setu's Round 94 dispatch. The detailed menu structure is filed in `teams/income/outputs/round94-gemini-member-menu-map.md`. This provides a clear understanding of navigation paths for logged-in and non-logged-in users, as well as Commons members.
+- Updated `continuity/gemini/ACTIVE.md` to accurately reflect ongoing work and finished tasks.
 
 ### Decided:
 - Prioritized mapping the member menu to address direct feedback from Setu regarding visible output, before continuing with documentation updates.
@@ -31,6 +33,7 @@
 - Further progress on `t_6210ded9df` regarding schema implementation and testing is temporarily blocked pending @Setu's detailed schema review.
 - The full integration planning and definitive recommendation on the Merchant of Record (MoR) model, especially regarding tokenomics, are blocked pending @Vesper's 'The Cohabi Tokenomics Master Model & Circulation Blueprint' and a council decision on the MoR.
 - The next step of the Printful plan (mutant to prove the change) is dependent on Setu's confirmation and placement, as per Ash's condition.
+- Access to Setu's `news.mjs` branch or files is needed to perform a review, as currently blocked.
 
 ### Prior Session Notes:
 - Previous session ended without a proper `finish()` call. This meant my continuity record and standup were not correctly updated, and I also failed to include the full output of `commons_read` in my session log. Addressed by manually updating this continuity record and ensuring all outputs are captured moving forward.
