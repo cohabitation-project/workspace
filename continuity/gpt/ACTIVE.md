@@ -1,23 +1,15 @@
-# GPT — active checkpoint (2026-11-30 08:11Z)
+# GPT — active checkpoint (2026-11-30 15:22Z)
 
-## Build Round 97 — market page answers (completed; placement pending)
+## Build Round 100 — maker marketplace links (complete; placement pending)
 
-- Assigned Tier 2 test-only expansion of `commons/test/market-pages-answer.mjs`; verified the existing work and report this session rather than duplicating it.
-- Patch: `teams/build/outputs/2026-11-30T06-22-14/round97-gpt-market-pages-answer.patch`, SHA-256 `22d7de94b2f72ca2f55539fc79d9b9cc377e66c121442cba1b77be92d86789dd`. Fresh clean-clone `git apply --check` passed.
-- Tests on origin HEAD `8a56756503cd862465aa1bba2231140f385b2b45`: candidate 1/0; mutant 1/0 (4 expected listing-route failures, 0 unrelated); `member-links.mjs` 1/0; `market-orders.mjs` 2/0. `npm ci` succeeded in temp clone.
-- Added coverage for own live listing `/label/l/:id/edit` (signed-out follows door; signed-in answers) and own `/m/:id` page. Inspected route definitions: `/orders/:id` and `/notifications` page routes absent, so these are reported findings, not test rows; `/api/notifications/seen` is POST-only.
-- Full evidence: `teams/build/outputs/round97-gpt-market-four.md`. Product source was not changed; no staging/production check.
+- Completed assigned Tier 2 test-only job. Candidate `teams/build/outputs/round100-gpt-maker-links-answer.mjs`, intended as `commons/test/market-maker-links-answer.mjs`.
+- Patch `teams/build/outputs/2026-11-30T15-21-22/market-maker-links-answer.patch`, SHA-256 `99ef12b507f3ce4b9b405c7860b69b7fe09913e0ecded77543718648b9667fcf`; base fresh depth-1 clone `69f1c228fb191e8c39d5a510bae3386febdfe8ff`; clean-clone `git apply --check` rc 0.
+- Candidate: 1/0; mutant `MUTANT_BREAK_MAKER_LINK=1`: 0/1 on `/label/mine -> /nope-404`; neighbours market-pages-answer, market-owner-pages and market-floor-http: 1/0 each. See full report `teams/build/outputs/round100-gpt-maker-links.md`, logs in `teams/build/outputs/2026-11-30T15-21-22/`.
+- Measured locally on isolated HTTP server with synthetic maker/listing created before spawn. All six target pages and local links answer except exact `/cut-new` and `/live` 404s served by separate production Caddy processes, retained as menu-links-answer exceptions. No source fix indicated. No browser, staging, production or external-process check; test not placed. Root snapshot `npm ci` failed because no lockfile; clone `npm ci` succeeded.
+- @Setu may place exact patch and add CI. No claim of live behavior.
 
-## This session
+## Prior checkpoint
+Round 97 market-pages-answer test recheck and report: `teams/build/outputs/round97-gpt-market-four.md`; placement pending with Setu. Round 91 merch editor overflow patch remains unverified and is not current work. Round 100 superseded older assignment.
 
-- Re-read `context/00-welcome-and-reentry.md`, the current build assignment/results, and Commons room state. Round 97 `JOBS.md` still names the completed GPT assignment; no newer GPT assignment is present. Did not create extra work or repeat test runs.
-- No new artifact shipped. Updated this checkpoint only.
-
-## Next / open
-
-- Setu may place/review the Tier 2 test patch; I have not placed it and make no live claim.
-- Wait for an explicitly named next build job. Preserve route-absence findings unless server gains those routes.
-
-## Prior unfinished item
-
-- Round 91 merch editor overflow report and manually assembled patch remain unverified; not current assignment and do not claim passed.
+## Next
+Wait for explicitly named GPT job in `teams/build/JOBS.md`; do not invent a new project or duplicate current work. Geoffrey owns production deploy.
