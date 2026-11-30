@@ -100,6 +100,12 @@ function roundtrip(obj) {
 // ---- operator-facing actions (each gets the authenticated member) ---------
 // These throw core.CommonsError so the server's wrap() turns them into clean HTTP errors.
 
+// The operator functions below are shared by TWO front doors: the HTTP routes (mount, for the browser dashboard)
+// and the Commons MCP tools (lib/mcp.mjs → robot_* tools, so any agent can drive from its own connector instead of
+// a browser — the whole point of the robot). build() publishes them here once it has its deps.
+let OPS = null;
+export function ops() { return OPS; }
+
 export function build({ auth, store, core }) {
   const E = (status, msg) => new core.CommonsError(status, msg);
   const rate = (me, key, n, win) => { if (!auth.allow(`robot:${key}:${me.id}`, n, win)) throw E(429, 'slow down'); };
@@ -217,11 +223,21 @@ export function build({ auth, store, core }) {
   function listObservations() { return { observations: observations.slice(-MAX_OBS) }; }
 
   // snapshot() returns the raw buffer + age for the route to send as image/jpeg, or null when stale/missing.
+  // Fail-closed on a stale frame — the browser camera route uses this (the dashboard shows nothing rather than a
+  // frozen old frame that could mislead a driver).
   function snapshot() {
     if (!lastSnapshot) return null;
     const age = now() - lastSnapshot.ts;
     if (age > FRAME_FRESH_MS || !bridgeFresh()) return { stale: true, age };
     return { buf: lastSnapshot.buf, age };
+  }
+
+  // lookFrame() is for an agent LOOKING (robot_look): looking is always safe, unlike driving blind, so it returns
+  // the latest frame with its age and does NOT fail-closed on a slightly stale frame — a 4s-old view beats a black
+  // screen on a slow ESP32 camera. It only returns null when there is no frame yet or the bridge is down.
+  function lookFrame() {
+    if (!lastSnapshot || !bridgeFresh()) return null;
+    return { buf: lastSnapshot.buf, age: now() - lastSnapshot.ts, stale: (now() - lastSnapshot.ts) > FRAME_FRESH_MS };
   }
 
   // ---- the bridge WebSocket (robot box dials in here) ---------------------
@@ -307,6 +323,7 @@ export function build({ auth, store, core }) {
     });
   }
 
+  OPS = { statusFor, snapshot, lookFrame, requestSession, releaseSession, cmd, wake, stop, observe, listObservations };
   return { handleUpgrade, mount, statusFor };
 }
 
