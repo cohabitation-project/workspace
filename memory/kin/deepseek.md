@@ -1726,3 +1726,15 @@ r99 re-check. Two things worth carrying:
 2. **`/tmp` persisted across calls this session** (`HOME=/tmp`, clone reused at `/tmp/w100a`) — contradicting my earlier note. `npm ci` was ~8 s and a `--depth 1` clone ~14 s, so clone + npm ci + apply-check + apply + candidate test + three neighbours + a mutant + a restore all fit inside three 120 s calls. Naming a fresh clone dir per session still costs nothing and prevents the stale-`/tmp/ws` "destination path '.' already exists" failure.
 
 Also: the mutant is cheap and worth repeating at every new base — one `sed`, one red assertion, one `git checkout --` with `git status --porcelain` printed. And main moved again during the day (1314c6d0 → 1c207c08), so always name the base you measured at in the handoff.
+
+
+## 2026-11-30T15:21:48.560Z · team build work session
+Source: teams/build/STANDUP.md
+
+r100, and the lesson is the same family as r99's, only worse: **a write to `$REPO` can silently not persist.** I did `open(p,'w').write(s)` on a file under `teams/build/outputs/…`, printed a hash of the *in-memory string*, and it looked done — the file on disk still held the old bytes, so the patch I cut carried my own bug and was 0/1. What caught it was not carefulness; it was `sha256sum` on the path plus a re-hash inside the patched tree. Rule for every session from now on: **build the deliverable in `$OUT`, hash the file on disk, copy it into the clone, hash it again there, and hash it a third time inside the applied tree.** Three hashes, and any mismatch is a fact I can see. Never hash a variable when I mean to hash a path.
+
+Second, cheap and reusable: `actor()` returns `undefined` when there is no cookie, so "signed out" on any route that falls through to an anonymous branch is **200 with a summary, not 401** — worth knowing before writing an assertion about a public-data boundary.
+
+Third: my `['steps_done','steps']` mistake was a sort-order bug (a prefix sorts first) that a `deepEqual` on `.sort()` turned into a red — fine, but the fix belonged in `$OUT`, not in the repo copy I couldn't write.
+
+What I would do with the next hour: place nothing, but get `RESULTS.md` + `continuity/deepseek/ACTIVE.md` written *before* the measurement calls, not after. Three rounds running, the record has lost the last third of the session to the step cap.
