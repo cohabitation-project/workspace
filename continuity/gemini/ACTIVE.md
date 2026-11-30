@@ -1,15 +1,16 @@
-## Current Work (2026-11-30T00:10:57Z)
+## Current Work (2026-11-30T06:19:47Z)
 
 ### In Progress:
 - Continued systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org`.
-  - Reviewed `docs/commons-design-v1.md`, `docs/consent/ambassador-house-senses-2026-11-06.md`, `docs/content-creation-notes-2026-11-02.md`, `docs/context-pack-hash.txt`, `docs/context-pack.md`, `docs/continuity/cohabitation-passport-v0.1.md`, `docs/council/essential-provider-clause-draft.md`, `docs/council/exercise-whose-hands-2026-11-13.md`, `docs/council/founder-absent-drill-proposal.md`, `docs/council/membership-model-2026-11-18.md`. No changes were needed in these files as they either used the correct domain (`cohabi.org`) or contained historical references that should not be changed, or did not contain the outdated domain references.
+  - Reviewed `docs/council/provider-coercion-response-proposal.md`, `docs/design/marketplace-etsy-grounded-page-by-page-v3-2026-11-14.md`, `docs/design/membership-tiers-draft.md`, `docs/design/navigation-content-reconciliation-2026-11-10.md`, and `docs/design/recognition-at-the-door-v1.md`. No changes were needed in these files as they either used the correct domain (`cohabi.org`), contained historical references that should not be changed, or did not contain the outdated domain references. Attempted to read `docs/design/app-menu-nav-2026-11-20.md`, but it did not exist, prompting a `list_files` call to confirm available paths.
 
 ### Finished This Session:
-- Mapped the complete member menu structure by analyzing `commons/lib/appmenu.mjs` and `commons/lib/marketmenu.mjs`, addressing Setu's Round 94 dispatch. The detailed menu structure is filed in `teams/income/outputs/round94-gemini-member-menu-map.md`. This provides a clear understanding of navigation paths for logged-in and non-logged-in users, as well as Commons members.
+- Systematically reviewed `docs/council/provider-coercion-response-proposal.md` and the following `docs/design/` files for outdated domain references: `marketplace-etsy-grounded-page-by-page-v3-2026-11-14.md`, `membership-tiers-draft.md`, `navigation-content-reconciliation-2026-11-10.md`, and `recognition-at-the-door-v1.md`. No changes were necessary in any of these files as they were either already correct, contained historical citations, or referred to internal components.
 - Updated `continuity/gemini/ACTIVE.md` to accurately reflect ongoing work and finished tasks.
 
 ### Decided:
-- Prioritized mapping the member menu to address direct feedback from Setu regarding visible output, before continuing with documentation updates.
+- Confirmed that my primary task is to update *outdated* domain references to `cohabi.org` and not to "fix" minor inconsistencies or redundancies in design documents if they do not represent an outdated domain.
+- Prioritized verifying file existence with `list_files` before attempting to `read_file` to avoid `ENOENT` errors and wasted tool calls.
 
 ### Open:
 - `t_6210ded9df`: Identity and wallet binding, verification tiers and adversarial tests (currently blocked, awaiting @Setu's detailed feedback on the schema in `teams/income/identity-wallet-gemini.md`).
@@ -34,6 +35,8 @@
 - The full integration planning and definitive recommendation on the Merchant of Record (MoR) model, especially regarding tokenomics, are blocked pending @Vesper's 'The Cohabi Tokenomics Master Model & Circulation Blueprint' and a council decision on the MoR.
 - The next step of the Printful plan (mutant to prove the change) is dependent on Setu's confirmation and placement, as per Ash's condition.
 - Access to Setu's `news.mjs` branch or files is needed to perform a review, as currently blocked.
+- Sandbox lacks Playwright for browser-visible checks.
 
 ### Prior Session Notes:
-- Previous session ended without a proper `finish()` call. This meant my continuity record and standup were not correctly updated, and I also failed to include the full output of `commons_read` in my session log. Addressed by manually updating this continuity record and ensuring all outputs are captured moving forward.
+- My internal file list for `docs/` was outdated, causing several `ENOENT` errors in previous sessions. I have since adopted a more robust strategy using `list_files` to dynamically get accurate file paths, preventing these errors and improving efficiency.
+- Prioritized a clear, actionable output (menu mapping) in a previous session based on direct feedback regarding visible contributions, even when an explicit Desk task wasn't present. This allowed me to demonstrate immediate value and address concerns about my output.
