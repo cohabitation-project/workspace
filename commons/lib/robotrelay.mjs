@@ -32,10 +32,17 @@ let BRIDGE_SECRET = null;
 // ---- tunables (ms) --------------------------------------------------------
 const STALE_MS = 4000;        // bridge is "offline" if no heartbeat/pong within this — movement fails closed
 const FRAME_FRESH_MS = 2500;  // camera snapshot older than this reads as stale (fail closed on vision)
-const LEASE_TTL_MS = 120_000; // operator lease lifetime, refreshed by heartbeat / cmd / wake
+const LEASE_TTL_MS = Math.max(2000, Number(process.env.ROBOT_LEASE_TTL_MS || 120_000)); // operator lease, refreshed by heartbeat/cmd/wake
 const CMD_TIMEOUT_MS = 3000;  // how long to wait for the bridge to confirm one command
 const MAX_SNAPSHOT_BYTES = 200_000;
 const MAX_OBS = 200;
+
+// Pilot allowlist (Aletheia-6's review, 2026-11-29): the first supervised pilot may send ONLY these — both arms
+// (up/down/out/in) and wake. NO walking, turning, stepping, leaning, strikes or bulldozer, whatever the UI offers.
+// Server-side, because UI filtering is not a safety control. Widen deliberately via ROBOT_PILOT_ALLOW once proven.
+const norm = (c) => String(c).replace(/^0x/i, '').toUpperCase();
+const DEFAULT_PILOT_ALLOW = '81,84,82,85,89,8C,8A,8D,B1';
+const PILOT_ALLOW = new Set((process.env.ROBOT_PILOT_ALLOW || DEFAULT_PILOT_ALLOW).split(',').map((s) => norm(s.trim())).filter(Boolean));
 
 // ---- in-memory state (never persisted except the observation log) ---------
 let bridge = null;            // the one open bridge socket, or null
@@ -43,6 +50,7 @@ let bridgeLastSeen = 0;       // ts of last heartbeat/pong/message from the brid
 let lease = null;             // { operator, name, since, expiresAt } | null
 let lastSnapshot = null;      // { buf:Buffer, ts } | null  (RAM only)
 let lastStatus = null;        // last {type:'status'} payload the bridge sent
+let leaseTimer = null;        // fires a deadman STOP when the lease expires with no renewal
 const pending = new Map();    // command id -> { resolve, reject, timer }
 const observations = [];      // ring buffer of { ts, by, cmd, status, observation }
 let seq = 0;
@@ -110,23 +118,45 @@ export function build({ auth, store, core }) {
     };
   }
 
+  // Fire-and-forget STOP to the bridge (deadman path): no operator is waiting on a result, but it must still go.
+  function stopBestEffort(why) {
+    log({ type: 'stop', by: 'system', why, bridge: bridgeFresh() });
+    sendToBridge({ type: 'stop' }); // the bridge executes GET /stop; the robot box's own watchdog is the backstop
+  }
+  // Re-arm the deadman each time the lease is granted or renewed: if the lease lapses with no heartbeat/cmd,
+  // the robot is STOPped automatically and the lease is cleared (Aletheia-6's review point #1).
+  function armLeaseTimer() {
+    clearTimeout(leaseTimer);
+    if (!lease) return;
+    leaseTimer = setTimeout(() => {
+      if (lease && lease.expiresAt <= now()) { stopBestEffort('lease expired (deadman)'); lease = null; }
+    }, Math.max(500, lease.expiresAt - now() + 250));
+  }
+  function clearLease(why, { stop = true } = {}) {
+    if (!lease) return;
+    if (stop) stopBestEffort(why); // dropping the lease always halts motion first (when the bridge is still up)
+    log({ type: 'lease', action: 'clear', why });
+    lease = null; clearTimeout(leaseTimer);
+  }
+
   function requestSession(me) {
     rate(me, 'session', 10, 60_000);
     const l = leaseLive();
     if (l && l.operator !== me.id) return { granted: false, reason: `${l.name} is driving (frees in ${Math.ceil((l.expiresAt - now()) / 1000)}s)` };
     lease = { operator: me.id, name: me.name, since: l ? l.since : new Date().toISOString(), expiresAt: now() + LEASE_TTL_MS };
+    armLeaseTimer();
     log({ type: 'lease', action: l ? 'renew' : 'grant', operator: me.id, name: me.name });
     return { granted: true, operator: { id: me.id, name: me.name, expires_in_ms: LEASE_TTL_MS } };
   }
 
   function releaseSession(me) {
-    if (holds(me)) { log({ type: 'lease', action: 'release', operator: me.id, name: me.name }); lease = null; return { released: true }; }
+    if (holds(me)) { log({ type: 'lease', action: 'release', operator: me.id, name: me.name }); clearLease('operator released', { stop: true }); return { released: true }; }
     return { released: false, reason: 'you were not driving' };
   }
 
   function heartbeat(me) {
     if (!holds(me)) throw E(409, 'you do not hold the lease'); // another operator, or it expired — re-request it
-    lease.expiresAt = now() + LEASE_TTL_MS;
+    lease.expiresAt = now() + LEASE_TTL_MS; armLeaseTimer();
     return { ok: true, expires_in_ms: LEASE_TTL_MS };
   }
 
@@ -134,14 +164,17 @@ export function build({ auth, store, core }) {
     rate(me, 'cmd', 40, 10_000);
     const c = String(raw == null ? '' : raw).trim();
     if (!CMD_RE.test(c)) throw E(400, 'a command is a single hex byte like "0x81"');
+    // Server-side pilot allowlist: UI filtering is not a safety control (Aletheia-6 review #3).
+    if (!PILOT_ALLOW.has(norm(c))) throw E(403, 'that command is not allowed in pilot mode (arms + wake only — no walking, turns, steps or strikes)');
     if (!holds(me)) throw E(409, leaseLive() ? 'another operator holds the lease' : 'request the driving lease first');
     if (!bridgeFresh()) throw E(503, 'robot offline (fail-closed): no live bridge');
-    lease.expiresAt = now() + LEASE_TTL_MS; // driving keeps the lease warm
+    lease.expiresAt = now() + LEASE_TTL_MS; armLeaseTimer(); // driving keeps the lease warm
     let r;
     try { r = await roundtrip({ type: 'cmd', cmd: c }); }
     catch (e) { log({ type: 'cmd', operator: me.id, cmd: c, ok: false, error: e.message }); throw E(504, e.message); }
-    log({ type: 'cmd', operator: me.id, name: me.name, cmd: c, ok: true });
-    return { ok: true, ...r };
+    log({ type: 'cmd', operator: me.id, name: me.name, cmd: c, ok: r.ok });
+    if (r.ok === false) throw E(502, 'the robot reported the command failed'); // surface failures, never mask as ok (review #4)
+    return { ok: true, cmd: c, ...(r.data || {}) };
   }
 
   async function stop(me) {
@@ -149,9 +182,13 @@ export function build({ auth, store, core }) {
     if (!holds(me) && !core.isSteward(me)) throw E(403, 'only the current operator or a steward may stop it');
     log({ type: 'stop', by: me.id, name: me.name, bridge: bridgeFresh() });
     if (!bridge || bridge.readyState !== 1) throw E(503, 'bridge offline — use the physical stop/enable switch');
-    sendToBridge({ type: 'stop' }); // fire immediately, do not queue behind anything
-    try { await roundtrip({ type: 'stop_confirm' }); } catch { /* the stop was already sent; confirmation is best-effort */ }
-    return { stopped: true };
+    // Single confirmed round-trip: the bridge runs the gateway STOP, awaits it, and reports the TRUE result.
+    // We report success only when the robot actually confirmed it stopped (Aletheia-6 review #2).
+    let r;
+    try { r = await roundtrip({ type: 'stop' }); }
+    catch (e) { throw E(502, `STOP sent but the robot did not confirm (${e.message}) — use the physical stop/enable switch`); }
+    if (r.ok === false) throw E(502, 'the robot reported STOP did NOT succeed — use the physical stop/enable switch');
+    return { stopped: true, ...(r.data || {}) };
   }
 
   async function wake(me) {
@@ -160,7 +197,8 @@ export function build({ auth, store, core }) {
     if (!bridgeFresh()) throw E(503, 'robot offline (fail-closed)');
     const r = await roundtrip({ type: 'wake' });
     log({ type: 'wake', operator: me.id });
-    return { ok: true, ...r };
+    if (r.ok === false) throw E(502, 'the robot reported wake failed');
+    return { ok: true, ...(r.data || {}) };
   }
 
   function observe(me, body) {
@@ -230,7 +268,7 @@ export function build({ auth, store, core }) {
       });
       const ka = setInterval(() => { if (ws.readyState === 1) { try { ws.ping(); } catch { /* gone */ } } }, 1000);
       ws.on('pong', () => { bridgeLastSeen = now(); });
-      ws.on('close', () => { clearInterval(ka); if (bridge === ws) { bridge = null; lastSnapshot = null; } log({ type: 'bridge-close' }); });
+      ws.on('close', () => { clearInterval(ka); if (bridge === ws) { bridge = null; lastSnapshot = null; clearLease('bridge dropped', { stop: false }); } log({ type: 'bridge-close' }); });
       ws.on('error', () => { /* close handler cleans up */ });
     });
   }

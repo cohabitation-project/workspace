@@ -68,6 +68,10 @@ function connect() {
     let msg; try { msg = JSON.parse(String(raw)); } catch { return; }
     if (msg.type === 'hello') {
       clearTimers();
+      // Establish a session with the LOCAL gateway so our relayed commands satisfy its own operator lease
+      // (the remote Commons lease does not by itself satisfy the gateway's local lease). Keep it warm.
+      gwJson('POST', '/session/request', { operator: CFG.operator }).catch(() => { /* gateway may not require one */ });
+      timers.push(setInterval(() => gwJson('POST', '/heartbeat', { operator: CFG.operator }).catch(() => {}), 60_000));
       // heartbeat so the server knows we're alive (it fails movement closed if we go stale)
       timers.push(setInterval(() => send({ type: 'heartbeat' }), CFG.heartbeatMs));
       // push camera frames up; the server keeps only the latest, in memory
@@ -80,11 +84,13 @@ function connect() {
       }, CFG.statusMs));
       return;
     }
-    if (msg.type === 'stop') { // fire immediately, do not await anything first
-      try { await gwJson('GET', '/stop'); } catch { /* the board also has a physical stop */ }
+    if (msg.type === 'stop') {
+      // Actually run the gateway STOP, await it, and report the TRUE result when the server is waiting (has id).
+      // A STOP with no id is the deadman path (lease expiry etc.) — run it, nobody is waiting on the result.
+      try { const r = await gwJson('GET', '/stop'); if (msg.id) reply(msg.id, r.ok, r.data); }
+      catch (e) { if (msg.id) reply(msg.id, false, { error: String(e.message || e) }); }
       return;
     }
-    if (msg.type === 'stop_confirm') { return reply(msg.id, true, { stopped: true }); }
     if (msg.type === 'cmd') {
       try { const r = await gwJson('POST', '/cmd', { cmd: msg.cmd }); reply(msg.id, r.ok, r.data); }
       catch (e) { reply(msg.id, false, { error: String(e.message || e) }); }
