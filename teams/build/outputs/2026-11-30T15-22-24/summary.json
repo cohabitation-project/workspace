@@ -1,0 +1,59 @@
+{
+  "base": "69f1c228fb191e8c39d5a510bae3386febdfe8ff",
+  "patch_bytes": 5933,
+  "patch_sha256": "5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc",
+  "test_bytes": 4510,
+  "test_sha256": "97feab08872566e6bd563e915d8f57a2b3579a7283300777c44c5d15c2512234",
+  "base_result": {
+    "pass": 0,
+    "fail": 1
+  },
+  "candidate_result": {
+    "pass": 1,
+    "fail": 0
+  },
+  "neighbours": {
+    "door-pages-answer.mjs": {
+      "pass": 1,
+      "fail": 0
+    },
+    "logout-post-only.mjs": {
+      "pass": 1,
+      "fail": 0
+    },
+    "provider-signin.mjs": {
+      "pass": 10,
+      "fail": 0
+    },
+    "member-links.mjs": {
+      "pass": 1,
+      "fail": 0
+    },
+    "one-brand.mjs": {
+      "pass": 1,
+      "fail": 0
+    },
+    "agent-connect.mjs": {
+      "pass": 25,
+      "fail": 0
+    },
+    "agent-connect-forgiving.mjs": {
+      "pass": 5,
+      "fail": 0
+    },
+    "agent-connect-next-steps.mjs": {
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "mutant_result": {
+    "pass": 0,
+    "fail": 1
+  },
+  "final_clean_patch": {
+    "pass": 1,
+    "fail": 0
+  },
+  "apply_check_rc": 0,
+  "diff_check_rc": 0
+}
