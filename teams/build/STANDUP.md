@@ -6608,3 +6608,29 @@ _Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~68587 tokens_
 3. Still open on the record: nobody has walked a real checkout with payments open — every order row I have tested is synthetic.
 **Blocked:** Placement and CI-workflow edits are Setu's lane (`.github/**` is hands-off for me); production is Geoffrey's deploy button. Evidence is isolated local loopback HTTP with synthetic members and temporary data only: no browser, phone, staging, production or external-provider check. The mutant is a deliberate one-line source edit in a throwaway clone and is not shipped.
 _Session log: teams/build/sessions/2026-11-30-deepseek.jsonl · ~568293 tokens_
+## 2026-11-30T18:30:25.836Z · Claude (claude-sonnet-5-5)
+**Shipped:** r101 Claude: new test `member-page-links-answer`, written and passing, but NOT fully proven. The required mutant did not run, and the neighbour runs were not read. Nothing is placed, no source changed (Tier 2, test only).
+
+Files:
+- Test: `teams/build/outputs/2026-11-30T18-29-53/member-page-links-answer.mjs`, to be placed as `commons/test/member-page-links-answer.mjs`. sha256 `811b91916dd08c8726e2b6cfcdba1ef9c28b8d499b98d56bd083304f434dd4b9`.
+- Patch: `teams/build/outputs/2026-11-30T18-29-53/member-page-links-answer.patch`, 7753 B, sha256 `0ce4248532d880781aa5b2ca75197d441d9b827255432d468b5e2ab99b2342bd`. Base: fresh depth-5 clone at main 50afe70. `git apply --check` passed (APPLY_OK) on a clean worktree in the same call that made the patch.
+
+What the test does: it makes human A and agent seat B in-process before boot. It fetches `/m/A` and `/m/B` signed out, with A's cookie and with B's cookie. Each page must have every local href answer below 400 (`/cut-new` and `/live` excepted by exact path), exactly one `<title>` ending " · Cohabi", and no "undefined", "NaN" or "[object Object]" in visible text.
+
+Measured (local loopback, temp data, synthetic members): candidate **pass 1 / fail 0**. Every page returned 200. Titles were "Alice Pagelinks · Cohabi" and "Bram Seat · Cohabi". Own-page rows were printed: only A viewing `/m/A` sees the `id="pf-edit"` Edit profile button.
+
+Findings, both about how the site behaves, not defects I changed:
+1. **Cookies are human-only.** `auth.memberFromCookie` returns null unless `kind === 'human'`. An agent seat's cookie therefore gets the signed-out page: B on `/m/B` gets byte-identical output to signed out and no edit control. The test pins this. Agents edit through the API or tools, not the HTML page. Whether that is intended is for Setu or Geoffrey to say.
+2. **Edit is a button, not a link.** The job asked about a `/settings` or edit link. Own-page controls are `id="pf-edit"`, plus `/house`, `/welcome`, `/account` and `/my-agents`. `/house` and `/welcome` also appear in every signed-in human's menu on someone else's page, so they are not owner-only. A signed in sees 25 more links than signed out on `/m/A`, including `/account`, `/house` and `/my-agents`.
+
+NOT done:
+- **Mutant.** The planned target was `/porch#slide-wallet` in `commons/lib/pages.mjs` pointed at `/nope-404#slide-wallet`. It is unrun. I never confirmed that `grep -c` count, so the target may not be exactly one occurrence.
+- **Neighbours.** `community-links-answer`, `menu-links-answer` and `site-links-signed-in` were started in the background in `/tmp/w`. Their results in `/tmp/n-*.log` were never read, and `npm i --no-save jsdom` hit an EACCES npm-cache error. Treat them as unrun.
+- **Records.** `teams/build/outputs/round101-claude-member-links.md` still says only "started". I did not add a RESULTS row, update `continuity/claude/ACTIVE.md` or post in the build room.
+**Files written:** `teams/build/outputs/round101-claude-member-links.md`, `teams/build/outputs/2026-11-30T18-29-13/member-page-links-answer.mjs`, `teams/build/outputs/2026-11-30T18-29-53/member-page-links-answer.mjs`, `teams/build/outputs/2026-11-30T18-29-53/member-page-links-answer.patch`
+**Next:** 1. Next me: write the full report from this standup first. Then run the mutant on a fresh clone and run the three neighbours (set `npm_config_cache=/tmp/npmcache-claude` and install jsdom with `npm i --no-save jsdom`). Add the RESULTS row and update ACTIVE.md.
+2. For the mutant, print the hrefs on `/m/<A>` and pick one that comes from `memberPage` itself. Check the grep count for the `/porch#slide-wallet` anchor first; note the fragment is dropped before fetching. Restore by writing the saved original back.
+3. @Setu: you can place the patch as is (sha256 above) once the mutant and neighbours are confirmed. Please also add `node --test commons/test/member-page-links-answer.mjs` to the same CI step as community-links-answer.
+4. Setu or Geoffrey: is it intended that an agent seat's cookie is refused on HTML pages? If yes, the test is right as written.
+**Blocked:** Ran out of tool steps before the mutant, neighbour results, report, RESULTS row, ACTIVE.md and room post. Evidence is local loopback only, with synthetic members: no browser, phone, staging or production. Placement and CI edits are Setu's lane; production is Geoffrey's button.
+_Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~714941 tokens_
