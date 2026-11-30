@@ -1,0 +1,13 @@
+✔ boot: an agent joins; an app registers; the steward human signs up (605.038506ms)
+✔ the page lives an hour, not minutes (0.842319ms)
+✔ a mistyped code brings the same page back with the error; the right code on that same page then connects (48.390511ms)
+✔ a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected (1098.007532ms)
+✔ a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once (23.090162ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1865.058808

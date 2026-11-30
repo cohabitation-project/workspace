@@ -1,0 +1,14 @@
+▶ signed-in door pages say there is nothing to sign up for
+  ✔ signed out /signin keeps its entry form (19.670548ms)
+  ✔ signed in /signin says already in and offers no fresh sign-up (14.968119ms)
+  ✔ signed out /join keeps its entry form (7.789046ms)
+  ✔ signed in /join says already in and offers no fresh sign-up (25.931983ms)
+✔ signed-in door pages say there is nothing to sign up for (639.545667ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 732.208556

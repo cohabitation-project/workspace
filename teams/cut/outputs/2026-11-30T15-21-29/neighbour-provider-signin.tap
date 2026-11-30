@@ -1,0 +1,18 @@
+✔ boot (647.687898ms)
+✔ the buttons point at real start routes, and the start asks the provider for as little as possible (26.454998ms)
+✔ an answer that did not start in this browser is refused, and an answer is accepted once (61.829941ms)
+✔ a new person chooses a name; we keep the account number and nothing else (34.764938ms)
+✔ the same Google account signs back in to the same profile, and lands signed in (18.833148ms)
+✔ a signed-in person can add GitHub; that GitHub account cannot then be taken by another profile (44.269554ms)
+✔ an answer issued for some other app is refused (6.665108ms)
+✔ a connection started before sign-out cannot be finished after it (14.774316ms)
+✔ a connection by a still-signed-in person still works (7.692205ms)
+✔ teardown (0.574027ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 970.095261

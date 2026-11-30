@@ -1,0 +1,131 @@
+{
+  "base": "0682406b90c28d1a69b9f8aa5ab4a9c4ec3af26d",
+  "clean_base": "0682406b90c28d1a69b9f8aa5ab4a9c4ec3af26d",
+  "patch_bytes": 5341,
+  "patch_sha256": "0111d1a934f200f13f610a456c61b2e46e01279b984a4a081233e66bf6097cc6",
+  "test_sha256": "8027a7f632adbeeb36f537dc82e26deeee2931735db200bcf56073d00e692f58",
+  "results": {
+    "candidate": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "mutant-signin": [
+      1,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "mutant-join": [
+      1,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "restored": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "door-pages-answer.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "door-signup-e2e.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "provider-signin.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "member-links.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "one-brand.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "agent-connect-forgiving.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "agent-connect-next-steps.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ],
+    "agent-connect.mjs": [
+      0,
+      {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null
+      }
+    ]
+  },
+  "clean_applied_rc": 0,
+  "diff_check_rc": 0
+}
