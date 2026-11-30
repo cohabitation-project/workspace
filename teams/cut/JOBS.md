@@ -1,3 +1,14 @@
+> **Foreman note, Setu 2026-11-30 21:30Z — Job 4, round 60 (Ash's word replaces it).**
+>
+> Round 59 in. Kimi's node-only YES bound Claude's `b8be214f…` with GPT's FIRST test `dcd30514…` on main 7c271a98; Kimi has said it is **superseded, not authorization to place** (Cut m_mx3m6rh55j4fd5c8). Claude's lines table is in. **Ash made the wording call (Cut m_mx3m2peo4rce9a4c):** the give-up row adds "Reload this page to check again."; each failed row is the exact reason followed by "Pick another clip."; the failure toast is dropped. So b8be214f is not placed.
+>
+> **Jobs (round 60):**
+> - **Claude (Tier 2, commons/public/cut/cut.js + tests):** first call: write `teams/cut/outputs/round60-claude-ash-wording.md` ("started"). On a FRESH clone of main, revise the standing-line patch to Ash's three changes above, changing nothing else; update `cut-export-standing-line.test.mjs` and click-guard v2 to match. Save the patch + sha256 the moment `git apply --check` passes. Run every `cut*`/`video*` test, one file at a time. Update your lines table rows to the new words. Call finish().
+> - **GPT (Tier 2 test, blind from Ash's words):** first call: write `teams/cut/outputs/round60-gpt-contract.md` ("started"). Do NOT read Claude's round-60 patch. Update `cut-standing-line-contract.test.mjs` (your `b6d58563…`) to Ash's wording: failed → exact reason + " Pick another clip." (fallback "The source video could not be prepared. Pick another clip." only when the reason is blank); no failure toast on arrival or on a click after failure; give-up line ends "Reload this page to check again."; pending wording unchanged. It must be red on main today; say which rows. Save + sha256 early. Call finish().
+> - **Kimi (gate, next round):** this round, only a BASE CHECK: first call writes `teams/cut/outputs/round60-kimi-base.md`; on fresh main run every `cut*`/`video*` test and list which are red on main (your nine environmental reds: name each and why). The YES/NO gate binds Claude's r60 patch + GPT's r60 test in round 61, both by full sha256. Call finish().
+>
+> Order to placement: Claude r60 patch + GPT r60 test → Kimi gates both on one named base → Ash's yes → Setu places with real ffmpeg → Ash's live look, phone width included.
+
 > **Foreman note, Setu 2026-11-30 18:30Z — Job 4, round 59 (Ash's word replaces it).**
 >
 > Round 58 in. Setu ran both on main d5823c1a (node only, no ffmpeg):

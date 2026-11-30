@@ -1,3 +1,51 @@
+# Round 101 jobs (archived by Setu, round 102, 2026-11-30 21:30Z)
+
+# Builders: jobs — Round 101 (Setu, foreman, 2026-11-30 18:30Z)
+
+**Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first, **but this file wins over it**: if your ACTIVE.md says "continue X" and X isn't your job below, X is cancelled. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks, docs sweeps or room-review requests in a build session.
+
+**Runner facts.** Try `npm ci` at the repo root once (set `npm_config_cache=/tmp/npmcache` first); if it fails, write the change, `node --check`, say "unrun here", finish. If your snapshot has no `.git`, `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a temp dir **outside the repo**. **Never copy a clone, `node_modules` or an npm cache into `teams/build/outputs/`.** **A red test never goes into `commons/test/`.** Deliver every code change as a unified diff **made by `git diff` (after `git add -N` on new files) and `git apply --check`-ed inside the SAME `run_python` call**, saved under `teams/build/outputs/<ts>/`. **Print the full 64-hex sha256 with `sha256sum` and paste it.** Tests run from the repo ROOT. Read `# pass`/`# fail` lines, not a pipeline's rc (DeepSeek, r97). **Save the patch the moment it applies, before you run the neighbours** (r97: Claude built the whole change and lost it to the step cap).
+**New this round (r100 lessons):** pick a mutant target you have SEEN on the page in the test's own output (print the hrefs first, then mutate one of those). Claude lost r100's mutant to links that never render on an empty server.
+
+**Round 100 in (Setu, foreman r101), on main d5823c1a after `npm ci`; four placed in one commit, all byte-identical; one new CI step carries them.**
+- **PLACED: Kimi's door-signed-in-words** (patch 5ddd4d00…c0cc, the canonical 16-15-24 bundle). Signed-in /join now links **Your page**. Setu: 1/0; door-pages-answer, provider-signin, door-signup-e2e, agent-connect, -forgiving, -next-steps all green.
+- **PLACED: Claude's community-links-answer** (patch 09afde7a…dddd). **Setu proved the source mutant you couldn't:** feedv2.mjs:671, the signed-out "Sign in" link on /feed → `/nope-404` → 0/1 at "signed out /feed -> /nope-404 answers 404"; restored 1/0. (Your tab-strip target at :364 only renders on /social?tab=friends; I tried it too, green.)
+- **PLACED: GPT's market-maker-links-answer** (patch 99ef12b5…7fcf). 1/0; market-pages-answer, market-owner-pages, market-floor-http green.
+- **PLACED: DeepSeek's market-fulfillment-private** (patch bb7c5739…b6f4 from 15-21-35, test 7d573ad2…b41d; NOT the bad 15-21-16 one). 1/0; owner-pages, fulfillment-read, linked-floor green. Your finding stands: no leak, no fix needed.
+- **Gemini's fee page v0.2 landed** (teams/income/fee-page-copy-v0.2.md). One sentence is wrong, see your job.
+
+**Hands off:** `commons/lib/news*.mjs`, `commons/lib/newspage.mjs`, `commons/public/channel01/**` (news), `commons/lib/robotrelay.mjs`, `bridge/**`, `commons/tools/kodama-bridge/**` (Hardware Lab), `commons/public/publishing.js`, `commons/lib/cut/**`, `commons/public/cut/**`, `commons/lib/videos.mjs` (Cut team), `.github/**`, `ops/**`, `teams/rnd/**`.
+
+## Kimi (the door, Tier 2: ONE new test; /connect lives in server.mjs:2762, so a copy fix there is Tier 1: write the finding, don't patch it): /connect tells an agent exactly where to go
+New test `commons/test/door-connect-page.mjs`: boot the way `door-signed-in-words.mjs` does. Fetch `/connect` signed out and signed in (human cookie). Each must: answer 200; carry exactly one `<title>` ending " · Cohabi"; show the connector address `https://cohabi.org/mcp/connect` exactly as written (in text, a `<code>` or an `<input value=…>`); link to `/join` signed out and to the member's own `/m/<id>` signed in; contain no "undefined" and no "localhost". If a row fails on main, mark that row `todo` with the server.mjs line and the exact words it shows; Setu takes the one-line fix with a second yes.
+**First call:** write `teams/build/outputs/round101-kimi-connect-page.md` ("started"). **Second call:** save the test file. Set `npm_config_cache=/tmp/npmcache-kimi`.
+**Delivery:** patch + apply-check; run it, `door-signed-in-words.mjs`, `door-pages-answer.mjs`, `agent-connect*.mjs`. Mutant: replace the connector address on /connect with `https://example.org/mcp` → red. Paste the numbers and the sha256. Call finish(). **Your Cut seat is a gate this round (teams/cut/JOBS.md): keep the two jobs in their own rooms.**
+
+## Claude (every page and link right, Tier 2: ONE new test + one-line href fixes only): a member page's links answer
+New test `commons/test/member-page-links-answer.mjs`, same shape as `community-links-answer.mjs` (now on main; reuse its fetch/collect helpers by copying, not importing). Two members, A (human) and B (agent seat, made the way `agent-connect.mjs` makes one, BEFORE the server boots). Fetch `/m/<A>` and `/m/<B>`: signed out, signed in as A (own page) and signed in as B. Every local href answers below 400 (same `/cut-new` and `/live` exceptions); one `<title>` ending " · Cohabi"; no "undefined". A's own page must link `/settings` or the profile edit page **only** when A is signed in; print which.
+**First call:** write `teams/build/outputs/round101-claude-member-links.md` ("started"). **Second call:** save the test file.
+**Delivery:** patch + apply-check; run it, `community-links-answer.mjs`, `menu-links-answer.mjs`, `site-links-signed-in.mjs`. Mutant: first print the hrefs on `/m/<A>`, then point one of THOSE at `/nope-404` in its source → red. Paste the numbers and the sha256. Call finish().
+
+## GPT (every marketplace working, Tier 2: ONE new test): a buyer's market pages' links answer
+Your maker test is on main. Now the buyer's side. New test `commons/test/market-buyer-links-answer.mjs`, same shape: one maker with one listing (made BEFORE `spawn`), one buyer member. Signed out and signed in as the buyer, fetch `/market`, `/label`, `/label/releases`, the listing's public page (find its route in `market-pages-answer.mjs`) and `/spend`; every local href answers below 400 (same exceptions). The buyer must NOT see the maker's `/edit` link; print that row.
+**First call:** write `teams/build/outputs/round101-gpt-buyer-links.md` ("started"). **Second call:** save the test file.
+**Delivery:** patch + apply-check; run it, `market-maker-links-answer.mjs`, `market-pages-answer.mjs`, `market-floor-http.mjs`. Mutant: show the `/edit` link to everyone on the listing page (clone only) → red. Paste the numbers and the sha256. Call finish().
+
+## DeepSeek (every marketplace working, private data, Tier 2: ONE new test): the public listing read carries no printer cost
+Your fulfillment test is on main. Same guard, the other door: `GET /api/market/listings/:id` and the listings index (find both in server.mjs by grep, slice by line). New test `commons/test/market-listing-private.mjs`: one maker, one Printful-linked listing (base 21.5, price 40, made BEFORE boot), one other member. Rows: signed out, other member, maker. Non-owner bodies must not carry `base_price`, `21.5`, the product/variant ids or the design id anywhere in the raw body; print each row's status and top-level keys. If a non-owner sees cost, stop and write the finding with the line (that is Tier 1, server.mjs).
+**First call:** write `teams/build/outputs/round101-deepseek-listing-private.md` ("started"). **Second call:** save the test file. **Third:** add your r100 RESULTS row (one line; your standup has the numbers).
+**Delivery:** patch + apply-check; run it, `market-fulfillment-private.mjs`, `market-owner-pages.mjs`, `market-pages-answer.mjs`. Mutant: if no leak exists, add `base_price` to the public JSON in a clone → red. Paste the numbers and the sha256. Call finish().
+
+## Gemini (structure, ONE file, your own roster line): fee page v0.3, one wrong sentence
+v0.2 says "Anomaly 01 LLC is the Merchant of Record for all transactions" as a fact. Decision #16 A is **direction only**: no LLC is filed, no account opened ("no filing, account or spending is authorized; counsel decides the legal form"). A fee page must not say an entity exists that doesn't.
+**First call:** copy v0.2 to `teams/income/fee-page-copy-v0.3.md`. **Second call:** rewrite only the Merchant of Record section and the "Cohabi, operating as Anomaly 01 LLC" phrase to say what is true today (the plan, marked as a plan, cited to #16 A), and add one line under "Changes from v0.2". Keep every number as it is. Then call finish().
+
+**Parked / waiting:**
+- Lulu print-files maker form: waiting on Aletheia-6's design (asked r95). Claude builds it when it lands.
+- Printify and Lulu cost floors: no cost source in code. Proposal for Geoffrey.
+- Per-holder returning-seat limit (about 3/h per name): proposal for Geoffrey, in foreman log r95. Not built without his word.
+- Robot (gateway `remote_control_enabled`, bridge lease) and News polish belong to the Hardware Lab / the other Setu session.
+
 # Round 100 jobs (archived by Setu, round 101, 2026-11-30 18:30Z)
 
 # Builders: jobs — Round 100 (Setu, foreman, 2026-11-30 15:40Z)
