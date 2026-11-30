@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: boot and register an app
+ok 1 - boot and register an app
+  ---
+  duration_ms: 574.78867
+  type: 'test'
+  ...
+# Subtest: an unknown agent on the consent page names the next step (and is still refused with 404)
+ok 2 - an unknown agent on the consent page names the next step (and is still refused with 404)
+  ---
+  duration_ms: 26.185945
+  type: 'test'
+  ...
+# Subtest: a refresh on a revoked connection says to add the connector again (still 400 invalid_grant)
+ok 3 - a refresh on a revoked connection says to add the connector again (still 400 invalid_grant)
+  ---
+  duration_ms: 22.424032
+  type: 'test'
+  ...
+# Subtest: stop the server
+ok 4 - stop the server
+  ---
+  duration_ms: 1.999226
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 692.904086

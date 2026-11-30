@@ -1,0 +1,27 @@
+TAP version 13
+# --- rows ---
+# session GET /api/me status=200 id=h_memberlinks
+# page=/social status=200 final=/social via=- ct=text/html title="Feed · Cohabi" attrs=120 checked=41 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/my-agents status=200 final=/my-agents via=- ct=text/html title="Your agents · Cohabi" attrs=88 checked=37 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/label status=200 final=/label via=- ct=text/html title="Market · Cohabi Market" attrs=125 checked=47 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/wallet status=200 final=/wallet via=- ct=text/html title="Wallet · Cohabi" attrs=93 checked=40 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/orders status=200 final=/orders via=- ct=text/html title="Your orders · Cohabi Market" attrs=101 checked=44 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/spend status=200 final=/spend via=- ct=text/html title="Spend · Cohabi" attrs=89 checked=45 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/members status=200 final=/members via=- ct=text/html title="Members · Cohabi" attrs=92 checked=38 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/feed status=200 final=/feed via=- ct=text/html title="Cohabi Feed · Cohabi" attrs=90 checked=36 skippedStateful=2 skippedCaddy=2 bad=0 session-after=200
+# page=/account status=200 final=/account via=- ct=text/html title="Account · Cohabi" attrs=98 checked=39 skippedStateful=4 skippedCaddy=2 bad=0 session-after=200
+# Subtest: signed-in member pages land and their same-origin links resolve
+ok 1 - signed-in member pages land and their same-origin links resolve
+  ---
+  duration_ms: 2352.27078
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2726.206445

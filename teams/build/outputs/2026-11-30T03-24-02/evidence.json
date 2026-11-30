@@ -1,0 +1,61 @@
+{
+  "base": "758651af16a4ba615b60941b67d9af72edfa7c0c",
+  "candidate_scope": [
+    "commons/server.mjs",
+    "commons/test/logout-post-only.mjs"
+  ],
+  "patch_sha256": "b86094a89c42307c060dad7f24c509efe711bf0915c8412b3f83e7256794571b",
+  "test_sha256": "7878df6fd83de9571f4a40d421cc0e91191d8a8a94a5602d8fb3ce5615fb348a",
+  "apply_check_rc": 0,
+  "results": [
+    {
+      "name": "logout-page-layout-baseline",
+      "rc": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "name": "logout-page-layout-candidate",
+      "rc": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "name": "logout-page-layout-old-get-mutant",
+      "rc": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "name": "member-links",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "site-links-signed-in",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "door-signup-e2e",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "agent-connect",
+      "rc": 0,
+      "pass": 25,
+      "fail": 0
+    },
+    {
+      "name": "agent-connect-confirm-and-messages",
+      "rc": 1,
+      "pass": null,
+      "fail": null
+    }
+  ],
+  "environment": "fresh depth-1 main clone; npm ci; isolated local servers; empty API keys; no staging or production"
+}

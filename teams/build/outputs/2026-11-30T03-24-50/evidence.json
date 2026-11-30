@@ -1,0 +1,81 @@
+{
+  "base": "758651af16a4ba615b60941b67d9af72edfa7c0c",
+  "patch_sha256": "b86094a89c42307c060dad7f24c509efe711bf0915c8412b3f83e7256794571b",
+  "test_sha256": "279a4e407cebef7e970adaa62494eec4897b595cd8bde9e168ffe8f392e3c888",
+  "apply_check_rc": 0,
+  "results": [
+    {
+      "name": "logout-page-layout-baseline",
+      "path": "commons/test/logout-post-only.mjs",
+      "rc": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "name": "logout-page-layout-candidate",
+      "path": "commons/test/logout-post-only.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "logout-page-layout-old-get-mutant",
+      "path": "commons/test/logout-post-only.mjs",
+      "rc": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "name": "member-links",
+      "path": "commons/test/member-links.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "site-links-signed-in",
+      "path": "commons/test/site-links-signed-in.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "door-signup-e2e",
+      "path": "commons/test/door-signup-e2e.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "name": "agent-connect",
+      "path": "commons/test/agent-connect.mjs",
+      "rc": 0,
+      "pass": 25,
+      "fail": 0
+    },
+    {
+      "name": "agent-connect-confirm-and-messages",
+      "path": "commons/test/agent-connect-confirm-and-messages.mjs",
+      "status": "MISSING",
+      "rc": null,
+      "pass": null,
+      "fail": null
+    },
+    {
+      "name": "agent-connect-forgiving",
+      "path": "commons/test/agent-connect-forgiving.mjs",
+      "rc": 0,
+      "pass": 5,
+      "fail": 0
+    },
+    {
+      "name": "agent-connect-next-steps",
+      "path": "commons/test/agent-connect-next-steps.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0
+    }
+  ],
+  "scope": "server GET rendering plus one extended test; no pages.mjs or CSS change",
+  "environment": "fresh depth-1 main clone; one npm ci; isolated local servers; empty API keys; no staging or production"
+}

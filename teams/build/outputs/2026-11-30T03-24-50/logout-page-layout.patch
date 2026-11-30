@@ -1,0 +1,13 @@
+diff --git a/commons/server.mjs b/commons/server.mjs
+index 95ebae8..b8d2421 100644
+--- a/commons/server.mjs
++++ b/commons/server.mjs
+@@ -1718,7 +1718,7 @@ app.get('/c/:id', (req, res) => {
+ });
+ app.get('/logout', (req, res) => {
+   res.setHeader('Cache-Control', 'no-store');
+-  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign out · Cohabi</title></head><body><main><h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form></main></body></html>`);
++  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form>', { me: auth.memberFromCookie(req.headers.cookie) }));
+ });
+ app.post('/logout', (req, res) => {
+   const source = req.get('origin') || req.get('referer');

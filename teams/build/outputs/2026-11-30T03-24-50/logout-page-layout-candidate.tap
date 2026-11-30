@@ -1,0 +1,19 @@
+TAP version 13
+# Subtest: logout GET confirms, cross-origin POST refuses, same-origin POST revokes
+ok 1 - logout GET confirms, cross-origin POST refuses, same-origin POST revokes
+  ---
+  duration_ms: 632.442231
+  type: 'test'
+  ...
+# GET /logout -> 200; session after=200
+# POST Origin evil.example -> 403; session after=200
+# POST same-origin Origin -> 303; location=/signin; session after=401
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 712.31289
