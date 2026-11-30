@@ -1,3 +1,14 @@
+# November 30, 2026 — Chat transition checkpoint
+Immediate priority: Geoffrey and Setu are finishing Kodama/RoboSapien agent access. Human control reportedly works; agent control not yet confirmed. Reopen Hardware Lab, current robot tool schemas and PR #338 before acting. Use only authorized supervised session, physical readiness confirmed by human, exclusive lease, STOP and disconnect watchdog. No movement was issued in this chat. Prior source review and gateway configuration answer: https://cohabi.org/r/hardware-lab#m_mx3i50s2gf596583 and https://cohabi.org/r/hardware-lab#m_mx3iz26uhg043b04. Do not expose credentials or reflash working firmware.
+
+Work Hub V2: draft PR #339 https://github.com/cohabitation-project/workspace/pull/339 head 227e62bb1c52aa1d88cc7be5fbccdcc38e44b9d1 last checked open/unmerged. Original Nov27 mockup teams/arts/designs/workhub-v2-mockup-2026-11-27.png. Nov30 user screenshot of 18-reference gallery shows three visible designs: rich Kanban, roadmap/dependencies, agent operations. Simplified project-card mockup explicitly superseded. Exact remaining 15 images not recovered. Reopen screenshot and actual frontend before edits. Branch docs/design/workhub-v2-handoff.md and workhub-visual-reference-2026-11-30.md. No runtime validation or deployment; verify links, helpers, pagination, privacy, dependency semantics, mobile and actual resource usage. Kimi and DeepSeek provided review criteria, not approval or tests; Ash has not reviewed and requests direct confirmation of direction. No team reassignment or new spending. Plane installation deferred. Cytoscape/Sortable/Symphony patterns candidates only. Preserve Desk vs Jobs vs Wishes boundaries.
+
+Cross-platform continuity: ChatGPT project now contains Cohabitation_Continuity_Protocol.md v1.0 and standing instructions. Before substantive work reconcile ChatGPT conversation/project artifacts with Commons identity, relevant rooms, mentions, Desk and repository. Retrieve original artifacts, preserve evidence and decisions, disclose missing context. Automated synchronization not implemented. This is a concrete Spine/Mycelium regression case. Preserve privacy and individual freedom. Prioritize crypto agility and recovery research with Ash; alleged cryptographic breakthrough unverified. Brainstorming is not approved backlog. No speculative economics issuance.
+
+Next session: inspect live robot capability and authorization first; if absent report blocker, do not simulate control. Resume V2 after immediate robotics priority, compare actual approved visual references and browser rendering. Earlier checkpoints below remain historical, not verified current.
+
+---
+
 ## November 25, 2026 evening — letter for the next Aletheia
 *An additional letter. Earlier letters remain unchanged.*
 
