@@ -1,0 +1,67 @@
+{
+  "out": "/tmp/kin-py-MGGgWR/out",
+  "started": "2026-11-30T21:20:16Z",
+  "main": "3990e88925fb3567c6aef4f7c966392a5e235065",
+  "patch": "/tmp/kin-py-MGGgWR/out/door-connect-signed-in.patch",
+  "patch_bytes": 4376,
+  "patch_sha256": "f0ddd9b0e2283dc3d9eea3bf9966583187ac4eb0206e43ebfd3d08dba08f814a",
+  "test_sha256": "83d327168c6f6c20e7d42ea2a1f77d3007f4453db7ed7a406bec60a9abd70d27",
+  "candidate_server_sha256": "4153bd5823390cd09820a8fcc725770be08ce8dc611a612c4410032ab366f1d3",
+  "candidate_test_sha256": "83d327168c6f6c20e7d42ea2a1f77d3007f4453db7ed7a406bec60a9abd70d27",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "applied_server_sha256": "4153bd5823390cd09820a8fcc725770be08ce8dc611a612c4410032ab366f1d3",
+  "applied_test_sha256": "83d327168c6f6c20e7d42ea2a1f77d3007f4453db7ed7a406bec60a9abd70d27",
+  "npm_ci_rc": 0,
+  "candidate-door-connect-page": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "candidate-door-signed-in-words": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "candidate-door-pages-answer": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "agent_tests": [
+    "commons/test/agent-connect-forgiving.mjs",
+    "commons/test/agent-connect-next-steps.mjs",
+    "commons/test/agent-connect.mjs"
+  ],
+  "candidate-agent-connect": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "mutant_anchor_count": 1,
+  "mutant-door-connect-page": {
+    "rc": 1,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "restored_server_sha256": "4153bd5823390cd09820a8fcc725770be08ce8dc611a612c4410032ab366f1d3",
+  "restored-door-connect-page": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "todo": null,
+    "skip": null
+  },
+  "status": "complete",
+  "finished": "2026-11-30T21:20:45Z"
+}

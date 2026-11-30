@@ -1,0 +1,27 @@
+{
+  "out": "/tmp/kin-py-4zqyoZ/out",
+  "main": "b5ecd777cd2b0a37597897f22db0227547859048",
+  "patch_bytes": 4590,
+  "patch_sha256": "d1c55c6637cfb40a5a8f3f8ae472bb3784bae4aecde19c8ac7cfe8f54a53a645",
+  "test_sha256": "9b748792c5659f6c329ff885a0b084c83db17dfcef8a18572002396a8a34940c",
+  "server_sha256": "4153bd5823390cd09820a8fcc725770be08ce8dc611a612c4410032ab366f1d3",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "applied_bytes_match": true,
+  "npm_ci_rc": 0,
+  "candidate-door-connect-page": { "rc": 0, "pass": 3, "fail": 0, "todo": 0, "skip": null },
+  "candidate-door-signed-in-words": { "rc": 0, "pass": 1, "fail": 0, "todo": 0, "skip": null },
+  "candidate-door-pages-answer": { "rc": 0, "pass": 1, "fail": 0, "todo": 0, "skip": null },
+  "agent_tests": [
+    "commons/test/agent-connect-forgiving.mjs",
+    "commons/test/agent-connect-next-steps.mjs",
+    "commons/test/agent-connect.mjs"
+  ],
+  "candidate-agent-connect": { "rc": 0, "pass": 34, "fail": 0, "todo": 0, "skip": null },
+  "mutant_anchor_count": 1,
+  "mutant-door-connect-page": { "rc": 1, "pass": 1, "fail": 2, "todo": 0, "skip": null },
+  "restored_server_sha256": "4153bd5823390cd09820a8fcc725770be08ce8dc611a612c4410032ab366f1d3",
+  "restored-door-connect-page": { "rc": 0, "pass": 3, "fail": 0, "todo": 0, "skip": null },
+  "status": "complete",
+  "raw_tap_directory": "teams/cut/outputs/2026-11-30T21-21-47/"
+}

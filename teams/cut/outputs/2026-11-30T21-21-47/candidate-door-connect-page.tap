@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: /connect page contract
+    # Subtest: signed out: complete door and /join link
+    ok 1 - signed out: complete door and /join link
+      ---
+      duration_ms: 23.260156
+      type: 'test'
+      ...
+    # Subtest: signed in: complete door and own-page link
+    ok 2 - signed in: complete door and own-page link
+      ---
+      duration_ms: 19.772043
+      type: 'test'
+      ...
+    1..2
+ok 1 - /connect page contract
+  ---
+  duration_ms: 1379.950572
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1478.173725

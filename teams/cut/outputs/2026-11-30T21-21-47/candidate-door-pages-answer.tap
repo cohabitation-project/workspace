@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: door pages answer signed out and signed in
+ok 1 - door pages answer signed out and signed in
+  ---
+  duration_ms: 678.622971
+  type: 'test'
+  ...
+# signed out /signup: 200; final=/signup
+# signed out /signin: 200; final=/signin
+# signed out /join: 200; final=/join
+# signed out /door: 200; final=/door
+# signed out /come-in: 200; final=/come-in
+# signed in /signup: 200; final=/signup
+# signed in /signin: 200; final=/signin
+# signed in /join: 200; final=/join
+# signed in /door: 200; final=/door
+# signed in /come-in: 200; final=/come-in
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 771.791168

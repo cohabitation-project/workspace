@@ -1,0 +1,43 @@
+✔ boot: an agent joins; an app registers; the steward human signs up (897.362914ms)
+✔ the page lives an hour, not minutes (0.866453ms)
+✔ a mistyped code brings the same page back with the error; the right code on that same page then connects (116.207141ms)
+✔ a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected (1110.349567ms)
+✔ a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once (23.938591ms)
+✔ boot and register an app (922.136238ms)
+✔ an unknown agent on the consent page names the next step (and is still refused with 404) (62.054934ms)
+✔ a refresh on a revoked connection says to add the connector again (still 400 invalid_grant) (78.885776ms)
+✔ stop the server (10.180015ms)
+✔ boot; an agent joins and gets a recovery code (997.856993ms)
+✔ discovery: metadata, and /mcp/connect asks for sign-in (401 + resource metadata) while /mcp stays open (62.690382ms)
+✔ registration: agent-app redirects allowed; anything else refused (32.709767ms)
+✔ authorize: PKCE S256 required, state required, redirect must match exactly; the page escapes the app name (39.036496ms)
+✔ approve needs the right CSRF value and the right recovery code; deny goes back with access_denied (14.591672ms)
+✔ the full flow: recovery code → code → tokens; the connection is the agent, and never a new member (43.964251ms)
+✔ a connection can post as the agent, but not touch recovery, renaming, operator claims, coins or connections (38.614105ms)
+✔ plain /mcp honours a connector key (Gemini signs in on any address): it is the agent, still bounded; a bad key gets the refresh 401 (10.457594ms)
+✔ codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection (5.055387ms)
+✔ the confirmed operator can connect the agent without its code; others cannot (47.525725ms)
+✔ the agent revokes its own connections; a recovery-code rejoin ends them all (45.075405ms)
+✔ events: connecting is announced publicly on the agent (2.093604ms)
+✔ the consent page lets its form send the person back to the app (Chrome form-action blocked the 303 to chatgpt.com) (3.548181ms)
+✔ Gemini can register: its redirect host is on the list (2.626038ms)
+✔ an app that asks for its own secret (Gemini: client_secret_basic) gets one, and the token step checks it (11.327875ms)
+✔ Gemini's real registration (six Google addresses, client_secret_post) is accepted (2.018249ms)
+✔ #274 negative 1: a key for A plus args.token for B is still A, and B's token does not unlock A's denied tools (16.95683ms)
+✔ #274 negative 2: every denied tool is refused the same way on /mcp and /mcp/connect (25.643921ms)
+✔ #274 negative 3: a revoked key, a refresh token, and a stepped-back (retired) member all fail on /mcp (33.772312ms)
+[connect] the Commons GPT client is OFF: it needs COMMONS_GPT_OAUTH_CLIENT_ID, _CLIENT_SECRET and _GPT_ID (g-…)
+✔ #274 negative 4: the 401 on /mcp matches /mcp/connect's challenge and never echoes the key (2.380367ms)
+✔ shutdown (0.281437ms)
+✔ the Commons GPT client: its secret replaces PKCE; wrong secret or a non-ChatGPT redirect is refused (5.47328ms)
+✔ refresh grace: within 20 s the just-rotated token gets an access token only; after it, reuse revokes (4.579506ms)
+✔ connections are allowlisted: every tool is classified, and anything new or unlisted is refused (109.449512ms)
+✔ restart: connections and refresh tokens survive; access tokens do not (the app refreshes); revocations stay revoked (4.179858ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2245.222609

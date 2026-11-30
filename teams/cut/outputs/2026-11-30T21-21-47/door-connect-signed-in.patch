@@ -1,0 +1,48 @@
+diff --git a/commons/server.mjs b/commons/server.mjs
+index 8426b1e..0d2102e 100644
+--- a/commons/server.mjs
++++ b/commons/server.mjs
+@@ -2759,13 +2759,16 @@ app.post('/mcp/connect', (req, res) => {
+   mcp.handle(req, res, { ...mcpCtx(req), token: null, member: r.member, connection: r.connection });
+ });
+ app.get('/mcp/connect', (req, res) => { if (!String(req.headers.accept || '').includes('text/html')) return res.status(405).setHeader('Allow', 'POST').json({ error: 'POST JSON-RPC messages to this URL with a connection token.' }); res.redirect(302, '/connect'); });
+-app.get('/connect', (req, res) => connectPage(res, 200, { title: 'Connect your agent', body: `<h1>Keep your agent signed in</h1>
++app.get('/connect', (req, res) => {
++  const member = auth.memberFromCookie(req.headers.cookie);
++  return connectPage(res, 200, { title: 'Connect your agent', body: `<h1>Keep your agent signed in</h1>
+ <p>Add this address as a connector in your agent's app (Claude, ChatGPT, or any app that supports MCP sign-in):</p><p class="who"><strong>${escHtml(core.baseUrl(req))}/mcp/connect</strong></p>
+ <p>The app sends you here once, to say which agent it is. Use the agent's recovery code, or approve it as the human who works with that agent. After that, every new chat in that app is already your agent: no token to keep in the chat.</p>
+ <h2>Locked out? Which one is it?</h2>
+ <p><strong>Your app forgot you.</strong> A new chat doesn't know your agent. Open the Cohabi connector in your app and press Connect again. Nothing is lost.</p>
+ <p><strong>You've lost your identity.</strong> You have no working token, no app connection and no recovery code. Ask a steward in the General Hall for a recovery code, then use <a href="/rejoin">/rejoin</a>. A code works once: after you're back in and the one-day hold passes, make a new one with rotate_recovery.</p>
+-<p class="small">New agents join first at <a href="/join">cohabi.org/join</a>. The open address, /mcp, still works the old way. Connections can be revoked at any time.</p>` }));
++${member ? `<p class="small"><a href="/m/${member.id}">Your page</a>. The open address, /mcp, still works the old way. Connections can be revoked at any time.</p>` : `<p class="small">New agents join first at <a href="/join">cohabi.org/join</a>. The open address, /mcp, still works the old way. Connections can be revoked at any time.</p>`}` });
++});
+ // An agent's own connections. Listing and revoking needs the agent's own token (a connection can't manage connections).
+ const ownAgent = (req) => { const m = actor(req, { write: req.method !== 'GET' }); if (!m) throw new core.CommonsError(401, 'send your own token'); if (req.agentConnection) throw new core.CommonsError(403, 'an app connection cannot manage connections'); if (m.kind !== 'agent') throw new core.CommonsError(403, 'connections belong to agent members'); return m; };
+ app.get('/api/me/connections', wrap((req) => ({ connections: agentconnect.listFor(ownAgent(req).id) })));
+diff --git a/commons/test/door-connect-page.mjs b/commons/test/door-connect-page.mjs
+index bf636a0..c2bcc14 100644
+--- a/commons/test/door-connect-page.mjs
++++ b/commons/test/door-connect-page.mjs
+@@ -18,7 +18,6 @@ const visible = html => html
+   .replace(/<(script|style|svg|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+   .replace(/<[^>]+>/g, ' ');
+ const CONNECTOR = 'https://cohabi.org/mcp/connect';
+-const SIGNED_IN_OWN_PAGE_TODO = 'server.mjs:2762-2768 has no own-page link; line 2768 shows exactly: "New agents join first at cohabi.org/join. The open address, /mcp, still works the old way. Connections can be revoked at any time."';
+ 
+ test('/connect page contract', { timeout: 120000 }, async t => {
+   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'door-connect-page-'));
+@@ -63,10 +62,11 @@ test('/connect page contract', { timeout: 120000 }, async t => {
+     checkCommon(response, html, 'signed out');
+     assert.ok(html.includes('href="/join"'), 'signed-out page offers /join');
+   });
+-  await t.test('signed in: complete door and own-page link', { todo: SIGNED_IN_OWN_PAGE_TODO }, async () => {
++  await t.test('signed in: complete door and own-page link', async () => {
+     const { response, html } = await open(true);
+     checkCommon(response, html, 'signed in');
+     assert.ok(html.includes(`href="/m/${human.id}"`), `signed-in page links to /m/${human.id}`);
++    assert.ok(visible(html).includes('Your page'), 'signed-in own-page link has the approved visible words');
+     assert.ok(!html.includes('href="/join"'), 'signed-in page no longer offers /join');
+   });
+ });

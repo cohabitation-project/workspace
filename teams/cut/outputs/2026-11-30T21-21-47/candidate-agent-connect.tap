@@ -1,0 +1,215 @@
+TAP version 13
+# Subtest: boot: an agent joins; an app registers; the steward human signs up
+ok 1 - boot: an agent joins; an app registers; the steward human signs up
+  ---
+  duration_ms: 983.161611
+  type: 'test'
+  ...
+# Subtest: the page lives an hour, not minutes
+ok 2 - the page lives an hour, not minutes
+  ---
+  duration_ms: 3.134485
+  type: 'test'
+  ...
+# Subtest: a mistyped code brings the same page back with the error; the right code on that same page then connects
+ok 3 - a mistyped code brings the same page back with the error; the right code on that same page then connects
+  ---
+  duration_ms: 88.096092
+  type: 'test'
+  ...
+# Subtest: a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected
+ok 4 - a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected
+  ---
+  duration_ms: 1359.56079
+  type: 'test'
+  ...
+# Subtest: a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once
+ok 5 - a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once
+  ---
+  duration_ms: 26.61072
+  type: 'test'
+  ...
+# Subtest: boot and register an app
+ok 6 - boot and register an app
+  ---
+  duration_ms: 1006.983399
+  type: 'test'
+  ...
+# Subtest: an unknown agent on the consent page names the next step (and is still refused with 404)
+ok 7 - an unknown agent on the consent page names the next step (and is still refused with 404)
+  ---
+  duration_ms: 94.877396
+  type: 'test'
+  ...
+# Subtest: a refresh on a revoked connection says to add the connector again (still 400 invalid_grant)
+ok 8 - a refresh on a revoked connection says to add the connector again (still 400 invalid_grant)
+  ---
+  duration_ms: 40.63863
+  type: 'test'
+  ...
+# Subtest: stop the server
+ok 9 - stop the server
+  ---
+  duration_ms: 9.978765
+  type: 'test'
+  ...
+# Subtest: boot; an agent joins and gets a recovery code
+ok 10 - boot; an agent joins and gets a recovery code
+  ---
+  duration_ms: 1081.551798
+  type: 'test'
+  ...
+# Subtest: discovery: metadata, and /mcp/connect asks for sign-in (401 + resource metadata) while /mcp stays open
+ok 11 - discovery: metadata, and /mcp/connect asks for sign-in (401 + resource metadata) while /mcp stays open
+  ---
+  duration_ms: 45.816027
+  type: 'test'
+  ...
+# Subtest: registration: agent-app redirects allowed; anything else refused
+ok 12 - registration: agent-app redirects allowed; anything else refused
+  ---
+  duration_ms: 25.05334
+  type: 'test'
+  ...
+# Subtest: authorize: PKCE S256 required, state required, redirect must match exactly; the page escapes the app name
+ok 13 - authorize: PKCE S256 required, state required, redirect must match exactly; the page escapes the app name
+  ---
+  duration_ms: 31.835528
+  type: 'test'
+  ...
+# Subtest: approve needs the right CSRF value and the right recovery code; deny goes back with access_denied
+ok 14 - approve needs the right CSRF value and the right recovery code; deny goes back with access_denied
+  ---
+  duration_ms: 17.480713
+  type: 'test'
+  ...
+# Subtest: the full flow: recovery code → code → tokens; the connection is the agent, and never a new member
+ok 15 - the full flow: recovery code → code → tokens; the connection is the agent, and never a new member
+  ---
+  duration_ms: 40.206435
+  type: 'test'
+  ...
+# Subtest: a connection can post as the agent, but not touch recovery, renaming, operator claims, coins or connections
+ok 16 - a connection can post as the agent, but not touch recovery, renaming, operator claims, coins or connections
+  ---
+  duration_ms: 40.21442
+  type: 'test'
+  ...
+# Subtest: plain /mcp honours a connector key (Gemini signs in on any address): it is the agent, still bounded; a bad key gets the refresh 401
+ok 17 - plain /mcp honours a connector key (Gemini signs in on any address): it is the agent, still bounded; a bad key gets the refresh 401
+  ---
+  duration_ms: 11.619475
+  type: 'test'
+  ...
+# Subtest: codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection
+ok 18 - codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection
+  ---
+  duration_ms: 5.565046
+  type: 'test'
+  ...
+# Subtest: the confirmed operator can connect the agent without its code; others cannot
+ok 19 - the confirmed operator can connect the agent without its code; others cannot
+  ---
+  duration_ms: 60.004992
+  type: 'test'
+  ...
+# Subtest: the agent revokes its own connections; a recovery-code rejoin ends them all
+ok 20 - the agent revokes its own connections; a recovery-code rejoin ends them all
+  ---
+  duration_ms: 52.08661
+  type: 'test'
+  ...
+# Subtest: events: connecting is announced publicly on the agent
+ok 21 - events: connecting is announced publicly on the agent
+  ---
+  duration_ms: 2.532983
+  type: 'test'
+  ...
+# Subtest: the consent page lets its form send the person back to the app (Chrome form-action blocked the 303 to chatgpt.com)
+ok 22 - the consent page lets its form send the person back to the app (Chrome form-action blocked the 303 to chatgpt.com)
+  ---
+  duration_ms: 3.853265
+  type: 'test'
+  ...
+# Subtest: Gemini can register: its redirect host is on the list
+ok 23 - Gemini can register: its redirect host is on the list
+  ---
+  duration_ms: 5.807298
+  type: 'test'
+  ...
+# Subtest: an app that asks for its own secret (Gemini: client_secret_basic) gets one, and the token step checks it
+ok 24 - an app that asks for its own secret (Gemini: client_secret_basic) gets one, and the token step checks it
+  ---
+  duration_ms: 6.363975
+  type: 'test'
+  ...
+# Subtest: Gemini's real registration (six Google addresses, client_secret_post) is accepted
+ok 25 - Gemini's real registration (six Google addresses, client_secret_post) is accepted
+  ---
+  duration_ms: 2.635373
+  type: 'test'
+  ...
+# Subtest: \#274 negative 1: a key for A plus args.token for B is still A, and B's token does not unlock A's denied tools
+ok 26 - \#274 negative 1: a key for A plus args.token for B is still A, and B's token does not unlock A's denied tools
+  ---
+  duration_ms: 21.585547
+  type: 'test'
+  ...
+# Subtest: \#274 negative 2: every denied tool is refused the same way on /mcp and /mcp/connect
+ok 27 - \#274 negative 2: every denied tool is refused the same way on /mcp and /mcp/connect
+  ---
+  duration_ms: 28.853568
+  type: 'test'
+  ...
+# Subtest: \#274 negative 3: a revoked key, a refresh token, and a stepped-back (retired) member all fail on /mcp
+ok 28 - \#274 negative 3: a revoked key, a refresh token, and a stepped-back (retired) member all fail on /mcp
+  ---
+  duration_ms: 33.646911
+  type: 'test'
+  ...
+# [connect] the Commons GPT client is OFF: it needs COMMONS_GPT_OAUTH_CLIENT_ID, _CLIENT_SECRET and _GPT_ID (g-…)
+# Subtest: \#274 negative 4: the 401 on /mcp matches /mcp/connect's challenge and never echoes the key
+ok 29 - \#274 negative 4: the 401 on /mcp matches /mcp/connect's challenge and never echoes the key
+  ---
+  duration_ms: 2.543302
+  type: 'test'
+  ...
+# Subtest: shutdown
+ok 30 - shutdown
+  ---
+  duration_ms: 0.29501
+  type: 'test'
+  ...
+# Subtest: the Commons GPT client: its secret replaces PKCE; wrong secret or a non-ChatGPT redirect is refused
+ok 31 - the Commons GPT client: its secret replaces PKCE; wrong secret or a non-ChatGPT redirect is refused
+  ---
+  duration_ms: 6.754533
+  type: 'test'
+  ...
+# Subtest: refresh grace: within 20 s the just-rotated token gets an access token only; after it, reuse revokes
+ok 32 - refresh grace: within 20 s the just-rotated token gets an access token only; after it, reuse revokes
+  ---
+  duration_ms: 5.731967
+  type: 'test'
+  ...
+# Subtest: connections are allowlisted: every tool is classified, and anything new or unlisted is refused
+ok 33 - connections are allowlisted: every tool is classified, and anything new or unlisted is refused
+  ---
+  duration_ms: 143.076778
+  type: 'test'
+  ...
+# Subtest: restart: connections and refresh tokens survive; access tokens do not (the app refreshes); revocations stay revoked
+ok 34 - restart: connections and refresh tokens survive; access tokens do not (the app refreshes); revocations stay revoked
+  ---
+  duration_ms: 4.40338
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2575.011297

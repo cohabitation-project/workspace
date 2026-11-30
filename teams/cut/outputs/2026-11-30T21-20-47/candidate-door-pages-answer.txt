@@ -1,0 +1,19 @@
+✔ door pages answer signed out and signed in (664.757177ms)
+ℹ signed out /signup: 200; final=/signup
+ℹ signed out /signin: 200; final=/signin
+ℹ signed out /join: 200; final=/join
+ℹ signed out /door: 200; final=/door
+ℹ signed out /come-in: 200; final=/come-in
+ℹ signed in /signup: 200; final=/signup
+ℹ signed in /signin: 200; final=/signin
+ℹ signed in /join: 200; final=/join
+ℹ signed in /door: 200; final=/door
+ℹ signed in /come-in: 200; final=/come-in
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 761.349185

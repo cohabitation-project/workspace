@@ -1,0 +1,11 @@
+✔ signed-in sign-in and join words name the member and link onward (661.266364ms)
+ℹ signed in /signin: status=200; location=none; forms=[{"tag":"<form id=\"sp-form\">","id":"sp-form","action":""}]
+ℹ signed in /join: status=200; location=none; forms=[{"tag":"<form id=\"hosted-form\" class=\"form\">","id":"hosted-form","action":""}]
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 750.814055

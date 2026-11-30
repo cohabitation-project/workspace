@@ -1,0 +1,12 @@
+▶ /connect page contract
+  ✔ signed out: complete door and /join link (23.410022ms)
+  ✔ signed in: complete door and own-page link (13.297971ms)
+✔ /connect page contract (1042.477049ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1327.134508

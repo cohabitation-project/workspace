@@ -1,0 +1,8 @@
+{
+  "out": "/tmp/kin-py-JHXRb2/out",
+  "started": "2026-11-30T21:18:44Z",
+  "main": "3990e88925fb3567c6aef4f7c966392a5e235065",
+  "status": "error",
+  "error": "RuntimeError('route marker not unique')",
+  "finished": "2026-11-30T21:19:01Z"
+}
