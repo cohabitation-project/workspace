@@ -1,0 +1,14 @@
+✔ logout GET confirms, cross-origin POST refuses, same-origin POST revokes (1057.127856ms)
+ℹ GET /logout -> 200; session after=200
+ℹ POST Origin evil.example -> 403; session after=200
+ℹ POST same-origin Origin -> 303; location=/signin; session after=401
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1117.859202
+
+rc 0

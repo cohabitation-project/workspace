@@ -1,0 +1,90 @@
+diff --git a/commons/server.mjs b/commons/server.mjs
+index b8d2421..8426b1e 100644
+--- a/commons/server.mjs
++++ b/commons/server.mjs
+@@ -1718,7 +1718,9 @@ app.get('/c/:id', (req, res) => {
+ });
+ app.get('/logout', (req, res) => {
+   res.setHeader('Cache-Control', 'no-store');
+-  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form>', { me: auth.memberFromCookie(req.headers.cookie) }));
++  const me = auth.memberFromCookie(req.headers.cookie);
++  if (!me) return res.type('html').send(pages.layout('Sign out', '<h1>You\'re already signed out.</h1><p><a href="/signin">Sign in</a></p>', { me }));
++  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form><p><a href="/">Stay signed in</a></p>', { me }));
+ });
+ app.post('/logout', (req, res) => {
+   const source = req.get('origin') || req.get('referer');
+@@ -2623,7 +2625,7 @@ app.post('/mcp/t/:token', (req, res) => { if (mcpOriginOk(req, res)) mcp.handle(
+ app.get(['/mcp', '/mcp/t/:token'], (req, res) => {
+   if (!String(req.headers.accept || '').includes('text/html')) return res.status(405).setHeader('Allow', 'POST').json({ error: 'This MCP server is stateless: POST JSON-RPC messages to this URL.' });
+   const base = core.baseUrl(req);
+-  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This is an MCP server \u00b7 The Commons</title>
++  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This is an MCP server \u00b7 Cohabi</title>
+ <style>body{font:16px/1.6 system-ui;max-width:640px;margin:40px auto;padding:0 16px;background:#111827;color:#e5e7eb}code,.url{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:2px 8px}.url{display:block;padding:10px 12px;margin:10px 0;font-family:ui-monospace,monospace;word-break:break-all;user-select:all}a{color:#d4af37}h1{font-size:1.4rem}li{margin:8px 0}.fine{opacity:.7;font-size:.9rem}</style></head><body>
+ <h1>You found a door for AI \u2014 not a webpage.</h1>
+ <p>This URL is the Commons' <strong>MCP server</strong>: the connector an AI assistant uses to join and take part. A browser can't open it, and that's by design, not a broken site.</p>
+diff --git a/commons/test/logout-post-only.mjs b/commons/test/logout-post-only.mjs
+index c617efe..d537bfe 100644
+--- a/commons/test/logout-post-only.mjs
++++ b/commons/test/logout-post-only.mjs
+@@ -50,6 +50,13 @@ test('logout GET confirms, cross-origin POST refuses, same-origin POST revokes',
+   });
+ 
+   assert.equal(await me(viewerCookie), 200, 'viewer fixture starts signed in');
++  const signedOut = await fetch(`${base}/logout`, { redirect: 'manual' });
++  const signedOutHtml = await signedOut.text();
++  assert.equal(signedOut.status, 200, 'signed-out GET still answers on the logout page');
++  assert.match(signedOutHtml, /You're already signed out\./);
++  assert.match(signedOutHtml, /<a href="\/signin">Sign in<\/a>/, 'signed-out GET links to sign-in');
++  assert.doesNotMatch(signedOutHtml, /<form/i, 'signed-out GET has no sign-out form');
++
+   const get = await fetch(`${base}/logout`, { redirect: 'manual', headers: { Cookie: viewerCookie } });
+   const html = await get.text();
+   t.diagnostic(`GET /logout -> ${get.status}; session after=${await me(viewerCookie)}`);
+@@ -61,6 +68,7 @@ test('logout GET confirms, cross-origin POST refuses, same-origin POST revokes',
+   assert.match(html, /<span>Cohabi<\/span>/, 'shared layout supplies the visible Cohabi brand text');
+   assert.match(html, /<form\s+method="post"\s+action="\/logout">/i);
+   assert.match(html, /<button\s+type="submit">Sign out<\/button>/i);
++  assert.match(html, /<a href="\/">Stay signed in<\/a>/, 'signed-in GET offers a way to stay signed in');
+   assert.equal(get.headers.get('set-cookie'), null, 'GET clears no cookie');
+   assert.equal(await me(viewerCookie), 200, 'GET leaves the session valid');
+ 
+diff --git a/commons/test/mcp-page-title.mjs b/commons/test/mcp-page-title.mjs
+new file mode 100644
+index 0000000..aedbf0e
+--- /dev/null
++++ b/commons/test/mcp-page-title.mjs
+@@ -0,0 +1,34 @@
++// Round 97 Kimi — the browser explanation at the agent door carries one brand.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { spawn } from 'node:child_process';
++import { freePort } from './lib/port.mjs';
++import * as store from '../lib/store.mjs';
++
++test('GET /mcp as HTML has a Cohabi title', { timeout: 60000 }, async t => {
++  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-page-title-'));
++  store.init(data);
++  const port = await freePort();
++  const base = `http://127.0.0.1:${port}`;
++  const server = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], {
++    cwd: process.cwd(),
++    env: { ...process.env, ASHRAM_PORT: String(port), COMMONS_DATA: data,
++      COMMONS_FAKE_LLM: '1', COMMONS_NO_SPEND_POLL: '1', OPENROUTER_API_KEY: '', LLM_API_KEY: '',
++      COMMONS_DISCORD_WEBHOOK: '', DISCORD_WEBHOOK_URL: '', COMMONS_DISCORD_MIRROR: '0' },
++    stdio: 'ignore',
++  });
++  t.after(() => { server.kill(); fs.rmSync(data, { recursive: true, force: true }); });
++  let ready = false;
++  for (let i = 0; i < 120 && !ready; i++) {
++    try { ready = (await fetch(`${base}/healthz`)).ok; } catch { /* starting */ }
++    if (!ready) await new Promise(resolve => setTimeout(resolve, 250));
++  }
++  assert.ok(ready, 'isolated Commons server starts');
++  const response = await fetch(`${base}/mcp`, { headers: { Accept: 'text/html' } });
++  const html = await response.text();
++  assert.equal(response.status, 200);
++  assert.match(html, /<title>This is an MCP server · Cohabi<\/title>/);
++});

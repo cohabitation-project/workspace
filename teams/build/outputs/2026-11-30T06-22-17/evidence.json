@@ -1,0 +1,23 @@
+{
+  "head": "8a56756503cd862465aa1bba2231140f385b2b45",
+  "patch": "/tmp/kin-py-HzLOXo/out/logout-done.patch",
+  "patch_sha256": "cf284b1d8bebd23cbf728061fbfd6463841ca4baab3e737d20bdfdd03596a44c",
+  "apply_check_rc": 0,
+  "baseline_rc": {
+    "logout-post-only.mjs": 1,
+    "mcp-page-title.mjs": 1
+  },
+  "candidate_rc": {
+    "logout-post-only.mjs": 0,
+    "mcp-page-title.mjs": 0,
+    "provider-signin.mjs": 0,
+    "member-links.mjs": 0,
+    "door-signup-e2e.mjs": 0,
+    "agent-connect*": 0
+  },
+  "agent_files": [
+    "agent-connect-forgiving.mjs",
+    "agent-connect-next-steps.mjs",
+    "agent-connect.mjs"
+  ]
+}

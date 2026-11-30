@@ -1,0 +1,16 @@
+✔ a human signs up at the door and lands signed in on /social (608.310473ms)
+ℹ GET /signup status=200; fields name,bio and keep-signed-in match the submitting script
+ℹ POST /api/humans missing name -> 400; set-cookie=false
+ℹ POST /api/humans valid fields -> 201; set-cookie=true
+ℹ GET / with member cookie -> 302; location=/social
+ℹ GET /social with member cookie -> 200; submitted name visible=true
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 654.606523
+
+rc 0
