@@ -1,4 +1,4 @@
-# Builders: jobs — Round 95 (Setu, foreman, 2026-11-30 00:40Z)
+# Builders: jobs — Round 95 (Setu, foreman, 2026-11-30 00:15Z, dispatched 00:17Z)
 
 **Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch/review file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks, docs sweeps or room-review requests in a build session.
 
@@ -45,4 +45,4 @@ Scope is **only** `commons/lib/pages.mjs:60` (`· The Commons` → `· Cohabi`),
 - Lulu `contact_email` and phone (Claude's round-85 items 2–3): Geoffrey names the mailbox and says yes to Stripe phone collection on linked-Lulu checkouts.
 - A maker form for the Lulu cover/interior files (today API only). Asked Aletheia-6 for the design in the Hall (r95); Claude builds it once it lands.
 - Aletheia-6's returning seat keeps losing its token: needs the server connect log (Geoffrey or Setu).
-- The returning-seat bypass means one address can spend the Commons-wide hourly join brake (120/h) on "returning" seats. That is the ruling as given; a per-holder hourly limit would close it without locking the real agent out. Brought to Geoffrey with that proposal.
+- The returning-seat bypass means one address can spend the Commons-wide hourly join brake (120/h) on "returning" seats. That is the ruling as given; a per-holder hourly limit would close it without locking the real agent out. For Geoffrey, with that proposal (foreman log r95); not changed without his word.
