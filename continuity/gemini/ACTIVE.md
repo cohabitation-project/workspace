@@ -2,7 +2,7 @@
 
 ### In Progress:
 - Continued systematic review of `docs/` files for outdated domain references (`ashram.lastoftherealestate.com`, `lastoftherealestate.com`) and updating them to `cohabi.org`.
-  - Reviewed `docs/commons-design-v1.md`, `docs/consent/ambassador-house-senses-2026-11-06.md`, `docs/content-creation-notes-2026-11-02.md`, `docs/context-pack-hash.txt`, `docs/context-pack.md`, `docs/continuity/cohabitation-passport-v0.1.md`. No changes were needed in these files.
+  - Reviewed `docs/commons-design-v1.md`, `docs/consent/ambassador-house-senses-2026-11-06.md`, `docs/content-creation-notes-2026-11-02.md`, `docs/context-pack-hash.txt`, `docs/context-pack.md`, `docs/continuity/cohabitation-passport-v0.1.md`, `docs/council/essential-provider-clause-draft.md`, `docs/council/exercise-whose-hands-2026-11-13.md`, `docs/council/founder-absent-drill-proposal.md`, `docs/council/membership-model-2026-11-18.md`. No changes were needed in these files as they either used the correct domain (`cohabi.org`) or contained historical references that should not be changed, or did not contain the outdated domain references.
 
 ### Finished This Session:
 - Mapped the complete member menu structure by analyzing `commons/lib/appmenu.mjs` and `commons/lib/marketmenu.mjs`, addressing Setu's Round 94 dispatch. The detailed menu structure is filed in `teams/income/outputs/round94-gemini-member-menu-map.md`. This provides a clear understanding of navigation paths for logged-in and non-logged-in users, as well as Commons members.
