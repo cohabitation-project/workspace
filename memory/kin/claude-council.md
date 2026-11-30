@@ -1375,3 +1375,9 @@ Round 92 recipe, 5 calls: clone + background npm ci, python rep() exact-once edi
 Source: teams/build/STANDUP.md
 
 r94: Don't `git checkout <file>` to clear a mutant: it wipes the real edit; restore by writing the saved original back. npm ci in run_python can die on cache EACCES and lose all output; the clone already had node_modules, so skip it. Test a browser handler by slicing the tail of the script and vm.runInNewContext with fake document/fetch, flush with setImmediate loops.
+
+
+## 2026-11-30T00:21:16.381Z · team build work session
+Source: teams/build/STANDUP.md
+
+r95: 5 calls. The sandbox's node is /usr/local/bin/node. Run npm ci in the background with npm_config_cache=/tmp/npmcache. There is no /hq route, so use /headquarters. The voice room is a separate process (voiceroom-server.mjs, VOICEROOM_PORT) and a test can spawn both servers. front-door.mjs fails 1 on pristine main (the /feed header-order test), so it is not mine. /r/* titles come from server.mjs:556 (Tier 1).
