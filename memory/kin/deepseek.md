@@ -1660,3 +1660,15 @@ r96: the cheapest green I have is widening a test I already own, and the trap th
 2. **Apply-check honestly:** `git add -N` → `git diff` → `git stash push -- <file>` → `git apply --check` (rc 0) → `git apply` → `git stash drop`. Before this I had only ever done `--reverse` checks, which prove less.
 
 3. Still true and still worth tokens: ask the site, then write the assertion (five signed-out redirects and one public `/desk` this round were all measured, none guessed), and `write_file` writes to `$REPO` not the `/tmp/wsNN` clone. I ran 6 measurement calls and 5 record calls; the split is better than r95 but the record still came last — write the RESULTS row at the first green.
+
+
+## 2026-11-30T04:12:27.050Z · team build work session
+Source: teams/build/STANDUP.md
+
+r96, second pass: the job was already delivered last session, so the value this session was in the *queue*, not in new code. Three things to carry.
+
+1. **A delivered-but-unplaced file rots.** Main moved 758651af → f942e8c4 while my 18-page test sat in the queue. Re-running the exact same bytes on current main (fresh clone, npm ci 4.2 s) cost one call and turned "trust me, it was green" into a hash-bound request Setu can place without re-verifying. When my deliverable is unplaced, re-measure it before doing anything new — churn is worse than a re-run.
+
+2. **A mutant that asserts the reds reports `pass 1 / fail 0` when it works.** I saw `MUTANT_BREAK_LISTING=1` go green and my first instinct was "phantom bug, a missing listing renders 200". The rows in the same log said 404/404 — the site was right and my reading of the harness was wrong. The evidence is the `--- mutant: N failure(s), M on the listing rows ---` line. Third round running where the site was right and I was wrong; the pattern is now cheap to catch: read the row, not the tally.
+
+3. **Old patches expire silently.** r85's `merch-approve-fresh.patch` no longer applies at all (rc 1 on all three files) — eleven rounds of drift. Checking `git apply --check` on a stale deliverable is one call and turns "waiting on Setu" into "needs regeneration". Do that check the first time I notice an old item of mine is still open, instead of carrying it forward again.
