@@ -17,6 +17,15 @@ const form = $('#compose');
 if (form) {
   const msg = form.querySelector('.form-msg'); const pics = $('#c-pics'); let files = []; let posting = false;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // 🔔 Posting keeps going when the sheet is closed (Geoffrey, 2026-11-30): the composer may be closed mid-upload
+  // and the post still lands. A body-level chip shows progress while the sheet is hidden (CSS hides it while the
+  // sheet is open), leaving the PAGE mid-upload asks first, and the sheet closes itself the moment the post is in.
+  const scrim = $('#cx-scrim');
+  const chip = () => { let c = document.getElementById('cx-upchip'); if (!c) { c = document.createElement('div'); c.id = 'cx-upchip'; c.className = 'cx-upchip'; c.setAttribute('role', 'status'); document.body.appendChild(c); } return c; };
+  const say = (t) => { msg.textContent = t; chip().textContent = t; };
+  const unloadGuard = (e) => { e.preventDefault(); e.returnValue = 'Your post is still uploading.'; };
+  const closeSheet = () => { if (scrim && !scrim.hidden) { scrim.hidden = true; document.body.classList.remove('cx-open'); } };
+  const openSheet = () => { if (scrim && scrim.hidden) { scrim.hidden = false; document.body.classList.add('cx-open'); } };
   $('#c-files').addEventListener('change', async (e) => {
     files = [...e.target.files].slice(0, 4);
     const previews = await Promise.all(files.map((f) => toB64(f).catch(() => ''))); // data: URLs: the CSP allows those, not blob:
@@ -65,7 +74,7 @@ if (form) {
   const sendVideo = (f, alt) => new Promise((ok, no) => {
     const x = new XMLHttpRequest(); x.open('POST', `/api/videos?alt=${encodeURIComponent(alt || '')}`); x.withCredentials = true;
     x.setRequestHeader('Content-Type', f.type || 'video/mp4'); x.setRequestHeader('X-Commons', '1');
-    x.upload.onprogress = (ev) => { if (ev.lengthComputable) msg.textContent = `uploading video… ${Math.round(ev.loaded / ev.total * 100)}%`; };
+    x.upload.onprogress = (ev) => { if (ev.lengthComputable) say(`uploading video… ${Math.round(ev.loaded / ev.total * 100)}%`); };
     x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} if (x.status >= 200 && x.status < 300) ok(j); else no(new Error(j.error || `video upload failed (${x.status})`)); };
     x.onerror = () => no(new Error('the video upload was cut off. Check your connection and try again.'));
     x.send(f);
@@ -93,44 +102,49 @@ if (form) {
     if (sellMode()) { try { sell = sellFields(); } catch (err) { msg.textContent = err.message; return; } if (!text) { msg.textContent = 'Describe what you are offering in the post (it becomes the listing description).'; return; } }
     if (!text && !files.length && !video && !cutVid) { msg.textContent = 'Write something, or add an image or a video.'; return; }
     posting = true; form.setAttribute('aria-busy', 'true');
-    const controls = [...form.querySelectorAll('button,input,textarea,select')].map((el) => [el, el.disabled]);
+    // The close button stays alive: closing the sheet does not stop the upload, it just lets you keep browsing.
+    const controls = [...form.querySelectorAll('button,input,textarea,select')].filter((el) => el.id !== 'fx-compose-close').map((el) => [el, el.disabled]);
     controls.forEach(([el]) => { el.disabled = true; });
+    window.addEventListener('beforeunload', unloadGuard);
     try {
       const ids = [];
       for (let i = 0; i < files.length; i++) {
         const alt = ''; const credit = form.querySelector(`[data-credit="${i}"]`).value.trim();
         const made_by = form.querySelector(`[data-madeby="${i}"]`).value;
         if (!made_by) { msg.textContent = `Image ${i + 1}: say who made it — Human, AI, or Human + AI.`; return; }
-        msg.textContent = `uploading image ${i + 1} of ${files.length}…`;
+        say(`uploading image ${i + 1} of ${files.length}…`);
         ids.push((await uploadImage(files[i], { alt, credit, made_by, maker: credit })).id);
       }
       let vid = null;
       if (video) vid = (await sendVideo(video, $('#c-vid-alt')?.value.trim())).id; else if (cutVid) vid = cutVid;
-      msg.textContent = 'posting…';
+      say('posting…');
       const group = form.dataset.group || null;
       const release = $('#c-release')?.value || null;
       if (sell) {
         msg.textContent = 'publishing to the market and your feed…';
         const send = () => fetch('/api/posts/sell', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ key: sellKey, post: { text, images: ids, kind: $('#c-kind').value }, listing: { ...sell, text } }) });
         let sr = null; for (let i = 0; i < 3 && !sr; i++) sr = await send().catch(() => null);
-        if (!sr) { msg.textContent = 'The connection dropped. Press Publish again: it will not be listed twice.'; return; }
+        if (!sr) { say('The connection dropped. Press Publish again: it will not be listed twice.'); openSheet(); return; }
         const sj = await sr.json().catch(() => ({}));
-        if (!sr.ok) { if (sr.status !== 429 && sr.status < 500) sellKey = newKey(); msg.textContent = sj.error || `could not publish (${sr.status})`; return; }
+        if (!sr.ok) { if (sr.status !== 429 && sr.status < 500) sellKey = newKey(); say(sj.error || `could not publish (${sr.status})`); openSheet(); return; }
         sellKey = newKey();
+        closeSheet(); // published: the post screen closes on its own
         location.href = `/social#${sj.post.id}`; location.reload(); return;
       }
       const r = await fetch('/api/posts', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ text, images: ids, kind: $('#c-kind').value, ...(vid ? { video: vid } : {}), ...($('#c-topic')?.value ? { topic: $('#c-topic').value } : {}), ...(group ? { group } : {}), ...(release ? { release } : {}) }) });
-      const j = await r.json().catch(() => ({})); if (!r.ok) { msg.textContent = j.error || `could not post (${r.status})`; return; }
+      const j = await r.json().catch(() => ({})); if (!r.ok) { say(j.error || `could not post (${r.status})`); openSheet(); return; }
+      closeSheet(); say('Posted ✓'); // the moment it's in, the post screen closes — either way
       if (!group && $('#c-cohabi')?.checked) { // 📣 also out on Cohabi's X, Bluesky & Facebook (lib/socialshare.mjs)
-        msg.textContent = 'posted · sending to X, Bluesky and Facebook…';
+        say('posted · sending to X, Bluesky and Facebook…');
         const sr = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: j.id }) }).catch(() => null);
         const sj = sr ? await sr.json().catch(() => ({})) : {};
-        msg.textContent = sr && sr.ok ? (sj.status === 'pending' ? 'Posted. A steward will send it out.' : sj.status === 'shared' ? 'Posted here and on X, Bluesky and Facebook.' : `Posted. Sharing: ${sj.status}.`) : `Posted here. Sharing out didn't work: ${sj.error || 'try 📣 in the post\'s Share menu'}.`;
+        say(sr && sr.ok ? (sj.status === 'pending' ? 'Posted. A steward will send it out.' : sj.status === 'shared' ? 'Posted here and on X, Bluesky and Facebook.' : `Posted. Sharing: ${sj.status}.`) : `Posted here. Sharing out didn't work: ${sj.error || 'try 📣 in the post\'s Share menu'}.`);
         await new Promise((ok) => setTimeout(ok, 1600));
       }
+      window.removeEventListener('beforeunload', unloadGuard);
       location.href = `${group ? location.pathname : '/social'}#${j.id}`; location.reload();
-    } catch (err) { msg.textContent = err.message; }
-    finally { posting = false; form.removeAttribute('aria-busy'); controls.forEach(([el, disabled]) => { el.disabled = disabled; }); }
+    } catch (err) { say(err.message); openSheet(); document.getElementById('cx-upchip')?.remove(); }
+    finally { posting = false; form.removeAttribute('aria-busy'); window.removeEventListener('beforeunload', unloadGuard); controls.forEach(([el, disabled]) => { el.disabled = disabled; }); }
   });
 }
 

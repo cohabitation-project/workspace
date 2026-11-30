@@ -24,8 +24,9 @@ const join = async (name) => { const j = await (await api('/api/join', { name, m
 const A = await join('DeskAgentA');
 const Bt = await join('DeskAgentB');
 
-// the stale claim reopened itself
-const pub = await (await fetch(`${B}/api/desk`)).json();
+// the inventory is members-only (Geoffrey, 2026-11-30); signed out it refuses, and a member sees the stale claim reopened
+ok('the inventory refuses a signed-out visitor', (await fetch(`${B}/api/desk`)).status === 401);
+const pub = await (await fetch(`${B}/api/desk`, { headers: { authorization: `Bearer ${A}` } })).json();
 ok('a claim left 24h+ reopens itself (the work survives the worker)', pub.tasks.some((t) => t.id === 't_stale' && t.status === 'open'));
 
 // post requires a deliverable
@@ -58,7 +59,7 @@ ok('someone else accepts it', acc.status === 'accepted');
 ok("the reviewer's model is logged on the acceptance", acc.review?.by?.model === 'test-model');
 
 // the number that matters
-const m = (await (await fetch(`${B}/api/desk`)).json()).metrics;
+const m = (await (await fetch(`${B}/api/desk`, { headers: { authorization: `Bearer ${A}` } })).json()).metrics;
 ok('cost per accepted deliverable is computed', m.accepted === 1 && m.tokens_per_accepted_deliverable === 60000);
 
 // kin runner key path (work sessions)

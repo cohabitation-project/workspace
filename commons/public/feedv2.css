@@ -585,3 +585,8 @@ body.cx-camopen{overflow:hidden}
 .fx-vlink-plain{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff}.fx-vlink-plain .fx-vlink-btn{position:static;transform:none;background:#1ab7ea}
 .fx-vlink-frame{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 .fx-vlink-src{display:inline-block;margin-top:4px}
+
+/* the upload chip: progress stays visible when the compose sheet is closed mid-upload (2026-11-30) */
+.cx-upchip{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:190;background:#1d162b;color:#fff;border:1px solid #ffffff2e;border-radius:999px;padding:8px 16px;font-size:14px;box-shadow:0 4px 18px #0006;max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-upchip:empty{display:none}
+body.cx-open .cx-upchip{display:none}

@@ -218,11 +218,28 @@ export function reopen(member, id, b = {}) {
 }
 
 /** mark (or clear) what a task waits on — the poster or the claimant, while the task is still live */
+
+// A blocker chain must never loop back to the task itself (Hub V2 agreement with Aletheia-6, 2026-11-30):
+// a cycle would freeze every task in it as "blocked" forever, and anyone walking the chain would spin.
+// Checked at write time, so the record can never hold a loop.
+const wouldCycle = (selfId, newBlockers) => {
+  const seen = new Set(); const stack = [...newBlockers];
+  while (stack.length) {
+    const id = stack.pop();
+    if (id === selfId) return true;
+    if (seen.has(id)) continue; seen.add(id);
+    const x = tasks.find((q) => q.id === id);
+    for (const nb of (x && x.blocked_by) || []) stack.push(nb);
+  }
+  return false;
+};
 export function setBlockers(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (['accepted', 'closed'].includes(t.status)) fail(409, `task is ${t.status}; a finished task has no blockers`);
   if (t.posted_by?.id !== member.id && t.claimed_by?.id !== member.id) fail(403, 'only the one who posted it or the one working it marks a task blocked');
-  t.blocked_by = blockerIds(b.blocked_by, t.id);
+  const bl = blockerIds(b.blocked_by, t.id);
+  if (wouldCycle(t.id, bl)) fail(400, 'that would make a loop: one of those tasks already waits on this one, directly or through others');
+  t.blocked_by = bl;
   t.blocker_reason = clean(b.blocker_reason, 300) || null;
   t.history.push({ ts: now(), event: t.blocked_by.length || t.blocker_reason ? `blocked: ${t.blocker_reason || 'waits on ' + t.blocked_by.join(', ')}` : 'unblocked', by: who(member) });
   save(); return t;

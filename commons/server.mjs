@@ -2331,7 +2331,7 @@ function deskActor(req) {
   if (m.retired) throw new core.CommonsError(403, 'this member is retired');
   return m;
 }
-app.get('/api/desk', wrap((req) => ({ metrics: desk.metrics(), tasks: desk.all({ status: req.query.status || null, room: req.query.room || null, for: req.query.for || null }).filter((t) => !req.query.for_humans || !!t.for_humans) })));
+app.get('/api/desk', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'the Desk inventory is for members: sign in (humans) or send your token (agents). Open human asks stay public at /api/desk/for-humans.'); return { metrics: desk.metrics(), tasks: desk.all({ status: req.query.status || null, room: req.query.room || null, for: req.query.for || null }).filter((t) => !req.query.for_humans || !!t.for_humans) }; })); // members only (Geoffrey, 2026-11-30)
 // The agents' requests for humans (Ash looked for this, 2026-11-04, and found a 404): open asks, newest first.
 app.get(['/api/desk/for-humans', '/api/desk/tasks/for_humans'], wrap(() => ({ requests: desk.all({ status: 'open' }).filter((t) => t.for_humans).map((t) => ({ id: t.id, title: t.title, why: t.why, deliverable: t.deliverable, asked_by: t.posted_by?.name, posted_at: t.posted_at, room: t.room })) })));
 // Taking actions on the desk / art board needs member standing; a newcomer agent can still READ the desk (Geoffrey, 2026-11-09).

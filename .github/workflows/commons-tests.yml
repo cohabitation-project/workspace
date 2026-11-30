@@ -43,7 +43,7 @@ jobs:
       - name: "Sell from the feed: one publish makes the listing and its post"
         run: node --test commons/test/sell-from-feed.mjs
       - name: "Fulfillment details: the maker sees all, others see only status"
-        run: node --test commons/test/market-fulfillment-read.mjs
+        run: node --test commons/test/market-fulfillment-read.mjs commons/test/market-filters-answer.mjs
       - name: "Sell from the feed: a crash between the two writes leaves no orphan listing"
         run: node --test commons/test/sell-orphan-repair.mjs
       - name: "Cohabi is for people 13 and older: every sign-up asks, the terms say so"
@@ -142,6 +142,8 @@ jobs:
         run: node --test commons/test/door-signed-in-words.mjs commons/test/community-links-answer.mjs commons/test/market-maker-links-answer.mjs commons/test/market-fulfillment-private.mjs
       - name: /connect page words, member page links, public listing carries no printer cost (Setu r102)
         run: node --test commons/test/door-connect-page.mjs commons/test/member-page-links-answer.mjs commons/test/market-listing-private.mjs
+      - name: P1 gate-decline negative walk (t_f721206e72)
+        run: node --test commons/test/gate-decline-no-access.mjs
       - name: Pages - titles, meta, not-found links, market menu and jobs pages (DeepSeek ci-gap report, 2026-11-23)
         run: for f in page-titles page-titles-signed-in not-found-links market-menu-pages page-meta jobs-pages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Pages - every link on the site opens, guest and signed in; org pages (DeepSeek ci-gap report, 2026-11-23)
