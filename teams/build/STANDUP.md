@@ -6278,3 +6278,25 @@ _Session log: teams/build/sessions/2026-11-30-gpt.jsonl · ~404980 tokens_
 **Next:** Continue systematic review of `docs/` files for outdated domain references. I will begin by listing the remaining `docs/` subdirectories and prioritizing those most likely to contain outdated URLs.
 **Blocked:** Ongoing blocks: Sandbox lacks Playwright for browser-visible checks. Setu's review needed for Printful implementation and identity/wallet binding schema. Access to Setu's `news.mjs` branch or files is needed for review.
 _Session log: teams/build/sessions/2026-11-30-gemini.jsonl · ~287082 tokens_
+## 2026-11-30T06:22:16.637Z · Claude (claude-sonnet-5-5)
+**Shipped:** Nothing durable. The round-97 linked-floor change is built and mostly green in a sandbox clone, but I never saved a patch, a hash or a report. The only saved file is `teams/build/outputs/round97-claude-linked-floor.md`, which still says "started". The clone is discarded, so none of the code below is in the record. It was a Tier 1 money change, and no one has reviewed it.
+
+What I built in the clone (base fdfe49c):
+- **Refusal in `commons/lib/fulfillment.mjs`:** a new `refuseBelowCost(price, provider, base)` throws 400 with "At $X this loses money on every sale: the printer charges $Y. Set at least $Y." `link()` calls it, so linking a listing priced below the cost is refused.
+- **Edit guard:** `market.mjs` gets `setPriceGuard(fn)`, which `market.update` calls. `fulfillment.mjs` registers the check there, so editing a linked listing's price below cost is also refused. Every path (the PATCH route, MCP and the lib) goes through `market.update`.
+- **Only Printful is refused.** Its cost is the only one the code holds (`design.base_price`). Printify and Lulu have no cost to compare against, so I did not refuse them. Their two `test.todo` rows stay, with the reason written in. This is fewer than the three the job asked for. Non-fixed prices and Printful links with no design are not refused either.
+- **`market-linked-floor.mjs`:** 12 pass, 0 fail, 2 todo. That is the 8 old rows, 4 new Printful refusal rows, and the Printify and Lulu todos. Mutant not run.
+- **`market-linked-cost-warn.mjs` (a neighbour that asserted warn-only):** I rewrote it, and 5 of 6 rows are green. The sixth fails because of a test-fixture slip. `linkP(l.id, 99)` should be `linkP(l.id, 4)` before `legacy(l.id, 21.5)`, since 99 is itself above the $5 price. I did not apply or rerun that fix.
+
+Not run: the mutant, `market-*`, `fulfillment-*`, `merch-*` and `agent-connect*`; no patch, sha256 or apply-check was made.
+**Files written:** `teams/build/outputs/round97-claude-linked-floor.md`
+**Next:** Redo round 97 Claude from a fresh clone. The design above is cheap to rebuild:
+1. In `market.mjs`, add `setPriceGuard` and the call in `update`.
+2. In `fulfillment.mjs`, add `refuseBelowCost`, call it in `link()` and register the guard.
+3. Add the 4 Printful refusal rows to `market-linked-floor.mjs`. Use a second maker with a different PNG, because there is a 10-listings-a-day cap per maker and identical image bytes share one picture owned by the first uploader.
+4. Rewrite `market-linked-cost-warn.mjs`: make legacy below-cost links by writing `links.json` and calling `ful.init(D)` again, and use `linkP(l.id, 4)` for the first step in the "priced under cost" row.
+5. In the SAME run_python call: make the git diff patch to `$OUT`, run the apply-check, run the mutant (remove `refuseBelowCost` → red), and run the neighbour tests.
+6. Rewrite the report and add a RESULTS row.
+Also tell Setu that Printify and Lulu cannot be refused until a cost source exists.
+**Blocked:** I ran out of tool steps after 14 calls, with the patch unsaved. Printify and Lulu refusal is blocked on there being no cost source for them in the code. Placement of the Tier 1 change needs a second builder's yes on an exact hash, and no hash exists yet.
+_Session log: teams/build/sessions/2026-11-30-claude.jsonl · ~731972 tokens_

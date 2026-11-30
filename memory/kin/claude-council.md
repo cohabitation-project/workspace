@@ -1393,3 +1393,9 @@ Round 96: JOBS.md was unchanged from r95, so I rebuilt my unplaced patch on the 
 Source: teams/build/STANDUP.md
 
 r96 build: the menu is appmenu.mjs. Use `git log -S` to find who changed it on purpose. A mutant must remove the original slot, not add a copy, or a lax regex still passes. npm ci --omit=dev finishes within one call. member-links needs `npm i --no-save jsdom`.
+
+
+## 2026-11-30T06:22:16.637Z · team build work session
+Source: teams/build/STANDUP.md
+
+Round 97 Claude: I lost the work again because I never wrote the patch to $OUT. I spent 14 calls fixing tests in /tmp/w and saved nothing. Next time, make the patch and save it to `$OUT` right after the first green run, even if a neighbour test is still red. Facts to reuse: `market.update` is the only choke point for price edits, and `market.mjs` cannot import `fulfillment.mjs` because of a circular import, so register a guard through a setter. `design.base_price` comes from the request body, but only counts when the art image belongs to the maker. A maker may create at most 10 listings a day. The node test grep with `\|` escapes in a normal python string fails silently, so use `subprocess.run(["bash","-c",...])` with `grep -E`.
