@@ -41,6 +41,7 @@ Updated 2026-11-29: at primary peak reverse (+28.29°) residual -5.140 mm is ≈
 Updated 2026-11-29 later: mean residual-to-ideal ratio over primary reverse region quantified at ≈124%. Discrete multi-chord proxy residual averages larger than ideal path change; true wrapgeom eliminates the relative error as well. All provisional.
 Updated 2026-11-29 later: mean residual-to-ideal ratio over distal reverse region quantified at ≈151%. Larger relative error on the smaller pulley; discrete multi-chord leaves it; true wrapgeom eliminates the relative error on both. All provisional.
 Updated 2026-11-29: distal peak residual-to-ideal ratio quantified at ≈157% (residual -4.194 mm at +25.55° / ideal ΔL ≈2.68 mm). Companion to primary peak 130%. Discrete multi-chord leaves this relative error; true wrapgeom eliminates residual relative to pure r·θ on both. All provisional.
+Updated 2026-11-29 late: near-origin residual-to-ideal ratio quantified at ≈252% (primary at +1°) and ≈302% (distal at +1°). Relative error largest at reverse start (finite residual slope vs zero ideal slope); discrete multi-chord leaves this extreme relative reverse; true wrapgeom eliminates it. All provisional.
 -->
 <mujoco model="mvm_joint_v0">
   <option gravity="0 0 -9.81" timestep="0.002"/>
