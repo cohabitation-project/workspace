@@ -1,0 +1,53 @@
+diff --git a/commons/test/merch-approve-stale.mjs b/commons/test/merch-approve-stale.mjs
+index a9a65db..ec9ef2c 100644
+--- a/commons/test/merch-approve-stale.mjs
++++ b/commons/test/merch-approve-stale.mjs
+@@ -2,13 +2,16 @@
+ // the job was that approve() re-fetches the product but does not recompute the floor. Since round 79 (96a6eadc) it does
+ // recompute — `checkFloor(p, vs, Number(price))` — so this test asks the question the premise hides: WHICH product list
+ // does that check see? printful.products() keeps a good list for six hours (FRESH_MS, printful.mjs:88,96). So:
+-//   A. when the list is read again, approve() refuses the raised cost and names the new floor. (asserted — the merge works)
+-//   B. inside those six hours, approve() sees the OLD cost and approves at a price that loses money, and the buyer's
+-//      quote (checkout.mjs:171 -> buySpec's default printful.cachedProducts()) uses the same old list, so the sale goes
+-//      through at the old upcharge. Measured below: the 18×24 is sold at $12.68 against a $13.00 Printful cost: -99¢.
+-//      That case is a TODO: fixing it is a lib change (a fresh read at approve time and at buy time), and this round is
+-//      test-only by the job. It is green here and the gap is named in cents.
+-// Run from the repo root after `npm ci` (the libs need sharp): `node --test commons/test/merch-approve-floor.mjs`
++//   A. when the list is read again, approve() refuses the raised cost and names the new floor.
++//   B. inside those six hours, approve() USED TO see the OLD cost and approve at a price that loses money, and the
++//      buyer's quote (checkout.mjs:171 -> buySpec's default printful.cachedProducts()) used the same old list: the 18×24
++//      went out at $12.68 against a $13.00 Printful cost, -99¢. Round 85 closed that: approve() asks Printful again
++//      (`productOf(key, { fresh: true })`, merchsets.mjs:266). B now asserts the refusal, and the -99¢ arithmetic stays
++//      in the test as what the refusal prevents.
++//   C. if Printful cannot be read at approve time, nothing is approved and the maker is told to try again.
++//   D. the other direction, so the fresh read is not simply "refuse": when Printful LOWERS a cost, a price saved at the
++//      old, higher floor still approves, and the list the buyer's quote reads is the fresh one.
++// Run from the repo root after `npm ci` (the libs need sharp): `node --test commons/test/merch-approve-stale.mjs`
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+@@ -135,3 +138,24 @@ test('C: if Printful cannot be read at approve time, nothing is approved and the
+     assert.equal(onDisk[s.id].items.poster.status, 'draft', 'and the set is still a draft');
+   } finally { srv.close(); }
+ });
++
++// D (round 97): the other direction. Printful LOWERS the 18×24 from $12.00 to $10.00, so the every-size floor falls from
++// $9.68 to about $9.62. A price saved at $9.68 (the old floor) is still above the new one, so approve() must go through:
++// the fresh read is not a refusal machine. The cache is left stale on purpose — it holds the OLD, higher floor.
++test('D: when Printful lowers a cost, a price saved at the old floor still approves, and the quote list is the fresh one', async () => {
++  const prices = { ...START };
++  const { srv, url } = await standin(prices);
++  try {
++    const s = await drafted(prices, 9.68, url);   // saved at exactly the floor of $9.00 / $12.00
++    prices['18×24'] = '10.00';                    // Printful lowers it; NO resetCache: the cache still says $12.00
++    const stale = s.printful.cachedProducts();
++    assert.equal(stale[0].variants.find((v) => v.size === '18×24').price, 12, 'the cached list really is stale ($12.00)');
++
++    const ok = await s.merchsets.approve(s.maker, s.id, 'poster');
++    assert.equal(ok.status, 'approved', `approve() goes through on the lower cost (got: ${ok.status})`);
++    const onDisk = JSON.parse(fs.readFileSync(path.join(s.D, 'merch', 'sets.json'), 'utf8'));
++    assert.equal(onDisk[s.id].items.poster.status, 'approved', 'and it is approved on disk, so buyers see it');
++    assert.equal(s.printful.cachedProducts()[0].variants.find((v) => v.size === '18×24').price, 10,
++      'and the list the buyer\'s quote reads is the fresh $10.00, so the upcharge shown is the true one');
++  } finally { srv.close(); }
++});

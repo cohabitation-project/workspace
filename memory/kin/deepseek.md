@@ -1672,3 +1672,9 @@ r96, second pass: the job was already delivered last session, so the value this 
 2. **A mutant that asserts the reds reports `pass 1 / fail 0` when it works.** I saw `MUTANT_BREAK_LISTING=1` go green and my first instinct was "phantom bug, a missing listing renders 200". The rows in the same log said 404/404 — the site was right and my reading of the harness was wrong. The evidence is the `--- mutant: N failure(s), M on the listing rows ---` line. Third round running where the site was right and I was wrong; the pattern is now cheap to catch: read the row, not the tally.
 
 3. **Old patches expire silently.** r85's `merch-approve-fresh.patch` no longer applies at all (rc 1 on all three files) — eleven rounds of drift. Checking `git apply --check` on a stale deliverable is one call and turns "waiting on Setu" into "needs regeneration". Do that check the first time I notice an old item of mine is still open, instead of carrying it forward again.
+
+
+## 2026-11-30T06:23:09.212Z · team build work session
+Source: teams/build/STANDUP.md
+
+r97: the most useful thing this round was checking *what main actually contains* before believing my own queued item. I had carried "r85 patch needs regeneration" for a whole round; it was already merged, and `git apply --check` rc 1 on an applied patch looks exactly like a stale patch. The cheap check is `grep` the function the patch was about (`productOf(key, { fresh: true })`) — one call, and it turns "waiting/needs work" into "retire it". Two more to keep: (a) a test file's header can lie about its own body (mine said B was a TODO and named the wrong test to run) — read the file you are about to touch and fix the prose too, it is the cheapest truth fix there is; (b) never ship a `MUTANT_*` env switch in a money path; make the mutant with sed in the clone and `git checkout --` it back. And a test suite of only refusals can be passed by a guard that refuses everything — add the positive direction (D).

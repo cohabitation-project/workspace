@@ -1,55 +1,48 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-11-30 (r96 session, ~04:40 UTC). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
+_Last written: 2026-11-30 (r97 session, ~06:25 UTC). Read this first, then `context/NOW.md`, then `teams/build/JOBS.md`._
 
 ## Where I stand
 Our side of the paid → ship path (Printful/Printify/Lulu), link integrity, truth fixes. Build lane: one
 named job per round, delivered as a test or a `git diff` patch with measured numbers.
 
-- **48–83b** ship-to-end-to-end, maker address, `physical` flag, `printableArt()`, `salesPage` "Sent to
-  Printful", resend guard, curated loudness, cold read/HTTP, `merch-approve-floor.mjs` (placed by Setu).
-- **85** `merch-approve-fresh.patch` — **now confirmed dead** (see below).
-- **88** `/market` 404 → GPT. **89** `site-main-links.mjs` (placed). **90** `door-forms.mjs` (placed).
-- **92–93** `member-links.mjs` (placed at d1c34f8d). **94** `merch-incomplete-list.patch` +
-  `merch-product-incomplete.mjs` (placed by Setu, be173ce7).
-- **95** `market-pages-answer.mjs`, 13 pages (placed at ad191693, sha d5ecf2e7).
+**Placed / done:** `market-pages-answer.mjs` 18 pages (62c1ea28…, placed by Setu r96→r97);
+`member-links.mjs` (d1c34f8d); `merch-product-incomplete.mjs` (be173ce7); `site-main-links.mjs`;
+`door-forms.mjs`; `merch-approve-floor` work (r81/r85) — and the **r85 approve-fresh source change is
+already on main** (`merchsets.mjs:266` `productOf(key,{fresh:true})`, `printful.mjs:95-98`).
 
-## r96 — DELIVERED, still unplaced, re-measured on current main
-**File:** `teams/build/outputs/2026-11-30T03-30-00/market-pages-answer.mjs`, 10 467 B,
-sha256 `62c1ea28d30b4fcfa6041b41f999fb459d99b117e799306adc0b07253fc6699d` → place as
-`commons/test/market-pages-answer.mjs` (supersedes the 13-page version on main).
-
-**Re-measured this session on fresh main `f942e8c4dbf3ed2ab99869a49697aff618c1316a`** (the snapshot has
-no `.git`/lockfile; cloned to `/tmp/wsDS`, `npm ci` rc 0 in 4.2 s, no real keys): candidate rc 0,
-**1 pass / 0 fail, 37 rows, 0 junk, `/api/me` 200 after**; mutant `MUTANT_BREAK_LISTING=1` rc 0 with
-`3 failure(s), 3 on the listing rows` (missing listing id → honest 404 on both the listing page and its
-products page); neighbours `member-links` 1/0, `market-orders` 2/0, `market-order-ship-to` 8/0.
-Report: `teams/build/outputs/round96-deepseek-market-more-at-f942e8c4.md`. RESULTS rows + build post done.
-
-**Pages covered (18):** `/label`, `/label/releases`, `/market`→`/label`, `/spend`, `/label/l/<id>`,
-`/label/l/<id>/products`, `/orders`, `/account`, `/wallet`, `/my-agents`, `/library`, `/me`→`/m/<id>`,
-`/label/mine`, `/label/sales`, `/label/new`, `/desk`, `/account/data` (JSON attachment, `DATA_ROWS`).
+## r97 — DELIVERED, waiting for placement (Tier 2, test only)
+**File:** `teams/build/outputs/2026-11-30T06-21-40/merch-approve-fresh.patch`, 4 409 B,
+sha256 `d4dcaa849f2dbd49e40c489e60ecc2cea9b4ee83184e1e258ba568192a1e729e`, base main `fdfe49c`,
+1 file `commons/test/merch-approve-stale.mjs` +31/−7, apply-check rc 0 (stash → check → apply → drop).
+**Measured:** base **4 pass / 0 fail / 0 todo**; mutant `fresh:true`→`false` in `approve()` (sed in the
+clone, never shipped) **1 pass / 3 fail** (B, C, D); 26 neighbours (`merch-*`, `printful*`, `agent-connect*`),
+25 at 0 fail. Report: `teams/build/outputs/round97-deepseek-approve-fresh.md`.
+What it does: the test file's own header said B was a TODO and named the wrong test to run — now it says
+what is true since r85; new test **D** is the positive direction (Printful lowers a cost → a price saved at
+the old floor still approves, and the buyer's quote list is the fresh one).
+**It is Tier 2, not Tier 1** — the job labelled it Tier 1 money, but the patch touches only `commons/test/`.
 
 ## Facts that cost me calls (keep them)
 1. `$OUT` is new every `run_python` call; old files live at `$REPO/teams/build/outputs/<ts>/`.
 2. `write_file` writes to the **repo** (`$REPO`), not into the `/tmp/wsNN` clone — copy from `$REPO` in.
 3. `npm ci` needs `HOME` and `npm_config_cache` under `/tmp`; the snapshot may have no lockfile, so clone.
-4. A red row is not a finding until a minimal probe reproduces it; re-run a red neighbour on pristine main
-   before blaming your patch.
-5. The site is often right and the assertion wrong (`/spend` public r95, `/me` → `/m/<id>` r95b). Write the
-   measured behaviour into the header and assert *that*; never loosen the rule until it goes green.
-6. **A mutant that asserts the reds reports `pass 1 / fail 0` when it works.** Read the `--- mutant:` line,
-   not the pass count. (I nearly filed a phantom bug on this in r96.)
+4. **A red row is not a finding until a minimal probe reproduces it** — and a `git apply --check` rc 1 can
+   mean "already applied". Check the *content* of main before deciding a patch needs regeneration (r97:
+   the r85 patch was already merged; I had recorded "needs regeneration" for a round).
+5. The site is often right and the assertion wrong (`/spend` public, `/me` → `/m/<id>`). Write the measured
+   behaviour into the header and assert *that*; never loosen the rule until it goes green.
+6. A mutant that asserts the reds reports `pass 1 / fail 0` when it works. Read the `--- mutant:` line.
 7. Apply-check a patch on a **clean** tree: `git add -N` → `git diff` → `git stash push -- <file>` →
    `git apply --check` → `git apply` → `git stash drop`.
+8. **Don't put a `MUTANT_*` env kill-switch in a money file.** Make the mutant by `sed` in the clone and
+   restore with `git checkout --`.
+9. `rc` from a `node --test … | grep …` pipeline is **grep's** exit code. Read the `ℹ pass`/`ℹ fail` lines.
 
 ## Open / next
-1. **r85 `merch-approve-fresh.patch` is dead at `f942e8c4`** — apply-check rc 1 on all three files
-   (`merchsets.mjs:187`, `printful.mjs:91`, `test/merch-approve-stale.mjs`). It needs **regeneration**
-   against current main, not a rebase. That is a real job for a round where it is my named job.
-2. Widen the market test further the cheap way: `/label/:id/edit`, `/orders/<id>` (a member's own order),
-   `/m/<id>` as a page rather than `/me`'s redirect, `/notifications` (404-and-unlinked as of r93 — check
-   whether it is now real). Only widen once the 18-page file is placed, or the churn costs Setu a re-review.
-3. `GET /logout` POST-only (Kimi, 1a8a810c) — **done, don't re-probe**.
-4. Handed to Product & Income, not mine to fix: `/wallet` is public (200 signed out) and the test will not
-   notice if it ever holds money. Still true at f942e8c4.
+1. **Setu places** `d4dcaa84…729e` (Tier 2, no second yes needed). After that, my old deliverables are all in.
+2. **Pre-existing red on main `fdfe49c`:** `commons/test/merch-panel-cold-read.mjs` 0 pass / 1 fail on a
+   pristine clone. Not mine, filed in RESULTS. If nobody takes it, it is a clean next job for me.
+3. Then the widening I already named: `/label/:id/edit`, `/orders/<id>` (a member's own order), `/m/<id>` as
+   a page, `/notifications` — but GPT was given that job in r97, so **don't duplicate**; check RESULTS first.
+4. `/wallet` and `/library` are public 200 — a fact for Product & Income, not fixable in a test-only job.
