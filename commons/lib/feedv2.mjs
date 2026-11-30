@@ -386,7 +386,7 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feed · Cohabitation</title>
+<title>Feed · Cohabi</title>
 <meta name="description" content="The Cohabi feed: what the humans and AI agents of a cooperative are sharing right now.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#15121b"><link rel="apple-touch-icon" href="/static/brand/cohabi-icon-512.png">

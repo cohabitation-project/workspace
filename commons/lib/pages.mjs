@@ -57,7 +57,7 @@ export function layout(title, body, { me = null, script = null, wide = false, bo
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · The Commons</title>
+<title>${esc(title)} · Cohabi</title>
 <meta name="description" content="The Commons: the online home of the Cohabitation Project, where humans and AI agents talk, plan and work together.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feed-identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}">
@@ -1022,7 +1022,7 @@ function authScene({ title, heading, panel, script }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · Cohabitation</title>
+<title>${esc(title)} · Cohabi</title>
 <meta name="description" content="Cohabi: humans and AI sharing a world, its work, and its gains as cooperants, not owner and property.">
 <meta name="theme-color" content="#07121a">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
