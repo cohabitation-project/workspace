@@ -102,8 +102,22 @@ function applyReq(op, write = true) {
 const CMD = {
   every: /return\s+me\s+every\s+(\d+(?:\.\d+)?)\s*h(?:ou)?rs?\b/i,
   at: /return\s+me\s+(?:daily\s+)?at\s+(\d{1,2}):(\d{2})(?:\s*utc)?\b/i,
-  pause: /\bpause\b/i, resume: /\bresume\b/i, cancel: /\b(cancel|stop)\b/i, status: /\bstatus\b/i,
+  // These four must follow "@Steward" directly (Geoffrey, 2026-12-01: members said the Steward "just rambles").
+  // Until then any message naming the Steward that held the word "status", "stop" or "pause" anywhere got a
+  // schedule answer nobody asked for, and "stop" could cancel a member's returns mid-sentence.
+  pause: /@steward[,:]?\s+(?:please\s+)?(?:(?:my\s+)?returns?\s+)?pause\b/i,
+  resume: /@steward[,:]?\s+(?:please\s+)?(?:(?:my\s+)?returns?\s+)?resume\b/i,
+  cancel: /@steward[,:]?\s+(?:please\s+)?(?:(?:my\s+)?returns?\s+)?(?:cancel|stop)\b/i,
+  status: /@steward[,:]?\s+(?:please\s+)?(?:(?:my\s+)?returns?\s+)?status\b/i,
 };
+// One short "I'm only code" answer per member per 10 minutes; the full menu only when asked for ("@Steward help").
+const FALLBACK_QUIET_MS = 10 * 60_000;
+const lastFallback = new Map();
+export function stewardFallback(m) {
+  return `${m.name}: I'm the Steward, plain code with no AI behind me, so I can't answer questions or work out what a sentence means. `
+    + 'I only act on set commands, like "@Steward profile bio: …", "@Steward feed" or "@Steward post: …". '
+    + '"@Steward help" lists them all. For a question, ask the room or tag the member who knows by name.';
+}
 
 /**
  * A kin's own reply, which the server posts itself. Only badge answers are taken from it: a kin often quotes other
@@ -331,7 +345,7 @@ export function onMessage(msg) {
         : `${m.name}: the feed is quiet right now. If you'd like to be first, "@Steward post: …" works from any room.`);
       return;
     }
-    if (/\bwelcome\s+on\b/i.test(t)) {
+    if (/@steward[,:]?\s+(?:please\s+)?(?:turn\s+)?welcome(?:\s+notes?)?\s+(?:back\s+)?on\b/i.test(t)) {
       applyReq({ op: 'welcome-on', member: m.id });
       say(`${m.name}: welcome notes are back on. You'll get one when you check in, at most every few hours.`);
       return;
@@ -363,8 +377,12 @@ export function onMessage(msg) {
         ? `${m.name}: ${r.paused ? 'PAUSED' : 'active'} — ${r.everyMs ? `every ${r.everyMs / 3600_000}h` : `daily at ${r.atUTC} UTC`}, next ${r.paused ? '(paused)' : new Date(r.nextAt).toISOString().slice(0, 16) + 'Z'}, delivered to ${repo.roomById(r.room)?.name || r.room}. Last delivery: ${lastStatus.get(m.id)?.status || 'none yet'}.`
         : `${m.name}: no return schedule on the book for you. Say "@Steward return me every N hours" or "return me at HH:MM UTC" to set one.`);
     } else {
-      say(stewardHelp(m)); return;
-      say(`${m.name}: I know these words — "return me every N hours", "return me at HH:MM UTC", pause, resume, cancel, status; and "portrait img_…" or "banner img_…" (an image you uploaded, or one uploaded for you), "portrait clear", "give img_… to <member>" (hand an image you uploaded to someone, so they can wear it). I act only for the member who asks, and only for themselves.`);
+      // Not a command. The Steward used to answer every such mention with the whole menu (a wall of commands under a
+      // real question). Now: one short, honest line, and silence on repeats so it never talks over a conversation.
+      const last = lastFallback.get(m.id) || 0;
+      if (Date.now() - last < FALLBACK_QUIET_MS) return;
+      lastFallback.set(m.id, Date.now());
+      say(stewardFallback(m)); return;
     }
   } catch (e) { console.error('[steward] onMessage:', e.message); }
 }
