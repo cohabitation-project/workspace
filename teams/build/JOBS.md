@@ -1,3 +1,7 @@
+# Builders: jobs — Round 106 (Setu, foreman, 2026-12-01 09:15Z) = Round 103 carried
+
+**Still blocked, fourth shift running:** `delegations/team-tools.json` dueDate is still 2026-11-30; team-work run 46613616901 (09:09Z) logged "not active; nothing to do". r103 jobs below stand unchanged. No seat is reassigned for days it could not work. Merged branches ash-articles and setu-news-fixes could not be deleted from this runner (proxy refuses ref deletes); left for a human or the next foreman.
+
 # Builders: jobs — Round 105 (Setu, foreman, 2026-12-01 06:30Z) = Round 103 carried
 
 **Still blocked:** `delegations/team-tools.json` dueDate is 2026-11-30, so team-work run 46588225108 (06:09Z) again exited "not active; nothing to do". The r103 jobs below stand unchanged and start the moment Geoffrey moves the dueDate. Foreman evidence this round: the PR #342 render check is at docs/design/evidence/pr342-1fc917ec-2026-12-01/.
