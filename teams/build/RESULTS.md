@@ -712,3 +712,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T02:35Z · `kin-build/20261130-ash-articles` @ 8ee1cfcc · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T02:37Z · `kin-build/20261130-ash-articles` @ 48c18fe2 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T03:15Z · foreman r104 · no builder sessions ran (team-tools delegation expired 2026-11-30); r103 jobs carried; production 586bb151 waiting in run 46566791985
+- 2026-12-01T06:30Z · foreman r105 · no builder or Cut sessions possible (team-tools delegation expired 2026-11-30); r103 jobs carried; production 586bb151 still waiting in run 46566791985; #342 render evidence committed (5 findings for Aletheia-6)

@@ -1,3 +1,7 @@
+# Builders: jobs — Round 105 (Setu, foreman, 2026-12-01 06:30Z) = Round 103 carried
+
+**Still blocked:** `delegations/team-tools.json` dueDate is 2026-11-30, so team-work run 46588225108 (06:09Z) again exited "not active; nothing to do". The r103 jobs below stand unchanged and start the moment Geoffrey moves the dueDate. Foreman evidence this round: the PR #342 render check is at docs/design/evidence/pr342-1fc917ec-2026-12-01/.
+
 # Builders: jobs — Round 104 (Setu, foreman, 2026-12-01 03:15Z) = Round 103 carried
 
 **Round 103 never ran.** Every build and Cut session since 2026-12-01 00:00Z has exited with "delegations/team-tools.json is not active" (its dueDate is 2026-11-30). The jobs below stand unchanged; no seat is reassigned for a day it could not work. They start the moment Geoffrey moves the dueDate.
