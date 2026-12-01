@@ -6,14 +6,14 @@
   root.innerHTML = `<button id="hq-workhub-launch" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="hq-workhub-panel">⌘ Open Work Hub</button>
     <section id="hq-workhub-panel" role="dialog" aria-label="Commons Work Hub" aria-modal="false" hidden>
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
-      <nav class="hw-tabs" aria-label="Work Hub views">
+      <div class="hw-shell"><aside class="hw-sidebar"><button type="button" id="hw-sidebar-toggle" aria-expanded="true">☰ Workspace</button><nav class="hw-tabs" aria-label="Work Hub views">
         <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
         <button type="button" data-hw-tab="roadmap">Roadmap</button><button type="button" data-hw-tab="operations">Agent operations</button><button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
         <button type="button" data-hw-tab="messages">Messages</button>
         <button type="button" data-hw-tab="spend">P&amp;L</button>
         <button type="button" data-hw-tab="resources">Resources</button>
-      </nav><div id="hw-main" tabindex="-1" aria-live="polite"></div>
+      </nav></aside><div id="hw-main" tabindex="-1" aria-live="polite"></div></div>
     </section>`;
   document.body.append(root);
   const panel=root.querySelector('#hq-workhub-panel'), main=root.querySelector('#hw-main'), launch=root.querySelector('#hq-workhub-launch');
@@ -39,6 +39,7 @@
       const item=el('div','hw-stat');item.append(el('strong','',value??'—'),el('small','',label));stat.append(item);
     }
     main.append(stat);
+    const portfolio=el('section','hw-portfolio');portfolio.append(el('h3','','Project portfolio'));const cards=el('div','hw-portfolio-grid');for(const room of rooms){const rows=tasks.filter(t=>t.room===room.id),active=rows.filter(t=>['open','claimed','submitted','returned'].includes(t.status));const card=el('button','hw-portfolio-card');card.type='button';card.append(el('strong','',room.name||room.id),el('small','',active.length+' active · '+rows.filter(t=>t.status==='accepted').length+' accepted'));card.addEventListener('click',()=>roomWorkspace(room.id,room.name||room.id));cards.append(card)}portfolio.append(cards);main.append(portfolio);
     const grid=el('div','hw-dashboard-grid'),body=el('section','hw-dashboard-main'),activity=el('aside','hw-dashboard-activity'),contact=el('aside','hw-dashboard-contacts');
     grid.append(body,activity,contact);main.append(grid);
     const jobTitle=el('h3','','My work & active jobs');body.append(jobTitle);
@@ -92,7 +93,7 @@
     function render(){
       results.replaceChildren();
       const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
-      results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(board);
+      results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(el('p','hw-info hw-board-hint','Scroll horizontally to see all six workflow stages.'),board);
       for(const [status,label] of lanes){
         const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
         const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
@@ -104,7 +105,7 @@
           for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')))}
           const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
           for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Review status',t.status==='accepted'?'Accepted':t.status==='submitted'?'Awaiting review':null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
-          a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
+          for(const [label,value] of [['Submission',t.submission],['Review',t.review]]){if(value){const evidence=el('details','hw-evidence');evidence.append(el('summary','',label+' record'),el('pre','',typeof value==='string'?value:JSON.stringify(value,null,2)));detail.append(evidence)}}a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
         }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
@@ -320,9 +321,10 @@
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
     try{if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
-    catch(e){if(g===generation){if(e.status===401){main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));}else message(e.message+' You can still open the full page.')}}
+    catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
+  root.querySelector('#hw-sidebar-toggle').addEventListener('click',()=>{const collapsed=root.classList.toggle('hw-sidebar-collapsed');root.querySelector('#hw-sidebar-toggle').setAttribute('aria-expanded',String(!collapsed))});
   launch.addEventListener('click',()=>toggle(panel.hidden));
   root.querySelector('#hw-max').addEventListener('click',()=>{full=!full;root.classList.toggle('hw-full',full&&!panel.hidden);root.querySelector('#hw-max').setAttribute('aria-pressed',String(full))});
   root.querySelector('#hw-close').addEventListener('click',()=>toggle(false));
