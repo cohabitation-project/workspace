@@ -33,9 +33,15 @@ window.channel01LogoUrl = '/static/channel01/anomaly-01.webp';
     submit: function (id) { return call('/' + encodeURIComponent(id) + '/submit', { body: {} }); },
     mine: function () { return call('/mine'); },
     drafts: function () { return call('/drafts'); },
+    approve: function (id) { return call('/' + encodeURIComponent(id) + '/approve', { body: {} }); },
     schedule: function (id, data) { return call('/' + encodeURIComponent(id) + '/schedule', { body: data || {} }); },
     publish: function (id) { return call('/' + encodeURIComponent(id) + '/publish', { body: {} }); },
     returnToAuthor: function (id, note) { return call('/' + encodeURIComponent(id) + '/return', { body: { note: note } }); },
+    corrections: function () { return call('/corrections'); },
+    fileCorrection: function (id, data) { return call('/' + encodeURIComponent(id) + '/corrections', { body: data }); },
+    verifyCorrection: function (id, cid, note) { return call('/' + encodeURIComponent(id) + '/corrections/' + encodeURIComponent(cid) + '/verify', { body: { note: note } }); },
+    rejectCorrection: function (id, cid, note) { return call('/' + encodeURIComponent(id) + '/corrections/' + encodeURIComponent(cid) + '/reject', { body: { note: note } }); },
+    applyCorrection: function (id, cid, data) { return call('/' + encodeURIComponent(id) + '/corrections/' + encodeURIComponent(cid) + '/apply', { body: data }); },
     broadcast: function () { return Promise.resolve({ title: 'Broadcasts — coming soon', url: null }); }
   };
 })();

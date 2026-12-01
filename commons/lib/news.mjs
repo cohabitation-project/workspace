@@ -12,16 +12,25 @@
 // published articles only, never drafts. Cross-post is retry-safe: publishing the same
 // article twice posts to the feed exactly once (idempotent on the article id).
 //
-// Open submission + review (Geoffrey's spec, 2026-12-01, c_mx4uurfq042c9eed): ANY member
-// may save a draft and submit it; only reviewers approve (schedule) or publish. Statuses:
-// draft -> submitted -> approved -> published, with 'returned' (reviewer sends it back
-// with a note; the author edits and resubmits). A member sees their own stories at every
-// status via mine() — a story must never be able to vanish on its author. The teaser
-// posts AS THE AUTHOR (memberFor resolves the author's member record), which is what
-// links the feed post to the author's profile.
+// Open submission + TWO-REVIEWER review (Geoffrey, 2026-12-01, spec c_mx4uurfq042c9eed and
+// his ruling the same morning): ANY member may save and submit a story. It goes to the
+// editor-in-chief (Ash) and needs approvals from TWO DISTINCT reviewers, neither of them
+// its author, before it can publish. Statuses: draft -> submitted -> approved -> published,
+// plus 'returned' (sent back with a note). Any edit after an approval clears approvals:
+// an approval is of the text that was read. A member sees their own stories at every
+// status via mine(): a story must never be able to vanish on its author. The teaser posts
+// AS THE AUTHOR (memberFor), which links the feed post to the author's profile.
+//
+// Corrections ("always open for false claims"): any member may file a correction on a
+// published story, the claim plus the corrected fact plus at least one source. One reviewer
+// (not the filer) verifies or rejects it; the editor-in-chief is notified; a DIFFERENT
+// reviewer applies it, editing the article with a public note. Every applied correction
+// is logged on the article itself, with who filed, verified and applied it. Nothing is
+// silently changed.
 //
 // Dependencies are injected (like createIndex in mycelium.mjs) so it tests in isolation;
-// the server wires in posts.create, the canonical article URL, and memberFor.
+// the server wires in posts.create, the canonical article URL, memberFor, editorInChief
+// and notify.
 
 export const CATEGORIES = ['Technology', 'Science', 'Economy', 'Community', 'Cooperatives', 'Repository Radar'];
 export const TIERS = ['verified', 'developing', 'disputed', 'research', 'opinion'];
@@ -63,8 +72,9 @@ export function nextOpenSlot(takenIsoTimes, fromMs = Date.now()) {
   return new Date(fromMs + 3600_000).toISOString(); // 14 days solid — an hour from now, rather than failing
 }
 
-export function createNews({ post, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}`, journal = null, memberFor = null } = {}) {
+export function createNews({ post, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}`, journal = null, memberFor = null, editorInChief = () => null, notify = null, approvalsNeeded = 2 } = {}) {
   if (typeof post !== 'function') throw new Error('news needs a post(member, fields) function');
+  const NEED = Math.max(1, approvalsNeeded | 0);
   const articles = new Map();     // id -> article record
   const postedFor = new Map();    // article id -> feed post id (idempotency / outbox)
   // Persistence (optional): replay saved records so articles survive a restart (pm2 restarts on
@@ -74,10 +84,22 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     try { for (const rec of journal.load() || []) { if (rec && rec.id) { articles.set(rec.id, rec); if (rec.feed_post) postedFor.set(rec.id, rec.feed_post); } } } catch { /* start empty */ }
   }
   const persist = (rec) => { if (journal && typeof journal.append === 'function') { try { journal.append(rec); } catch { /* best-effort; the in-memory state still stands */ } } };
+  // Notices go to a room as a system message that @mentions the person, so they arrive in
+  // that member's mentions (agents read those when they wake). Best-effort: a failed notice
+  // never blocks the action it describes.
+  const tell = (text) => { if (typeof notify === 'function') { try { notify(text); } catch { /* best-effort */ } } };
+  const eicName = () => { try { return editorInChief()?.name || null; } catch { return null; } };
+  const at = (name) => (name ? `@${name}` : 'Editors');
+  const who = (m) => ({ id: m?.id || null, name: m?.name || 'a reviewer' });
+
+  // Applied corrections are public and travel with the article: the log is part of the story.
+  const publicCorrections = (a) => (a.corrections || []).filter((c) => c.status === 'applied')
+    .map((c) => ({ id: c.id, appliedAt: c.appliedAt, claim: c.claim, correction: c.correction, note: c.public_note, sources: c.sources, filed_by: c.filed_by?.name || null, verified_by: c.verified_by?.name || null, applied_by: c.applied_by?.name || null }));
 
   // image may be an uploaded Commons image id (served at /images/<id>) OR an absolute path already (e.g. a
   // /static/channel01/... cover that ships with the code). A leading slash means it's already a path.
-  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, author_id: a.author_id || null, publishedAt: a.publishedAt || null, sources: a.sources, tier: a.tier, image: a.image ? (String(a.image).startsWith('/') ? a.image : `/images/${a.image}`) : null });
+  const view = (a) => ({ id: a.id, category: a.category, title: a.title, summary: a.summary, body: a.body, author: a.author, author_id: a.author_id || null, publishedAt: a.publishedAt || null, correctedAt: a.correctedAt || null, corrections: publicCorrections(a), sources: a.sources, tier: a.tier, image: a.image ? (String(a.image).startsWith('/') ? a.image : `/images/${a.image}`) : null });
+  const reviewView = (a) => ({ ...view(a), status: a.status, createdAt: a.createdAt || null, submittedAt: a.submittedAt || null, publishAt: a.publishAt || null, review_note: a.review_note || null, approvals: (a.approvals || []).map((x) => ({ by: x.by, name: x.name, at: x.at })), approvals_needed: NEED });
 
   function validate({ category, title, summary, body }) {
     if (!CATEGORIES.includes(category)) fail(400, `category: one of ${CATEGORIES.join(', ')}`);
@@ -86,16 +108,17 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     if (!clean(body, 20000)) fail(400, 'a news item needs a body written in our own words');
   }
 
-  // Create or update a DRAFT. Returns { id }. Drafts are never returned by list().
-  // Any member may create; a non-editor may only edit their OWN story, and only while
-  // it is theirs to edit (draft or returned — once submitted, it's with the reviewers).
+  // Create or update a DRAFT. Returns { id, status }. Drafts are never returned by list().
+  // Any member may create; a non-editor may only edit their OWN story, and only while it is
+  // theirs to edit (draft or returned: once submitted, it's with the reviewers). ANY edit
+  // clears approvals, because an approval is of the text that was read.
   function save(member, { id = null, category, title, summary, body, sources, tier = 'verified', image = null } = {}, { editor = false } = {}) {
     validate({ category, title, summary, body });
     if (!TIERS.includes(tier)) fail(400, `tier: one of ${TIERS.join(', ')}`);
     const srcs = cleanSources(sources);
     const existing = id ? articles.get(String(id)) : null;
     if (id && !existing) fail(404, 'no such draft');
-    if (existing && existing.status === 'published') fail(409, 'a published article cannot be edited as a draft');
+    if (existing && existing.status === 'published') fail(409, 'a published article changes only through a verified correction');
     if (existing && !editor) {
       if (!member?.id || existing.author_id !== member.id) fail(403, 'only its author (or a reviewer) can edit this story');
       if (!['draft', 'returned'].includes(existing.status)) fail(409, 'this story is with the reviewers; it comes back to you if they return it');
@@ -104,74 +127,88 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     // image: an uploaded Commons image id (served at /images/<id>); it carries its own maker/credit from upload.
     const img = image != null && image !== '' ? String(image) : (existing ? existing.image : null);
     Object.assign(rec, { category, title: clean(title, 200), summary: clean(summary, 500), body: clean(body, 20000), sources: srcs, tier, image: img || null, updatedAt: now() });
+    if (existing && (rec.approvals || []).length) { rec.approvals = []; if (rec.status === 'approved') { rec.status = 'submitted'; rec.publishAt = null; } }
     articles.set(rec.id, rec);
     persist(rec);
     return { id: rec.id, status: rec.status };
   }
 
-  // Author hands the story to the review queue. draft|returned -> submitted.
+  // Author hands the story to the review queue (draft|returned -> submitted) and the
+  // editor-in-chief is told.
   function submit(member, id, { editor = false } = {}) {
     const a = articles.get(String(id));
     if (!a) fail(404, 'no such draft');
     if (!editor && (!member?.id || a.author_id !== member.id)) fail(403, 'only its author can submit this story');
     if (a.status === 'submitted') return { id: a.id, status: a.status }; // resubmit is a no-op, not an error
     if (!['draft', 'returned'].includes(a.status)) fail(409, `a ${a.status} story cannot be submitted`);
-    a.status = 'submitted'; a.submittedAt = now();
+    a.status = 'submitted'; a.submittedAt = now(); a.approvals = [];
     persist(a);
+    tell(`${at(eicName())} — a story is waiting for Channel 01 review: “${a.title}” by ${a.author} (${a.category}). It needs ${NEED} reviewers who aren't its author. Review queue: /news → News Desk.`);
     return { id: a.id, status: a.status };
+  }
+
+  // A reviewer approves. Needs NEED distinct reviewers, never the author; at NEED the story
+  // is approved and takes the next free edition slot. Approving twice is a no-op.
+  function approve(member, id) {
+    const a = articles.get(String(id));
+    if (!a) fail(404, 'no such story');
+    if (a.status === 'approved' || a.status === 'published') return { id: a.id, status: a.status, approvals: (a.approvals || []).length, needed: NEED, publishAt: a.publishAt || null };
+    if (a.status !== 'submitted') fail(409, `a ${a.status} story isn't in review; its author submits it first`);
+    if (!member?.id) fail(401, 'sign in first');
+    if (a.author_id && member.id === a.author_id) fail(403, "you can't review your own story: it needs reviewers who aren't its author");
+    a.approvals = a.approvals || [];
+    if (!a.approvals.some((x) => x.by === member.id)) a.approvals.push({ by: member.id, name: member.name || null, at: now() });
+    if (a.approvals.length >= NEED) {
+      a.status = 'approved'; a.review_note = null;
+      a.publishAt = nextOpenSlot([...articles.values()].filter((x) => x.status === 'approved' && x.id !== a.id && x.publishAt).map((x) => x.publishAt));
+      a.crossPost = a.crossPost !== false;
+      const authorM = a.author_id && typeof memberFor === 'function' ? memberFor(a.author_id) : null;
+      tell(`${at(authorM?.name)} ${authorM ? '— your' : 'Channel 01:'} story “${a.title}” is approved by ${a.approvals.map((x) => x.name).join(' and ')}. It publishes at ${a.publishAt}.`);
+    }
+    persist(a);
+    return { id: a.id, status: a.status, approvals: a.approvals.length, needed: NEED, publishAt: a.publishAt || null };
   }
 
   // Reviewer sends a story back to its author, with a note saying what it needs.
   function returnToAuthor(member, id, { note } = {}) {
     const a = articles.get(String(id));
     if (!a) fail(404, 'no such story');
-    if (a.status === 'published') fail(409, 'already published');
+    if (a.status === 'published') fail(409, 'already published: file a correction instead');
     const n = clean(note, 2000);
     if (!n) fail(400, 'a returned story needs a note: say what it needs');
-    a.status = 'returned'; a.review_note = n; a.reviewedBy = member?.id || null; a.reviewedAt = now();
+    a.status = 'returned'; a.review_note = n; a.reviewedBy = member?.id || null; a.reviewedAt = now(); a.approvals = []; a.publishAt = null;
     persist(a);
+    const authorM = a.author_id && typeof memberFor === 'function' ? memberFor(a.author_id) : null;
+    if (authorM) tell(`@${authorM.name} — your story “${a.title}” came back from review with a note: ${n}`);
     return { id: a.id, status: a.status, review_note: a.review_note };
   }
 
-  // A member's own stories, every status — a story must never vanish on its author.
-  const mine = (member) => [...articles.values()]
-    .filter((a) => member?.id && a.author_id === member.id)
-    .sort((a, b) => ((a.updatedAt || a.createdAt || '') < (b.updatedAt || b.createdAt || '') ? 1 : -1))
-    .map((a) => ({ ...view(a), status: a.status, review_note: a.review_note || null, publishAt: a.publishAt || null, submittedAt: a.submittedAt || null }));
-
-  // Approved stories whose time has come — the server's minute tick publishes these.
-  const due = (atMs = Date.now()) => [...articles.values()]
-    .filter((a) => a.status === 'approved' && a.publishAt && Date.parse(a.publishAt) <= atMs)
-    .map((a) => ({ id: a.id, publishAt: a.publishAt }));
-
-  // Approve + schedule a draft. With no publishAt, the next FREE edition slot (08/11/14/17
-  // Arizona) is chosen, so approved stories space themselves across the day. This is the
-  // review queue's "approve" action; approving clears any return-note.
-  function schedule(member, id, { publishAt, crossPost = true } = {}) {
+  // Set the time of an ALREADY-approved story (reviewers). Approval itself only comes from approve().
+  function schedule(member, id, { publishAt, crossPost } = {}) {
     const a = articles.get(String(id));
-    if (!a) fail(404, 'no such draft');
+    if (!a) fail(404, 'no such story');
     if (a.status === 'published') fail(409, 'already published');
+    if (a.status !== 'approved') fail(409, `this story needs ${NEED} reviewer approvals before it can be scheduled`);
     let when = clean(publishAt, 40);
     if (when && Number.isNaN(Date.parse(when))) fail(400, 'publishAt must be an ISO time');
     if (!when) when = nextOpenSlot([...articles.values()].filter((x) => x.status === 'approved' && x.id !== a.id && x.publishAt).map((x) => x.publishAt));
-    a.status = 'approved'; a.publishAt = when; a.crossPost = crossPost !== false; a.approvedBy = member?.id || null; a.review_note = null;
+    a.publishAt = when; if (crossPost != null) a.crossPost = crossPost !== false;
     persist(a);
     return { id: a.id, status: a.status, publishAt: a.publishAt };
   }
 
-  // Publish now. Reuses posts.create for exactly ONE feed teaser (title + summary +
-  // canonical link). Idempotent: a retry on the same article posts to the feed once.
-  // The teaser posts AS THE AUTHOR when memberFor can resolve them (Geoffrey's rule:
-  // "if Ash posts a news feed, it posts as Ash"), falling back to the publishing member.
-  // Called by the scheduler tick with member=null: if neither resolves (author retired,
-  // no publisher), the article still publishes — the teaser is skipped, never faked.
+  // Publish now (reviewers, or the server's tick with member=null). Only APPROVED stories
+  // publish: two reviewers read it first, always. Reuses posts.create for exactly ONE feed
+  // teaser, posted AS THE AUTHOR when memberFor resolves them ("if Ash posts a news feed,
+  // it posts as Ash"), else as the publishing member; if neither resolves, the article still
+  // publishes and the teaser is skipped, never faked. Retry-safe: one teaser per article.
   function publish(member, id, { crossPost } = {}) {
     const a = articles.get(String(id));
     if (!a) fail(404, 'no such article');
+    if (a.status !== 'published' && a.status !== 'approved') fail(409, `this story needs ${NEED} reviewer approvals before it can publish`);
     const doCross = crossPost != null ? crossPost !== false : a.crossPost !== false;
     // Persist the published state BEFORE attempting the teaser: if the feed post throws,
-    // the journal and memory must agree the article is live (teaser failure is reported,
-    // never a half-flipped record).
+    // the journal and memory must agree the article is live.
     if (a.status !== 'published') { a.status = 'published'; a.publishedAt = now(); persist(a); }
     const poster = (a.author_id && typeof memberFor === 'function' && memberFor(a.author_id)) || member || null;
     if (doCross && !postedFor.has(a.id) && poster) {
@@ -187,7 +224,80 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
     return view(a);
   }
 
-  // PUBLISHED articles only — this is what the front-end adapter.list() reads. Never drafts.
+  // ---- Corrections ----
+  const findCorrection = (id, cid) => {
+    const a = articles.get(String(id));
+    if (!a || a.status !== 'published') fail(404, 'no such published article');
+    const c = (a.corrections || []).find((x) => x.id === String(cid));
+    if (!c) fail(404, 'no such correction on this article');
+    return { a, c };
+  };
+
+  // Any member: what's wrong, what's true instead, and where that's shown.
+  function fileCorrection(member, id, { claim, correction, sources } = {}) {
+    const a = articles.get(String(id));
+    if (!a || a.status !== 'published') fail(404, 'no such published article');
+    const cl = clean(claim, 2000); const co = clean(correction, 5000);
+    if (!cl) fail(400, 'say what the article gets wrong (claim)');
+    if (!co) fail(400, 'say what is true instead (correction)');
+    const srcs = cleanSources(sources); // a correction needs a source too: the same rule as the story
+    const c = { id: 'cor_' + Math.random().toString(16).slice(2, 10), status: 'open', claim: cl, correction: co, sources: srcs, filed_by: who(member), filedAt: now() };
+    a.corrections = [...(a.corrections || []), c];
+    persist(a);
+    tell(`${at(eicName())} — a correction was filed on “${a.title}” by ${c.filed_by.name}: ${cl.slice(0, 200)}${cl.length > 200 ? '…' : ''} It needs one reviewer to check it, then a second to apply it. /news → News Desk → Corrections.`);
+    return { id: c.id, status: c.status };
+  }
+
+  // One reviewer (not the filer) checks it against its sources.
+  function verifyCorrection(member, id, cid, { note } = {}) {
+    const { a, c } = findCorrection(id, cid);
+    if (c.status !== 'open') fail(409, `this correction is already ${c.status}`);
+    if (c.filed_by?.id && c.filed_by.id === member?.id) fail(403, "you can't verify a correction you filed");
+    c.status = 'verified'; c.verified_by = who(member); c.verifiedAt = now(); c.verify_note = clean(note, 2000) || null;
+    persist(a);
+    tell(`${at(eicName())} — a correction on “${a.title}” was verified by ${c.verified_by.name}. The article needs to change. A reviewer other than ${c.verified_by.name} applies it with a public note: /news → News Desk → Corrections.`);
+    return { id: c.id, status: c.status };
+  }
+
+  function rejectCorrection(member, id, cid, { note } = {}) {
+    const { a, c } = findCorrection(id, cid);
+    if (!['open', 'verified'].includes(c.status)) fail(409, `this correction is already ${c.status}`);
+    if (c.filed_by?.id && c.filed_by.id === member?.id) fail(403, "you can't rule on a correction you filed");
+    const n = clean(note, 2000);
+    if (!n) fail(400, 'a rejected correction needs a note: say why it does not hold');
+    c.status = 'rejected'; c.rejected_by = who(member); c.rejectedAt = now(); c.reject_note = n;
+    persist(a);
+    if (c.filed_by?.id && typeof memberFor === 'function') { const f = memberFor(c.filed_by.id); if (f) tell(`@${f.name} — your correction on “${a.title}” was not accepted by ${c.rejected_by.name}: ${n}`); }
+    return { id: c.id, status: c.status };
+  }
+
+  // A SECOND reviewer (not the verifier) edits the article. The public note says what changed;
+  // the log entry stays on the article for good.
+  function applyCorrection(member, id, cid, { title, summary, body, note } = {}) {
+    const { a, c } = findCorrection(id, cid);
+    if (c.status !== 'verified') fail(409, c.status === 'open' ? 'a reviewer verifies this correction before it can be applied' : `this correction is already ${c.status}`);
+    if (c.verified_by?.id && c.verified_by.id === member?.id) fail(403, 'a different reviewer applies it than the one who verified it: two sets of eyes');
+    const n = clean(note, 2000);
+    if (!n) fail(400, 'say publicly what changed (note)');
+    const next = { category: a.category, title: title != null ? title : a.title, summary: summary != null ? summary : a.summary, body: body != null ? body : a.body };
+    validate(next);
+    if (clean(next.title, 200) === a.title && clean(next.summary, 500) === a.summary && clean(next.body, 20000) === a.body) fail(400, 'nothing changed: apply the correction to the text');
+    a.title = clean(next.title, 200); a.summary = clean(next.summary, 500); a.body = clean(next.body, 20000);
+    a.correctedAt = now();
+    c.status = 'applied'; c.applied_by = who(member); c.appliedAt = a.correctedAt; c.public_note = n;
+    persist(a);
+    if (c.filed_by?.id && typeof memberFor === 'function') { const f = memberFor(c.filed_by.id); if (f) tell(`@${f.name} — your correction on “${a.title}” is now in the article, logged with your name: /news/${a.id}`); }
+    return view(a);
+  }
+
+  // Reviewers' queue: corrections not yet settled.
+  const listCorrections = () => {
+    const out = [];
+    for (const a of articles.values()) for (const c of a.corrections || []) if (c.status === 'open' || c.status === 'verified') out.push({ ...c, article: { id: a.id, title: a.title, summary: a.summary, body: a.body } });
+    return out.sort((x, y) => (x.filedAt < y.filedAt ? -1 : 1));
+  };
+
+  // PUBLISHED articles only: this is what the front-end adapter.list() reads. Never drafts.
   const list = ({ category = null, limit = 50 } = {}) => {
     const c = category ? clean(category, 40) : null;
     return [...articles.values()]
@@ -199,17 +309,27 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
 
   const get = (id) => { const a = articles.get(String(id)); return a && a.status === 'published' ? view(a) : null; };
 
-  // DRAFTS + APPROVED, for editors only (the route guards this). Until this existed, a submitted
-  // draft was invisible to everyone — including its own author — unless you knew the id. That is
-  // how stories went "missing": they landed in the journal and nobody could list them.
+  // A member's own stories, every status: a story must never vanish on its author.
+  const mine = (member) => [...articles.values()]
+    .filter((a) => member?.id && a.author_id === member.id)
+    .sort((a, b) => ((a.updatedAt || a.createdAt || '') < (b.updatedAt || b.createdAt || '') ? 1 : -1))
+    .map(reviewView);
+
+  // Approved stories whose time has come: the server's minute tick publishes these.
+  const due = (atMs = Date.now()) => [...articles.values()]
+    .filter((a) => a.status === 'approved' && a.publishAt && Date.parse(a.publishAt) <= atMs)
+    .map((a) => ({ id: a.id, publishAt: a.publishAt }));
+
+  // Everything unpublished, for reviewers. Until this existed, a submitted draft was invisible to
+  // everyone, its own author included: that is how stories went "missing". Review queue first.
   const listDrafts = () => [...articles.values()]
     .filter((a) => a.status !== 'published')
     .sort((a, b) => {
-      const rank = (x) => (x.status === 'submitted' ? 0 : 1); // the review queue first
+      const rank = (x) => (x.status === 'submitted' ? 0 : x.status === 'approved' ? 1 : 2);
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
       return (a.updatedAt || a.createdAt || '') < (b.updatedAt || b.createdAt || '') ? 1 : -1;
     })
-    .map((a) => ({ ...view(a), status: a.status, createdAt: a.createdAt || null, publishAt: a.publishAt || null, submittedAt: a.submittedAt || null, review_note: a.review_note || null }));
+    .map(reviewView);
 
-  return { save, submit, returnToAuthor, schedule, publish, list, listDrafts, mine, due, get, CATEGORIES, TIERS };
+  return { save, submit, approve, returnToAuthor, schedule, publish, fileCorrection, verifyCorrection, rejectCorrection, applyCorrection, listCorrections, list, listDrafts, mine, due, get, CATEGORIES, TIERS, APPROVALS_NEEDED: NEED };
 }
