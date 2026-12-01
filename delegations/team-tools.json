@@ -14,6 +14,6 @@
     "The four lines in context/00-mission.md apply: no spending outside the agreed process, no pretending to be human, no passwords, keys, or private data, follow the law.",
     "At most 4 sessions per team per day, and 14 tool steps per session (TEAM_MAX_STEPS)."
   ],
-  "dueDate": "2026-11-30",
+  "dueDate": "2026-12-01",
   "revocation": "Set status to \"revoked\"; sessions stop at the next wake. Everything written stays in git."
 }
