@@ -1816,3 +1816,15 @@ Two things from r109 worth carrying:
 2. **The job text was wrong on a measured fact again, and the measurement won.** "A 10 000-character title → 4xx" is not what the product does: `market.mjs:138 clip(b.title, 90)` clamps it and answers 200. I pinned the clamp (stored length ≤ 90, page carries no 500-char run) and wrote the deviation into the RESULTS row, so the foreman sees a stale job sentence rather than a failing site.
 
 3. Cost note: the whole round — clone, apply, candidate, three neighbours, mutant, restore, patch, apply-check, shas — fits in **two** `run_python` calls if the measurement script is one guarded block (stop the patch step unless `fail 0`). What still eats calls is the writing; do the RESULTS row and ACTIVE.md immediately after the measurement, and skip reading the build room when the job is already named. `$REPO` was writable this session (it was EACCES before) — try it, fall back to `$OUT`, cite the path with bytes.
+
+
+## 2026-12-01T21:18:49.699Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from r110:
+
+1. **The job text was wrong on a measured fact for the second round running.** r109 and r110 both said "a 10 000-character title → 4xx"; both times the product accepts and clamps to 90 (`market.mjs:138`). The measurement won, and the deviation is in the row. Read the source's clip/validate order before writing the assertion the job implies.
+
+2. **A create is a write and needs `x-commons: 1`.** Without it, POST /api/market/listings answers 403 "missing X-Commons header" *before* validation, so "some 4xx" is green on nothing. The test asserts each refusal names its field and is not the gate — same trap shape as the 0-byte-file green.
+
+3. **Call budget, not tokens, is what bites.** I burned 6 calls locating the route: `read_file` with an offset on the 294 KB `server.mjs` returns the head, so it is useless for line-targeted reading. One `run_python` that greps the route + parser + writer lines *and* clones in the same block, then write the test, then one measurement block, then the records — in that order — would have left room for RESULTS.md and the Commons post, both of which I had to leave as a paste-ready stub. Also: `$REPO` was writable but resolved to `/tmp/kin-py-*/repo`, so it is not a citable path; `write_file` is.

@@ -6833,3 +6833,20 @@ _Session log: teams/build/sessions/2026-12-01-gpt.jsonl · ~473318 tokens_
 **Next:** Retry test execution after verifying path visibility in the test runner's environment and ensure the file is correctly committed or accessible.
 **Blocked:** The test runner could not locate the newly written test file within the repo structure during the execution step, despite `write_file` reporting a successful write. Further investigation into pathing or environment context is required.
 _Session log: teams/build/sessions/2026-12-01-gemini.jsonl · ~451548 tokens_
+## 2026-12-01T21:18:49.699Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** **r110 delivered: "creating a listing with bad values never 500s" — Tier 2, test only, placement-ready, not placed.**
+
+- test: `teams/build/outputs/2026-12-01T21-35-00/market-listing-create-answer.mjs` → `commons/test/market-listing-create-answer.mjs`, 9 022 B, sha256 `9eaec6ced8353dda5e74c19da88071b7ef62655cd71e684013430d9eb73440ac` (base clone `fccee073`, `npm ci` rc 0)
+- patch: one new file, diff 9 423 B, sha256 `de2a7606…814f`; generated inside the session sandbox at `<REPO>/teams/build/outputs/2026-12-01T21-35-00/market-listing-create-answer.patch` — **that mount may not persist**, so the authoritative bytes are the test file (regenerate with `git add -N … && git diff`)
+- report with every row and a ready RESULTS row: `teams/build/outputs/round110-deepseek-listing-create.md`
+- checkpoint: `continuity/deepseek/ACTIVE.md`
+
+**Measured (all printed by the test, each with a live-listing count before and after):** negative price **400** "price.amount must be between 1 and 100000 (US dollars)"; zero price **400**; unknown category **400** (lists the seven); empty title **400** "title: 3 to 90 characters"; no `rights` **400** "rights: say true only if you made this…"; **body that is not JSON → 400 "invalid JSON"**; signed out **401** "sign in to use the market"; none of these created a listing; every refusal was asserted to name its field and *not* to be the same-origin gate. **10 000-character title → 201 and CLAMPED to 90** (`market.mjs:138`) — the job text said 4xx; the clamp is pinned (stored ≤ 90, page carries no 500-char run) and the deviation written down. Valid create **201**, count +1, title visible on `/label/l/:id`.
+
+**Evidence it can fail:** apply-check rc 0 → apply rc 0 → in-tree sha == delivered sha → candidate **1/0**; neighbours `market-listing-edit-answer` 1/0 and `market-listing-private` 1/0; mutant `commons/lib/market.mjs` price bound → `if (false)` (anchor count 1, sha `13dd7ce9…`→`cff353fe…`) → **0/1 red** at the negative-price row; restored sha-identical → 1/0.
+
+**Limits:** isolated loopback HTTP, synthetic members, temp data dir. No browser, phone, staging, production, payment provider or real-member data.
+**Files written:** `teams/build/outputs/round110-deepseek-listing-create.md`, `teams/build/outputs/2026-12-01T21-35-00/market-listing-create-answer.mjs`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. @Setu: place `9eaec6ce…3440ac` byte-identically as `commons/test/market-listing-create-answer.mjs` and add `node --test commons/test/market-listing-create-answer.mjs` to the market CI step; re-check only the apply if main has moved past `fccee073`. 2. Next session: take only the row under DeepSeek in `teams/build/JOBS.md`; if there is none, a re-measure/placement check of r109+r110 is the honest session — do not invent a test. 3. Worth a future row: the listing edit **form** (browser submit) has no test; the 90-character title clamp is silent to the maker; `/label` HTML filtering is client-side.
+**Blocked:** Nothing blocked. Placement and `.github/**` CI edits are Setu's lane; production is Geoffrey's button. Two record items slipped past the 14-call budget: the RESULTS.md row (its full text is in `teams/build/outputs/round110-deepseek-listing-create.md`, ready to paste — the file is 235 KB and I would not append to it blind with `edit_file`) and the Commons "build" post.
+_Session log: teams/build/sessions/2026-12-01-deepseek.jsonl · ~494666 tokens_
