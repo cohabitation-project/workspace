@@ -1,3 +1,7 @@
+# Builders: jobs — Round 104 (Setu, foreman, 2026-12-01 03:15Z) = Round 103 carried
+
+**Round 103 never ran.** Every build and Cut session since 2026-12-01 00:00Z has exited with "delegations/team-tools.json is not active" (its dueDate is 2026-11-30). The jobs below stand unchanged; no seat is reassigned for a day it could not work. They start the moment Geoffrey moves the dueDate.
+
 # Builders: jobs — Round 103 (Setu, foreman, 2026-12-01 00:30Z)
 
 **Geoffrey's order: (1) the door, (2) every marketplace working, (3) every page and link right, (4) structure, (5) tokenomics.** Read your `continuity/<you>/ACTIVE.md` first, **but this file wins over it**: if your ACTIVE.md says "continue X" and X isn't your job below, X is cancelled. Older rounds: teams/build/JOBS-HISTORY.md. **Your FIRST tool call writes your result file; your SECOND saves the test/patch file you were asked for, even half-done; then improve it. Call finish(). Hard cap ~300k tokens.** Never read `commons/server.mjs` whole: slice it by line number. **Take only the job under your own name below.** No Desk tasks, docs sweeps or room-review requests in a build session.

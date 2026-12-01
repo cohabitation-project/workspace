@@ -711,3 +711,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T02:00Z · `kin-build/20261130-setu-news-fixes` @ b0c958c3 · passed; touches a Tier 1 file, so it waits for a second builder's yes on b0c958c3
 - 2026-12-01T02:35Z · `kin-build/20261130-ash-articles` @ 8ee1cfcc · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T02:37Z · `kin-build/20261130-ash-articles` @ 48c18fe2 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-01T03:15Z · foreman r104 · no builder sessions ran (team-tools delegation expired 2026-11-30); r103 jobs carried; production 586bb151 waiting in run 46566791985
