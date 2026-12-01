@@ -6,4 +6,7 @@
 Seed two software listings before server boot (`mit` and `all-rights`) and two art listings before boot (Zebra then Apple). For both guest and signed-in buyer, measure `lic=open` and `lic=other` filtering, malformed licence response, Art `sort=title` ordering (Apple before Zebra), and valid responses for `sort=maker` and `sort=junk`. Run alongside `market-cat-pages-answer.mjs` and `market-filters-answer.mjs`; in an isolated clone, make the `lic=open` source predicate ignore the query and prove the new test fails; create a unified patch, clean-base apply-check, and record exact hashes.
 
 ## Evidence
-None yet. No runtime result, mutant, neighbour, patch, or staging/production check is claimed in this started report. Continue using the exact assigned contract; synthetic fixtures only.
+None yet. No runtime result, mutant, neighbour, patch, or staging/production check is claimed. Continue using the exact assigned contract; synthetic fixtures only.
+
+## Round 110 continuation
+Continuing the carried assignment. The existing candidate was explicitly a scaffold (`assert.ok(true)`) and is not verification evidence. I am replacing it with executable assertions and will record only measurements actually performed. This remains a Tier 2 test-only job; no source fix or live behavior is implied.
