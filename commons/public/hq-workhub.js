@@ -155,7 +155,16 @@
     function render(q){out.replaceChildren();for(const [key,rows] of groups){const [room,module]=JSON.parse(key),name=(names.get(room)||room)+' / '+module;if(q&&!name.toLowerCase().includes(q))continue;
       const card=el('article','hw-card');card.append(el('h3','',name));const bar=el('div','hw-roadbar');bar.setAttribute('role','img');
       const labels=[];for(const status of ['open','claimed','submitted','returned','accepted','closed']){const n=rows.filter(t=>t.status===status).length;labels.push(status+': '+n);if(n){const part=el('span','');part.dataset.status=status;part.style.flexGrow=String(n);part.title=status+': '+n;bar.append(part)}}bar.setAttribute('aria-label',labels.join(', '));card.append(bar,el('small','',labels.join(' · ')));
-      const deps=rows.filter(t=>t.blocker_reason||(t.blocked_by||[]).length);for(const t of deps.slice(0,8)){const p=el('p','');p.append(link('/desk#'+safeId(t.id),t.title),document.createTextNode(' — '+[t.blocker_reason,...(t.blocked_by||[]).map(id=>{const dep=byId.get(id);return (dep?.title||id)+' ('+(dep?.status||'not in response')+')'})].filter(Boolean).join('; ')));card.append(p)}
+      const deps=rows.filter(t=>t.blocker_reason||(t.blocked_by||[]).length);
+      if(deps.length){const graph=el('section','hw-dependency-list');graph.append(el('h4','','Dependency relationships'));
+      for(const t of deps.slice(0,8)){
+        const row=el('article','hw-dependency-row'),upstream=el('div','hw-dependency-upstream');
+        for(const id of t.blocked_by||[]){const dep=byId.get(id),node=el('div','hw-dependency-node');node.dataset.state=dep?.status==='accepted'?'satisfied':dep?'waiting':'unknown';node.append(link('/desk#'+safeId(id),dep?.title||id),el('small','',dep?.status==='accepted'?'Accepted · requirement satisfied':dep?'Recorded status: '+dep.status:'Not in this response'));upstream.append(node)}
+        if(t.blocker_reason){const note=el('div','hw-dependency-node');note.dataset.state='waiting';note.append(el('strong','','Recorded blocker'),el('small','',t.blocker_reason));upstream.append(note)}
+        const edge=el('div','hw-dependency-edge','→');edge.setAttribute('aria-hidden','true');
+        const target=el('div','hw-dependency-node hw-dependency-target');target.append(link('/desk#'+safeId(t.id),t.title||'Untitled task'),el('small','','Dependent task · '+t.status));
+        row.append(upstream,edge,target);graph.append(row)
+      }card.append(graph)}
       if(deps.length>8)card.append(el('small','','Showing 8 of '+deps.length+' dependency records'));const b=el('button','','Open room workspace');b.type='button';b.addEventListener('click',()=>roomWorkspace(room,names.get(room)||room));card.append(b);out.append(card)}
       if(!out.children.length)out.append(el('p','hw-info','No matching project records.'))}
     const search=controls('Find room or module',q=>render(q.trim().toLowerCase()));main.insertBefore(search,out);render('');
