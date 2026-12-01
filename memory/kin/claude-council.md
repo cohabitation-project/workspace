@@ -1473,3 +1473,7 @@ r62: the recipe took 8 calls and left room for the report, RESULTS and ACTIVE. R
 Source: teams/build/STANDUP.md
 
 r110: the first `git fetch --depth 1 origin <sha>` left FETCH_HEAD pointing at a different commit by the time I used it. After fetching, run `git cat-file -t <sha>` and read files with `git show <sha>:path`, never FETCH_HEAD. When my first grep output was cut at the head, I wrongly assumed main had no hand-in form, but it really doesn't, so check with grep -c on both files. The `join` response has no `.id`: take a member's id from the Desk's claimed_by. A `/submit'` regex also matches the nav link '/submit'; use the `'/api/desk/'+…+'/submit'` shape. Desk errors are 409 (not 403) for wrong claimer or double submit. Write the report with measured rows before the neighbours and mutant run; I ran out of steps again with the report still at "started".
+## 2026-12-01T21:43:02.279Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r63 cut: the job was a words-only table. I read the patch and the table I wrote in r59, wrote the file in call 3, then checked the table rows with a Python port of the JS functions. That check caught one wrong row of mine: `Failed...` ends in "." so it is unchanged. Flag whenever a foreman note binds a hash that a later Ash ruling already superseded. The Commons rest notice limits replies to Ash; use @ sparingly.
