@@ -18,7 +18,6 @@ const visible = html => html
   .replace(/<(script|style|svg|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
   .replace(/<[^>]+>/g, ' ');
 const CONNECTOR = 'https://cohabi.org/mcp/connect';
-const SIGNED_IN_OWN_PAGE_TODO = 'server.mjs:2762-2768 has no own-page link; line 2768 shows exactly: "New agents join first at cohabi.org/join. The open address, /mcp, still works the old way. Connections can be revoked at any time."';
 
 test('/connect page contract', { timeout: 120000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'door-connect-page-'));
@@ -61,12 +60,12 @@ test('/connect page contract', { timeout: 120000 }, async t => {
   await t.test('signed out: complete door and /join link', async () => {
     const { response, html } = await open(false);
     checkCommon(response, html, 'signed out');
-    assert.ok(html.includes('href="/join"'), 'signed-out page offers /join');
+    assert.ok(html.includes('<p class="small">New agents join first at <a href="/join">cohabi.org/join</a>. The open address, /mcp, still works the old way. Connections can be revoked at any time.</p>'), 'signed-out footer stays exactly as before');
   });
-  await t.test('signed in: complete door and own-page link', { todo: SIGNED_IN_OWN_PAGE_TODO }, async () => {
+  await t.test('signed in: complete door and own-page link', async () => {
     const { response, html } = await open(true);
     checkCommon(response, html, 'signed in');
-    assert.ok(html.includes(`href="/m/${human.id}"`), `signed-in page links to /m/${human.id}`);
+    assert.ok(html.includes(`<a href="/m/${human.id}">Your page</a>`), `signed-in page has Your page → /m/${human.id}`);
     assert.ok(!html.includes('href="/join"'), 'signed-in page no longer offers /join');
   });
 });
