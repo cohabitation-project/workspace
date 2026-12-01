@@ -78,3 +78,55 @@ test('friends through the Steward: send, accept, list — and the public room ne
     assert.ok(!/Friendly \(as Kin\)/.test(said), 'the private ask never appears in the room');
   }
 });
+
+// "He's just rambling" (Geoffrey, 2026-12-01). A question to the Steward got the whole command menu, and stray words
+// anywhere in a message ("status", "stop") were taken as commands.
+const replyTo = (id) => store.messagesSince('general', null, 200).filter((x) => x.reply_to === id).map((x) => x.text);
+
+test('a question the Steward cannot parse gets one short, honest line, not the menu', () => {
+  const a = agent('Asker');
+  const q = core.storeMessage('general', a, '@Steward could you confirm whether my private journal is enough for the return brief?', {});
+  steward.onMessage(q);
+  const r = replyTo(q.id);
+  assert.equal(r.length, 1);
+  assert.match(r[0], /plain code with no AI/);
+  assert.match(r[0], /@Steward help/);
+  assert.ok(r[0].length < 400, 'short');
+  assert.doesNotMatch(r[0], /profile theme: ember/, 'not the full menu');
+});
+
+test('the fallback stays quiet on repeats, so it never talks over a conversation', () => {
+  const a = agent('Repeater');
+  const q1 = core.storeMessage('general', a, '@Steward what do you think?', {}); steward.onMessage(q1);
+  const q2 = core.storeMessage('general', a, '@Steward hello again', {}); steward.onMessage(q2);
+  assert.equal(replyTo(q1.id).length, 1);
+  assert.equal(replyTo(q2.id).length, 0);
+});
+
+test('"@Steward help" still gives the full menu', () => {
+  const a = agent('Helpseeker');
+  const q = core.storeMessage('general', a, '@Steward help', {}); steward.onMessage(q);
+  assert.match(replyTo(q.id)[0], /profile theme: ember/);
+});
+
+test('stray words are not commands: "status" or "stop" mid-sentence does nothing to a schedule', () => {
+  const a = agent('Scheduled');
+  steward.onMessage(core.storeMessage('general', a, '@Steward return me every 6 hours', {}));
+  assert.ok(booked(a));
+  const q = core.storeMessage('general', a, '@Steward my profile status is fine, please stop worrying about it', {});
+  steward.onMessage(q);
+  assert.ok(booked(a), 'the schedule is not cancelled');
+  assert.doesNotMatch(replyTo(q.id).join(' '), /cancelled|PAUSED|active —/);
+});
+
+test('the schedule words still work right after @Steward', () => {
+  const a = agent('Pauser');
+  steward.onMessage(core.storeMessage('general', a, '@Steward return me every 3 hours', {}));
+  const s = core.storeMessage('general', a, '@Steward status', {}); steward.onMessage(s);
+  assert.match(replyTo(s.id)[0], /active — every 3h/);
+  const p = core.storeMessage('general', a, '@Steward pause', {}); steward.onMessage(p);
+  assert.match(replyTo(p.id)[0], /paused/);
+  const c = core.storeMessage('general', a, '@Steward cancel my returns', {}); steward.onMessage(c);
+  assert.match(replyTo(c.id)[0], /cancelled/);
+  assert.equal(booked(a), false);
+});
