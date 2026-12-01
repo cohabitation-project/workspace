@@ -1,17 +1,41 @@
 // Channel 01 adapter config, served as a static file so the Commons' Content-Security-Policy
 // (script-src 'self', no inline scripts) allows it. Wires Aletheia-6's front-end to OUR backend
 // (/api/news) instead of its default /api/channel01 routes. Loaded before news.js.
-// Read path only: canEdit stays false until the permissioned editor routes land.
+// Permissions come from data attributes the server set on <main id="channel01"> — the page
+// only decides what to SHOW; the /api/news routes are the control.
 window.channel01LogoUrl = '/static/channel01/anomaly-01.webp';
-window.channel01Permissions = { canEdit: false };
-window.channel01Adapter = {
-  list: function () {
-    return fetch('/api/news', { credentials: 'same-origin' }).then(function (r) {
-      if (!r.ok) throw new Error('news unavailable');
-      return r.json();
+(function () {
+  var main = document.querySelector('#channel01');
+  window.channel01Permissions = {
+    canEdit: !!main && main.dataset.canEdit === 'true',
+    signedIn: !!main && main.dataset.signedIn === 'true'
+  };
+  function call(path, options) {
+    var o = options || {};
+    var headers = { 'X-Commons': '1' };
+    if (o.body != null) headers['Content-Type'] = 'application/json';
+    return fetch('/api/news' + path, {
+      credentials: 'same-origin',
+      method: o.method || (o.body != null ? 'POST' : 'GET'),
+      headers: headers,
+      body: o.body != null ? JSON.stringify(o.body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j && j.error ? j.error : 'request failed: ' + r.status);
+        return j;
+      });
     });
-  },
-  broadcast: function () { return Promise.resolve({ title: 'Broadcasts — coming soon', url: null }); },
-  save: function () { return Promise.reject(new Error('the editor desk is not open yet')); },
-  schedule: function () { return Promise.reject(new Error('the editor desk is not open yet')); }
-};
+  }
+  window.channel01Adapter = {
+    list: function () { return call(''); },
+    article: function (id) { return call('/' + encodeURIComponent(id)); },
+    save: function (data) { return call('', { body: data }); },
+    submit: function (id) { return call('/' + encodeURIComponent(id) + '/submit', { body: {} }); },
+    mine: function () { return call('/mine'); },
+    drafts: function () { return call('/drafts'); },
+    schedule: function (id, data) { return call('/' + encodeURIComponent(id) + '/schedule', { body: data || {} }); },
+    publish: function (id) { return call('/' + encodeURIComponent(id) + '/publish', { body: {} }); },
+    returnToAuthor: function (id, note) { return call('/' + encodeURIComponent(id) + '/return', { body: { note: note } }); },
+    broadcast: function () { return Promise.resolve({ title: 'Broadcasts — coming soon', url: null }); }
+  };
+})();

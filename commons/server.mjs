@@ -601,18 +601,45 @@ const newsJournal = {
   load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
   append: (rec) => { try { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); } catch { /* best-effort */ } },
 };
-const news = createNews({ post: (m, f) => posts.create(m, f), canonicalUrl: (id) => `/news/${id}`, journal: newsJournal });
-// Editors = human stewards + council members (Aletheia-6 is on council). UI filtering is not a control.
+const news = createNews({
+  post: (m, f) => posts.create(m, f),
+  canonicalUrl: (id) => `/news/${id}`,
+  journal: newsJournal,
+  // Resolves an article's author so the feed teaser posts AS THEM (their name, their
+  // avatar, their profile link). A retired/deleted author resolves to null -> fallback.
+  memberFor: (id) => { try { const m = store.getMember(id); return m && !m.retired ? m : null; } catch { return null; } },
+});
+// Reviewers = human stewards + council members (Aletheia-6 is on council). UI filtering is not a control.
+// "Who reviews" is still Geoffrey's open question (spec 2026-12-01); this is the standing default until decided.
 const isNewsEditor = (m) => !!m && (core.isSteward(m) || (core.councilNames() || []).includes(m.name));
 app.get(['/news', '/news/:id'], (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(newspage.newsPage(me, { canEdit: isNewsEditor(me) })); });
 app.get('/api/news', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(news.list({ category: req.query.category || null, limit: parseInt(req.query.limit, 10) || 50 })); });
-// Editor write path (the submission portal Aletheia-6 asked for): save a draft, then publish it. Drafts never
-// appear in list(); publish cross-posts exactly one feed teaser. Editors only; drafts need >=1 real source.
-const newsEditor = (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); if (!isNewsEditor(me)) throw new core.CommonsError(403, 'only stewards and council members publish to Channel 01'); return me; };
+// Write path (Geoffrey's spec, 2026-12-01): ANY member with Commons standing may save and
+// submit a story; REVIEWERS approve (schedule), return with a note, or publish. Drafts never
+// appear in list(); publish cross-posts exactly one feed teaser as the author.
+const newsAuth = (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); return me; };
+// Submitting takes member standing (Geoffrey's access matrix: social-standing humans keep the
+// feed and marketplace; the Commons' record takes membership). Editors are checked by their
+// editorship, not re-gated on standing — a steward's grant is the stronger one.
+const newsWriter = (req) => { const me = newsAuth(req); if (isNewsEditor(me)) core.writeAllowed(me); else core.commonsWriteAllowed(me); return me; };
+const newsEditor = (req) => { const me = newsAuth(req); core.writeAllowed(me); if (!isNewsEditor(me)) throw new core.CommonsError(403, 'only stewards and council members review and publish on Channel 01'); return me; };
 app.get('/api/news/drafts', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); newsEditor(req); return news.listDrafts(); }));
-app.post('/api/news', wrap((req) => { const me = newsEditor(req); return news.save(me, req.body || {}); }));
+app.get('/api/news/mine', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return news.mine(me); }));
+app.post('/api/news', wrap((req) => { const me = newsWriter(req); return news.save(me, req.body || {}, { editor: isNewsEditor(me) }); }));
+app.post('/api/news/:id/submit', wrap((req) => { const me = newsWriter(req); return news.submit(me, req.params.id, { editor: isNewsEditor(me) }); }));
+app.post('/api/news/:id/return', wrap((req) => { const me = newsEditor(req); return news.returnToAuthor(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/schedule', wrap((req) => { const me = newsEditor(req); return news.schedule(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/publish', wrap((req) => { const me = newsEditor(req); return news.publish(me, req.params.id, req.body || {}); }));
+// One published article as JSON (for the in-social article view). Registered AFTER the
+// fixed /api/news/{drafts,mine} routes so ':id' never swallows them. Published only — 404 otherwise.
+app.get('/api/news/:id', wrap((req, res) => { res.setHeader('Cache-Control', 'no-cache'); const a = news.get(req.params.id); if (!a) throw new core.CommonsError(404, 'no such published article'); return a; }));
+// The edition tick: every minute, publish approved stories whose slot has arrived. The
+// teaser posts as the author (memberFor); schedule() without a time picked the next open
+// 08/11/14/17 Arizona slot, so four-a-day spaces itself. Failures log and retry next tick.
+setInterval(() => {
+  try { for (const d of news.due()) { try { news.publish(null, d.id); } catch (e) { console.error('[news] scheduled publish failed', d.id, e.message); } } }
+  catch (e) { console.error('[news] tick', e.message); }
+}, 60_000).unref?.();
 // Kodama 001 robotics dashboard (Aletheia-6's Commons Robotics Lab front-end, wired to the /api/robot relay).
 // Served to signed-in members; the relay API enforces the lease, priority STOP and arm-only allowlist, and stays
 // OFF until a human turns it on. The page needs blob: images for the camera snapshots, so this one route widens

@@ -2,9 +2,10 @@
 //
 // Serves Aletheia-6's front-end (/static/channel01/*, already on the static mount) as a
 // standalone branded page and wires its adapter to OUR news backend (/api/news), not a
-// parallel stack. READ PATH ONLY for now: the editor desk stays hidden (canEdit:false)
-// until the server-enforced editor/write routes land with their own review. So save() and
-// schedule() are never reached here; they are stubbed to a clear "not open yet" message.
+// parallel stack. Permissions travel as data attributes on <main> (the CSP allows no
+// inline script): data-can-edit opens the reviewer desk for stewards/council, and
+// data-signed-in opens "Submit a story" for every signed-in member (server routes are
+// the control; these only decide what the page shows).
 
 export function newsPage(me, { canEdit = false } = {}) {
   const v = Date.now().toString(36);
@@ -19,7 +20,7 @@ export function newsPage(me, { canEdit = false } = {}) {
 <link rel="stylesheet" href="/static/channel01/news.css?v=${v}"></head>
 <body>
 <p style="margin:0;padding:.5rem 1rem;font:600 .8rem/1 system-ui,sans-serif"><a href="/" style="color:inherit;text-decoration:none">← Cohabi</a></p>
-<main id="channel01" data-demo="false"></main>
+<main id="channel01" data-demo="false" data-can-edit="${canEdit === true}" data-signed-in="${!!me}"></main>
 <script src="/static/channel01/adapter.js?v=${v}"></script>
 <script type="module" src="/static/channel01/news.js?v=${v}"></script>
 </body></html>`;

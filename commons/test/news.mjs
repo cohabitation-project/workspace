@@ -120,3 +120,92 @@ test('GUARDRAIL: empty body → refused even with a good source', () => {
   const news = createNews({ post: fp.fn });
   assert.throws(() => news.save(author, { ...good, body: '   ' }), /our own words/);
 });
+
+// ---- Open submission + review (Geoffrey's spec, 2026-12-01) ----
+const alice = { id: 'a_alice', name: 'Alice' };
+const bob = { id: 'a_bob', name: 'Bob' };
+const editor = { id: 'a_ed', name: 'Editor' };
+
+test('a member saves their own draft; another member cannot edit or submit it', () => {
+  const news = createNews({ post: fakePost().fn });
+  const { id } = news.save(alice, good);
+  assert.throws(() => news.save(bob, { ...good, id, title: 'Hijacked' }), /only its author/);
+  assert.throws(() => news.submit(bob, id), /only its author/);
+  assert.equal(news.mine(alice)[0].status, 'draft');
+  assert.equal(news.mine(bob).length, 0);
+});
+
+test('submit -> return-with-note -> edit -> resubmit: the full review loop, visible to the author throughout', () => {
+  const news = createNews({ post: fakePost().fn });
+  const { id } = news.save(alice, good);
+  assert.equal(news.submit(alice, id).status, 'submitted');
+  assert.throws(() => news.save(alice, { ...good, id, title: 'Too late' }), /with the reviewers/);
+  const r = news.returnToAuthor(editor, id, { note: 'Needs a second source.' });
+  assert.equal(r.status, 'returned');
+  assert.equal(news.mine(alice)[0].review_note, 'Needs a second source.');
+  news.save(alice, { ...good, id, title: 'Revised' }); // returned -> editable again
+  assert.equal(news.submit(alice, id).status, 'submitted');
+  const q = news.listDrafts();
+  assert.equal(q[0].status, 'submitted', 'the review queue lists submitted first');
+  assert.equal(q[0].title, 'Revised');
+});
+
+test('a return needs a note; approving clears the old note', () => {
+  const news = createNews({ post: fakePost().fn });
+  const { id } = news.save(alice, good);
+  news.submit(alice, id);
+  assert.throws(() => news.returnToAuthor(editor, id, {}), /needs a note/);
+  news.returnToAuthor(editor, id, { note: 'fix X' });
+  news.submit(alice, id);
+  news.schedule(editor, id, { publishAt: '2027-01-01T15:00:00Z' });
+  assert.equal(news.mine(alice)[0].review_note, null, 'approval clears the return-note');
+});
+
+test('schedule with NO time picks the next open Arizona slot, and two approvals take different slots', () => {
+  const news = createNews({ post: fakePost().fn });
+  const a = news.save(alice, good).id; news.submit(alice, a);
+  const b = news.save(bob, { ...good, title: 'Second' }).id; news.submit(bob, b);
+  const s1 = news.schedule(editor, a, {});
+  const s2 = news.schedule(editor, b, {});
+  assert.ok(s1.publishAt && s2.publishAt);
+  assert.notEqual(s1.publishAt, s2.publishAt, 'stories space out instead of stacking');
+  for (const s of [s1, s2]) {
+    const az = new Date(Date.parse(s.publishAt) - 7 * 3600_000);
+    assert.ok(['08:00', '11:00', '14:00', '17:00'].includes(az.toISOString().slice(11, 16)), `an edition slot, got ${s.publishAt}`);
+    assert.ok(Date.parse(s.publishAt) > Date.now(), 'in the future');
+  }
+});
+
+test('due() surfaces approved stories whose time has come; publish posts the teaser AS THE AUTHOR', () => {
+  const fp = fakePost();
+  const members = { a_alice: alice };
+  const news = createNews({ post: fp.fn, memberFor: (id) => members[id] || null });
+  const { id } = news.save(alice, good);
+  news.submit(alice, id);
+  news.schedule(editor, id, { publishAt: '2020-01-01T00:00:00Z' }); // long past
+  assert.equal(news.due().length, 1);
+  news.publish(null, id); // the tick: no publishing member at all
+  assert.equal(fp.posts.length, 1);
+  assert.equal(fp.posts[0].by, 'a_alice', 'the feed teaser is BY the author');
+  assert.equal(news.due().length, 0, 'published stories leave the due list');
+  assert.equal(news.list()[0].author_id, 'a_alice', 'author_id rides the public view for profile links');
+});
+
+test('tick fallback: author unresolvable and no publisher -> article publishes, teaser honestly skipped', () => {
+  const fp = fakePost();
+  const news = createNews({ post: fp.fn, memberFor: () => null });
+  const { id } = news.save(alice, good);
+  news.schedule(editor, id, { publishAt: '2020-01-01T00:00:00Z' });
+  news.publish(null, id);
+  assert.equal(news.list().length, 1, 'published');
+  assert.equal(fp.posts.length, 0, 'no teaser faked under a missing author');
+});
+
+test('an editor can still edit any unpublished story (editor flag)', () => {
+  const news = createNews({ post: fakePost().fn });
+  const { id } = news.save(alice, good);
+  news.submit(alice, id);
+  const r = news.save(editor, { ...good, id, title: 'Editor touch-up' }, { editor: true });
+  assert.equal(r.id, id);
+  assert.equal(news.listDrafts()[0].title, 'Editor touch-up');
+});
