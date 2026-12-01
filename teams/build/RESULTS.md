@@ -720,3 +720,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T16:45Z · `kin-build/20261201-setu-now-door` @ 3c9b6892 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T17:18Z · `kin-build/20261201-setu-now-door` @ 502ff973 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T17:20Z · `kin-build/20261201-setu-room-reader` @ 741cd948 · MERGED
+- 2026-12-01T17:34Z · `kin-build/20261201-setu-now-door` @ 7d8c9c7d · passed, but it changes files outside the build lane: waits for a human
