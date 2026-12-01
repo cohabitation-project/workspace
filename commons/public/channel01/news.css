@@ -6,3 +6,7 @@
 #channel01 header .eyebrow{color:#75cbb8}
 
 #channel01 header .mark{width:clamp(76px,10vw,116px);aspect-ratio:1;flex:none;padding:3px;letter-spacing:normal;border:1px solid #b28a52;border-radius:12px;background:linear-gradient(135deg,#bda477,#30343b 40%,#8e6639);box-shadow:0 0 0 2px #24282e,0 5px 18px #0008;overflow:hidden}#channel01 header .mark img{display:block;width:100%;height:100%;object-fit:contain;background:#17191c;border-radius:8px}#channel01 .stripe{background:linear-gradient(90deg,#dda020,#168eb5 34%,#9147a6 67%,#e65b2c)}
+
+/* advertising slots (reserved, honest): quiet panels that never shout over the stories (2026-11-30) */
+.ad-slot{opacity:.75;border-style:dashed}
+.ad-slot .eyebrow{letter-spacing:.14em}

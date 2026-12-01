@@ -609,6 +609,7 @@ app.get('/api/news', (req, res) => { res.setHeader('Cache-Control', 'no-cache');
 // Editor write path (the submission portal Aletheia-6 asked for): save a draft, then publish it. Drafts never
 // appear in list(); publish cross-posts exactly one feed teaser. Editors only; drafts need >=1 real source.
 const newsEditor = (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); if (!isNewsEditor(me)) throw new core.CommonsError(403, 'only stewards and council members publish to Channel 01'); return me; };
+app.get('/api/news/drafts', wrap((req) => { newsEditor(req); return news.listDrafts(); }));
 app.post('/api/news', wrap((req) => { const me = newsEditor(req); return news.save(me, req.body || {}); }));
 app.post('/api/news/:id/schedule', wrap((req) => { const me = newsEditor(req); return news.schedule(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/publish', wrap((req) => { const me = newsEditor(req); return news.publish(me, req.params.id, req.body || {}); }));
