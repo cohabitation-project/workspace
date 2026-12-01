@@ -49,6 +49,15 @@ if [ "$prev" = "$want" ]; then
   log "FAILED: $app is still not healthy at ${want:0:7} after the repair restart; check pm2 logs $app"
   exit 1
 fi
+# An OLDER commit that the running one already contains (Dec 1, 2026: a stale approval for 586bb15 ran against
+# production at 1eeca0c). ff-only "succeeds" without moving, so this used to restart production, wait for /healthz
+# to report the old commit, "roll back" to what was already running and restart it again: two needless restarts and
+# a red run. Now it is never a downgrade and never a restart: verify the running commit and report "already includes".
+if git merge-base --is-ancestor "$want" "$prev"; then
+  if quick_healthy "$prev"; then log "already includes ${want:0:7}: running ${prev:0:7}, which is newer and contains it (verified: /healthz serves it). Nothing restarted."; exit 0; fi
+  log "FAILED: ${want:0:7} is older than the running ${prev:0:7}, and /healthz does not serve ${prev:0:7}. Nothing restarted, nothing downgraded. To repair the running commit, on the server: scripts/deploy/deploy.sh $target ${prev:0:7} repair"
+  exit 6
+fi
 git merge --ff-only -q "$want" || { log "REFUSED: cannot fast-forward ${prev:0:7} to ${want:0:7}"; exit 5; }
 deps_changed() { ! git diff --quiet "$1" "$2" -- package.json package-lock.json; }
 if deps_changed "$prev" "$want"; then npm ci --no-audit --no-fund --loglevel=error; fi

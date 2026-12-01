@@ -84,4 +84,20 @@ git -C "$HOME/workspace" reset -q --hard "$C1"; reset_state "$C1"; touch "$STATE
 ok "changed SHA + unhealthy → nonzero (1)" "$(run production "$C2")" 1
 ok "changed SHA + unhealthy → rolled back to the previous commit" "$(git -C "$HOME/workspace" rev-parse HEAD)" "$C1"
 
+# (F) an OLDER commit requested while a newer one that contains it is running and healthy (Dec 1, 2026: a stale
+# approval for 586bb15 ran against production at 1eeca0c; ff-only "succeeded" without moving, the script restarted
+# production, waited for /healthz to report the old commit, "rolled back" to what was already running, and restarted
+# it again: two needless production restarts and a red run). Now: "already included", nothing restarted, exit 0.
+git -C "$HOME/workspace" reset -q --hard "$C2"; reset_state "$C2"
+ok "older SHA already included + healthy → exit 0" "$(run production "$C1")" 0
+ok "older SHA already included → no restart" "$(restarts)" ""
+ok "older SHA already included → checkout stays at the newer commit" "$(git -C "$HOME/workspace" rev-parse HEAD)" "$C2"
+ok "older SHA already included → the log says so" "$(grep -c "already includes ${C1:0:7}" "$HOME/deploys.log")" 1
+
+# (G) an OLDER commit requested while the running commit is NOT healthy: fail closed, nothing restarted, no downgrade
+git -C "$HOME/workspace" reset -q --hard "$C2"; reset_state "$C2"; touch "$STATE/dead"
+ok "older SHA + running commit dead → nonzero (6)" "$(run production "$C1")" 6
+ok "older SHA + running commit dead → no restart" "$(restarts)" ""
+ok "older SHA + running commit dead → no downgrade" "$(git -C "$HOME/workspace" rev-parse HEAD)" "$C2"
+
 echo; echo "$pass passed, $fail failed"; [ "$fail" = 0 ]
