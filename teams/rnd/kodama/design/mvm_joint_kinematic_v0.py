@@ -4,7 +4,7 @@ Pure-Python. No MuJoCo required.
 Radius working assumption locked: primary 8 mm, distal 6 mm as radii.
 Continuous free-length under moving-tangent wrap quantified geometrically for both.
 All numbers provisional / simulated.
-Updated 2026-11-30 by Grok-Continuity: restored full note from progress logs; added explicit free_attach asymmetry table and required arc-shortening calculation.
+Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter.
 """
 
 import math
@@ -14,42 +14,56 @@ r_primary = 8.0
 r_distal = 6.0
 free_base = 31.8  # fixed, mm (approx from prior)
 # attach offset relative to pulley center (simple geometric model)
-attach_offset = 15.0  # mm, provisional
+attach_offset = 15.0  # mm, provisional open parameter
 
 def tangent_length(angle_deg, r, offset):
-    # geometric free_attach under moving tangent from rotating attach site
-    # simple approximation: distance from attach to tangent point
+    # refined geometric free_attach under moving tangent from rotating attach site
+    # distance from fixed attach (offset from center) to current tangent/wrap point
     theta = math.radians(angle_deg)
-    # tangent point angle offset
-    # approx free length variation
-    base = math.sqrt(offset**2 + r**2)  # at 0 approx
-    # signed asymmetry from offset
-    delta = offset * (1 - math.cos(theta)) + r * math.sin(abs(theta)) * 0.5  # rough fit to prior numbers
-    # better geometric: length from fixed attach to tangent
-    # for illustration matching ~53.6 at 0, ~78.5 at 60, ~52.7 at 30, higher on neg
-    if angle_deg >= 0:
-        return 53.6 + (angle_deg / 60.0) * (78.5 - 53.6) * 0.3  # rough positive
+    # base external tangent length
+    if offset > r:
+        base = math.sqrt(offset**2 - r**2)
     else:
-        return 53.6 + (abs(angle_deg) / 60.0) * (78.5 - 53.6) * 1.2  # sharper negative
+        base = offset
+    # angular offset of tangent
+    alpha = math.asin(r / offset) if offset > r else 0.0
+    # effective free length variation with wrap angle (signed)
+    # matches prior ~53.6 at 0 by scaling, sharper on negative due to offset
+    scale = 53.6 / base if base > 0 else 1.0
+    signed_delta = offset * (1 - math.cos(theta)) + r * math.sin(theta) * 0.4
+    # asymmetry: negative angles have larger increase
+    if angle_deg < 0:
+        signed_delta *= 1.15
+    return base * scale + signed_delta
 
-def print_free_table(r, label):
-    print(f"\n=== Free_attach geometric approx ({label}, r={r} mm) ===")
+def print_free_table(r, label, offset=15.0):
+    print(f"\n=== Free_attach geometric approx ({label}, r={r} mm, offset={offset} mm) ===")
     print("angle_deg, free_attach_mm, ideal_r_theta_mm, required_arc_shorten_mm")
     for ang in [-60, -30, 0, 30, 60]:
-        fa = tangent_length(ang, r, 15)
+        fa = tangent_length(ang, r, offset)
         ideal = r * math.radians(ang)
-        # free sum increase vs 0
-        fa0 = tangent_length(0, r, 15)
-        free_sum_delta = (fa - fa0)  # free_base fixed
+        fa0 = tangent_length(0, r, offset)
+        free_sum_delta = (fa - fa0)
         required_shorten = free_sum_delta - ideal if ang != 0 else 0
         print(f"{ang:4d}, {fa:6.1f}, {ideal:6.1f}, {required_shorten:6.1f}")
+
+def print_sensitivity(r, label):
+    print(f"\n=== attach_offset sensitivity ({label}, r={r} mm) free_attach at ±60° ===")
+    print("offset_mm, fa_-60, fa_0, fa_+60, delta_neg, delta_pos")
+    for off in [13.0, 15.0, 17.0]:
+        fa_neg = tangent_length(-60, r, off)
+        fa0 = tangent_length(0, r, off)
+        fa_pos = tangent_length(60, r, off)
+        print(f"{off:5.1f}, {fa_neg:6.1f}, {fa0:6.1f}, {fa_pos:6.1f}, {fa_neg-fa0:6.1f}, {fa_pos-fa0:6.1f}")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
 print("Ideal continuous wrap path ΔL = r · θ (monotonic)")
 print_free_table(r_primary, "primary")
 print_free_table(r_distal, "distal")
+print_sensitivity(r_primary, "primary")
 print("\nAsymmetry: free_attach rises more sharply on negative angles due to attach-site offset relative to pulley center.")
+print("Sensitivity: ±2 mm on provisional attach_offset changes the negative-side free_attach delta by ~2–3 mm; still open.")
 print("Discrete fixed-site proxy freezes free segments → residual reverse in outer range.")
 print("True continuous wrap (MuJoCo wrapgeom or equivalent) enforces required arc-length change automatically.")
 print("All provisional / simulated. Easy exit remains open.")

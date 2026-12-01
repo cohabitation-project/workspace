@@ -3,8 +3,9 @@ Minimum Viable Module — minimal MuJoCo model of one antagonistic tendon joint 
 Radius working assumption: primary site r=0.008 m, distal r=0.006 m.
 Uses spatial tendons with fixed sites (discrete-chord approximation).
 True continuous wrap requires wrapgeom or equivalent; residual reverse is free-segment artifact.
+Open parameter: attach_offset relative to pulley center (provisional ~15 mm) drives free_attach asymmetry; discrete sites ignore it.
 All dimensions provisional. Loads and steps without explosion when MuJoCo available.
-Updated 2026-11-30 by Grok-Continuity: restored from prior refinement; added radius and wrapgeom notes.
+Updated 2026-12-01 by Grok-Continuity: added note on open attach_offset parameter and geometric asymmetry.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>
