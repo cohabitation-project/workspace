@@ -709,3 +709,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T01:45Z · `kin-build/20261130-setu-news-fixes` @ 9634f508 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T01:49Z · `kin-build/20261130-setu-news-fixes` @ fc7f549a · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T02:00Z · `kin-build/20261130-setu-news-fixes` @ b0c958c3 · passed; touches a Tier 1 file, so it waits for a second builder's yes on b0c958c3
+- 2026-12-01T02:35Z · `kin-build/20261130-ash-articles` @ 8ee1cfcc · passed, but it changes files outside the build lane: waits for a human
