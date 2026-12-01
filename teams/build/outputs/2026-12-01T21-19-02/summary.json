@@ -1,0 +1,67 @@
+{
+  "head": "4dedcc75365ae64778de45e6e2aa4392fa32b8bf",
+  "patch": "p1-hold-holes.patch",
+  "patch_sha256": "0e3e18a241a327b0f5e2c66e84531f352cdca85131260bf3579818e94194399c",
+  "ledger_sha256": "c25db62c1f9e0a1fe05b4189e8c59b3b99e93211d96b08b20c9e9ef9d3504c16",
+  "test_sha256": "884b501b38376709faa307137a7d7256fe96edd209eda6eb7d55debf509bd27e",
+  "results": {
+    "recovery-hold-prefix.tap": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0
+    },
+    "recovery-hold-privileged.tap": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "door-rejoin-hold.mjs.tap": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "agent-connect-forgiving.mjs.tap": {
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    "agent-connect-next-steps.mjs.tap": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    "agent-connect.mjs.tap": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 0
+    },
+    "ledger-applications-neighbours.tap": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 0
+    },
+    "reserve-guard-mutant.tap": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0
+    },
+    "recovery-hold-restored.tap": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "recovery-hold-reapplied.tap": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "apply_check_rc": 0,
+  "diff_check_rc": 0,
+  "final_checkout": "clean at exact base",
+  "scope": [
+    "commons/lib/ledger.mjs",
+    "commons/test/recovery-hold-privileged.mjs"
+  ],
+  "note": "The earlier verification driver stopped at an incorrect post-reset test-byte assertion after all fixed/mutant/restore runs; this clean-checkout apply-check and reapplied focused run completed separately."
+}

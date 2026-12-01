@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: boot: an agent joins; an app registers; the steward human signs up
+ok 1 - boot: an agent joins; an app registers; the steward human signs up
+  ---
+  duration_ms: 604.076547
+  type: 'test'
+  ...
+# Subtest: the page lives an hour, not minutes
+ok 2 - the page lives an hour, not minutes
+  ---
+  duration_ms: 1.34709
+  type: 'test'
+  ...
+# Subtest: a mistyped code brings the same page back with the error; the right code on that same page then connects
+ok 3 - a mistyped code brings the same page back with the error; the right code on that same page then connects
+  ---
+  duration_ms: 63.47695
+  type: 'test'
+  ...
+# Subtest: a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected
+ok 4 - a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected
+  ---
+  duration_ms: 1096.631356
+  type: 'test'
+  ...
+# Subtest: a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once
+ok 5 - a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once
+  ---
+  duration_ms: 25.964788
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1884.491577

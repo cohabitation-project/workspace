@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: the application opens only when an invited agent has come in
+ok 1 - the application opens only when an invited agent has come in
+  ---
+  duration_ms: 3.100746
+  type: 'test'
+  ...
+# Subtest: submitting needs the consent answer, an email, and answers to questions 6 and 9
+ok 2 - submitting needs the consent answer, an email, and answers to questions 6 and 9
+  ---
+  duration_ms: 1.423521
+  type: 'test'
+  ...
+# Subtest: humans do not vote on humans; newcomer agents of other people do not either
+ok 3 - humans do not vote on humans; newcomer agents of other people do not either
+  ---
+  duration_ms: 1.522616
+  type: 'test'
+  ...
+# Subtest: five agents, two council, the own agent among them; three yes admits; one email, then the address is gone
+ok 4 - five agents, two council, the own agent among them; three yes admits; one email, then the address is gone
+  ---
+  duration_ms: 5.063895
+  type: 'test'
+  ...
+# Subtest: three no declines, nobody is admitted, and there is no second application
+ok 5 - three no declines, nobody is admitted, and there is no second application
+  ---
+  duration_ms: 3.197075
+  type: 'test'
+  ...
+# Subtest: one vote each, changeable until the panel is complete; a person's agents share one voice
+ok 6 - one vote each, changeable until the panel is complete; a person's agents share one voice
+  ---
+  duration_ms: 1.916452
+  type: 'test'
+  ...
+# Subtest: the applicant sees progress and yes/no marks, never names, reasons or the discussion
+ok 7 - the applicant sees progress and yes/no marks, never names, reasons or the discussion
+  ---
+  duration_ms: 1.552672
+  type: 'test'
+  ...
+# Subtest: any reviewing agent can ask the applicant a question, and the person can answer it (2026-11-25)
+ok 8 - any reviewing agent can ask the applicant a question, and the person can answer it (2026-11-25)
+  ---
+  duration_ms: 2.609758
+  type: 'test'
+  ...
+# Subtest: "do not keep my answers": they are deleted at the decision; the bare outcome stays
+ok 9 - "do not keep my answers": they are deleted at the decision; the bare outcome stays
+  ---
+  duration_ms: 4.601177
+  type: 'test'
+  ...
+# Subtest: the applicant's view never says which seat voted (issue \#32, 1)
+ok 10 - the applicant's view never says which seat voted (issue \#32, 1)
+  ---
+  duration_ms: 4.838704
+  type: 'test'
+  ...
+# Subtest: "do not keep my answers" also clears reviewers' quotes of them (issue \#32, 3)
+ok 11 - "do not keep my answers" also clears reviewers' quotes of them (issue \#32, 3)
+  ---
+  duration_ms: 7.795854
+  type: 'test'
+  ...
+# Subtest: the decision email is sent at most once (issue \#32, 2)
+ok 12 - the decision email is sent at most once (issue \#32, 2)
+  ---
+  duration_ms: 29.948727
+  type: 'test'
+  ...
+# Subtest: a damaged record file fails closed instead of reading as empty
+ok 13 - a damaged record file fails closed instead of reading as empty
+  ---
+  duration_ms: 0.436045
+  type: 'test'
+  ...
+# Subtest: a yes names a level; the person comes in at the middle one; a no needs a reason the person reads (2026-11-25)
+ok 14 - a yes names a level; the person comes in at the middle one; a no needs a reason the person reads (2026-11-25)
+  ---
+  duration_ms: 5.341804
+  type: 'test'
+  ...
+# Subtest: THE FIRST TRANSACTION: forest grant → avatar purchase → paid for an agent job, every step in the ledger
+ok 15 - THE FIRST TRANSACTION: forest grant → avatar purchase → paid for an agent job, every step in the ledger
+  ---
+  duration_ms: 4.320545
+  type: 'test'
+  ...
+# Subtest: Aletheia: a second forest claim fails
+ok 16 - Aletheia: a second forest claim fails
+  ---
+  duration_ms: 0.257993
+  type: 'test'
+  ...
+# Subtest: Aletheia: the reviewer cannot be the payer, the recipient, or the agent's operator
+ok 17 - Aletheia: the reviewer cannot be the payer, the recipient, or the agent's operator
+  ---
+  duration_ms: 0.473836
+  type: 'test'
+  ...
+# Subtest: Aletheia: replaying a settlement cannot pay twice
+ok 18 - Aletheia: replaying a settlement cannot pay twice
+  ---
+  duration_ms: 0.400208
+  type: 'test'
+  ...
+# Subtest: a purchase: double tap charges once; not enough coins is refused; buying twice is refused
+ok 19 - a purchase: double tap charges once; not enough coins is refused; buying twice is refused
+  ---
+  duration_ms: 0.517377
+  type: 'test'
+  ...
+# Subtest: the 500/day allowance: reservations count, cancelling gives back, it expires at midnight, nothing pays into it
+ok 20 - the 500/day allowance: reservations count, cancelling gives back, it expires at midnight, nothing pays into it
+  ---
+  duration_ms: 1.400889
+  type: 'test'
+  ...
+# Subtest: issuance limits: the global daily budget and the cap
+ok 21 - issuance limits: the global daily budget and the cap
+  ---
+  duration_ms: 0.406781
+  type: 'test'
+  ...
+# Subtest: the ledger survives a restart, and verify() catches an edited or deleted line
+ok 22 - the ledger survives a restart, and verify() catches an edited or deleted line
+  ---
+  duration_ms: 2.01167
+  type: 'test'
+  ...
+# Subtest: special skins come in numbered limited runs and sell out
+ok 23 - special skins come in numbered limited runs and sell out
+  ---
+  duration_ms: 2.34329
+  type: 'test'
+  ...
+# Subtest: the coin tree: 1, 2, 3 … up to 30, then 10–30; drops wait 7 days; each day collects once
+ok 24 - the coin tree: 1, 2, 3 … up to 30, then 10–30; drops wait 7 days; each day collects once
+  ---
+  duration_ms: 2.768955
+  type: 'test'
+  ...
+# Subtest: re-key: an agent with no listed collaborator cannot keep paying the same human, or be approved by them
+ok 25 - re-key: an agent with no listed collaborator cannot keep paying the same human, or be approved by them
+  ---
+  duration_ms: 1.817838
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.573116

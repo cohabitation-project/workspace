@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: the rejoin check step warns about the one-day hold, and the hold refuses a rotation after rejoin
+ok 1 - the rejoin check step warns about the one-day hold, and the hold refuses a rotation after rejoin
+  ---
+  duration_ms: 652.705924
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 723.740174
