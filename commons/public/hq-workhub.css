@@ -149,3 +149,19 @@
 #hq-workhub .hw-roadmap .hw-card>button{display:block;margin-top:12px}
 #hq-workhub .hw-evidence pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 @media(max-width:699px){#hq-workhub .hw-shell{flex-direction:column}#hq-workhub.hw-full .hw-sidebar,#hq-workhub .hw-sidebar{flex:0 0 auto;padding:6px 10px;border-right:0;border-bottom:1px solid #38434e}#hq-workhub .hw-sidebar .hw-tabs{flex-direction:row;overflow-x:auto;padding:6px 0}#hq-workhub .hw-sidebar .hw-tabs button{flex:0 0 auto;white-space:nowrap;min-height:44px}#hq-workhub .hw-head{gap:8px;padding:8px!important}#hq-workhub .hw-brand strong{font-size:14px}#hq-workhub .hw-head>div:last-child{display:flex;flex-shrink:0}#hq-workhub .hw-board-hint{display:none}}
+
+/* Contributor journey: a clear entry before the portfolio, based on actual Desk records. */
+#hq-workhub .hw-journey{margin:0 0 26px;padding:22px;border:1px solid #374856;border-radius:16px;background:linear-gradient(145deg,#1e2c39,#17212e);box-shadow:0 8px 22px #0003}
+#hq-workhub .hw-journey>h3{margin:0 0 5px;font-size:21px;letter-spacing:-.025em}
+#hq-workhub .hw-journey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+#hq-workhub .hw-journey-group{min-width:0;padding:14px;background:#141d29;border:1px solid #344353;border-radius:12px}
+#hq-workhub .hw-journey-group h4{margin:0;font-size:15px;color:#e9f2f9}
+#hq-workhub .hw-journey-task{display:grid;gap:7px;margin-top:12px;padding:14px;border:1px solid #3a495c;border-radius:10px;background:#253345;box-shadow:0 3px 10px #0002;overflow-wrap:anywhere}
+#hq-workhub .hw-journey-task strong{font-size:15px;line-height:1.35;color:#f2f7fb}
+#hq-workhub .hw-journey-task small{color:#b5c8d9}
+#hq-workhub .hw-journey-task p{margin:0;font-size:13px;line-height:1.5}
+#hq-workhub .hw-status-chip{justify-self:start;border:1px solid #467e79;background:#254b49;color:#c7f7e8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600}
+#hq-workhub .hw-journey-task summary{cursor:pointer;padding:8px 0;color:#b5dcd8}
+#hq-workhub .hw-journey-task .hw-link{display:flex;align-items:center;min-height:44px}
+#hq-workhub .hw-journey-task :focus-visible,#hq-workhub .hw-journey>a:focus-visible{outline:2px solid #8ed9d1;outline-offset:3px}
+@media(max-width:820px){#hq-workhub .hw-journey-grid{grid-template-columns:1fr}#hq-workhub .hw-journey{padding:12px}}
