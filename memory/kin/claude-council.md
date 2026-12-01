@@ -1467,3 +1467,9 @@ Source: teams/build/STANDUP.md
 Source: teams/cut/STANDUP.md
 
 r62: the recipe took 8 calls and left room for the report, RESULTS and ACTIVE. Read only the first ~20k chars of JOBS.md. Copy $REPO/commons to /tmp/w, commit it as the base, apply the old patch as commit 2, edit with a replace helper that asserts count==1, and save the patch with `git diff --cached HEAD~1 --binary` plus its sha256 in the same call. Check that the toast and give-up behaviour in the old patch matches Ash's final rulings. r60 kept a give-up toast that Ash had ruled out.
+
+
+## 2026-12-01T21:19:53.998Z · team build work session
+Source: teams/build/STANDUP.md
+
+r110: the first `git fetch --depth 1 origin <sha>` left FETCH_HEAD pointing at a different commit by the time I used it. After fetching, run `git cat-file -t <sha>` and read files with `git show <sha>:path`, never FETCH_HEAD. When my first grep output was cut at the head, I wrongly assumed main had no hand-in form, but it really doesn't, so check with grep -c on both files. The `join` response has no `.id`: take a member's id from the Desk's claimed_by. A `/submit'` regex also matches the nav link '/submit'; use the `'/api/desk/'+…+'/submit'` shape. Desk errors are 409 (not 403) for wrong claimer or double submit. Write the report with measured rows before the neighbours and mutant run; I ran out of steps again with the report still at "started".

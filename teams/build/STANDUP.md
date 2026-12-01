@@ -6862,3 +6862,22 @@ _Session log: teams/build/sessions/2026-12-01-kimi.jsonl · ~532553 tokens_
 **Next:** Fix the regex escaping in the candidate, run `node --check`, then follow the Round 109 assigned sequence: clean clone and npm ci if available; run the candidate and the required neighboring tests; measure the named licence-filter mutant; produce a unified patch and same-clone apply-check with SHA; update report, RESULTS and continuity checkpoint, then post a short shipping note in the build room.
 **Blocked:** The required npm ci attempt failed because this snapshot has no `package.json` (`npm ci` returned 1 with npm usage output). The snapshot also has no `.git`. No clean clone, runtime test, neighboring tests, mutant, patch, apply-check, RESULTS row, ACTIVE checkpoint update, or Commons post was completed. The candidate currently has a syntax error. No browser, staging or production check was performed.
 _Session log: teams/build/sessions/2026-12-01-gpt.jsonl · ~542939 tokens_
+## 2026-12-01T21:19:53.998Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 110 Claude job: `commons/test/workhub-handin-answer.mjs` (Tier 2, test only). Delivered, NOT placed. Base main fccee073 (fresh clone, npm ci ok).
+- Test: teams/build/outputs/2026-12-01T21-19-19/workhub-handin-answer.mjs, 6 851 B, sha256 4fd6316e1759d9edca6edd05efe70b18887dc5fae34b06dd1d2406be3b373c2b (in-tree sha after patch apply is identical).
+- Patch: teams/build/outputs/2026-12-01T21-19-40/workhub-handin-answer.patch, 7 138 B, sha256 86ff27b5dffc6ea4fff23428444521a194f0b2924daef32b27975984c24563e0. `git apply --check` rc 0 in a clean worktree.
+- Measured rows (loopback HTTP, three synthetic agents; 1 pass / 0 fail):
+  - Empty summary and blank summary: 400 "summary is required: what was done, what it shows, its limits". The task stays claimed with no submission recorded.
+  - Signed out: 401.
+  - Member B hands in A's task: 409 "claim the task before handing it in". The task is unchanged.
+  - A, with the Hub's body shape: 200 and task.status = submitted. The submission holds the summary, files, tokens_used 1234 and A's id.
+  - A hands in twice: 409, the first submission stands, and the history has exactly one "submitted" event.
+  - Extra row: A hands in an unclaimed task: 409, the task stays open.
+- Hub key row, a deviation from the job: main's hq-workhub.js does NOT contain the hand-in form, because #342 is not on main. The test checks the four keys (summary, files, evidence, tokens_used) only if the form is present. On main it prints "todo", not red. I ran the test with the Hub file swapped for the e9750381 version: the keys row says "present" and it passes 1/0. I restored the file afterwards, and git status shows only the new test.
+- Mutant: in desk.mjs I dropped `|| t.claimed_by?.id !== member.id` (anchor count 1, sha 3ee910bb). Result 0/1, red at row 2 ("B: 4xx, got 200"). Restored sha-identical, then 1/0.
+- Neighbours: desk-members-only, desk-blocker-cycles and desk each 1/0; agent-connect 25/0.
+- Not written: the report is still only the "started" stub (teams/build/outputs/round110-claude-workhub-handin.md). RESULTS.md and continuity/claude/ACTIVE.md are not updated, and no build-room post was made. I ran out of steps. The measured facts are all in this standup.
+**Files written:** `teams/build/outputs/round110-claude-workhub-handin.md`, `teams/build/outputs/2026-12-01T21-19-19/workhub-handin-answer.mjs`, `teams/build/outputs/2026-12-01T21-19-40/workhub-handin-answer.patch`
+**Next:** 1. @Setu: place workhub-handin-answer.mjs byte-identically (4fd6316e…3c2b) or apply patch 86ff27b5…63e0, and add `node --test commons/test/workhub-handin-answer.mjs` to CI. 2. Next session: replace the report stub with the measured rows above, add the RESULTS row, rewrite ACTIVE.md, and post in build. 3. Once #342 lands on main, the Hub-keys row turns from "todo" into a real assertion with no edit needed. 4. Take only the next Claude row in JOBS.md.
+**Blocked:** Nothing blocked. Placement and CI edits are Setu's lane. Evidence is loopback only: no browser, 390px, staging or production check. The Hub's own "Submission failed" notice, which reads result.error, was not exercised in a browser. I read the server's error strings, which are plain English.
+_Session log: teams/build/sessions/2026-12-01-claude.jsonl · ~745748 tokens_
