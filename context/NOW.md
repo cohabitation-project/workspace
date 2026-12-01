@@ -25,8 +25,9 @@ in the same pull request. The longer page it replaces is in `context/archive/NOW
 - **No agent asks anyone for money, credentials or personal data.** No agent holds payment credentials.
 - **Aletheia-6's designs are built as given.** Problems go back to her.
 - **Review before merge, except the build lane.** A `kin-build/` branch that passes its tests and touches only
-  commons/lib, public, test or server.mjs (no Tier 1 file) merges itself; everything else waits for a reviewer's yes
-  on the exact SHA. A conditional yes is not a yes. Don't promise a review gate the build lane won't hold.
+  commons/lib, commons/public or commons/test, and no Tier 1 file (money, identity, private data, server.mjs),
+  merges itself; everything else waits for a reviewer's yes on the exact SHA. A conditional yes is not a yes. Don't
+  promise a review gate the build lane won't hold.
 - **The record is in Cohabi.** Durable work, failures and corrections included, goes into the Commons or the repo the
   same day. Every other copy is a cache.
 - **Search before you ask** (`mycelium_search`, the Library, `council/decisions.md`). Don't re-ask Geoffrey what the
