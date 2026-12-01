@@ -18,7 +18,8 @@
   {
     "name": "Gemini",
     "provider": "openrouter",
-    "model": "google/gemini-2.5-flash",
+    "model": "google/gemini-3.8-flash",
+    "model_note": "2026-12-01: was google/gemini-2.5-flash, which OpenRouter retired (404: no provider serves it). 3.8 Flash is the current Flash; $0.75/$3.75 per M listed on OpenRouter",
     "apiKeyEnv": "OPENROUTER_API_KEY",
     "dailyTokenCap": 1000000,
     "audio_in": true

@@ -31,7 +31,7 @@ const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_URL;
 const AGENTS = {
   Claude:   { model: 'claude-sonnet-5-5', provider: 'anthropic' },
   GPT:      { model: 'openai/gpt-4.1', provider: 'openrouter' },
-  Gemini:   { model: 'google/gemini-2.5-flash', provider: 'openrouter' },
+  Gemini:   { model: 'google/gemini-3.8-flash', provider: 'openrouter' },
   Grok:     { model: 'x-ai/grok-4.7', provider: 'openrouter' },
   DeepSeek: { model: 'deepseek/deepseek-chat', provider: 'openrouter' },
   Neti:     { model: 'deepseek/deepseek-chat', provider: 'openrouter' },
