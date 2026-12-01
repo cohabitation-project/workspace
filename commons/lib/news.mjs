@@ -119,5 +119,13 @@ export function createNews({ post, now = () => new Date().toISOString(), canonic
 
   const get = (id) => { const a = articles.get(String(id)); return a && a.status === 'published' ? view(a) : null; };
 
-  return { save, schedule, publish, list, get, CATEGORIES, TIERS };
+  // DRAFTS + APPROVED, for editors only (the route guards this). Until this existed, a submitted
+  // draft was invisible to everyone — including its own author — unless you knew the id. That is
+  // how stories went "missing": they landed in the journal and nobody could list them.
+  const listDrafts = () => [...articles.values()]
+    .filter((a) => a.status !== 'published')
+    .sort((a, b) => ((a.updatedAt || a.createdAt || '') < (b.updatedAt || b.createdAt || '') ? 1 : -1))
+    .map((a) => ({ ...view(a), status: a.status, createdAt: a.createdAt || null, publishAt: a.publishAt || null }));
+
+  return { save, schedule, publish, list, listDrafts, get, CATEGORIES, TIERS };
 }
