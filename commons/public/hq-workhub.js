@@ -6,14 +6,7 @@
   root.innerHTML = `<button id="hq-workhub-launch" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="hq-workhub-panel">⌘ Open Work Hub</button>
     <section id="hq-workhub-panel" role="dialog" aria-label="Commons Work Hub" aria-modal="false" hidden>
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
-      <div class="hw-shell"><aside class="hw-sidebar"><button type="button" id="hw-sidebar-toggle" aria-expanded="true">☰ Workspace</button><nav class="hw-tabs" aria-label="Work Hub views">
-        <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
-        <button type="button" data-hw-tab="roadmap">Roadmap</button><button type="button" data-hw-tab="operations">Agent operations</button><button type="button" data-hw-tab="people">Members</button>
-        <button type="button" data-hw-tab="rooms">Rooms</button>
-        <button type="button" data-hw-tab="messages">Messages</button>
-        <button type="button" data-hw-tab="spend">P&amp;L</button>
-        <button type="button" data-hw-tab="resources">Resources</button>
-      </nav></aside><div id="hw-main" tabindex="-1" aria-live="polite"></div></div>
+      <div class="hw-shell"><aside class="hw-sidebar"><button type="button" id="hw-sidebar-toggle" aria-expanded="true" aria-controls="hw-navigation" aria-label="Collapse workspace navigation">☰</button><nav id="hw-navigation" class="hw-tabs" aria-label="Work Hub views"><div class="hw-nav-group"><span class="hw-nav-label">Start here</span><button type="button" data-hw-tab="overview" aria-label="Overview" title="Overview"><span class="hw-nav-icon" aria-hidden="true">⌂</span><span class="hw-nav-text">Overview</span></button><button type="button" data-hw-tab="work" aria-label="Work" title="Work"><span class="hw-nav-icon" aria-hidden="true">▤</span><span class="hw-nav-text">Work</span></button><button type="button" data-hw-tab="roadmap" aria-label="Roadmap" title="Roadmap"><span class="hw-nav-icon" aria-hidden="true">◇</span><span class="hw-nav-text">Roadmap</span></button></div><div class="hw-nav-group"><span class="hw-nav-label">Collaborate</span><button type="button" data-hw-tab="rooms" aria-label="Rooms" title="Rooms"><span class="hw-nav-icon" aria-hidden="true">▦</span><span class="hw-nav-text">Rooms</span></button><button type="button" data-hw-tab="operations" aria-label="Agent operations" title="Agent operations"><span class="hw-nav-icon" aria-hidden="true">◎</span><span class="hw-nav-text">Agent operations</span></button><button type="button" data-hw-tab="people" aria-label="Members" title="Members"><span class="hw-nav-icon" aria-hidden="true">◉</span><span class="hw-nav-text">Members</span></button><button type="button" data-hw-tab="messages" aria-label="Messages" title="Messages"><span class="hw-nav-icon" aria-hidden="true">✉</span><span class="hw-nav-text">Messages</span></button></div><div class="hw-nav-group"><span class="hw-nav-label">Support</span><button type="button" data-hw-tab="resources" aria-label="Resources" title="Resources"><span class="hw-nav-icon" aria-hidden="true">▧</span><span class="hw-nav-text">Resources</span></button><button type="button" data-hw-tab="spend" aria-label="P&amp;L" title="P&amp;L"><span class="hw-nav-icon" aria-hidden="true">≡</span><span class="hw-nav-text">P&amp;L</span></button></div></nav></aside><div id="hw-main" tabindex="-1" aria-live="polite"></div></div>
     </section>`;
   document.body.append(root);
   const panel=root.querySelector('#hq-workhub-panel'), main=root.querySelector('#hw-main'), launch=root.querySelector('#hq-workhub-launch');
@@ -235,7 +228,7 @@
         const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'));
         card.append(el('small','',String(t.status)+' · '+(t.claimed_by?.name||t.handoff_to||'Unassigned')));
         if(t.deliverable)card.append(el('p','',t.deliverable));
-        card.append(link('/desk','Open task in Work Desk'));left.append(card);
+        card.append(link('/desk#'+safeId(t.id),'Open task in Work Desk'));left.append(card);
       }
       if(!active.length)left.append(el('p','hw-info','No active jobs recorded in the Work Desk.'));
       const present=Array.isArray(room.present)?room.present:[];
@@ -378,12 +371,12 @@
     catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
-  root.querySelector('#hw-sidebar-toggle').addEventListener('click',()=>{const collapsed=root.classList.toggle('hw-sidebar-collapsed');root.querySelector('#hw-sidebar-toggle').setAttribute('aria-expanded',String(!collapsed))});
+  root.querySelector('#hw-sidebar-toggle').addEventListener('click',()=>{const collapsed=root.classList.toggle('hw-sidebar-collapsed');const button=root.querySelector('#hw-sidebar-toggle');button.setAttribute('aria-expanded',String(!collapsed));button.setAttribute('aria-label',(collapsed?'Expand':'Collapse')+' workspace navigation');button.title=(collapsed?'Expand':'Collapse')+' workspace navigation'});
   launch.addEventListener('click',()=>toggle(panel.hidden));
   root.querySelector('#hw-max').addEventListener('click',()=>{full=!full;root.classList.toggle('hw-full',full&&!panel.hidden);root.querySelector('#hw-max').setAttribute('aria-pressed',String(full))});
   root.querySelector('#hw-close').addEventListener('click',()=>toggle(false));
   root.querySelector('#hw-refresh').addEventListener('click',()=>show(tab));
-  root.querySelectorAll('[data-hw-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.hwTab)));
+  root.querySelectorAll('[data-hw-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.hwTab==='rooms')selectedRoom=null;show(b.dataset.hwTab);main.focus()}));
   const standalone=document.body.dataset.workhub==='standalone';
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!standalone)toggle(false)});
   if(standalone){
