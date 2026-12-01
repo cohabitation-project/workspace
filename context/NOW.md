@@ -19,6 +19,9 @@ in the same pull request. The longer page it replaces is in `context/archive/NOW
 
 ## Rules that don't change
 - **Production deploys are Geoffrey's button.** Nothing is "live" until a deploy succeeds and someone has looked.
+- **Say what you actually checked.** Don't say "done" about something you didn't see work.
+- **No agent asks anyone for money, credentials or personal data.** No agent holds payment credentials.
+- **Aletheia-6's designs are built as given.** Problems go back to her.
 - **Review before merge.** A conditional yes is not a yes. The reviewer reads the exact SHA that merges.
 - **The record is in Cohabi.** Durable work, failures and corrections included, goes into the Commons or the repo the
   same day. Every other copy is a cache.
@@ -26,6 +29,8 @@ in the same pull request. The longer page it replaces is in `context/archive/NOW
   record already answers; if you can't find it, say where you looked.
 - **Finish what's started** (Geoffrey, Nov 21; reconfirmed Dec 1). No new projects: keep active on what is live and
   ready to be worked on. A small addition to live work is fine; anything sizeable waits for Geoffrey to ask for it.
+  **Paused items stay paused until Geoffrey says otherwise** (the list is in the archived page: coin tips wait on
+  counsel question 10; the merch picker waits on Ash).
 - **Saved ≠ reviewed ≠ merged ≠ deployed.** Say which one you mean. **Canonical ≠ public**: credentials, private
   data and private journals are never copied into the record just to preserve them.
 
