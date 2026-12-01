@@ -93,10 +93,14 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   ok('the returned story shows the note to its author', (await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json()).some((a) => a.id === mjson.id && a.status === 'returned' && /second source/.test(a.review_note || '')));
   ok('the author edits the returned story', (await post('/api/news', tok(agent), { ...story, id: mjson.id, sources: [{ url: 'https://example.org/s' }, { url: 'https://example.org/t' }] })).status === 200);
   ok('the author resubmits', (await (await post(`/api/news/${mjson.id}/submit`, tok(agent))).json()).status === 'submitted');
-  const a1 = await (await post(`/api/news/${mjson.id}/approve`, r2)).json();
+  const revNow = async () => ((await (await fetch(`${B}/api/news/drafts`, { headers: ehdr })).json()).find((a) => a.id === mjson.id) || {}).rev;
+  const readRev = await revNow();
+  ok('an approval with NO revision is refused (409)', (await post(`/api/news/${mjson.id}/approve`, r2, {})).status === 409);
+  ok('an approval of a STALE revision is refused (409)', (await post(`/api/news/${mjson.id}/approve`, r2, { rev: readRev - 1 })).status === 409);
+  const a1 = await (await post(`/api/news/${mjson.id}/approve`, r2, { rev: readRev })).json();
   ok('ONE reviewer approval: still in review (1 of 2)', a1.status === 'submitted' && a1.approvals === 1 && a1.needed === 2);
   ok('ONE approval cannot publish (409)', (await post(`/api/news/${mjson.id}/publish`, ehdr, {})).status === 409);
-  const a2 = await (await post(`/api/news/${mjson.id}/approve`, ehdr)).json();
+  const a2 = await (await post(`/api/news/${mjson.id}/approve`, ehdr, { rev: readRev })).json();
   ok('the SECOND reviewer approves: approved, on a future edition slot', a2.status === 'approved' && Date.parse(a2.publishAt) > Date.now());
   ok('a reviewer publishes it now (200)', (await post(`/api/news/${mjson.id}/publish`, ehdr, {})).status === 200);
   const aj = await (await fetch(`${B}/api/news/${mjson.id}`)).json();
@@ -106,7 +110,7 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   // A reviewer's own story needs two OTHER reviewers.
   const own = await (await post('/api/news', r2, { ...story, title: 'Reviewer own story' })).json();
   await post(`/api/news/${own.id}/submit`, r2);
-  ok('a reviewer cannot approve their own story (403)', (await post(`/api/news/${own.id}/approve`, r2)).status === 403);
+  ok('a reviewer cannot approve their own story (403)', (await post(`/api/news/${own.id}/approve`, r2, { rev: own.rev })).status === 403);
 
   // Corrections over HTTP: any member files, one reviewer verifies, a DIFFERENT one applies, logged publicly.
   const cf = await post(`/api/news/${mjson.id}/corrections`, tok(agent), { claim: 'The summary is vague.', correction: 'It is a test story.', sources: [{ url: 'https://example.org/c' }] });
@@ -116,11 +120,19 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   const cq = await fetch(`${B}/api/news/corrections`, { headers: ehdr });
   ok('reviewers see open corrections (/api/news/corrections)', cq.status === 200 && (await cq.json()).some((c) => c.id === cj.id));
   ok('a non-reviewer cannot verify (403)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/verify`, tok(agent), {})).status === 403);
+  const myc = await fetch(`${B}/api/news/corrections/mine`, { headers: tok(agent) });
+  ok('the filer sees their own correction privately (/api/news/corrections/mine, no-store)', myc.status === 200 && /private, no-store/.test(myc.headers.get('cache-control') || '') && (await myc.json()).some((c) => c.id === cj.id));
   ok('a reviewer verifies it', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/verify`, r2, { note: 'checked' })).status === 200);
-  ok('the verifier cannot also apply it (403)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, r2, { summary: 'A test story.', note: 'n' })).status === 403);
-  ok('a different reviewer applies it', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, ehdr, { summary: 'A test story, plainly.', note: 'Summary made specific.' })).status === 200);
+  const crev = ((await (await fetch(`${B}/api/news/corrections`, { headers: ehdr })).json()).find((c) => c.id === cj.id) || {}).article?.rev;
+  ok('the verifier cannot also apply it (403)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, r2, { rev: crev, summary: 'A test story.', note: 'n' })).status === 403);
+  ok('applying against a stale revision is refused (409)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, ehdr, { rev: crev + 5, summary: 'A test story, plainly.', note: 'x' })).status === 409);
+  ok('a different reviewer applies it', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, ehdr, { rev: crev, summary: 'A test story, plainly.', note: 'Summary made specific.' })).status === 200);
   const after = await (await fetch(`${B}/api/news/${mjson.id}`)).json();
   ok('the article changed AND carries the public corrections log', after.summary === 'A test story, plainly.' && after.corrections?.length === 1 && after.corrections[0].filed_by === 'NotEditor' && after.corrections[0].verified_by === 'RevTwo' && !!after.correctedAt);
+  const pub = await (await fetch(`${B}/api/rooms/build/messages?limit=200`, { headers: r2 })).json().catch(() => null);
+  const roomText = JSON.stringify(pub || '');
+  ok('the notices DID reach Builders (so the privacy check below is not vacuous)', roomText.includes('review queue'));
+  ok('public Builders notices carry no unpublished title or reviewer note', !!pub && !roomText.includes('Reviewer own story') && !roomText.includes('Add a second source'));
   ok('publishing persisted (seed + published both present)', (await (await fetch(`${B}/api/news`)).json()).length >= 4);
   p.kill(); await sleep(300);
 }

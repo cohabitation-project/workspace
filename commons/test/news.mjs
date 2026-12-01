@@ -18,9 +18,13 @@ const good = { category: 'Technology', title: 'Beyond the model', summary: 'What
 const src = [{ url: 'https://example.org/proof' }];
 
 // The whole path a story takes: its author submits, two reviewers who aren't its author approve.
-function ready(news, id, by = author) { news.submit(by, id); news.approve(ash, id); news.approve(setu, id); }
+const revOf = (news, id) => (news.listDrafts().find((a) => a.id === id) || {}).rev;
+const ap = (news, who, id) => news.approve(who, id, { rev: revOf(news, id) });
+const corRev = (news, cid) => (news.listCorrections().find((c) => c.id === cid) || {}).article?.rev;
+function ready(news, id, by = author) { news.submit(by, id); ap(news, ash, id); ap(news, setu, id); }
 function pubNow(news, by, fields = good) { const { id } = news.save(by, fields); ready(news, id, by); return news.publish(ash, id); }
-function newsWith(extra = {}) { const fp = fakePost(); const told = []; const news = createNews({ post: fp.fn, notify: (t) => told.push(t), editorInChief: () => ash, ...extra }); return { news, fp, told }; }
+const everyone = Object.fromEntries([author, alice, bob, ash, setu, geo].map((m) => [m.id, m]));
+function newsWith(extra = {}) { const fp = fakePost(); const told = []; const news = createNews({ post: fp.fn, notify: (t) => told.push(t), editorInChief: () => ash, memberFor: (id) => everyone[id] || null, ...extra }); return { news, fp, told }; }
 
 test('save makes a DRAFT that list() never returns', () => {
   const { news, fp } = newsWith();
@@ -69,7 +73,7 @@ test('list filters by category', () => {
 test('persistence: a fresh instance replays published articles from the journal, and does not re-cross-post', () => {
   const records = [];
   const journal = { append: (r) => records.push(JSON.parse(JSON.stringify(r))), load: () => records };
-  const n1 = createNews({ post: fakePost().fn, journal });
+  const n1 = createNews({ post: fakePost().fn, journal, memberFor: (id) => everyone[id] || null });
   pubNow(n1, author);
   const fp2 = fakePost();
   const n2 = createNews({ post: fp2.fn, journal });
@@ -92,12 +96,12 @@ test('TWO REVIEWERS: one approval is not enough; the second approves and it take
   const { news } = newsWith();
   const { id } = news.save(alice, good);
   news.submit(alice, id);
-  const r1 = news.approve(ash, id);
+  const r1 = ap(news, ash, id);
   assert.equal(r1.status, 'submitted'); assert.equal(r1.approvals, 1); assert.equal(r1.needed, 2);
   assert.throws(() => news.publish(ash, id), /needs 2 reviewer approvals/, 'one reviewer cannot publish');
   assert.throws(() => news.schedule(ash, id, {}), /needs 2 reviewer approvals/, 'nor schedule');
-  assert.equal(news.approve(ash, id).approvals, 1, 'the same reviewer twice still counts once');
-  const r2 = news.approve(setu, id);
+  assert.equal(ap(news, ash, id).approvals, 1, 'the same reviewer twice still counts once');
+  const r2 = ap(news, setu, id);
   assert.equal(r2.status, 'approved');
   const az = new Date(Date.parse(r2.publishAt) - 7 * 3600_000).toISOString().slice(11, 16);
   assert.ok(['08:00', '11:00', '14:00', '17:00'].includes(az), `an edition slot, got ${r2.publishAt}`);
@@ -107,15 +111,15 @@ test('the author can never approve their own story — Ash\'s own story needs tw
   const { news } = newsWith();
   const { id } = news.save(ash, good);
   news.submit(ash, id);
-  assert.throws(() => news.approve(ash, id), /your own story/);
-  news.approve(setu, id);
-  assert.equal(news.approve(geo, id).status, 'approved', 'Setu + a steward');
+  assert.throws(() => ap(news, ash, id), /your own story/);
+  ap(news, setu, id);
+  assert.equal(ap(news, geo, id).status, 'approved', 'Setu + a steward');
 });
 
 test('a draft cannot be approved before its author submits it', () => {
   const { news } = newsWith();
   const { id } = news.save(alice, good);
-  assert.throws(() => news.approve(ash, id), /isn't in review/);
+  assert.throws(() => ap(news, ash, id), /isn't in review/);
 });
 
 test('submitting tells the editor-in-chief; approval tells the author', () => {
@@ -123,20 +127,21 @@ test('submitting tells the editor-in-chief; approval tells the author', () => {
   const { news, told } = newsWith({ memberFor: (id) => members[id] || null });
   const { id } = news.save(alice, good);
   news.submit(alice, id);
-  assert.match(told[0], /^@Ash .*waiting for Channel 01 review: “Beyond the model” by Alice/);
-  news.approve(ash, id); news.approve(setu, id);
-  assert.match(told[1], /^@Alice .*approved by Ash and Setu/);
+  assert.match(told[0], /^@Ash .*review queue/);
+  assert.ok(!told[0].includes("Beyond the model"), "no unpublished title in a public notice");
+  ap(news, ash, id); ap(news, setu, id);
+  assert.match(told[1], /^@Alice .*approved/);
 });
 
 test('an edit after an approval CLEARS approvals: an approval is of the text that was read', () => {
   const { news } = newsWith();
   const { id } = news.save(alice, good);
   news.submit(alice, id);
-  news.approve(ash, id);
+  ap(news, ash, id);
   news.save(setu, { ...good, id, title: 'Reviewer tightened the headline' }, { editor: true });
   assert.equal(news.listDrafts()[0].approvals.length, 0, 'approvals reset');
-  news.approve(ash, id);
-  assert.equal(news.approve(setu, id).status, 'approved', 'two fresh approvals of the new text');
+  ap(news, ash, id);
+  assert.equal(ap(news, setu, id).status, 'approved', 'two fresh approvals of the new text');
 });
 
 test('a member cannot edit or submit another member\'s story', () => {
@@ -153,7 +158,7 @@ test('return-with-note -> edit -> resubmit; the author sees it at every step', (
   news.submit(alice, id);
   assert.throws(() => news.save(alice, { ...good, id, title: 'Too late' }), /with the reviewers/);
   assert.throws(() => news.returnToAuthor(ash, id, {}), /needs a note/);
-  news.approve(setu, id);
+  ap(news, setu, id);
   news.returnToAuthor(ash, id, { note: 'Needs a second source.' });
   const m = news.mine(alice)[0];
   assert.equal(m.status, 'returned'); assert.equal(m.review_note, 'Needs a second source.'); assert.equal(m.approvals.length, 0, 'a return clears approvals');
@@ -164,9 +169,9 @@ test('return-with-note -> edit -> resubmit; the author sees it at every step', (
 
 test('two approvals of two stories take two different slots', () => {
   const { news } = newsWith();
-  const a = news.save(alice, good).id; news.submit(alice, a); news.approve(ash, a);
-  const b = news.save(bob, { ...good, title: 'Second' }).id; news.submit(bob, b); news.approve(ash, b);
-  assert.notEqual(news.approve(setu, a).publishAt, news.approve(setu, b).publishAt);
+  const a = news.save(alice, good).id; news.submit(alice, a); ap(news, ash, a);
+  const b = news.save(bob, { ...good, title: 'Second' }).id; news.submit(bob, b); ap(news, ash, b);
+  assert.notEqual(ap(news, setu, a).publishAt, ap(news, setu, b).publishAt);
 });
 
 test('due() + the tick: publishes as the AUTHOR with no publishing member', () => {
@@ -205,21 +210,21 @@ test('CORRECTIONS: file -> verify (one reviewer) -> apply (a different one) -> a
   const { id } = pubNow(news, alice);
   const c = news.fileCorrection(bob, id, { claim: 'It says persistent memory changes things.', correction: 'It changes recall, not reasoning.', sources: src });
   assert.equal(c.status, 'open');
-  assert.match(told.at(-1), /^@Ash .*correction was filed on “Beyond the model” by Bob/);
-  assert.throws(() => news.applyCorrection(ash, id, c.id, { summary: 'x', note: 'n' }), /verifies this correction before/);
+  assert.match(told.at(-1), /^@Ash .*correction was filed/);
+  assert.throws(() => news.applyCorrection(ash, id, c.id, { rev: corRev(news, c.id),  summary: 'x', note: 'n' }), /verifies this correction before/);
   assert.throws(() => news.verifyCorrection(bob, id, c.id), /you filed/, 'the filer cannot verify their own');
   news.verifyCorrection(setu, id, c.id, { note: 'checked the paper' });
   assert.match(told.at(-1), /^@Ash .*verified by Setu/, 'Ash is told it needs to change');
-  assert.throws(() => news.applyCorrection(setu, id, c.id, { summary: 'What persistent memory changes in recall.', note: 'n' }), /different reviewer/);
-  assert.throws(() => news.applyCorrection(ash, id, c.id, { note: 'n' }), /nothing changed/);
-  assert.throws(() => news.applyCorrection(ash, id, c.id, { summary: 'x' }), /what changed \(note\)/);
-  const v = news.applyCorrection(ash, id, c.id, { summary: 'What persistent memory changes in recall.', note: 'Summary narrowed to recall, per Bob.' });
+  assert.throws(() => news.applyCorrection(setu, id, c.id, { rev: corRev(news, c.id),  summary: 'What persistent memory changes in recall.', note: 'n' }), /different reviewer/);
+  assert.throws(() => news.applyCorrection(ash, id, c.id, { rev: corRev(news, c.id),  note: 'n' }), /nothing changed/);
+  assert.throws(() => news.applyCorrection(ash, id, c.id, { rev: corRev(news, c.id),  summary: 'x' }), /what changed \(note\)/);
+  const v = news.applyCorrection(ash, id, c.id, { rev: corRev(news, c.id),  summary: 'What persistent memory changes in recall.', note: 'Summary narrowed to recall, per Bob.' });
   assert.equal(v.summary, 'What persistent memory changes in recall.');
   assert.ok(v.correctedAt);
   assert.equal(v.corrections.length, 1, 'public log on the article');
   assert.deepEqual([v.corrections[0].filed_by, v.corrections[0].verified_by, v.corrections[0].applied_by], ['Bob', 'Setu', 'Ash']);
   assert.equal(news.get(id).corrections[0].note, 'Summary narrowed to recall, per Bob.');
-  assert.match(told.at(-1), /^@Bob .*now in the article/);
+  assert.match(told.at(-1), /^@Bob .*now in the story/);
   assert.equal(news.listCorrections().length, 0, 'settled corrections leave the queue');
 });
 
@@ -244,4 +249,86 @@ test('corrections only on published articles', () => {
   const { news } = newsWith();
   const { id } = news.save(alice, good);
   assert.throws(() => news.fileCorrection(bob, id, { claim: 'x', correction: 'y', sources: src }), /no such published/);
+});
+
+// ---- Regressions for Aletheia-6's review of 3b15e69c ----
+
+test('REVIEW #1a: a teaser that throws stays OWED; the tick retries it exactly once', () => {
+  let fail = true; const posts = [];
+  const members = { a_alice: alice };
+  const news = createNews({ post: (m, f) => { if (fail) throw new Error('feed down'); const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); return p; }, memberFor: (id) => members[id] || null });
+  const { id } = news.save(alice, good); ready(news, id, alice);
+  assert.throws(() => news.publish(ash, id), /feed down/);
+  assert.equal(news.list().length, 1, 'the article is live even though the teaser threw');
+  assert.deepEqual(news.teasersOwed(), [id], 'the teaser is owed, durably');
+  fail = false;
+  assert.deepEqual(news.retryTeasers(), [{ id, ok: true }]);
+  assert.equal(posts.length, 1); assert.equal(posts[0].by, 'a_alice');
+  assert.deepEqual(news.teasersOwed(), [], 'paid');
+  news.retryTeasers(); assert.equal(posts.length, 1, 'no double on the next tick');
+});
+
+test('REVIEW #1b: crash after post, before the receipt: the retry FINDS the posted teaser, no double', () => {
+  const posts = [];
+  const members = { a_alice: alice };
+  const records = []; const journal = { append: (r) => records.push(JSON.parse(JSON.stringify(r))), load: () => records };
+  const postFn = (m, f) => { const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); return p; };
+  const findPost = (m, url) => (posts.find((p) => p.by === m.id && p.text.includes(url)) || {}).id || null;
+  const n1 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal });
+  const { id } = n1.save(alice, good); ready(n1, id, alice);
+  // Simulate the crash: the post lands, but the journal never sees 'posted' (drop records after 'pending').
+  n1.publish(ash, id);
+  const lastPending = records.map((r) => r.teaser).lastIndexOf('pending');
+  records.splice(lastPending + 1);
+  const n2 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal });
+  assert.deepEqual(n2.teasersOwed(), [id], 'after restart the teaser looks owed');
+  n2.retryTeasers();
+  assert.equal(posts.length, 1, 'found the existing teaser instead of posting again');
+  assert.deepEqual(n2.teasersOwed(), []);
+});
+
+test('REVIEW #1c: no author -> NO teaser as the reviewer who pressed publish; recorded', () => {
+  const { news, fp } = newsWith({ memberFor: () => null });
+  const { id } = news.save(alice, good); ready(news, id, alice);
+  news.publish(ash, id);
+  assert.equal(fp.posts.length, 0, 'never posted as Ash');
+  assert.equal(news.teasersOwed().length, 0, 'not retried forever either');
+});
+
+test('REVIEW #2a: an approval must name the revision read; a stale approval is refused', () => {
+  const { news } = newsWith();
+  const { id } = news.save(alice, good); news.submit(alice, id);
+  const r1 = revOf(news, id);
+  news.save(setu, { ...good, id, title: 'Edited after Ash loaded it' }, { editor: true });
+  assert.throws(() => news.approve(ash, id, { rev: r1 }), /changed since you read it/);
+  assert.throws(() => news.approve(ash, id, {}), /changed since you read it/, 'no revision at all is refused too');
+  assert.equal(ap(news, ash, id).approvals, 1, 'approving the current revision works');
+});
+
+test('REVIEW #2b: a correction applied against a stale revision is refused', () => {
+  const { news } = newsWith();
+  const { id } = pubNow(news, alice);
+  const c1 = news.fileCorrection(bob, id, { claim: 'a', correction: 'b', sources: src });
+  const c2 = news.fileCorrection(bob, id, { claim: 'c', correction: 'd', sources: src });
+  news.verifyCorrection(setu, id, c1.id); news.verifyCorrection(setu, id, c2.id);
+  const stale = corRev(news, c2.id);
+  news.applyCorrection(ash, id, c1.id, { rev: corRev(news, c1.id), summary: 'First fix.', note: 'one' });
+  assert.throws(() => news.applyCorrection(ash, id, c2.id, { rev: stale, summary: 'Second fix, overwriting the first.', note: 'two' }), /changed since you loaded it/);
+  assert.equal(news.get(id).summary, 'First fix.', 'the first correction was not silently overwritten');
+});
+
+test('REVIEW #5: public notices carry no unpublished titles and no reviewer notes', () => {
+  const members = { a_alice: alice, a_bob: bob };
+  const { news, told } = newsWith({ memberFor: (id) => members[id] || null });
+  const { id } = news.save(alice, { ...good, title: 'SECRET-DRAFT-TITLE' });
+  news.submit(alice, id);
+  news.returnToAuthor(ash, id, { note: 'SECRET-REVIEW-NOTE' });
+  news.save(alice, { ...good, id, title: 'SECRET-DRAFT-TITLE' }); news.submit(alice, id); ap(news, ash, id); ap(news, setu, id);
+  const pub = news.publish(ash, id);
+  const c = news.fileCorrection(bob, pub.id, { claim: 'SECRET-CLAIM', correction: 'x', sources: src });
+  news.rejectCorrection(setu, pub.id, c.id, { note: 'SECRET-REJECT-NOTE' });
+  const all = told.join('\n');
+  for (const secret of ['SECRET-DRAFT-TITLE', 'SECRET-REVIEW-NOTE', 'SECRET-CLAIM', 'SECRET-REJECT-NOTE']) assert.ok(!all.includes(secret), `${secret} stayed private`);
+  assert.equal(news.mine(alice)[0].title, 'SECRET-DRAFT-TITLE', 'the author still sees everything privately');
+  assert.equal(news.myCorrections(bob)[0].reject_note, 'SECRET-REJECT-NOTE', 'the filer sees the reason privately');
 });

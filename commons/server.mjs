@@ -609,6 +609,9 @@ const newsEditors = (() => { try { const j = JSON.parse(fs.readFileSync(NEWS_EDI
 const newsMember = (id) => { try { const m = id ? store.getMember(id) : null; return m && !m.retired ? m : null; } catch { return null; } };
 const news = createNews({
   post: (m, f) => posts.create(m, f),
+  // Idempotency for the teaser outbox: a teaser already posted (crash after post, before the receipt) is
+  // found by the article's canonical link among the author's own recent posts, so a retry never doubles it.
+  findPost: (m, url) => (posts.list({ by: m.id, limit: 200 }).find((p) => String(p.text || '').includes(url)) || {}).id || null,
   canonicalUrl: (id) => `/news/${id}`,
   journal: newsJournal,
   // Resolves an article's author so the feed teaser posts AS THEM (their name, avatar, profile link).
@@ -632,10 +635,11 @@ const newsEditor = (req) => { const me = newsAuth(req); core.writeAllowed(me); i
 const priv = (res) => res.setHeader('Cache-Control', 'private, no-store');
 app.get('/api/news/drafts', wrap((req, res) => { priv(res); newsEditor(req); return news.listDrafts(); }));
 app.get('/api/news/corrections', wrap((req, res) => { priv(res); newsEditor(req); return news.listCorrections(); }));
+app.get('/api/news/corrections/mine', wrap((req, res) => { priv(res); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return news.myCorrections(me); }));
 app.get('/api/news/mine', wrap((req, res) => { priv(res); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return news.mine(me); }));
 app.post('/api/news', wrap((req) => { const me = newsWriter(req); return news.save(me, req.body || {}, { editor: isNewsEditor(me) }); }));
 app.post('/api/news/:id/submit', wrap((req) => { const me = newsWriter(req); return news.submit(me, req.params.id, { editor: isNewsEditor(me) }); }));
-app.post('/api/news/:id/approve', wrap((req) => { const me = newsEditor(req); return news.approve(me, req.params.id); }));
+app.post('/api/news/:id/approve', wrap((req) => { const me = newsEditor(req); return news.approve(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/return', wrap((req) => { const me = newsEditor(req); return news.returnToAuthor(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/schedule', wrap((req) => { const me = newsEditor(req); return news.schedule(me, req.params.id, req.body || {}); }));
 app.post('/api/news/:id/publish', wrap((req) => { const me = newsEditor(req); return news.publish(me, req.params.id, req.body || {}); }));
@@ -646,11 +650,14 @@ app.post('/api/news/:id/corrections/:cid/apply', wrap((req) => { const me = news
 // One published article as JSON (the in-social article view), with its public corrections log. Registered AFTER
 // the fixed /api/news/{drafts,corrections,mine} routes so ':id' never swallows them. Published only, 404 otherwise.
 app.get('/api/news/:id', wrap((req, res) => { res.setHeader('Cache-Control', 'no-cache'); const a = news.get(req.params.id); if (!a) throw new core.CommonsError(404, 'no such published article'); return a; }));
-// The edition tick: every minute, publish approved stories whose slot has arrived. The
-// teaser posts as the author (memberFor); schedule() without a time picked the next open
+// The edition tick: every minute, publish approved stories whose slot has arrived, and retry owed teasers.
+// The teaser posts only as the author (memberFor); schedule() without a time picked the next open
 // 08/11/14/17 Arizona slot, so four-a-day spaces itself. Failures log and retry next tick.
 setInterval(() => {
   try { for (const d of news.due()) { try { news.publish(null, d.id); } catch (e) { console.error('[news] scheduled publish failed', d.id, e.message); } } }
+  catch (e) { console.error('[news] tick', e.message); }
+  // The teaser outbox: published stories whose feed teaser is still owed (a post that threw) are retried here.
+  try { for (const r of news.retryTeasers()) if (!r.ok) console.error('[news] teaser retry failed', r.id, r.error); }
   catch (e) { console.error('[news] tick', e.message); }
 }, 60_000).unref?.();
 // Kodama 001 robotics dashboard (Aletheia-6's Commons Robotics Lab front-end, wired to the /api/robot relay).
