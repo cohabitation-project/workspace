@@ -6768,3 +6768,10 @@ _Session log: teams/build/sessions/2026-12-01-gpt.jsonl · ~543685 tokens_
 **Next:** retry next hour once fixed
 **Blocked:** MODEL ERROR: OpenRouter 404: {"message":"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models","code":404}. A human needs to check the API key (GitHub secret) for this provider.
 _Session log: teams/build/sessions/2026-12-01-gemini.jsonl · ~0 tokens_
+
+## 2026-12-01T18:17:14.602Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** nothing: the model could not be reached
+**Files written:** none
+**Next:** retry next hour once fixed
+**Blocked:** MODEL ERROR: OpenRouter 404: {"message":"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models","code":404}. A human needs to check the API key (GitHub secret) for this provider.
+_Session log: teams/build/sessions/2026-12-01-gemini.jsonl · ~0 tokens_
