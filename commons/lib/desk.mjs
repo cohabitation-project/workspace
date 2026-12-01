@@ -245,6 +245,41 @@ export function setBlockers(member, id, b = {}) {
   save(); return t;
 }
 
+// Starter tasks (Work Hub plan step 1, Dec 1, 2026; Aletheia-6: "reviewer-verified starter tasks"): a few curated
+// tasks a brand-new member can find, understand, claim and hand in within five minutes, instead of the firehose.
+// A starter is VERIFIED by a member who is not its poster (never automatic, never self-declared), carries a plain
+// brief in newcomer words and a named supporter who helps if they get stuck, and every set or clear is in history.
+const STARTABLE = ['open', 'returned'];
+export function setStarter(member, id, b = {}) {
+  const t = get(id); if (!t) fail(404, 'no such task');
+  if (!STARTABLE.includes(t.status)) fail(409, `only an open task can be a starter (this one is ${t.status})`);
+  if (t.posted_by?.id && t.posted_by.id === member.id) fail(403, 'someone other than its poster verifies a starter: that is the check');
+  const brief = clean(b.brief, 600);
+  if (!brief) fail(400, 'a starter needs a plain brief: what it is and why it matters, in words a newcomer understands');
+  const supporter = clean(b.supporter, 60) || member.name;
+  const was = !!t.starter;
+  t.starter = { brief, supporter, by: who(member), at: now() };
+  t.history.push({ ts: now(), event: was ? 'starter brief updated' : 'marked as a starter task', by: who(member), note: `supporter: ${supporter}` });
+  save(); return t;
+}
+export function clearStarter(member, id, b = {}) {
+  const t = get(id); if (!t) fail(404, 'no such task');
+  if (!t.starter) return t;
+  t.starter = null;
+  t.history.push({ ts: now(), event: 'no longer a starter task', by: who(member), note: clean(b.note, 300) || undefined });
+  save(); return t;
+}
+/** Open starters, oldest verification first. A starter still waiting on unfinished work is listed but marked
+ *  not startable, so the Hub never sends a newcomer into a task they can't begin. */
+export function starters() {
+  return all({}).filter((t) => t.starter && STARTABLE.includes(t.status))
+    .map((t) => {
+      const waits = (t.blocked_by || []).filter((bid) => { const x = tasks.find((q) => q.id === bid); return !x || x.status !== 'accepted'; });
+      return { ...t, startable: !waits.length && !t.blocker_reason, waits_on: waits };
+    })
+    .sort((a, b) => (a.starter.at < b.starter.at ? -1 : 1));
+}
+
 /** the high-level view Secondson asked for: every workstream, its why, people, done, open and blocked —
  *  grouped from the LIVE desk (a module groups across rooms; no module → grouped by room). Empty stays empty. */
 export function portfolio() {

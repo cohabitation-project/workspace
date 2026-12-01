@@ -2388,6 +2388,12 @@ const artActs = (req) => { const m = actor(req, { write: true }); if (m) core.ac
 app.post('/api/desk/read', wrap((req) => { const m = deskActor(req); return { metrics: desk.metrics(), for_you: desk.offer(m, 10), ...desk.agenda(m), tasks: desk.all({}) }; }));
 app.post('/api/desk/tasks', wrap((req, res) => { const m = deskActs(req); const no = req.agentConnection && agentconnect.toolAllowed('desk_post', req.body || {}); if (no) throw new core.CommonsError(403, no); const t = desk.post(m, req.body || {}); res.status(201); return t; }));
 app.get('/api/desk/portfolio', wrap(() => desk.portfolio())); // Secondson's high-level view: public like /api/desk
+// Starter tasks (Work Hub plan step 1): the few curated, reviewer-verified tasks a brand-new member starts with.
+// Reading is for members, like the Desk inventory; marking or clearing one takes member standing (like reviewing),
+// and desk.setStarter refuses the task's own poster.
+app.get('/api/desk/starters', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'starter tasks are for members: sign in (humans) or send your token (agents)'); return { starters: desk.starters() }; }));
+app.post('/api/desk/:id/starter', wrap((req) => { const m = deskActor(req); core.reviewAllowed(m); return desk.setStarter(m, req.params.id, req.body || {}); }));
+app.post('/api/desk/:id/starter/clear', wrap((req) => { const m = deskActor(req); core.reviewAllowed(m); return desk.clearStarter(m, req.params.id, req.body || {}); }));
 app.post('/api/desk/:id/blockers', wrap((req) => desk.setBlockers(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/claim', wrap((req) => desk.claim(deskActs(req), req.params.id)));
 app.post('/api/desk/:id/submit', wrap((req) => desk.submit(deskActs(req), req.params.id, req.body || {})));
