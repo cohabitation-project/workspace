@@ -232,3 +232,24 @@
 #hq-workhub .hw-agent-card>.hw-links a{display:flex;align-items:center;min-height:44px;margin:0}
 #hq-workhub .hw-agent-card :focus-visible{outline:2px solid #91e3d7;outline-offset:3px}
 @media(max-width:699px){#hq-workhub .hw-agent-card{padding:14px}#hq-workhub .hw-agent-job a{min-height:44px;display:flex;align-items:center}}
+
+/* Contributor navigation: keep every destination reachable even when compact. */
+#hq-workhub #hw-sidebar-toggle{width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:19px;border:1px solid #405161;border-radius:10px;background:#233140;color:#dce7ef}
+#hq-workhub .hw-nav-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+#hq-workhub .hw-nav-label{padding:9px 10px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#aabac9}
+#hq-workhub .hw-sidebar .hw-tabs button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px}
+#hq-workhub .hw-nav-icon{display:grid;place-items:center;flex:0 0 21px;font-size:18px;color:#a9cbd1}
+#hq-workhub .hw-nav-text{min-width:0;overflow-wrap:anywhere}
+#hq-workhub .hw-sidebar button:focus-visible{outline:2px solid #90dcd1;outline-offset:2px}
+#hq-workhub.hw-sidebar-collapsed .hw-sidebar{flex-basis:60px;padding:7px}
+#hq-workhub.hw-sidebar-collapsed .hw-sidebar .hw-tabs{display:flex}
+#hq-workhub.hw-sidebar-collapsed .hw-nav-label,#hq-workhub.hw-sidebar-collapsed .hw-nav-text{display:none}
+#hq-workhub.hw-sidebar-collapsed .hw-sidebar .hw-tabs button{justify-content:center;padding:6px}
+@media(max-width:699px){
+#hq-workhub.hw-sidebar-collapsed .hw-sidebar{flex:0 0 auto;padding:6px 10px}
+#hq-workhub .hw-sidebar .hw-tabs{align-items:center;gap:12px;overflow-x:auto}
+#hq-workhub .hw-nav-group{flex:0 0 auto;flex-direction:row;align-items:center;gap:4px}
+#hq-workhub .hw-nav-label{display:none}
+#hq-workhub .hw-sidebar .hw-tabs button{flex:0 0 auto;white-space:nowrap}
+#hq-workhub.hw-sidebar-collapsed .hw-sidebar .hw-tabs button{min-width:44px}
+}
