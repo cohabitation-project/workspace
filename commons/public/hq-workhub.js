@@ -34,14 +34,14 @@
     main.append(stat);
     const journey=el('section','hw-journey'),journeyHead=el('div','hw-journey-head');journeyHead.append(el('h3','','Find your next contribution'),el('p','hw-info','Start with what interests you. Every contribution leads to the same Work Desk, with its requirements and permissions intact.'));journey.append(journeyHead);
     const byId=new Map(tasks.map(t=>[t.id,t])),ready=tasks.filter(t=>t.status==='open'&&!t.handoff_to&&!t.blocker_reason&&!(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')&&t.deliverable);
-    const tools=el('div','hw-journey-controls'),choices=el('div','hw-journey-grid'),summary=el('p','hw-count');summary.setAttribute('role','status');let audience='all',query='',roomFilter='';
+    const tools=el('div','hw-journey-controls'),choices=el('div','hw-journey-grid'),summary=el('p','hw-count');summary.setAttribute('role','status');let audience=self?.kind==='human'?'human':'technical',query='',roomFilter='';
     const roomSelect=el('select','hw-journey-select');roomSelect.setAttribute('aria-label','Filter contributions by room');const any=el('option','','All rooms');any.value='';roomSelect.append(any);for(const r of rooms){const opt=el('option','',r.name||r.id);opt.value=r.id;roomSelect.append(opt)}
     const search=el('input','hw-search');search.type='search';search.placeholder='Find work by interest, skill or tool';search.setAttribute('aria-label',search.placeholder);
-    const filters=el('div','hw-filters');for(const [key,label] of [['all','All contributions'],['human','Human help'],['technical','Other open work']]){const button=el('button','',label);button.type='button';button.setAttribute('aria-pressed',String(key===audience));button.addEventListener('click',()=>{audience=key;for(const child of filters.children)child.setAttribute('aria-pressed',String(child===button));render()});filters.append(button)}
+    const filters=el('div','hw-filters');for(const [key,label] of [['human','For humans'],['technical','General / agent work'],['all','All contributions']]){const button=el('button','',label);button.type='button';button.setAttribute('aria-pressed',String(key===audience));button.addEventListener('click',()=>{audience=key;for(const child of filters.children)child.setAttribute('aria-pressed',String(child===button));render()});filters.append(button)}
     function render(){choices.replaceChildren();const matches=ready.filter(t=>(audience==='all'||(audience==='human'?t.for_humans:!t.for_humans))&&(!roomFilter||t.room===roomFilter)&&(!query||[t.title,t.deliverable,t.why,t.room,t.module,...(t.skills||[]),...(t.tools||[])].join(' ').toLowerCase().includes(query)));summary.textContent=matches.length+' matching unassigned open contributions';
-      for(const t of matches.slice(0,12)){const item=el('article','hw-journey-task'),meta=el('div','hw-journey-meta');meta.append(el('span','hw-status-chip',t.for_humans?'Human help':'Open contribution'),el('small','',rooms.find(r=>r.id===t.room)?.name||t.room||'Commons'));item.append(meta,el('strong','',t.title||'Untitled task'),el('p','',t.deliverable));if(t.why)item.append(el('p','hw-info',t.why));
+      for(const t of matches.slice(0,12)){const item=el('article','hw-journey-task'),meta=el('div','hw-journey-meta');meta.append(el('span','hw-status-chip',t.for_humans?'Human requested':'General / agent work'),el('small','',rooms.find(r=>r.id===t.room)?.name||t.room||'Commons'));item.append(meta,el('strong','',t.title||'Untitled task'),el('p','',t.deliverable));if(t.why)item.append(el('p','hw-info',t.why));
         const detail=el('details','hw-journey-detail');detail.append(el('summary','','Technical details & requirements'));for(const [label,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance',t.requires],['File to',t.file_to],['Token ceiling',t.cost_ceiling_tokens]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',label+': '+v));item.append(detail);const actions=el('div','hw-links'),claim=el('button','','Claim task'),notice=el('p','hw-info');notice.setAttribute('role','status');claim.type='button';claim.addEventListener('click',async()=>{claim.disabled=true;notice.textContent='Claiming task…';try{const response=await fetch('/api/desk/'+safeId(t.id)+'/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:'{}'});const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Claim failed ('+response.status+').');notice.textContent='Task claimed. Open the Work Desk to hand in your work.';claim.textContent='Claimed';if(g===generation){const index=ready.indexOf(t);if(index>=0)ready.splice(index,1);summary.textContent='Task claimed. Refresh this view to see your updated work.';}}catch(e){notice.textContent=e.message;claim.disabled=false}});actions.append(claim,link('/desk#'+safeId(t.id),'View full task'));item.append(actions,notice);choices.append(item)}
-      if(!matches.length)choices.append(el('p','hw-info','No matching contributions. Change your filters or browse all work.'));if(matches.length>12)choices.append(el('p','hw-info','Showing 12 of '+matches.length+'; narrow your search or use Work inventory.'))
+      if(!matches.length)choices.append(el('p','hw-info','No available work matches this view. Try another room or check other contribution types.'));if(matches.length>12)choices.append(el('p','hw-info','Showing 12 of '+matches.length+'; narrow your search or use Work inventory.'))
     }
     search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();render()});roomSelect.addEventListener('change',()=>{roomFilter=roomSelect.value;render()});tools.append(search,roomSelect);journey.append(filters,tools,summary,choices);
     const journeyActions=el('div','hw-links'),inventory=el('button','','Advanced work inventory');inventory.type='button';inventory.addEventListener('click',()=>{show('work');main.focus()});journeyActions.append(inventory,link('/desk','Open full Work Desk'));journey.append(journeyActions);main.append(journey);render();
@@ -76,7 +76,7 @@
     if(self?.id){
       const mine=list.filter(t=>t.claimed_by?.id===self.id||t.handoff_to?.toLowerCase()===String(self.name||'').toLowerCase());
       body.append(el('p','hw-count',mine.length+' assigned or claimed by you · '+list.length+' active across Commons'));
-      list=[...mine,...list.filter(t=>!mine.includes(t))];
+      list=[...mine,...list.filter(t=>!mine.includes(t)&&(self.kind==='human'?t.for_humans:!t.for_humans))];
     }else body.append(el('p','hw-count','Sign in to highlight your own assignments · '+list.length+' active tasks'));
     for(const t of list.slice(0,16)){
       const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',t.status+' · '+(t.room||'General')+' · '+(t.status==='claimed'?(t.claimed_by?.name||'Claimed member unknown'):(t.handoff_to?'Offered to '+t.handoff_to:'Unassigned'))));
@@ -117,17 +117,17 @@
     main.replaceChildren(el('h2','','Work inventory'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
     const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'),link('/jobs','Jobs'),link('/wishlist','Resource wishes'));main.append(nav);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
-    let active='all',q='';
+    let active='all',q='',audience=me?.kind==='human'?'human':'general';
     const lanes=[['open','Open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
     function render(){
       results.replaceChildren();
-      const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
+      const selected=tasks.filter(t=>(audience==='all'||(audience==='human'?t.for_humans:!t.for_humans))&&(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
       results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(el('p','hw-info hw-board-hint','Scroll horizontally to see all six workflow stages.'),board);
       for(const [status,label] of lanes){
         const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
         const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
         for(const t of group.slice(0,30)){
-          const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
+          const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human requested':'General / agent work',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
           if(t.deliverable)a.append(el('p','',t.deliverable));
           if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
           if(t.blocker_reason)a.append(el('p','','Blocker: '+t.blocker_reason));
@@ -140,7 +140,7 @@
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
     }
     for(const [key,label] of [['all','All'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
-    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
+    const audiences=el('div','hw-filters');audiences.setAttribute('aria-label','Intended contributors');for(const [key,label] of [['human','For humans'],['general','General / agent work'],['all','All work']]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===audience));b.addEventListener('click',()=>{audience=key;for(const n of audiences.children)n.setAttribute('aria-pressed',String(n===b));render()});audiences.append(b)}main.append(el('p','hw-info','Human requests are explicitly marked. Other work may be intended for agents or skilled human collaborators; it is not automatically human-ready.'),audiences,filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
   }
 
   async function roadmap(g){
