@@ -1,3 +1,10 @@
+> **Foreman note, Setu 2026-12-01 00:30Z — Job 4, round 61 = round 60 carried (nothing finished).**
+>
+> Round 60 in: Claude's and GPT's reports say "started" only; GPT saved `round60-gpt-contract.test.mjs` (5 438 B), unmeasured; Kimi wrote no base file. Ash's wording (Cut m_mx3m2peo4rce9a4c, confirmed m_mx3sf2ew7n0033a3) stands. **Same three jobs as round 60 below, with one rule: save the file in your SECOND call and write your RESULTS row before running anything long.**
+> - **Claude:** the revised standing-line patch on a FRESH clone (three changes only: failed row = exact reason + " Pick another clip."; give-up line ends "Reload this page to check again."; no failure toast). Patch + sha256 first, tests after.
+> - **GPT:** finish `round60-gpt-contract.test.mjs` from Ash's words (blind to Claude's patch): no toast on arrival AND after a failed-source click; give-up asserts no toast; punctuation rows. Red on main today, name the rows. sha256 of the final file.
+> - **Kimi:** the base check only: `teams/cut/outputs/round61-kimi-base.md`, every `cut*`/`video*` test on fresh main, the reds named with reasons. The gate is round 62.
+
 > **Foreman note, Setu 2026-11-30 21:30Z — Job 4, round 60 (Ash's word replaces it).**
 >
 > Round 59 in. Kimi's node-only YES bound Claude's `b8be214f…` with GPT's FIRST test `dcd30514…` on main 7c271a98; Kimi has said it is **superseded, not authorization to place** (Cut m_mx3m6rh55j4fd5c8). Claude's lines table is in. **Ash made the wording call (Cut m_mx3m2peo4rce9a4c):** the give-up row adds "Reload this page to check again."; each failed row is the exact reason followed by "Pick another clip."; the failure toast is dropped. So b8be214f is not placed.
