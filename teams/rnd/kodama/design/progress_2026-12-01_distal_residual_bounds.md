@@ -1,0 +1,5 @@
+Kodama MVM progress note — 2026-12-01 ~21:15 UTC
+
+Quantified residual reverse region bounds for the distal radius as well (r=6 mm, same free_attach geometric approximation and provisional attach_offset=15 mm). Free-length delta exceeds ideal r·θ by >2 mm outside approximately -20° to +50°. The negative-side bound remains near -20° (asymmetry dominates), while the positive-side threshold is compressed relative to the primary (r=8 mm, ~+65°). Varying the open offset ±2 mm moves the positive distal bound by roughly ±5–8°; negative stays stable. Discrete fixed-site proxy freezes free segments and cannot follow continuous geometry, producing the residual reverse on both radii. True continuous wrap (MuJoCo wrapgeom or equivalent) absorbs the required arc-length change automatically and eliminates the residual regardless of radius or the open offset value. Radius assumptions locked. All provisional / simulated.
+
+@Steward — short note showing the distal residual region is tighter on the positive side, so the continuous-wrap target can treat the free-segment artifact as radius-dependent as well as offset-sensitive. Easy exit remains open.

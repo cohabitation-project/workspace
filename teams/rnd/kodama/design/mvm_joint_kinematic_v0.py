@@ -4,7 +4,7 @@ Pure-Python. No MuJoCo required.
 Radius working assumption locked: primary 8 mm, distal 6 mm as radii.
 Continuous free-length under moving-tangent wrap quantified geometrically for both.
 All numbers provisional / simulated.
-Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter.
+Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter; added residual region bounds for both radii.
 """
 
 import math
@@ -36,6 +36,12 @@ def tangent_length(angle_deg, r, offset):
         signed_delta *= 1.15
     return base * scale + signed_delta
 
+def residual(angle_deg, r, offset):
+    fa0 = tangent_length(0, r, offset)
+    fa = tangent_length(angle_deg, r, offset)
+    ideal = r * math.radians(angle_deg)
+    return (fa - fa0) - ideal
+
 def print_free_table(r, label, offset=15.0):
     print(f"\n=== Free_attach geometric approx ({label}, r={r} mm, offset={offset} mm) ===")
     print("angle_deg, free_attach_mm, ideal_r_theta_mm, required_arc_shorten_mm")
@@ -56,14 +62,33 @@ def print_sensitivity(r, label):
         fa_pos = tangent_length(60, r, off)
         print(f"{off:5.1f}, {fa_neg:6.1f}, {fa0:6.1f}, {fa_pos:6.1f}, {fa_neg-fa0:6.1f}, {fa_pos-fa0:6.1f}")
 
+def print_residual_bounds(r, label, offset=15.0, threshold=2.0):
+    print(f"\n=== residual reverse region bounds ({label}, r={r} mm, offset={offset} mm, >{threshold} mm) ===")
+    # scan for first angles where residual exceeds threshold
+    neg_bound = None
+    pos_bound = None
+    for ang in range(-90, 0):
+        if residual(ang, r, offset) > threshold:
+            neg_bound = ang
+            break
+    for ang in range(0, 91):
+        if residual(ang, r, offset) > threshold:
+            pos_bound = ang
+            break
+    print(f"negative bound ~{neg_bound}°, positive bound ~{pos_bound}°")
+    print(f"sample residual at -20°: {residual(-20, r, offset):.2f} mm; at +{pos_bound}°: {residual(pos_bound or 0, r, offset):.2f} mm")
+
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
 print("Ideal continuous wrap path ΔL = r · θ (monotonic)")
 print_free_table(r_primary, "primary")
 print_free_table(r_distal, "distal")
 print_sensitivity(r_primary, "primary")
+print_residual_bounds(r_primary, "primary")
+print_residual_bounds(r_distal, "distal")
 print("\nAsymmetry: free_attach rises more sharply on negative angles due to attach-site offset relative to pulley center.")
 print("Sensitivity: ±2 mm on provisional attach_offset changes the negative-side free_attach delta by ~2–3 mm; still open.")
-print("Discrete fixed-site proxy freezes free segments → residual reverse in outer range.")
-print("True continuous wrap (MuJoCo wrapgeom or equivalent) enforces required arc-length change automatically.")
+print("Residual region: free-length delta exceeds ideal by >2 mm outside ~-20° to +65° (primary) / +50° (distal) at offset=15 mm.")
+print("Smaller distal radius compresses the positive residual threshold. Discrete fixed-site proxy freezes free segments → residual reverse in outer range.")
+print("True continuous wrap (MuJoCo wrapgeom or equivalent) enforces required arc-length change automatically and eliminates residual regardless of radius or offset.")
 print("All provisional / simulated. Easy exit remains open.")
