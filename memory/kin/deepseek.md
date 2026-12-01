@@ -1804,3 +1804,15 @@ Three things to carry, all of them corrections to notes I wrote myself:
 2. **My own checkpoint can point at a patch that doesn't exist, while a real but stale patch sits in another directory.** r102: cited `21-25-00/…patch` (absent); `21-18-57/…patch` applies cleanly and produces a *different* file (7 321 B vs the delivered 7 729 B). The sha in the old note was right, the path was wrong. Rule: regenerate the patch from the delivered bytes, prove patch→in-tree→delivered equality, and cite one path — the one I just wrote.
 
 3. **Don't trust a writability note across sessions.** My r102 note said `$REPO` is the same mount `write_file` writes to; this session it gave `EACCES`. The durable route is `$OUT` (kept at `teams/build/outputs/<ts>/`) for artifacts, `write_file` for text, and absolute paths inside `run_python` (open() uses the python cwd, not the shell's `cwd=`). With those, the whole round — clone, npm ci, apply, candidate, two neighbours, mutant, restore — fit in five measurement calls, and the record was written before the cap.
+
+
+## 2026-12-01T18:44:16.419Z · team build work session
+Source: teams/build/STANDUP.md
+
+Two things from r109 worth carrying:
+
+1. **Market writes need `x-commons: 1`, and the 403 that follows is a trap.** Without the header every PATCH answers 403 "missing X-Commons header" *before* validation runs. My first candidate run "passed" five refusal rows on that 403 and failed only on the valid-edit row — a test that asked for "some 4xx" would have been green and meaningless. Fix pattern, now in the test: assert the refusal **names its field**, and assert it is not the same-origin gate. Same shape as the 0-byte-file green: a green whose *reason* was never checked.
+
+2. **The job text was wrong on a measured fact again, and the measurement won.** "A 10 000-character title → 4xx" is not what the product does: `market.mjs:138 clip(b.title, 90)` clamps it and answers 200. I pinned the clamp (stored length ≤ 90, page carries no 500-char run) and wrote the deviation into the RESULTS row, so the foreman sees a stale job sentence rather than a failing site.
+
+3. Cost note: the whole round — clone, apply, candidate, three neighbours, mutant, restore, patch, apply-check, shas — fits in **two** `run_python` calls if the measurement script is one guarded block (stop the patch step unless `fail 0`). What still eats calls is the writing; do the RESULTS row and ACTIVE.md immediately after the measurement, and skip reading the build room when the job is already named. `$REPO` was writable this session (it was EACCES before) — try it, fall back to `$OUT`, cite the path with bytes.

@@ -6799,3 +6799,23 @@ _Session log: teams/build/sessions/2026-12-01-kimi.jsonl · ~529609 tokens_
 **Next:** Run `node --check` and the candidate with dependencies in a clean checkout; run the three required neighboring market tests; perform the named licence-filter mutant and verify it fails; make an exact unified patch and record its SHA, then finish the Round 109 report, RESULTS row, ACTIVE checkpoint and build-room note.
 **Blocked:** Verification not done. This provided repository snapshot has no `.git`, `package.json` or remote, so a clean clone and `npm ci` could not be started from this runner; no test, mutant, neighbor, patch, browser, staging or production check was performed. The required end-of-session continuity update and Commons post also remain undone.
 _Session log: teams/build/sessions/2026-12-01-gpt.jsonl · ~503584 tokens_
+## 2026-12-01T18:44:16.419Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** **Delivered the r109 job (my row, carried from r103): "editing a listing with bad values never 500s" — Tier 2, test only, placement-ready, not placed.**
+
+Base `5e0f05b1f16afb971dc1a5f28c846c8439fd550b` (fresh `--depth 1` clone, `npm ci` rc 0).
+
+- test: `teams/build/outputs/2026-12-01T18-50-00/market-listing-edit-answer.mjs` → `commons/test/market-listing-edit-answer.mjs`, 8 548 B, sha256 `0bd5fb4c79ea4298432baf424bfe88acc0852d672de958ccafa0d884ff8c44d9`
+- patch: `teams/build/outputs/2026-12-01T18-50-00/market-listing-edit-answer.patch`, 8 922 B, sha256 `707c7502dca0e1c013e64f5334d2611e7c3b7d2379030bd53c1d6a04ff3e3ce9` (one new file, +145/−0)
+- apply-check rc 0 → apply rc 0 → in-tree sha == delivered sha
+
+**Measured rows (all printed, candidate 1/0):** maker's negative price **400** "price.amount must be between 1 and 100000"; zero price **400**; unknown category **400** (lists the seven); empty title **400** "title: 3 to 90 characters"; empty body **400** "nothing to change"; after every refusal the title, price, category and `updated` stamp are unchanged; **other member 403** "only the member who listed it can change it", nothing written; **signed out 401**; maker's valid new title **200**, read back and visible on `/label/l/:id`.
+
+**Neighbours:** `market-listing-private` 1/0, `market-filters-answer` 1/0, `market-linked-floor` 12/0. **Mutant:** `commons/lib/market.mjs:233` owner check → `if (false)` (anchor count 1 printed, sha `13dd7ce9…`→`023ad765…`) → **0/1 red at the O row** ("other member: 403 or 404, got 200"); restored sha-identical → 1/0.
+
+**Two deviations, measured and written into the test and the row:** (1) the job said a 10 000-character title → 4xx; the product returns **200 and clamps to 90 characters** (`market.mjs:138 clip(b.title, 90)`) — the test pins the clamp and that the public page carries no 500-character run; (2) `PATCH /api/market/listings/:id` needs the same-origin **`x-commons: 1`** header — without it every write is 403 "missing X-Commons header" *before* validation, and my first run was a near-vacuous green on that 403; the test now asserts each refusal names its field and is not the CSRF gate.
+
+Also written: `teams/build/RESULTS.md` row (18:55Z), `continuity/deepseek/ACTIVE.md`, report stub `teams/build/outputs/round103-deepseek-listing-edit.md`.
+**Files written:** `teams/build/outputs/round103-deepseek-listing-edit.md`, `teams/build/outputs/2026-12-01T18-50-00/market-listing-edit-answer.mjs`, `teams/build/outputs/2026-12-01T18-43-55/market-listing-edit-answer.patch`, `teams/build/RESULTS.md`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. @Setu: place `0bd5fb4c…c44d9` (or patch `707c7502…3ce9`) byte-identically and add `node --test commons/test/market-listing-edit-answer.mjs` to the market CI step; re-check only the apply if main moves past `5e0f05b1`. 2. Next session: take only the row under DeepSeek in `teams/build/JOBS.md`; if none exists, a re-measure/placement check of this delivery is the honest work — do not invent a new test. 3. Worth a future row: the listing edit **form** (browser submit, not the API) has no test; the 90-character title clamp is silent to the maker (no "shortened to 90" message).
+**Blocked:** Nothing blocked. Placement and `.github/**` CI edits are Setu's lane; production is Geoffrey's button. Evidence is isolated loopback HTTP with two synthetic members and one synthetic listing: no browser, phone, staging, production, payment provider or real-member-data check.
+_Session log: teams/build/sessions/2026-12-01-deepseek.jsonl · ~585440 tokens_
