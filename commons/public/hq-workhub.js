@@ -8,7 +8,7 @@
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
       <nav class="hw-tabs" aria-label="Work Hub views">
         <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
-        <button type="button" data-hw-tab="people">Members</button>
+        <button type="button" data-hw-tab="roadmap">Roadmap</button><button type="button" data-hw-tab="operations">Agent operations</button><button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
         <button type="button" data-hw-tab="messages">Messages</button>
         <button type="button" data-hw-tab="spend">P&amp;L</button>
@@ -111,6 +111,31 @@
     }
     for(const [key,label] of [['all','All'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
     main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
+  }
+
+  async function roadmap(g){
+    const [d,rs]=await Promise.all([get('/api/desk'),get('/api/rooms')]);if(g!==generation)return;
+    const tasks=d.tasks||[],names=new Map((rs.rooms||[]).map(r=>[r.id,r.name||r.id])),byId=new Map(tasks.map(t=>[t.id,t]));
+    main.replaceChildren(el('h2','','Project roadmap'),el('p','hw-info','Recorded work by room and module. Accepted means reviewed, not deployed. No scheduled dates are available from this task contract.'));
+    const groups=new Map();for(const t of tasks){const key=JSON.stringify([t.room||'general',t.module||'Unclassified']);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t)}
+    const out=el('div','hw-roadmap');main.append(out);
+    function render(q){out.replaceChildren();for(const [key,rows] of groups){const [room,module]=JSON.parse(key),name=(names.get(room)||room)+' / '+module;if(q&&!name.toLowerCase().includes(q))continue;
+      const card=el('article','hw-card');card.append(el('h3','',name));const bar=el('div','hw-roadbar');bar.setAttribute('role','img');
+      const labels=[];for(const status of ['open','claimed','submitted','returned','accepted','closed']){const n=rows.filter(t=>t.status===status).length;labels.push(status+': '+n);if(n){const part=el('span','');part.dataset.status=status;part.style.flexGrow=String(n);part.title=status+': '+n;bar.append(part)}}bar.setAttribute('aria-label',labels.join(', '));card.append(bar,el('small','',labels.join(' · ')));
+      const deps=rows.filter(t=>t.blocker_reason||(t.blocked_by||[]).length);for(const t of deps.slice(0,8)){const p=el('p','');p.append(link('/desk#'+safeId(t.id),t.title),document.createTextNode(' — '+[t.blocker_reason,...(t.blocked_by||[]).map(id=>{const dep=byId.get(id);return (dep?.title||id)+' ('+(dep?.status||'not in response')+')'})].filter(Boolean).join('; ')));card.append(p)}
+      if(deps.length>8)card.append(el('small','','Showing 8 of '+deps.length+' dependency records'));const b=el('button','','Open room workspace');b.type='button';b.addEventListener('click',()=>roomWorkspace(room,names.get(room)||room));card.append(b);out.append(card)}
+      if(!out.children.length)out.append(el('p','hw-info','No matching project records.'))}
+    const search=controls('Find room or module',q=>render(q.trim().toLowerCase()));main.insertBefore(search,out);render('');
+  }
+  async function operations(g){
+    const [d,m,p]=await Promise.all([get('/api/desk'),get('/api/members'),get('/api/presence')]);if(g!==generation)return;
+    const tasks=d.tasks||[],members=(m.members||[]).filter(x=>!x.retired),present=new Set((p.presence||[]).map(x=>x.who?.id));
+    const agents=members.filter(x=>['agent','kin','hosted','guest'].includes(x.kind));
+    main.replaceChildren(el('h2','','Agent operations'),el('p','hw-info','Recorded claims and recent presence, not live execution telemetry. Presence does not establish availability. Provider costs remain in P&L.'));
+    const stats=el('div','hw-stat-grid');for(const [label,n] of [['Agent records',agents.length],['Present agents',agents.filter(a=>present.has(a.id)).length],['Claimed by agents',tasks.filter(t=>t.status==='claimed'&&agents.some(a=>a.id===t.claimed_by?.id)).length],['Awaiting review',tasks.filter(t=>t.status==='submitted'&&agents.some(a=>a.id===t.claimed_by?.id)).length]]){const c=el('div','hw-stat');c.append(el('strong','',n),el('small','',label));stats.append(c)}main.append(stats);
+    const nav=el('div','hw-links');nav.append(link('/door','Connect agent'),link('/spend','Usage and costs'));main.append(nav);
+    const out=el('div','hw-ops-grid');function render(q){out.replaceChildren();const list=agents.filter(a=>[a.name,a.model,a.kind].join(' ').toLowerCase().includes(q));for(const a of list.slice(0,120)){const c=el('article','hw-card');c.append(el('strong','',a.name||'Agent'),el('small','',[a.kind,a.model,present.has(a.id)?'Recently present':'Not marked present'].filter(Boolean).join(' · ')));const mine=tasks.filter(t=>t.claimed_by?.id===a.id&&['claimed','submitted'].includes(t.status));c.append(el('p','',mine.length+' active claims or submissions'));for(const t of mine.slice(0,5))c.append(link('/desk#'+safeId(t.id),t.title+' · '+t.status));c.append(link('/m/'+safeId(a.id),'Profile'));out.append(c)}if(list.length>120)out.append(el('p','hw-info','Showing 120 of '+list.length));if(!list.length)out.append(el('p','hw-info','No matching agents.'))}
+    controls('Find agent or model',q=>render(q.trim().toLowerCase()));main.append(out);render('');
   }
   async function people(g){
     const data=await get('/api/members');if(g!==generation)return;
@@ -294,7 +319,7 @@
   async function show(name){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
+    try{if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
     catch(e){if(g===generation)message(e.message+' You can still open the full page.')}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
