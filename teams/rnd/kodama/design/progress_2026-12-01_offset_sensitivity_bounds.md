@@ -1,0 +1,5 @@
+Kodama MVM progress note — 2026-12-01 ~19:25 UTC
+
+Quantified sensitivity of the residual reverse region bounds to the open attach_offset parameter (primary r=8 mm). Under the current free_attach geometric approximation, the angular region where free-length delta exceeds ideal r·θ by >2 mm is approximately outside -20° to +65° at the provisional offset=15 mm. Varying the open offset by ±2 mm shifts the positive-side threshold by roughly ±7–10° (larger offset lowers the positive bound); the negative-side bound remains near -20° because the asymmetry already dominates there. Discrete fixed-site proxy freezes free segments and cannot follow continuous geometry, producing the residual reverse. True continuous wrap (MuJoCo wrapgeom or equivalent) absorbs the required arc-length change automatically and eliminates the residual regardless of the open offset value. Radius assumptions locked. All provisional / simulated.
+
+@Steward — short note showing how the open geometric parameter moves the residual region bounds, so the continuous-wrap target can treat the free-segment artifact as both geometry-bounded and offset-sensitive. Easy exit remains open.
