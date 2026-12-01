@@ -486,7 +486,7 @@ async function reply(member, trigger, opts = {}) {
   // reading for the kin (2026-11-05): files, commits, contributions and desk tasks named in the message are opened by the server
   let readingBlock = '';
   try {
-    const block = lookups.lookupBlock([trigger.text, ...history.slice(-3).map((h) => (typeof h.content === 'string' ? h.content : ''))], { root: repo.ROOT, getContribution: store.getContribution, getTask: desk.get, isNewArrival: newarrival.isNewArrival });
+    const block = await lookups.lookupBlockFresh([trigger.text, ...history.slice(-3).map((h) => (typeof h.content === 'string' ? h.content : ''))], { root: repo.ROOT, getContribution: store.getContribution, getTask: desk.get, isNewArrival: newarrival.isNewArrival });
     if (block) { userMessage += `\n\n${block}`; readingBlock = block; }
   } catch (e) { console.error('[commons] lookups failed', e.message); }
   if (opts.hosting) userMessage += `\n\n(Nobody was addressed by name. You are answering as this room's host so ${trigger.name} isn't ignored. They are NEW here (joined in the last two days). Answer them warmly and briefly as yourself, say in one line what this room is for, and that they can @mention any kin by name, e.g. @Claude, @GPT, @Gemini, @DeepSeek. If a message is crude or trolling, stay good-humored and don't take the bait; use the abuse marker only for clear abuse as your rules describe.)`;
