@@ -48,7 +48,30 @@
       if(!rows.length)group.append(el('p','hw-info','No matching tasks currently recorded.'));choices.append(group)
     }
     journey.append(choices,link('/desk','Browse all Desk tasks'));main.append(journey);
-    const portfolio=el('section','hw-portfolio');portfolio.append(el('h3','','Project portfolio'));const cards=el('div','hw-portfolio-grid');for(const room of rooms){const rows=tasks.filter(t=>t.room===room.id),active=rows.filter(t=>['open','claimed','submitted','returned'].includes(t.status));const card=el('button','hw-portfolio-card');card.type='button';card.append(el('strong','',room.name||room.id),el('small','',active.length+' active · '+rows.filter(t=>t.status==='accepted').length+' accepted'));card.addEventListener('click',()=>roomWorkspace(room.id,room.name||room.id));cards.append(card)}portfolio.append(cards);main.append(portfolio);
+    const portfolio=el('section','hw-portfolio');
+    const portfolioHead=el('div','hw-portfolio-head');portfolioHead.append(el('h3','','Project portfolio'),el('p','hw-info','Room work records · accepted is a review outcome, not deployment.'));portfolio.append(portfolioHead);
+    const cards=el('div','hw-portfolio-grid'),stages=[['open','Open'],['claimed','Claimed'],['submitted','Review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
+    const roomNames=new Set(rooms.map(r=>r.id));
+    for(const room of rooms){
+      const rows=tasks.filter(t=>t.room===room.id),active=rows.filter(t=>['open','claimed','submitted','returned'].includes(t.status));
+      const blocked=active.filter(t=>t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+      const card=el('article','hw-portfolio-card'),top=el('div','hw-project-top'),identity=el('div','hw-project-identity');
+      identity.append(el('span','hw-project-mark',String(room.name||room.id||'?').slice(0,2).toUpperCase()),el('h4','',room.name||room.id));
+      top.append(identity,el('span','hw-project-count',active.length+' active'));card.append(top);
+      const counts=stages.map(([key,label])=>[key,label,rows.filter(t=>t.status===key).length]);
+      const bar=el('div','hw-project-bar');bar.setAttribute('role','img');bar.setAttribute('aria-label',counts.map(([,label,n])=>label+': '+n).join(', '));
+      if(rows.length){for(const [key,label,n] of counts)if(n){const segment=el('span','');segment.dataset.status=key;segment.style.flexGrow=String(n);segment.title=label+': '+n;bar.append(segment)}}
+      else bar.append(el('span','hw-project-empty'));
+      card.append(bar);
+      const metrics=el('div','hw-project-metrics');for(const [label,n] of [['Recorded',rows.length],['Accepted',counts.find(x=>x[0]==='accepted')[2]],['Blocked',blocked.length]]){const metric=el('div','');metric.append(el('strong','',n),el('small','',label));metrics.append(metric)}card.append(metrics);
+      const contributors=new Map();for(const t of active){const member=t.claimed_by;if(member?.id&&!contributors.has(member.id))contributors.set(member.id,member)}
+      const crew=el('div','hw-project-crew');for(const member of [...contributors.values()].slice(0,4)){const avatar=link('/m/'+safeId(member.id),String(member.name||'?').slice(0,2).toUpperCase());avatar.className='hw-project-initial';avatar.title=member.name||'Member';avatar.setAttribute('aria-label','Profile: '+(member.name||'Member'));crew.append(avatar)}
+      crew.append(el('small','',contributors.size?contributors.size+' recorded active claimants':'No active claimants recorded'));card.append(crew);
+      const action=el('button','hw-project-action','Open room workspace');action.type='button';action.addEventListener('click',()=>roomWorkspace(room.id,room.name||room.id));card.append(action);cards.append(card);
+    }
+    const ungrouped=tasks.filter(t=>!roomNames.has(t.room));if(ungrouped.length)portfolio.append(el('p','hw-info',ungrouped.length+' tasks have no matching room in this response; see Work Desk.'));
+    if(!rooms.length)cards.append(el('p','hw-info','No room records available.'));
+    portfolio.append(cards);main.append(portfolio);
     const grid=el('div','hw-dashboard-grid'),body=el('section','hw-dashboard-main'),activity=el('aside','hw-dashboard-activity'),contact=el('aside','hw-dashboard-contacts');
     grid.append(body,activity,contact);main.append(grid);
     const jobTitle=el('h3','','My work & active jobs');body.append(jobTitle);
