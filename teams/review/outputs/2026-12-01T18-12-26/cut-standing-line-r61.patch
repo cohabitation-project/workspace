@@ -1,0 +1,335 @@
+diff --git a/commons/public/cut/cut.css b/commons/public/cut/cut.css
+index 0c1c71d..829018c 100644
+--- a/commons/public/cut/cut.css
++++ b/commons/public/cut/cut.css
+@@ -80,6 +80,8 @@ button:disabled { opacity: .65; cursor: wait; }
+ .tool-group input[type="range"] { display: block; width: 100%; min-height: 44px; accent-color: #bcaaff; }
+ .tool-group button { width: 100%; }
+ .draft-note { color: #c4c3ca; font-size: .88rem; }
++.export-status { margin: 8px 0 0; padding: 10px 12px; border: 1px solid #8982a7; border-radius: 10px; background: #25232c; font-size: .95rem; }
++.export-status[hidden] { display: none; }
+ .rl-toast {
+   position: sticky;
+   bottom: max(8px, env(safe-area-inset-bottom));
+diff --git a/commons/public/cut/cut.html b/commons/public/cut/cut.html
+index 87935da..84acc4a 100644
+--- a/commons/public/cut/cut.html
++++ b/commons/public/cut/cut.html
+@@ -15,6 +15,7 @@
+       <h1 id="page-title">Cohabi Cut</h1>
+       <button id="export-feed" class="primary" type="button">Export to Feed</button>
+     </header>
++    <p id="export-status" class="export-status" role="status" aria-live="polite" hidden></p>
+ 
+     <section class="preview-panel" aria-label="Video preview">
+       <video id="cut-preview" controls playsinline preload="metadata" aria-label="Video preview" data-video-id=""></video>
+diff --git a/commons/public/cut/cut.js b/commons/public/cut/cut.js
+index 1d17e0e..a7add1e 100644
+--- a/commons/public/cut/cut.js
++++ b/commons/public/cut/cut.js
+@@ -69,7 +69,7 @@ export async function waitForVideo(id, { fetchFn = fetch, intervalMs = 1500, tim
+ /** The one sentence a maker sees when their video could not be prepared: the server's reason alone, or a plain default when it gave none. */
+ export function failedVideoMessage(reason) {
+   const r = typeof reason === 'string' ? reason.trim() : '';
+-  return r || "We couldn't prepare this video.";
++  return r || 'The source video could not be prepared.';
+ }
+ export function exportFailureMessage(status, payload) {
+   if (status === 404) return "Export isn't open yet — your edit is saved here.";
+@@ -77,6 +77,14 @@ export function exportFailureMessage(status, payload) {
+   return 'Export could not finish. Your edit is saved here.';
+ }
+ 
++/** The standing line under Export while the source is not ready. The same two sentences the pending toast carries (Ash's wording, m_mx141vepuud0d7dd). */
++export const SOURCE_PENDING_LINE = 'Your source video is still being prepared. Export will unlock when it is ready.';
++/** The same line once polling has given up (about 3 minutes): Ash's added sentence, m_mx3m2peo4rce9a4c. */
++export const SOURCE_GIVE_UP_LINE = `${SOURCE_PENDING_LINE} Reload this page to check again.`;
++/** The standing line for a failed source: the exact reason (or the plain default), then the next step. No toast carries it. */
++export function failedSourceLine(reason) {
++  return `${failedVideoMessage(reason)} Pick another clip.`;
++}
+ function showToast(message) {
+   const toast = document.querySelector('.rl-toast');
+   if (!toast) return;
+@@ -200,6 +208,9 @@ export function initCutEditor(root = document) {
+   const exportButton = byId('export-feed');
+   let readinessRun = 0;
+   let sourceReady = false;
++  let sourceFailedMessage = '';
++  const exportStatus = byId('export-status');
++  function setExportStatus(message) { exportStatus.textContent = message; exportStatus.hidden = !message; }
+   let exportInProgress = false;
+   exportButton.disabled = true;
+   let draftKey = `${DRAFT_PREFIX}${videoId || 'unassigned'}`;
+@@ -338,24 +349,29 @@ export function initCutEditor(root = document) {
+     const id = videoId;
+     const run = ++readinessRun;
+     sourceReady = false;
++    sourceFailedMessage = '';
+     syncExportButton();
+-    if (!id) return;
++    if (!id) { setExportStatus(''); return; }
++    setExportStatus(SOURCE_PENDING_LINE);
+     const result = await waitForVideo(id);
+     // A stock import or another source change may have started a newer poll while this one slept.
+     if (run !== readinessRun || id !== videoId) return;
+     if (result.state === 'ready') {
+       sourceReady = true;
++      setExportStatus('');
+       syncExportButton();
+     } else if (result.state === 'failed') {
+-      showToast(failedVideoMessage(result.reason));
++      sourceFailedMessage = failedSourceLine(result.reason);
++      setExportStatus(sourceFailedMessage);
+     } else {
+-      showToast('Your source video is still being prepared. Export will unlock when it is ready.');
++      setExportStatus(SOURCE_GIVE_UP_LINE);
+     }
+   }
+ 
+   exportButton.addEventListener('click', async () => {
+     if (!sourceReady) {
+-      showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');
++      // A failed source already shows its reason on the standing line: no second message.
++      if (!sourceFailedMessage) showToast(!videoId ? 'Pick a video before exporting. Your edit is saved here.' : 'Your source video is still being prepared.');
+       return;
+     }
+     const values = saveDraft();
+diff --git a/commons/test/cut-export-click-guard.test.mjs b/commons/test/cut-export-click-guard.test.mjs
+index dae4b2e..45f3eec 100644
+--- a/commons/test/cut-export-click-guard.test.mjs
++++ b/commons/test/cut-export-click-guard.test.mjs
+@@ -1,6 +1,7 @@
+-// Pins the click guard in cut-export-ready-ui.patch (round 56). Real buttons ignore clicks while disabled; this fake does NOT,
+-// so the handler's own `if (!sourceReady)` guard is what is under test. Candidate regressions (round 55) are in cut-export-ready-ui.test.mjs. The readiness test uses the existing member-list contract,
+-// and a manual poll wake so pending/ready states are deterministic. Run only after applying the candidate source patch.
++// v3 (round 61, replaces the placed file at this same path): row 2 changed again. A click on a failed source starts no render and shows NO toast; the reason (plus 'Pick another clip.') is on the standing line, never 'still being prepared' (Ash, m_mx1b4bypfh079faa, m_mx3m2peo4rce9a4c).
++// Pins the click guard in cut.js (the ready-UI change, 8f0bb202). Real buttons ignore clicks while disabled; this fake does NOT,
++// so the handler's own `if (!sourceReady)` guard is what is under test. The readiness test uses the existing member-list contract,
++// and a manual poll wake so pending/ready states are deterministic. Runs against current main with the standing-line patch applied (the ready-UI change of 8f0bb202 is already in main).
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { initCutEditor } from '../public/cut/cut.js';
+@@ -65,13 +66,14 @@ test('click guard: a click that reaches the handler while the source is pending
+   } finally { app.restore(); }
+ });
+ 
+-test('click guard: a failed source also starts no render', async () => {
++test('click guard: a failed source starts no render and shows no toast; the standing line carries the reason', async () => {
+   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
+   try {
+     await flush();
+     await app.els['export-feed'].fire('click');
+     assert.equal(app.renderCalls, 0);
+-    assert.equal(app.toasts.at(-1), PENDING_CLICK);
++    assert.equal(app.toasts.length, 0);
++    assert.equal(app.els['export-status'].textContent, 'We could not convert this video. Pick another clip.');
+   } finally { app.restore(); }
+ });
+ 
+diff --git a/commons/test/cut-export-ready-ui.test.mjs b/commons/test/cut-export-ready-ui.test.mjs
+index b3054b7..16efb51 100644
+--- a/commons/test/cut-export-ready-ui.test.mjs
++++ b/commons/test/cut-export-ready-ui.test.mjs
+@@ -67,14 +67,16 @@ test('pending source keeps Export disabled; a later ready list row enables it',
+   } finally { app.restore(); }
+ });
+ 
+-test('failed source stays disabled and shows its server reason once', async () => {
++test('failed source stays disabled and shows its server reason on the standing line, with no toast', async () => {
+   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
+   try {
+     await flush();
+     assert.equal(app.els['export-feed'].disabled, true);
+-    assert.equal(app.toasts.filter((message) => message === 'We could not convert this video.').length, 1);
++    assert.equal(app.els['export-status'].textContent, 'We could not convert this video. Pick another clip.');
++    assert.equal(app.toasts.length, 0);
+     await app.els['export-feed'].fire('click');
+     assert.equal(app.renderCalls, 0);
++    assert.equal(app.toasts.length, 0);
+   } finally { app.restore(); }
+ });
+ 
+diff --git a/commons/test/cut-export-standing-line.test.mjs b/commons/test/cut-export-standing-line.test.mjs
+new file mode 100644
+index 0000000..88dc8ba
+--- /dev/null
++++ b/commons/test/cut-export-standing-line.test.mjs
+@@ -0,0 +1,164 @@
++// Standing line under Export (round 58; spec from round 57; round 60/61 wording: Ash m_mx3m2peo4rce9a4c). Spec: Ash m_mx1azlt7eh00c2ed + m_mx1b4bypfh079faa: pending line on load, clears on ready, failed shows the editor's own reason (load and click), the line stays after the poll times out. Wording approval m_mx141vepuud0d7dd covers the pending sentence only.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { initCutEditor } from '../public/cut/cut.js';
++
++const SOURCE = 'vid_0123456789abcdef';
++function fakeEl() {
++  const listeners = {};
++  return {
++    value: '', dataset: {}, hidden: false, options: [], disabled: false, href: '', textContent: '',
++    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
++    fire(type) {
++      return Promise.all((listeners[type] || []).map((fn) => fn({ preventDefault() {} })));
++    },
++    focus() {}, load() {}, append() {}, replaceChildren() {},
++  };
++}
++async function flush() { await new Promise((resolve) => setImmediate(resolve)); }
++function startEditor({ noVideo = false, listState, renderStatus = 200, renderBody = { url: '/cut/test.mp4' } }) {
++  const els = {};
++  const toast = fakeEl();
++  const toasts = [];
++  Object.defineProperty(toast, 'textContent', { get: () => toasts.at(-1) || '', set: (value) => toasts.push(value) });
++  const previous = {
++    location: globalThis.location, document: globalThis.document, fetch: globalThis.fetch,
++    localStorage: globalThis.localStorage, setTimeout: globalThis.setTimeout,
++  };
++  let pollWake = null;
++  let renderCalls = 0;
++  let state = listState;
++  globalThis.location = { search: noVideo ? '' : `?videoId=${SOURCE}` };
++  globalThis.document = { querySelector: () => toast };
++  globalThis.localStorage = { getItem: () => null, setItem() {} };
++  globalThis.setTimeout = (fn, ms) => {
++    if (ms === 1500) { pollWake = fn; return 0; }
++    queueMicrotask(fn); return 0;
++  };
++  globalThis.fetch = async (url) => {
++    if (String(url).startsWith('/api/videos?by=me')) return { ok: true, json: async () => ({ videos: [{ id: SOURCE, ...state }] }) };
++    if (url === '/api/cut/music') return { ok: false };
++    if (url === '/api/cut/render') { renderCalls++; return { ok: renderStatus < 400, status: renderStatus, json: async () => renderBody }; }
++    return { ok: false, status: 404, json: async () => ({}) };
++  };
++  initCutEditor({ getElementById: (id) => { const el = (els[id] ||= fakeEl()); if (id === 'export-result') el.hidden = true; return el; } });
++  els['cut-preview'].duration = 5;
++  els['cut-preview'].fire('loadedmetadata');
++  return {
++    els, toasts, toast, get pollWake() { return pollWake; }, set state(value) { state = value; },
++    get renderCalls() { return renderCalls; }, restore() { Object.assign(globalThis, previous); },
++  };
++}
++
++
++const PENDING_LINE = 'Your source video is still being prepared. Export will unlock when it is ready.';
++const PENDING_CLICK = 'Your source video is still being prepared.';
++const FAILED = 'We could not convert this video.';
++const NEXT = ' Pick another clip.';
++const DEFAULT_FAIL = 'The source video could not be prepared.';
++const GIVE_UP_LINE = PENDING_LINE + ' Reload this page to check again.';
++async function wakeUntilTimeout(app) { for (let i = 0; i < 130; i++) { if (typeof app.pollWake === 'function') app.pollWake(); await flush(); } }
++
++test('pending on load: the full two-sentence line is standing and visible while Export is locked', async () => {
++  const app = startEditor({ listState: { ready: false, failed: false } });
++  try {
++    await flush();
++    assert.equal(app.els['export-feed'].disabled, true);
++    assert.equal(app.els['export-status'].textContent, PENDING_LINE);
++    assert.equal(app.els['export-status'].hidden, false);
++  } finally { app.restore(); }
++});
++
++test('ready: the line is gone and no preparing text remains', async () => {
++  const app = startEditor({ listState: { ready: false, failed: false } });
++  try {
++    await flush();
++    app.state = { ready: true, failed: false };
++    app.pollWake(); await flush();
++    assert.equal(app.els['export-feed'].disabled, false);
++    assert.equal(app.els['export-status'].textContent, '');
++    assert.equal(app.els['export-status'].hidden, true);
++  } finally { app.restore(); }
++});
++
++test('failed: the line is the editor reason plus "Pick another clip.", no pending sentence, no unlock promise, and NO toast on arrival or on a click', async () => {
++  const app = startEditor({ listState: { ready: false, failed: true, reason: FAILED } });
++  try {
++    await flush();
++    const line = app.els['export-status'];
++    assert.equal(line.textContent, FAILED + NEXT);
++    assert.equal(line.hidden, false);
++    assert.doesNotMatch(line.textContent, /being prepared|will unlock/);
++    assert.equal(app.toasts.length, 0, 'no toast on arrival');
++    await app.els['export-feed'].fire('click'); // this fake delivers clicks to a disabled button
++    assert.equal(app.renderCalls, 0);
++    assert.equal(app.toasts.length, 0, 'no toast on a click after failure');
++    assert.equal(line.textContent, FAILED + NEXT, 'the line is unchanged by the click');
++  } finally { app.restore(); }
++});
++
++test('failed with no reason: the plain default, still no unlock promise', async () => {
++  const app = startEditor({ listState: { ready: false, failed: true } });
++  try {
++    await flush();
++    assert.equal(app.els['export-status'].textContent, DEFAULT_FAIL + NEXT);
++    await app.els['export-feed'].fire('click');
++    assert.equal(app.toasts.length, 0);
++  } finally { app.restore(); }
++});
++
++test('failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed', async () => {
++  const blank = startEditor({ listState: { ready: false, failed: true, reason: '   \n ' } });
++  try {
++    await flush();
++    assert.equal(blank.els['export-status'].textContent, DEFAULT_FAIL + NEXT);
++    await blank.els['export-feed'].fire('click');
++    assert.equal(blank.toasts.length, 0);
++  } finally { blank.restore(); }
++  const padded = startEditor({ listState: { ready: false, failed: true, reason: '  We could not convert this video.  ' } });
++  try {
++    await flush();
++    assert.equal(padded.els['export-status'].textContent, FAILED + NEXT);
++  } finally { padded.restore(); }
++});
++
++test('timeout: the poll gives up; the line stays and adds "Reload this page to check again."; no toast; Export stays locked', async () => {
++  const app = startEditor({ listState: { ready: false, failed: false } });
++  try {
++    await flush();
++    await wakeUntilTimeout(app);
++    assert.equal(app.els['export-status'].textContent, GIVE_UP_LINE, 'the poll really gave up (the line changed)');
++    assert.equal(app.toasts.length, 0, 'no toast at give-up');
++    assert.equal(app.els['export-status'].hidden, false);
++    assert.equal(app.els['export-feed'].disabled, true);
++  } finally { app.restore(); }
++});
++
++test('no video picked: no standing line; a click still asks for a video', async () => {
++  const app = startEditor({ noVideo: true, listState: { ready: true, failed: false } });
++  try {
++    await flush();
++    assert.equal(app.els['export-status'].textContent, '');
++    assert.equal(app.els['export-status'].hidden, true);
++    await app.els['export-feed'].fire('click');
++    assert.equal(app.toasts.at(-1), 'Pick a video before exporting. Your edit is saved here.');
++  } finally { app.restore(); }
++});
++
++test('pending click keeps the short sentence (control for the failed change)', async () => {
++  const app = startEditor({ listState: { ready: false, failed: false } });
++  try {
++    await flush();
++    await app.els['export-feed'].fire('click');
++    assert.equal(app.toasts.at(-1), PENDING_CLICK);
++  } finally { app.restore(); }
++});
++
++test('placement: the status line is one full-width element right after the header, not inside the top bar', async () => {
++  const html = await readFile(new URL('../public/cut/cut.html', import.meta.url), 'utf8');
++  const header = html.match(/<header class="topbar">[\s\S]*?<\/header>/)[0];
++  assert.doesNotMatch(header, /export-status/);
++  assert.match(html, /<\/header>\s*<p id="export-status" class="export-status" role="status" aria-live="polite" hidden><\/p>\s*<section class="preview-panel"/);
++  assert.equal(html.split('id="export-status"').length - 1, 1);
++});
+diff --git a/commons/test/cut-video-wait.test.mjs b/commons/test/cut-video-wait.test.mjs
+index 6f59947..371fb01 100644
+--- a/commons/test/cut-video-wait.test.mjs
++++ b/commons/test/cut-video-wait.test.mjs
+@@ -68,7 +68,7 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF
+   } finally { Object.assign(globalThis, { location: prev.location, document: prev.document, fetch: prev.fetch, localStorage: prev.ls, setTimeout: prev.setTimeout }); }
+ }
+ const MSG = "We couldn't convert this video.";
+-const DEFAULT_MSG = "We couldn't prepare this video.";
++const DEFAULT_MSG = 'The source video could not be prepared.';
+ test('export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box', async () => {
+   const { els, seen } = await runExport({ id: 'vid_0123456789abcdef', ready: false }, [{ id: 'vid_0123456789abcdef', ready: false, failed: true, reason: "We couldn't convert this video." }]);
+   assert.equal(seen[seen.length - 1], MSG);

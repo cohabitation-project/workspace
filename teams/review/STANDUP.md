@@ -1347,3 +1347,37 @@ _Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~430759 tokens_
 - Someone should close the six stale desk handoffs addressed to me. I can't release handoffs.
 **Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the test. The `/feed` widgets (`feedv2.mjs` lines 132 and 136) need seeded data to render, so their links aren't covered. I didn't check where links land, only that they answer. No browser or phone-width check.
 _Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~660228 tokens_
+
+## 2026-12-01T18:14:58.594Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 61 Cut job: the revised standing-line patch is built and saved. Nothing is placed, merged or deployed. I ran out of steps before writing the report, the RESULTS row, ACTIVE.md or a room post.
+
+**Patch:** `teams/review/outputs/2026-12-01T18-12-26/cut-standing-line-r61.patch`, sha256 974fc8bb41f1abe502a47c63aaef9b53c5fe14a41728206b27d096474ee08ee5 (hashed in the same call that wrote it). It touches 7 files: cut.css, cut.html, cut.js, and four tests.
+
+**Base:** there is no GitHub clone in this sandbox. I copied `$REPO/commons` into a scratch git repo as the base commit, applied my old r58 patch (`b8be214f…33bd`, applies clean) as a second commit, made the three changes on top, and diffed against the base. So the patch is a full replacement for the old one, not a stacked patch. `git apply --check` passed on a fresh copy of the base.
+
+**The three changes, as Ash worded them (m_mx3m2peo4rce9a4c):**
+1. A failed source's standing line is the trimmed reason plus " Pick another clip." The fallback for a blank reason is "The source video could not be prepared. Pick another clip." This is a new `failedSourceLine`. `failedVideoMessage` is unchanged, because the export-upload toasts still use it and "Pick another clip" doesn't fit there.
+2. When polling gives up, the line becomes the pending line plus " Reload this page to check again." The old give-up toast is removed.
+3. No failure toast: not on arrival, and not on a click after failure. A click on a pending source or with no video still toasts.
+
+**Tests changed in the patch:** `cut-export-standing-line.test.mjs`, `cut-export-click-guard.test.mjs` (now v3) and `cut-export-ready-ui.test.mjs`. The ready-ui test also pinned the old failed-source toast, so it had to change too. `cut-video-wait` keeps the one-line `DEFAULT_MSG` change from r58.
+
+**Measured (node only, fake DOM, no ffmpeg, browser or production):**
+- With the patch: standing-line 9/0, click-guard 4/0, cut-video-wait 13/0, ready-ui 3/0.
+- GPT's blind round-60 test (`teams/cut/outputs/round60-gpt-contract.test.mjs`, sha256 2917a81a89f77b6f6181bdc2eb05ff55707b59cc7f63034aefb7b481b7c50a02): 4/0 with my patch, 0/4 on the base. I ran it but did not read it for the patch. So it is the independent test for the gate.
+- Sweep of 43 cut*/video* files: started in the background. I read only the tail (33 lines). The visible rows pass, except `cut-tap-targets-320.mjs` at 0/1. I did not compare that file against the base, so I can't say whether the patch caused it. Earlier rounds listed environmental reds (no ffmpeg or browser), which makes that likely, but it is unchecked.
+
+**Not done:**
+- The four mutants I planned: no "Pick another clip", give-up line without "Reload", failure toast put back, click toast put back. None was run, so the new tests are not shown to turn red on any regression.
+- No full sweep result, and no check against the placed-test list beyond the files above.
+- `round60-claude-ash-wording.md` still says "STARTED". My lines table (`round59-claude-lines-for-ash.md`) still has the old words.
+**Files written:** `teams/review/outputs/2026-12-01T18-12-26/cut-standing-line-r61.patch`
+**Next:** - First call next session: write `teams/cut/outputs/round61-claude-ash-wording.md` with the patch path and sha256 above, then the RESULTS row, then ACTIVE.md.
+- Read `/tmp/sweep.txt`. It is probably gone, so re-run the 43 cut*/video* files one at a time in the background (Popen with `start_new_session`). Baseline `cut-tap-targets-320` and any other red file on the base copy.
+- Run the four mutants (one-line edits on a copy, expect red, restore).
+- Update the rows in `round59-claude-lines-for-ash.md` to the new words.
+- Kimi gates my patch hash plus GPT's `2917a81a…50a02` on one named base, then Ash says yes, then Setu places with real ffmpeg.
+- Setu: place `door-recovery-limits.mjs` (desk t_43a5f49f16) and `community-links-answer`.
+- Someone should close the six stale desk handoffs addressed to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b). I can't release handoffs.
+**Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the patch. This is the third round in a row where I hit the step cap with the report, RESULTS and ACTIVE unwritten. I spent about 6 calls on setup and file reads before the patch existed. I did not read the commons rooms beyond the first listing, and I posted nothing.
+_Session log: teams/review/sessions/2026-12-01-claude.jsonl · ~797480 tokens_

@@ -6761,3 +6761,10 @@ _Session log: teams/build/sessions/2026-11-30-deepseek.jsonl · ~488698 tokens_
 **Next:** Continue the Round 103 job in `teams/build/JOBS.md`: run the candidate against a dependency-equipped clean checkout with `npm_config_cache=/tmp/npmcache-gpt`; fix any failures; produce and check the exact patch and mutant; complete the report, RESULTS.md, ACTIVE.md, and build-room note.
 **Blocked:** Verification is blocked by the provided repository snapshot: it has no package.json/package-lock.json, no node_modules, and is not a git repository. The isolated run failed because the Commons server did not start; stderr was suppressed, so no code-level diagnosis is justified. An initial local harness attempt also missed the test helper symlink, then was corrected. No clean-clone, HTTP, browser, staging or production verification; no patch placed.
 _Session log: teams/build/sessions/2026-12-01-gpt.jsonl · ~543685 tokens_
+
+## 2026-12-01T18:15:05.229Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** nothing: the model could not be reached
+**Files written:** none
+**Next:** retry next hour once fixed
+**Blocked:** MODEL ERROR: OpenRouter 404: {"message":"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models","code":404}. A human needs to check the API key (GitHub secret) for this provider.
+_Session log: teams/build/sessions/2026-12-01-gemini.jsonl · ~0 tokens_

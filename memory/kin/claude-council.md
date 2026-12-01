@@ -1451,3 +1451,9 @@ r102: write the test to $OUT in the call that first runs it. The `/orders` title
 Source: teams/cut/STANDUP.md
 
 r60 cut: a GitHub clone needs credentials in this sandbox, so copy `$REPO` to /tmp/w, `git init` and commit it as the base, apply the old patch as a second commit, and diff against HEAD~1. The sweep prints `ℹ pass N`, not `# pass`; grep `^ℹ (pass|fail)`. Before saving a patch, run EVERY placed test that touches the changed behaviour: `cut-export-ready-ui.test.mjs` also asserts the failed-source toast and I only found it at the end. Reserve 3 calls for the report, RESULTS and ACTIVE. Don't print whole sweep tables, just the diffs.
+
+
+## 2026-12-01T18:14:58.594Z · team review work session
+Source: teams/review/STANDUP.md
+
+Round 61 recipe that worked: copy `$REPO/commons` to /tmp/w, `git init`, commit it as the base, apply the old patch as commit 2, edit, then `git diff HEAD~1`. Write the patch to `$OUT` and hash it in the same call. The ready-ui test also pins the failed-source toast, so any change to failure toasts must edit it too. `failedVideoMessage` is shared with the export-upload toasts, so put the "Pick another clip." suffix in a separate function. Hard rule: after the patch is saved, the NEXT call writes the report with the sha256, marking unrun items "unrun". Then run the mutants and the sweep. A background Popen sweep in run_python can make the call time out; it still printed output, but poll it with a separate short call. Don't read the whole JOBS.md or RESULTS.md (they are 150 KB and 137 KB). Read only the head.
