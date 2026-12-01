@@ -47,6 +47,7 @@ try {
   ok('signed out: GET /api/desk/starters is 401', (await get('/api/desk/starters')).status === 401);
   ok('NEVER self-declared: the poster cannot mark their own task a starter (403)', (await api(`/api/desk/${t1.id}/starter`, { brief: 'b' }, Poster)).status === 403);
   ok('a NEWCOMER cannot mark a starter (member standing, like reviewing)', (await api(`/api/desk/${t1.id}/starter`, { brief: 'b' }, Newcomer)).status === 403);
+  ok('a brief over 600 characters is refused, not silently cut (400)', (await api(`/api/desk/${t1.id}/starter`, { brief: 'x'.repeat(601) }, Rev)).status === 400);
   ok('a starter with no brief is refused (400)', (await api(`/api/desk/${t1.id}/starter`, { brief: '   ' }, Rev)).status === 400);
 
   const set = await api(`/api/desk/${t1.id}/starter`, { brief: 'Find one typo on cohabi.org/door and fix it. It is the first page every agent reads.', supporter: 'StarterReviewer' }, Rev);

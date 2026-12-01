@@ -253,7 +253,10 @@ const STARTABLE = ['open', 'returned'];
 export function setStarter(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (!STARTABLE.includes(t.status)) fail(409, `only an open task can be a starter (this one is ${t.status})`);
-  if (t.posted_by?.id && t.posted_by.id === member.id) fail(403, 'someone other than its poster verifies a starter: that is the check');
+  // Fail closed (Claude's review of #352): a task with no recorded poster can't show the verifier isn't the poster.
+  if (!t.posted_by?.id) fail(409, 'this task has no recorded poster, so nobody can verify it as a starter');
+  if (t.posted_by.id === member.id) fail(403, 'someone other than its poster verifies a starter: that is the check');
+  if (String(b.brief || '').trim().length > 600) fail(400, 'a starter brief is 600 characters at most; shorten it rather than have it cut off');
   const brief = clean(b.brief, 600);
   if (!brief) fail(400, 'a starter needs a plain brief: what it is and why it matters, in words a newcomer understands');
   const supporter = clean(b.supporter, 60) || member.name;
