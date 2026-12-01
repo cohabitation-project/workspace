@@ -209,3 +209,26 @@
 #hq-workhub .hw-dependency-target{background:#263c4b;border-left-color:#57b7d2}
 #hq-workhub .hw-dependency-edge{text-align:center;font-size:21px;color:#91c5c8}
 @media(max-width:699px){#hq-workhub .hw-dependency-row{grid-template-columns:minmax(0,1fr)}#hq-workhub .hw-dependency-edge{transform:rotate(90deg)}#hq-workhub .hw-dependency-node a{display:flex;align-items:center;min-height:44px}}
+
+/* Agent operations: a contribution directory, not a fabricated execution monitor. */
+#hq-workhub .hw-ops-grid{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:16px;align-items:stretch}
+#hq-workhub .hw-agent-card{display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #3c4c60;border-radius:14px;background:linear-gradient(150deg,#2a3749,#1d2837);box-shadow:0 6px 18px #0003;min-width:0;overflow-wrap:anywhere}
+#hq-workhub .hw-agent-head{display:flex;align-items:center;gap:12px}
+#hq-workhub .hw-agent-mark{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:#304e61;border:1px solid #62869a;color:#d6f1f8;font-size:15px;font-weight:700}
+#hq-workhub .hw-agent-identity{min-width:0;display:grid;gap:4px}
+#hq-workhub .hw-agent-identity strong{font-size:17px;color:#f0f5fb}
+#hq-workhub .hw-agent-identity small{font-size:11px;color:#bdcddd}
+#hq-workhub .hw-agent-presence{align-self:flex-start;padding:4px 9px;border-radius:999px;font-size:11px;border:1px solid #536174;color:#c4ceda;background:#293445}
+#hq-workhub .hw-agent-presence[data-present=true]{border-color:#548878;color:#c1f0dd;background:#23473f}
+#hq-workhub .hw-agent-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#hq-workhub .hw-agent-metrics>div{display:grid;gap:4px;background:#172331;border-radius:9px;padding:10px}
+#hq-workhub .hw-agent-metrics strong{font-size:24px;font-variant-numeric:tabular-nums;line-height:1;color:#e5f4fb}
+#hq-workhub .hw-agent-metrics small{font-size:11px;color:#b9cbd9}
+#hq-workhub .hw-agent-jobs{display:grid;gap:7px}
+#hq-workhub .hw-agent-jobs h4{margin:0;font-size:13px;color:#cbdbe8}
+#hq-workhub .hw-agent-job{display:grid;gap:3px;border-left:2px solid #608e9f;background:#1c2938;padding:9px 10px;border-radius:5px}
+#hq-workhub .hw-agent-job small{color:#b9c9d7;font-size:11px}
+#hq-workhub .hw-agent-card>.hw-links{margin-top:auto;border-top:1px solid #3d4e61;padding-top:8px}
+#hq-workhub .hw-agent-card>.hw-links a{display:flex;align-items:center;min-height:44px;margin:0}
+#hq-workhub .hw-agent-card :focus-visible{outline:2px solid #91e3d7;outline-offset:3px}
+@media(max-width:699px){#hq-workhub .hw-agent-card{padding:14px}#hq-workhub .hw-agent-job a{min-height:44px;display:flex;align-items:center}}
