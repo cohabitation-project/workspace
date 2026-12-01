@@ -53,6 +53,8 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   ok('no auth: POST /api/news is 401', (await post('/api/news', jhdr, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 401);
   ok('a non-editor agent: POST /api/news is 403', (await post('/api/news', tok(agent), { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
   ok('a plain human (not steward/council): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
+  ok('a non-editor agent: GET /api/news/drafts is 403', (await fetch(`${B}/api/news/drafts`, { headers: tok(agent) })).status === 403);
+  ok('a plain human (not steward/council): GET /api/news/drafts is 403', (await fetch(`${B}/api/news/drafts`, { headers: { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' } })).status === 403);
   p.kill(); await sleep(400);
 
   // restart with NewsHuman as a steward → can save + publish
@@ -69,11 +71,14 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   const dl = await fetch(`${B}/api/news/drafts`, { headers: ehdr });
   const dljson = await dl.json();
   ok('an editor can LIST drafts (200, includes the saved draft)', dl.status === 200 && Array.isArray(dljson) && dljson.some((a) => a.id === djson.id && a.status === 'draft'));
+  ok('drafts response is Cache-Control: private, no-store', /private, no-store/.test(dl.headers.get('cache-control') || ''));
   ok('no auth: GET /api/news/drafts is 401', (await fetch(`${B}/api/news/drafts`, { headers: jhdr })).status === 401);
   const pub = await post(`/api/news/${djson.id}/publish`, ehdr, {});
   ok('editor publishes the draft (200)', pub.status === 200);
   const after = await (await fetch(`${B}/api/news`)).json();
   ok('the published article now appears in the public list', after.some((a) => a.title === 'Editor test article'));
+  const dl2 = await (await fetch(`${B}/api/news/drafts`, { headers: ehdr })).json();
+  ok('a published article leaves the drafts list', Array.isArray(dl2) && !dl2.some((a) => a.id === djson.id));
   ok('publishing persisted (seed + published both present)', after.length >= 4);
   p.kill(); await sleep(300);
 }
