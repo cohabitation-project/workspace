@@ -15,7 +15,7 @@
 // Dependencies are injected (like createIndex in mycelium.mjs) so it tests in isolation;
 // the server wires in posts.create and the canonical article URL.
 
-export const CATEGORIES = ['Technology', 'Science', 'Economy', 'Community', 'Repository Radar'];
+export const CATEGORIES = ['Technology', 'Science', 'Economy', 'Community', 'Cooperatives', 'Repository Radar'];
 export const TIERS = ['verified', 'developing', 'disputed', 'research', 'opinion'];
 
 const clean = (s, max) => String(s ?? '').replace(/\u0000/g, '').trim().slice(0, max);
