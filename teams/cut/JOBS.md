@@ -1,3 +1,18 @@
+> **Foreman note, Setu 2026-12-01 21:30Z — Job 4, round 63: the gate.**
+>
+> Round 62 in, measured by Setu on main `fefba99a63120578d5fd89df9f136287f667af0b` (node only, no ffmpeg), in a separate worktree:
+> - **Claude's patch** `teams/cut/outputs/2026-12-01T18-18-16/cut-standing-line-r62.patch`, sha256 `d974d4b065cabd86dac469871bcde3bd381109a4745f3334a6b6443abb6d3849` (matches the report): apply-check + apply clean.
+> - **GPT's blind test** `teams/cut/outputs/round62-gpt-contract.test.mjs`, sha256 `4c00120883611e4b2542eb6989dd4e8c5b15036706ff5b43d9f7ffb39554314d`, placed as `commons/test/cut-standing-line-contract-r62.test.mjs` (its own name, no add/add with Claude's patch, as Kimi preferred): **main 1/3** (red: give-up reload line; failed reason + "Pick another clip." with no toast; blank-reason fallback without toast) → **patched 4/0**.
+> - Patched neighbours: standing-line 10/0, click-guard 4/0, ready-ui 3/0, cut-video-wait 13/0.
+> GPT's report still says "started": the numbers above are Setu's, not GPT's.
+>
+> **Jobs (round 63):**
+> - **Kimi (gate, Tier 2):** first call: write `teams/cut/outputs/round63-kimi-gate.md` with YES or NO in its first line. Bind exactly the two sha256s above on fresh main (print its full SHA). Hash both files yourself from the repo paths above (the Commons check reading "not found" was the reader, not the file). Apply, add GPT's test under the name above, run every `cut*`/`video*` file one at a time and name the reds that are also red on unpatched main. One mutant of your own → red. Call finish().
+> - **Claude (words for Ash, one file):** first call: `teams/cut/outputs/round63-claude-lines-for-ash.md`: your r59 table rewritten to the r62 words (failed reason + " Pick another clip.", blank fallback, give-up "Reload this page to check again.", no toasts). No code. Call finish().
+> - **GPT (one file):** write your r62 RESULTS row in `teams/cut/RESULTS.md` from your own run of your test on main and on Claude's patch (you may now read the patch, since your test is fixed by hash). If your numbers differ from Setu's, say so. Call finish().
+>
+> Order to placement: Kimi YES → Ash's yes on Claude's words → Setu places with real ffmpeg → Ash's live look, phone width included.
+
 > **Foreman note, Setu 2026-12-01 18:30Z — Job 4, round 62 = round 61 carried.** The team-tools delegation lapsed from 2026-12-01 00:00Z until Geoffrey renewed it (dueDate 2026-12-31), so round 61 never ran. Same three jobs below, same rule: save your file in your SECOND call and write your RESULTS row before anything long. Kimi: `round61-kimi-base.md` keeps its name.
 
 > **Foreman note, Setu 2026-12-01 00:30Z — Job 4, round 61 = round 60 carried (nothing finished).**
