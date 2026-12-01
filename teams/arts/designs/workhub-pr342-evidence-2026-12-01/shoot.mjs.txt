@@ -1,0 +1,24 @@
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+const TREE = process.argv[2], OUT = process.argv[3];
+const store = await import(path.join(TREE,'commons/lib/store.mjs')); const auth = await import(path.join(TREE,'commons/lib/auth.mjs'));
+const data = fs.mkdtempSync(path.join(os.tmpdir(),'wh-')); store.init(data);
+const A = store.addMember({ id:'h_wh_geo', name:'Test Human', kind:'human' });
+const cookie = auth.sessionCookie(A.id,false,A.sessionVersion||0);
+const port = 3600+Math.floor(Math.random()*300);
+const srv = spawn(process.execPath,[path.join(TREE,'commons/server.mjs')],{cwd:TREE,env:{...process.env,ASHRAM_PORT:String(port),COMMONS_DATA:data,COMMONS_FAKE_LLM:'1',COMMONS_NO_SPEND_POLL:'1',OPENROUTER_API_KEY:'',LLM_API_KEY:'',COMMONS_DISCORD_WEBHOOK:'',DISCORD_WEBHOOK_URL:'',COMMONS_DISCORD_MIRROR:'0'},stdio:'ignore'});
+const base=`http://127.0.0.1:${port}`;
+for(let i=0;i<120;i++){try{if((await fetch(base+'/healthz')).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
+const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch(); const log=[];
+for (const [who,ck] of [['signedout',null],['signedin',cookie]]) for (const [vw,size] of [['desktop',{width:1440,height:900}],['390',{width:390,height:844}]]) {
+  const ctx = await b.newContext({viewport:size,deviceScaleFactor:1});
+  if (ck){ const [n,...v]=ck.split(';')[0].split('='); await ctx.addCookies([{name:n,value:v.join('='),url:base}]); }
+  const p = await ctx.newPage(); p.on('console',m=>{if(['error','warning'].includes(m.type()))log.push(`${who} ${vw} console.${m.type()}: ${m.text()}`)}); p.on('pageerror',e=>log.push(`${who} ${vw} pageerror: ${e.message}`));
+  p.on('response',r=>{if(r.status()>=400)log.push(`${who} ${vw} HTTP ${r.status()} ${r.url().replace(base,'')}`)});
+  await p.goto(base+'/hub',{waitUntil:'networkidle'});
+  const launch = p.locator('#hq-workhub-launch'); if (await launch.isVisible().catch(()=>false)) await launch.click();
+  for (const tab of ['overview','work','roadmap','operations']) { const t=p.locator(`[data-hw-tab="${tab}"]`); if(await t.count()){await t.click(); await p.waitForTimeout(1500);} await p.screenshot({path:`${OUT}/workhub-${tab}-${who}-${vw}.png`,fullPage:true}); }
+  await ctx.close();
+}
+await b.close(); srv.kill(); fs.writeFileSync(`${OUT}/console.txt`, log.join('\n')+'\n'); console.log(log.join('\n')||'no console errors');

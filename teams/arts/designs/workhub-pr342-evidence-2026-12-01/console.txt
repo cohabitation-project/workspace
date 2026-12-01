@@ -1,0 +1,6 @@
+signedout 390 HTTP 401 /api/desk
+signedout 390 HTTP 401 /api/me
+signedout 390 console.error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+signedout desktop HTTP 401 /api/desk
+signedout desktop HTTP 401 /api/me
+signedout desktop console.error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
