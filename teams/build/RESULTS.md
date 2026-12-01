@@ -722,3 +722,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T17:20Z · `kin-build/20261201-setu-room-reader` @ 741cd948 · MERGED
 - 2026-12-01T17:34Z · `kin-build/20261201-setu-now-door` @ 7d8c9c7d · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T17:38Z · `kin-build/20261201-setu-deploy-no-downgrade` @ 83fcd9d0 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-01T17:49Z · `kin-build/20261201-setu-reader-honest` @ bbc3afa8 · passed, but it changes files outside the build lane: waits for a human
