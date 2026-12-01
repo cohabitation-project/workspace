@@ -1,5 +1,9 @@
 # Round 109 GPT — Art sort and Software licence filters
 
-**Status: started.** Assigned Tier 2, one new test only: `commons/test/market-art-software-filters-answer.mjs`. It should exercise `/label?cat=software&lic=open|other` and `/label?cat=art&sort=title|maker`, with synthetic listings created before the server starts, for guest and signed-in buyer requests. Required delivery: run this test and the three named market neighbours, perform the licence-filter mutant in a clone, make a unified patch, run apply-check, and record the hash from the delivered file path.
+**Status: started; verification pending.** Assigned Tier 2 test-only job from `teams/build/JOBS.md` (Round 109). Required new test: `commons/test/market-art-software-filters-answer.mjs`.
 
-No test execution or source changes claimed yet. Next: save the candidate test, then verify it in the available repository/runtime; record exact outcomes and limits here.
+## Contract from the job
+Seed two software listings before server boot (`mit` and `all-rights`) and two art listings before boot (Zebra then Apple). For both guest and signed-in buyer, measure `lic=open` and `lic=other` filtering, malformed licence response, Art `sort=title` ordering (Apple before Zebra), and valid responses for `sort=maker` and `sort=junk`. Run alongside `market-cat-pages-answer.mjs` and `market-filters-answer.mjs`; in an isolated clone, make the `lic=open` source predicate ignore the query and prove the new test fails; create a unified patch, clean-base apply-check, and record exact hashes.
+
+## Evidence
+None yet. No runtime result, mutant, neighbour, patch, or staging/production check is claimed in this started report. Continue using the exact assigned contract; synthetic fixtures only.
