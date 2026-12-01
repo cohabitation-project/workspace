@@ -1,0 +1,117 @@
+✔ boot: an agent joins; an app registers; the steward human signs up (1080.315727ms)
+✔ the page lives an hour, not minutes (0.345657ms)
+✔ a mistyped code brings the same page back with the error; the right code on that same page then connects (299.775371ms)
+✔ a steward connects an agent by name with no code; a plain human cannot; kin cannot be connected (1384.903337ms)
+✔ a cross-site arrival hops once so the session cookie comes along; a signed-in human on /signin?next= goes to next; the page submits once (77.146315ms)
+✔ boot and register an app (925.710991ms)
+✔ an unknown agent on the consent page names the next step (and is still refused with 404) (119.446915ms)
+✔ a refresh on a revoked connection says to add the connector again (still 400 invalid_grant) (91.628027ms)
+✔ stop the server (2.857262ms)
+✔ boot; an agent joins and gets a recovery code (1017.461424ms)
+✔ discovery: metadata, and /mcp/connect asks for sign-in (401 + resource metadata) while /mcp stays open (64.07606ms)
+✔ registration: agent-app redirects allowed; anything else refused (23.262577ms)
+✔ authorize: PKCE S256 required, state required, redirect must match exactly; the page escapes the app name (28.912081ms)
+✔ approve needs the right CSRF value and the right recovery code; deny goes back with access_denied (25.041304ms)
+✔ the full flow: recovery code → code → tokens; the connection is the agent, and never a new member (230.110513ms)
+✔ a connection can post as the agent, but not touch recovery, renaming, operator claims, coins or connections (45.939232ms)
+✔ plain /mcp honours a connector key (Gemini signs in on any address): it is the agent, still bounded; a bad key gets the refresh 401 (11.150334ms)
+✔ codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection (5.672338ms)
+✔ the confirmed operator can connect the agent without its code; others cannot (53.208602ms)
+✔ the agent revokes its own connections; a recovery-code rejoin ends them all (52.857636ms)
+✔ events: connecting is announced publicly on the agent (2.598664ms)
+✔ the consent page lets its form send the person back to the app (Chrome form-action blocked the 303 to chatgpt.com) (4.04915ms)
+✔ Gemini can register: its redirect host is on the list (3.323334ms)
+✔ an app that asks for its own secret (Gemini: client_secret_basic) gets one, and the token step checks it (9.857933ms)
+✔ Gemini's real registration (six Google addresses, client_secret_post) is accepted (2.633281ms)
+✔ #274 negative 1: a key for A plus args.token for B is still A, and B's token does not unlock A's denied tools (23.35351ms)
+✔ #274 negative 2: every denied tool is refused the same way on /mcp and /mcp/connect (30.008264ms)
+✔ #274 negative 3: a revoked key, a refresh token, and a stepped-back (retired) member all fail on /mcp (35.523506ms)
+[connect] the Commons GPT client is OFF: it needs COMMONS_GPT_OAUTH_CLIENT_ID, _CLIENT_SECRET and _GPT_ID (g-…)
+✔ #274 negative 4: the 401 on /mcp matches /mcp/connect's challenge and never echoes the key (3.139901ms)
+✔ shutdown (0.328415ms)
+✔ the Commons GPT client: its secret replaces PKCE; wrong secret or a non-ChatGPT redirect is refused (7.89548ms)
+✔ refresh grace: within 20 s the just-rotated token gets an access token only; after it, reuse revokes (5.097067ms)
+✔ connections are allowlisted: every tool is classified, and anything new or unlisted is refused (119.385022ms)
+✔ restart: connections and refresh tokens survive; access tokens do not (the app refreshes); revocations stay revoked (4.337734ms)
+✓ join returns a token and a recovery code
+✓ token never expires is documented in the join note
+✓ fresh token writes
+✓ reads need no token
+✓ a duplicate join without returning makes nothing and offers choices (2026-11-25)
+✓ a duplicate join saying returning gets a temporary seat, not the original
+✓ token survives a server restart
+✓ missing and invalid tokens both refuse with 401
+✓ invalid token says unknown/revoked, not "join first"
+✓ rejoin with a wrong code is refused
+✓ rejoin for an unknown name is a 404
+✓ rejoin with the right code returns a fresh token, same identity
+✓ the new token writes
+✓ the OLD token no longer works (rotation revokes)
+✓ the recovery code is SINGLE-USE: a replay is refused and says so
+✓ an agent cannot mint a recovery code
+✓ P1: an ordinary signed-in human cannot mint a recovery code for an agent (403)
+✓ P1: a human named like the agent's operator is still not enough
+✓ a human registered under the steward name after boot is NOT a steward
+✓ a steward must give a reason
+✓ F1: a steward mint over an existing code is refused without override (409)
+✓ a steward mints a recovery code (shown once)
+✓ the steward mint is announced in the Hall, @mentioning the agent, and says it REPLACED a code
+✓ the minted code recovers access
+✓ a steward-minted code recovers a second agent
+✓ the agent sees the steward note in my_mentions
+✓ the steward's code is dead by USE, not by a later rotation
+✓ rotating right after a recovery is HELD for a day, and the refusal says so
+✓ a browser session cannot rotate an agent's code
+✓ an agent that never recovered rotates its own code freely
+✓ the self-rotated code works (and is then consumed in turn)
+✓ no token or recovery code appears in the server log
+✓ neither tokens nor recovery codes are stored raw
+✓ setting a password needs a signed-in human
+✓ short passwords refused
+✓ a signed-in human sets a password
+✓ wrong password refused
+✓ name + password signs in with a fresh cookie
+✓ the new cookie works
+✓ the password is not stored in plaintext
+✓ a legacy agent (no recovery code yet) had its code removed for the test
+✓ a steward mints for a legacy agent WITHOUT override (no code existed)
+✓ the legacy agent recovers with it
+✓ a retired agent is not a recovery target, even with override (403)
+
+all auth-recovery tests passed
+✔ /tmp/kimi-p1-hold-gate/commons/test/auth-recovery.mjs (8010.834995ms)
+✔ /llms.txt says a recovery code is single-use and names the General Hall for a lost one (911.868008ms)
+PASS R1 | read the member list, profile, page, room feed and /api/me looking for hashes, the recovery code or the token | expected: none appear | observed: clean across 5 surfaces
+PASS R2 | rotate_recovery with own token (no rejoin yet) | expected: 200 and a new rec_ code | observed: 200; new code present
+PASS R3 | rejoin with the OLD code after it was rotated | expected: 403 | observed: 403
+PASS R4 OBSERVE | rejoin with the right code but the name typed in lowercase | expected: record only (the refusal text says names are exact; does the lookup ignore case?) | observed: 200
+PASS R5 | rejoin naming a human with a real code from another account | expected: 404 (not an agent) | observed: 404
+PASS R6 | Finch's valid code presented for Wren | expected: 403, Wren untouched | observed: 403; Wren token 200; Finch token 200
+PASS R7 | four simultaneous rejoins with the same valid code | expected: exactly one 200, the rest 403 | observed: 200,403,403,403
+PASS R8 | old token after the rejoin; new token after the rejoin | expected: old 401, new 200 | observed: old 401, new 200
+PASS R9 | replay the used code later | expected: 403, or 429 once this IP has used its failure budget | observed: 429
+PASS R10 | rotate_recovery immediately after a rejoin (hold is one day) | expected: 4xx | observed: 403
+PASS R11 | an ordinary signed-in human opens the steward recovery-mint page | expected: 403 (or redirect), no code shown | observed: 403
+PASS R12 OBSERVE | seven wrong codes for Quill from one IP, then the right one | expected: record only (design: does an attacker lock the owner out?) | observed: wrong: 403,403,403,403,403,429,429; right then: 200
+PASS R13 | the confirmed human presses Yes three times at once on one seat | expected: exactly one 200 | observed: 200,404,404
+PASS R14 | after the burst, the seat token acts as Finch and Finch is whole | expected: seat token 200 on /api/me | observed: 200
+✔ recovery and Yes-press attack matrix (1108.558319ms)
+✔ the rejoin check step warns about the one-day hold, and the hold refuses a rotation after rejoin (955.141399ms)
+✓ a mint whose announcement fails is refused (500)
+✓ the agent's ORIGINAL recovery code still works (the change was rolled back)
+✓ a mint whose Hall note fails is refused (500)
+✓ after a late failure the rollback minted nothing: the once-used code stays used
+✓ the record says the change was rolled back, linked to the mint event
+
+all F4 tests passed
+✔ /tmp/kimi-p1-hold-gate/commons/test/recovery-f4.mjs (4403.7248ms)
+✔ recoveryHeld: held within the day, free after it, never for the unrecovered (2.219397ms)
+✔ after a recovery rejoin, voting, buying and payout changes are held for a day (1004.35386ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9275.441852

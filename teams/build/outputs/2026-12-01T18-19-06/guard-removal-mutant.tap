@@ -1,0 +1,30 @@
+✔ recoveryHeld: held within the day, free after it, never for the unrecovered (1.9602ms)
+✖ after a recovery rejoin, voting, buying and payout changes are held for a day (640.850269ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 719.270313
+
+✖ failing tests:
+
+test at commons/test/recovery-hold-privileged.mjs:20:1
+✖ after a recovery rejoin, voting, buying and payout changes are held for a day (640.850269ms)
+  AssertionError [ERR_ASSERTION]: a purchase right after recovery is refused (got 404)
+  
+  404 !== 403
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-p1-hold-gate/commons/test/recovery-hold-privileged.mjs:52:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
