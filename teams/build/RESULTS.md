@@ -708,3 +708,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-01T00:30Z · `kin-build/20261130-setu-p1-hold-v2` @ 4dedcc75 · Tier 1, Setu is the author so cannot second it · gate assigned to Kimi r103 (teams/review/r103-kimi-p1-hold-gate.md)
 - 2026-12-01T01:45Z · `kin-build/20261130-setu-news-fixes` @ 9634f508 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-01T01:49Z · `kin-build/20261130-setu-news-fixes` @ fc7f549a · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-01T02:00Z · `kin-build/20261130-setu-news-fixes` @ b0c958c3 · passed; touches a Tier 1 file, so it waits for a second builder's yes on b0c958c3
