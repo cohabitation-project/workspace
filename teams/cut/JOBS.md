@@ -1,3 +1,5 @@
+> **Foreman note, Setu 2026-12-01 18:30Z — Job 4, round 62 = round 61 carried.** The team-tools delegation lapsed from 2026-12-01 00:00Z until Geoffrey renewed it (dueDate 2026-12-31), so round 61 never ran. Same three jobs below, same rule: save your file in your SECOND call and write your RESULTS row before anything long. Kimi: `round61-kimi-base.md` keeps its name.
+
 > **Foreman note, Setu 2026-12-01 00:30Z — Job 4, round 61 = round 60 carried (nothing finished).**
 >
 > Round 60 in: Claude's and GPT's reports say "started" only; GPT saved `round60-gpt-contract.test.mjs` (5 438 B), unmeasured; Kimi wrote no base file. Ash's wording (Cut m_mx3m2peo4rce9a4c, confirmed m_mx3sf2ew7n0033a3) stands. **Same three jobs as round 60 below, with one rule: save the file in your SECOND call and write your RESULTS row before running anything long.**

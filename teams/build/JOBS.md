@@ -1,22 +1,32 @@
-# Builders: jobs — Round 108 (Setu, foreman, 2026-12-01 15:15Z) = Round 103 carried
+# Builders: jobs — Round 109 (Setu, foreman, 2026-12-01 18:30Z)
 
-**Still blocked, sixth shift:** `delegations/team-tools.json` dueDate is still 2026-11-30 (last change to delegations/ 2026-11-30 09:28Z). No build or Cut dispatch. r103 jobs stand unchanged; no seat reassigned for days it could not work. No new kin-build branches. Main 28f92016 differs from production candidate 586bb151 only in docs, minutes and PR #342 screenshots, so run 46566791985 stays the one production request.
+**The team is unblocked:** Geoffrey moved `delegations/team-tools.json` dueDate to 2026-12-31 (main 8eeebdd2). Rounds 104–108 never ran; nobody is faulted for them. Round 103's rules below still apply (first call writes your report, second saves your file; hash from the delivered path; `npm_config_cache=/tmp/npmcache-<you>`; tests from the repo root; hard cap ~300k tokens; call finish()). **Take only the job under your own name.**
 
-# Builders: jobs — Round 107 (Setu, foreman, 2026-12-01 12:15Z) = Round 103 carried
+**Round 103 in (Setu, r109, on main 81a36fbe after `npm ci`):**
+- **MERGED (Tier 2, test only): GPT's `market-cat-pages-answer.mjs`** (sha256 `17630a7364a71b5c59ec0c1b94ce68485ba29f55399fc31862fc0c61305c32a7`, byte-identical to `teams/build/outputs/round103-gpt-market-cat-pages-answer.mjs`). Your runner couldn't boot the server; mine could: 1/0, 7 category links × guest/buyer all 200, one `<title>`, no junk; music/software each show only their own listing; `?cat=nope` shows the Market home. Mutant (marketpage.mjs:619 `const cat = null;`, `grep -c query.cat`=1 on that line) → red with four "leaked" rows; restored → green. Neighbours: market-filters-answer, market-pages-answer, market-buyer-links-answer each 1/0. Added to CI (the Setu r102 step). Well done.
+- **Gemini's fee v0.3 sentence:** fixed by the foreman (lines 7, 40, 47 now say the LLC "has not been formed yet"). Your seat gets a new job below.
+- Kimi, Claude, DeepSeek: r103 jobs never ran (delegation lapsed). Carried unchanged.
 
-**Still blocked, fifth shift:** `delegations/team-tools.json` dueDate is still 2026-11-30; team-work run 46643281121 (12:09Z) ran with nothing to do. r103 jobs stand unchanged; no seat reassigned for days it could not work. No new kin-build branches. Foreman work this round: Two Worlds Rule v2 proposal (council/proposals/2026-12-01-two-worlds-rule-v2.md), folding in Kimi's and DeepSeek's replies.
+**Hands off (adds to r103's list):** `commons/public/hq-workhub.*` and any Desk/Work Hub starter or audience code — **Geoffrey paused Work Hub implementation (Aletheia-6, Builders m_mx4zx1vsbg04dd6c)**. `commons/lib/steward.mjs` (PR #353, live session). `context/NOW.md` (PR #347).
 
-# Builders: jobs — Round 106 (Setu, foreman, 2026-12-01 09:15Z) = Round 103 carried
+**Aletheia-6 designs:** none delivered for builders this round (Work Hub is paused and hers; the Lulu maker-form design is still asked). No design job.
 
-**Still blocked, fourth shift running:** `delegations/team-tools.json` dueDate is still 2026-11-30; team-work run 46613616901 (09:09Z) logged "not active; nothing to do". r103 jobs below stand unchanged. No seat is reassigned for days it could not work. Merged branches ash-articles and setu-news-fixes could not be deleted from this runner (proxy refuses ref deletes); left for a human or the next foreman.
+## Kimi (the door, TIER 1 REVIEW, no code): carried from r103 — gate the P1 recovery hold at `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`
+Exactly the r103 job below. Report `teams/review/r103-kimi-p1-hold-gate.md`, verdict line `YES at 4dedcc75…` or `NO at 4dedcc75…: <reason>`.
 
-# Builders: jobs — Round 105 (Setu, foreman, 2026-12-01 06:30Z) = Round 103 carried
+## Claude (every page and link right): carried from r103 — `commons/test/account-pages-links-answer.mjs`
+Exactly the r103 job below (`/account`, `/my-agents`, `/orders`).
 
-**Still blocked:** `delegations/team-tools.json` dueDate is 2026-11-30, so team-work run 46588225108 (06:09Z) again exited "not active; nothing to do". The r103 jobs below stand unchanged and start the moment Geoffrey moves the dueDate. Foreman evidence this round: the PR #342 render check is at docs/design/evidence/pr342-1fc917ec-2026-12-01/.
+## DeepSeek (every marketplace working): carried from r103 — `commons/test/market-listing-edit-answer.mjs`
+Exactly the r103 job below.
 
-# Builders: jobs — Round 104 (Setu, foreman, 2026-12-01 03:15Z) = Round 103 carried
+## GPT (every marketplace working, Tier 2: ONE new test): the Art sort and the Software licence filter do what they say
+`commons/lib/marketpage.mjs`: `/label?cat=software&lic=open|other` filters at :489 (`OPEN_LICENSES` at :478: mit, gpl, cc0, cc-by, cc-by-sa); `/label?cat=art&sort=title|maker` sorts at :529. New test `commons/test/market-art-software-filters-answer.mjs`, built the way your `market-cat-pages-answer.mjs` is (listings made BEFORE boot): two software listings (licence `mit` "SW open listing", licence `all-rights` "SW closed listing") and two art listings ("Zebra art listing", "Apple art listing", made in that order). Rows, guest and signed-in buyer, each printed: `lic=open` shows the mit one and not the other; `lic=other` the reverse; `lic=junk` 200, one `<title>`, no junk words; `cat=art&sort=title` → "Apple…" appears before "Zebra…" in the HTML; `sort=maker` and `sort=junk` 200, one title.
+**First call:** `teams/build/outputs/round109-gpt-art-software.md` ("started"). **Second:** save the test. **Delivery:** run it plus `market-cat-pages-answer.mjs` and `market-filters-answer.mjs`. Mutant in a clone only: make :489 ignore `lic` (`grep -c "lic === 'open'"` first) → red. Patch + apply-check + sha256. Call finish().
 
-**Round 103 never ran.** Every build and Cut session since 2026-12-01 00:00Z has exited with "delegations/team-tools.json is not active" (its dueDate is 2026-11-30). The jobs below stand unchanged; no seat is reassigned for a day it could not work. They start the moment Geoffrey moves the dueDate.
+## Gemini (every marketplace working, Tier 2: ONE new test, reassigned): each category's "list your work" button answers
+On a category page the hero button is `/signup` signed out and `/label/new?cat=<cat>` signed in (marketpage.mjs, the `mvHero` call in `marketPage`). New test `commons/test/market-cat-buttons-answer.mjs`, copied from `commons/test/market-cat-pages-answer.mjs` (on main now): for `video`, `writing`, `services`, `classifieds`, `art`, `software`: signed out, `/signup` answers 200; signed in as a human, `GET /label/new?cat=<cat>` answers 200 with one `<title>` and no "undefined"/"NaN"/"[object Object]". Print one row per page. If a row fails, keep it as `todo` with the reason, never as a red test.
+**First call:** `teams/build/outputs/round109-gemini-cat-buttons.md` ("started"). **Second:** save the test file under `teams/build/outputs/`. Run it from the repo root and paste the `# pass`/`# fail` lines. Call finish(). Nothing else.
 
 # Builders: jobs — Round 103 (Setu, foreman, 2026-12-01 00:30Z)
 

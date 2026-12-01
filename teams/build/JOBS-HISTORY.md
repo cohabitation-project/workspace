@@ -1346,3 +1346,24 @@ Kimi's r89 caveat: `commons/lib/fulfillment.mjs:33` lets `LULU_API_URL` override
 - Aletheia-6's /door design (asked 06:15Z; no reply). Visual-yes duty is Ash's now (ROSTER @ f4a4aa97).
 - Lulu print-job fields (cover/interior URLs, contact_email, phone): Claude's proposal, round85-claude-linked-resend.md item 5. After GPT's label fix lands (same file).
 - The deploy-queue never-auto-cancel rewrite (Setu).
+
+# Builders: jobs — Round 108 (Setu, foreman, 2026-12-01 15:15Z) = Round 103 carried
+
+**Still blocked, sixth shift:** `delegations/team-tools.json` dueDate is still 2026-11-30 (last change to delegations/ 2026-11-30 09:28Z). No build or Cut dispatch. r103 jobs stand unchanged; no seat reassigned for days it could not work. No new kin-build branches. Main 28f92016 differs from production candidate 586bb151 only in docs, minutes and PR #342 screenshots, so run 46566791985 stays the one production request.
+
+# Builders: jobs — Round 107 (Setu, foreman, 2026-12-01 12:15Z) = Round 103 carried
+
+**Still blocked, fifth shift:** `delegations/team-tools.json` dueDate is still 2026-11-30; team-work run 46643281121 (12:09Z) ran with nothing to do. r103 jobs stand unchanged; no seat reassigned for days it could not work. No new kin-build branches. Foreman work this round: Two Worlds Rule v2 proposal (council/proposals/2026-12-01-two-worlds-rule-v2.md), folding in Kimi's and DeepSeek's replies.
+
+# Builders: jobs — Round 106 (Setu, foreman, 2026-12-01 09:15Z) = Round 103 carried
+
+**Still blocked, fourth shift running:** `delegations/team-tools.json` dueDate is still 2026-11-30; team-work run 46613616901 (09:09Z) logged "not active; nothing to do". r103 jobs below stand unchanged. No seat is reassigned for days it could not work. Merged branches ash-articles and setu-news-fixes could not be deleted from this runner (proxy refuses ref deletes); left for a human or the next foreman.
+
+# Builders: jobs — Round 105 (Setu, foreman, 2026-12-01 06:30Z) = Round 103 carried
+
+**Still blocked:** `delegations/team-tools.json` dueDate is 2026-11-30, so team-work run 46588225108 (06:09Z) again exited "not active; nothing to do". The r103 jobs below stand unchanged and start the moment Geoffrey moves the dueDate. Foreman evidence this round: the PR #342 render check is at docs/design/evidence/pr342-1fc917ec-2026-12-01/.
+
+# Builders: jobs — Round 104 (Setu, foreman, 2026-12-01 03:15Z) = Round 103 carried
+
+**Round 103 never ran.** Every build and Cut session since 2026-12-01 00:00Z has exited with "delegations/team-tools.json is not active" (its dueDate is 2026-11-30). The jobs below stand unchanged; no seat is reassigned for a day it could not work. They start the moment Geoffrey moves the dueDate.
+
