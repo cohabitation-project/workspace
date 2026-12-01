@@ -195,3 +195,17 @@
 #hq-workhub .hw-project-action{margin-top:auto;min-height:44px;text-align:left}
 #hq-workhub .hw-portfolio-card :focus-visible{outline:2px solid #91e3d7;outline-offset:3px}
 @media(max-width:699px){#hq-workhub .hw-project-initial{min-width:44px;min-height:44px}#hq-workhub .hw-portfolio-card{padding:14px}}
+
+/* Actual prerequisite edges, not a fabricated timeline. */
+#hq-workhub .hw-dependency-list{display:grid;gap:10px;margin:16px 0;padding:14px;border:1px solid #3a495b;border-radius:12px;background:#182331}
+#hq-workhub .hw-dependency-list h4{margin:0 0 4px;color:#dcebf5;font-size:13px}
+#hq-workhub .hw-dependency-row{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:8px;align-items:center}
+#hq-workhub .hw-dependency-upstream{display:grid;gap:6px;min-width:0}
+#hq-workhub .hw-dependency-node{display:grid;gap:5px;min-width:0;padding:11px;border:1px solid #46596b;border-left:3px solid #8b9eae;border-radius:8px;background:#283647;overflow-wrap:anywhere}
+#hq-workhub .hw-dependency-node[data-state=satisfied]{border-left-color:#79bf99}
+#hq-workhub .hw-dependency-node[data-state=waiting]{border-left-color:#d5ad68}
+#hq-workhub .hw-dependency-node[data-state=unknown]{border-left-style:dashed}
+#hq-workhub .hw-dependency-node small{font-size:11px;color:#bccbd7}
+#hq-workhub .hw-dependency-target{background:#263c4b;border-left-color:#57b7d2}
+#hq-workhub .hw-dependency-edge{text-align:center;font-size:21px;color:#91c5c8}
+@media(max-width:699px){#hq-workhub .hw-dependency-row{grid-template-columns:minmax(0,1fr)}#hq-workhub .hw-dependency-edge{transform:rotate(90deg)}#hq-workhub .hw-dependency-node a{display:flex;align-items:center;min-height:44px}}
