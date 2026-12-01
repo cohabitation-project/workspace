@@ -22,7 +22,7 @@
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};
   const safeId=id=>encodeURIComponent(String(id||''));
   const message=(text)=>{main.replaceChildren(el('p','hw-info',text))};
-  const get=async(path)=>{const r=await fetch(path,{credentials:'same-origin',headers:{'X-Commons':'1'}});if(!r.ok)throw Error(r.status===401?'Sign in to view this.':`Request failed (${r.status}).`);return r.json()};
+  const get=async(path)=>{const r=await fetch(path,{credentials:'same-origin',headers:{'X-Commons':'1'}});if(!r.ok){const e=Error(r.status===401?'Sign in to view this.':`Request failed (${r.status}).`);e.status=r.status;throw e;}return r.json()};
   const controls=(placeholder,fn)=>{const input=el('input','hw-search');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);input.addEventListener('input',()=>fn(input.value));main.append(input);return input};
   async function overview(g){
     const [rs,ds,pres,ev,self,sp]=await Promise.all([
@@ -320,7 +320,7 @@
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
     try{if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
-    catch(e){if(g===generation)message(e.message+' You can still open the full page.')}
+    catch(e){if(g===generation){if(e.status===401){main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
   launch.addEventListener('click',()=>toggle(panel.hidden));
