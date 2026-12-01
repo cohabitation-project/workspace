@@ -101,6 +101,26 @@ test('failed source shows reason plus Pick another clip, with no toast on arriva
   } finally { app.restore(); }
 });
 
+test('failed reason keeps approved terminal punctuation and adds a stop only when needed', async () => {
+  const cases = [
+    ['no punctuation', 'Could not prepare', 'Could not prepare. Pick another clip.'],
+    ['question mark', 'Could not prepare?', 'Could not prepare? Pick another clip.'],
+    ['exclamation mark', 'Could not prepare!', 'Could not prepare! Pick another clip.'],
+    ['full stop', 'Could not prepare.', 'Could not prepare. Pick another clip.'],
+    ['trimmed reason', '  Could not prepare  ', 'Could not prepare. Pick another clip.'],
+    ['closing quote', 'Could not prepare"', 'Could not prepare". Pick another clip.'],
+    ['closing bracket', 'Could not prepare]', 'Could not prepare]. Pick another clip.'],
+  ];
+  for (const [label, reason, expected] of cases) {
+    const app = startEditor({ ready: false, failed: true, reason });
+    try {
+      await flush();
+      assert.ok(app.visibleText().includes(expected), `${label} is normalized according to Ash's punctuation rule`);
+      assert.deepEqual(app.toastHistory, [], `${label} failure has no toast`);
+    } finally { app.restore(); }
+  }
+});
+
 test('blank failure reason uses the approved fallback plus next step, without a toast', async () => {
   const app = startEditor({ ready: false, failed: true, reason: '  \t  ' });
   try {

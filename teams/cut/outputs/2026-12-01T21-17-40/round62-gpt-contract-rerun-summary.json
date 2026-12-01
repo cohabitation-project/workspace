@@ -1,0 +1,16 @@
+{
+  "node": "v24.22.3",
+  "repo_git_head": "unavailable",
+  "patch_sha256": "d974d4b065cabd86dac469871bcde3bd381109a4745f3334a6b6443abb6d3849",
+  "test_sha256": "cfc8931810cc7c2436f3aa2383abfd21708546f397aadb121a0487aac1902469",
+  "base_rc": 1,
+  "apply_check_rc": 0,
+  "patched_rc": 0,
+  "mutant_always_period_rc": 1,
+  "evidence_files": [
+    "round62-gpt-contract-rerun-apply-check.txt",
+    "round62-gpt-contract-rerun-base.txt",
+    "round62-gpt-contract-rerun-mutant-always-period.txt",
+    "round62-gpt-contract-rerun-patched.txt"
+  ]
+}

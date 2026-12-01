@@ -1,0 +1,18 @@
+COMMAND: node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt.test.mjs
+RC: 0
+--- stdout ---
+✔ pending wording and ready transition remain unchanged (6.482717ms)
+✔ give-up line ends with the reload instruction (5.904901ms)
+✔ failed source shows reason plus Pick another clip, with no toast on arrival or click (1.065624ms)
+✔ failed reason keeps approved terminal punctuation and adds a stop only when needed (2.152757ms)
+✔ blank failure reason uses the approved fallback plus next step, without a toast (0.676221ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.457532
+
+--- stderr ---
