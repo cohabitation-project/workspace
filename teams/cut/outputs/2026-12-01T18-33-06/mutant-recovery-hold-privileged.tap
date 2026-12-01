@@ -1,0 +1,49 @@
+✖ recoveryHeld: held within the day, free after it, never for the unrecovered (4.763008ms)
+✖ after a recovery rejoin, voting, buying and payout changes are held for a day (596.349849ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 661.904118
+
+✖ failing tests:
+
+test at commons/test/recovery-hold-privileged.mjs:12:1
+✖ recoveryHeld: held within the day, free after it, never for the unrecovered (4.763008ms)
+  AssertionError [ERR_ASSERTION]: an hour after recovery: held
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-p1-full-gate/commons/test/recovery-hold-privileged.mjs:13:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at commons/test/recovery-hold-privileged.mjs:20:1
+✖ after a recovery rejoin, voting, buying and payout changes are held for a day (596.349849ms)
+  AssertionError [ERR_ASSERTION]: a vote right after recovery is refused (got 409)
+  
+  409 !== 403
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-p1-full-gate/commons/test/recovery-hold-privileged.mjs:47:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

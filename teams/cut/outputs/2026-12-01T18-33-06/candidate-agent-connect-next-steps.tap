@@ -1,0 +1,12 @@
+✔ boot and register an app (567.194984ms)
+✔ an unknown agent on the consent page names the next step (and is still refused with 404) (34.04224ms)
+✔ a refresh on a revoked connection says to add the connector again (still 400 invalid_grant) (23.029405ms)
+✔ stop the server (2.12987ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 696.774806

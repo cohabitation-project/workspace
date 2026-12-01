@@ -1,0 +1,1 @@
+{"ok":true,"restarted":true,"recovered_at_on_disk":true,"rotate_status":403,"payout_status":403,"buy_status":403,"ordinary_data_scope":"temporary synthetic member only"}

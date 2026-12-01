@@ -1,0 +1,2 @@
+From https://github.com/cohabitation-project/workspace
+ * branch              kin-build/20261130-setu-p1-hold-v2 -> FETCH_HEAD

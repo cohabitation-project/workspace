@@ -1,0 +1,106 @@
+{
+  "target": "4dedcc75365ae64778de45e6e2aa4392fa32b8bf",
+  "branch": "kin-build/20261130-setu-p1-hold-v2",
+  "evidence_scope": "isolated local Node tests with temporary data only",
+  "head": "4dedcc75365ae64778de45e6e2aa4392fa32b8bf",
+  "merge_base": "f68e8cdfe816b0863b08f52d970e7329541cbad1",
+  "changed_files": [
+    "commons/lib/applications.mjs",
+    "commons/lib/ledger.mjs",
+    "commons/lib/recoveryhold.mjs",
+    "commons/server.mjs",
+    "commons/test/recovery-hold-privileged.mjs"
+  ],
+  "exact_five_files": true,
+  "sha256": {
+    "commons/lib/recoveryhold.mjs": "88acc3195366108d839524fedf854ffec2a1e6ddaa7da39b75d2cb7301539727",
+    "commons/test/recovery-hold-privileged.mjs": "764d16fb7cc998d316c12e4e43b8d921b6be6482008f9f57c27d72facf91ce76",
+    "commons/test/door-rejoin-hold.mjs": "58e6c963a28324a1d985f095ae3e6844a649f1e07aa7868100da8b0c7c481b21"
+  },
+  "diff_sha256": "31c1b3932ab5dd160478d2cddbb1f2422479fd6b11675ff8df2e6f34241a320c",
+  "agent_connect_files": [
+    "commons/test/agent-connect-forgiving.mjs",
+    "commons/test/agent-connect-next-steps.mjs",
+    "commons/test/agent-connect.mjs"
+  ],
+  "mutant_anchor_count": 1,
+  "restore_diff_empty": true,
+  "results": [
+    {
+      "phase": "candidate",
+      "file": "commons/test/recovery-hold-privileged.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "candidate",
+      "file": "commons/test/agent-connect-forgiving.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "candidate",
+      "file": "commons/test/agent-connect-next-steps.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "candidate",
+      "file": "commons/test/agent-connect.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "candidate",
+      "file": "commons/test/door-rejoin-hold.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "mutant",
+      "file": "commons/test/recovery-hold-privileged.mjs",
+      "rc": 1,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "restored",
+      "file": "commons/test/recovery-hold-privileged.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "phase": "restored",
+      "file": "commons/test/door-rejoin-hold.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    }
+  ],
+  "candidate_all_green": false,
+  "mutant_red": false,
+  "restored_green": false,
+  "out": "/tmp/kin-py-wipuzz/out"
+}

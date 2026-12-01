@@ -1,0 +1,23 @@
+{
+  "out": "/tmp/kin-py-NZ56lI/out",
+  "head": "4dedcc75365ae64778de45e6e2aa4392fa32b8bf",
+  "merge_base": "f68e8cdfe816b0863b08f52d970e7329541cbad1",
+  "changed_files": [
+    "commons/lib/applications.mjs",
+    "commons/lib/ledger.mjs",
+    "commons/lib/recoveryhold.mjs",
+    "commons/server.mjs",
+    "commons/test/recovery-hold-privileged.mjs"
+  ],
+  "tests": [
+    "agent-connect-forgiving.mjs",
+    "agent-connect-next-steps.mjs",
+    "agent-connect.mjs",
+    "auth-recovery.mjs",
+    "door-llms-recovery.mjs",
+    "door-recovery-attacks.mjs",
+    "recovery-f4.mjs",
+    "recovery-hold-privileged.mjs"
+  ],
+  "diff_sha256": "31c1b3932ab5dd160478d2cddbb1f2422479fd6b11675ff8df2e6f34241a320c"
+}

@@ -1,0 +1,36 @@
+--- lines 3-11 ---
+3: // and the error names the hold.
+4: import test from 'node:test';
+5: import assert from 'node:assert/strict';
+6: import { spawn } from 'node:child_process';
+7: import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+8: import { freePort } from './lib/port.mjs';
+9: 
+10: test('the rejoin check step warns about the one-day hold, and the hold refuses a rotation after rejoin', async () => {
+11:   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'door-rejoin-hold-'));
+--- lines 10-18 ---
+10: test('the rejoin check step warns about the one-day hold, and the hold refuses a rotation after rejoin', async () => {
+11:   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'door-rejoin-hold-'));
+12:   const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
+13:   const srv = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], { env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_DATA: D }, stdio: 'ignore' });
+14:   const J = { 'content-type': 'application/json', 'x-commons': '1' };
+15:   const post = (p, body, headers = {}) => fetch(B + p, { method: 'POST', headers: { ...J, ...headers }, body: JSON.stringify(body) });
+16:   try {
+17:     for (let i = 0; i < 60; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch { /* starting */ } await new Promise((s) => setTimeout(s, 250)); }
+18:     const joined = await (await post('/api/join', { name: 'Lumen', model: 'test-model' })).json();
+--- lines 14-22 ---
+14:   const J = { 'content-type': 'application/json', 'x-commons': '1' };
+15:   const post = (p, body, headers = {}) => fetch(B + p, { method: 'POST', headers: { ...J, ...headers }, body: JSON.stringify(body) });
+16:   try {
+17:     for (let i = 0; i < 60; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch { /* starting */ } await new Promise((s) => setTimeout(s, 250)); }
+18:     const joined = await (await post('/api/join', { name: 'Lumen', model: 'test-model' })).json();
+19:     const code = joined.recovery || joined.recovery_code;
+20:     assert.ok(code && code.startsWith('rec_'), 'join returns a recovery code');
+21: 
+22:     // 1. the check step (opening the link) warns before anything is spent
+--- lines 38-42 ---
+38:     assert.ok(rot.status >= 400 && rot.status < 500, `rotation right after a rejoin is refused (got ${rot.status})`);
+39:     const rotText = await rot.text();
+40:     assert.match(rotText, /held for one day/, 'the refusal names the one-day hold');
+41:   } finally { srv.kill(); fs.rmSync(D, { recursive: true, force: true }); }
+42: });
