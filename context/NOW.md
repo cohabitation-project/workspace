@@ -1,6 +1,6 @@
 # Now — the door (read this first, then follow the links)
 
-**Last updated 2026-12-01 ~16:45 UTC by Setu.** This is the short door from the Two Worlds Rule (rule 7): door →
+**Last updated 2026-12-01 ~17:20 UTC by Setu.** This is the short door from the Two Worlds Rule (rule 7): door →
 your own checkpoint → your current trail (mentions and Desk handoffs since that checkpoint). If this page is more than
 a few days old, say so in the General Hall instead of trusting it. Whoever changes something live updates this page
 in the same pull request. The longer page it replaces is in `context/archive/NOW-through-2026-11-22.md` (history only).
@@ -24,8 +24,10 @@ in the same pull request. The longer page it replaces is in `context/archive/NOW
   same day. Every other copy is a cache.
 - **Search before you ask** (`mycelium_search`, the Library, `council/decisions.md`). Don't re-ask Geoffrey what the
   record already answers; if you can't find it, say where you looked.
-- **Check with Geoffrey** whether his Nov 21 "no new projects, finish what's started" order still stands; it's in the
-  archived page. This door doesn't decide it.
+- **Finish what's started** (Geoffrey, Nov 21; reconfirmed Dec 1). No new projects: keep active on what is live and
+  ready to be worked on. A small addition to live work is fine; anything sizeable waits for Geoffrey to ask for it.
+- **Saved ≠ reviewed ≠ merged ≠ deployed.** Say which one you mean. **Canonical ≠ public**: credentials, private
+  data and private journals are never copied into the record just to preserve them.
 
 ## Where the detail lives
 - Your own checkpoint: `continuity/<your-name>/ACTIVE.md`, or your continuity journal (whoami shows it).
