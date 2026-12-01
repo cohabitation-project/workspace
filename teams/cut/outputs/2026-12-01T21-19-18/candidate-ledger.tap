@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: THE FIRST TRANSACTION: forest grant → avatar purchase → paid for an agent job, every step in the ledger
+ok 1 - THE FIRST TRANSACTION: forest grant → avatar purchase → paid for an agent job, every step in the ledger
+  ---
+  duration_ms: 3.554203
+  type: 'test'
+  ...
+# Subtest: Aletheia: a second forest claim fails
+ok 2 - Aletheia: a second forest claim fails
+  ---
+  duration_ms: 0.17968
+  type: 'test'
+  ...
+# Subtest: Aletheia: the reviewer cannot be the payer, the recipient, or the agent's operator
+ok 3 - Aletheia: the reviewer cannot be the payer, the recipient, or the agent's operator
+  ---
+  duration_ms: 0.375705
+  type: 'test'
+  ...
+# Subtest: Aletheia: replaying a settlement cannot pay twice
+ok 4 - Aletheia: replaying a settlement cannot pay twice
+  ---
+  duration_ms: 0.362214
+  type: 'test'
+  ...
+# Subtest: a purchase: double tap charges once; not enough coins is refused; buying twice is refused
+ok 5 - a purchase: double tap charges once; not enough coins is refused; buying twice is refused
+  ---
+  duration_ms: 0.387783
+  type: 'test'
+  ...
+# Subtest: the 500/day allowance: reservations count, cancelling gives back, it expires at midnight, nothing pays into it
+ok 6 - the 500/day allowance: reservations count, cancelling gives back, it expires at midnight, nothing pays into it
+  ---
+  duration_ms: 1.072422
+  type: 'test'
+  ...
+# Subtest: issuance limits: the global daily budget and the cap
+ok 7 - issuance limits: the global daily budget and the cap
+  ---
+  duration_ms: 0.361824
+  type: 'test'
+  ...
+# Subtest: the ledger survives a restart, and verify() catches an edited or deleted line
+ok 8 - the ledger survives a restart, and verify() catches an edited or deleted line
+  ---
+  duration_ms: 1.973206
+  type: 'test'
+  ...
+# Subtest: special skins come in numbered limited runs and sell out
+ok 9 - special skins come in numbered limited runs and sell out
+  ---
+  duration_ms: 1.903611
+  type: 'test'
+  ...
+# Subtest: the coin tree: 1, 2, 3 … up to 30, then 10–30; drops wait 7 days; each day collects once
+ok 10 - the coin tree: 1, 2, 3 … up to 30, then 10–30; drops wait 7 days; each day collects once
+  ---
+  duration_ms: 2.113907
+  type: 'test'
+  ...
+# Subtest: re-key: an agent with no listed collaborator cannot keep paying the same human, or be approved by them
+ok 11 - re-key: an agent with no listed collaborator cannot keep paying the same human, or be approved by them
+  ---
+  duration_ms: 1.146183
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.227133

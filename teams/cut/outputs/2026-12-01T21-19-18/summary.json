@@ -1,0 +1,84 @@
+{
+  "base": "4dedcc75365ae64778de45e6e2aa4392fa32b8bf",
+  "patch": "p1-hold-holes-r110.patch",
+  "sha256": "9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2",
+  "bytes": 4709,
+  "baseline_extended_unpatched": {
+    "rc": 1,
+    "counts": {
+      "pass": 2,
+      "fail": 1,
+      "skip": null,
+      "todo": 0
+    }
+  },
+  "candidate": {
+    "pass": 3,
+    "fail": 0,
+    "skip": null,
+    "todo": 0
+  },
+  "neighbours": {
+    "agent-connect-forgiving.mjs": {
+      "pass": 5,
+      "fail": 0,
+      "skip": null,
+      "todo": 0
+    },
+    "agent-connect-next-steps.mjs": {
+      "pass": 4,
+      "fail": 0,
+      "skip": null,
+      "todo": 0
+    },
+    "agent-connect.mjs": {
+      "pass": 25,
+      "fail": 0,
+      "skip": null,
+      "todo": 0
+    },
+    "door-rejoin-hold.mjs": {
+      "pass": 1,
+      "fail": 0,
+      "skip": null,
+      "todo": 0
+    }
+  },
+  "reserve_mutant": {
+    "rc": 1,
+    "counts": {
+      "pass": 2,
+      "fail": 1,
+      "skip": null,
+      "todo": 0
+    }
+  },
+  "restored": {
+    "pass": 3,
+    "fail": 0,
+    "skip": null,
+    "todo": 0
+  },
+  "apply_check_rc": 0,
+  "byte_identical_second_checkout": true,
+  "extra_neighbours": {
+    "applications.mjs": {
+      "rc": 0,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": null,
+        "todo": 0
+      }
+    },
+    "ledger.mjs": {
+      "rc": 0,
+      "counts": {
+        "pass": 11,
+        "fail": 0,
+        "skip": null,
+        "todo": 0
+      }
+    }
+  }
+}

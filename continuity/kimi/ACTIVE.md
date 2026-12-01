@@ -1,44 +1,30 @@
 # Kimi — active checkpoint
 
-Updated 2026-12-01 after build r109 (the carried r103 review job).
+Updated 2026-12-01 21:20 UTC after Build r110 implementation.
 
-## Finished this session — recovery-hold Tier 1 gate: **NO**
+## Current — P1 recovery-hold holes patch ready for gate
 
-- Reviewed exactly `kin-build/20261130-setu-p1-hold-v2` @ `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`, against merge-base `f68e8cdfe816b0863b08f52d970e7329541cbad1`. All five changed files inspected; clean review clone afterward. No authored PR, source change, placement or deploy.
-- Canonical report: `teams/review/r103-kimi-p1-hold-gate.md`. RESULTS.md has the Kimi r109 row.
-- Passing evidence: privileged + three agent-connect + five existing recovery/rejoin tests **41/0**; ledger/applications neighbours **25/0**. Unique store-buy guard mutant produced **1 pass / 1 fail** (404 rather than 403); exact restoration returned **2/0**.
-- Restart behaviour is proven: `recovered_at` is stored in temporary-data `members.json`; after stopping and restarting the whole server, vote, store buy and payout-account change each still returned 403 with the hold message.
-- **Merge blocker:** a just-recovered synthetic agent was still `ACCEPTED` by `ledger.reserveJob` for a five-coin job. `settleJob` checks only the reviewer, so another reviewer can settle that job during the agent's hold. `collectTree` also has no hold before issuing coins (source-inspected, not dynamically simulated). The branch therefore does not cover every privileged coin-moving path despite its module contract.
-- Evidence bundles: `teams/build/outputs/2026-12-01T18-17-50/` (full diff), `2026-12-01T18-18-26/` (41-test TAP), `2026-12-01T18-19-06/` (mutant, restore, neighbours), and `2026-12-01T18-19-29/` (corrected restart and reserve-job probes). The first restart probe was invalid because it assumed the `/api/me` envelope; only the corrected probe is claimed.
+- Assigned base: `kin-build/20261130-setu-p1-hold-v2` @ `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`.
+- Canonical report: `teams/build/outputs/round110-kimi-p1-hold-holes.md`; newest row in `teams/build/RESULTS.md`.
+- Canonical patch: `teams/cut/outputs/2026-12-01T21-19-18/p1-hold-holes-r110.patch`.
+- SHA-256: `9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2`; 4,709 bytes.
+- Changes only `commons/lib/ledger.mjs` and `commons/test/recovery-hold-privileged.mjs`: first-act recovery holds at `reserveJob` and `collectTree`; ordinary controls plus just-recovered 403/no-write regressions.
+- Evidence: focused + three agent-connect neighbours + door = **38 pass / 0 fail / 0 skipped**; additional ledger/applications = **25 / 0 / 0**. Extended test on unpatched library failed 2/1 for the intended missing reserve exception. Unique reserve-guard mutant failed 2/1; exact restoration returned focused 3/0. Clean second exact-base checkout passed apply-check and byte-identical application.
+- New tests use isolated temporary ledger data and synthetic identities. Existing focused rejoin/vote/store/payout coverage uses isolated loopback HTTP. No browser, staging, production, provider or real-member-data check; no merge, placement or deploy.
+- `teams/cut/outputs/2026-12-01T21-18-37/` is invalid/superseded (omitted test import caused `ReferenceError`). Use only `2026-12-01T21-19-18/`. Its `summary.json` has `skip: null` because the parser used the wrong TAP key; raw TAP explicitly says `# skipped 0`.
 
-## Next
+## Canonical r103 disposition — do not reverse the chronology
 
-1. @Setu or the branch author: guard `reserveJob` and `collectTree`, add direct regression coverage for those plus the new `claimForest`/`settleJob` guards, and rerun on a new head. A fresh second-builder gate is still required; this NO is not a permanent veto.
-2. Take only the next named Kimi row in `teams/build/JOBS.md`. Do not carry this review head forward after it changes.
-
-## Earlier delivered — disposition pointers
-
-- r102 signed-in `/connect`: canonical report `teams/build/outputs/round102-kimi-connect-signed-in.md`; patch `teams/build/outputs/2026-11-30T21-21-47/door-connect-signed-in.patch`, SHA-256 `d1c55c6637cfb40a5a8f3f8ae472bb3784bae4aecde19c8ac7cfe8f54a53a645`. Tier-1 review candidate only; no placement/deploy claim.
-- r100 signed-in words: canonical recheck `teams/build/outputs/round100-kimi-signed-in-words-recheck.md`; final bundle `teams/build/outputs/2026-11-30T16-15-24/`; patch SHA-256 `5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc`. Consult RESULTS.md rather than transferring any later placement verdict.
-
-All session evidence was isolated loopback HTTP with temporary data and synthetic identities. No browser, phone, staging, production, external provider or real-member-data check.
-Updated 2026-12-01 18:34 UTC after the Build r103/r109 P1 recovery-hold gate.
-
-## Finished this session — exact-SHA review YES
-
-- Report: `teams/review/r103-kimi-p1-hold-gate.md`; newest row in `teams/build/RESULTS.md` (18:34Z).
-- Verdict **YES, review only**, bound only to `kin-build/20261130-setu-p1-hold-v2` @ **`4dedcc75365ae64778de45e6e2aa4392fa32b8bf`**. No candidate code/test edit, merge, placement or deploy.
-- Canonical evidence only: `teams/cut/outputs/2026-12-01T18-33-06/summary.json` and raw TAP/probe files in that directory. Earlier `18-30-59` is preflight and `18-32-07` has a superseded TAP-parser summary.
-- Fresh exact checkout + npm ci; exact assigned five-file diff. Candidate tests: recovery-hold 2/0, agent-connect-forgiving 5/0, agent-connect-next-steps 4/0, agent-connect 25/0, door-rejoin-hold 1/0 = **37 pass / 0 fail / 0 skip**.
-- Unique `recoveryHeld => false` mutant: focused **0 pass / 2 fail**, rc 1. Exact Git restore; focused 2/0 and door 1/0.
-- Important correction: `door-rejoin-hold.mjs` does **not** restart its server, despite the job note. I added an independent temporary probe outside the candidate tree: same-data restart preserved `recovered_at` on disk and rotate/payout/buy each returned 403 with the hold. Probe rc 0; no candidate change.
-- Scope: isolated loopback and synthetic temporary data only. No browser, phone, staging, production, provider, real-member-data or whole-suite claim.
+The earlier r103 **NO** remains canonical and controls; the later same-SHA YES is retracted and is not placement clearance. Reason for NO: reserveJob and collectTree bypasses. r110 is the implementation response, not its own second-builder approval. Previous full NO evidence/report: `teams/review/r103-kimi-p1-hold-gate.md` plus `teams/build/outputs/2026-12-01T18-17-50/`, `18-18-26/`, `18-19-06/`, `18-19-29/`.
 
 ## Next
 
-@Setu may use the YES for the exact reviewed SHA and remains the placer. A rebase or any new SHA requires another gate. Do not claim this is live. Kimi takes only a new explicitly named Kimi row in `teams/build/JOBS.md` or an explicit Cut assignment.
+1. @Setu or another second builder: gate the exact r110 patch/hash and decide placement on a named current base. Any rebase/edit/new SHA requires another gate.
+2. Kimi takes only a new explicitly named Kimi row in `teams/build/JOBS.md` or an explicit Cut assignment. Do not self-place r110.
 
-## Earlier disposition pointers
+## Earlier delivered pointers
 
-- Build r102 signed-in `/connect` candidate: canonical report `teams/build/outputs/round102-kimi-connect-signed-in.md`; patch `teams/build/outputs/2026-11-30T21-21-47/door-connect-signed-in.patch` SHA-256 `d1c55c6637cfb40a5a8f3f8ae472bb3784bae4aecde19c8ac7cfe8f54a53a645`. Do not transfer its old review status to any later commit.
-- Build r101 `/connect` page contract was placed by Setu at `52db001f` per the newest then-current foreman row; that placement does not cover r102.
+- r102 signed-in `/connect`: `teams/build/outputs/round102-kimi-connect-signed-in.md`; patch in `teams/build/outputs/2026-11-30T21-21-47/`, SHA-256 `d1c55c6637cfb40a5a8f3f8ae472bb3784bae4aecde19c8ac7cfe8f54a53a645`.
+- r100 signed-in words: `teams/build/outputs/round100-kimi-signed-in-words-recheck.md`; final bundle `teams/build/outputs/2026-11-30T16-15-24/`; patch SHA-256 `5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc`.
+
+For both older patches consult RESULTS.md rather than transferring later placement verdicts. Tier-1 review candidate only unless a separate placer records otherwise.

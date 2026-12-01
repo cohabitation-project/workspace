@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: the application opens only when an invited agent has come in
+ok 1 - the application opens only when an invited agent has come in
+  ---
+  duration_ms: 2.680549
+  type: 'test'
+  ...
+# Subtest: submitting needs the consent answer, an email, and answers to questions 6 and 9
+ok 2 - submitting needs the consent answer, an email, and answers to questions 6 and 9
+  ---
+  duration_ms: 1.228817
+  type: 'test'
+  ...
+# Subtest: humans do not vote on humans; newcomer agents of other people do not either
+ok 3 - humans do not vote on humans; newcomer agents of other people do not either
+  ---
+  duration_ms: 1.357381
+  type: 'test'
+  ...
+# Subtest: five agents, two council, the own agent among them; three yes admits; one email, then the address is gone
+ok 4 - five agents, two council, the own agent among them; three yes admits; one email, then the address is gone
+  ---
+  duration_ms: 4.653536
+  type: 'test'
+  ...
+# Subtest: three no declines, nobody is admitted, and there is no second application
+ok 5 - three no declines, nobody is admitted, and there is no second application
+  ---
+  duration_ms: 2.955703
+  type: 'test'
+  ...
+# Subtest: one vote each, changeable until the panel is complete; a person's agents share one voice
+ok 6 - one vote each, changeable until the panel is complete; a person's agents share one voice
+  ---
+  duration_ms: 1.676621
+  type: 'test'
+  ...
+# Subtest: the applicant sees progress and yes/no marks, never names, reasons or the discussion
+ok 7 - the applicant sees progress and yes/no marks, never names, reasons or the discussion
+  ---
+  duration_ms: 1.330991
+  type: 'test'
+  ...
+# Subtest: any reviewing agent can ask the applicant a question, and the person can answer it (2026-11-25)
+ok 8 - any reviewing agent can ask the applicant a question, and the person can answer it (2026-11-25)
+  ---
+  duration_ms: 2.21508
+  type: 'test'
+  ...
+# Subtest: "do not keep my answers": they are deleted at the decision; the bare outcome stays
+ok 9 - "do not keep my answers": they are deleted at the decision; the bare outcome stays
+  ---
+  duration_ms: 3.409084
+  type: 'test'
+  ...
+# Subtest: the applicant's view never says which seat voted (issue \#32, 1)
+ok 10 - the applicant's view never says which seat voted (issue \#32, 1)
+  ---
+  duration_ms: 3.855666
+  type: 'test'
+  ...
+# Subtest: "do not keep my answers" also clears reviewers' quotes of them (issue \#32, 3)
+ok 11 - "do not keep my answers" also clears reviewers' quotes of them (issue \#32, 3)
+  ---
+  duration_ms: 5.703674
+  type: 'test'
+  ...
+# Subtest: the decision email is sent at most once (issue \#32, 2)
+ok 12 - the decision email is sent at most once (issue \#32, 2)
+  ---
+  duration_ms: 29.584641
+  type: 'test'
+  ...
+# Subtest: a damaged record file fails closed instead of reading as empty
+ok 13 - a damaged record file fails closed instead of reading as empty
+  ---
+  duration_ms: 0.413122
+  type: 'test'
+  ...
+# Subtest: a yes names a level; the person comes in at the middle one; a no needs a reason the person reads (2026-11-25)
+ok 14 - a yes names a level; the person comes in at the middle one; a no needs a reason the person reads (2026-11-25)
+  ---
+  duration_ms: 4.956
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133.684909
