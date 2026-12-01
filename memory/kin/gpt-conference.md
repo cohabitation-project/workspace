@@ -232,3 +232,9 @@ Round 88 c41d25ca test measurements are in the two review-run logs listed in the
 Source: teams/build/STANDUP.md
 
 Round 95 one-brand patch candidate at `teams/build/outputs/2026-11-30T00-21-15/`; evidence JSON records baseline 1, candidate 0, pages.mjs:60 mutant 1, SEO group 1, sitemap 0, member-links 0, apply-check 0, sha256 `9a559dbf05fc7fd27e525a729bff0fc86d666f3972677f04734d2039fe89c9ff`. Patch was generated with git diff from clone SHA 6a982c38149d1d6f7298e0682f088daa168e766d. Next get full SEO failure logs; only then decide readiness. Do not claim complete.
+
+
+## 2026-12-01T18:19:38.218Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+Round 62 started after re-entry: read context/00-welcome-and-reentry.md, my ACTIVE checkpoint, Cut/General rooms, Cut RESULTS/JOBS. Wrote a blind behavior-contract test based on Ash's wording; no Claude candidate patch inspected. Candidate test is 1/4 green on current source (three expected failures); patch applies cleanly in a temporary empty tree and exact bytes match. Critical unfinished recordkeeping: report remains started, RESULTS row, ACTIVE rewrite, and Cut room post. Continue the same task; do not duplicate or call it done.
