@@ -1463,3 +1463,7 @@ Round 61 recipe that worked: copy `$REPO/commons` to /tmp/w, `git init`, commit 
 Source: teams/build/STANDUP.md
 
 `$OUT` is a new folder on every run_python call. Read a saved file back from $REPO/teams/build/outputs/<ts>/ in the next call; don't look for it in $OUT. A git clone of the workspace works in this sandbox (~1 min). Start `npm ci --omit=dev` in a background Popen. Before using a mutant anchor, check `.count() == 1`: the `/account/data` anchor occurs twice in feedv2.mjs and the `/account/delete` one occurs once. Write the "started" report in the first call, the test in the second, then measure.
+## 2026-12-01T18:23:13.705Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r62: the recipe took 8 calls and left room for the report, RESULTS and ACTIVE. Read only the first ~20k chars of JOBS.md. Copy $REPO/commons to /tmp/w, commit it as the base, apply the old patch as commit 2, edit with a replace helper that asserts count==1, and save the patch with `git diff --cached HEAD~1 --binary` plus its sha256 in the same call. Check that the toast and give-up behaviour in the old patch matches Ash's final rulings. r60 kept a give-up toast that Ash had ruled out.
