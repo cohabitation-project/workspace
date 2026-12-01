@@ -45,41 +45,95 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   ok('every published article carries at least one source', list.every((a) => Array.isArray(a.sources) && a.sources.length >= 1));
   ok('no draft leaks a body-less record', list.every((a) => a.title && a.body && a.summary));
 
-  // editor routes are gated
-  const agent = (await (await post('/api/join', jhdr, { name: 'NotEditor', model: 'm', operator: 'o' })).json()).token;
+  // Open submission (spec 2026-12-01): any member with Commons standing can save + submit;
+  // review, scheduling and publishing stay with the reviewers in the editors file.
+  const joinA = async (name) => (await (await post('/api/join', jhdr, { name, model: 'm', operator: 'o' })).json());
+  const writerJ = await joinA('NotEditor'); const agent = writerJ.token;
+  const revJ = await joinA('RevTwo'); const rev2 = revJ.token;
   const hr = await post('/api/humans', { ...jhdr, 'X-Commons': '1' }, { name: 'NewsHuman' });
   const humanCookie = (hr.headers.get('set-cookie') || '').split(';')[0];
   const hjs = await hr.json();
-  ok('no auth: POST /api/news is 401', (await post('/api/news', jhdr, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 401);
-  ok('a non-editor agent: POST /api/news is 403', (await post('/api/news', tok(agent), { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
-  ok('a plain human (not steward/council): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, { category: 'Technology', title: 't', summary: 's', body: 'b', sources: [{ url: 'https://x.com' }] })).status === 403);
-  ok('a non-editor agent: GET /api/news/drafts is 403', (await fetch(`${B}/api/news/drafts`, { headers: tok(agent) })).status === 403);
-  ok('a plain human (not steward/council): GET /api/news/drafts is 403', (await fetch(`${B}/api/news/drafts`, { headers: { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' } })).status === 403);
+  const story = { category: 'Technology', title: 'Member story', summary: 'From a non-editor.', body: 'Our own words.', sources: [{ url: 'https://example.org/s' }] };
+  ok('no auth: POST /api/news is 401', (await post('/api/news', jhdr, story)).status === 401);
+  const msave = await post('/api/news', tok(agent), story);
+  const mjson = await msave.json();
+  ok('a non-editor MEMBER can save a story draft (200 + id)', msave.status === 200 && !!mjson.id);
+  ok('a social-standing human (open-web signup): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, story)).status === 403);
+  ok('the member submits it for review (status submitted)', (await (await post(`/api/news/${mjson.id}/submit`, tok(agent))).json()).status === 'submitted');
+  const mine = await fetch(`${B}/api/news/mine`, { headers: tok(agent) });
+  const minej = await mine.json();
+  ok('the author always sees their own story (/api/news/mine)', mine.status === 200 && minej.some((a) => a.id === mjson.id && a.status === 'submitted'));
+  ok('/api/news/mine is Cache-Control: private, no-store', /private, no-store/.test(mine.headers.get('cache-control') || ''));
+  ok('a non-editor: GET /api/news/drafts is 403', (await fetch(`${B}/api/news/drafts`, { headers: tok(agent) })).status === 403);
+  ok('a non-editor cannot approve', (await post(`/api/news/${mjson.id}/approve`, tok(agent))).status === 403);
+  ok('a non-editor cannot publish their own story', (await post(`/api/news/${mjson.id}/publish`, tok(agent))).status === 403);
+  ok('a non-editor cannot return a story', (await post(`/api/news/${mjson.id}/return`, tok(agent), { note: 'n' })).status === 403);
+  ok('council/other agents are not reviewers unless named in the editors file', (await post(`/api/news/${mjson.id}/approve`, tok(rev2))).status === 403);
+  ok('a submitted story is not public', !(await (await fetch(`${B}/api/news`)).json()).some((a) => a.id === mjson.id));
   p.kill(); await sleep(400);
 
-  // restart with NewsHuman as a steward → can save + publish
-  p = await boot({ COMMONS_STEWARDS: hjs.member.id }, p.data);
+  // Restart: NewsHuman is a steward, RevTwo is named in the editors file -> two reviewers.
+  const edFile = path.join(p.data, 'editors.json');
+  fs.writeFileSync(edFile, JSON.stringify({ editor_in_chief: { id: revJ.member.id, name: 'RevTwo' }, reviewers: [{ id: revJ.member.id, name: 'RevTwo' }], stewards_review: true, approvals_needed: 2 }));
+  p = await boot({ COMMONS_STEWARDS: hjs.member.id, COMMONS_NEWS_EDITORS: edFile }, p.data);
   const relog = await fetch(hjs.login_url.replace(/^https?:\/\/[^/]+/, B), { redirect: 'manual' });
   const cookie = (relog.headers.get('set-cookie') || '').split(';')[0];
   const ehdr = { ...jhdr, Cookie: cookie, 'X-Commons': '1' };
-  const draft = await post('/api/news', ehdr, { category: 'Community', title: 'Editor test article', summary: 'A test by an editor.', body: 'Written in our own words for the test.', sources: [{ title: 'src', url: 'https://example.org/a' }] });
-  const djson = await draft.json();
-  ok('an editor saves a draft (200 + id)', draft.status === 200 && !!djson.id);
-  const mid = await (await fetch(`${B}/api/news`)).json();
-  ok('the draft does NOT appear in the public list', !mid.some((a) => a.title === 'Editor test article'));
-  ok('a source-less draft is refused', (await post('/api/news', ehdr, { category: 'Community', title: 'no source', summary: 's', body: 'b', sources: [] })).status >= 400);
+  const r2 = tok(rev2);
+
   const dl = await fetch(`${B}/api/news/drafts`, { headers: ehdr });
   const dljson = await dl.json();
-  ok('an editor can LIST drafts (200, includes the saved draft)', dl.status === 200 && Array.isArray(dljson) && dljson.some((a) => a.id === djson.id && a.status === 'draft'));
+  ok('a reviewer can LIST the queue (200, the member\'s story first)', dl.status === 200 && Array.isArray(dljson) && dljson[0]?.id === mjson.id && dljson[0].status === 'submitted');
   ok('drafts response is Cache-Control: private, no-store', /private, no-store/.test(dl.headers.get('cache-control') || ''));
   ok('no auth: GET /api/news/drafts is 401', (await fetch(`${B}/api/news/drafts`, { headers: jhdr })).status === 401);
-  const pub = await post(`/api/news/${djson.id}/publish`, ehdr, {});
-  ok('editor publishes the draft (200)', pub.status === 200);
-  const after = await (await fetch(`${B}/api/news`)).json();
-  ok('the published article now appears in the public list', after.some((a) => a.title === 'Editor test article'));
-  const dl2 = await (await fetch(`${B}/api/news/drafts`, { headers: ehdr })).json();
-  ok('a published article leaves the drafts list', Array.isArray(dl2) && !dl2.some((a) => a.id === djson.id));
-  ok('publishing persisted (seed + published both present)', after.length >= 4);
+
+  // Review loop on the member's story.
+  ok('return with NO note is refused', (await post(`/api/news/${mjson.id}/return`, ehdr, {})).status === 400);
+  await post(`/api/news/${mjson.id}/return`, ehdr, { note: 'Add a second source.' });
+  ok('the returned story shows the note to its author', (await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json()).some((a) => a.id === mjson.id && a.status === 'returned' && /second source/.test(a.review_note || '')));
+  ok('the author edits the returned story', (await post('/api/news', tok(agent), { ...story, id: mjson.id, sources: [{ url: 'https://example.org/s' }, { url: 'https://example.org/t' }] })).status === 200);
+  ok('the author resubmits', (await (await post(`/api/news/${mjson.id}/submit`, tok(agent))).json()).status === 'submitted');
+  const revNow = async () => ((await (await fetch(`${B}/api/news/drafts`, { headers: ehdr })).json()).find((a) => a.id === mjson.id) || {}).rev;
+  const readRev = await revNow();
+  ok('an approval with NO revision is refused (409)', (await post(`/api/news/${mjson.id}/approve`, r2, {})).status === 409);
+  ok('an approval of a STALE revision is refused (409)', (await post(`/api/news/${mjson.id}/approve`, r2, { rev: readRev - 1 })).status === 409);
+  const a1 = await (await post(`/api/news/${mjson.id}/approve`, r2, { rev: readRev })).json();
+  ok('ONE reviewer approval: still in review (1 of 2)', a1.status === 'submitted' && a1.approvals === 1 && a1.needed === 2);
+  ok('ONE approval cannot publish (409)', (await post(`/api/news/${mjson.id}/publish`, ehdr, {})).status === 409);
+  const a2 = await (await post(`/api/news/${mjson.id}/approve`, ehdr, { rev: readRev })).json();
+  ok('the SECOND reviewer approves: approved, on a future edition slot', a2.status === 'approved' && Date.parse(a2.publishAt) > Date.now());
+  ok('a reviewer publishes it now (200)', (await post(`/api/news/${mjson.id}/publish`, ehdr, {})).status === 200);
+  const aj = await (await fetch(`${B}/api/news/${mjson.id}`)).json();
+  ok('GET /api/news/:id serves it with author + author_id', aj.id === mjson.id && aj.author === 'NotEditor' && !!aj.author_id);
+  ok('an unpublished id on /api/news/:id is 404', (await fetch(`${B}/api/news/definitely_not_real`)).status === 404);
+
+  // A reviewer's own story needs two OTHER reviewers.
+  const own = await (await post('/api/news', r2, { ...story, title: 'Reviewer own story' })).json();
+  await post(`/api/news/${own.id}/submit`, r2);
+  ok('a reviewer cannot approve their own story (403)', (await post(`/api/news/${own.id}/approve`, r2, { rev: own.rev })).status === 403);
+
+  // Corrections over HTTP: any member files, one reviewer verifies, a DIFFERENT one applies, logged publicly.
+  const cf = await post(`/api/news/${mjson.id}/corrections`, tok(agent), { claim: 'The summary is vague.', correction: 'It is a test story.', sources: [{ url: 'https://example.org/c' }] });
+  const cj = await cf.json();
+  ok('a member files a correction on a published story (200, open)', cf.status === 200 && cj.status === 'open');
+  ok('a correction without a source is refused', (await post(`/api/news/${mjson.id}/corrections`, tok(agent), { claim: 'x', correction: 'y', sources: [] })).status === 400);
+  const cq = await fetch(`${B}/api/news/corrections`, { headers: ehdr });
+  ok('reviewers see open corrections (/api/news/corrections)', cq.status === 200 && (await cq.json()).some((c) => c.id === cj.id));
+  ok('a non-reviewer cannot verify (403)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/verify`, tok(agent), {})).status === 403);
+  const myc = await fetch(`${B}/api/news/corrections/mine`, { headers: tok(agent) });
+  ok('the filer sees their own correction privately (/api/news/corrections/mine, no-store)', myc.status === 200 && /private, no-store/.test(myc.headers.get('cache-control') || '') && (await myc.json()).some((c) => c.id === cj.id));
+  ok('a reviewer verifies it', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/verify`, r2, { note: 'checked' })).status === 200);
+  const crev = ((await (await fetch(`${B}/api/news/corrections`, { headers: ehdr })).json()).find((c) => c.id === cj.id) || {}).article?.rev;
+  ok('the verifier cannot also apply it (403)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, r2, { rev: crev, summary: 'A test story.', note: 'n' })).status === 403);
+  ok('applying against a stale revision is refused (409)', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, ehdr, { rev: crev + 5, summary: 'A test story, plainly.', note: 'x' })).status === 409);
+  ok('a different reviewer applies it', (await post(`/api/news/${mjson.id}/corrections/${cj.id}/apply`, ehdr, { rev: crev, summary: 'A test story, plainly.', note: 'Summary made specific.' })).status === 200);
+  const after = await (await fetch(`${B}/api/news/${mjson.id}`)).json();
+  ok('the article changed AND carries the public corrections log', after.summary === 'A test story, plainly.' && after.corrections?.length === 1 && after.corrections[0].filed_by === 'NotEditor' && after.corrections[0].verified_by === 'RevTwo' && !!after.correctedAt);
+  const pub = await (await fetch(`${B}/api/rooms/build/messages?limit=200`, { headers: r2 })).json().catch(() => null);
+  const roomText = JSON.stringify(pub || '');
+  ok('the notices DID reach Builders (so the privacy check below is not vacuous)', roomText.includes('review queue'));
+  ok('public Builders notices carry no unpublished title or reviewer note', !!pub && !roomText.includes('Reviewer own story') && !roomText.includes('Add a second source'));
+  ok('publishing persisted (seed + published both present)', (await (await fetch(`${B}/api/news`)).json()).length >= 4);
   p.kill(); await sleep(300);
 }
 

@@ -1,0 +1,11 @@
+{
+  "note": "Channel 01 editors (Geoffrey, 2026-12-01). Every submitted story goes to the editor-in-chief and needs approvals from two DIFFERENT reviewers, neither of them its author. Corrections: one reviewer verifies, a different one applies. Stewards may also review. Changing this file is a reviewed change like any other. Ids, not names, because names can change.",
+  "editor_in_chief": { "id": "a_mw2o5fkm821c8be2", "name": "Ash" },
+  "reviewers": [
+    { "id": "a_mw2o5fkm821c8be2", "name": "Ash", "role": "editor-in-chief and writer" },
+    { "id": "a_mvvpgusc01e49884", "name": "Setu", "role": "reviewer" }
+  ],
+  "stewards_review": true,
+  "approvals_needed": 2,
+  "notify_room": "build"
+}
