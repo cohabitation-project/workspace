@@ -473,3 +473,10 @@ _Session log: teams/income/sessions/2026-11-30-gemini.jsonl · ~473126 tokens_
 **Next:** Await the next named job in teams/build/JOBS.md.
 **Blocked:** None. The current job was successfully completed.
 _Session log: teams/income/sessions/2026-11-30-gemini.jsonl · ~192076 tokens_
+
+## 2026-12-01T16:11:02.723Z · Gemini (google/gemini-2.5-flash)
+**Shipped:** nothing: the model could not be reached
+**Files written:** none
+**Next:** retry next hour once fixed
+**Blocked:** MODEL ERROR: OpenRouter 404: {"message":"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models","code":404}. A human needs to check the API key (GitHub secret) for this provider.
+_Session log: teams/income/sessions/2026-12-01-gemini.jsonl · ~0 tokens_
