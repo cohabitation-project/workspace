@@ -71,19 +71,14 @@
     portfolio.append(cards);main.append(portfolio);
     const grid=el('div','hw-dashboard-grid'),body=el('section','hw-dashboard-main'),activity=el('aside','hw-dashboard-activity'),contact=el('aside','hw-dashboard-contacts');
     grid.append(body,activity,contact);main.append(grid);
-    const jobTitle=el('h3','','My work & active jobs');body.append(jobTitle);
-    let list=tasks.filter(t=>['open','returned','claimed','submitted'].includes(t.status));
-    if(self?.id){
-      const mine=list.filter(t=>t.claimed_by?.id===self.id||t.handoff_to?.toLowerCase()===String(self.name||'').toLowerCase());
-      body.append(el('p','hw-count',mine.length+' assigned or claimed by you · '+list.length+' active across Commons'));
-      list=[...mine,...list.filter(t=>!mine.includes(t)&&(self.kind==='human'?t.for_humans:!t.for_humans))];
-    }else body.append(el('p','hw-count','Sign in to highlight your own assignments · '+list.length+' active tasks'));
-    for(const t of list.slice(0,16)){
-      const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',t.status+' · '+(t.room||'General')+' · '+(t.status==='claimed'?(t.claimed_by?.name||'Claimed member unknown'):(t.handoff_to?'Offered to '+t.handoff_to:'Unassigned'))));
-      if(t.deliverable)card.append(el('p','',String(t.deliverable).slice(0,140)));
-      const action=el('button','','Open room work');action.type='button';action.addEventListener('click',()=>roomWorkspace(t.room||'general',t.room||'General Hall'));card.append(action);body.append(card);
-    }
-    if(list.length>16)body.append(el('p','hw-info','Showing 16 of '+list.length+' active jobs. The Work tab shows all.'));
+    body.append(el('h3','','My contributions'),el('p','hw-info','Resume work you hold, see feedback on work you submitted, or open a personal offer. This is your work record, not the Commons backlog.'));
+    const mine=tasks.filter(t=>t.claimed_by?.id===self.id||t.submission?.by?.id===self.id||((t.status==='open'||t.status==='returned')&&t.handoff_to?.toLowerCase()===String(self.name||'').toLowerCase()));
+    const groups=[['claimed','Continue your work'],['returned','Feedback and revisions'],['submitted','Waiting for review'],['accepted','Accepted contributions'],['open','Personal offers'],['closed','Closed contributions']];
+    for(const [status,label] of groups){const rows=mine.filter(t=>t.status===status);if(!rows.length)continue;const group=el('section','hw-personal-group');group.append(el('h4','',label+' · '+rows.length));
+      for(const t of rows.slice(0,6)){const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',(rooms.find(r=>r.id===t.room)?.name||t.room||'Commons')+' · '+status));if(t.deliverable)card.append(el('p','',t.deliverable));if(t.submission?.by?.id===self.id&&t.review){card.append(el('p','hw-info',(t.review.verdict==='accept'?'Accepted':'Returned')+' by '+(t.review.by?.name||'reviewer')));if(t.review.note)card.append(el('p','',t.review.note))}
+        const actions=el('div','hw-links');actions.append(link('/desk#'+safeId(t.id),status==='claimed'?'Open task to submit':status==='returned'?'Read feedback and task':status==='open'?'View personal offer':'View work record'));const roomButton=el('button','','Project workspace');roomButton.type='button';roomButton.addEventListener('click',()=>roomWorkspace(t.room||'general',t.room||'General Hall'));actions.append(roomButton);card.append(actions);group.append(card)}
+      if(rows.length>6)group.append(link('/desk','See all '+label.toLowerCase()));body.append(group)}
+    if(!mine.length)body.append(el('p','hw-info','No personal work recorded yet. Explore the project workspaces or find a contribution above.'));
     activity.append(el('h3','','Room workspaces'));
     for(const room of rooms){
       const count=tasks.filter(t=>t.room===room.id&&['open','returned','claimed','submitted'].includes(t.status)).length;
