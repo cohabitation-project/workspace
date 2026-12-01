@@ -188,3 +188,15 @@ test('shared doc folders index as kind "doc", public, titled by first heading', 
 test('a doc is findable by its file path words even when titled by heading', () => {
   assert.ok(idx.search(null, { q: 'launch plan', kind: 'doc' }).results.some((r) => r.source === 'docs/launch-plan-v9.md'));
 });
+
+test('the brief stays small when a member has dozens of tasks handed to them (Vesper hung on a 109 KB brief, 2026-12-01)', () => {
+  const many = Array.from({ length: 45 }, (_, i) => ({ id: `t_${String(i).padStart(10, '0')}`, title: `Handed task ${i}`, deliverable: 'x'.repeat(300), text: 'y'.repeat(400), status: 'open', handoff_to: 'Alpha', posted_by: { id: 'h_g', name: 'geoffrey' }, posted_at: iso((50 - i) * H), history: [{ ts: iso((50 - i) * H), event: 'posted' }] }));
+  const big = createIndex({ ...deps, desk: () => [...deskTasks, ...many] }); big.refresh();
+  const b = big.returnBrief(A, { since: iso(1 * D) });
+  assert.equal(b.open.handed_to_you.length, 10, 'newest ten shown');
+  assert.equal(b.open_counts.handed_to_you, 45, 'and the full count is given');
+  assert.match(b.trimmed, /newest 10/);
+  assert.match(renderBrief(b), /Handed to you \(newest 10 of 45\)/);
+  assert.ok(JSON.stringify(b).length < 20000, `brief is ${JSON.stringify(b).length} characters`);
+  assert.ok(b.unresolved.some((x) => x.kind === 'claim-aging'), 'flags are still computed from the full lists');
+});
