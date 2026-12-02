@@ -231,9 +231,9 @@ export function initCutEditor(root = document) {
   const end = byId('trim-end');
   const text = byId('edit-text');
   const position = byId('text-position');
-  const frame = byId('frame-mode');
-  const preview = byId('cut-preview');
-  const showFrame = () => { preview.dataset.fit = frame.value; };
+  // Optional: an older page (or a test's stub page) without the Shape control simply exports in the video's own shape.
+  const frame = byId('frame-mode') || { value: 'fit', addEventListener() {} };
+  const showFrame = () => { if (video.dataset) video.dataset.fit = frame.value; };
   const music = byId('music-track');
   const musicWrap = byId('music-wrap');
   const volume = byId('music-volume');
@@ -254,7 +254,7 @@ export function initCutEditor(root = document) {
     if (Number.isFinite(draft.trimEnd)) end.value = String(draft.trimEnd);
     if (typeof draft.textBody === 'string') text.value = draft.textBody;
     if (['top', 'middle', 'bottom'].includes(draft.textPosition)) position.value = draft.textPosition;
-    if (['fit', 'fill'].includes(draft.fit)) frame.value = draft.fit;
+    if (['fit', 'fill'].includes(draft.fit) && frame.value !== undefined) frame.value = draft.fit;
     if (typeof draft.musicId === 'string') music.value = draft.musicId;
     if (Number.isFinite(draft.musicVolume)) volume.value = String(draft.musicVolume);
     if (Number.isFinite(draft.coverSec)) cover.value = String(draft.coverSec);
@@ -266,7 +266,7 @@ export function initCutEditor(root = document) {
     const values = {
       trimStart: clampTime(start.value), trimEnd: clampTime(end.value),
       textBody: text.value, textPosition: position.value, musicId: music.value,
-      musicVolume: Number(volume.value), coverSec: clampTime(cover.value), fit: frame.value,
+      musicVolume: Number(volume.value), coverSec: clampTime(cover.value), fit: frame.value === 'fill' ? 'fill' : 'fit',
     };
     safeWrite(draftKey, values);
     return values;
