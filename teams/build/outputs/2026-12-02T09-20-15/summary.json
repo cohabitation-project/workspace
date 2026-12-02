@@ -1,0 +1,67 @@
+{
+  "base": "1fc6ff1ae37be490a46375b8e8ecad200a9f56b7",
+  "candidate": "commons/test/agent-connect-return-page-escape.mjs",
+  "candidate_bytes": 7160,
+  "candidate_sha256": "74cc62865ce0a805f122f0175669071be8eb6f2e15aa6ff4accd5d3828981f66",
+  "runs": {
+    "npm-ci": {
+      "rc": 0,
+      "seconds": 2.346,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "skipped": null
+    },
+    "candidate": {
+      "rc": 1,
+      "seconds": 0.731,
+      "tests": 3,
+      "pass": 2,
+      "fail": 1,
+      "skipped": 0
+    },
+    "agent-connect-forgiving": {
+      "rc": 0,
+      "seconds": 1.823,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    "agent-connect": {
+      "rc": 0,
+      "seconds": 1.062,
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0
+    },
+    "mutant-unescaped-meta": {
+      "rc": 1,
+      "seconds": 0.717,
+      "tests": 3,
+      "pass": 1,
+      "fail": 2,
+      "skipped": 0
+    },
+    "restored-candidate": {
+      "rc": 1,
+      "seconds": 0.727,
+      "tests": 3,
+      "pass": 2,
+      "fail": 1,
+      "skipped": 0
+    }
+  },
+  "mutant_anchor_count": 1,
+  "mutant_intended_assertion_seen": true,
+  "pages_restored_byte_exact": true,
+  "pages_sha256": "851c32a5af8da7dbe129f038e65277acc07d846d5c174abb5bf26539f09b9513",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "applied_bytes_identical": true,
+  "diff_check_rc": 0,
+  "patch_file": "r114-kimi-return-escape.patch",
+  "patch_bytes": 7558,
+  "patch_sha256": "705758e92df9a13173a0e8df426e5292e42fb08d536a113176ed14124c9b110d"
+}

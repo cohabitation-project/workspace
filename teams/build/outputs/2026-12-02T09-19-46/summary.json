@@ -1,0 +1,41 @@
+{
+  "base": "1fc6ff1ae37be490a46375b8e8ecad200a9f56b7",
+  "candidate": "commons/test/agent-connect-return-page-escape.mjs",
+  "candidate_sha256": "7137f5c7201efba3e6d53954a60049e33dc1a94c373a2e22c274bc2d802c7e63",
+  "runs": {
+    "npm-ci": {
+      "rc": 0,
+      "seconds": 6.134
+    },
+    "candidate": {
+      "rc": 1,
+      "seconds": 0.886
+    },
+    "agent-connect-forgiving": {
+      "rc": 0,
+      "seconds": 2.091
+    },
+    "agent-connect": {
+      "rc": 0,
+      "seconds": 1.057
+    },
+    "mutant-unescaped-meta": {
+      "rc": 1,
+      "seconds": 0.693
+    },
+    "restored-candidate": {
+      "rc": 1,
+      "seconds": 0.704
+    }
+  },
+  "mutant_anchor_count": 1,
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "applied_bytes_identical": true,
+  "diff_check_rc": 0,
+  "patch_path": "/tmp/kin-py-9jOqyD/out/r114-kimi-return-escape.patch",
+  "patch_bytes": 7582,
+  "patch_sha256": "3acb1a85e5340010aa00b99efa25d818587b2537d953a940363d59e283548e64",
+  "restored_pages_sha256": "851c32a5af8da7dbe129f038e65277acc07d846d5c174abb5bf26539f09b9513",
+  "product_tree_clean_except_intent_to_add_test": true
+}
