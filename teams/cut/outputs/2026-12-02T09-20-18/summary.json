@@ -1,0 +1,451 @@
+{
+  "head": "ae3e0a5f8480497653c67d068145d7e93ed55330",
+  "origin_main": "ae3e0a5f8480497653c67d068145d7e93ed55330",
+  "commit": "ae3e0a5f8480497653c67d068145d7e93ed55330\n2026-12-02T09:19:06Z\nteams: work session 2026-12-02T09:18Z\n",
+  "note_present": false,
+  "node": "v24.22.3",
+  "patch_sha256": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
+  "patch_hash_matches": true,
+  "test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "test_hash_matches": true,
+  "placed_test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "apply_check_rc": 0,
+  "apply_rc": 0,
+  "diff_check_rc": 0,
+  "patch_stat": " commons/public/cut/cut.css                     |    2 \n commons/public/cut/cut.html                    |    1 \n commons/public/cut/cut.js                      |   43 +++++\n commons/test/cut-export-click-guard.test.mjs   |   13 +-\n commons/test/cut-export-ready-ui.test.mjs      |    6 -\n commons/test/cut-export-standing-line.test.mjs |  197 ++++++++++++++++++++++++\n commons/test/cut-video-wait.test.mjs           |    2 \n 7 files changed, 251 insertions(+), 13 deletions(-)\n",
+  "patch_numstat": "2\t0\tcommons/public/cut/cut.css\n1\t0\tcommons/public/cut/cut.html\n38\t5\tcommons/public/cut/cut.js\n8\t5\tcommons/test/cut-export-click-guard.test.mjs\n4\t2\tcommons/test/cut-export-ready-ui.test.mjs\n197\t0\tcommons/test/cut-export-standing-line.test.mjs\n1\t1\tcommons/test/cut-video-wait.test.mjs\n",
+  "npm_ci_rc": 0,
+  "patched_files": [
+    {
+      "file": "cut-captions-words-insert.mjs",
+      "rc": 0,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-captions-words.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-captions.mjs",
+      "rc": 0,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-cleanup.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-cover-range.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-edit.test.mjs",
+      "rc": 0,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-effects.mjs",
+      "rc": 0,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-body.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-click-guard.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-duration.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-error-propagation.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-handoff-live.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-ready-ui.test.mjs",
+      "rc": 0,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-failed-ui-live.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-handoff.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-model.mjs",
+      "rc": 0,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-music-list.test.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-phone-overflow.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-edit.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 2,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-error-text.test.mjs",
+      "rc": 0,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-job.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-music-fade.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-plan.mjs",
+      "rc": 0,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-real.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-timeout-orphan.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-timeout-unlink.mjs",
+      "rc": 0,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-http.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-real.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-unready-order.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-unready.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route.test.mjs",
+      "rc": 0,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-standing-line-contract-r64.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-tap-targets-320.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-tap-targets.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-timeline.mjs",
+      "rc": 0,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-failed-http.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-noprobe.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 3,
+      "todo": 1,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-wait.test.mjs",
+      "rc": 0,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-videos-mine.test.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-words-to-text.mjs",
+      "rc": 0,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "video-link-card.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "video-topics.mjs",
+      "rc": 0,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "videos-delete-mid-convert.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    }
+  ],
+  "patched_totals": {
+    "pass": 276,
+    "fail": 0,
+    "skipped": 14,
+    "todo": 1,
+    "cancelled": 0
+  },
+  "file_count": 44,
+  "patched_red_files": [],
+  "r66_comparison": {
+    "r66": {
+      "file_count": 44,
+      "totals": {
+        "pass": 276,
+        "fail": 0,
+        "skipped": 14,
+        "todo": 1,
+        "cancelled": 0
+      }
+    },
+    "r67": {
+      "file_count": 44,
+      "totals": {
+        "pass": 276,
+        "fail": 0,
+        "skipped": 14,
+        "todo": 1,
+        "cancelled": 0
+      }
+    },
+    "added_files": [],
+    "removed_files": [],
+    "changed_files": []
+  },
+  "status": " M commons/public/cut/cut.css\n M commons/public/cut/cut.html\n M commons/public/cut/cut.js\n M commons/test/cut-export-click-guard.test.mjs\n M commons/test/cut-export-ready-ui.test.mjs\n M commons/test/cut-video-wait.test.mjs\n?? commons/test/cut-export-standing-line.test.mjs\n?? commons/test/cut-standing-line-contract-r64.test.mjs\n"
+}

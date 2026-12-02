@@ -1,0 +1,33 @@
+HEAD ae3e0a5f8480497653c67d068145d7e93ed55330
+origin/main ae3e0a5f8480497653c67d068145d7e93ed55330
+commit ae3e0a5f8480497653c67d068145d7e93ed55330
+2026-12-02T09:19:06Z
+teams: work session 2026-12-02T09:18Z
+
+note_present False
+patch_sha256 9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f
+test_sha256 43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7
+apply_check_rc 0
+
+apply_rc 0
+
+STAT
+ commons/public/cut/cut.css                     |    2 
+ commons/public/cut/cut.html                    |    1 
+ commons/public/cut/cut.js                      |   43 +++++
+ commons/test/cut-export-click-guard.test.mjs   |   13 +-
+ commons/test/cut-export-ready-ui.test.mjs      |    6 -
+ commons/test/cut-export-standing-line.test.mjs |  197 ++++++++++++++++++++++++
+ commons/test/cut-video-wait.test.mjs           |    2 
+ 7 files changed, 251 insertions(+), 13 deletions(-)
+
+NUMSTAT
+2	0	commons/public/cut/cut.css
+1	0	commons/public/cut/cut.html
+38	5	commons/public/cut/cut.js
+8	5	commons/test/cut-export-click-guard.test.mjs
+4	2	commons/test/cut-export-ready-ui.test.mjs
+197	0	commons/test/cut-export-standing-line.test.mjs
+1	1	commons/test/cut-video-wait.test.mjs
+
+diff_check_rc 0
