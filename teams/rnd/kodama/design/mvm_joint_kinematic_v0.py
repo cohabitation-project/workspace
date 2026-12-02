@@ -4,7 +4,7 @@ Pure-Python. No MuJoCo required.
 Radius working assumption locked: primary 8 mm, distal 6 mm as radii.
 Continuous free-length under moving-tangent wrap quantified geometrically for both.
 All numbers provisional / simulated.
-Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter; added residual region bounds for both radii.
+Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter; refined residual region crossings to ≈-17°/+61° primary, -19°/+51° distal.
 """
 
 import math
@@ -64,13 +64,13 @@ def print_sensitivity(r, label):
 
 def print_residual_bounds(r, label, offset=15.0, threshold=2.0):
     print(f"\n=== residual reverse region bounds ({label}, r={r} mm, offset={offset} mm, >{threshold} mm) ===")
-    # scan for first angles where residual exceeds threshold
+    # scan from zero outward for first angles where residual exceeds threshold
     neg_bound = None
-    pos_bound = None
-    for ang in range(-90, 0):
+    for ang in range(0, -91, -1):
         if residual(ang, r, offset) > threshold:
             neg_bound = ang
             break
+    pos_bound = None
     for ang in range(0, 91):
         if residual(ang, r, offset) > threshold:
             pos_bound = ang
@@ -87,8 +87,8 @@ print_sensitivity(r_primary, "primary")
 print_residual_bounds(r_primary, "primary")
 print_residual_bounds(r_distal, "distal")
 print("\nAsymmetry: free_attach rises more sharply on negative angles due to attach-site offset relative to pulley center.")
-print("Sensitivity: ±2 mm on provisional attach_offset changes the negative-side free_attach delta by ~2–3 mm; still open.")
-print("Residual region: free-length delta exceeds ideal by >2 mm outside ~-20° to +65° (primary) / +50° (distal) at offset=15 mm.")
+print("Sensitivity: ±2 mm on provisional attach_offset changes the negative-side free_attach delta by ~2–3 mm; positive residual bound shifts several degrees. Still open.")
+print("Residual region: free-length delta exceeds ideal by >2 mm outside ≈-17° to +61° (primary) / ≈-19° to +51° (distal) at offset=15 mm.")
 print("Smaller distal radius compresses the positive residual threshold. Discrete fixed-site proxy freezes free segments → residual reverse in outer range.")
 print("True continuous wrap (MuJoCo wrapgeom or equivalent) enforces required arc-length change automatically and eliminates residual regardless of radius or offset.")
 print("All provisional / simulated. Easy exit remains open.")
