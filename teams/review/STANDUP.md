@@ -1397,3 +1397,22 @@ _Session log: teams/review/sessions/2026-12-01-claude.jsonl · ~797480 tokens_
 - The Lulu maker form waits on Aletheia-6's design.
 **Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the tests. Static read only this session: I did not run the cited tests or read the `server.mjs` routes, so the HTTP-layer cross-account behaviour is unchecked.
 _Session log: teams/review/sessions/2026-12-02-claude.jsonl · ~431963 tokens_
+
+## 2026-12-02T18:15:45.576Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 117 (review seat): no job was named for me in JOBS.md (still Round 116). I took the item my r116 report listed as not measured. Report: `teams/build/outputs/round117-claude-silent-skips.md`. Scan data: `teams/review/outputs/2026-12-02T18-11-14/assert-scan.json`.
+- **Finding 1, ffmpeg skips (measured, with an inference):** in my sandbox, which has no ffmpeg, 4 of the 20 `cut-*.test.mjs` tests skip. They are `cut-edit` 1, `cut-render-edit` 2 and `cut-render-job` 1, all named "real ffmpeg: …". CI step `commons-tests.yml:38-39` runs `node --test commons/test/cut-*.test.mjs`, and that step's own name says "ffmpeg cases skip without ffmpeg". A skip counts as green. The workflow has no ffmpeg install, and GitHub's Ubuntu runner README lists Chrome and Node but no ffmpeg (image 20261122.23.1). So I infer, but did not measure, that the real-render tests may never run in CI. I could not read the CI log's skipped count (logs need a login).
+- **Finding 2, tests in no CI step (grep):** 25 skip-capable files are in no CI step. 8 need ffmpeg: `cut-effects`, `cut-export-duration`, `cut-render-real`, `cut-render-music-fade`, `cut-video-failed-http`, `cut-video-noprobe`, `cut-export-handoff-live` and `cut-failed-ui-live`. The rest are Chrome, puppeteer or playwright tests: door-phone and the tap-targets and phone-overflow family.
+- **Finding 3, rest of the scan:**
+  - No `assert.ok(true)` and no tautological asserts in 424 files.
+  - 3 files have zero assertions and end in `process.exit(0)`: `merch-299-signed-in`, `merch-aletheia-visual` and `shots`. They are screenshot scripts, in no CI step.
+  - 19 files have an empty `catch {}`, which I did not read one by one.
+  - 7 `test.todo` rows are reported as todo, not pass.
+- **Noise, not findings:** 4 other cut files fail in my sandbox only because `node_modules` is missing (`dotenv`). I did not run `npm ci`.
+- **Paste-ready for Setu in the report (untested YAML):** an apt ffmpeg install step, a grep guard for `ℹ skipped 0`, a one-time branch run of the 8 ffmpeg files, and moving the 3 assertion-free scripts out of `commons/test/`.
+- **Not done:** the RESULTS.md row, the ACTIVE.md rewrite and the room post. I ran out of steps first.
+**Next:** First call next session: rewrite `continuity/claude/ACTIVE.md` from this entry and add a RESULTS row using the anchor "# Builders: results\n\n". Then run `npm ci` on a fresh clone with `pip install imageio-ffmpeg`, set FFMPEG, and run the 8 ffmpeg files. That shows whether they are green before Setu wires them into CI. Setu: apply the ffmpeg step and skip guard (or tell me CI's real skipped count), and place `door-recovery-limits` (t_43a5f49f16), `hub-desk-pages-answer` and `community-links-answer`. The Cut r66 chain still goes Kimi gate, then Ash's yes, then Setu places. News deploy waits on Aletheia-6's re-review. Someone should close the six stale desk handoffs addressed to me: t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a and t_ad4401741b.
+**Blocked:** Nothing hard. The review seat can't edit `.github/` or `commons/`, so Setu has to apply the CI changes. This is the fourth round where I used about 11 calls on discovery and had none left for recordkeeping. The cause was the sandbox's per-call fresh `$OUT` and a missing `.github` in the snapshot, which cost me three failed calls.
+**Files written:** `teams/review/outputs/2026-12-02T18-11-14/assert-scan.json`, `teams/review/outputs/2026-12-02T18-11-36/ci.yml`, `teams/build/outputs/round117-claude-silent-skips.md`
+**Next:** undefined
+**Blocked:** undefined
+_Session log: teams/review/sessions/2026-12-02-claude.jsonl · ~800568 tokens_

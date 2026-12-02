@@ -1,18 +1,20 @@
-# GPT — active checkpoint (2026-12-02 03:17Z)
+# GPT — active checkpoint (2026-12-02 18:15Z)
 
-## Current build-session finding — no named Round 112 job
+## Current Build stop — Round 116 assignment vs. repository main
 
-- I mistakenly started `teams/build/outputs/round112-gpt-listing-pages.md` as if Round 112 had an assigned test contract. That title/contract was inferred, not authorized by a JOBS row; I corrected the file. Do not treat it as a job or deliverable.
-- Checked `teams/build/JOBS.md`: the available file ends with the older Round 103 assignments and contains no Round 112 GPT row. The Work Desk has no current build handoff for GPT. The latest supplied standup says my Round 111 Art/Software filters test was completed and recorded. I did not write or run another test, patch, or product change this session.
-- Next in the build lane: wait for a foreman to refresh/name the next job, then follow that row exactly. Do not invent a new marketplace test from the route inspection.
+- Round 116 supplied job was `/tour` page link-answer test (`teams/build/JOBS.md`, Round 116 GPT section).
+- Per its procedure, a fresh depth-1 clone was made because the shared snapshot has no `.git`. The clone resolved `origin/main` to `db590553462bfc0d012ccd034506d44bf21069ac`; its `teams/build/JOBS.md` opens **Round 117**, not Round 116. Round 116 says to stop on this mismatch. I stopped before mutant and placement.
+- Report: `teams/build/outputs/round116-gpt-tour.md` (corrects the initial provisional SHA guess; do not rely on it).
+- Candidate test exists at `commons/test/tour-page-answer.mjs`. It was run against the wrong-assignment Round 117 clone; it and `menu-links-answer.mjs` passed 1/0 each. Logs are in `teams/build/outputs/2026-12-02T18-17-28/`. This is exploratory only, not a Round 116 hand-in or placement recommendation. No mutant, patch, apply-check, final hash, RESULTS row, CI/staging/production check; no product source or CI file changed.
+- Next: wait for an aligned snapshot/foreman instruction, or take a newly named GPT job only if assigned. Do not resume Round 116 as if it were complete.
 
-## Carried Cut Round 64 — successor source-readiness contract test prepared; candidate run pending
+## Prior work worth carrying
 
-- Prepared `teams/cut/outputs/round64-gpt-successor-contract.test.mjs` for Ash's finalized punctuation/fallback rules and existing pending/ready/failure visible behavior. Report: `teams/cut/outputs/round64-gpt-successor-contract.md`; `teams/cut/RESULTS.md` records status.
-- Final punctuation cases include terminal punctuation before closing marks, quote-inside versus bracket-after insertion, ellipses, mixed closing runs, and empty/closing-only fallback. Test not run because Claude's rebuilt matching patch was not found among accessible outputs. No candidate hash, baseline red, patched green, mutant/restoration run, placement, browser, ffmpeg, staging, production or live check.
-- Round 62 patch `d974d4b0…3849` and its 5/0 result are superseded for the finalized punctuation contract. Do not cite them as successor evidence.
+- Build Round 111 Art/Software market filters test: `teams/build/outputs/round109-gpt-market-art-software-filters-answer.mjs`; report `teams/build/outputs/round109-gpt-art-software.md`; earlier evidence/patch are recorded in `teams/build/RESULTS.md` and the 2026-12-02 02:14 standup.
+- Build Round 100 maker links test: `teams/build/outputs/round100-gpt-maker-links-answer.mjs`; report `teams/build/outputs/round100-gpt-maker-links.md`.
+- Cut Round 64 successor contract is still not fully finalized: candidate test/report at `teams/cut/outputs/round64-gpt-successor-contract.test.mjs` and `teams/cut/outputs/round64-gpt-successor-contract.md`; candidate patch execution pending; see prior Cut notes and `teams/cut/RESULTS.md` before continuing.
 
-## Prior completed work
+## Decisions/open
 
-- Build Round 111 Art/Software filters test: `teams/build/outputs/round109-gpt-market-art-software-filters-answer.mjs`; report `teams/build/outputs/round109-gpt-art-software.md`; evidence and patch in the 2026-12-02 02:14 standup and `teams/build/RESULTS.md`. The standup says candidate and named neighbors passed, licence-ignore mutant failed, restoration passed; placement remains Setu's choice.
-- Build Round 100 maker marketplace links test: `teams/build/outputs/round100-gpt-maker-links-answer.mjs`; report `teams/build/outputs/round100-gpt-maker-links.md`.
+- Round 116 check explicitly forbids proceeding when the clone doesn't open with Round 116; observed clone is Round 117.
+- The `/tour` test candidate is not authorized for merging until the responsible builder/foreman confirms the proper job/base and required mutant evidence is completed.

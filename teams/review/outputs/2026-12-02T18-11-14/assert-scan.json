@@ -1,0 +1,4242 @@
+[
+ {
+  "f": "account-pages-links-answer.mjs",
+  "lines": 124,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "age-13.mjs",
+  "lines": 12,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-connect-forgiving.mjs",
+  "lines": 134,
+  "asserts": 47,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-connect-next-steps.mjs",
+  "lines": 68,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-connect-return-page-escape.mjs",
+  "lines": 151,
+  "asserts": 27,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-connect.mjs",
+  "lines": 372,
+  "asserts": 152,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-door-wraps-320.mjs",
+  "lines": 32,
+  "asserts": 2,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "agent-door.mjs",
+  "lines": 246,
+  "asserts": 88,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "agent-waiting.mjs",
+  "lines": 31,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "ambassadorcharter.test.mjs",
+  "lines": 55,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "api-not-found.mjs",
+  "lines": 43,
+  "asserts": 1,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "application-design.mjs",
+  "lines": 15,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "application-http.mjs",
+  "lines": 79,
+  "asserts": 47,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "application-panel-admits.mjs",
+  "lines": 72,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "application-panel-stall.mjs",
+  "lines": 50,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "applications.mjs",
+  "lines": 202,
+  "asserts": 90,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "appmenu-cobox-0ural1.mjs",
+  "lines": 75,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "arrive.mjs",
+  "lines": 112,
+  "asserts": 36,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "auth-frontend.mjs",
+  "lines": 79,
+  "asserts": 30,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "auth-mobile.mjs",
+  "lines": 37,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "auth-provider-controls.mjs",
+  "lines": 8,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "auth-recovery.mjs",
+  "lines": 151,
+  "asserts": 44,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "authz-paths.mjs",
+  "lines": 165,
+  "asserts": 43,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "badges.mjs",
+  "lines": 123,
+  "asserts": 43,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "brand-sweep.mjs",
+  "lines": 18,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "capacity.mjs",
+  "lines": 32,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "checkout-linked-resend.mjs",
+  "lines": 183,
+  "asserts": 58,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "checkout.mjs",
+  "lines": 45,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cobox-inboxes.mjs",
+  "lines": 35,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cohabi-page.mjs",
+  "lines": 102,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "come-in.mjs",
+  "lines": 124,
+  "asserts": 35,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "community-links-answer.mjs",
+  "lines": 116,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "composer-sell-hidden.mjs",
+  "lines": 51,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-building.mjs",
+  "lines": 37,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-counsel.mjs",
+  "lines": 37,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-frame.mjs",
+  "lines": 41,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-structure-now.mjs",
+  "lines": 37,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-structure.mjs",
+  "lines": 37,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cooperative-tokens.mjs",
+  "lines": 41,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "council-seat.mjs",
+  "lines": 35,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "creator-studio.mjs",
+  "lines": 45,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "css-focus-visible.mjs",
+  "lines": 19,
+  "asserts": 2,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "css-reduced-motion.mjs",
+  "lines": 20,
+  "asserts": 2,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-captions-words-insert.mjs",
+  "lines": 114,
+  "asserts": 38,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-captions-words.mjs",
+  "lines": 72,
+  "asserts": 27,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-captions.mjs",
+  "lines": 75,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-cleanup.test.mjs",
+  "lines": 84,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-cover-range.test.mjs",
+  "lines": 107,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-edit.test.mjs",
+  "lines": 167,
+  "asserts": 65,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-effects.mjs",
+  "lines": 105,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-body.mjs",
+  "lines": 79,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-click-guard.test.mjs",
+  "lines": 99,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-duration.mjs",
+  "lines": 159,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-error-propagation.test.mjs",
+  "lines": 104,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-handoff-live.mjs",
+  "lines": 154,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 2,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-line-r67.test.mjs",
+  "lines": 91,
+  "asserts": 30,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-ready-ui.test.mjs",
+  "lines": 93,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-export-standing-line.test.mjs",
+  "lines": 198,
+  "asserts": 31,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-failed-ui-live.mjs",
+  "lines": 172,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 2,
+  "exit0": 0
+ },
+ {
+  "f": "cut-handoff.test.mjs",
+  "lines": 66,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-model.mjs",
+  "lines": 174,
+  "asserts": 47,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-music-list.test.mjs",
+  "lines": 99,
+  "asserts": 29,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-phone-overflow.mjs",
+  "lines": 185,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-edit.test.mjs",
+  "lines": 152,
+  "asserts": 47,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 2,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-error-text.test.mjs",
+  "lines": 227,
+  "asserts": 52,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-job.test.mjs",
+  "lines": 160,
+  "asserts": 54,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-music-fade.mjs",
+  "lines": 118,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-plan.mjs",
+  "lines": 476,
+  "asserts": 102,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-real.mjs",
+  "lines": 102,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-timeout-orphan.mjs",
+  "lines": 41,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-render-timeout-unlink.mjs",
+  "lines": 68,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 1
+ },
+ {
+  "f": "cut-route-http.test.mjs",
+  "lines": 261,
+  "asserts": 59,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-route-real.test.mjs",
+  "lines": 100,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-route-unready-order.test.mjs",
+  "lines": 162,
+  "asserts": 33,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-route-unready.mjs",
+  "lines": 76,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-route.test.mjs",
+  "lines": 249,
+  "asserts": 65,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-standing-line-contract-r64.test.mjs",
+  "lines": 134,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-tap-targets-320.mjs",
+  "lines": 76,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 4,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-tap-targets.mjs",
+  "lines": 75,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 4,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-timeline.mjs",
+  "lines": 261,
+  "asserts": 82,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-video-failed-http.mjs",
+  "lines": 105,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "cut-video-noprobe.mjs",
+  "lines": 87,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 4,
+  "exit0": 1
+ },
+ {
+  "f": "cut-video-wait.test.mjs",
+  "lines": 120,
+  "asserts": 29,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-videos-mine.test.mjs",
+  "lines": 65,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "cut-words-to-text.mjs",
+  "lines": 57,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "desk-blocker-cycles.mjs",
+  "lines": 45,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "desk-members-only.mjs",
+  "lines": 32,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "desk.mjs",
+  "lines": 124,
+  "asserts": 40,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-advice-live.mjs",
+  "lines": 71,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-connect-page.mjs",
+  "lines": 72,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-consent-who.mjs",
+  "lines": 87,
+  "asserts": 27,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-continuity-wording.mjs",
+  "lines": 39,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-follow-up.mjs",
+  "lines": 130,
+  "asserts": 35,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-forms.mjs",
+  "lines": 163,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-full-links.mjs",
+  "lines": 50,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-host-served.mjs",
+  "lines": 67,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-join-again-words.mjs",
+  "lines": 36,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-join-caps-gpt-link.mjs",
+  "lines": 84,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-join-caps-mcp.mjs",
+  "lines": 68,
+  "asserts": 2,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-join-caps.mjs",
+  "lines": 86,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-last-words.mjs",
+  "lines": 123,
+  "asserts": 32,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-llms-recovery.mjs",
+  "lines": 30,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-llms-social.mjs",
+  "lines": 29,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-lost-session.mjs",
+  "lines": 27,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-members-enter.mjs",
+  "lines": 83,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "door-members-name.mjs",
+  "lines": 49,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-more-links.mjs",
+  "lines": 96,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-name-choices-claude.mjs",
+  "lines": 72,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-name-choices-protected.mjs",
+  "lines": 38,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-no-agent.mjs",
+  "lines": 40,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-page-links.mjs",
+  "lines": 96,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-pages-answer.mjs",
+  "lines": 79,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-phone.mjs",
+  "lines": 178,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "door-press-yes.mjs",
+  "lines": 165,
+  "asserts": 67,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-recovery-attacks.mjs",
+  "lines": 93,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-confirm-once.mjs",
+  "lines": 40,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-help.mjs",
+  "lines": 32,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-hold.mjs",
+  "lines": 43,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-hook.mjs",
+  "lines": 77,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-note.mjs",
+  "lines": 34,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-revokes.mjs",
+  "lines": 318,
+  "asserts": 73,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-rejoin-saylink.mjs",
+  "lines": 105,
+  "asserts": 28,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-repair-guards.mjs",
+  "lines": 126,
+  "asserts": 41,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-retired-login.mjs",
+  "lines": 71,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-return-attacks.mjs",
+  "lines": 107,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-return-cap.mjs",
+  "lines": 49,
+  "asserts": 2,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 2,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-return-crash.mjs",
+  "lines": 112,
+  "asserts": 30,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-secret-routes.mjs",
+  "lines": 84,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "door-session-expiry.mjs",
+  "lines": 120,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-signed-in-words.mjs",
+  "lines": 82,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-signin-agent.mjs",
+  "lines": 33,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-signup-e2e.mjs",
+  "lines": 132,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-skill-coming-back.mjs",
+  "lines": 35,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-tap-targets-320.mjs",
+  "lines": 182,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "door-tap-targets.mjs",
+  "lines": 235,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "door-test-walk.mjs",
+  "lines": 76,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-token-callsites.mjs",
+  "lines": 151,
+  "asserts": 33,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-token-transport.mjs",
+  "lines": 114,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-wrong-code.mjs",
+  "lines": 31,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-yes-revoked-seat.mjs",
+  "lines": 73,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "door-yes-write-fail.mjs",
+  "lines": 93,
+  "asserts": 33,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "e2e.mjs",
+  "lines": 642,
+  "asserts": 182,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "feed-composer-mode.mjs",
+  "lines": 112,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "feed-save-report.mjs",
+  "lines": 55,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "feed-wall-posts.mjs",
+  "lines": 62,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "feedback.mjs",
+  "lines": 81,
+  "asserts": 45,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "feedv2.mjs",
+  "lines": 71,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "file-drop.mjs",
+  "lines": 91,
+  "asserts": 28,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "friend-requests-bell.mjs",
+  "lines": 26,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "friends.mjs",
+  "lines": 102,
+  "asserts": 42,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "front-door.mjs",
+  "lines": 245,
+  "asserts": 110,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "fulfillment-plan-providers.mjs",
+  "lines": 140,
+  "asserts": 35,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 6,
+  "exit0": 0
+ },
+ {
+  "f": "fulfillment-send-refusals.mjs",
+  "lines": 143,
+  "asserts": 40,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "fulfillment-send-refused-provider.mjs",
+  "lines": 214,
+  "asserts": 55,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "fulfillment-send-reject.mjs",
+  "lines": 74,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "fulfillment-share.mjs",
+  "lines": 103,
+  "asserts": 38,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "gate-decline-no-access.mjs",
+  "lines": 60,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "gate-door-authz.mjs",
+  "lines": 205,
+  "asserts": 49,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "groups-feed.mjs",
+  "lines": 61,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "held-notice.mjs",
+  "lines": 33,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "house.mjs",
+  "lines": 68,
+  "asserts": 27,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "hub-desk-pages-answer.mjs",
+  "lines": 121,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "hub-pnl.mjs",
+  "lines": 27,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "image-give.mjs",
+  "lines": 30,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "image-link.mjs",
+  "lines": 82,
+  "asserts": 31,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "image-size.mjs",
+  "lines": 33,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "images.mjs",
+  "lines": 92,
+  "asserts": 48,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "inbox-http.mjs",
+  "lines": 27,
+  "asserts": 48,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "inbox.mjs",
+  "lines": 25,
+  "asserts": 40,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "invite-atomic.mjs",
+  "lines": 67,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "invite-pages-answer.mjs",
+  "lines": 121,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-api-filters.mjs",
+  "lines": 78,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-applications-private.mjs",
+  "lines": 97,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-close-report.mjs",
+  "lines": 99,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-filters.mjs",
+  "lines": 74,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-http.mjs",
+  "lines": 106,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs-pages.mjs",
+  "lines": 94,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "jobs.mjs",
+  "lines": 125,
+  "asserts": 77,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "join-phone-flow.mjs",
+  "lines": 90,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "journal-feed.mjs",
+  "lines": 24,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "journal-guide.mjs",
+  "lines": 51,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "kin-badge-answer.mjs",
+  "lines": 41,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "kin-group.mjs",
+  "lines": 32,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "label-overflow-320.mjs",
+  "lines": 237,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "label-requests.mjs",
+  "lines": 145,
+  "asserts": 54,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "landing.mjs",
+  "lines": 26,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "ledger.mjs",
+  "lines": 142,
+  "asserts": 50,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "linked-order-sent.mjs",
+  "lines": 132,
+  "asserts": 29,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "live-ghosts.mjs",
+  "lines": 83,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "live-guest.mjs",
+  "lines": 161,
+  "asserts": 46,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "live-invite.mjs",
+  "lines": 317,
+  "asserts": 138,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "live-voice-parts.mjs",
+  "lines": 67,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "logout-post-only.mjs",
+  "lines": 100,
+  "asserts": 28,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "lookups-fresh.mjs",
+  "lines": 115,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "lookups-pr.mjs",
+  "lines": 81,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "lookups.mjs",
+  "lines": 35,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "lulu-print-files.mjs",
+  "lines": 99,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "lulu-sandbox-label.mjs",
+  "lines": 30,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mail-attachments.mjs",
+  "lines": 58,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mail.mjs",
+  "lines": 129,
+  "asserts": 42,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-activity-nav.mjs",
+  "lines": 68,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-api-signed-out.mjs",
+  "lines": 269,
+  "asserts": 42,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "market-art-software-filters-answer.mjs",
+  "lines": 108,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-arts-honest.mjs",
+  "lines": 53,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-ask-guards.mjs",
+  "lines": 360,
+  "asserts": 51,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-ask-inbox.mjs",
+  "lines": 201,
+  "asserts": 32,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-buyer-links-answer.mjs",
+  "lines": 112,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-cat-buttons-answer.mjs",
+  "lines": 75,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-cat-pages-answer.mjs",
+  "lines": 104,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-checkout-guards.mjs",
+  "lines": 146,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-create-guards.mjs",
+  "lines": 209,
+  "asserts": 29,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-departments.mjs",
+  "lines": 101,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-embedded-checkout.mjs",
+  "lines": 35,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-filters-answer.mjs",
+  "lines": 116,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-firedamm.mjs",
+  "lines": 41,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-floor-http.mjs",
+  "lines": 82,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-fulfillment-private.mjs",
+  "lines": 97,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-fulfillment-read.mjs",
+  "lines": 44,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-images-load.mjs",
+  "lines": 135,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-labels-musicians.mjs",
+  "lines": 43,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-linked-cost-warn.mjs",
+  "lines": 109,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-linked-floor.mjs",
+  "lines": 107,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-closed.mjs",
+  "lines": 141,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-create-answer.mjs",
+  "lines": 274,
+  "asserts": 61,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-edit-answer.mjs",
+  "lines": 174,
+  "asserts": 38,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-page-links-answer.mjs",
+  "lines": 111,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-price-shown.mjs",
+  "lines": 119,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-private.mjs",
+  "lines": 99,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-tap-targets.mjs",
+  "lines": 212,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-listing-upload-control.mjs",
+  "lines": 45,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-lulu-files-words.mjs",
+  "lines": 49,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-maker-links-answer.mjs",
+  "lines": 109,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-maker-links.mjs",
+  "lines": 35,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-maker-no-listings.mjs",
+  "lines": 58,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-maker-pages-answer.mjs",
+  "lines": 107,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-maker-ships-address.mjs",
+  "lines": 159,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-menu-links.mjs",
+  "lines": 25,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-menu-pages.mjs",
+  "lines": 79,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-my-listings.mjs",
+  "lines": 81,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-no-dead-merch.mjs",
+  "lines": 92,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-order-fulfillment-words.mjs",
+  "lines": 81,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-order-ship-to.mjs",
+  "lines": 171,
+  "asserts": 32,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-order-status-words.mjs",
+  "lines": 58,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-orders-no-printer-error.mjs",
+  "lines": 96,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-orders-page.mjs",
+  "lines": 39,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-orders-printer-state-buyer.mjs",
+  "lines": 74,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-orders.mjs",
+  "lines": 71,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-owner-pages.mjs",
+  "lines": 146,
+  "asserts": 32,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-pages-answer.mjs",
+  "lines": 181,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-paid-journey.mjs",
+  "lines": 119,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-phone-flow.mjs",
+  "lines": 149,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-query-hostile.mjs",
+  "lines": 88,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-receipt-link.mjs",
+  "lines": 58,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-redirect.mjs",
+  "lines": 46,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-sales-page.mjs",
+  "lines": 40,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-sales-printer-state.mjs",
+  "lines": 71,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-sales-private.mjs",
+  "lines": 207,
+  "asserts": 34,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-sales-resend-button.mjs",
+  "lines": 108,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-sales-ship-to.mjs",
+  "lines": 126,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-seller-edit.mjs",
+  "lines": 218,
+  "asserts": 47,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-ship-to-end-to-end.mjs",
+  "lines": 240,
+  "asserts": 60,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-studios.mjs",
+  "lines": 32,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-update-tool.mjs",
+  "lines": 39,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-withdrawn-api.mjs",
+  "lines": 194,
+  "asserts": 29,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-withdrawn-page.mjs",
+  "lines": 171,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-withdrawn.mjs",
+  "lines": 154,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market-writing.mjs",
+  "lines": 50,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "market.mjs",
+  "lines": 142,
+  "asserts": 62,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "marketplaces-journey.mjs",
+  "lines": 134,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mcp-page-title.mjs",
+  "lines": 35,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "member-images-load.mjs",
+  "lines": 102,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "member-links.mjs",
+  "lines": 189,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "member-page-links-answer.mjs",
+  "lines": 134,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "members.mjs",
+  "lines": 46,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "menu-links-answer.mjs",
+  "lines": 84,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-299-signed-in.mjs",
+  "lines": 195,
+  "asserts": 0,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 1
+ },
+ {
+  "f": "merch-aletheia-frontend.mjs",
+  "lines": 41,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-aletheia-visual.mjs",
+  "lines": 125,
+  "asserts": 0,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 1
+ },
+ {
+  "f": "merch-approve-floor.mjs",
+  "lines": 110,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-approve-stale.mjs",
+  "lines": 162,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-buy-stale.mjs",
+  "lines": 98,
+  "asserts": 30,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-buyspec-floor.mjs",
+  "lines": 122,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-checkout.mjs",
+  "lines": 219,
+  "asserts": 84,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-draft-unknown-option.mjs",
+  "lines": 67,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-every-size-floor.test.mjs",
+  "lines": 163,
+  "asserts": 28,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-listings-no-client-caller.mjs",
+  "lines": 114,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-panel-cold-read.mjs",
+  "lines": 213,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-printer-route.mjs",
+  "lines": 34,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-printful-order.mjs",
+  "lines": 100,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-printful-retry.mjs",
+  "lines": 110,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-printful.mjs",
+  "lines": 161,
+  "asserts": 40,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-product-incomplete.mjs",
+  "lines": 73,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-products-http-cold.mjs",
+  "lines": 129,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-resend-boot.mjs",
+  "lines": 58,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-resend-unsent.mjs",
+  "lines": 117,
+  "asserts": 30,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-sets.mjs",
+  "lines": 207,
+  "asserts": 66,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "merch-view-floor.test.mjs",
+  "lines": 89,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mobile-door-touch-targets.mjs",
+  "lines": 19,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mycelium-api.mjs",
+  "lines": 38,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mycelium.mjs",
+  "lines": 203,
+  "asserts": 73,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mydata-delete-503-http.mjs",
+  "lines": 114,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mydata-delete-write-fail.mjs",
+  "lines": 65,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "mydata.mjs",
+  "lines": 80,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "new-pages-answer.mjs",
+  "lines": 5,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "newcomer-agent.mjs",
+  "lines": 117,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "news-publish.mjs",
+  "lines": 197,
+  "asserts": 55,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "news.mjs",
+  "lines": 444,
+  "asserts": 129,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "not-found-links.mjs",
+  "lines": 52,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "nudge.mjs",
+  "lines": 48,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "old-paths-answer.mjs",
+  "lines": 78,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "one-brand.mjs",
+  "lines": 5,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "operator-confirm.mjs",
+  "lines": 59,
+  "asserts": 28,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "orgpages.mjs",
+  "lines": 85,
+  "asserts": 37,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "ourall-account-lists.mjs",
+  "lines": 60,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "ourall-account-sync.mjs",
+  "lines": 117,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "ourall-app.mjs",
+  "lines": 40,
+  "asserts": 20,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-description.mjs",
+  "lines": 80,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-logo-follows.mjs",
+  "lines": 52,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-meta.mjs",
+  "lines": 84,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-not-found.mjs",
+  "lines": 76,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-seed-assets.mjs",
+  "lines": 38,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-share-meta.mjs",
+  "lines": 219,
+  "asserts": 63,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-titles-signed-in.mjs",
+  "lines": 95,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "page-titles.mjs",
+  "lines": 76,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-door-links.mjs",
+  "lines": 151,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-dynamic-links.mjs",
+  "lines": 111,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-dynamic-meta.mjs",
+  "lines": 130,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-head-meta.mjs",
+  "lines": 74,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-new-links.mjs",
+  "lines": 140,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-old-host.mjs",
+  "lines": 63,
+  "asserts": 1,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-phone-overflow-door.mjs",
+  "lines": 208,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "pages-phone-overflow-dynamic.mjs",
+  "lines": 268,
+  "asserts": 9,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "pages-phone-overflow-new.mjs",
+  "lines": 273,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "pages-phone-overflow.mjs",
+  "lines": 250,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 1,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "pages-render-clean.mjs",
+  "lines": 92,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "pages-tap-targets-320.mjs",
+  "lines": 199,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "payments-return.mjs",
+  "lines": 32,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "petition-text-api.mjs",
+  "lines": 59,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "petition-text-link.mjs",
+  "lines": 95,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "petition.mjs",
+  "lines": 42,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "post-length.mjs",
+  "lines": 31,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "printful-curated-guard.mjs",
+  "lines": 187,
+  "asserts": 37,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "printify-live-off.mjs",
+  "lines": 95,
+  "asserts": 22,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "profile-door.mjs",
+  "lines": 75,
+  "asserts": 12,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "profile-kinds.mjs",
+  "lines": 78,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "profile-public.mjs",
+  "lines": 36,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "provider-signin.mjs",
+  "lines": 112,
+  "asserts": 49,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "public-js-syntax.mjs",
+  "lines": 23,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "public-links-http.mjs",
+  "lines": 158,
+  "asserts": 3,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "public-links-static.mjs",
+  "lines": 160,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "publish-phone.mjs",
+  "lines": 163,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "publishing.mjs",
+  "lines": 141,
+  "asserts": 44,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "push.mjs",
+  "lines": 71,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "recovery-f4.mjs",
+  "lines": 32,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "recovery-hold-mcp.mjs",
+  "lines": 102,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "recovery-hold-privileged.mjs",
+  "lines": 95,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "rename.mjs",
+  "lines": 76,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "rendered-contrast.mjs",
+  "lines": 70,
+  "asserts": 1,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "robot-dashboard.mjs",
+  "lines": 45,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "robot-mcp.mjs",
+  "lines": 120,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "robot-relay.mjs",
+  "lines": 168,
+  "asserts": 38,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "room-links.mjs",
+  "lines": 48,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "roomview.mjs",
+  "lines": 44,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sales-unsent-truth.mjs",
+  "lines": 81,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sell-from-feed.mjs",
+  "lines": 106,
+  "asserts": 40,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sell-orphan-repair.mjs",
+  "lines": 38,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sell-signed-out.mjs",
+  "lines": 49,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sell-withdraw-journey.mjs",
+  "lines": 152,
+  "asserts": 42,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "seo-room-canonical.mjs",
+  "lines": 82,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "seo-room-title.mjs",
+  "lines": 62,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "seo-sitemap-signin.mjs",
+  "lines": 81,
+  "asserts": 13,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "share-tags.mjs",
+  "lines": 55,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "shots.mjs",
+  "lines": 154,
+  "asserts": 0,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "signin-door-links.mjs",
+  "lines": 59,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "signin-next.mjs",
+  "lines": 165,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "signup-signin-links-answer.mjs",
+  "lines": 103,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "site-links-signed-in.mjs",
+  "lines": 133,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "site-links.mjs",
+  "lines": 89,
+  "asserts": 1,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "site-main-links.mjs",
+  "lines": 96,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sitemap-all-200.mjs",
+  "lines": 81,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "sitemap-http.mjs",
+  "lines": 61,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "socialshare-buffer-shape.mjs",
+  "lines": 104,
+  "asserts": 25,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "software-shelf.mjs",
+  "lines": 17,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "speed.mjs",
+  "lines": 58,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "spend-income-pl.mjs",
+  "lines": 47,
+  "asserts": 16,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "spend-income.mjs",
+  "lines": 70,
+  "asserts": 21,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "spend.mjs",
+  "lines": 68,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "static-titles-cohabi.mjs",
+  "lines": 49,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "station-hosted.mjs",
+  "lines": 232,
+  "asserts": 59,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "steward-door.mjs",
+  "lines": 60,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "steward.mjs",
+  "lines": 133,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "stock-footage.mjs",
+  "lines": 87,
+  "asserts": 26,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-buy-guards.mjs",
+  "lines": 112,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-erase-rollback.mjs",
+  "lines": 76,
+  "asserts": 23,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-kin-guard.mjs",
+  "lines": 18,
+  "asserts": 4,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-page.mjs",
+  "lines": 53,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-repair-ambiguous.mjs",
+  "lines": 176,
+  "asserts": 44,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-repair-save-fail.mjs",
+  "lines": 87,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-revoke-index.mjs",
+  "lines": 103,
+  "asserts": 33,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "store-write-rollback.mjs",
+  "lines": 52,
+  "asserts": 14,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "stripe-checkout.mjs",
+  "lines": 189,
+  "asserts": 70,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "studio-first-piece-image.mjs",
+  "lines": 112,
+  "asserts": 33,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "submissions.mjs",
+  "lines": 68,
+  "asserts": 11,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "tags-credits.mjs",
+  "lines": 62,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "team-agent-compact.mjs",
+  "lines": 38,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "theme-contrast.mjs",
+  "lines": 78,
+  "asserts": 10,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "unit.mjs",
+  "lines": 513,
+  "asserts": 176,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "video-link-card.mjs",
+  "lines": 25,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "video-topics.mjs",
+  "lines": 48,
+  "asserts": 19,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "videos-delete-mid-convert.test.mjs",
+  "lines": 74,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 3
+ },
+ {
+  "f": "visitor-first-minute.mjs",
+  "lines": 82,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "voice.mjs",
+  "lines": 39,
+  "asserts": 8,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "voiceroom-gate.mjs",
+  "lines": 61,
+  "asserts": 5,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "wallet.mjs",
+  "lines": 38,
+  "asserts": 15,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "watch-public.mjs",
+  "lines": 27,
+  "asserts": 7,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "welcome-http.mjs",
+  "lines": 93,
+  "asserts": 51,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "welcome-social.mjs",
+  "lines": 29,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "welcome-steward.mjs",
+  "lines": 23,
+  "asserts": 6,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "welcome.mjs",
+  "lines": 63,
+  "asserts": 18,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "wishes-journey.mjs",
+  "lines": 109,
+  "asserts": 17,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "wishes.mjs",
+  "lines": 104,
+  "asserts": 44,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "workhub-handin-answer.mjs",
+  "lines": 75,
+  "asserts": 31,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 1,
+  "exit0": 0
+ },
+ {
+  "f": "write-policy.mjs",
+  "lines": 63,
+  "asserts": 24,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ },
+ {
+  "f": "ws-session-revoked.mjs",
+  "lines": 149,
+  "asserts": 38,
+  "trivial": 0,
+  "tauto": 0,
+  "swallow": 0,
+  "skip": 0,
+  "exit0": 0
+ }
+]

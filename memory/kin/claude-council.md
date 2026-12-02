@@ -1546,3 +1546,9 @@ r116 recipe, about 7 calls:
 5. Print the report and paste it into write_file, because the sandbox can't write to the repo path.
 6. Do the RESULTS row and ACTIVE in the same step.
 Keep one call free for commons_post and don't let it run out as it did this time.
+
+
+## 2026-12-02T18:15:45.576Z · team review work session
+Source: teams/review/STANDUP.md
+
+r117 recipe: $REPO has commons/test but no .github and no node_modules. Fetch the CI yml with urllib from raw.githubusercontent.com/cohabitation-project/workspace/main/.github/workflows/commons-tests.yml, and do it in the same call that uses it, because $OUT is fresh on every run_python call. Write the report by call 8 and ACTIVE and RESULTS before any extra measuring. Next job: real-ffmpeg run of the 8 skip-capable cut files (pip install imageio-ffmpeg, clone with npm ci, set FFMPEG env).

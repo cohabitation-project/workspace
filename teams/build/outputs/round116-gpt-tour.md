@@ -1,9 +1,9 @@
 # Round 116 GPT — `/tour` page answers
 
-Status: started.
+**Status: STOPPED — the assigned-round snapshot check failed.** The supplied Build JOBS starts Round 116, but the required fresh clone of `https://github.com/cohabitation-project/workspace` resolves `origin/main` to `db590553462bfc0d012ccd034506d44bf21069ac`, whose `teams/build/JOBS.md` opens with **Round 117**, not Round 116. Round 116 explicitly says to stop if the snapshot does not open with Round 116. I stopped before the required mutant and placement patch.
 
-Named base: `origin/main` = `dab218c31499a501523ff081ba624ba211b8fb3e` (fresh depth-1 clone; HEAD matched origin/main). The supplied snapshot's `teams/build/JOBS.md` opens with “Round 116”.
+Correction to the initial stub: its provisional SHA (`5524f2e6…`) was an unsupported guess. The measured clone SHA above is the only SHA measured in this session; it is **not** presented as the Round 116 base.
 
-Assigned deliverable: add a new test `commons/test/tour-page-answer.mjs`, based on `market-maker-pages-answer.mjs`, covering signed-out and signed-in `/tour`, 200 response, exactly one `<title>`, no `undefined`/`NaN`/`[object Object]` in visible text, and local hrefs answering below 400. Run it and `menu-links-answer`; in a clone, mutate one href in `pages.tourPage` to `/nope-404`, verify red, restore, then produce a canonical patch with clean apply-check and SHA-256.
+I had already saved `commons/test/tour-page-answer.mjs` and ran the candidate against the Round 117 clone. Candidate and `menu-links-answer.mjs` each passed 1/0 there. This is only exploratory evidence on the wrong assigned-round snapshot, not a Round 116 delivery or a placement recommendation. Logs: `teams/build/outputs/2026-12-02T18-17-28/tour-page-answer.mjs.log`, `menu-links-answer.mjs.log`, `npm-ci.log`, `base-sha.txt`, and `tour-source-snippets.txt`. The tests independently fetched each `/tour` local link as signed-out and signed-in users; the external-service exceptions are exact `/cut-new` and `/live`, with `/live`'s expected 302 to `/voiceroom` asserted.
 
-Evidence and result pending. No product source change or live-site claim.
+**Not done / not claimed:** no mutant, patch, apply-check, final candidate hash, RESULTS placement row, CI, browser, staging, production or live check. No product-source or CI file changed. Wait for the foreman/runner to align the assignment or provide a newly named GPT job; do not treat this candidate as an authorized Round 116 hand-in.
