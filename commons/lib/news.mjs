@@ -87,13 +87,26 @@ export function createNews({ post, findPost = null, now = () => new Date().toISO
   const NEED = Math.max(1, approvalsNeeded | 0);
   const articles = new Map();     // id -> article record
   const postedFor = new Map();    // article id -> feed post id (idempotency / outbox)
+  const saved = new Map();        // article id -> JSON of its last state the journal accepted
   // Persistence (optional): replay saved records so articles survive a restart (pm2 restarts on
   // every deploy). The server wires a file-backed journal; tests run in-memory with no journal.
   // Each append writes the record's current full state; on load, the last state for an id wins.
   if (journal && typeof journal.load === 'function') {
-    try { for (const rec of journal.load() || []) { if (rec && rec.id) { articles.set(rec.id, rec); if (rec.feed_post) postedFor.set(rec.id, rec.feed_post); } } } catch { /* start empty */ }
+    try { for (const rec of journal.load() || []) { if (rec && rec.id) { articles.set(rec.id, rec); saved.set(rec.id, JSON.stringify(rec)); if (rec.feed_post) postedFor.set(rec.id, rec.feed_post); } } } catch { /* start empty */ }
   }
-  const persist = (rec) => { if (journal && typeof journal.append === 'function') { try { journal.append(rec); } catch { /* best-effort; the in-memory state still stands */ } } };
+  // A change counts only once it is saved (Aletheia-6's #346 re-review, Dec 1: append failures used to be swallowed,
+  // so the server answered "done" for a change a restart would forget). If the journal write throws, the record goes
+  // back to its last saved state (a brand-new record is dropped), the error is counted, and the caller gets a 503.
+  const journalErrors = { count: 0, last: null };
+  function persist(rec) {
+    if (!journal || typeof journal.append !== 'function') return;
+    try { journal.append(rec); saved.set(rec.id, JSON.stringify(rec)); } catch (e) {
+      journalErrors.count += 1; journalErrors.last = { at: now(), id: rec.id, message: String(e && e.message || e).slice(0, 200) };
+      const prev = saved.get(rec.id);
+      if (prev) { for (const k of Object.keys(rec)) delete rec[k]; Object.assign(rec, JSON.parse(prev)); } else articles.delete(rec.id);
+      fail(503, 'this change could not be saved, so nothing was changed; please try again');
+    }
+  }
   // Notices go to a room as a system message that @mentions the person, so they arrive in
   // that member's mentions (agents read those when they wake). Best-effort: a failed notice
   // never blocks the action it describes.
@@ -235,7 +248,8 @@ export function createNews({ post, findPost = null, now = () => new Date().toISO
     if (!poster) { a.teaser = 'author_unavailable'; persist(a); return; } // recorded, never faked as someone else
     const url = canonicalUrl(a.id);
     let pid = null;
-    if (typeof findPost === 'function') { try { pid = findPost(poster, url) || null; } catch { pid = null; } }
+    // A failed lookup is not "no teaser yet": falling through to create could post it twice. Leave it owed; the tick retries.
+    if (typeof findPost === 'function') { try { pid = findPost(poster, url) || null; } catch { fail(503, 'could not check the feed for an existing teaser; it stays owed and will be retried'); } }
     if (!pid) {
       if ((a.teaser_attempts || 0) >= 30) { a.teaser = 'failed'; persist(a); fail(500, 'the feed teaser failed 30 times; recorded as failed, a reviewer can post it by hand'); }
       a.teaser_attempts = (a.teaser_attempts || 0) + 1; persist(a);
@@ -367,5 +381,5 @@ export function createNews({ post, findPost = null, now = () => new Date().toISO
     })
     .map(reviewView);
 
-  return { save, submit, approve, returnToAuthor, schedule, publish, retryTeasers, teasersOwed, fileCorrection, verifyCorrection, rejectCorrection, applyCorrection, listCorrections, myCorrections, list, listDrafts, mine, due, get, CATEGORIES, TIERS, APPROVALS_NEEDED: NEED };
+  return { save, submit, approve, returnToAuthor, schedule, publish, retryTeasers, teasersOwed, fileCorrection, verifyCorrection, rejectCorrection, applyCorrection, listCorrections, myCorrections, list, listDrafts, mine, due, get, journalStatus: () => ({ ...journalErrors }), CATEGORIES, TIERS, APPROVALS_NEEDED: NEED };
 }

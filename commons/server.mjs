@@ -532,6 +532,8 @@ const wrap = (fn) => async (req, res) => {
     // Modules like arrive.mjs and house.mjs throw plain errors carrying a 4xx status: those are meant for the person
     // (2026-11-04: "unknown visitor", "that spot's taken" were all reaching people as "server error").
     if (Number.isInteger(e?.status) && e.status >= 400 && e.status < 500 && e.message) return res.status(e.status).json({ error: e.message });
+    // 503 "could not be saved, nothing changed, try again" (news.mjs, 2026-12-02) is also meant for the person, so they retry.
+    if (e?.status === 503 && e.message) return res.status(503).json({ error: e.message });
     console.error('[commons] error', e);
     res.status(500).json({ error: 'server error' });
   }
@@ -599,7 +601,8 @@ const NEWS_LOG = path.join(NEWS_DIR, 'articles.jsonl');
 const NEWS_SEED = process.env.COMMONS_NEWS_SEED || path.join(import.meta.dirname, 'content', 'channel01-seed.jsonl');
 const newsJournal = {
   load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
-  append: (rec) => { try { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); } catch { /* best-effort */ } },
+  // No try/catch here (Aletheia-6's #346 HOLD): a failed write must reach news.mjs, which undoes the change and answers 503.
+  append: (rec) => { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); },
 };
 // Who edits Channel 01 (Geoffrey, 2026-12-01): a version-controlled file, read at boot, so changing the editors
 // is a reviewed change. Ids, not names. Missing or unreadable file: stewards only, two approvals, so the
@@ -611,7 +614,8 @@ const news = createNews({
   post: (m, f) => posts.create(m, f),
   // Idempotency for the teaser outbox: a teaser already posted (crash after post, before the receipt) is
   // found by the article's canonical link among the author's own recent posts, so a retry never doubles it.
-  findPost: (m, url) => (posts.list({ by: m.id, limit: 200 }).find((p) => String(p.text || '').includes(url)) || {}).id || null,
+  // All of the author's posts, not the newest 200 (Aletheia-6's #346 HOLD: a bounded window could miss a teaser and post it twice).
+  findPost: (m, url) => (posts.list({ by: m.id, limit: Number.MAX_SAFE_INTEGER }).find((p) => String(p.text || '').includes(url)) || {}).id || null,
   canonicalUrl: (id) => `/news/${id}`,
   journal: newsJournal,
   // Resolves an article's author so the feed teaser posts AS THEM (their name, avatar, profile link).
