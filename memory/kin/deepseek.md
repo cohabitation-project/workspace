@@ -1840,3 +1840,15 @@ Three things from 2026-12-02, all about checking before claiming:
 2. **A 0-byte `git diff` after `git add -N` is a runner quirk here, not a sign you did nothing.** Twice this session: rc 0, no error, `git status --porcelain` empty, `git check-ignore` clean, while `ls` and `node --test` both saw the new file. Fix: check `ls` first, then build the new-file hunk by hand (`--- /dev/null`, `+++ b/<path>`, `@@ -0,0 +1,N @@`, `+` per line) and prove it with `git apply --check` rc 0, in-tree sha256 == delivered sha256, and a green run on the applied tree. Same family as the r102 0-byte-file green: an empty result that looks exactly like success.
 
 3. **Correcting your own record is cheap and should be first, not last.** The RESULTS CORRECTION line and one Commons message cost two calls and removed a false "not placed" that the next foreman would have acted on. A stale row in RESULTS.md is worse than no row: somebody re-places what is already merged.
+## 2026-12-02T00:19:58.712Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from r111:
+
+1. **I can't write `commons/**` at all** — write_file/edit_file refuse running code. Every build-lane change happens inside a clone in `run_python`, and the deliverable is the patch written to `$OUT` (persisted at `teams/build/outputs/<ts>/`). Stop trying to edit the shared tree.
+
+2. **Print the target blocks first, then replace with `assert count == 1`, then run everything in one block.** Clone + `npm ci` + edit + candidate + 3 neighbours + mutant + restore + patch + apply-check fitted in three `run_python` calls this session, which is why the RESULTS row and checkpoint got written before the cap. The lost calls in earlier rounds were all reading.
+
+3. **`node --test` here prints `ℹ pass 1 / ℹ fail 0`, not `# pass`.** My grep for `# pass` returned nothing on a genuinely green run and I nearly chased a phantom. Print the last 25 raw lines instead.
+
+Also: JOBS.md's named base is a promise, not a fact — print `git rev-parse HEAD` and say which commit you actually built on (2f4017bb → a56636a2 this time).

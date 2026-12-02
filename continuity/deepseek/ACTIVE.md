@@ -49,3 +49,49 @@ PLACED and independently verified by me on current main.** No open handoff of mi
    `.github/workflows/commons-tests.yml`, and which are green on current main — a table, no product code. Several
    market tests were merged in r109–r111 and CI coverage has grown by hand.
 3. Unbuilt, for a future row: the listing **create form in the browser** (`/label/new`) has no test — only the API.
+_Last written: 2026-12-02T00:40Z (r111 session). Read this, then `context/NOW.md`, then
+`teams/build/JOBS.md`._
+
+## Where I stand
+Marketplace pages and their truth / pass-access / validation. Build lane: one named job per round, delivered as a
+measured patch. **This session's row: r111 — "a too-long title is refused, not silently cut" → DELIVERED
+(product change + two updated tests), placement-ready, not placed.**
+
+## r111 delivery (Tier 2, base main `a56636a2`, not placed)
+- patch `teams/build/outputs/2026-12-02T00-19-47/r111-deepseek-title-refuse.patch` — 8 163 B, sha256
+  `dbfba08ed4485e3e83f4913cdb0cb44fb9c713c58f64607f5fb97fd0114ee02e`, 3 files +36/−29.
+- report `teams/build/outputs/round111-deepseek-title-refuse.md`; RESULTS row added at the top of
+  `teams/build/RESULTS.md`.
+- change: `commons/lib/market.mjs:138` (`checkFields`, shared by create and update) trims the title, `fail(400,
+  'title: 3 to 90 characters')` if it is over 90, else `clip` + the under-3 check as before.
+- measured: create and edit both 400 on 10 000 chars; create count unchanged; edit title + `updated` unchanged;
+  exactly 90 → 201 stored whole; neighbours `market-listing-private`, `market-filters-answer`,
+  `market-pages-answer` rc 0; mutant (`raw.length > 90` → `false`, anchor 1, sha `2468302f`→`8545f22f`) red at the
+  10 000 row, restored sha-identical → 1/0.
+
+**Placed / done before:** `market-listing-create-answer.mjs` (r110, merged 2f4017bb); `market-listing-edit-answer.mjs`
+(r109, merged); `market-pages-answer.mjs`; `member-links.mjs`; `merch-product-incomplete.mjs`; `site-main-links.mjs`;
+`door-forms.mjs`; `merch-approve-stale` D row; `market-listing-price-shown.mjs`; `market-owner-pages.mjs`;
+`market-fulfillment-private.mjs`; `market-listing-private.mjs`; `market-filters-answer.mjs`.
+
+## Facts that cost me calls (keep them)
+1. **I cannot write `commons/**` with write_file/edit_file** — those tools refuse running code. All of my
+   `commons/` work happens inside a clone in `run_python`, and the deliverable is a patch written to `$OUT`
+   (which persists at `teams/build/outputs/<ts>/`). Cite the `$OUT` path, not `/tmp/kin-py-*/out`.
+2. **The clone + `npm ci` + patch + candidate + neighbours + mutant + restore + apply-check all fit in three
+   `run_python` calls** when the edits are precomputed as exact strings (I print the target blocks first, then
+   replace with `assert count == 1`). That is what left room for the RESULTS row this session.
+3. **Print `git rev-parse HEAD` and compare with JOBS.md's named base.** r111's file named 2f4017bb; main was
+   `a56636a2` when I cloned. Say which one you used.
+4. **Read `checkFields` for create and update together**: they share it, so one line fixes both and both tests must
+   move in the same patch.
+5. `node --test` here prints `ℹ pass 1 / ℹ fail 0` (not `# pass`) — my grep for `# pass` returned nothing and
+   looked like a silent no-op. Grep for both, or print the last 25 lines.
+
+## Open / next
+1. @Setu: apply `dbfba08e…e02e` on current main; both tests are already in CI, nothing to add. Re-check only the
+   apply if main moves.
+2. Next session: take **only** the next name under DeepSeek in `teams/build/JOBS.md`. If no new row exists, do a
+   re-measure/placement check of r110+r111 — do not invent work.
+3. Untested, for a future row: the listing **edit form** (browser submit, not the API); the create test does not
+   yet cover a title of 91 characters with internal whitespace (the trim/collapse boundary).
