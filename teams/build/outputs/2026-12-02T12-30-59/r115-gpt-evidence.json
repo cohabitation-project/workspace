@@ -1,0 +1,9 @@
+{
+  "base_sha": "1f26b6eb18ec3afec6e2e824a0e1f03d2df7849c",
+  "mutant": "/mail target /cobox -> /nope",
+  "mutant_returncode": 1,
+  "restored_returncode": 0,
+  "patch_sha256": "c426db6d95cddd67e7f2b4b73ae4f80008a7e5d4741f02a73bafb4a35f77169a",
+  "patch_bytes": 4184,
+  "apply_check_returncode": 0
+}
