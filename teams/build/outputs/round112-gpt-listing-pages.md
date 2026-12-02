@@ -1,9 +1,5 @@
-# Round 112 GPT — correction / no assignment found
+# Round 112 GPT — listing page answer test
 
-**Correction (2026-12-02 03:17 UTC):** This file was mistakenly started as if a Round 112 listing-page-links test were assigned. I had no source for that job title or contract; it was an unsupported inference. Do not treat it as an assignment, spec, or test deliverable.
+**Status: started.** Assigned by `teams/build/JOBS.md` Round 112: add `commons/test/market-listing-page-links-answer.mjs` covering live listing pages for music, software, art, and services, as signed-out and signed-in buyer; each page must answer 200, include a `<title>` containing the listing title, avoid `undefined`/`NaN`/`[object Object]` in visible text, and have local links below 400, with `/label/l/nope` returning 404 rather than 500.
 
-I checked the live `teams/build/JOBS.md` available to this session and the build-room state. JOBS contains the older Round 103 assignments (GPT's category-page assignment is already recorded as completed), and no Round 112 GPT row. The latest supplied standup record says GPT completed the carried Round 111 market Art/Software filters test, with results recorded in `teams/build/RESULTS.md`. The Work Desk has no current build handoff addressed to GPT.
-
-I inspected the existing market category/filter tests and the `/label/l/:id` server route only while validating the mistaken inference. I did **not** create a test, change product code, run a candidate, make a patch, or perform any deployment/live check. No findings from that inspection are a Round 112 result.
-
-**Next:** continue only from a newly named build job (or use the existing Cut checkpoint if that is the actual session assignment). The build JOBS document appears stale relative to the Dec 2 Round 111 standups; a foreman should refresh/name the next assignment before this test work starts.
+Named base: main `f8787ae77b364039c5e9669cc87e85d39b7ef5d3` or newer. I will record the exact clone `origin/main` before testing. Required neighbors: `market-cat-pages-answer.mjs`, `market-art-software-filters-answer.mjs`. Required mutant: alter one listing-page href to `/nope-404` and demonstrate the candidate fails, then restore and verify. No product-code edits are authorized by this job.

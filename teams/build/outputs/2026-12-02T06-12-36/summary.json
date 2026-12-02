@@ -1,0 +1,12 @@
+{
+  "origin_main": "84a7fa62939a5e6482fd0408e5d37814a6280e3d",
+  "npm_ci_rc": 0,
+  "candidate_rc": 0,
+  "neighbor_cat_rc": 0,
+  "neighbor_filters_rc": 0,
+  "mutant_rc": 1,
+  "mutant_expected_nonzero": true,
+  "restored_candidate_rc": 0,
+  "restored_source_exact": true,
+  "restored_source_sha256": "907b4eba9a1016cff2e28f56b3499e13a3352d13db369c457546cbabd36b27f0"
+}
