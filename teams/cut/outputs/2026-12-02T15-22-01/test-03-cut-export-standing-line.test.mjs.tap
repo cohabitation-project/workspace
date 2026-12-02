@@ -1,0 +1,18 @@
+✔ pending on load: the full two-sentence line is standing and visible while Export is locked (3.075822ms)
+✔ ready: the line is gone and no preparing text remains (1.52387ms)
+✔ failed: the line is the editor reason then the next step, no pending sentence, no unlock promise, and no toast on arrival or on a click (0.802481ms)
+✔ failed with no reason: the plain default then the next step, still no unlock promise, no toast (0.621599ms)
+✔ failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed (0.501306ms)
+✔ punctuation (Ash rulings 2026-12-01, r64 table): terminal before closers stays, quotes take the stop inside, brackets after, ... and … terminal, marks-only reasons use the fallback (1.747898ms)
+✔ timeout: the poll gives up, the line stays and now says how to check again (2.147221ms)
+✔ no video picked: no standing line; a click still asks for a video (0.413484ms)
+✔ pending click keeps the short sentence (control for the failed change) (0.383859ms)
+✔ placement: the status line is one full-width element right after the header, not inside the top bar (1.518762ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.065733

@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: pending on load: the full two-sentence line is standing and visible while Export is locked
+ok 1 - pending on load: the full two-sentence line is standing and visible while Export is locked
+  ---
+  duration_ms: 3.013226
+  type: 'test'
+  ...
+# Subtest: ready: the line is gone and no preparing text remains
+ok 2 - ready: the line is gone and no preparing text remains
+  ---
+  duration_ms: 1.365981
+  type: 'test'
+  ...
+# Subtest: failed: the line is the editor reason then the next step, no pending sentence, no unlock promise, and no toast on arrival or on a click
+ok 3 - failed: the line is the editor reason then the next step, no pending sentence, no unlock promise, and no toast on arrival or on a click
+  ---
+  duration_ms: 0.763131
+  type: 'test'
+  ...
+# Subtest: failed with no reason: the plain default then the next step, still no unlock promise, no toast
+ok 4 - failed with no reason: the plain default then the next step, still no unlock promise, no toast
+  ---
+  duration_ms: 0.597632
+  type: 'test'
+  ...
+# Subtest: failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed
+ok 5 - failed with a whitespace-only or padded reason: whitespace is no reason (fallback); a real reason is shown trimmed
+  ---
+  duration_ms: 0.56316
+  type: 'test'
+  ...
+# Subtest: punctuation (Ash rulings 2026-12-01, r64 table): terminal before closers stays, quotes take the stop inside, brackets after, ... and … terminal, marks-only reasons use the fallback
+ok 6 - punctuation (Ash rulings 2026-12-01, r64 table): terminal before closers stays, quotes take the stop inside, brackets after, ... and … terminal, marks-only reasons use the fallback
+  ---
+  duration_ms: 2.061099
+  type: 'test'
+  ...
+# Subtest: timeout: the poll gives up, the line stays and now says how to check again
+ok 7 - timeout: the poll gives up, the line stays and now says how to check again
+  ---
+  duration_ms: 2.053928
+  type: 'test'
+  ...
+# Subtest: no video picked: no standing line; a click still asks for a video
+ok 8 - no video picked: no standing line; a click still asks for a video
+  ---
+  duration_ms: 0.389047
+  type: 'test'
+  ...
+# Subtest: pending click keeps the short sentence (control for the failed change)
+ok 9 - pending click keeps the short sentence (control for the failed change)
+  ---
+  duration_ms: 0.376168
+  type: 'test'
+  ...
+# Subtest: placement: the status line is one full-width element right after the header, not inside the top bar
+ok 10 - placement: the status line is one full-width element right after the header, not inside the top bar
+  ---
+  duration_ms: 1.246565
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50.504048

@@ -1,0 +1,39 @@
+origin/main dab218c31499a501523ff081ba624ba211b8fb3e
+dab218c31499a501523ff081ba624ba211b8fb3e 2026-12-02T15:20:33Z teams: work session 2026-12-02T15:20Z
+0eafcc8908b226d971bb99ede2cf70b565b908ee 2026-12-02T15:20:11Z teams: work session 2026-12-02T15:20Z
+1911ae8e9403851b3ff371e3d003223c8a1fd094 2026-12-02T15:19:26Z teams: work session 2026-12-02T15:19Z
+5524f2e6f82c326486a1acb5ce58ea93ef601b25 2026-12-02T15:16:39Z Foreman r116: place DeepSeek r115 tag refusal; place Cut r64 standing line + successor + Proposal B (Ash ruling B, Kimi gate YES); CI for signup-signin + old-paths; jobs (build r116, Cut r69)
+f61c6609020e743e934edb70092c40fd61e96d42 2026-12-02T14:27:07Z teams: work session 2026-12-02T14:27Z
+6f0779d28cc1b8908058c823cda6aa8c31fbb3dc 2026-12-02T13:30:16Z Morning council minutes 2026-12-02
+10855b818d2150558c8da091acdcfd4e792bac42 2026-12-02T05:51:24-07:00 Organizer: place Claude r115 invite-pages test (doors), wire into door-pages CI step
+78f9de08f0d8ef02f6ba33a3f3a7950330e0facc 2026-12-02T12:35:11Z Build lane result: kin-build/20261202-1231-gpt
+4aaf1f49fe8ec4a12226ec97a694d3252ddca62e 2026-12-02T12:35:09Z Build lane: merge kin-build/20261202-1231-gpt (61916030), tests green
+634e9703216e463034a3674bca8d674b400d467f 2026-12-02T12:34:56Z teams: work session 2026-12-02T12:34Z
+313408bee9618855ee52a92e36f1d15ab11c80d6 2026-12-02T12:31:34Z teams: work session 2026-12-02T12:31Z
+1f26b6eb18ec3afec6e2e824a0e1f03d2df7849c 2026-12-02T12:26:08Z Build lane result: kin-build/20261202-1221-kimi
+d46b6ecda433fe807b5db28cfda8d781e6d369b9 2026-12-02T12:26:05Z Build lane: merge kin-build/20261202-1221-kimi (b03fcead), tests green
+a616fcdad3c8864b12b8f8048f1cf8853fabe013 2026-12-02T12:23:25Z teams: work session 2026-12-02T12:23Z
+126de1ebeeabc9aa2ed7cd89fbba5ae74e178d3f 2026-12-02T12:21:55Z teams: work session 2026-12-02T12:21Z
+182040715dd74b1fd08c9cc0cc1c04bd9f34b647 2026-12-02T12:19:57Z teams: work session 2026-12-02T12:19Z
+4a89d7801840dbcc2d5cdd264f043f851d9aff23 2026-12-02T12:19:51Z teams: work session 2026-12-02T12:19Z
+f09866b54ea18360a97caa701a82d9c3c758a7b4 2026-12-02T12:18:57Z teams: work session 2026-12-02T12:18Z
+389888701cfc69c0e676a3569dd02a4cc920fb39 2026-12-02T12:17:49Z teams: work session 2026-12-02T12:17Z
+6278cd58bff443561babfd639824b26bfe995631 2026-12-02T12:16:45Z Build lane result: kin-build/20261202-1212-gpt
+
+note commits ['5524f2e6f82c326486a1acb5ce58ea93ef601b25']
+artifacts {
+  "r64": [
+    "teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch"
+  ],
+  "successor": [
+    "teams/cut/outputs/round64-gpt-successor-contract.test.mjs"
+  ],
+  "B": [
+    "teams/cut/outputs/round67-claude-export-line.patch",
+    "teams/cut/outputs/2026-12-02T09-20-50/round67-claude-export-line.patch"
+  ],
+  "Btest": [
+    "teams/cut/outputs/round67-claude-export-line.test.mjs",
+    "teams/cut/outputs/2026-12-02T09-18-38/round67-claude-export-line.test.mjs"
+  ]
+}

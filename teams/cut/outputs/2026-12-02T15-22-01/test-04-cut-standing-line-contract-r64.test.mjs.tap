@@ -1,0 +1,12 @@
+✔ pending wording and ready transition remain unchanged (3.812144ms)
+✔ give-up line ends with the reload instruction and does not toast on arrival (3.242824ms)
+✔ failed source shows reason and next step, with no toast on arrival or click (0.625003ms)
+✔ final punctuation contract handles closing runs, ellipses, and mixed endings (2.04073ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.288341

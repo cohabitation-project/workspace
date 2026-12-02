@@ -1,0 +1,143 @@
+{
+  "result": "MATCH",
+  "target": "5524f2e6f82c326486a1acb5ce58ea93ef601b25",
+  "parent": "f61c6609020e743e934edb70092c40fd61e96d42",
+  "origin_main_at_setup": "dab218c31499a501523ff081ba624ba211b8fb3e",
+  "node": "v24.22.3",
+  "npm_ci_rc": 0,
+  "scoped_diff_stat": "",
+  "scoped_diff_names": "",
+  "unrelated_full_diff_names": [
+    ".github/workflows/commons-tests.yml",
+    "commons/lib/market.mjs",
+    "commons/test/market-listing-create-answer.mjs",
+    "teams/build/JOBS.md",
+    "teams/build/RESULTS.md",
+    "teams/cut/JOBS.md",
+    "teams/cut/RESULTS.md"
+  ],
+  "placed_files": {
+    "commons/public/cut/cut.css": {
+      "bytes": 4376,
+      "sha256": "1aed8753d1a6b42031e8461267af9d1e85d3ee3102c44e3aa4f29c045af21f95",
+      "equals_target": true
+    },
+    "commons/public/cut/cut.html": {
+      "bytes": 4262,
+      "sha256": "c9043b9a9b065706db93a0c4c6b5efa3ec69520ceaad3424dc61a35aa1b1eb62",
+      "equals_target": true
+    },
+    "commons/public/cut/cut.js": {
+      "bytes": 22424,
+      "sha256": "5b10f366508f3d610c9d9c968b9253a0e8d0a4e204866bc0a139ec15c319dae4",
+      "equals_target": true
+    },
+    "commons/test/cut-export-click-guard.test.mjs": {
+      "bytes": 5094,
+      "sha256": "3e0b2b5b937bf96c54d1cf5a911f646c790b827e7e470961470623bf7ff7c399",
+      "equals_target": true
+    },
+    "commons/test/cut-export-line-r67.test.mjs": {
+      "bytes": 6412,
+      "sha256": "8d4fd3a40cedc590690bd23dcb38caa4f9ca618a5386beb93b78851d14b49f3c",
+      "equals_target": true
+    },
+    "commons/test/cut-export-ready-ui.test.mjs": {
+      "bytes": 4584,
+      "sha256": "cdbd236f74a98c9cced91504cd5dabd5cbc29965aafbafa1fceaab8d074f8aaa",
+      "equals_target": true
+    },
+    "commons/test/cut-export-standing-line.test.mjs": {
+      "bytes": 9949,
+      "sha256": "b70434aa2b4c5b29e2cdc4b1a5cdf7c0ef6fab34e692524a10bf35a407aa5a8e",
+      "equals_target": true
+    },
+    "commons/test/cut-standing-line-contract-r64.test.mjs": {
+      "bytes": 7005,
+      "sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+      "equals_target": true
+    },
+    "commons/test/cut-video-wait.test.mjs": {
+      "bytes": 9024,
+      "sha256": "37dd5c606922a5a799cdad51c36b494d28a7200450d321cc6be4d9fb387c59bc",
+      "equals_target": true
+    }
+  },
+  "tests": [
+    {
+      "file": "commons/test/cut-export-click-guard.test.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-00-cut-export-click-guard.test.mjs.tap"
+    },
+    {
+      "file": "commons/test/cut-export-line-r67.test.mjs",
+      "rc": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-01-cut-export-line-r67.test.mjs.tap"
+    },
+    {
+      "file": "commons/test/cut-export-ready-ui.test.mjs",
+      "rc": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-02-cut-export-ready-ui.test.mjs.tap"
+    },
+    {
+      "file": "commons/test/cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-03-cut-export-standing-line.test.mjs.tap"
+    },
+    {
+      "file": "commons/test/cut-standing-line-contract-r64.test.mjs",
+      "rc": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-04-cut-standing-line-contract-r64.test.mjs.tap"
+    },
+    {
+      "file": "commons/test/cut-video-wait.test.mjs",
+      "rc": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "evidence": "test-05-cut-video-wait.test.mjs.tap"
+    }
+  ],
+  "totals": {
+    "tests": 42,
+    "pass": 42,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "note": "Six distinct test files were touched/new; all six ran, a superset of the four requested. No staging, production, browser, ffmpeg, or live check."
+}

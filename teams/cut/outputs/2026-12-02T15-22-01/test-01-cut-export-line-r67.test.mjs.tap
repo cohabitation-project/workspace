@@ -1,0 +1,16 @@
+✔ B1 the table rows: reason, then a stop where the r64 rule puts it, then "Try the export again." (1.139109ms)
+✔ B2 a blank, spaces-only, marks-only or non-string reason gives the export fallback, not the source one (0.250959ms)
+✔ B3 terminal marks before closers are not doubled; mixed closing runs follow the last closing mark (0.142915ms)
+✔ B4 the r64 words are untouched: failedVideoMessage and failedSourceLine give exactly what they gave (0.126371ms)
+✔ B5 upload answers failed:true with a reason: the toast is the export line, once, and nothing is offered to post (4.471659ms)
+✔ B6 the wait ends in failed with a reason: same export line (0.533314ms)
+✔ B7 failed with no reason, on either path: the export fallback, never "source video" or "Pick another clip" (0.789531ms)
+✔ B8 success and the other toasts are unchanged (0.491152ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.376287

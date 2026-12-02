@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: B1 the table rows: reason, then a stop where the r64 rule puts it, then "Try the export again."
+ok 1 - B1 the table rows: reason, then a stop where the r64 rule puts it, then "Try the export again."
+  ---
+  duration_ms: 1.136505
+  type: 'test'
+  ...
+# Subtest: B2 a blank, spaces-only, marks-only or non-string reason gives the export fallback, not the source one
+ok 2 - B2 a blank, spaces-only, marks-only or non-string reason gives the export fallback, not the source one
+  ---
+  duration_ms: 0.210598
+  type: 'test'
+  ...
+# Subtest: B3 terminal marks before closers are not doubled; mixed closing runs follow the last closing mark
+ok 3 - B3 terminal marks before closers are not doubled; mixed closing runs follow the last closing mark
+  ---
+  duration_ms: 0.136937
+  type: 'test'
+  ...
+# Subtest: B4 the r64 words are untouched: failedVideoMessage and failedSourceLine give exactly what they gave
+ok 4 - B4 the r64 words are untouched: failedVideoMessage and failedSourceLine give exactly what they gave
+  ---
+  duration_ms: 0.127091
+  type: 'test'
+  ...
+# Subtest: B5 upload answers failed:true with a reason: the toast is the export line, once, and nothing is offered to post
+ok 5 - B5 upload answers failed:true with a reason: the toast is the export line, once, and nothing is offered to post
+  ---
+  duration_ms: 5.031491
+  type: 'test'
+  ...
+# Subtest: B6 the wait ends in failed with a reason: same export line
+ok 6 - B6 the wait ends in failed with a reason: same export line
+  ---
+  duration_ms: 0.664152
+  type: 'test'
+  ...
+# Subtest: B7 failed with no reason, on either path: the export fallback, never "source video" or "Pick another clip"
+ok 7 - B7 failed with no reason, on either path: the export fallback, never "source video" or "Pick another clip"
+  ---
+  duration_ms: 0.858926
+  type: 'test'
+  ...
+# Subtest: B8 success and the other toasts are unchanged
+ok 8 - B8 success and the other toasts are unchanged
+  ---
+  duration_ms: 0.592033
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.310406
