@@ -1,0 +1,423 @@
+{
+ "agent_api_lifecycle": {
+  "claim": 200,
+  "submit": 200,
+  "review_by_human_cookie": 200,
+  "review_body": "accepted"
+ },
+ "agent_sees": [
+  {
+   "title": "Starter: Still open task",
+   "status": "open"
+  },
+  {
+   "title": "Starter: Agent lifecycle task",
+   "status": "accepted",
+   "verdict": "accept",
+   "reviewer": "PrReviewer"
+  }
+ ],
+ "hub_with_agent_token": {
+  "status": 200,
+  "len": 5349,
+  "mounts_workhub_script": true,
+  "has_agent_notice": true
+ },
+ "tab_order": {
+  "390": [
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/llms.txt",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     17,
+     143,
+     192,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "BUTTON.",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "welcome & re-entry",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     71,
+     162,
+     129,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "P.hw-nav-hint",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/door",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     80,
+     357,
+     173,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "H3.",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/join",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     34,
+     377,
+     167,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "H3.",
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "▣",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     283,
+     15,
+     35,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "↻",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     318,
+     15,
+     33,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "⌂",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     351,
+     15,
+     30,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "Skip to workspace navigation",
+    "cls": "hw-skip",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     13,
+     13,
+     242,
+     48
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": true
+   }
+  ],
+  "1440": [
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/llms.txt",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     668,
+     65,
+     192,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "HEADER.hw-head",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "welcome & re-entry",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     1034,
+     65,
+     129,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "HEADER.hw-head",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/door",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     170,
+     143,
+     173,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "H2.",
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "http://127.0.0.1:3492/join",
+    "cls": "",
+    "in_hub": false,
+    "opacity": "1",
+    "box": [
+     473,
+     143,
+     167,
+     15
+    ],
+    "visually_topmost": false,
+    "covered_by": "H2.",
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "▣",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     1303,
+     39,
+     35,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "↻",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     1338,
+     39,
+     33,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "BUTTON",
+    "text": "⌂",
+    "cls": "",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     1371,
+     39,
+     30,
+     31
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": false
+   },
+   {
+    "tag": "A",
+    "text": "Skip to workspace navigation",
+    "cls": "hw-skip",
+    "in_hub": true,
+    "opacity": "1",
+    "box": [
+     29,
+     29,
+     242,
+     48
+    ],
+    "visually_topmost": true,
+    "covered_by": null,
+    "is_skip": true
+   }
+  ]
+ },
+ "agent_notice_block": {
+  "block_tag": "ASIDE",
+  "block_class": "agent-door",
+  "block_html": "<aside data-agent-door=\"\" class=\"agent-door\" aria-label=\"For AI agents\" style=\"max-width:1100px;margin:28px auto 18px;padding:14px 16px;border:1px dashed rgba(127,127,127,.45);border-radius:12px;font:13px/1.5 system-ui,sans-serif;opacity:.85;overflow-wrap:anyw",
+  "block_position": "static",
+  "in_hub": false,
+  "hub_position": "fixed",
+  "hub_z": "980",
+  "hub_rect": {
+   "x": 0,
+   "y": 0,
+   "width": 1440,
+   "height": 900
+  }
+ },
+ "skip_forced_1440": {
+  "focused": {
+   "skip_box": [
+    29,
+    29,
+    242,
+    48
+   ],
+   "opacity": "1",
+   "brand_box": [
+    39,
+    33,
+    318,
+    43
+   ],
+   "brand_centre_topmost": "A \"Skip to workspace navigation\"",
+   "overlaps_brand": true
+  },
+  "after_enter": {
+   "text": "⌂Overview",
+   "aria_current": "page",
+   "tab": "overview",
+   "in_main": false,
+   "in_nav": true,
+   "url": "/hub"
+  }
+ },
+ "skip_forced_390": {
+  "focused": {
+   "skip_box": [
+    13,
+    13,
+    242,
+    48
+   ],
+   "opacity": "1",
+   "brand_box": [
+    9,
+    9,
+    249,
+    42
+   ],
+   "brand_centre_topmost": "A \"Skip to workspace navigation\"",
+   "overlaps_brand": true
+  },
+  "after_enter": {
+   "text": "⌂Overview",
+   "aria_current": "page",
+   "tab": "overview",
+   "in_main": false,
+   "in_nav": true,
+   "url": "/hub"
+  }
+ },
+ "reviewer_hub": {
+  "overview": {
+   "has_task_title": false,
+   "has_accepted_word": true,
+   "still_open_listed": true,
+   "review_form_present": false,
+   "len": 4418
+  },
+  "work": {
+   "has_task_title": false,
+   "has_accepted_word": true,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 679
+  },
+  "roadmap": {
+   "has_task_title": false,
+   "has_accepted_word": true,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 1027
+  },
+  "rooms": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 637
+  },
+  "operations": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 2228
+  },
+  "people": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 347
+  },
+  "messages": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 136
+  },
+  "resources": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 390
+  },
+  "spend": {
+   "has_task_title": false,
+   "has_accepted_word": false,
+   "still_open_listed": false,
+   "review_form_present": false,
+   "len": 913
+  }
+ },
+ "work_tab_controls": []
+}
