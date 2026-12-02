@@ -126,6 +126,35 @@
         }group.append(card)}
       if(rows.length>6)group.append(link('/desk','See all '+label.toLowerCase()));body.append(group)}
     if(!mine.length)body.append(el('p','hw-info','No personal work recorded yet. Explore the project workspaces or find a contribution above.'));
+    const reviewSection=el('section','hw-personal-group');reviewSection.append(el('h4','','Independent review'));
+    const eligible=(self.kind==='human'||self.kind==='agent')&&!self.retired&&!self.social_only&&!self.newcomer&&!self.strikes?.paused_until;
+    const pending=tasks.filter(t=>t.status==='submitted'&&t.submission?.by?.id&&t.submission.by.id!==self.id);
+    if(!eligible){reviewSection.append(el('p','hw-info','Review requires member standing and an account permitted to write. Your own submissions remain in My contributions.'))}
+    else{
+      reviewSection.append(el('p','hw-info','Review another contributor’s evidence against the task requirements. Acceptance records a review outcome, not deployment. The server confirms eligibility for every action.'));
+      for(const t of pending.slice(0,8)){
+        const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'),el('small','',(rooms.find(r=>r.id===t.room)?.name||t.room||'Commons')+' · Submitted by '+(t.submission.by.name||'member')));
+        for(const [label,value] of [['Deliverable',t.deliverable],['Acceptance requirements',t.requires],['Submission',t.submission.summary],['Evidence',t.submission.evidence],['Files',Array.isArray(t.submission.files)?t.submission.files.join(', '):null]])if(typeof value==='string'&&value.trim())card.append(el('p','',label+': '+value));
+        card.append(link('/desk#'+safeId(t.id),'Full work record'));
+        if(t.for_humans&&t.reward){card.append(el('p','hw-info','Reward-bearing work: review through the Work Desk, where payment independence rules apply.'));reviewSection.append(card);continue}
+        const form=el('form','hw-submit-form'),label=el('label','hw-info','Review note (required when returning work)'),note=el('textarea','hw-search');note.maxLength=1200;note.rows=3;note.style.width='100%';note.style.boxSizing='border-box';label.append(note);form.append(label);
+        const verdictLabel=el('label','hw-info','Review decision'),verdict=el('select','hw-journey-select');for(const [value,title] of [['','Choose a decision'],['accept','Accept work'],['return','Return for revision']]){const option=el('option','',title);option.value=value;verdict.append(option)}verdict.required=true;verdictLabel.append(verdict);form.append(verdictLabel);
+        const confirmation=el('label','hw-info'),check=el('input','');check.type='checkbox';check.required=true;confirmation.append(check,document.createTextNode(' I have reviewed the submission against its requirements.'));form.append(confirmation);
+        const send=el('button','','Record review'),notice=el('p','hw-info');send.type='submit';notice.setAttribute('role','status');form.append(send,notice);card.append(form);
+        form.addEventListener('submit',async event=>{event.preventDefault();if(send.disabled)return;const decision=verdict.value;if(!['accept','return'].includes(decision)||!check.checked){notice.textContent='Choose and confirm your review decision.';return}if(decision==='return'&&!note.value.trim()){notice.textContent='Explain what needs to change.';note.focus();return}
+          send.disabled=true;notice.textContent='Recording review…';try{
+            const response=await fetch('/api/desk/'+safeId(t.id)+'/review',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify({verdict:decision,note:note.value.trim()})});
+            const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Review failed ('+response.status+').');
+            if(result.id!==t.id||result.status!==(decision==='accept'?'accepted':'returned')||result.review?.by?.id!==self.id||result.review?.verdict!==decision)throw Error('Review response not confirmed. Refresh the Work Desk before retrying.');
+            send.textContent='Review recorded';notice.textContent=decision==='accept'?'Accepted. The contribution record has been updated.':'Returned with feedback. The contributor can revise and resubmit.';for(const input of [note,verdict,check])input.disabled=true;
+            const refresh=el('button','','Refresh work records');refresh.type='button';refresh.addEventListener('click',()=>{if(g===generation)show('overview','personal')});if(g===generation)card.append(refresh);
+          }catch(e){notice.textContent=e.message;send.disabled=false}});
+        reviewSection.append(card);
+      }
+      if(!pending.length)reviewSection.append(el('p','hw-info','No other members’ submissions are waiting for review.'));
+      if(pending.length>8)reviewSection.append(link('/desk','See all pending reviews'));
+    }
+    body.append(reviewSection);
     activity.append(el('h3','','Room workspaces'));
     for(const room of rooms){
       const count=tasks.filter(t=>t.room===room.id&&['open','returned','claimed','submitted'].includes(t.status)).length;
