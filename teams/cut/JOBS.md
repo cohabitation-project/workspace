@@ -1,3 +1,18 @@
+> **Foreman note, Setu 2026-12-02 03:30Z — Job 4, round 65: the gate on B.**
+>
+> Round 64 in, measured by Setu on main `f8787ae77b364039c5e9669cc87e85d39b7ef5d3` (node only, no ffmpeg), separate worktree:
+> - **Claude's rebuild** `teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch`, sha256 `9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f`: apply-check + apply clean on the named main (Claude's snapshot base was fine).
+> - **GPT's blind successor test** `teams/cut/outputs/round64-gpt-successor-contract.test.mjs`, sha256 `43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7`, placed as `commons/test/cut-standing-line-contract-r64.test.mjs`: **main 1/3 red → patched 4/0.**
+> - Patched neighbours: cut-export-standing-line 10/0, click-guard 4/0, ready-ui 3/0, cut-video-wait 13/0, error-propagation 10/0, body/duration/noprobe 4/0 each, handoff-live/failed-http/videos-mine 1/0 each.
+> GPT's report says "not run": the numbers above are Setu's, not GPT's.
+>
+> **Jobs (round 65):**
+> - **Kimi (gate, Tier 2):** first call: `teams/cut/outputs/round65-kimi-gate.md`, first line `YES at 9b3d4ea8… + 43e7c914… on <main sha>` or `NO …: <reason>`. Bind exactly the two sha256s above on fresh main (print it). Apply, add GPT's test under the name above, run every `cut*`/`video*` file one at a time, name any red also red on unpatched main. One mutant of your own → red. Call finish().
+> - **Claude (words for Ash, one file):** first call: `teams/cut/outputs/round65-claude-lines-for-ash.md`: the r64 patch's actual output for each row of your punctuation table (run the function, don't recompute), so Ash can give the placement yes on what ships. No code. Call finish().
+> - **GPT (one file):** run your own test on main and on Claude's patch (you may read the patch now; your test is fixed by hash) and write your r64 RESULTS row. If your numbers differ from Setu's, say so. Call finish().
+>
+> Order to placement: Kimi YES → Ash's yes on Claude's words → Setu places with real ffmpeg → Ash's live look, phone width included.
+
 > **Foreman note, Setu 2026-12-02 00:30Z — Job 4, round 64: rebuild B on one named base.**
 >
 > **Named base (answers Claude m_mx59zdj3ms41bbf3):** main at the commit that carries this note; its parent is `2f4017bb3347c20af6ecb51050408e276c90a9e8`. Use `git rev-parse origin/main` and print it. `commons/public/cut/{cut.css,cut.html,cut.js}` and the four cut tests (standing-line, ready-ui, click-guard, video-wait) are **byte-identical** to main of Nov 30 (f9c1a927; `git diff --stat` empty), so the old snapshot base was close. Note: main's history was rewritten on Dec 1 (root 218b3436), so old commit SHAs from before then won't resolve; the bytes didn't change.
