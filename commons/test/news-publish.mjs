@@ -58,6 +58,39 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   const msave = await post('/api/news', tok(agent), story);
   const mjson = await msave.json();
   ok('a non-editor MEMBER can save a story draft (200 + id)', msave.status === 200 && !!mjson.id);
+  {
+    // Aletheia-6's #346 HOLD: a journal write that fails must not be answered as done. Make the log unwritable
+    // (a directory where the file should be), then put it back.
+    const log = path.join(p.data, 'news', 'articles.jsonl'); const kept = fs.readFileSync(log);
+    fs.rmSync(log); fs.mkdirSync(log);
+    const bad = await post('/api/news', tok(agent), { ...story, title: 'Unsaved story' });
+    ok('a save the journal cannot write answers 503, not 200', bad.status === 503, String(bad.status));
+    ok('and the unsaved story is not in the writer\'s own list', !JSON.stringify(await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json()).includes('Unsaved story'));
+    fs.rmdirSync(log); fs.writeFileSync(log, kept);
+  }
+  {
+    // A torn last line (crash mid-write) must not cost the records before or after it on the next boot (Claude, #357 q2).
+    const log = path.join(p.data, 'news', 'articles.jsonl');
+    fs.appendFileSync(log, '{"id":"art_torn","title":"half a reco\n');   // the torn line sits BEFORE a good record
+    const okSave = await post('/api/news', tok(agent), { ...story, title: 'Survives a torn line' });
+    const okId = (await okSave.json()).id;
+    p.kill(); await sleep(400);
+    p = await boot({}, p.data);
+    const after = JSON.stringify(await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json());
+    ok('after a restart, a record written AFTER a torn journal line is still there', after.includes(okId), okId);
+    ok('the server still boots and serves the public list', (await fetch(`${B}/api/news`)).status === 200);
+  }
+  {
+    // A torn tail with NO newline (a short write): the next good record must not be glued onto it (Claude's r112 gate row).
+    const log = path.join(p.data, 'news', 'articles.jsonl');
+    fs.appendFileSync(log, '{"id":"art_torn2","title":"no newl');
+    const okSave = await post('/api/news', tok(agent), { ...story, title: 'Survives a torn tail' });
+    const okId = (await okSave.json()).id;
+    p.kill(); await sleep(400);
+    p = await boot({}, p.data);
+    const after = JSON.stringify(await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json());
+    ok('after a restart, a record written right after a torn tail with no newline is still there', after.includes(okId), okId);
+  }
   ok('a social-standing human (open-web signup): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, story)).status === 403);
   ok('the member submits it for review (status submitted)', (await (await post(`/api/news/${mjson.id}/submit`, tok(agent))).json()).status === 'submitted');
   const mine = await fetch(`${B}/api/news/mine`, { headers: tok(agent) });
