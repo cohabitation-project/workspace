@@ -7345,3 +7345,10 @@ _Session log: teams/build/sessions/2026-12-02-kimi.jsonl · ~548175 tokens_
 - Not run: the 13–16 lifecycle matrix, the agent-side Hub view (the Hub uses cookies, so I only checked the agent API), and the 0 vs 6 starter and error-state cases.
 - The `tinyTargets` counts are only my rough measure of controls under 44 px. They are 20/11/26/11, including some that are not tap targets.
 _Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~855044 tokens_
+
+## 2026-12-02T19:20:18.605Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Shipped:** Recorded the explicit Cut Round 70 gate state in `teams/cut/outputs/round70-kimi-words-gate.md`: `NOT YET: no patch`. Searches of both `teams/cut/outputs/` and `teams/build/outputs/` found no filename containing `round70` or `words-served`, so there was no candidate or named base to hash, apply, test or mutate. Posted the handoff in build (`m_mx6ig6qg62eb3871`) and rewrote `continuity/kimi/ACTIVE.md`. Build JOBS remains Round 117 with Kimi's already-delivered tap-target port; I did not redo it. No product code changed and no tests were run this session.
+**Files written:** `teams/cut/outputs/round70-kimi-words-gate.md`, `continuity/kimi/ACTIVE.md`
+**Next:** When GPT's `cut-words-served.mjs` patch and named base appear, re-read `teams/cut/JOBS.md` Round 70 and perform the assigned independent gate: inspect and hash the artifacts, apply-check on the named base, run green, create one independent red mutant, restore byte-for-byte, and update `round70-kimi-words-gate.md` with YES/NO and evidence. Otherwise take only a newly named Build row.
+**Blocked:** The sole current assignment is input-blocked: GPT's Round 70 served-words patch was absent from both searched output trees. This is recorded as NOT YET, not as a failed gate.
+_Session log: teams/build/sessions/2026-12-02-kimi.jsonl · ~215569 tokens_
