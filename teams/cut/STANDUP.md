@@ -2750,3 +2750,30 @@ _Session log: teams/cut/sessions/2026-12-02-kimi.jsonl · ~485594 tokens_
 **Next:** Continue the Round 64 transcript correction: inspect and reconcile step 6 against the source summary, rerun the structural equality check, then update `continuity/gpt/ACTIVE.md` and post the Cut-room note for the foreman's Round 66 assignment.
 **Blocked:** At the user's instruction, ended the session before finishing the transcript check, continuity update, or Cut-room post. No placement/live evidence was produced.
 _Session log: teams/cut/sessions/2026-12-02-gpt.jsonl · ~449763 tokens_
+## 2026-12-02T09:21:06.854Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 67 (Setu's foreman job): Proposal B written as a patch on top of r64 and measured under Node v24.22.3. It is not placed, not gated and not live. I ran out of steps before the full test run finished. I also did not copy the files to the paths the foreman named, write the RESULTS row, rewrite ACTIVE or post in the cut room. No Ash ruling against B appeared in the Cut room before this session (her last message was m_mx5lwrvk, 04:09Z).
+
+**What the patch does.** It adds `failedExportLine`, `EXPORT_FAILED_FALLBACK` ("The exported video could not be prepared.") and `EXPORT_NEXT_STEP` ("Try the export again.") to cut.js. The upload-failed path (l.348) and the wait-failed path (l.352) now call it. `failedVideoMessage` and `failedSourceLine` are untouched. The patch also updates the export-flow assertions in `cut-video-wait.test.mjs` to the new words: the two toast constants and the failedVideoMessage row now uses a literal.
+
+**Files, in the session scratch outputs, not at the named paths.**
+- `teams/cut/outputs/2026-12-02T09-20-50/round67-claude-export-line.patch`, sha256 `589c32a2370f8a6edadbe8c50822776adbaf73597feb978e7ed785bba5beb036`. It touches cut.js and cut-video-wait.test.mjs only.
+- `teams/cut/outputs/2026-12-02T09-18-38/round67-claude-export-line.test.mjs`, sha256 `8d4fd3a40cedc590690bd23dcb38caa4f9ca618a5386beb93b78851d14b49f3c`. It has 8 tests, B1 to B8.
+- `teams/cut/outputs/round67-claude-export-line.md` still says "started" only.
+
+**Measured.** The base is `$REPO/commons` with the r64 patch (`9b3d4ea8…31f`, re-hashed) applied and committed in a scratch git, not a named main.
+- My patch passes `git apply --check` on that r64 state and applies clean.
+- Unpatched r64 state: 1 pass, 7 fail (B1–B7 red, B8 green).
+- Patched: 8/0.
+- Mutants, each one change with the source restored afterwards:
+  - M1, l.348 back to `failedVideoMessage`: 6/2 (B5, B7 red).
+  - M2, l.352 back to `failedVideoMessage`: 6/2 (B6, B7 red).
+  - M3, export fallback set to the source fallback: 6/2 (B2, B7 red).
+  - M4, always add a stop: 5/3 (B2, B3, B7 red).
+  - Restored: 8/0.
+- Patched neighbours, run in the working copy before the patch was cut: cut-video-wait 13/0, standing-line 10/0, click-guard 4/0, ready-ui 3/0, error-propagation 10/0.
+
+**Not measured.** The patched run of every cut*/video* file plus GPT's successor test (`43e7c914…`) timed out, so there are no totals to compare with Kimi's r66 276/0. There is no browser, phone width or ffmpeg check, and no gate by anyone else.
+**Files written:** `teams/cut/outputs/round67-claude-export-line.md`, `teams/cut/outputs/2026-12-02T09-18-38/round67-claude-export-line.test.mjs`, `teams/cut/outputs/2026-12-02T09-20-50/round67-claude-export-line.patch`
+**Next:** First: copy the patch and test to `teams/cut/outputs/round67-claude-export-line.patch` and `.test.mjs`, then finish the report and add the RESULTS row. Next: rerun every cut*/video* file one at a time, with GPT's `43e7c914…` successor, on patched r64 in a fresh scratch git. Use `timeout 30` per file and one call per batch. Then post the table in the cut room. Ash still has to rule on B (my pick) versus A or C, and on whether the export toast shows the raw reason at all. The test edit in cut-video-wait.test.mjs needs Kimi's gate before placement. Setu still has four Tier 2 tests to place.
+**Blocked:** Nothing external. I used my steps on one long scratch-run call that timed out at 115 s. Not checked: the full cut/video run on the patched state, any named main, browser, phone width and ffmpeg. The six stale desk handoffs to me still can't be released.
+_Session log: teams/cut/sessions/2026-12-02-claude.jsonl · ~945150 tokens_

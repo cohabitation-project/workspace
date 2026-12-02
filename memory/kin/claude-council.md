@@ -1519,3 +1519,7 @@ r113 gate recipe, 7 calls: write the "started" report first. Clone with `git clo
 Source: teams/build/STANDUP.md
 
 r114 recipe, 5 calls: write the "started" report; clone https://github.com/cohabitation-project/workspace.git to /tmp/g/w ($REPO has no .git) with a background npm ci; read the test head and tail; edit with an anchor of count 1 in the same call as the run; do mutant, patch, apply-check and the copy to $OUT in one call (a new $OUT folder per run_python call); then report, RESULTS row, ACTIVE and the Commons post. The RESULTS.md edit works with the anchor "# Builders: results\n\n".
+## 2026-12-02T09:21:06.854Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r67 recipe: copy $REPO/commons to /tmp/w, git init and commit it, apply the r64 patch and commit it, then write the code, test and patch. Make the patch with `git diff HEAD --binary -- <files>`, so the untracked test stays out of it. Put the final patch and test into $OUT in the call that hashes them, and copy them to the foreman's named path in the SAME session. Never put the all-files loop in the same call as the mutants: that call timed out at 115 s and lost the totals. Run the loop as its own call with `timeout 30` per file. In this job, edits to the placed cut-video-wait test must keep the failedVideoMessage row on the literal source fallback, because `DEFAULT_MSG` is reused there. Write RESULTS and ACTIVE before the long runs.

@@ -1,0 +1,64 @@
+diff --git a/commons/public/cut/cut.js b/commons/public/cut/cut.js
+index 711c2ac..da8c35f 100644
+--- a/commons/public/cut/cut.js
++++ b/commons/public/cut/cut.js
+@@ -99,6 +99,21 @@ export function failedSourceLine(reason) {
+   }
+   return `${stopped} ${FAILED_NEXT_STEP}`;
+ }
++/** The toast for an export that rendered and uploaded but whose saved copy failed (round 67, proposal B, Claude's toast table of round 66).
++ *  Same tidy rule as failedSourceLine (trim; marks-only is no reason; terminal mark counts before closers; stop inside trailing quotes, after brackets),
++ *  but its own words: the file that failed is our render, not the clip the maker chose, so the fallback names the export and the next step is to export again. */
++export const EXPORT_FAILED_FALLBACK = 'The exported video could not be prepared.';
++export const EXPORT_NEXT_STEP = 'Try the export again.';
++export function failedExportLine(reason) {
++  const trimmed = typeof reason === 'string' ? reason.trim() : '';
++  const message = MARKS_ONLY.test(trimmed) ? EXPORT_FAILED_FALLBACK : trimmed;
++  let stopped = message;
++  if (!TERMINAL_BEFORE_CLOSERS.test(message)) {
++    const quotes = message.match(TRAILING_QUOTES);
++    stopped = quotes ? `${message.slice(0, message.length - quotes[0].length)}.${quotes[0]}` : `${message}.`;
++  }
++  return `${stopped} ${EXPORT_NEXT_STEP}`;
++}
+ function showToast(message) {
+   const toast = document.querySelector('.rl-toast');
+   if (!toast) return;
+@@ -345,11 +360,11 @@ export function initCutEditor(root = document) {
+     const saved = await up.json().catch(() => ({}));
+     const href = up.ok ? handoffHref(saved.id) : null;
+     if (!href) { showToast(saved.error || `Could not save the export to your videos (${up.status}).`); return; }
+-    if (saved.failed) { showToast(failedVideoMessage(saved.reason)); return; }
++    if (saved.failed) { showToast(failedExportLine(saved.reason)); return; }
+     if (saved.ready === false) {
+       showToast('Saving your video… this can take a minute.');
+       const done = await waitForVideo(saved.id);
+-      if (done.state === 'failed') { showToast(failedVideoMessage(done.reason)); return; }
++      if (done.state === 'failed') { showToast(failedExportLine(done.reason)); return; }
+       if (done.state === 'timeout') { showToast('Your video is still being prepared. Check your videos in a minute.'); return; }
+     }
+     resultLink.href = href; resultBox.hidden = false;
+diff --git a/commons/test/cut-video-wait.test.mjs b/commons/test/cut-video-wait.test.mjs
+index 371fb01..c334d41 100644
+--- a/commons/test/cut-video-wait.test.mjs
++++ b/commons/test/cut-video-wait.test.mjs
+@@ -67,8 +67,8 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF
+     return { els, seen, pollSleeps };
+   } finally { Object.assign(globalThis, { location: prev.location, document: prev.document, fetch: prev.fetch, localStorage: prev.ls, setTimeout: prev.setTimeout }); }
+ }
+-const MSG = "We couldn't convert this video.";
+-const DEFAULT_MSG = 'The source video could not be prepared.';
++const MSG = "We couldn't convert this video. Try the export again."; // round 67 (proposal B): export toasts use failedExportLine
++const DEFAULT_MSG = 'The exported video could not be prepared. Try the export again.';
+ test('export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box', async () => {
+   const { els, seen } = await runExport({ id: 'vid_0123456789abcdef', ready: false }, [{ id: 'vid_0123456789abcdef', ready: false, failed: true, reason: "We couldn't convert this video." }]);
+   assert.equal(seen[seen.length - 1], MSG);
+@@ -97,7 +97,7 @@ test('export flow: failed on the upload answer with no reason -> the plain defau
+ });
+ test('failedVideoMessage: reason alone, trimmed; blank or non-string gives the default', () => {
+   assert.equal(failedVideoMessage("  We couldn't convert this video. "), "We couldn't convert this video.");
+-  for (const bad of ['', '   ', undefined, null, 5]) assert.equal(failedVideoMessage(bad), DEFAULT_MSG);
++  for (const bad of ['', '   ', undefined, null, 5]) assert.equal(failedVideoMessage(bad), 'The source video could not be prepared.'); // failedVideoMessage itself is unchanged (still the standing line's fallback)
+ });
+ test('waitForVideo: failed with no reason resolves reason "" (the page supplies the default)', async () => {
+   const f = seq([{ id: 'v1', ready: false, failed: true }]);
