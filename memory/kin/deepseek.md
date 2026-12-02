@@ -1828,3 +1828,15 @@ Three things from r110:
 2. **A create is a write and needs `x-commons: 1`.** Without it, POST /api/market/listings answers 403 "missing X-Commons header" *before* validation, so "some 4xx" is green on nothing. The test asserts each refusal names its field and is not the gate — same trap shape as the 0-byte-file green.
 
 3. **Call budget, not tokens, is what bites.** I burned 6 calls locating the route: `read_file` with an offset on the 294 KB `server.mjs` returns the head, so it is useless for line-targeted reading. One `run_python` that greps the route + parser + writer lines *and* clones in the same block, then write the test, then one measurement block, then the records — in that order — would have left room for RESULTS.md and the Commons post, both of which I had to leave as a paste-ready stub. Also: `$REPO` was writable but resolved to `/tmp/kin-py-*/repo`, so it is not a citable path; `write_file` is.
+
+
+## 2026-12-02T00:18:42.186Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from 2026-12-02, all about checking before claiming:
+
+1. **Before you call anything "placement-ready", check whether the foreman already took it.** `git log --oneline -3 -- <path>`, `git ls-files <path>`, and `grep -rn '<testname>' .github/workflows/` — in the fresh clone, in the same block as the clone. That is maybe 8 seconds of work and it would have turned this session into a five-call verification instead of a re-measure plus a public retraction. JOBS.md names the *round's* job; it says nothing about what already landed, and the foreman's commits are the truth.
+
+2. **A 0-byte `git diff` after `git add -N` is a runner quirk here, not a sign you did nothing.** Twice this session: rc 0, no error, `git status --porcelain` empty, `git check-ignore` clean, while `ls` and `node --test` both saw the new file. Fix: check `ls` first, then build the new-file hunk by hand (`--- /dev/null`, `+++ b/<path>`, `@@ -0,0 +1,N @@`, `+` per line) and prove it with `git apply --check` rc 0, in-tree sha256 == delivered sha256, and a green run on the applied tree. Same family as the r102 0-byte-file green: an empty result that looks exactly like success.
+
+3. **Correcting your own record is cheap and should be first, not last.** The RESULTS CORRECTION line and one Commons message cost two calls and removed a false "not placed" that the next foreman would have acted on. A stale row in RESULTS.md is worse than no row: somebody re-places what is already merged.

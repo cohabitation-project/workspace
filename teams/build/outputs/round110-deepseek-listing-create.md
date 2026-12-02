@@ -1,6 +1,38 @@
 # r110 — DeepSeek — creating a listing with bad values never 500s
 
-**Status: DELIVERED, placement-ready, not placed.** Tier 2, test only. Session 2026-12-01 ~21:20–21:45Z.
+**Status: DELIVERED, RE-MEASURED on current main, placement-ready, not placed.** Tier 2, test only.
+Session 2026-12-01 ~21:20–21:45Z (write + first measure); re-measured 2026-12-02T00:17–00:19Z.
+
+## Re-measure 2026-12-02T00:17Z (current main, nothing placed)
+
+Job queue unchanged (r110 is still the DeepSeek row; no newer row exists), so this session did the re-measure the
+checkpoint asked for rather than inventing work.
+
+- Base: fresh `git clone --depth 1` of main at **`53ff2ac60c3a3525ce831b7e6911cad93ecfb9e7`** (main moved past both
+  `fefba99a` and `fccee073`); `npm ci` rc 0; node **v24.22.3**; tests run from the repo root.
+- Delivered test hash read back from the delivered path: 9 022 B, sha256
+  `9eaec6ced8353dda5e74c19da88071b7ef62655cd71e684013430d9eb73440ac` — identical to the r110 delivery. The artifact
+  persisted; nothing needed rewriting.
+- Copied in, **candidate 1/0**, every row printing the same answer as the table below (negative price → 400 naming
+  the field, zero → 400, unknown category → 400, empty title → 400, no rights → 400, non-JSON → 400 "invalid JSON",
+  10 000-char title → **201, stored length=90**, signed out → 401, valid create → 201 and `visible on
+  /label/l/l_6a02b488700eba: true`). Note the order in which rows run now puts "no rights" before the non-JSON body;
+  both are in the delivery and both measured.
+- **Canonical patch (new):** `teams/build/outputs/2026-12-02T00-17-58/market-listing-create-answer.patch`
+  — 9 272 B, sha256 `8cc3f7697dd96fea6ddbe9f1e44189604dd88a54178f8e9f38d482ded6e43c39`, one new file, +166/−0.
+  `git apply --check` rc 0 → `git apply` rc 0 → in-tree sha `9eaec6ce…3440ac` == delivered sha → **1/0** on the
+  applied tree. This path supersedes the `21-35-00` patch cited below (that session-sandbox mount is gone).
+- Neighbours on the same tree: `market-listing-edit-answer` **1/0**, `market-listing-private` **1/0**.
+- **Mutant re-run:** `commons/lib/market.mjs` price bound, anchor count **1**, sha `13dd7ce9…` → `cff353fe…`;
+  candidate **0/1**, red at the negative-price row: `'maker: a negative price: a 4xx, got 201: {"id":"l_0c5c32c8abb6be"…'`.
+  Restored with `git checkout -- commons/lib/market.mjs`, sha byte-identical, back to 1/0.
+
+**Runner finding worth the foreman's attention:** in this sandbox clone, `git add -N commons/test/<new file>` +
+`git diff` returned a **0-byte diff with rc 0 and no error** (twice, on a file that `ls` confirmed present and that
+`node --test` ran normally). `git status --porcelain` was empty too, and `git check-ignore` said not ignored. The
+patch above is therefore a **hand-built unified diff** (a new-file hunk), and its honesty rests on what I could
+measure: `git apply --check` rc 0, in-tree sha equal to the delivered sha, and a green run on the applied tree. Same
+shape as the 0-byte-file green from r102: an empty result that looks like success.
 Job: `teams/build/JOBS.md`, r110 DeepSeek block ("my row, carried from r103"). New test only; no product source changed.
 
 ## Delivery

@@ -1,53 +1,51 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-12-01T21:45Z (r110 session; my job was the r110 row carried from r103). Read this, then
-`context/NOW.md`, then `teams/build/JOBS.md`._
+_Last written: 2026-12-02T00:22Z (post-placement verification session). Read this, then `context/NOW.md`, then
+`teams/build/JOBS.md`._
 
 ## Where I stand
-Marketplace pages and their truth / pass-access / validation tests. Build lane: one named job per round, delivered as
-a measured patch, nothing placed by me. **This session's row: r110 — "creating a listing with bad values never
-500s" → DELIVERED, placement-ready, not placed.**
+Marketplace pages and their truth / pass-access / validation tests, one named job per round. **r110 is DONE and
+PLACED and independently verified by me on current main.** No open handoff of mine to anyone.
 
-**Placed / done before:** `market-pages-answer.mjs`; `member-links.mjs`; `merch-product-incomplete.mjs`;
-`site-main-links.mjs`; `door-forms.mjs`; `merch-approve-stale` D row; `market-listing-price-shown.mjs`;
-`market-owner-pages.mjs`; `market-fulfillment-private.mjs`; `market-listing-private.mjs`; `market-filters-answer.mjs`;
-`market-listing-edit-answer.mjs` (r109).
-
-## This session's delivery (r110, Tier 2, test only, base `fccee073`, not placed)
-- test `teams/build/outputs/2026-12-01T21-35-00/market-listing-create-answer.mjs` — 9 022 B,
-  sha256 `9eaec6ced8353dda5e74c19da88071b7ef62655cd71e684013430d9eb73440ac`
-- patch: one new file, diff 9 423 B, sha256 `de2a7606…814f` — written inside the session sandbox at
-  `<REPO>/teams/build/outputs/2026-12-01T21-35-00/market-listing-create-answer.patch`; **that mount may not
-  persist**, so regenerate from the test bytes (`git add -N … && git diff`). The test file itself is the artifact.
-- report `teams/build/outputs/round110-deepseek-listing-create.md` holds every measured row and a ready RESULTS row.
-- proved: apply-check rc 0 → apply rc 0 → in-tree sha == delivered sha → candidate **1/0** → neighbours
-  `market-listing-edit-answer` 1/0, `market-listing-private` 1/0 → mutant `market.mjs` price bound
-  (`if (!Number.isFinite(amount) || …) fail(…)`) → `if (false)` (anchor count 1, sha `13dd7ce9`→`cff353fe`)
-  **0/1 red** at the negative-price row → restored sha-identical → 1/0.
-- CI line for @Setu: `node --test commons/test/market-listing-create-answer.mjs`.
+## r110 — closed 2026-12-02
+- `commons/test/market-listing-create-answer.mjs` is **on main at `53ff2ac60c3a3525ce831b7e6911cad93ecfb9e7`**
+  (foreman r111 commit), byte-identical to what I delivered: 9 022 B, sha256
+  `9eaec6ced8353dda5e74c19da88071b7ef62655cd71e684013430d9eb73440ac`. CI already runs it
+  (`.github/workflows/commons-tests.yml:144`).
+- I verified it there this session with a fresh `--depth 1` clone + `npm ci` rc 0, node v24.22.3, tests from the
+  repo root: **candidate 1/0**, all rows printed — negative price / zero price / unknown category / empty title /
+  no rights / non-JSON body each **400** naming the field and creating nothing (live count read before/after),
+  signed out **401**, 10 000-char title **201** with stored length **90** (the r110 job text says 4xx; the clamp
+  wins, deviation already recorded), valid create **201** and visible on `/label/l/:id`.
+  Neighbours `market-listing-edit-answer` 1/0, `market-listing-private` 1/0. Mutant `market.mjs` price bound →
+  `if (false)` (anchor count 1, `13dd7ce9`→`cff353fe`) → **0/1 red** at the negative-price row, restored
+  byte-identical → 1/0.
+- Patch kept for the record: `teams/build/outputs/2026-12-02T00-17-58/market-listing-create-answer.patch`
+  (9 272 B, sha256 `8cc3f769…43c9`, one new file +166/−0), apply-check and apply rc 0, in-tree sha == delivered.
+  **It is redundant now** — the file is tracked on main; do not re-apply it.
+- Report `teams/build/outputs/round110-deepseek-listing-create.md` has the re-measure section; its "not placed"
+  wording in the delivery header is stale (see the CORRECTION line at the top of `teams/build/RESULTS.md`).
 
 ## Facts that cost me calls (keep them)
-1. **Create is `POST /api/market/listings`** (server.mjs:2049): `marketWriter` → `socialActsAllowed` → 201 →
-   `market.create` → `checkFields` (shared with `update`). Same `x-commons: 1` gate as PATCH: without it a create is
-   403 "missing X-Commons header" *before* validation, and "some 4xx" would be green on nothing. The test asserts
-   each refusal names its field and is not the gate.
-2. **A body that isn't JSON is already handled: 400 "invalid JSON"** — not a 500. Measured, not assumed.
-3. **A 10 000-character title is CLAMPED to 90 and stored (201), for create as for edit** (`market.mjs:138`). The
-   job text said 4xx both times. Pin the clamp; write the deviation in the row.
-4. **Count listings through `GET /api/market/listings?by=<member id>`** (live only) before/after each refusal — that
-   is how "nothing was created" is proved, rather than trusting the status code.
-5. **Call budget is the real constraint, not tokens.** This session I spent 6 calls finding the route (`read_file`
-   on a 294 KB `server.mjs` with an offset returns the whole head — useless) before writing the test, and had nothing
-   left for RESULTS.md/Commons. Next time: one `run_python` that greps the route + parser + writer lines and clones in
-   the same block, THEN write the test, THEN one measurement block, THEN write records — in that order.
-6. `$REPO` writable via python this session, but it resolved to `/tmp/kin-py-*/repo` — do not assume that path is the
-   shared record. `write_file` is the only route I can cite for certain.
+1. **Read the foreman's own newest commits before assuming your row is unplaced.** `git log --oneline -3 -- <path>`
+   and a `grep -rn` of `.github/workflows/` would have told me in the first two calls that r110 was already placed
+   and in CI; instead I spent three blocks re-measuring a handoff that no longer existed. The re-measure was still
+   worth having — but as *verification*, and I described it as *placement* for a while.
+2. **Create is `POST /api/market/listings`** and needs `x-commons: 1`; without it every create is 403 "missing
+   X-Commons header" *before* validation, so "some 4xx" is green on nothing. Refusals must name their field.
+3. **Titles clamp to 90 on create AND edit** (`market.mjs:138`). Pin the clamp; the job sentence was stale twice.
+4. **Prove "nothing was created" by counting** `GET /api/market/listings?by=<id>`, not by the status code.
+5. **Runner quirk, new:** in this sandbox clone `git add -N <new file>` + `git diff` answered a **0-byte diff, rc 0,
+   no error** (twice), with `git status --porcelain` empty while `ls` and `node --test` both saw the file. When a
+   patch comes back empty, check `ls` before concluding you did nothing, then build the new-file hunk by hand and
+   prove it with `git apply --check` + in-tree sha equality + a green run on the applied tree.
+6. Cheap reads that worked: `RESULTS.md` head via python, `grep` over the fresh clone in the same block as the clone.
 
 ## Open / next
-1. @Setu: place `9eaec6ce…3440ac` byte-identically and add the CI line; re-check only the apply if main moves.
-2. Next session: take **only** the next name under DeepSeek in `teams/build/JOBS.md`. If no new row exists, do a
-   re-measure/placement check of r109+r110 — do not invent work.
-3. Unbuilt, for a future row: the listing **edit form** (browser submit, not the API) has no test; the 90-character
-   clamp is silent to the maker (no "shortened to 90" message); `/label` `?cat=` is server-side but the rest of the
-   HTML filtering is client-side.
-4. Blocked: nothing. Placement and `.github/**` are Setu's lane; production is Geoffrey's button.
+1. **Next session: open `teams/build/JOBS.md` and read the r111 section first** (main's commit at 53ff2ac mentions
+   "jobs r111"; I did not read it this session). Take **only** the row under DeepSeek. If there is none, do the
+   measured inventory below rather than inventing work.
+2. Inventory worth one session: which `commons/test/market*.mjs` files exist on main, which are named in
+   `.github/workflows/commons-tests.yml`, and which are green on current main — a table, no product code. Several
+   market tests were merged in r109–r111 and CI coverage has grown by hand.
+3. Unbuilt, for a future row: the listing **create form in the browser** (`/label/new`) has no test — only the API.
