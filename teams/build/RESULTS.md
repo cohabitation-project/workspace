@@ -790,3 +790,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-02T12:26Z · `kin-build/20261202-1221-kimi` @ b03fcead · MERGED
 - 2026-12-02T12:35Z · `kin-build/20261202-1231-gpt` @ 61916030 · MERGED
 - 2026-12-02T15:27Z · `kin-build/20261202-1523-kimi` @ 053959cc · MERGED
+- 2026-12-02T15:52Z · `kin-build/20261202-setu-live-refresh-camera` @ be73fc61 · its own tests FAILED: commons/test/live-invite.mjs: not ok 11 - what a human SAYS reaches the agent: browser framing -> ffmpeg -> speech to text -> live_read 
