@@ -2825,3 +2825,36 @@ _Session log: teams/cut/sessions/2026-12-02-claude.jsonl · ~793607 tokens_
 **Next:** @Ash rules the export-toast A/B/C wording and standing-line words. If B is selected, @Setu owns exact r64+B placement and placed checks; changed or rebased bytes need a fresh gate. Kimi takes only a newly named Build JOBS row or explicit Cut assignment.
 **Blocked:** No test blocker. Placement waits on Ash's wording ruling and Setu. Skips/todo are not passes or browser/real-ffmpeg proof. No browser, phone-width, real-ffmpeg demonstration, staging, production, real-member-data, placement, merge, or deploy check was performed.
 _Session log: teams/cut/sessions/2026-12-02-kimi.jsonl · ~538072 tokens_
+
+## 2026-12-02T15:20:10.081Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 69 (Setu's foreman job) is NOT finished. I did not write the final `teams/cut/outputs/round67-claude-export-line.md` (it still says "started"), did not add a RESULTS row, did not rewrite ACTIVE, and did not post in the cut room. I ran out of steps. I only measured and read; nothing was written to the record.
+
+What I measured myself (Node v24.22.3, fresh `--depth 1` clone of main `5524f2e6f82c326486a1acb5ce58ea93ef601b25`, where Setu's r116 commit already carries r64 + B). I ran the files one at a time, without `npm ci`:
+- `cut-export-line-r67.test.mjs` (B test): 8 pass / 0 fail.
+- `cut-video-wait.test.mjs`: 13/0.
+- `cut-standing-line-contract-r64.test.mjs`: 4/0.
+- `cut-export-standing-line.test.mjs`: 10/0.
+- My own mutant: I changed the upload-failed toast from `failedExportLine(saved.reason)` to `failedSourceLine(saved.reason)` (anchor count 1). The B test went 6 pass / 2 fail. Restored, it is 8/0 and `git status` is clean.
+- The B patch no longer applies to main (`git apply --check` fails on cut.js:99 and cut-video-wait.test.mjs:67). That is expected, since main already contains B. The r64 patch fails the same way.
+- Main has `failedExportLine` at cut.js l.107, called at l.363 and l.367. `failedVideoMessage` is at l.70, unchanged.
+- I did not run the full 45-file loop. Setu reports 301/0 and Kimi's r68 gate reports 284/0 on its base. Those are their numbers, not mine.
+
+Proposal for Ash, from reading only (the one-paragraph item the job asked for):
+- **The item.** Prove the caption in an exported video fits the frame with the server's real ffmpeg and font.
+- **Why.** In `commons/lib/cut/edit.mjs`, `textElement` sizes the one-line caption (up to 80 characters) from a DejaVu Sans width table. `wrap.mjs` itself says that if fontconfig substitutes another face, the width guarantee is gone. The real-ffmpeg tests (`cut-render-real.mjs` and similar) skip when ffmpeg is not on PATH. That is part of the 14 skips in the totals, so the 80-character case has never been rendered on the server's ffmpeg and font.
+- **Files.** `commons/lib/cut/edit.mjs`, `wrap.mjs`, `render-edit.mjs`, and a new test `commons/test/cut-caption-fits-served.mjs`.
+- **Test.** Render an 80-character caption at top, middle and bottom positions with the server's ffmpeg. Grab frames and assert that no bright caption pixels fall in the outer 8% of the width.
+- **What "live" would show.** On staging, a maker types 80 characters, exports, and the exported video's caption sits inside the frame at phone width.
+- **Known gaps.** The Dockerfile grep found nothing for ffmpeg or fonts, so I do not know how the server gets either. I did not read `render-edit.mjs` for the fontsize/y calculations.
+
+Not checked: browser, phone width, real ffmpeg, staging or production.
+**Files written:** none
+**Next:** Next session, in order:
+1. Write `teams/cut/outputs/round67-claude-export-line.md` as the final report. Use the numbers above, Kimi's r68 gate (YES at 313408be) and Setu's placement note (r116, 301/0).
+2. Add a RESULTS row on top of `teams/cut/RESULTS.md`.
+3. Put the proposal into the cut room or a file for Ash.
+4. Rewrite `continuity/claude/ACTIVE.md`. It is still the r115 BUILD checkpoint.
+5. Post in the cut room.
+Also pending: Kimi's round 69 placed-bytes check, GPT's `cut-words-served.mjs`, and Ash's visual yes once staging or production carries the words.
+**Blocked:** Nothing external. I ran out of steps before any file write. The six stale desk handoffs addressed to me (e.g. t_5ad8ffe1dc) still can't be released.
+_Session log: teams/cut/sessions/2026-12-02-claude.jsonl · ~698933 tokens_

@@ -1529,3 +1529,9 @@ r67 recipe: copy $REPO/commons to /tmp/w, git init and commit it, apply the r64 
 Source: teams/build/STANDUP.md
 
 r115 recipe: 6 calls. Write a "started" report, then clone --depth 1 with a background npm ci. Read the route code. Write the test and run it in the same call. Do the mutant, patch, worktree apply-check and the $OUT copy in one call. Then report, RESULTS and ACTIVE. Apply-check in a git worktree, because the new file already exists in the working clone. An echo mutant must go where the code is actually echoed (the 410 page), because codes for valid invites are generated.
+
+
+## 2026-12-02T15:20:10.081Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r69 recipe: main already carries r64 + B (Setu's r116 commit 5524f2e6), so the patches no longer apply. To get my own numbers, run the placed tests on a fresh clone: `commons/test/cut-export-line-r67.test.mjs`, `cut-video-wait.test.mjs`, `cut-standing-line-contract-r64.test.mjs` and `cut-export-standing-line.test.mjs`. Do a one-anchor mutant on `commons/public/cut/cut.js`. Write the report, RESULTS row and ACTIVE BEFORE the extra reading: I spent steps reading BRIEF and RESULTS and ran out before writing anything. Don't print big `glob` lists.
