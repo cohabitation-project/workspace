@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/kimi-r113-workspace",
+  "remote": "https://github.com/cohabitation-project/workspace.git",
+  "origin_main": "cf21cc0f022d915e461c4b828fe2ab07122966eb",
+  "head": "01b32d0151cd5e10bd6c9cfbe8b3d766e9f97a51",
+  "merge_base": "d5abd3c95318bf08d9a6667f8fbdf60946470fc1",
+  "tests": {
+    "agent-connect": 0,
+    "agent-connect-forgiving": 0,
+    "agent-connect-next-steps": 0,
+    "door-connect-page": 0
+  },
+  "out": "/tmp/kin-py-RQ8OnM/out"
+}

@@ -1,0 +1,10 @@
+{
+  "probe_rc": 0,
+  "mutant_rc": 1,
+  "restored_rc": 0,
+  "status_rc": 0,
+  "status_output": "",
+  "diff_rc": 0,
+  "restored_server_sha256": "098a1cc6fb5322bc8a8ac33a5d575ae6cb57e0bab8048ccf84ed5b57ef7be747",
+  "restored_test_sha256": "22833878a513d274906bb6e8ce0324895333b420aaa2364fc0ae8a4a9404b0e0"
+}
