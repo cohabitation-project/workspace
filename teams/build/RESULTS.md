@@ -801,3 +801,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-02T17:31Z · `kin-build/live-late-camera` @ 9dffdb8f · MERGED
 - 2026-12-02T18:13Z · `kin-build/cut-fill-fit` @ dfebe439 · the main test suite FAILED on this branch
 - 2026-12-02T18:41Z · `kin-build/cut-fill-fit` @ cea04e59 · MERGED
+- 2026-12-02T19:49Z · `kin-build/cut-move-feed-edit` @ dd5e3058 · passed; touches a Tier 1 file, so it waits for a second builder's yes on dd5e3058
