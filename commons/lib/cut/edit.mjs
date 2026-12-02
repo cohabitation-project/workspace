@@ -5,7 +5,8 @@
 //     { trimStart, trimEnd,            seconds into the SOURCE video
 //       text?: { body, y },            one line, y = pixel offset from the frame centre on a 1080x1920 frame
 //       music?: { id, volume },        volume 0..1
-//       coverSec }                     seconds into the SOURCE video, inside the trimmed range
+//       coverSec,                      seconds into the SOURCE video, inside the trimmed range
+//       fit? }                         "fit" (whole picture, bars; the default) or "fill" (crop to fill 9:16)
 //   returns the `tracks` object buildRenderPlan() takes: { main, overlay, audio }, integer ticks (120,000/s).
 //
 // Refusals (RangeError/TypeError with a plain message; the route turns them into a 400):
@@ -83,6 +84,15 @@ function textElement(body, y, { durationTicks, width, height }) {
 	};
 }
 
+// fit: how a video that is not phone-shaped meets the 9:16 frame (Geoffrey, 2026-11-25: a TikTok-like feed).
+//   "fit" (default): the whole picture, with bars.  "fill": crop the middle to fill the frame, no bars.
+export const FRAME_MODES = Object.freeze(["fit", "fill"]);
+function frameMode(v) {
+	if (v === undefined || v === null || v === "") return "fit";
+	if (!FRAME_MODES.includes(v)) throw makerRefusal(RangeError, `fit must be "fit" or "fill", got ${JSON.stringify(String(v)).slice(0, 40)}`);
+	return v;
+}
+
 export function editToTracks(edit, { durationSec, width = 1080, height = 1920, videoSrc = "main-video", musicSrc } = {}) {
 	if (!edit || typeof edit !== "object" || Array.isArray(edit)) throw makerRefusal(TypeError, "edit must be an object");
 	finite("durationSec", durationSec, false); // the stored length: a server value, not the maker's
@@ -110,7 +120,7 @@ export function editToTracks(edit, { durationSec, width = 1080, height = 1920, v
 				duration: durationTicks,
 				trimStart: startTick,
 				sourceDuration: ticks(durationSec),
-				params: { src: videoSrc },
+				params: { src: videoSrc, fit: frameMode(edit.fit) },
 			}],
 		},
 		audio: [],

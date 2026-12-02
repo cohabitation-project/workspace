@@ -201,7 +201,9 @@ export function buildRenderPlan({ tracks, sources = {}, width = 1080, height = 1
 		chains.push(
 			`[${n}:v]trim=start=${secs(trimStart)}:end=${secs(trimEnd)},${setpts},trim=end=${d},` +
 			(fx.length ? `${fx.join(",")},` : "") +
-			`scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,` +
+			(clip.params.fit === "fill"
+				? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},` // fill: no bars
+				: `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,`) +
 			`setsar=1,fps=${fps},format=yuv420p[v${i}]`,
 		);
 		if (sources[clip.params.src]?.hasAudio === false) {

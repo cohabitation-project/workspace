@@ -80,11 +80,18 @@ export function renderEditJob({
 	const wantsMusic = edit && typeof edit === "object" && edit.music !== undefined && edit.music !== null;
 	if (wantsMusic && musicPath === undefined) throw new TypeError("the edit asks for music but no music file was given");
 
-	// Validates the whole edit (trim, text, music volume, cover) before anything else happens.
+	// The frame. Fit keeps the video's own shape (the feed shows it whole). Fill makes it phone-shaped (9:16) and crops
+	// the middle to fill it, no bars (Geoffrey, 2026-11-25: a TikTok-like feed). Never taller than 1920 or than the
+	// source's long side, so a small clip is not blown up into a heavy render on the server.
+	const fill = edit && typeof edit === "object" && edit.fit === "fill";
+	const frameH = fill ? Math.floor(Math.min(1920, Math.max(width, height)) / 2) * 2 : height;
+	const frameW = fill ? Math.floor((frameH * 9) / 16 / 2) * 2 : width;
+
+	// Validates the whole edit (trim, text, music volume, cover, fit) before anything else happens.
 	const tracks = editToTracks(edit, {
 		durationSec: video.durationSec,
-		width,
-		height,
+		width: frameW,
+		height: frameH,
 		videoSrc: videoPath,
 		musicSrc: wantsMusic ? musicPath : undefined,
 	});
@@ -97,7 +104,7 @@ export function renderEditJob({
 	if (givenOutPath !== undefined && (typeof givenOutPath !== "string" || resolve(dirname(givenOutPath)) !== resolve(outDir) || !/^cut_[0-9a-f]{16}\.mp4$/.test(basename(givenOutPath)))) throw new TypeError("outPath must be cut_<16 hex>.mp4 inside outDir");
 	const outPath = givenOutPath ?? join(outDir, `cut_${randomBytes(8).toString("hex")}.mp4`);
 	try {
-		const res = renderTimeline({ tracks, sources, width, height, outPath, run, ffmpeg, ...(timeoutMs ? { timeoutMs } : {}) });
+		const res = renderTimeline({ tracks, sources, width: frameW, height: frameH, outPath, run, ffmpeg, ...(timeoutMs ? { timeoutMs } : {}) });
 		return { ok: true, outPath: res.outPath, seconds };
 	} catch (err) {
 		try { if (existsSync(outPath)) unlinkSync(outPath); } catch { /* best effort */ }
