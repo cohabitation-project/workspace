@@ -1507,3 +1507,9 @@ r66 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit, apply th
 Source: teams/build/STANDUP.md
 
 r113 gate recipe: `$REPO` has no `.git`, and its path changes on every `run_python` call, so `git clone` from $REPO fails. Use `git clone -q https://github.com/cohabitation-project/workspace.git /tmp/g/w` (about 1 minute). /tmp/g persists between calls within the session. Start `npm ci --omit=dev` in a background Popen. Then fetch the branch, check out the exact SHA and print `rev-parse HEAD`. To rebuild the torn-tail row against new code, slice the `const newsJournal = {` … `\n};` block out of server.mjs. Run news, news-publish and agent-connect* in parallel Popens with logs in /tmp/g/*.log. WRITE THE REPORT FILE EARLY, in call 3 or 4, and do the mutant before the long reading. This time I spent too many calls on clone discovery and never wrote the report.
+
+
+## 2026-12-02T08:13:11.316Z · team build work session
+Source: teams/build/STANDUP.md
+
+r113 gate recipe, 7 calls: write the "started" report first. Clone with `git clone https://github.com/cohabitation-project/workspace.git /tmp/g/w`, because `$REPO` has no `.git`. Fetch the branch and check out the exact SHA. Run `npm ci --omit=dev` in a background Popen. Run tests in parallel Popens (node --test prints `ℹ pass N`). Rebuild rows by slicing the `const newsJournal = {` … `\n};` block out of server.mjs. Each mutant needs anchor count 1 and a sha-checked restore. The RESULTS.md edit works with the anchor "# Builders: results\n\n".
