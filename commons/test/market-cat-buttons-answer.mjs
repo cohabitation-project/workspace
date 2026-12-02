@@ -1,4 +1,4 @@
-// Round 109 Gemini — Category button check for every category.
+// Round 111 Gemini — Category button check for every category.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,9 +44,15 @@ test('category list your work buttons answer correctly', async () => {
     for (const cat of cats) {
         const resp = await fetch(`${B}/label?cat=${cat}`);
         const html = await resp.text();
-        const signup = html.includes('href="/signup"');
-        console.log(`guest ${cat}: signup_btn=${signup} status=${resp.status}`);
+        assert.equal(resp.status, 200, `guest ${cat} status should be 200`);
+        assert.ok(html.includes('href="/signup"'), `guest ${cat} should have signup link`);
+        console.log(`guest ${cat}: pass`);
     }
+    
+    // Check signup page
+    const signupResp = await fetch(`${B}/signup`);
+    assert.equal(signupResp.status, 200, `signup page should be 200`);
+    console.log(`signup page: pass`);
 
     // Check for signed-in user
     for (const cat of cats) {

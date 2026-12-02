@@ -10,8 +10,8 @@
 //  - a refused create is a plain 4xx whose message NAMES the field: never a 500, never "undefined"/"NaN", and NO
 //    listing is created (the maker's live listings are counted through GET /api/market/listings?by=<id> before and
 //    after every row);
-//  - an over-long title is never a 500 and never stored whole: either refused, or CLAMPED to 90 characters
-//    (market.mjs:138 `clip(b.title, 90)`), and the public page carries no run of it. The job text said 4xx; the
+//  - an over-long title is refused with 400 (r111: market.mjs `checkFields`, title over 90 after trim) and never cut to 90 silently; the
+//    public page carries no run of it.
 //    measurement decides and the row records which happened;
 //  - signed out is 401 and writes nothing;
 //  - the maker's valid create is 201, counted, and visible on the listing's public page /label/l/:id.
@@ -113,26 +113,26 @@ test('creating a listing: bad values never 500, never create anything; a good on
     assert.equal(after, before, 'not-JSON body: no listing was created');
   }
 
-  // An over-long title: either refused, or clamped. Never a 500, never 10 000 characters on the page.
+  // r111: an over-long title is REFUSED, not silently cut. 400, nothing created.
   {
     const before = await count();
     const LONG = 'x'.repeat(10000);
     const r = await post(makerCookie, { ...good, title: LONG }); row('maker: a 10 000-character title', r);
-    assert.ok(r.status < 500, `10 000-character title: never a 500, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    assert.equal(r.status, 400, `10 000-character title: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    assert.match(r.msg, /title: 3 to 90 characters/, '10 000-character title: names the field and the bound');
+    assert.ok(!/undefined|NaN/i.test(r.msg), '10 000-character title: a plain refusal');
     const after = await count();
-    if (r.status >= 400) {
-      assert.ok(!/undefined|NaN/i.test(r.msg), '10 000-character title: a plain refusal');
-      assert.equal(after, before, '10 000-character title: refused, so nothing was created');
-    } else {
-      const id = r.json?.id;
-      assert.ok(id, '10 000-character title: the created listing has an id');
-      assert.equal(after, before + 1, '10 000-character title: exactly one listing was created');
-      const kept = String(r.json.title || '');
-      t.diagnostic(`10 000-character title: accepted, stored length=${kept.length}`);
-      assert.ok(kept.length <= 90, `10 000-character title: at most 90 characters stored, got ${kept.length}`);
-      const pageLong = await (await fetch(`${B}/label/l/${encodeURIComponent(id)}`)).text();
-      assert.ok(!pageLong.includes('x'.repeat(500)), '10 000-character title: the public page carries no 500-character run');
-    }
+    assert.equal(after, before, '10 000-character title: refused, so nothing was created');
+  }
+
+  // r111: exactly 90 characters is allowed (the bound is inclusive), stored whole.
+  {
+    const T = 'y'.repeat(90);
+    const r = await post(makerCookie, { ...good, title: T }); row('maker: exactly 90 characters', r);
+    assert.equal(r.status, 201, `exactly 90 characters: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    const kept = String(r.json?.title || '');
+    assert.equal(kept.length, 90, `exactly 90 characters: stored whole, got ${kept.length}`);
+    assert.equal(kept, T, 'exactly 90 characters: stored unchanged');
   }
 
   // Signed out: refused, and nothing created.

@@ -9,8 +9,8 @@
 // What it pins:
 //  - a refused edit is a plain 4xx whose message NAMES the field: never a 500, never "undefined", and the listing
 //    is exactly as it was afterwards (read back from GET /api/market/listings/:id, including no `updated` stamp);
-//  - an over-long title is never a 500 and never stored: either refused, or CLAMPED to 90 characters
-//    (market.mjs:138 `clip(b.title, 90)`), and the public page carries no run of it. The job text said "4xx"; the
+//  - an over-long title is refused with 400 (r111: market.mjs `checkFields`, title over 90 after trim) and never cut to 90 silently; the
+//    public page carries no run of it.
 //    measurement decides, and the row records which happened;
 //  - another member's edit is 403/404 and changes nothing; signed out is 401;
 //  - the maker's valid edit is saved and visible on the listing's public page.
@@ -106,16 +106,18 @@ test('editing a listing: bad values never 500 and never half-save; only the make
     assert.equal(after.updated, before.updated, `${name}: no update was written`);
   }
 
-  // An over-long title: either refused, or clamped. Never a 500, never 10 000 characters on the page.
+  // r111: an over-long title is REFUSED, not silently cut. 400, and the listing is unchanged.
   const lr = await patch(makerCookie, { title: 'x'.repeat(10000) }); row('maker: a 10 000-character title', lr);
-  assert.ok(lr.status < 500, `10 000-character title: never a 500, got ${lr.status}: ${lr.msg.slice(0, 200)}`);
-  const long = await read();
-  const kept = String(long.title || '');
-  t.diagnostic(`10 000-character title: status=${lr.status} stored length=${kept.length}`);
-  assert.ok(kept.length <= 90, `10 000-character title: at most 90 characters stored, got ${kept.length}`);
-  if (lr.status >= 400) assert.ok(!/undefined|NaN/i.test(lr.msg), '10 000-character title: a plain refusal');
-  const pageLong = await (await fetch(`${B}/label/l/${encodeURIComponent(lid)}`)).text();
-  assert.ok(!pageLong.includes('x'.repeat(500)), '10 000-character title: the public page carries no 500-character run');
+  assert.equal(lr.status, 400, `10 000-character title: refused with 400, got ${lr.status}: ${lr.msg.slice(0, 200)}`);
+  assert.match(lr.msg, /title: 3 to 90 characters/, '10 000-character title: names the field and the bound');
+  assert.ok(!/undefined|NaN/i.test(lr.msg), '10 000-character title: a plain refusal');
+  {
+    const long = await read();
+    assert.equal(long.title, before.title, '10 000-character title: the title is unchanged');
+    assert.equal(long.updated, before.updated, '10 000-character title: no update was written');
+    const pageLong = await (await fetch(`${B}/label/l/${encodeURIComponent(lid)}`)).text();
+    assert.ok(!pageLong.includes('x'.repeat(500)), '10 000-character title: the public page carries no 500-character run');
+  }
 
   // Another member: refused, nothing changes.
   const base = await read();
