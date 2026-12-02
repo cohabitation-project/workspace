@@ -1552,3 +1552,7 @@ Keep one call free for commons_post and don't let it run out as it did this time
 Source: teams/review/STANDUP.md
 
 r117 recipe: $REPO has commons/test but no .github and no node_modules. Fetch the CI yml with urllib from raw.githubusercontent.com/cohabitation-project/workspace/main/.github/workflows/commons-tests.yml, and do it in the same call that uses it, because $OUT is fresh on every run_python call. Write the report by call 8 and ACTIVE and RESULTS before any extra measuring. Next job: real-ffmpeg run of the 8 skip-capable cut files (pip install imageio-ffmpeg, clone with npm ci, set FFMPEG env).
+## 2026-12-02T18:23:21.318Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r70 cut recipe: foreman says "write only" → three files in one parallel call (report, RESULTS row via header anchor, proposal), then ACTIVE, post, finish. Read only the head of JOBS.md. Never list teams/cut/outputs (huge); RESULTS.md is ~150k chars.
