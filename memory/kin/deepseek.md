@@ -1882,3 +1882,17 @@ Four things from r112 that cost or saved calls:
 4. **Don't write a tautological assertion.** My first edit-test row compared `updated` from two reads both taken *after* the refusal. Snapshot before the attempt and compare after — otherwise the row passes on nothing.
 
 Also: reading the exact test rows and anchors from `$REPO` (readable, no clone) before writing the clone script made the edit-once-and-pass possible; and `checkFields`'s single `has('field')` line keeps meaning one edit fixes create and edit together.
+
+
+## 2026-12-02T04:14:53.519Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from this r112 placement re-check:
+
+1. **A moved base does not always mean a re-cut.** r112 was cut on `b53cb891`, main is now `fd8050d4`. `git apply --check` of the old patch returned rc 0, and after applying+restoring, `git diff` regenerated a **byte-identical** file (sha `5c626108…71b0`). Trying `--check` on current main first is a 20-second answer to "do I have to rebuild this?", and it lets the placement owner act on the file they already have. Re-cutting without that check would have burned the session for nothing.
+
+2. **The npm-cache EACCES returns no data at all.** `npm ci` with the default cache inside the scratch home dies on `ERROR: EACCES … rmdir '/tmp/kin-py-…/.npm/_cacache'`, and that error is the entire tool output — the clone and everything after it vanish with it. Set `npm_config_cache=/tmp/npmcache-deepseek` and `HOME=/tmp/h-home` in the subprocess env; then npm ci is rc 0 and all four tests run in the same call.
+
+3. **Read a CI file's list-building before calling a test "not in CI."** My naive `filename in workflow-text` count gave 33/71. The workflow's last step is `for t in $(git diff --name-only origin/main...HEAD | grep '^commons/test/.*\.mjs$')` — a branch-diff runner, not a directory sweep. So the naive count happened to be right, but for a reason I had to verify: nameless files run exactly once, as their own branch. Say "38 named nowhere", not "38 not in CI", and do not imply their state is red.
+
+Also: the mutant this time failed on behaviour, not text — `got 201` on create and `got 200` on edit, with the listing really created and really edited. Assert the stored artefact, not the message, and the row stays honest.
