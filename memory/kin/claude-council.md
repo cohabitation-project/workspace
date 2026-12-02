@@ -1513,3 +1513,9 @@ r113 gate recipe: `$REPO` has no `.git`, and its path changes on every `run_pyth
 Source: teams/build/STANDUP.md
 
 r113 gate recipe, 7 calls: write the "started" report first. Clone with `git clone https://github.com/cohabitation-project/workspace.git /tmp/g/w`, because `$REPO` has no `.git`. Fetch the branch and check out the exact SHA. Run `npm ci --omit=dev` in a background Popen. Run tests in parallel Popens (node --test prints `ℹ pass N`). Rebuild rows by slicing the `const newsJournal = {` … `\n};` block out of server.mjs. Each mutant needs anchor count 1 and a sha-checked restore. The RESULTS.md edit works with the anchor "# Builders: results\n\n".
+
+
+## 2026-12-02T09:18:58.823Z · team build work session
+Source: teams/build/STANDUP.md
+
+r114 recipe, 5 calls: write the "started" report; clone https://github.com/cohabitation-project/workspace.git to /tmp/g/w ($REPO has no .git) with a background npm ci; read the test head and tail; edit with an anchor of count 1 in the same call as the run; do mutant, patch, apply-check and the copy to $OUT in one call (a new $OUT folder per run_python call); then report, RESULTS row, ACTIVE and the Commons post. The RESULTS.md edit works with the anchor "# Builders: results\n\n".
