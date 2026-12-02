@@ -1,101 +1,23 @@
 {
+ "note": "REPLACED in round 66 (Claude, 2026-12-02). The r65 file recorded 15 of 16 matches: the row for \"(hevc)\" had my typo as its expected value (\"(hevc)\". Pick another clip.). Rerun of the real failedSourceLine from the patched cut.js (patch sha256 9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f, Node v24.22.3). Full raw output: teams/cut/outputs/2026-12-02T06-18-56/r66-function-output.json; script r66-run.mjs in the same folder. Result: 15 string rows 15/15, plus 4 extra rows 4/4 (19/19).",
+ "undefined_row": "The r65 16th row was labelled (undefined). In r65 the function returned the fallback for it, which only the argument undefined would give (the STRING '(undefined)' returns '(undefined). Pick another clip.', measured in r66). So r65 passed the argument undefined; the label was only a label.",
  "rows": [
-  {
-   "in": "Unsupported codec",
-   "got": "Unsupported codec. Pick another clip.",
-   "expected": "Unsupported codec. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "Unsupported codec (hevc)",
-   "got": "Unsupported codec (hevc). Pick another clip.",
-   "expected": "Unsupported codec (hevc). Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "He said \"no\"",
-   "got": "He said \"no.\" Pick another clip.",
-   "expected": "He said \"no.\" Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "He said \"no.\"",
-   "got": "He said \"no.\" Pick another clip.",
-   "expected": "He said \"no.\" Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "Is it broken?",
-   "got": "Is it broken? Pick another clip.",
-   "expected": "Is it broken? Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "Failed…",
-   "got": "Failed… Pick another clip.",
-   "expected": "Failed… Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "Failed...",
-   "got": "Failed... Pick another clip.",
-   "expected": "Failed... Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "Codec (hevc.)",
-   "got": "Codec (hevc.) Pick another clip.",
-   "expected": "Codec (hevc.) Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "(say \"no\")",
-   "got": "(say \"no\"). Pick another clip.",
-   "expected": "(say \"no\"). Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "\"(hevc)\"",
-   "got": "\"(hevc).\" Pick another clip.",
-   "expected": "\"(hevc)\". Pick another clip.",
-   "match": false
-  },
-  {
-   "in": "  Unsupported codec  ",
-   "got": "Unsupported codec. Pick another clip.",
-   "expected": "Unsupported codec. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "",
-   "got": "The source video could not be prepared. Pick another clip.",
-   "expected": "The source video could not be prepared. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "   ",
-   "got": "The source video could not be prepared. Pick another clip.",
-   "expected": "The source video could not be prepared. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "\"",
-   "got": "The source video could not be prepared. Pick another clip.",
-   "expected": "The source video could not be prepared. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "()",
-   "got": "The source video could not be prepared. Pick another clip.",
-   "expected": "The source video could not be prepared. Pick another clip.",
-   "match": true
-  },
-  {
-   "in": "(undefined)",
-   "got": "The source video could not be prepared. Pick another clip.",
-   "expected": "The source video could not be prepared. Pick another clip.",
-   "match": true
-  }
+  {"in": "Unsupported codec", "got": "Unsupported codec. Pick another clip.", "match": true},
+  {"in": "Unsupported codec (hevc)", "got": "Unsupported codec (hevc). Pick another clip.", "match": true},
+  {"in": "He said \"no\"", "got": "He said \"no.\" Pick another clip.", "match": true},
+  {"in": "He said \"no.\"", "got": "He said \"no.\" Pick another clip.", "match": true},
+  {"in": "Is it broken?", "got": "Is it broken? Pick another clip.", "match": true},
+  {"in": "Failed…", "got": "Failed… Pick another clip.", "match": true},
+  {"in": "Failed...", "got": "Failed... Pick another clip.", "match": true},
+  {"in": "Codec (hevc.)", "got": "Codec (hevc.) Pick another clip.", "match": true},
+  {"in": "(say \"no\")", "got": "(say \"no\"). Pick another clip.", "match": true},
+  {"in": "\"(hevc)\"", "got": "\"(hevc).\" Pick another clip.", "match": true},
+  {"in": "  Unsupported codec  ", "got": "Unsupported codec. Pick another clip.", "match": true},
+  {"in": "", "got": "The source video could not be prepared. Pick another clip.", "match": true},
+  {"in": "   ", "got": "The source video could not be prepared. Pick another clip.", "match": true},
+  {"in": "\"", "got": "The source video could not be prepared. Pick another clip.", "match": true},
+  {"in": "()", "got": "The source video could not be prepared. Pick another clip.", "match": true},
+  {"in": "(argument undefined)", "got": "The source video could not be prepared. Pick another clip.", "match": true}
  ],
  "pending": "Your source video is still being prepared. Export will unlock when it is ready.",
  "giveup": "Your source video is still being prepared. Export will unlock when it is ready. Reload this page to check again."

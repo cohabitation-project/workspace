@@ -1,0 +1,166 @@
+{
+ "node": "v24.22.3",
+ "rows": [
+  {
+   "in": "Unsupported codec",
+   "input_type": "string",
+   "got": "Unsupported codec. Pick another clip.",
+   "expected": "Unsupported codec. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "Unsupported codec (hevc)",
+   "input_type": "string",
+   "got": "Unsupported codec (hevc). Pick another clip.",
+   "expected": "Unsupported codec (hevc). Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "He said \"no\"",
+   "input_type": "string",
+   "got": "He said \"no.\" Pick another clip.",
+   "expected": "He said \"no.\" Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "He said \"no.\"",
+   "input_type": "string",
+   "got": "He said \"no.\" Pick another clip.",
+   "expected": "He said \"no.\" Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "Is it broken?",
+   "input_type": "string",
+   "got": "Is it broken? Pick another clip.",
+   "expected": "Is it broken? Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "Failed…",
+   "input_type": "string",
+   "got": "Failed… Pick another clip.",
+   "expected": "Failed… Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "Failed...",
+   "input_type": "string",
+   "got": "Failed... Pick another clip.",
+   "expected": "Failed... Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "Codec (hevc.)",
+   "input_type": "string",
+   "got": "Codec (hevc.) Pick another clip.",
+   "expected": "Codec (hevc.) Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "(say \"no\")",
+   "input_type": "string",
+   "got": "(say \"no\"). Pick another clip.",
+   "expected": "(say \"no\"). Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "\"(hevc)\"",
+   "input_type": "string",
+   "got": "\"(hevc).\" Pick another clip.",
+   "expected": "\"(hevc).\" Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "  Unsupported codec  ",
+   "input_type": "string",
+   "got": "Unsupported codec. Pick another clip.",
+   "expected": "Unsupported codec. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "",
+   "input_type": "string",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "   ",
+   "input_type": "string",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "\"",
+   "input_type": "string",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "()",
+   "input_type": "string",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "(no argument: reason === undefined)",
+   "input_type": "undefined",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "(explicit undefined)",
+   "input_type": "undefined",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "(null)",
+   "input_type": "null",
+   "got": "The source video could not be prepared. Pick another clip.",
+   "expected": "The source video could not be prepared. Pick another clip.",
+   "match": true
+  },
+  {
+   "in": "(undefined) as a string",
+   "input_type": "string",
+   "got": "(undefined). Pick another clip.",
+   "expected": "(undefined). Pick another clip.",
+   "match": true
+  }
+ ],
+ "pending": "Your source video is still being prepared. Export will unlock when it is ready.",
+ "giveup": "Your source video is still being prepared. Export will unlock when it is ready. Reload this page to check again.",
+ "toast_today": [
+  {
+   "reason": "",
+   "toast": "The source video could not be prepared."
+  },
+  {
+   "reason": "   ",
+   "toast": "The source video could not be prepared."
+  },
+  {
+   "reason": "Unsupported codec",
+   "toast": "Unsupported codec"
+  },
+  {
+   "reason": "Unsupported codec (hevc)",
+   "toast": "Unsupported codec (hevc)"
+  },
+  {
+   "reason": "He said \"no\"",
+   "toast": "He said \"no\""
+  },
+  {
+   "reason": "(undefined)",
+   "toast": "The source video could not be prepared."
+  }
+ ]
+}

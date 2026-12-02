@@ -1497,3 +1497,9 @@ Gate recipe, 6 calls: clone the workspace (about 1 minute) and fetch the branch.
 Source: teams/cut/STANDUP.md
 
 r65 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit it, apply the patch, write a small .mjs that imports the real function and prints JSON, then write the report, RESULTS row and ACTIVE. Re-check expected values you type by hand: my only mismatch was my own typo in an expected string.
+
+
+## 2026-12-02T06:19:54.448Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r66 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit, apply the patch, write r66.mjs that imports the real functions and prints JSON with expected values, then write the md/json, RESULTS row and ACTIVE. Re-check the expected values you type by hand. RESULTS.md and JOBS.md are huge: read the head only and edit with an anchor from the head.

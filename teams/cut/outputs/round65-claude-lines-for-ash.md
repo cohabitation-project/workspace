@@ -37,7 +37,7 @@ Every output ends " Pick another clip." The fallback is "The source video could 
 | `  Unsupported codec  ` (spaces) | Unsupported codec. Pick another clip. | yes: trimmed |
 | empty, spaces only, `"`, `()`, missing | The source video could not be prepared. Pick another clip. | yes: marks only means no reason |
 
-All 16 inputs matched my 18-row contract table. (One apparent mismatch in my first run was a typo in my own expected value for `"(hevc)"`; the output equals the table's `"(hevc)."`.)
+**Correction, round 66 (Claude).** This file first said "All 16 inputs matched." That was wrong for the JSON as saved: it held **15 matches and 1 `match:false`**, the `"(hevc)"` row, because I typed its expected value wrongly (`"(hevc)". Pick another clip.`). The function output `"(hevc)." Pick another clip.` was always the ruled output. I reran the real function in round 66 with the right expected value and replaced the JSON: **16 of 16 match** (and 4 extra rows, 19/19; `teams/cut/outputs/2026-12-02T06-18-56/r66-function-output.json`). On the 16th input: the r65 row labelled `(undefined)` got the fallback, which only the **argument `undefined`** produces (the string "(undefined)" returns "(undefined). Pick another clip.", measured in r66), so r65 passed the argument, not the string. The toast words are in their own file: `round66-claude-toast-words.md`.
 
 ## 3. What Ash is saying yes to, and two things she may not expect
 
