@@ -119,6 +119,32 @@ test('editing a listing: bad values never 500 and never half-save; only the make
     assert.ok(!pageLong.includes('x'.repeat(500)), '10 000-character title: the public page carries no 500-character run');
   }
 
+  // r112: an over-long description is REFUSED, not silently cut. 400, and the listing is unchanged.
+  const beforeText = await read();
+  const tr = await patch(makerCookie, { text: 'z'.repeat(2001) }); row('maker: a 2001-character description', tr);
+  assert.equal(tr.status, 400, `2001-character description: refused with 400, got ${tr.status}: ${tr.msg.slice(0, 200)}`);
+  assert.match(tr.msg, /text, up to 2000 characters/, '2001-character description: names the field and the bound');
+  assert.ok(!/undefined|NaN/i.test(tr.msg), '2001-character description: a plain refusal');
+  {
+    const afterText = await read();
+    assert.equal(afterText.text, beforeText.text, '2001-character description: the description is unchanged');
+    assert.equal(afterText.updated, beforeText.updated, '2001-character description: no update was written');
+    const pageLong = await (await fetch(`${B}/label/l/${encodeURIComponent(lid)}`)).text();
+    assert.ok(!pageLong.includes('z'.repeat(500)), '2001-character description: the public page carries no 500-character run');
+  }
+
+  // r112: exactly 2000 characters is allowed, stored whole, then the description is put back for the rows below.
+  {
+    const TXT = 'w'.repeat(2000);
+    const tr2 = await patch(makerCookie, { text: TXT }); row('maker: exactly 2000 characters of text', tr2);
+    assert.equal(tr2.status, 200, `exactly 2000 characters: accepted, got ${tr2.status}: ${tr2.msg.slice(0, 200)}`);
+    const w2 = await read();
+    assert.equal(String(w2.text || '').length, 2000, `exactly 2000 characters: stored whole, got ${String(w2.text || '').length}`);
+    assert.equal(w2.text, TXT, 'exactly 2000 characters: stored unchanged');
+    const back = await patch(makerCookie, { text: beforeText.text }); row('maker: the description put back', back);
+    assert.equal(back.status, 200, `put back: 200, got ${back.status}: ${back.msg.slice(0, 200)}`);
+  }
+
   // Another member: refused, nothing changes.
   const base = await read();
   const or = await patch(otherCookie, { title: 'Stolen title' }); row("other member: a change to the maker's listing", or);

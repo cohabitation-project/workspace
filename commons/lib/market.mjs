@@ -141,7 +141,7 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
     out.title = clip(raw, 90);
     if (out.title.length < 3) fail(400, 'title: 3 to 90 characters');
   }
-  if (has('text')) { out.text = String(b.text ?? '').trim().slice(0, 2000); if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
+  if (has('text')) { const t = String(b.text ?? '').trim(); if (t.length > 2000) fail(400, 'say what it is (text, up to 2000 characters)'); out.text = t; if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
   if (has('category')) { out.category = canonCat(String(b.category || '')); if (!CATEGORIES[out.category]) fail(400, `category must be one of: ${Object.keys(CATEGORIES).join(', ')}`); }
   if (has('type')) { out.type = String(b.type || ''); if (!TYPES[out.type]) fail(400, `type must be one of: ${Object.keys(TYPES).join(', ')}`); }
   const type = out.type || current?.type;

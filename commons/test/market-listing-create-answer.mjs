@@ -135,6 +135,30 @@ test('creating a listing: bad values never 500, never create anything; a good on
     assert.equal(kept, T, 'exactly 90 characters: stored unchanged');
   }
 
+  // r112: an over-long description is REFUSED, not silently cut. 400, nothing created.
+  {
+    const before = await count();
+    const r = await post(makerCookie, { ...good, text: 'z'.repeat(2001) }); row('maker: a 2001-character description', r);
+    assert.equal(r.status, 400, `2001-character description: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    assert.match(r.msg, /text, up to 2000 characters/, '2001-character description: names the field and the bound');
+    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), '2001-character description: a plain refusal');
+    const after = await count();
+    assert.equal(after, before, '2001-character description: refused, so nothing was created');
+  }
+
+  // r112: exactly 2000 characters is allowed (the bound is inclusive), stored whole.
+  {
+    const before = await count();
+    const TXT = 'w'.repeat(2000);
+    const r = await post(makerCookie, { ...good, text: TXT }); row('maker: exactly 2000 characters of text', r);
+    assert.equal(r.status, 201, `exactly 2000 characters: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    const kept = String(r.json?.text || '');
+    assert.equal(kept.length, 2000, `exactly 2000 characters: stored whole, got ${kept.length}`);
+    assert.equal(kept, TXT, 'exactly 2000 characters: stored unchanged');
+    const after = await count();
+    assert.equal(after, before + 1, 'exactly 2000 characters: exactly one listing was created');
+  }
+
   // Signed out: refused, and nothing created.
   {
     const before = await count();
