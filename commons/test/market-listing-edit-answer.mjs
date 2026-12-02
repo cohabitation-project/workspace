@@ -41,6 +41,17 @@ test('editing a listing: bad values never 500 and never half-save; only the make
   assert.ok(lid, 'listing created: ' + JSON.stringify(made));
   assert.equal(market.get(lid).status, 'live');
 
+  // r116: a second listing in packages mode. checkPackages returns [] unless the price mode is 'packages', so an edit
+  // of the first listing could never exercise the package refusal at all — that row would be decoration.
+  const made2 = market.create(maker, {
+    title: 'A service with packages', category: 'services', type: 'service',
+    price: { mode: 'packages' }, packages: [{ name: 'Base pack', price: 20, days: 7, includes: 'the basics' }],
+    text: 'test-only package listing', rights: true, made_by: 'human', license: 'all-rights',
+  });
+  const lid2 = made2.id || made2.listing?.id;
+  assert.ok(lid2 && lid2 !== lid, 'packages listing created: ' + JSON.stringify(made2));
+  assert.deepEqual(market.get(lid2).packages.map((k) => k.name), ['Base pack'], 'the packages listing starts with one package');
+
   const makerCookie = auth.sessionCookie(maker.id, false, maker.sessionVersion || 0);
   const otherCookie = auth.sessionCookie(other.id, false, other.sessionVersion || 0);
 
@@ -66,13 +77,13 @@ test('editing a listing: bad values never 500 and never half-save; only the make
   }
   assert.ok(ready, 'the server answered /healthz');
 
-  const read = async () => {
-    const r = await fetch(`${B}/api/market/listings/${encodeURIComponent(lid)}`);
+  const read = async (id = lid) => {
+    const r = await fetch(`${B}/api/market/listings/${encodeURIComponent(id)}`);
     assert.equal(r.status, 200, 'GET the listing');
     return r.json();
   };
-  const patch = async (cookie, body) => {
-    const r = await fetch(`${B}/api/market/listings/${encodeURIComponent(lid)}`, {
+  const patch = async (cookie, body, id = lid) => {
+    const r = await fetch(`${B}/api/market/listings/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json', 'x-commons': '1', ...(cookie ? { cookie } : {}) },
       body: JSON.stringify(body),
@@ -143,6 +154,68 @@ test('editing a listing: bad values never 500 and never half-save; only the make
     assert.equal(w2.text, TXT, 'exactly 2000 characters: stored unchanged');
     const back = await patch(makerCookie, { text: beforeText.text }); row('maker: the description put back', back);
     assert.equal(back.status, 200, `put back: 200, got ${back.status}: ${back.msg.slice(0, 200)}`);
+  }
+
+  // r116: the edit path refuses exactly what the create path refuses. A PATCH is partial, so the risks are (a) a
+  // check that only runs on create lets the value in, and (b) a bad value rides along with a good one and half-saves.
+  // So every refused row sends the bad value BESIDE a good change, and compares the listing before/after as one string
+  // over the fields the job names — title, tags, packages — plus `updated`.
+  const snap = (l) => JSON.stringify({ title: l.title, tags: l.tags ?? null, packages: l.packages ?? null, updated: l.updated ?? null });
+
+  // a 21-character tag, sent with a perfectly good title: the whole edit must be refused, not half-applied
+  const TAG21 = 'q'.repeat(21);
+  const beforeTag = await read(); const snapTag = snap(beforeTag);
+  const tg = await patch(makerCookie, { title: 'Edited beside a bad tag', tags: [TAG21] });
+  row('maker: a 21-character tag beside a good title', tg);
+  assert.equal(tg.status, 400, `21-character tag: refused with 400, got ${tg.status}: ${tg.msg.slice(0, 200)}`);
+  assert.match(tg.msg, /tag up to 20 characters/, '21-character tag: the refusal names the tag and the bound');
+  assert.ok(!/undefined|NaN/i.test(tg.msg), '21-character tag: a plain refusal');
+  {
+    const afterTag = await read();
+    assert.equal(snap(afterTag), snapTag, '21-character tag: title, tags, packages and updated are unchanged');
+    assert.deepEqual(afterTag.tags ?? [], beforeTag.tags ?? [], '21-character tag: the tags are unchanged');
+    assert.equal(afterTag.title, beforeTag.title, '21-character tag: the good title beside it was not saved either');
+  }
+
+  // a 31-character package name on the packages listing: 400, and the packages are stored exactly as they were
+  const PKG31 = { name: 'p'.repeat(31), price: 20, days: 7, includes: 'the basics' };
+  const beforePkg = await read(lid2); const snapPkg = snap(beforePkg);
+  const pr = await patch(makerCookie, { packages: [PKG31] }, lid2);
+  row('maker: a 31-character package name', pr);
+  assert.equal(pr.status, 400, `31-character package name: refused with 400, got ${pr.status}: ${pr.msg.slice(0, 200)}`);
+  assert.match(pr.msg, /package 1: name up to 30 characters/, '31-character package name: the refusal names the package and the bound');
+  {
+    const afterPkg = await read(lid2);
+    assert.equal(snap(afterPkg), snapPkg, '31-character package name: title, tags, packages and updated are unchanged');
+    assert.deepEqual(afterPkg.packages, beforePkg.packages, '31-character package name: the packages are stored exactly as they were');
+    assert.equal(afterPkg.packages[0].name, 'Base pack', '31-character package name: the stored package is still the original');
+  }
+
+  // a 91-character title is one past the bound (the 10 000-character row above pins the far end)
+  const T91 = 'y'.repeat(91);
+  const beforeT = await read(); const snapT = snap(beforeT);
+  const t91 = await patch(makerCookie, { title: T91 });
+  row('maker: a 91-character title', t91);
+  assert.equal(t91.status, 400, `91-character title: refused with 400, got ${t91.status}: ${t91.msg.slice(0, 200)}`);
+  assert.match(t91.msg, /title: 3 to 90 characters/, '91-character title: the refusal names the field and the bound');
+  {
+    const afterT = await read();
+    assert.equal(snap(afterT), snapT, '91-character title: title, tags, packages and updated are unchanged');
+    assert.equal(afterT.title, beforeT.title, '91-character title: the title is byte-for-byte the old one');
+    assert.ok(!afterT.title.includes('y'), '91-character title: no part of the refused title was stored');
+  }
+
+  // the same field at the bound is accepted, stored whole
+  const TAG20 = 'q'.repeat(20);
+  const gt = await patch(makerCookie, { tags: [TAG20] });
+  row('maker: a tag of exactly 20 characters', gt);
+  assert.equal(gt.status, 200, `20-character tag: accepted, got ${gt.status}: ${gt.msg.slice(0, 200)}`);
+  {
+    const stored = await read();
+    assert.deepEqual(stored.tags, [TAG20], '20-character tag: stored whole, character for character');
+    assert.equal(stored.tags.length, 1, '20-character tag: one tag stored');
+    const pkgStill = await read(lid2);
+    assert.equal(snap(pkgStill), snapPkg, '20-character tag: the packages listing is untouched by an edit of another listing');
   }
 
   // Another member: refused, nothing changes.
