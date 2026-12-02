@@ -275,3 +275,55 @@
 #hq-workhub .hw-skip:focus{transform:none;opacity:1;pointer-events:auto}
 #hq-workhub .hw-nav-hint{display:none}
 @media(max-width:699px){#hq-workhub .hw-nav-hint{display:block;font-size:11px;color:#b9c9d7;margin:2px 0 4px;text-align:right}#hq-workhub .hw-sidebar .hw-tabs{scrollbar-width:thin;scrollbar-color:#6a8795 #1b2635}}
+
+/* Round 17 — Nov 30 reference refinement. Preserve existing controls and data.
+   Graphite shell, restrained teal, distinct lane hierarchy, legible evidence and form states. */
+#hq-workhub{color:#e3e9ef;--hub-bg:#151a21;--hub-panel:#1c242e;--hub-border:#36424f;--hub-muted:#b1c0cd;--hub-accent:#91d8ce}
+#hq-workhub.hw-full #hq-workhub-panel{background:var(--hub-bg);border-color:#394650}
+#hq-workhub.hw-full .hw-head{background:#171e26;border-bottom-color:var(--hub-border)}
+#hq-workhub.hw-full #hw-main{background:#1a2028;padding:clamp(14px,2vw,30px)}
+#hq-workhub .hw-sidebar{background:#131920}
+#hq-workhub .hw-brand small,#hq-workhub .hw-info,#hq-workhub .hw-count{color:var(--hub-muted)}
+#hq-workhub.hw-full .hw-link{color:var(--hub-accent)}
+#hq-workhub h2{color:#f2f5f8;font-size:clamp(22px,2vw,30px);letter-spacing:-.035em}
+#hq-workhub h3{color:#e5edf4;letter-spacing:-.015em}
+#hq-workhub h4{color:#dce6ef;margin:10px 0;font-size:14px}
+#hq-workhub .hw-overview-header{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--hub-border)}
+#hq-workhub .hw-journey{background:linear-gradient(140deg,#213039,#1b242d);border-color:#3a5056;padding:clamp(14px,2vw,24px);margin-bottom:20px}
+#hq-workhub .hw-journey-head h3{font-size:20px;margin:0 0 5px}
+#hq-workhub .hw-journey-task{background:#202c37;border-color:#40515d;padding:16px;margin:0}
+#hq-workhub .hw-journey-task .hw-links{margin-top:auto}
+#hq-workhub .hw-stat{background:#202a34;border-color:var(--hub-border);box-shadow:0 3px 10px #0002}
+#hq-workhub .hw-stat strong,#hq-workhub .hw-total{color:#c9ebe5;font-variant-numeric:tabular-nums}
+#hq-workhub .hw-card,#hq-workhub .hw-person{background:var(--hub-panel);border-color:var(--hub-border)}
+#hq-workhub .hw-card strong{color:#edf2f6}
+#hq-workhub .hw-person,#hq-workhub .hw-card,#hq-workhub .hw-portfolio-card{overflow-wrap:anywhere;min-width:0}
+#hq-workhub .hw-portfolio-card,#hq-workhub .hw-agent-card{background:linear-gradient(145deg,#26323e,#1c2630);border-color:#3c4b57}
+#hq-workhub .hw-work-lane{background:#151c24;border-color:#34404b;padding:10px}
+#hq-workhub .hw-work-lane h3{background:#242e39;position:sticky;top:0;z-index:1}
+#hq-workhub .hw-work-lane .hw-card{background:#242e39;border-color:#3d4b59;box-shadow:0 2px 6px #0002}
+#hq-workhub .hw-personal-group{margin:18px 0;padding:12px;border:1px solid var(--hub-border);border-radius:12px;background:#171f28;min-width:0}
+#hq-workhub .hw-personal-group>h3,#hq-workhub .hw-personal-group>h4{margin:0 0 12px}
+#hq-workhub .hw-submit-form{display:grid;gap:10px;margin-top:12px;min-width:0}
+#hq-workhub .hw-submit-form label{display:grid;gap:6px;min-width:0}
+#hq-workhub .hw-submit-form label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+#hq-workhub .hw-submit-form input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#56b9ab}
+#hq-workhub .hw-submit-form textarea,#hq-workhub .hw-submit-form select,#hq-workhub .hw-submit-form input[type=number]{margin:0;max-width:100%;min-width:0;box-sizing:border-box;background:#141d26;border-color:#536779;color:#eef4f8;font:inherit}
+#hq-workhub .hw-submit-form textarea{resize:vertical}
+#hq-workhub button:disabled{cursor:default;opacity:.64}
+#hq-workhub :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #91d8ce;outline-offset:3px}
+#hq-workhub .hw-journey-detail>summary{list-style:none}
+#hq-workhub .hw-journey-detail>summary::-webkit-details-marker{display:none}
+#hq-workhub .hw-links{min-width:0}
+#hq-workhub .hw-links a{overflow-wrap:anywhere}
+#hq-workhub .hw-dashboard-grid h3{border-color:var(--hub-border)}
+@media(max-width:699px){
+ #hq-workhub.hw-full #hw-main{padding:12px}
+ #hq-workhub .hw-journey,#hq-workhub .hw-personal-group{padding:12px}
+ #hq-workhub .hw-journey-grid{grid-template-columns:minmax(0,1fr)}
+ #hq-workhub .hw-links :is(a,button),#hq-workhub .hw-submit-form button{min-height:44px;box-sizing:border-box}
+ #hq-workhub .hw-links a{display:inline-flex;align-items:center}
+ #hq-workhub .hw-submit-form :is(input,textarea,select){font-size:16px}
+ #hq-workhub .hw-work-lane h3{position:static}
+}
+@media(prefers-reduced-motion:reduce){#hq-workhub *{scroll-behavior:auto!important;transition:none!important}}
