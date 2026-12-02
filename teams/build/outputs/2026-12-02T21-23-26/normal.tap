@@ -1,0 +1,29 @@
+STEP GET http://127.0.0.1:35103/label 200 viewport=390x844 listing-control=173x173px
+buy=closed reason=Buy · payments open soon
+STEP GET http://127.0.0.1:35103/label/l/l_d167032bd78e8c 200 buy-control=244x44px disabled=true
+MUTANT GET http://127.0.0.1:35103/label/l/not-a-real-listing-id 404 body-width=390px
+✖ Marketplace phone flow at 390x844 (9792.13847ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9847.87118
+
+✖ failing tests:
+
+test at commons/test/market-phone-flow.mjs:28:1
+✖ Marketplace phone flow at 390x844 (9792.13847ms)
+  AssertionError [ERR_ASSERTION]: /label/mine fits 390px viewport (document width 800px)
+      at TestContext.<anonymous> (file:///tmp/kimi-r118/commons/test/market-phone-flow.mjs:161:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

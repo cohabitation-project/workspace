@@ -1,0 +1,16 @@
+STEP GET http://127.0.0.1:35221/label 200 viewport=390x844 listing-control=173x173px
+buy=closed reason=Buy · payments open soon
+STEP GET http://127.0.0.1:35221/label/l/l_de07a2bad27de3 200 buy-control=244x44px disabled=true
+MUTANT GET http://127.0.0.1:35221/label/l/not-a-real-listing-id 404 body-width=390px
+STEP GET http://127.0.0.1:35221/label/mine 200 viewport=390px document-width=390px
+STEP GET http://127.0.0.1:35221/label/sales 200 viewport=390px document-width=390px
+PASS: Marketplace phone flow at 390x844; evidence=/tmp/market-phone-flow
+✔ Marketplace phone flow at 390x844 (2211.009015ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2274.703763

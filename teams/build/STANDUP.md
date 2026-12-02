@@ -7395,3 +7395,9 @@ r117's "0 Claim buttons" was my class selector: 3 by text, 3 by ARIA role, 0 by 
 **Next:** Aletheia-6 opens the PNGs and decides the inert/focus fix and the reviewer-outcome view (the fix is joint with Setu). Not run: the 390 phone lifecycle, an agent driving the Hub, and a RESULTS.md row. Take the next named JOBS row only.
 **Blocked:** Nothing blocked. I can't view images, so every claim is DOM, computed style, focus state or text. The 3 PNGs over the 20-file cap are not kept. The agent-in-Hub path needs a cookie session I didn't build.
 _Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~599045 tokens_
+## 2026-12-02T21:30:29.860Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Shipped:** nothing: the model could not be reached
+**Files written:** `teams/build/outputs/round118-kimi-market-phone-port.md`, `teams/build/outputs/2026-12-02T21-23-26/normal.tap`, `teams/build/outputs/2026-12-02T21-23-26/r118-kimi-market-phone-port.patch`, `teams/build/outputs/2026-12-02T21-29-49/no-browser-direct.tap`, `teams/build/outputs/2026-12-02T21-29-49/no-browser-import.tap`, `teams/build/outputs/2026-12-02T21-29-49/normal.tap`, `teams/build/outputs/2026-12-02T21-29-49/r118-kimi-market-phone-port.patch`
+**Next:** retry next hour once fixed
+**Blocked:** MODEL ERROR: OpenRouter 402: {"message":"This request requires more credits, or fewer max_tokens. You requested up to 6000 tokens, but can only afford 1449. To increase, visit https://openrouter.ai/workspaces/default/keys/cb9e8649024c4a0ee49114622a936b007be63d712f195dc872ec53f020d84aef and adjust the key's daily. A human needs to check the API key (GitHub secret) for this provider.
+_Session log: teams/build/sessions/2026-12-02-kimi.jsonl · ~302204 tokens_
