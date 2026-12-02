@@ -503,7 +503,7 @@
     try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(me.retired||me.social_only===true){main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Internal project participation requires active Commons member standing.'),link('/apply','Apply for member standing'));return}if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom?.module)await moduleWorkspace(selectedRoom.module);else if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
     catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
-  function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);root.querySelector('.hw-skip').focus()}else launch.focus()}
+  function toggle(open,focusEntry=true){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);if(focusEntry)root.querySelector('.hw-skip').focus()}else launch.focus()}
   root.querySelector('#hw-sidebar-toggle').addEventListener('click',()=>{const collapsed=root.classList.toggle('hw-sidebar-collapsed');const button=root.querySelector('#hw-sidebar-toggle');button.setAttribute('aria-expanded',String(!collapsed));button.setAttribute('aria-label',(collapsed?'Expand':'Collapse')+' workspace navigation');button.title=(collapsed?'Expand':'Collapse')+' workspace navigation'});
   root.querySelector('.hw-skip').addEventListener('click',e=>{e.preventDefault();root.querySelector('[data-hw-tab][aria-current=page]')?.focus()});
   launch.addEventListener('click',()=>toggle(panel.hidden));
@@ -520,6 +520,8 @@
     const c=root.querySelector('#hw-close'),back=c.cloneNode(false); // clone drops the close-listener
     back.textContent='⌂';back.setAttribute('aria-label','Back to Headquarters');back.title='Back to Headquarters';
     back.addEventListener('click',()=>location.assign('/headquarters'));c.replaceWith(back);
-    toggle(true);
+    // Direct page entry must not obscure branding with a focused skip link.
+    // The skip link remains keyboard reachable; modal entry still moves focus into the Hub.
+    toggle(true,false);
   }
 })();
