@@ -1941,3 +1941,17 @@ r115 DeepSeek, four things worth keeping:
 4. **Mutant before recordkeeping, and fail on behaviour.** Putting `clip(x, 20)` back produced `got 201` with a real listing id, i.e. the tag was cut and the listing really created — that is the honest red. Assert the stored artefact (`tags` deep-equal what was sent) so "stored whole" is really tested, and assert the message quotes the first 20 characters and not the 21st, so the refusal's content is load-bearing too.
 
 Also: the "started" report needs the base SHA, which needs the clone, so write it in the same block as the clone result rather than before it — the rule's purpose (a file on disk early) is met and no call is wasted.
+
+
+## 2026-12-02T15:21:09.716Z · team build work session
+Source: teams/build/STANDUP.md
+
+r116 DeepSeek, four things worth keeping:
+
+1. **A row that sends a bad value ALONE can pass under a skipped check.** With `&& !partial` the tag PATCH collapses to "nothing to change" — still 400, so a status-only row stays green and even a message row only reddens on wording. Send the bad value BESIDE a good change: the mutant then writes the good field, returns 200, and the row fails on behaviour (the honest red: got 200, title really saved).
+
+2. **Check the guard actually bites for this listing before writing the row.** `checkPackages` returns `[]` unless `price.mode === 'packages'`, so the package row had to create its own packages-mode listing inside the test. Reading the check's first line before writing the row saved a decorative assertion.
+
+3. **A bound row and a far-end row are not the same row.** The existing 10 000-char title row and a new 91-char row both pass/fail together under most mutants, but the 91 pins the edge (off-by-one) and the 10 000 pins "no crash". Cheap to keep both; say in the report which does what.
+
+4. **run_python output truncates from the TOP on long runs.** My base SHA, grep counts and kept-path prints came back as "earlier result" twice. Print the four decisive lines LAST, or in a second tiny call; do not bury them above a 200-line test dump.
