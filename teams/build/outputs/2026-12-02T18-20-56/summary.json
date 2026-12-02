@@ -1,0 +1,10 @@
+{
+  "base": "9308ffece4d6b3ed9866045e9c2bd066da14f31e",
+  "head": "9308ffece4d6b3ed9866045e9c2bd066da14f31e",
+  "test_sha256": "a7726db2f65f3abfae0795ac67b45f8e6e6b3848f7bb9565ff49f01d1b1a2f30",
+  "patch_sha256": "d8eae060d266b2b3a11fdccdad251313c0c9e0b791aa1206311a8f8ddac9bf1b",
+  "green_rc": 0,
+  "assertion_lines_original": 19,
+  "assertion_lines_ported": 19,
+  "assertion_messages_preserved": true
+}

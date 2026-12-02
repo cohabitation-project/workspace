@@ -1,0 +1,22 @@
+{
+  "base": "9308ffece4d6b3ed9866045e9c2bd066da14f31e",
+  "origin_main_at_final_run": "6593c8a67c63bad2a3a1d2a1540af6267904fdf9",
+  "round": 117,
+  "green_rc": 0,
+  "node": "v24.22.3",
+  "css_mutant_rc": null,
+  "css_mutant_killed_as_required": false,
+  "css_mutant_attempts": [],
+  "restored_rc": 0,
+  "test_sha256": "a7726db2f65f3abfae0795ac67b45f8e6e6b3848f7bb9565ff49f01d1b1a2f30",
+  "patch_sha256": "d8eae060d266b2b3a11fdccdad251313c0c9e0b791aa1206311a8f8ddac9bf1b",
+  "patch_bytes": 5298,
+  "diff_check_rc": 0,
+  "changed_files": [
+    "commons/test/market-listing-tap-targets.mjs"
+  ],
+  "clean_apply_check_rc": 0,
+  "assertion_lines_original": 19,
+  "assertion_lines_ported": 19,
+  "missing_original_assertion_literals": []
+}
