@@ -125,7 +125,10 @@ function checkPackages(list, mode) {
 }
 function checkTags(t) {
   const arr = Array.isArray(t) ? t : String(t || '').split(',');
-  const out = [...new Set(arr.map((x) => clip(x, 20).toLowerCase().replace(/^#/, '')).filter(Boolean))];
+  const out = [...new Set(arr.map((x) => flat(x).replace(/^#/, '')).filter(Boolean).map((x) => {
+    if (x.length > 20) fail(400, `tag up to 20 characters: ${x.slice(0, 20)}…`);
+    return x.toLowerCase();
+  }))];
   if (out.length > 13) fail(400, 'up to 13 tags');
   return out;
 }

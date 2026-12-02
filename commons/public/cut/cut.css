@@ -80,6 +80,8 @@ button:disabled { opacity: .65; cursor: wait; }
 .tool-group input[type="range"] { display: block; width: 100%; min-height: 44px; accent-color: #bcaaff; }
 .tool-group button { width: 100%; }
 .draft-note { color: #c4c3ca; font-size: .88rem; }
+.export-status { margin: 8px 0 0; padding: 10px 12px; border: 1px solid #8982a7; border-radius: 10px; background: #25232c; font-size: .95rem; }
+.export-status[hidden] { display: none; }
 .rl-toast {
   position: sticky;
   bottom: max(8px, env(safe-area-inset-bottom));

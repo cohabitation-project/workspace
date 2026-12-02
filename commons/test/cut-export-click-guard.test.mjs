@@ -1,6 +1,8 @@
-// Pins the click guard in cut-export-ready-ui.patch (round 56). Real buttons ignore clicks while disabled; this fake does NOT,
-// so the handler's own `if (!sourceReady)` guard is what is under test. Candidate regressions (round 55) are in cut-export-ready-ui.test.mjs. The readiness test uses the existing member-list contract,
-// and a manual poll wake so pending/ready states are deterministic. Run only after applying the candidate source patch.
+// v3 (round 60): the failed-source row changed again: no toast on a click, the standing line carries 'reason + Pick another clip.' (Ash m_mx3m2peo4rce9a4c).
+// v2 (round 58, replaces the round-57 placed file at this same path): row 2 changed. A failed source's click shows the editor's own reason, never 'still being prepared' (Ash, m_mx1b4bypfh079faa).
+// Pins the click guard in cut.js (the ready-UI change, 8f0bb202). Real buttons ignore clicks while disabled; this fake does NOT,
+// so the handler's own `if (!sourceReady)` guard is what is under test. The readiness test uses the existing member-list contract,
+// and a manual poll wake so pending/ready states are deterministic. Runs against current main with the standing-line patch applied (the ready-UI change of 8f0bb202 is already in main).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initCutEditor } from '../public/cut/cut.js';
@@ -65,13 +67,14 @@ test('click guard: a click that reaches the handler while the source is pending 
   } finally { app.restore(); }
 });
 
-test('click guard: a failed source also starts no render', async () => {
+test('click guard: a failed source starts no render, adds no toast, and never shows the pending sentence (round 60: the standing line carries the reason)', async () => {
   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
   try {
     await flush();
     await app.els['export-feed'].fire('click');
     assert.equal(app.renderCalls, 0);
-    assert.equal(app.toasts.at(-1), PENDING_CLICK);
+    assert.equal(app.toasts.length, 0);
+    assert.equal(app.els['export-status'].textContent, 'We could not convert this video. Pick another clip.');
   } finally { app.restore(); }
 });
 

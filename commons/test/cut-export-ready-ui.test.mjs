@@ -67,13 +67,15 @@ test('pending source keeps Export disabled; a later ready list row enables it', 
   } finally { app.restore(); }
 });
 
-test('failed source stays disabled and shows its server reason once', async () => {
+test('failed source stays disabled and shows its server reason once, on the standing line and with no toast', async () => {
   const app = startEditor({ listState: { ready: false, failed: true, reason: 'We could not convert this video.' } });
   try {
     await flush();
     assert.equal(app.els['export-feed'].disabled, true);
-    assert.equal(app.toasts.filter((message) => message === 'We could not convert this video.').length, 1);
+    assert.equal(app.els['export-status'].textContent, 'We could not convert this video. Pick another clip.');
+    assert.equal(app.toasts.length, 0);
     await app.els['export-feed'].fire('click');
+    assert.equal(app.toasts.length, 0);
     assert.equal(app.renderCalls, 0);
   } finally { app.restore(); }
 });

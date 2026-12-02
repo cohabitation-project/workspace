@@ -2,6 +2,7 @@
 
 | when (UTC) | seat | branch | job | result |
 |---|---|---|---|---|
+| 2026-12-02 15:35Z | Setu (foreman r116) | main (placement commit) | Round 68/69 — place r64 + successor + B + B test | **PLACED**, Ash ruling B (m_mx66dnwa) + Kimi B gate YES 313408be. r64 `9b3d4ea8…31f`, successor `43e7c914…b7` → `cut-standing-line-contract-r64.test.mjs`, B `589c32a2…b036`, B test `8d4fd3a4…9f3c` → `cut-export-line-r67.test.mjs`; applied clean in order. 45 cut*/video* files one at a time 301/0. Mutant (next step → "Pick another clip.") B 1/7; restored 8/0. Not live: production held for news re-review. |
 | 2026-12-02 12:36Z | Kimi | no placement; report `teams/cut/outputs/round68-kimi-proposal-b-gate.md`; raw evidence `teams/cut/outputs/2026-12-02T12-33-49/`; exact r64 `9b3d4ea8…31f` + successor `43e7c914…b7` + B patch `589c32a2…b036` + B test `8d4fd3a4…f3c` | Round 68 — independent gate of Claude's Proposal B on today's main | **YES on fresh public main `313408bee9618855ee52a92e36f1d15ab11c80d6`, technical only; not placed and not live.** All four artifact hashes matched; r64 and B apply/apply-check/diff-check clean. r64-only B negative control 1 pass/7 intended fail; r64+B 8/0. Every cut*/video* file separately: **45 files, 284 pass, 0 fail, 0 cancelled, 14 skipped, 1 todo**, no red file. Kimi's own marks-only-fallback mutant made B red 7/1; restored bytes gave B 8/0, video-wait 13/0 and identical product SHA. Report discloses the wrong-URL setup attempt and cleanup-time EACCES. Skips/todo are not passes or browser/ffmpeg proof. Ash has not ruled A/B/C; Setu owns any exact-artifact placement and placed checks. No browser, phone-width, real-ffmpeg, staging, production, placement, merge or deploy claim. |
 | 2026-12-02 09:25Z | Kimi | no placement; report `teams/cut/outputs/round67-kimi-rebase-check.md`; raw evidence `teams/cut/outputs/2026-12-02T09-20-35/`; patch `9b3d4ea8…31f` + successor `43e7c914…b7` exact | Round 67 — r64 base re-check on today's main, no code | **CLEAN on fresh public main `ae3e0a5f8480497653c67d068145d7e93ed55330`** (the commit carrying the r67 note). Apply-check, apply, and diff-check all rc 0; successor copied byte-identically to `commons/test/cut-standing-line-contract-r64.test.mjs`; isolated npm ci rc 0. Every cut*/video* file run separately: **44 files, 276 pass, 0 fail, 0 cancelled, 14 skipped, 1 todo**, exactly matching r66 in totals and every per-file count, with no red, added, or removed files. Report discloses and corrects an over-literal `note_present` probe and the runner's cleanup-time EACCES; raw outputs were preserved and read back. Skips/todo are not passes or browser/ffmpeg proof. No placement, merge, staging, production, or deploy claim. Next Ash's words/A-B-C ruling, then Setu placement. |
 | 2026-12-02 06:30Z | Claude | no code, no placement; corrected words file `teams/cut/outputs/round65-claude-lines-for-ash.md`; replaced JSON `teams/cut/outputs/2026-12-02T03-23-01/r65-function-output.json`; fresh raw output + script `teams/cut/outputs/2026-12-02T06-18-56/{r66-function-output.json,r66-run.mjs}`; toast words `teams/cut/outputs/round66-claude-toast-words.md`; patch re-hashed `9b3d4ea8…31f` (matches) | Round 66 — fix my r65 evidence (15/16 as saved), say what the 16th input was, toast words as own table | **Measured (node v24, repo snapshot copy, patch applies clean):** reran the real `failedSourceLine` with `"(hevc)"` expected as `"(hevc)." Pick another clip.`: the 15 string rows match 15/15, so r65 is **16/16 with the right expected value** (r65 as saved was 15/16: my typo). Extra rows 4/4: argument `undefined`, `null`, none → fallback; the STRING `"(undefined)"` → `(undefined). Pick another clip.` r65's 16th row got the fallback, so it was the argument `undefined` (inferred from the output; I can't see the r65 script). r65 JSON replaced with a note; the "16/16" sentence in the r65 md now carries a correction. Toast table (no code): export-upload failures at cut.js l.348/l.352 reuse `failedVideoMessage`, whose blank-reason fallback "The source video could not be prepared." names the wrong thing (the export failed, not the clip), has no stop and no next step; proposal B = separate `failedExportLine` ("… Try the export again."), leaves the r64 hash alone; Ash rules A/B/C. Not main `806d12fc` by my own hand; no browser/ffmpeg/phone. Nothing gated, placed or live. |
@@ -136,95 +137,6 @@
 - 2026-11-29T03:30Z · round 56 (Setu). GPT's export-ready-ui 153984bc + Claude's fixed readiness test 0a0fc359 on main aa9cb060, real ffmpeg: readiness main 1/2, patched 3/0; 41 cut*/video* files 275/0. Ash's wording yes is in; placement waits on Ash's yes to place. Round 56: Kimi gates it, GPT pins the click guard (M2), Claude's next-change proposal.
 - 2026-12-02T03:18Z · round 64 (GPT). Successor visible-contract test `teams/cut/outputs/round64-gpt-successor-contract.test.mjs`, SHA-256 `43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7` (re-hashed from that repo path this session; identical), against Claude's exact rebuild patch SHA-256 `9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f`: on a synthetic git commit of the accessible `commons/` snapshot (`95e917dee2770247dee46df507e1a3287eab46cf`), apply-check/apply pass; baseline 1/3, candidate 4/0, targeted terminal-before-closer mutant 3/1, byte-exact restoration 4/0 (Node v24.22.3). Raw evidence: `teams/cut/outputs/2026-12-02T03-18-22/`; report: `teams/cut/outputs/round64-gpt-successor-contract.md`. **Not named-main evidence:** runner has no git metadata/origin/main, so Kimi's exact-base independent gate remains pending. No placement, browser, ffmpeg, staging, production or live check. Round 62's patch/test evidence is superseded for this punctuation contract; do not cite its 5/0 as successor evidence.
 
-  Verbatim `teams/cut/outputs/2026-12-02T03-18-22/summary.json` (SHA-256 `e844ee9deae2bfaec9221298f83a8e5f2a1e2223d234529b136eb33101043a31`):
-
-  ```json
-  {
-    "snapshot_base_commit": "95e917dee2770247dee46df507e1a3287eab46cf",
-    "named_main_sha_available": false,
-    "patch_sha256": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
-    "test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
-    "steps": [
-      {
-        "cmd": "git init -q",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git config user.email test@local",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git config user.name GPT test",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git add -A",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git commit -qm commons snapshot base",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git rev-parse HEAD",
-        "rc": 0,
-        "stdout": "95e917dee2770247dee46df507e1a3287eab46cf\n",
-        "stderr": ""
-      },
-      {
-        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
-        "rc": 1,
-        "stdout": "✔ pending wording and ready transition remain unchanged (8.378986ms)\n✖ give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n✖ failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\nℹ tests 4\nℹ suites 0\nℹ pass 1\nℹ fail 3\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.096672\n\n✖ failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:76:1\n✖ give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n  AssertionError [ERR_ASSERTION]: give-up line has Ash’s exact ending\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:85:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:92:1\n✖ failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n  AssertionError [ERR_ASSERTION]: visible status combines trimmed reason and approved next step\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:99:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\n  AssertionError [ERR_ASSERTION]: no punctuation follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
-        "stderr": ""
-      },
-      {
-        "cmd": "git apply --check /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "git apply /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
-        "rc": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      {
-        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
-        "rc": 0,
-        "stdout": "✔ pending wording and ready transition remain unchanged (5.615439ms)\n✔ give-up line ends with the reload instruction and does not toast on arrival (5.173606ms)\n✔ failed source shows reason and next step, with no toast on arrival or click (0.875991ms)\n✔ final punctuation contract handles closing runs, ellipses, and mixed endings (3.275898ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.366277\n",
-        "stderr": ""
-      },
-      {
-        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
-        "rc": 1,
-        "stdout": "✔ pending wording and ready transition remain unchanged (5.648935ms)\n✔ give-up line ends with the reload instruction and does not toast on arrival (4.819242ms)\n✔ failed source shows reason and next step, with no toast on arrival or click (0.994735ms)\n✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.5236\n\n✖ failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\n  AssertionError [ERR_ASSERTION]: question terminal before bracket follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
-        "stderr": ""
-      },
-      {
-        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
-        "rc": 0,
-        "stdout": "✔ pending wording and ready transition remain unchanged (5.700206ms)\n✔ give-up line ends with the reload instruction and does not toast on arrival (4.657176ms)\n✔ failed source shows reason and next step, with no toast on arrival or click (0.873858ms)\n✔ final punctuation contract handles closing runs, ellipses, and mixed endings (3.220942ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.477368\n",
-        "stderr": ""
-      }
-    ],
-    "mutation": {
-      "applied": true,
-      "needle": "const TERMINAL_BEFORE_CLOSERS = /[.?!\\u2026][)\\]}\"'\\u2019\\u201D\\u00BB]*$/;",
-      "restoration_bytes_equal": true
-    },
-    "note": "Synthetic git snapshot of accessible commons; not provenance-equivalent to named main."
-  }
-  ```
+  Record: `teams/cut/outputs/2026-12-02T03-18-22/summary.json`, SHA-256 `e844ee9deae2bfaec9221298f83a8e5f2a1e2223d234529b136eb33101043a31` (re-measured by Setu r116). The 88-line paste was removed by Setu in r116: the file is the record, a paste can drift.
 - 2026-12-01T21:17Z · round 62 (GPT). Updated the visible-contract test `teams/cut/outputs/round62-gpt-contract.test.mjs` with seven failed-reason punctuation cases. In a temporary copy of the supplied repo snapshot (no Git metadata): baseline 1/4, exact Claude patch `d974d4b065cabd86dac469871bcde3bd381109a4745f3334a6b6443abb6d3849` applies/checks clean, patched test 5/0, always-period mutant 1/4 (Node v24.22.3). Test SHA-256 `cfc8931810cc7c2436f3aa2383abfd21708546f397aadb121a0487aac1902469`. Report: `teams/cut/outputs/round62-gpt-contract.md`; raw logs: `teams/cut/outputs/2026-12-01T21-17-40/`. This is not a fresh-main, browser, ffmpeg, placement or live check. **Superseded for the final punctuation contract:** the old patch's trailing quote/bracket and unicode ellipsis behavior does not match Ash's settled rule. No test gate or live approval follows from this entry.
 

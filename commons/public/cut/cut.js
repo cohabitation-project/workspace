@@ -69,7 +69,7 @@ export async function waitForVideo(id, { fetchFn = fetch, intervalMs = 1500, tim
 /** The one sentence a maker sees when their video could not be prepared: the server's reason alone, or a plain default when it gave none. */
 export function failedVideoMessage(reason) {
   const r = typeof reason === 'string' ? reason.trim() : '';
-  return r || "We couldn't prepare this video.";
+  return r || 'The source video could not be prepared.';
 }
 export function exportFailureMessage(status, payload) {
   if (status === 404) return "Export isn't open yet — your edit is saved here.";
@@ -77,6 +77,43 @@ export function exportFailureMessage(status, payload) {
   return 'Export could not finish. Your edit is saved here.';
 }
 
+/** The standing line under Export while the source is not ready. The same two sentences the pending toast carries (Ash's wording, m_mx141vepuud0d7dd). */
+export const SOURCE_PENDING_LINE = 'Your source video is still being prepared. Export will unlock when it is ready.';
+/** The line once the poll has given up (round 60, Ash m_mx3m2peo4rce9a4c): the pending sentences plus a way to check again. */
+export const SOURCE_GIVEUP_LINE = `${SOURCE_PENDING_LINE} Reload this page to check again.`;
+/** Added after a failed source's reason (round 60, Ash): what to do next. */
+export const FAILED_NEXT_STEP = 'Pick another clip.';
+/** The standing line for a failed source (round 64, Ash's punctuation rulings of 2026-12-01): the reason's words exact, then the next step.
+ *  1 trim; 2 a reason that is empty or only quotes/brackets is no reason (fallback); 3 a terminal mark (. ? ! … and so ...) counts even before closing marks;
+ *  4 otherwise a full stop: inside trailing quotes (He said "no."), after a closing bracket (Unsupported codec (hevc).); 5 the last character decides. */
+const MARKS_ONLY = /^[\s"'\u2018\u2019\u201C\u201D\u00AB\u00BB()[\]{}]*$/;
+const TERMINAL_BEFORE_CLOSERS = /[.?!\u2026][)\]}"'\u2019\u201D\u00BB]*$/;
+const TRAILING_QUOTES = /["'\u2019\u201D\u00BB]+$/;
+export function failedSourceLine(reason) {
+  const trimmed = typeof reason === 'string' ? reason.trim() : '';
+  const message = MARKS_ONLY.test(trimmed) ? failedVideoMessage('') : failedVideoMessage(trimmed);
+  let stopped = message;
+  if (!TERMINAL_BEFORE_CLOSERS.test(message)) {
+    const quotes = message.match(TRAILING_QUOTES);
+    stopped = quotes ? `${message.slice(0, message.length - quotes[0].length)}.${quotes[0]}` : `${message}.`;
+  }
+  return `${stopped} ${FAILED_NEXT_STEP}`;
+}
+/** The toast for an export that rendered and uploaded but whose saved copy failed (round 67, proposal B, Claude's toast table of round 66).
+ *  Same tidy rule as failedSourceLine (trim; marks-only is no reason; terminal mark counts before closers; stop inside trailing quotes, after brackets),
+ *  but its own words: the file that failed is our render, not the clip the maker chose, so the fallback names the export and the next step is to export again. */
+export const EXPORT_FAILED_FALLBACK = 'The exported video could not be prepared.';
+export const EXPORT_NEXT_STEP = 'Try the export again.';
+export function failedExportLine(reason) {
+  const trimmed = typeof reason === 'string' ? reason.trim() : '';
+  const message = MARKS_ONLY.test(trimmed) ? EXPORT_FAILED_FALLBACK : trimmed;
+  let stopped = message;
+  if (!TERMINAL_BEFORE_CLOSERS.test(message)) {
+    const quotes = message.match(TRAILING_QUOTES);
+    stopped = quotes ? `${message.slice(0, message.length - quotes[0].length)}.${quotes[0]}` : `${message}.`;
+  }
+  return `${stopped} ${EXPORT_NEXT_STEP}`;
+}
 function showToast(message) {
   const toast = document.querySelector('.rl-toast');
   if (!toast) return;
@@ -200,6 +237,9 @@ export function initCutEditor(root = document) {
   const exportButton = byId('export-feed');
   let readinessRun = 0;
   let sourceReady = false;
+  let sourceFailedMessage = '';
+  const exportStatus = byId('export-status');
+  function setExportStatus(message) { exportStatus.textContent = message; exportStatus.hidden = !message; }
   let exportInProgress = false;
   exportButton.disabled = true;
   let draftKey = `${DRAFT_PREFIX}${videoId || 'unassigned'}`;
@@ -320,11 +360,11 @@ export function initCutEditor(root = document) {
     const saved = await up.json().catch(() => ({}));
     const href = up.ok ? handoffHref(saved.id) : null;
     if (!href) { showToast(saved.error || `Could not save the export to your videos (${up.status}).`); return; }
-    if (saved.failed) { showToast(failedVideoMessage(saved.reason)); return; }
+    if (saved.failed) { showToast(failedExportLine(saved.reason)); return; }
     if (saved.ready === false) {
       showToast('Saving your video… this can take a minute.');
       const done = await waitForVideo(saved.id);
-      if (done.state === 'failed') { showToast(failedVideoMessage(done.reason)); return; }
+      if (done.state === 'failed') { showToast(failedExportLine(done.reason)); return; }
       if (done.state === 'timeout') { showToast('Your video is still being prepared. Check your videos in a minute.'); return; }
     }
     resultLink.href = href; resultBox.hidden = false;
@@ -338,24 +378,32 @@ export function initCutEditor(root = document) {
     const id = videoId;
     const run = ++readinessRun;
     sourceReady = false;
+    sourceFailedMessage = '';
     syncExportButton();
-    if (!id) return;
+    if (!id) { setExportStatus(''); return; }
+    setExportStatus(SOURCE_PENDING_LINE);
     const result = await waitForVideo(id);
     // A stock import or another source change may have started a newer poll while this one slept.
     if (run !== readinessRun || id !== videoId) return;
     if (result.state === 'ready') {
       sourceReady = true;
+      setExportStatus('');
       syncExportButton();
     } else if (result.state === 'failed') {
-      showToast(failedVideoMessage(result.reason));
+      // Round 60 (Ash): the standing line carries the failure, reason exactly then the next step; no toast (it would double the announcement).
+      sourceFailedMessage = failedSourceLine(result.reason);
+      setExportStatus(sourceFailedMessage);
     } else {
-      showToast('Your source video is still being prepared. Export will unlock when it is ready.');
+      // Round 62 (Ash m_mx3m7vgo5r4e01f0): the give-up is the standing line alone, no toast.
+      setExportStatus(SOURCE_GIVEUP_LINE);
     }
   }
 
   exportButton.addEventListener('click', async () => {
     if (!sourceReady) {
-      showToast(videoId ? 'Your source video is still being prepared.' : 'Pick a video before exporting. Your edit is saved here.');
+      // A failed source is already on screen in the standing line: a click adds no toast (round 60, Ash).
+      if (videoId && sourceFailedMessage) return;
+      showToast(!videoId ? 'Pick a video before exporting. Your edit is saved here.' : 'Your source video is still being prepared.');
       return;
     }
     const values = saveDraft();

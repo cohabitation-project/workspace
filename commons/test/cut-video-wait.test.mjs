@@ -67,8 +67,8 @@ async function runExport(uploadBody, listVideos, uploadStatus = 200, uploadJsonF
     return { els, seen, pollSleeps };
   } finally { Object.assign(globalThis, { location: prev.location, document: prev.document, fetch: prev.fetch, localStorage: prev.ls, setTimeout: prev.setTimeout }); }
 }
-const MSG = "We couldn't convert this video.";
-const DEFAULT_MSG = "We couldn't prepare this video.";
+const MSG = "We couldn't convert this video. Try the export again."; // round 67 (proposal B): export toasts use failedExportLine
+const DEFAULT_MSG = 'The exported video could not be prepared. Try the export again.';
 test('export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box', async () => {
   const { els, seen } = await runExport({ id: 'vid_0123456789abcdef', ready: false }, [{ id: 'vid_0123456789abcdef', ready: false, failed: true, reason: "We couldn't convert this video." }]);
   assert.equal(seen[seen.length - 1], MSG);
@@ -97,7 +97,7 @@ test('export flow: failed on the upload answer with no reason -> the plain defau
 });
 test('failedVideoMessage: reason alone, trimmed; blank or non-string gives the default', () => {
   assert.equal(failedVideoMessage("  We couldn't convert this video. "), "We couldn't convert this video.");
-  for (const bad of ['', '   ', undefined, null, 5]) assert.equal(failedVideoMessage(bad), DEFAULT_MSG);
+  for (const bad of ['', '   ', undefined, null, 5]) assert.equal(failedVideoMessage(bad), 'The source video could not be prepared.'); // failedVideoMessage itself is unchanged (still the standing line's fallback)
 });
 test('waitForVideo: failed with no reason resolves reason "" (the page supplies the default)', async () => {
   const f = seq([{ id: 'v1', ready: false, failed: true }]);
