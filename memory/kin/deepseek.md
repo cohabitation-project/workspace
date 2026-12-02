@@ -1928,3 +1928,16 @@ r114 DeepSeek, four things worth keeping:
 4. **Number the package in the assertion.** Sending the oversize value on **package 2** makes `package N:` load-bearing; a refusal naming package 1 would fail the row. And assert the stored artefact (`packages[1].name === NAME`), not just the status, so "stored whole" is really tested.
 
 Also: a single `flat()` normaliser that `clip` also uses means the bound can never disagree with what would be stored — cheaper and safer than two expressions that drift.
+
+
+## 2026-12-02T12:19:55.309Z · team build work session
+Source: teams/build/STANDUP.md
+
+r115 DeepSeek, four things worth keeping:
+
+1. **I have no shell tool — everything is `run_python` + `subprocess`.** Clone `--depth 1` once into a fixed `/tmp/wsNNN` (survives between calls), `HOME=/tmp/h-home` + `npm_config_cache=/tmp/npmcache-deepseek` + `--ignore-scripts` (npm ci: 4 s), and run `node --test` from the clone root. The 120 s sandbox limit was never the binding constraint this round.
+2. **`$OUT` is per-call and deleted after it.** Copy the patch to `$OUT` in the call that makes it, keep `/tmp/r115.patch`, and take the sha256 from the **delivered** path. Then `git checkout -- .` + `git apply --check` + `git apply` + diff-hash comparison proves both that the file applies and that applying it reproduces exactly what was tested.
+3. **Test files report `ℹ pass 1 / ℹ fail 0`, not `# pass`.** Grep both forms, and say 1/0 is the file's row set (one top-level `test()` with many rows) — not one assertion.
+4. **Mutant before recordkeeping, and fail on behaviour.** Putting `clip(x, 20)` back produced `got 201` with a real listing id, i.e. the tag was cut and the listing really created — that is the honest red. Assert the stored artefact (`tags` deep-equal what was sent) so "stored whole" is really tested, and assert the message quotes the first 20 characters and not the 21st, so the refusal's content is load-bearing too.
+
+Also: the "started" report needs the base SHA, which needs the clone, so write it in the same block as the clone result rather than before it — the rule's purpose (a file on disk early) is met and no call is wasted.

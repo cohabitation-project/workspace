@@ -1,0 +1,61 @@
+diff --git a/commons/lib/market.mjs b/commons/lib/market.mjs
+index 567ec85..8a83c67 100644
+--- a/commons/lib/market.mjs
++++ b/commons/lib/market.mjs
+@@ -125,7 +125,10 @@ function checkPackages(list, mode) {
+ }
+ function checkTags(t) {
+   const arr = Array.isArray(t) ? t : String(t || '').split(',');
+-  const out = [...new Set(arr.map((x) => clip(x, 20).toLowerCase().replace(/^#/, '')).filter(Boolean))];
++  const out = [...new Set(arr.map((x) => flat(x).replace(/^#/, '')).filter(Boolean).map((x) => {
++    if (x.length > 20) fail(400, `tag up to 20 characters: ${x.slice(0, 20)}…`);
++    return x.toLowerCase();
++  }))];
+   if (out.length > 13) fail(400, 'up to 13 tags');
+   return out;
+ }
+diff --git a/commons/test/market-listing-create-answer.mjs b/commons/test/market-listing-create-answer.mjs
+index 119c77f..f61efbc 100644
+--- a/commons/test/market-listing-create-answer.mjs
++++ b/commons/test/market-listing-create-answer.mjs
+@@ -208,6 +208,40 @@ test('creating a listing: bad values never 500, never create anything; a good on
+     assert.equal(after, before + 1, 'packages at the bound: exactly one listing was created');
+   }
+ 
++  // r115: a tag over 20 characters is REFUSED, not cut to 20 silently. 400 quoting the first 20; nothing created.
++  {
++    const before = await count();
++    const LONG = 't'.repeat(21);
++    const r = await post(makerCookie, { ...good, tags: ['fine', LONG] }); row('tags: a 21-character tag', r);
++    assert.equal(r.status, 400, `21-character tag: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    assert.match(r.msg, /tag up to 20 characters/, '21-character tag: names the field and the bound');
++    assert.ok(r.msg.includes('t'.repeat(20)) && !r.msg.includes(LONG), '21-character tag: quotes the first 20 characters, not the whole tag');
++    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), '21-character tag: a plain refusal');
++    const after = await count();
++    assert.equal(after, before, '21-character tag: refused, so nothing was created');
++  }
++
++  // r115: exactly 20 characters is allowed (the bound is inclusive), stored whole.
++  {
++    const before = await count();
++    const TAG = 'tag' + 'x'.repeat(17);
++    assert.equal(TAG.length, 20, 'the 20-character row really sends 20 characters');
++    const r = await post(makerCookie, { ...good, tags: [TAG] }); row('tags: exactly 20 characters', r);
++    assert.equal(r.status, 201, `exactly 20 characters: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    const kept = Array.isArray(r.json?.tags) ? r.json.tags : [];
++    assert.deepEqual(kept, [TAG], `exactly 20 characters: stored whole, got ${JSON.stringify(kept)}`);
++    const after = await count();
++    assert.equal(after, before + 1, 'exactly 20 characters: exactly one listing was created');
++  }
++
++  // r115: '#Art' is still stored as 'art' (one leading # stripped, lowercased) — the refusal changed nothing here.
++  {
++    const r = await post(makerCookie, { ...good, tags: ['#Art'] }); row('tags: #Art', r);
++    assert.equal(r.status, 201, `#Art: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    const kept = Array.isArray(r.json?.tags) ? r.json.tags : [];
++    assert.deepEqual(kept, ['art'], `#Art: stored as art, got ${JSON.stringify(kept)}`);
++  }
++
+   // Signed out: refused, and nothing created.
+   {
+     const before = await count();
