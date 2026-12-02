@@ -1,0 +1,152 @@
+{
+  "head": "ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6",
+  "parent": "d64264d802cb8cec54aa8eef099c5ff5eaec0730",
+  "origin_main": "74f2572ef78927995665fa69204ff44708b2910b",
+  "candidate_paths": [
+    "commons/lib/applications.mjs",
+    "commons/lib/ledger.mjs",
+    "commons/lib/recoveryhold.mjs",
+    "commons/server.mjs",
+    "commons/test/recovery-hold-privileged.mjs"
+  ],
+  "v2_paths": [
+    "commons/lib/applications.mjs",
+    "commons/lib/ledger.mjs",
+    "commons/lib/recoveryhold.mjs",
+    "commons/server.mjs",
+    "commons/test/recovery-hold-privileged.mjs"
+  ],
+  "same_path_sets": true,
+  "v3_v2_changed_file_tree_diff_rc": 1,
+  "r110_comparisons": {
+    "commons/lib/ledger.mjs": {
+      "applied_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "v3_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "v2final_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "applied_eq_v3": true,
+      "applied_eq_v2final": true,
+      "v3_eq_v2final": true
+    },
+    "commons/test/recovery-hold-privileged.mjs": {
+      "applied_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "v3_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "v2final_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "applied_eq_v3": true,
+      "applied_eq_v2final": true,
+      "v3_eq_v2final": true
+    }
+  },
+  "npm_ci_rc": 0,
+  "tests": [
+    {
+      "file": "recovery-hold-privileged.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "door-rejoin-hold.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "agent-connect-forgiving.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "agent-connect-next-steps.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "agent-connect.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "ledger.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "applications.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "auth-recovery.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "door-llms-recovery.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "door-recovery-attacks.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    },
+    {
+      "file": "recovery-f4.mjs",
+      "rc": 0,
+      "pass": null,
+      "fail": null,
+      "skipped": null,
+      "todo": null
+    }
+  ],
+  "aggregate": {
+    "pass": 0,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "mutant": {
+    "rc": 1,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null
+  },
+  "restored": {
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "bytes_restored": true,
+    "git_status_porcelain": ""
+  }
+}

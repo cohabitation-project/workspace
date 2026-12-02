@@ -1,0 +1,19 @@
+✔ THE FIRST TRANSACTION: forest grant → avatar purchase → paid for an agent job, every step in the ledger (2.789672ms)
+✔ Aletheia: a second forest claim fails (0.143511ms)
+✔ Aletheia: the reviewer cannot be the payer, the recipient, or the agent's operator (0.307584ms)
+✔ Aletheia: replaying a settlement cannot pay twice (0.239714ms)
+✔ a purchase: double tap charges once; not enough coins is refused; buying twice is refused (0.312732ms)
+✔ the 500/day allowance: reservations count, cancelling gives back, it expires at midnight, nothing pays into it (0.833821ms)
+✔ issuance limits: the global daily budget and the cap (0.262658ms)
+✔ the ledger survives a restart, and verify() catches an edited or deleted line (165.481953ms)
+✔ special skins come in numbered limited runs and sell out (1.745419ms)
+✔ the coin tree: 1, 2, 3 … up to 30, then 10–30; drops wait 7 days; each day collects once (1.66485ms)
+✔ re-key: an agent with no listed collaborator cannot keep paying the same human, or be approved by them (0.888162ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.211208

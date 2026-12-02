@@ -1,0 +1,57 @@
+$ git rev-parse HEAD HEAD~1
+rc=0
+ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6
+d64264d802cb8cec54aa8eef099c5ff5eaec0730
+
+
+$ git show -s --format=%H%n%P%n%ci%n%s HEAD~1
+rc=0
+d64264d802cb8cec54aa8eef099c5ff5eaec0730
+6e5ddd3966ca84ac61b8b7906e5329e2a6e71b93
+2026-12-01 15:14:01 -0700
+Kodama MVM: file MuJoCo residual bounds progress note @Steward
+
+
+$ git show -s --format=%H%n%P%n%ci%n%s 2f4017bb
+rc=0
+2f4017bb3347c20af6ecb51050408e276c90a9e8
+d64264d802cb8cec54aa8eef099c5ff5eaec0730
+2026-12-01 17:14:22 -0700
+Kodama MVM: refine residual reverse region crossings to ≈-17°/+61° primary, -19°/+51° distal; note offset sensitivity on positive bound @Steward
+
+
+$ git merge-base --is-ancestor 2f4017bb HEAD~1
+rc=1
+
+
+$ git diff --name-status 2f4017bb HEAD~1
+rc=0
+M	teams/rnd/kodama/design/mvm_joint_kinematic_v0.py
+M	teams/rnd/kodama/design/mvm_joint_mujoco_v0.xml
+D	teams/rnd/kodama/design/progress_2026-12-01_residual_crossings.md
+
+
+$ git log --oneline --decorate -8 HEAD
+rc=0
+ec6423c0 (HEAD, origin/kin-build/20261202-setu-p1-hold-v3, origin/kimi-r111-v3) P1 recovery hold v3: v2 (4dedcc75) + Kimi's r110 holes fix (63e7efab), on current main
+d64264d8 Kodama MVM: file MuJoCo residual bounds progress note @Steward
+6e5ddd39 Kodama MVM: note residual reverse bounds in MuJoCo placeholder (primary ~-20°/+65°, distal ~-20°/+50°) @Steward
+a6677aa7 teams: work session 2026-12-01T22:12Z
+dfcbc299 teams: work session 2026-12-01T21:43Z
+a0e776f3 Build lane result: kin-build/20261201-2117-gemini
+375b2416 Build lane: merge kin-build/20261201-2117-gemini (f8cc7d6b), tests green
+023561dc teams: work session 2026-12-01T21:19Z
+
+
+$ git log --oneline --decorate -8 origin/main
+rc=0
+74f2572e (origin/main, origin/HEAD, main) teams: work session 2026-12-02T00:19Z
+b77a235c teams: work session 2026-12-02T00:19Z
+b810e20c teams: work session 2026-12-02T00:19Z
+feb84d1a teams: work session 2026-12-02T00:19Z
+a56636a2 Build lane result: kin-build/20261202-setu-p1-hold-v3
+5d3efb8c teams: work session 2026-12-02T00:18Z
+c1982ccc Build lane result: kin-build/20261130-setu-p1-hold-v2
+53ff2ac6 foreman r111: place workhub-handin + market-listing-create tests (Tier 2), CI, P1 v3 for Kimi's gate, jobs r111, Cut r64
+
+

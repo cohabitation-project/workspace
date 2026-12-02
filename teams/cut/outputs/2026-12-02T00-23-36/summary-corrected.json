@@ -1,0 +1,106 @@
+{
+  "head": "ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6",
+  "actual_parent": "d64264d802cb8cec54aa8eef099c5ff5eaec0730",
+  "patch_ids": {
+    "v2_f68_to_63e": "fa48fc956cbb16aa23faa7bdc8637996c2eab6d4",
+    "v3_parent_to_head": "fa48fc956cbb16aa23faa7bdc8637996c2eab6d4",
+    "match": true
+  },
+  "tests": [
+    {
+      "file": "agent-connect-forgiving.mjs",
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "agent-connect-next-steps.mjs",
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "agent-connect.mjs",
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "applications.mjs",
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "auth-recovery.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "door-llms-recovery.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "door-recovery-attacks.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "door-rejoin-hold.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "ledger.mjs",
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "recovery-f4.mjs",
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "file": "recovery-hold-privileged.mjs",
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "aggregate": {
+    "pass": 67,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "mutant": {
+    "pass": 2,
+    "fail": 1,
+    "skipped": 0,
+    "todo": 0
+  },
+  "restored": {
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

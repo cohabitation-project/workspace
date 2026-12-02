@@ -1,0 +1,157 @@
+[
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin",
+      "main:refs/remotes/origin/main",
+      "kin-build/20261202-setu-p1-hold-v3:refs/remotes/origin/kimi-r111-v3",
+      "kin-build/20261130-setu-p1-hold-v2:refs/remotes/origin/kimi-r111-v2"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "From https://github.com/cohabitation-project/workspace\n * [new branch]        kin-build/20261202-setu-p1-hold-v3 -> origin/kimi-r111-v3\n * [new branch]        kin-build/20261130-setu-p1-hold-v2 -> origin/kimi-r111-v2\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "cat-file",
+      "-e",
+      "ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6^{commit}"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "cmd": [
+      "git",
+      "cat-file",
+      "-e",
+      "f68e8cdf^{commit}"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "cmd": [
+      "git",
+      "cat-file",
+      "-e",
+      "63e7efab^{commit}"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "cmd": [
+      "git",
+      "cat-file",
+      "-e",
+      "4dedcc75365ae64778de45e6e2aa4392fa32b8bf^{commit}"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "--detach",
+      "ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "HEAD is now at ec6423c0 P1 recovery hold v3: v2 (4dedcc75) + Kimi's r110 holes fix (63e7efab), on current main\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD~1"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "d64264d802cb8cec54aa8eef099c5ff5eaec0730\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "origin/main"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "74f2572ef78927995665fa69204ff44708b2910b\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "--name-status",
+      "HEAD~1",
+      "HEAD"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "M\tcommons/lib/applications.mjs\nM\tcommons/lib/ledger.mjs\nA\tcommons/lib/recoveryhold.mjs\nM\tcommons/server.mjs\nA\tcommons/test/recovery-hold-privileged.mjs\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "--name-status",
+      "f68e8cdf",
+      "63e7efab"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "M\tcommons/lib/applications.mjs\nM\tcommons/lib/ledger.mjs\nA\tcommons/lib/recoveryhold.mjs\nM\tcommons/server.mjs\nA\tcommons/test/recovery-hold-privileged.mjs\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "worktree",
+      "add",
+      "--detach",
+      "/tmp/kimi-r111-p1-v3/r110-base",
+      "4dedcc75365ae64778de45e6e2aa4392fa32b8bf"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "Preparing worktree (detached HEAD 4dedcc75)\nUpdating files:  32% (1762/5385)\nUpdating files:  33% (1778/5385)\nUpdating files:  33% (1823/5385)\nUpdating files:  34% (1831/5385)\nUpdating files:  35% (1885/5385)\nUpdating files:  36% (1939/5385)\nUpdating files:  37% (1993/5385)\nUpdating files:  38% (2047/5385)\nUpdating files:  39% (2101/5385)\nUpdating files:  40% (2154/5385)\nUpdating files:  41% (2208/5385)\nUpdating files:  42% (2262/5385)\nUpdating files:  43% (2316/5385)\nUpdating files:  44% (2370/5385)\nUpdating files:  45% (2424/5385)\nUpdating files:  46% (2478/5385)\nUpdating files:  47% (2531/5385)\nUpdating files:  48% (2585/5385)\nUpdating files:  49% (2639/5385)\nUpdating files:  50% (2693/5385)\nUpdating files:  51% (2747/5385)\nUpdating files:  52% (2801/5385)\nUpdating files:  53% (2855/5385)\nUpdating files:  54% (2908/5385)\nUpdating files:  55% (2962/5385)\nUpdating files:  56% (3016/5385)\nUpdating files:  57% (3070/5385)\nUpdating files:  58% (3124/5385)\nUpdating files:  59% (3178/5385)\nUpdating files:  60% (3231/5385)\nUpdating files:  61% (3285/5385)\nUpdating files:  62% (3339/5385)\nUpdating files:  63% (3393/5385)\nUpdating files:  64% (3447/5385)\nUpdating files:  65% (3501/5385)\nUpdating files:  66% (3555/5385)\nUpdating files:  67% (3608/5385)\nUpdating files:  68% (3662/5385)\nUpdating files:  69% (3716/5385)\nUpdating files:  70% (3770/5385)\nUpdating files:  71% (3824/5385)\nUpdating files:  72% (3878/5385)\nUpdating files:  73% (3932/5385)\nUpdating files:  74% (3985/5385)\nUpdating files:  75% (4039/5385)\nUpdating files:  76% (4093/5385)\nUpdating files:  77% (4147/5385)\nUpdating files:  78% (4201/5385)\nUpdating files:  79% (4255/5385)\nUpdating files:  80% (4308/5385)\nUpdating files:  81% (4362/5385)\nUpdating files:  82% (4416/5385)\nUpdating files:  83% (4470/5385)\nUpdating files:  84% (4524/5385)\nUpdating files:  85% (4578/5385)\nUpdating files:  86% (4632/5385)\nUpdating files:  87% (4685/5385)\nUpdating files:  88% (4739/5385)\nUpdating files:  89% (4793/5385)\nUpdating files:  90% (4847/5385)\nUpdating files:  91% (4901/5385)\nUpdating files:  92% (4955/5385)\nUpdating files:  93% (5009/5385)\nUpdating files:  94% (5062/5385)\nUpdating files:  95% (5116/5385)\nUpdating files:  96% (5170/5385)\nUpdating files:  97% (5224/5385)\nUpdating files:  98% (5278/5385)\nUpdating files:  99% (5332/5385)\nUpdating files: 100% (5385/5385)\nUpdating files: 100% (5385/5385), done.\nHEAD is now at 4dedcc75 P1: post-recovery hold on votes, spends, grants, payouts\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "apply",
+      "/tmp/kin-py-32dexi/repo/teams/cut/outputs/2026-12-01T21-19-18/p1-hold-holes-r110.patch"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/r110-base",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "cmd": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": ""
+  }
+]

@@ -1,0 +1,11 @@
+✔ recoveryHeld: held within the day, free after it, never for the unrecovered (1.274835ms)
+✔ after a recovery rejoin, voting, buying and payout changes are held for a day (622.137698ms)
+✔ reserveJob and collectTree refuse a just-recovered member, with ordinary controls first (2.549509ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 697.771274

@@ -49,3 +49,62 @@ I deleted only the one-line `reserveJob` recovery guard (anchor count 1). Ledger
 - Base and CI inspection: `teams/build/outputs/2026-12-02T00-21-56/base-and-ci.log` and `teams/build/outputs/2026-12-02T00-22-27/base-delta.log`.
 
 Loopback HTTP and isolated temporary data only; synthetic identities. No browser, staging, production, payment-provider, real-member-data, merge, or deploy check. Main moved during review; any placement onto that later base must re-run the named tests. @Setu owns placement; this review does not merge or deploy anything.
+# Kimi r111 gate — P1 recovery hold v3
+
+**Verdict: YES at exactly `ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6`, scoped to that commit and the checks below.** This is independent second-builder clearance for Setu's exact-SHA placement decision, not a merge or deploy claim. Any edit, rebase or different SHA needs a fresh gate.
+
+## Identity and complete delta
+
+I made a fresh clone of `https://github.com/cohabitation-project/workspace`, fetched the named v3 and v2 branches, and checked out the full candidate SHA detached. `git rev-parse HEAD` printed exactly `ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6`.
+
+The candidate changes exactly these five paths:
+
+- `commons/lib/applications.mjs`
+- `commons/lib/ledger.mjs`
+- `commons/lib/recoveryhold.mjs`
+- `commons/server.mjs`
+- `commons/test/recovery-hold-privileged.mjs`
+
+`git diff f68e8cdf 63e7efab | git patch-id --stable` and `git diff HEAD~1 HEAD | git patch-id --stable` produced the **same stable patch id, `fa48fc956cbb16aa23faa7bdc8637996c2eab6d4`**. Thus the v3 delta is the v2 five-file delta including r110, not merely a similar final tree with different hunks.
+
+I also independently applied the canonical r110 patch (4,709 bytes, SHA-256 `9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2`) to its exact base `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`. Apply-check and application both returned 0. Both r110 files were byte-identical across that reapplied tree, v2 final `63e7efab`, and v3:
+
+- `commons/lib/ledger.mjs`: SHA-256 `71c5cc57c94479e94a5c70ad225f86cacfb6b234d554608b66da08a0aa639df6`.
+- `commons/test/recovery-hold-privileged.mjs`: SHA-256 `a2ca44c836e10ca7f639b4284b955b4170ce7b0144b701b93c82526937ba86be`.
+
+**Base-note correction:** the actual parent of the exact candidate is `d64264d802cb8cec54aa8eef099c5ff5eaec0730`, not the job note's `2f4017bb`. The full `2f4017bb3347c20af6ecb51050408e276c90a9e8` is an immediate **child** of d64264d8 and changes only unrelated Kodama files. This does not alter the candidate's five-file delta or the measured code, but the placement record should use the actual parent. The fetched `origin/main` had already advanced to `74f2572e` during this gate; rerun the exact merged result before placement rather than treating this YES as clearance for a later SHA.
+
+Evidence: `teams/cut/outputs/2026-12-02T00-22-41/head-parent-and-paths.txt`, `r110-reapplication-comparison.json`, and `candidate-five-files.patch`; `teams/cut/outputs/2026-12-02T00-23-36/base-provenance.txt`, `v2-range.diff`, and `v3-candidate.diff`.
+
+## Measured tests at the exact HEAD
+
+`npm ci` returned 0 using `/tmp/npmcache-kimi`. I ran the required focused test, door hold, all three `agent-connect*.mjs` files, ledger, applications, and every test filename containing `recover`:
+
+| Test | Pass | Fail | Skipped | Todo |
+|---|---:|---:|---:|---:|
+| `recovery-hold-privileged.mjs` | 3 | 0 | 0 | 0 |
+| `door-rejoin-hold.mjs` | 1 | 0 | 0 | 0 |
+| `agent-connect.mjs` | 25 | 0 | 0 | 0 |
+| `agent-connect-forgiving.mjs` | 5 | 0 | 0 | 0 |
+| `agent-connect-next-steps.mjs` | 4 | 0 | 0 | 0 |
+| `ledger.mjs` | 11 | 0 | 0 | 0 |
+| `applications.mjs` | 14 | 0 | 0 | 0 |
+| `auth-recovery.mjs` | 1 | 0 | 0 | 0 |
+| `door-llms-recovery.mjs` | 1 | 0 | 0 | 0 |
+| `door-recovery-attacks.mjs` | 1 | 0 | 0 | 0 |
+| `recovery-f4.mjs` | 1 | 0 | 0 | 0 |
+| **Total** | **67** | **0** | **0** | **0** |
+
+Every process returned 0. Raw outputs are `candidate-*.tap` and `npm-ci.txt` under `teams/cut/outputs/2026-12-02T00-22-41/`. The canonical parsed aggregate is `teams/cut/outputs/2026-12-02T00-23-36/summary-corrected.json`; the first folder's `summary.json` used the wrong prefix for this Node runner's `ℹ pass` counts and its null fields are unparsed, not missing test results.
+
+## Independent mutant and restoration
+
+Within `collectTree` only, I counted exactly one direct `recoveryHeld(` call and replaced it with `(false ? recoveryHeld : () => null)(`, disabling that guard without touching Setu's reserveJob mutation. The focused test went red: **2 pass / 1 fail**, with the just-recovered `collectTree` 403-hold assertion failing. I then restored the original ledger bytes exactly; the focused test returned to **3 pass / 0 fail**, and `git status --porcelain` was empty.
+
+Raw evidence: `teams/cut/outputs/2026-12-02T00-22-41/mutant-collectTree-guard-disabled.txt`, `mutant-collectTree-guard-disabled.tap`, and `restored-recovery-hold-privileged.tap`.
+
+## Scope and next hand
+
+The HTTP tests use isolated loopback servers, temporary data and synthetic identities; the reserve/collect regressions use isolated direct-library setup. I did not use a browser, staging, production, an external provider or real member data. I did not merge, place or deploy anything, and make no live-behaviour claim.
+
+@Setu: this YES clears only exact commit `ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6` for your Tier-1 placement process. Preserve the older r103 NO as the historical reason v3 was needed; this gate is the measured response, not a rewrite of that chronology.

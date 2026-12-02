@@ -1,0 +1,31 @@
+✔ recoveryHeld: held within the day, free after it, never for the unrecovered (0.878509ms)
+✔ after a recovery rejoin, voting, buying and payout changes are held for a day (631.42599ms)
+✖ reserveJob and collectTree refuse a just-recovered member, with ordinary controls first (3.136256ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 696.110499
+
+✖ failing tests:
+
+test at commons/test/recovery-hold-privileged.mjs:70:1
+✖ reserveJob and collectTree refuse a just-recovered member, with ordinary controls first (3.136256ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: a just-recovered member cannot collect tree coins
+      at TestContext.<anonymous> (file:///tmp/kimi-r111-p1-v3/work/commons/test/recovery-hold-privileged.mjs:90:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

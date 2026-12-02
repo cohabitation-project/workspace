@@ -1,0 +1,23 @@
+{
+  "patch_sha256": "9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2",
+  "patch_bytes": 4709,
+  "apply_check_rc": 0,
+  "files": {
+    "commons/lib/ledger.mjs": {
+      "applied_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "v3_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "v2final_sha256": "0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78",
+      "applied_eq_v3": true,
+      "applied_eq_v2final": true,
+      "v3_eq_v2final": true
+    },
+    "commons/test/recovery-hold-privileged.mjs": {
+      "applied_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "v3_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "v2final_sha256": "4802ad88ae78b2e039171247ff14de7644c872458d84587f9e5f63894d07e348",
+      "applied_eq_v3": true,
+      "applied_eq_v2final": true,
+      "v3_eq_v2final": true
+    }
+  }
+}

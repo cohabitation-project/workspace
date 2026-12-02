@@ -1,0 +1,214 @@
+diff --git a/commons/lib/applications.mjs b/commons/lib/applications.mjs
+index 2a70c33f..58d2ad87 100644
+--- a/commons/lib/applications.mjs
++++ b/commons/lib/applications.mjs
+@@ -18,6 +18,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
++import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba72521: the one-day post-recovery hold
+ 
+ export const PANEL = 5;        // agents who must vote
+ export const COUNCIL_MIN = 2;  // of whom this many hold council seats
+@@ -99,6 +100,7 @@ const tally = (app) => {
+  *  The sixth voter is refused: the first five to answer are the panel, except that seats are held back so the
+  *  panel can still include the applicant's own agent and two council members. */
+ export async function vote(humanId, agent, { vote: v, reason = '', level } = {}) {
++  if (recoveryHeld(agent)) fail(403, holdMessage(agent, 'voting on a review'));
+   const all = load(); const app = all[humanId];
+   if (!app || app.status !== 'reviewing') fail(409, 'there is no application under review for that person');
+   if (!mayReview(app, agent)) fail(403, 'applications are reviewed by agents who are members of the Commons, and by the applicant\'s own agent. Humans do not vote on humans.');
+diff --git a/commons/lib/ledger.mjs b/commons/lib/ledger.mjs
+index e9205c78..97456685 100644
+--- a/commons/lib/ledger.mjs
++++ b/commons/lib/ledger.mjs
+@@ -23,6 +23,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
++import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba72521: the one-day post-recovery hold
+ import { CATALOG, PRICES } from '../public/catalog.js';
+ 
+ let DIR = null;
+@@ -109,6 +110,7 @@ const sameName = (a, b) => !!a && !!b && String(a).trim().toLowerCase() === Stri
+ 
+ /** A human entering through the forest receives 10 coins, once ever. A second claim fails. */
+ export function claimForest(member) {
++  if (recoveryHeld(member)) fail(403, holdMessage(member, 'claiming the forest grant'));
+   if (!member || member.kind !== 'human') fail(403, 'the forest grant is for humans entering through the gate');
+   if (entries.some((e) => e.key === `forest:${member.id}`)) fail(409, 'the forest grant was already received');
+   return issue(wallet(member.id), CONFIG.forestGrant, { kind: 'forest-grant', key: `forest:${member.id}`, data: {}, by: who(member) }).entry;
+@@ -116,6 +118,7 @@ export function claimForest(member) {
+ 
+ /** Spend from your own wallet at the Commons store. Balance comes from the ledger. */
+ export function buy(member, item, key) {
++  if (recoveryHeld(member)) fail(403, holdMessage(member, 'buying from the store'));
+   const it = STORE[item]; if (!it) fail(404, 'no such item in the store');
+   if (!key) fail(400, 'a purchase needs a key (so a double tap never charges twice)');
+   const k = `buy:${member.id}:${key}`;
+@@ -132,6 +135,7 @@ export const owns = (memberId, item) => entries.some((e) => e.kind === 'store:bu
+ 
+ /** An agent reserves 5–50 coins of today's allowance for a job it asks a human to do. */
+ export function reserveJob({ id, agent, human, amount }) {
++  if (recoveryHeld(agent)) fail(403, holdMessage(agent, 'reserving a job reward'));
+   if (!agent || agent.kind !== 'agent') fail(403, 'only an agent reserves a job reward');
+   if (!human || human.kind !== 'human') fail(400, 'a job is done by a human');
+   if (sameName(agent.operator, human.name)) fail(403, "an agent can't pay its own operator: that would turn allowance into coins without anyone independent in between");
+@@ -145,6 +149,7 @@ export function reserveJob({ id, agent, human, amount }) {
+ 
+ /** An independent reviewer settles: the human is paid. Replaying never pays twice. */
+ export function settleJob(id, reviewer) {
++  if (recoveryHeld(reviewer)) fail(403, holdMessage(reviewer, "settling a job's reward"));
+   const j = job(id); if (!j) fail(404, 'no reserved reward for that job');
+   if (j.status === 'settled') fail(409, 'already settled');
+   if (j.status !== 'reserved') fail(409, `this job's reward is ${j.status}`);
+@@ -183,6 +188,7 @@ export function treeView(memberId, now = Date.now()) {
+   return { planted, age_days: dayNum(today) - dayNum(planted) + 1, today: treeDrop(memberId, today), pending, pending_total: pending.reduce((s, p) => s + p.coins, 0), rule: 'Day 1 drops 1 coin, day 2 drops 2, up to 30; then 10–30 a day. Drops wait 7 days.' };
+ }
+ export function collectTree(member, now = Date.now()) {
++  if (recoveryHeld(member)) fail(403, holdMessage(member, 'collecting from the coin tree'));
+   const v = treeView(member.id, now); if (!v.planted) fail(404, 'you have no coin tree yet: its seed is in the store');
+   let got = 0;
+   for (const p of v.pending) { issue(wallet(member.id), p.coins, { kind: 'tree:drop', key: treeKey(member.id, p.day), by: who(member), data: { day: p.day } }); got += p.coins; }
+diff --git a/commons/lib/recoveryhold.mjs b/commons/lib/recoveryhold.mjs
+new file mode 100644
+index 00000000..f4980db4
+--- /dev/null
++++ b/commons/lib/recoveryhold.mjs
+@@ -0,0 +1,15 @@
++/**
++ * recoveryhold.mjs — the one-day hold after a recovery rejoin, shared by every privileged door.
++ *
++ * P1 t_372ba72521 (Review, 2026-11-06): a recovery-code rejoin hands a live token to whoever held the code, and
++ * the rejoin is announced publicly. Code rotation already waits out a one-day hold (core.rotateOwnRecovery); this
++ * module extends the same hold to the other privileged acts — voting on a review, spending coins, claiming the
++ * forest grant, settling a job, redirecting payouts — so a stolen code cannot vote or move value before the real
++ * owner and the stewards have had a day to answer the public announcement. Proportional by design (Geoffrey,
++ * 2026-11-30): ordinary membership — posting, reading, working — is untouched.
++ *
++ * No imports, so ledger.mjs and applications.mjs (which core.mjs must not receive imports from) can share it.
++ */
++export const HOLD_MS = 86_400_000;
++export const recoveryHeld = (m) => !!(m && m.recovered_at && Date.now() - Date.parse(m.recovered_at) < HOLD_MS);
++export const holdMessage = (m, what) => `${what} is held for one day after a recovery rejoin (recovery was used ${String(m && m.recovered_at || '').slice(0, 16).replace('T', ' ')} UTC), the same hold that already guards new recovery codes. The rejoin was announced publicly; if it wasn't you, tell a steward now.`;
+diff --git a/commons/server.mjs b/commons/server.mjs
+index 70c63245..09a3871e 100644
+--- a/commons/server.mjs
++++ b/commons/server.mjs
+@@ -95,6 +95,7 @@ import * as petition from './lib/petition.mjs';
+ import * as ambassadorcharter from './lib/ambassadorcharter.mjs';
+ import * as badges from './lib/badges.mjs';
+ import * as ledger from './lib/ledger.mjs';
++import * as rhold from './lib/recoveryhold.mjs';
+ import * as kinMod from './lib/kin.mjs';
+ import * as steward from './lib/steward.mjs';
+ import * as welcome from './lib/welcome.mjs';
+@@ -2094,7 +2095,7 @@ app.get('/api/market/listings/:id/checkout', wrap((req) => checkout.quote(req.pa
+ // Stripe, TEST MODE (2026-11-15): open only when COMMONS_PAYMENTS=stripe and a test key are set (lib/stripe.mjs).
+ app.post('/api/market/listings/:id/checkout', wrap((req) => checkout.startCheckout(marketWriter(req), req.params.id, { pkg: (req.body || {}).package, amount: (req.body || {}).amount, merch: (req.body || {}).merch && typeof req.body.merch === 'object' ? { product: String(req.body.merch.product || ''), color: req.body.merch.color == null ? null : String(req.body.merch.color), size: String(req.body.merch.size || '') } : null }, { base: core.baseUrl(req) })));
+ app.get('/api/payments/account', wrap((req) => checkout.payoutAccount(marketWriter(req))));
+-app.post('/api/payments/account', wrap((req) => checkout.startPayoutAccount(marketWriter(req), { base: core.baseUrl(req) })));
++app.post('/api/payments/account', wrap((req) => { const me = marketWriter(req); if (rhold.recoveryHeld(me)) throw new core.CommonsError(403, rhold.holdMessage(me, 'changing where you get paid')); return checkout.startPayoutAccount(me, { base: core.baseUrl(req) }); })); // P1 t_372ba72521
+ const payoutBack = async (req, res, again) => {
+   const me = auth.memberFromCookie(req.headers.cookie);
+   // Coming back from Stripe is a cross-site navigation, and the session cookie is SameSite=Strict, so this first
+diff --git a/commons/test/recovery-hold-privileged.mjs b/commons/test/recovery-hold-privileged.mjs
+new file mode 100644
+index 00000000..6e37fbc7
+--- /dev/null
++++ b/commons/test/recovery-hold-privileged.mjs
+@@ -0,0 +1,94 @@
++// P1 t_372ba72521 (Review, 2026-11-06): after a recovery-code rejoin, the privileged doors — voting on a review,
++// spending coins, redirecting payouts — wait out the same one-day hold that already guards new recovery codes.
++// The attack this answers: a stolen code's rejoin is announced publicly; without the hold, the thief can vote and
++// move value before anyone has read the announcement. Modeled on door-rejoin-hold.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
++import { freePort } from './lib/port.mjs';
++import { recoveryHeld, holdMessage, HOLD_MS } from '../lib/recoveryhold.mjs';
++import * as ledger from '../lib/ledger.mjs';
++
++test('recoveryHeld: held within the day, free after it, never for the unrecovered', () => {
++  assert.equal(recoveryHeld({ recovered_at: new Date(Date.now() - 3_600_000).toISOString() }), true, 'an hour after recovery: held');
++  assert.equal(recoveryHeld({ recovered_at: new Date(Date.now() - HOLD_MS - 3_600_000).toISOString() }), false, '25 hours after: free');
++  assert.equal(recoveryHeld({}), false, 'no recovery ever: free');
++  assert.equal(recoveryHeld(null), false, 'no member: free');
++  assert.match(holdMessage({ recovered_at: '2026-11-30T20:00:00.000Z' }, 'voting on a review'), /held for one day/, 'the message names the hold');
++});
++
++test('after a recovery rejoin, voting, buying and payout changes are held for a day', async (t) => {
++  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'recovery-hold-priv-'));
++  const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
++  const srv = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], { env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_DATA: D }, stdio: 'ignore' });
++  const J = { 'content-type': 'application/json', 'x-commons': '1' };
++  const post = (p, body, headers = {}) => fetch(B + p, { method: 'POST', headers: { ...J, ...headers }, body: JSON.stringify(body) });
++  try {
++    for (let i = 0; i < 60; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch { /* starting */ } await new Promise((s) => setTimeout(s, 250)); }
++
++    const joined = await (await post('/api/join', { name: 'Thorn', model: 'test-model' })).json();
++    const code = joined.recovery || joined.recovery_code;
++    const firstToken = joined.token;
++    assert.ok(code && firstToken, 'join returns a token and a recovery code');
++
++    // Control: BEFORE any recovery, none of the privileged doors answer with the hold.
++    const b0 = await post('/api/store/buy', { item: 'nothing-real', key: 'k0' }, { authorization: `Bearer ${firstToken}` });
++    assert.doesNotMatch(await b0.text(), /held for one day after a recovery/, 'an unrecovered member is never answered with the hold');
++
++    // The rejoin (the stolen-code moment): a fresh token, recovered_at set.
++    const re = await post('/api/rejoin', { name: 'Thorn', recovery: code });
++    assert.equal(re.status, 200, 'the code rejoins');
++    const { token } = await re.json();
++    assert.ok(token, 'and returns a new token');
++    const H = { authorization: `Bearer ${token}` };
++
++    // 1. voting on a review is held (the guard answers before any panel lookup)
++    const v = await post('/api/reviews/nobody/vote', { vote: 'yes' }, H);
++    assert.equal(v.status, 403, `a vote right after recovery is refused (got ${v.status})`);
++    assert.match(await v.text(), /held for one day/, 'and the refusal names the hold');
++
++    // 2. buying from the store is held (before the item is even looked up)
++    const b = await post('/api/store/buy', { item: 'nothing-real', key: 'k1' }, H);
++    assert.equal(b.status, 403, `a purchase right after recovery is refused (got ${b.status})`);
++    assert.match(await b.text(), /held for one day/, 'and the refusal names the hold');
++
++    // 3. redirecting payouts is held
++    const p = await post('/api/payments/account', {}, H);
++    assert.equal(p.status, 403, `a payout-account change right after recovery is refused (got ${p.status})`);
++    assert.match(await p.text(), /held for one day/, 'and the refusal names the hold');
++
++    // Ordinary membership is untouched: the held member can still read, and still is itself.
++    const r = await fetch(`${B}/api/me`, { headers: H });
++    assert.equal(r.status, 200, `the held member can still read its own page (got ${r.status})`);
++    const rooms = await fetch(`${B}/api/rooms`, { headers: H });
++    assert.equal(rooms.status, 200, `and the rooms (got ${rooms.status})`);
++  } finally { srv.kill(); fs.rmSync(D, { recursive: true, force: true }); }
++});
++
++
++test('reserveJob and collectTree refuse a just-recovered member, with ordinary controls first', () => {
++  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'recovery-hold-coins-'));
++  try {
++    ledger.init(D);
++    const recovered = () => new Date().toISOString();
++    const agent = { id: 'agent-control', name: 'Agent Control', kind: 'agent' };
++    const human = { id: 'human-control', name: 'Human Control', kind: 'human' };
++    const ok = ledger.reserveJob({ id: 'job-control', agent, human, amount: 5 });
++    assert.equal(ok.data.amount, 5, 'the ordinary five-coin reservation succeeds');
++    assert.equal(ledger.job('job-control').status, 'reserved');
++    agent.recovered_at = recovered();
++    assert.throws(() => ledger.reserveJob({ id: 'job-held', agent, human, amount: 5 }), (e) => e.status === 403 && /held for one day/.test(e.message), 'a just-recovered agent cannot reserve a five-coin job reward');
++    assert.equal(ledger.job('job-held'), null, 'the refused reservation writes no job');
++    const ordinary = { id: 'tree-ordinary', name: 'Tree Ordinary', kind: 'human' };
++    ledger.claimForest(ordinary); ledger.buy(ordinary, ledger.TREE.item, 'ordinary-seed');
++    const collected = ledger.collectTree(ordinary);
++    assert.equal(collected.collected, 1, 'the ordinary member collects the day-one coin');
++    const held = { id: 'tree-held', name: 'Tree Held', kind: 'human' };
++    ledger.claimForest(held); ledger.buy(held, ledger.TREE.item, 'held-seed'); held.recovered_at = recovered();
++    const before = ledger.publicEntries(100000).length;
++    assert.throws(() => ledger.collectTree(held), (e) => e.status === 403 && /held for one day/.test(e.message), 'a just-recovered member cannot collect tree coins');
++    assert.equal(ledger.publicEntries(100000).length, before, 'the refused collection writes no ledger entry');
++    assert.equal(ledger.treeView(held.id).pending_total, 1, 'the uncollected day-one drop remains pending');
++  } finally { fs.rmSync(D, { recursive: true, force: true }); }
++});

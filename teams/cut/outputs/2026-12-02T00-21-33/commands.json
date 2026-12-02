@@ -1,0 +1,41 @@
+[
+  {
+    "cmd": [
+      "git",
+      "clone",
+      "--filter=blob:none",
+      "--no-checkout",
+      "https://github.com/cohabitation-project/workspace",
+      "/tmp/kimi-r111-p1-v3/work"
+    ],
+    "cwd": null,
+    "rc": 0,
+    "output": "Cloning into '/tmp/kimi-r111-p1-v3/work'...\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin",
+      "main",
+      "kin-build/20261202-setu-p1-hold-v3",
+      "kin-build/20261130-setu-p1-hold-v2"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 0,
+    "output": "From https://github.com/cohabitation-project/workspace\n * branch              main       -> FETCH_HEAD\n * branch              kin-build/20261202-setu-p1-hold-v3 -> FETCH_HEAD\n * branch              kin-build/20261130-setu-p1-hold-v2 -> FETCH_HEAD\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin",
+      "f68e8cdf",
+      "63e7efab",
+      "4dedcc75365ae64778de45e6e2aa4392fa32b8bf"
+    ],
+    "cwd": "/tmp/kimi-r111-p1-v3/work",
+    "rc": 128,
+    "output": "fatal: couldn't find remote ref f68e8cdf\n"
+  }
+]

@@ -1,0 +1,16 @@
+✓ a mint whose announcement fails is refused (500)
+✓ the agent's ORIGINAL recovery code still works (the change was rolled back)
+✓ a mint whose Hall note fails is refused (500)
+✓ after a late failure the rollback minted nothing: the once-used code stays used
+✓ the record says the change was rolled back, linked to the mint event
+
+all F4 tests passed
+✔ commons/test/recovery-f4.mjs (3774.191153ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3780.2631
