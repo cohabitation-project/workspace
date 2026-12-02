@@ -5,8 +5,10 @@ const DRAFT_PREFIX = 'cohabi-cut-draft:';
 const DEFAULT_VOLUME = 0.7;
 const Y_BY_POSITION = Object.freeze({ top: -540, middle: 0, bottom: 540 });
 
-export function buildEdit({ trimStart, trimEnd, textBody = '', textPosition = 'middle', musicId = '', musicVolume = DEFAULT_VOLUME, coverSec }) {
+export function buildEdit({ trimStart, trimEnd, textBody = '', textPosition = 'middle', musicId = '', musicVolume = DEFAULT_VOLUME, coverSec, fit = 'fit' }) {
   const edit = { trimStart: Number(trimStart), trimEnd: Number(trimEnd) };
+  if (fit !== 'fit' && fit !== 'fill') throw new RangeError('Choose Fit or Fill for the frame.');
+  if (fit === 'fill') edit.fit = 'fill';
   const body = String(textBody);
   if (body.length > 80) throw new RangeError(`text must be at most 80 characters, got ${body.length}`);
   if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(body)) throw new RangeError('text must be one line: no line breaks or control characters');
@@ -229,6 +231,9 @@ export function initCutEditor(root = document) {
   const end = byId('trim-end');
   const text = byId('edit-text');
   const position = byId('text-position');
+  // Optional: an older page (or a test's stub page) without the Shape control simply exports in the video's own shape.
+  const frame = byId('frame-mode') || { value: 'fit', addEventListener() {} };
+  const showFrame = () => { if (video.dataset) video.dataset.fit = frame.value; };
   const music = byId('music-track');
   const musicWrap = byId('music-wrap');
   const volume = byId('music-volume');
@@ -249,6 +254,7 @@ export function initCutEditor(root = document) {
     if (Number.isFinite(draft.trimEnd)) end.value = String(draft.trimEnd);
     if (typeof draft.textBody === 'string') text.value = draft.textBody;
     if (['top', 'middle', 'bottom'].includes(draft.textPosition)) position.value = draft.textPosition;
+    if (['fit', 'fill'].includes(draft.fit) && frame.value !== undefined) frame.value = draft.fit;
     if (typeof draft.musicId === 'string') music.value = draft.musicId;
     if (Number.isFinite(draft.musicVolume)) volume.value = String(draft.musicVolume);
     if (Number.isFinite(draft.coverSec)) cover.value = String(draft.coverSec);
@@ -260,7 +266,7 @@ export function initCutEditor(root = document) {
     const values = {
       trimStart: clampTime(start.value), trimEnd: clampTime(end.value),
       textBody: text.value, textPosition: position.value, musicId: music.value,
-      musicVolume: Number(volume.value), coverSec: clampTime(cover.value),
+      musicVolume: Number(volume.value), coverSec: clampTime(cover.value), fit: frame.value === 'fill' ? 'fill' : 'fit',
     };
     safeWrite(draftKey, values);
     return values;
@@ -333,6 +339,7 @@ export function initCutEditor(root = document) {
   start.addEventListener('input', () => syncRange(start));
   end.addEventListener('input', () => syncRange(end));
   for (const input of [text, position, music, volume]) input.addEventListener('input', saveDraft);
+  frame.addEventListener('change', () => { showFrame(); saveDraft(); }); showFrame();
   music.addEventListener('change', saveDraft);
   cover.addEventListener('input', () => {
     video.currentTime = clampTime(cover.value);

@@ -50,6 +50,14 @@
       </fieldset>
 
       <fieldset class="tool-group">
+        <legend>Frame</legend>
+        <label for="frame-mode">Shape</label>
+        <select id="frame-mode" name="fit">
+          <option value="fit" selected>Keep its shape (whole picture)</option>
+          <option value="fill">Fill the phone screen (crops the sides)</option>
+        </select>
+      </fieldset>
+      <fieldset class="tool-group">
         <legend>Text</legend>
         <label for="edit-text">One-line text (up to 80 characters)</label>
         <input id="edit-text" name="text" type="text" maxlength="80" autocomplete="off" placeholder="Add a few words">
