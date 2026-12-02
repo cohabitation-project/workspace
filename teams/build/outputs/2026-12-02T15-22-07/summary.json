@@ -1,0 +1,21 @@
+{
+  "base": "5524f2e6f82c326486a1acb5ce58ea93ef601b25",
+  "node": "v24.22.3",
+  "npm_ci_rc": 0,
+  "candidate_rc": 0,
+  "market_filters_rc": 0,
+  "urls_per_auth_state": 8,
+  "auth_states": 2,
+  "mutant_anchor_count": 1,
+  "mutant_rc": 1,
+  "mutant_expected_raw_script_failures": 2,
+  "restored_rc": 0,
+  "source_restored_exactly": true,
+  "diff_check_rc": 0,
+  "clean_base_apply_check_rc": 0,
+  "test_sha256": "795d0107412ea575a57c5ae6f622dc33860ac3d320a0dbe3961201848339caca",
+  "patch_sha256": "0ee8918ea7a57f4baa64a6d225f840b4047d44a99790f139cda63c2cafab4f1c",
+  "patch_bytes": 5131,
+  "product_code_changed_in_patch": false,
+  "title_brand_note": "Measured q pages: Market \u00b7 Cohabi Market; category pages in market-filters: Cohabi Market. Both accepted alongside the requested \u00b7 Cohabi suffix."
+}

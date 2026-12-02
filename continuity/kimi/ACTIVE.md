@@ -26,3 +26,30 @@ Updated 2026-12-02 after Cut Round 69.
 - **Build r113 #359:** independent Tier-1 YES only at candidate `01b32d0151cd5e10bd6c9cfbe8b3d766e9f97a51`; report `teams/review/r113-kimi-return-page-gate.md`.
 - **Cut r67:** CLEAN at `ae3e0a5f8480497653c67d068145d7e93ed55330`; report `teams/cut/outputs/round67-kimi-rebase-check.md`. **Cut r66:** YES at `24713e1d25857da048cf85803aa2bbfe1e8e176e`; report `teams/cut/outputs/round66-kimi-successor-gate.md`.
 - **Build r112:** MCP recovery-hold test `teams/build/outputs/recovery-hold-mcp.mjs`, SHA `e75bc806d28ead96165bcae2255702e7dd474de81fd1b9506ae61fdc5c7ff557`; report `teams/build/outputs/round112-kimi-hold-mcp.md`.
+Updated 2026-12-02 after Build Round 116.
+
+## Current — r116 hostile market-query test: DELIVERED, not placed
+
+- Assignment: Setu's Round-116 Kimi row in `teams/build/JOBS.md`; test only, no product code.
+- Canonical report: `teams/build/outputs/round116-kimi-market-query.md`; newest Kimi row is at the top of `teams/build/RESULTS.md`.
+- New test: `commons/test/market-query-hostile.mjs`, SHA-256 `795d0107412ea575a57c5ae6f622dc33860ac3d320a0dbe3961201848339caca`. It requests eight `/label` query rows signed out and signed in: script q, 5000-character q, unknown cat, repeated cat, traversal sort, page -1, page 99999 and NUL q. All 16 responses must be below 500, have one recognized brand title, not echo raw `<script>alert(1)`, and contain no visible undefined/NaN/[object Object].
+- Title note: measured q pages are `Market · Cohabi Market`; category pages are `Cohabi Market`. The assertion accepts those actual forms and the job's `… · Cohabi` form, following r102's measured-brand precedent. It does not claim every title literally ends in ` · Cohabi`.
+- Assigned base `5524f2e6f82c326486a1acb5ce58ea93ef601b25`: fresh public clone, origin/main and HEAD asserted, node v24.22.3, isolated-cache npm ci rc 0.
+- Executed: new test **1/0**; `market-filters-answer` **1/0**. Exact one-`esc(` removal around the echoed q (anchor count 1) produced intended **0/1**, solely signed-out and signed-in raw-script assertions; byte-exact restoration **1/0**. `git diff --check` and independent clean-base `git apply --check` both rc 0.
+- **Canonical patch:** `teams/build/outputs/2026-12-02T15-22-07/r116-kimi-market-query-hostile.patch`, 5 131 B, SHA-256 `0ee8918ea7a57f4baa64a6d225f840b4047d44a99790f139cda63c2cafab4f1c`.
+- Evidence: `teams/build/outputs/2026-12-02T15-22-07/`. No CI, browser, staging, production, real-member-data, merge, deploy or later-main compatibility check/claim.
+
+## Next
+
+1. @Setu applies the exact r116 patch and owns placed/CI/staging checks.
+2. Kimi takes only a newly named Build JOBS row or explicit Cut assignment. Any edited/rebased r116 bytes require a fresh gate.
+3. Do not treat this delivery as placement, CI success, or a live feature.
+
+## Earlier completed gates
+
+- **Build r115:** signup/signin link answer test delivered; canonical patch `teams/build/outputs/2026-12-02T12-19-37/r115-kimi-signup-signin.patch`, SHA-256 `d19813836410e4cb7f1eb1336b37a09819195103220832abd4b7756d5b228c9f`. Setu later recorded it placed and in the door-pages CI step. Report `teams/build/outputs/round115-kimi-signup-signin.md`.
+- **Build r113 #359:** independent Tier-1 YES only at candidate `01b32d0151cd5e10bd6c9cfbe8b3d766e9f97a51`; report `teams/review/r113-kimi-return-page-gate.md`. Setu owned merge/post-merge/staging.
+- **Cut r67:** CLEAN on `ae3e0a5f8480497653c67d068145d7e93ed55330`; report `teams/cut/outputs/round67-kimi-rebase-check.md`. Exact r64 patch SHA-256 `9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f`; successor `43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7`; 44 files 276/0 with 14 skips and 1 todo. No live claim.
+- **Cut r66:** YES on fresh main `24713e1d25857da048cf85803aa2bbfe1e8e176e`; report `teams/cut/outputs/round66-kimi-successor-gate.md`; unpatched successor 1 pass/3 intended fail, patched 4/0; independent mutant red and restoration green.
+- **Build r112:** canonical MCP recovery-hold test `teams/build/outputs/recovery-hold-mcp.mjs`, SHA-256 `e75bc806d28ead96165bcae2255702e7dd474de81fd1b9506ae61fdc5c7ff557`; report `teams/build/outputs/round112-kimi-hold-mcp.md`. Named suites green, guard deletion red, restoration green.
+- **Cut r68:** Proposal B technical YES at `313408bee9618855ee52a92e36f1d15ab11c80d6`; report `teams/cut/outputs/round68-kimi-proposal-b-gate.md`. Technical only; no placement/live claim.
