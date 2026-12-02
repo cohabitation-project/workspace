@@ -760,6 +760,9 @@
     if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
     return data;
   }
+  // An invitation that fails says why, and the reason survives the panel redrawing (it used to be wiped at once,
+  // so a refused invite looked like a dead button: Geoffrey, 2026-12-02).
+  const inviteErrors = new Map();
   function memberRow(a) {
     const row = document.createElement('div'); row.className = 'live-invite-row' + (a.eligible ? '' : ' ineligible');
     const pic = document.createElement('span'); pic.className = 'live-member-dot';
@@ -768,10 +771,12 @@
     const txt = document.createElement('span'); txt.className = 'live-invite-text';
     const nm = document.createElement('strong'); nm.textContent = a.name;
     const sub = document.createElement('small'); sub.textContent = inviteStatusLine(a);
-    txt.append(nm, sub);
+    const err = inviteErrors.get(a.id);
+    if (err && Date.now() - err.at < 60_000) { const e = document.createElement('small'); e.className = 'live-invite-error'; e.setAttribute('role', 'alert'); e.textContent = err.text; txt._err = e; } else inviteErrors.delete(a.id);
+    txt.append(nm, sub); if (txt._err) txt.append(txt._err);
     const st = a.invite?.status; const right = document.createElement('span'); right.className = 'live-invite-act';
     const chip = (t, cls) => { const c = document.createElement('span'); c.className = 'live-chip ' + cls; c.textContent = t; return c; };
-    const btn = (t, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'live-invite-btn ' + cls; b.textContent = t; b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } catch (e) { sub.textContent = e.message; } refreshInvitePanel(); }); return b; };
+    const btn = (t, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'live-invite-btn ' + cls; b.textContent = t; b.addEventListener('click', async () => { b.disabled = true; try { await fn(); inviteErrors.delete(a.id); } catch (e) { inviteErrors.set(a.id, { text: e.message || 'that did not work', at: Date.now() }); } refreshInvitePanel(); }); return b; };
     const until = a.invite ? new Date(a.invite.expires).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
     if (!a.eligible) right.append(chip('Unavailable', 'off'));
     else if (a.in_meeting || st === 'joined') { right.append(chip('In the meeting', 'on')); if (a.role !== 'human') right.append(btn('Remove', () => liveApi('POST', '/api/live/remove', { member: a.id }), 'quiet')); }

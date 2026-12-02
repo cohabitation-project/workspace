@@ -127,7 +127,7 @@ export async function invite(me, agentId, { base = '' } = {}) {
   if (AUTH && !AUTH.allow(`live-invite:${me.id}`, 20, 600_000)) fail(429, 'slow down: 20 invitations per 10 minutes');
   const st = await room({ action: 'state' });
   if (st.status !== 200) fail(409, 'the meeting room is not running right now');
-  if (!st.data.humans) fail(409, 'open the meeting first: nobody is in it');
+  if (!st.data.humans) fail(409, 'join the meeting yourself first: an invitation goes out from a member who is in it (guests do not hold it open)');
   const open = latestFor(ag.id);
   if (open && (open.status === 'invited' || open.status === 'joined')) return pub(open); // same invitation, not a second one
   const i = { id: 'li_' + crypto.randomBytes(8).toString('hex'), meeting: MEETING, agent: ag.id, agent_name: ag.name, role: ag.kind === 'human' ? 'human' : 'agent', by: me.id, by_name: me.name, status: 'invited', created: now(), expires: now() + INVITE_MS };
