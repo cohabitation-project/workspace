@@ -9,7 +9,7 @@
 //     music.get(id)    -> null | { owner?, public?, path }     (only needed when music is asked for)
 //     probe(path)      -> boolean | { hasAudio }               optional; when absent the video record's hasAudio is used
 //     outDir           absolute existing directory (renders go here as cut_<16hex>.mp4)
-//     publicUrl(outPath) -> string                              optional; default "/cut/<basename>" (the server must serve it)
+//     publicUrl(outPath) -> string                              optional; default "/cut-renders/<basename>" (the server must serve it)
 //     renderJob(args)  -> result | Promise<result>              optional; default renderEditJob from ./render-job.mjs
 //     maxJobs          site-wide simultaneous renders, default 2
 //     log(msg)         optional, gets the real error text of a failed render (never sent to the client)
@@ -132,7 +132,7 @@ export async function handleCutRender({ member, body, deps } = {}) {
 			if (err instanceof TypeError || err instanceof RangeError || (err && err.name === "RenderPlanError")) return fail(400, REFUSED_TEXT);
 			return fail(500, "the render failed");
 		}
-		const url = typeof deps.publicUrl === "function" ? deps.publicUrl(res.outPath) : `/cut/${basename(res.outPath)}`;
+		const url = typeof deps.publicUrl === "function" ? deps.publicUrl(res.outPath) : `/cut-renders/${basename(res.outPath)}`;
 		return reply(200, { ok: true, url, seconds: res.seconds });
 	} finally {
 		memberBusy.delete(member.id);

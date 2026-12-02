@@ -356,7 +356,7 @@ export function initCutEditor(root = document) {
   // The render sits in the renders folder; copy it into the member's own videos (the same upload the
   // composer uses, so it is probed and gets a poster), then link to the composer with that video chosen.
   async function handOff(payload) {
-    if (typeof payload?.url !== 'string' || !payload.url.startsWith('/cut/')) { showToast('The export finished but returned no video. Try again.'); return; }
+    if (typeof payload?.url !== 'string' || !/^\/cut(-renders)?\//.test(payload.url)) { showToast('The export finished but returned no video. Try again.'); return; }
     showToast('Export done. Saving it to your videos…');
     const file = await fetch(payload.url, { credentials: 'same-origin' });
     if (!file.ok) { showToast('The export is ready but could not be fetched. Try again.'); return; }

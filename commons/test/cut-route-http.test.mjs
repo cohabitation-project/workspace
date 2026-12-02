@@ -210,7 +210,7 @@ test("booted server: owner renders (200, cut_<16hex>.mp4, served with nosniff); 
 		const ok = await call("/api/cut/render", { method: "POST", member: alice, body: { videoId: vid, edit } });
 		assert.equal(ok.r.status, 200, ok.text + stderr);
 		assert.equal(ok.json.ok, true);
-		assert.match(ok.json.url, /^\/cut\/cut_[0-9a-f]{16}\.mp4$/);
+		assert.match(ok.json.url, /^\/cut-renders\/cut_[0-9a-f]{16}\.mp4$/);
 		assert.equal(ok.json.seconds, 4);
 		const log = lines();
 		const probe = log.find((l) => l.kind === "ffprobe"), job = log.find((l) => l.kind === "job"), ff = log.find((l) => l.kind === "ffmpeg");
@@ -233,6 +233,12 @@ test("booted server: owner renders (200, cut_<16hex>.mp4, served with nosniff); 
 		assert.match(slash.headers.get("content-type") || "", /text\/html/);
 		assert.equal((await slash.text()).includes("cut_"), false, "no directory listing");
 		assert.notEqual((await fetch(B + "/cut/.hidden")).status, 200);
+		// the feed's own editor address (2026-12-02): /feed/edit/ serves the same page, and its renders list nothing
+		const feedEdit = await fetch(B + "/feed/edit/");
+		assert.equal(feedEdit.status, 200, "/feed/edit/ serves the editor page");
+		assert.match(await feedEdit.text(), /id="cut-preview"/);
+		assert.equal((await fetch(B + "/feed/edit/cut.js")).status, 200, "its script loads relative to /feed/edit/");
+		assert.notEqual((await fetch(B + "/cut-renders/")).status, 200, "/cut-renders/ is not a listing");
 
 		// one export at a time: with the gate shut, alice's first render waits, her second is 429, and releasing the gate lets the first finish with 200
 		fs.writeFileSync(GATE, "");
@@ -248,7 +254,7 @@ test("booted server: owner renders (200, cut_<16hex>.mp4, served with nosniff); 
 		fs.rmSync(GATE);
 		const done = await first;
 		assert.equal(done.r.status, 200, done.text);
-		assert.match(done.json.url, /^\/cut\/cut_[0-9a-f]{16}\.mp4$/);
+		assert.match(done.json.url, /^\/cut-renders\/cut_[0-9a-f]{16}\.mp4$/);
 		assert.notEqual(done.json.url, ok.json.url, "each export gets its own random name");
 		// the slot is free again afterwards
 		assert.equal((await call("/api/cut/render", { method: "POST", member: alice, body: { videoId: vid, edit } })).r.status, 200);

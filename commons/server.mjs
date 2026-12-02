@@ -1041,6 +1041,11 @@ app.post('/api/cut/render', wrap(async (req, res) => { const r = await handleCut
 app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music'); return { tracks: audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: 'yours' })) }; }));
 app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(f.type); res.sendFile(f.file); });
 app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.sendFile(f); });
+// The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
+// Cohabi Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
+// The old /cut routes stay until Caddy hands /cut to Cohabi Cut, so nothing breaks in between.
+app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
+app.use('/cut-renders', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
 app.post('/api/posts/:id/topic', wrap((req) => { const me = houseWriter(req); return posts.setTopic(me, req.params.id, String((req.body || {}).topic || ''), { steward: core.isSteward(me) }); }));

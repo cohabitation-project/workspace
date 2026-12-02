@@ -51,7 +51,7 @@ test("a good edit by the owner answers 200 { ok, url, seconds } and ffmpeg is as
 	assert.equal(r.status, 200);
 	assert.equal(r.json.ok, true);
 	assert.equal(r.json.seconds, 4);
-	assert.match(r.json.url, /^\/cut\/cut_[0-9a-f]{16}\.mp4$/);
+	assert.match(r.json.url, /^\/cut-renders\/cut_[0-9a-f]{16}\.mp4$/);
 	assert.equal(calls.run.length, 1);
 	assert.deepEqual(calls.probe, [vid]);
 	assert.deepEqual(_cutRouteState(), { members: [], active: 0 });
