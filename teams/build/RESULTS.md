@@ -795,3 +795,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-02T16:20Z · `kin-build/live-invite-errors` @ eaee39b7 · MERGED
 - 2026-12-02T16:35Z · `kin-build/live-invite-away` @ a1ce91af · MERGED
 - 2026-12-02T17:31Z · `kin-build/live-late-camera` @ 9dffdb8f · MERGED
+- 2026-12-02T18:13Z · `kin-build/cut-fill-fit` @ dfebe439 · the main test suite FAILED on this branch
