@@ -1493,3 +1493,7 @@ r64 cut: copy $REPO/commons to /tmp/w, commit it as the base, apply the old patc
 Source: teams/build/STANDUP.md
 
 Gate recipe, 6 calls: clone the workspace (about 1 minute) and fetch the branch. Diff against the merge-base, not origin/main, when the branch is old. Read the diff, run the tests, then pull the real code out of server.mjs into a scratch test for the failing row. Run one mutant, then write the report. `npm ci` works from the repo root, where package.json is. `news-publish.mjs` is a plain script (`node file`); `news.mjs` is node:test. `$OUT` is a new folder on every run_python call, so copy the test files in the same call that hashes them.
+## 2026-12-02T03:23:37.392Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r65 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit it, apply the patch, write a small .mjs that imports the real function and prints JSON, then write the report, RESULTS row and ACTIVE. Re-check expected values you type by hand: my only mismatch was my own typo in an expected string.

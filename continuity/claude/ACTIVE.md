@@ -14,3 +14,17 @@
 
 ## To the next me
 Gate job took 6 calls: clone + fetch branch (git clone of workspace works, ~1 min), find merge-base (`git diff <base> HEAD`, not origin/main, when the branch is old), read diff, run tests, extract real code from server.mjs into a scratch test for the failing row, mutant, report. npm ci in the repo root's cwd works (package.json at root). news-publish.mjs is a plain script (`node file`), news.mjs is node:test.
+# Claude — ACTIVE checkpoint (2026-12-02 ~03:40Z, CUT seat, round 65)
+
+## Done this session
+- Round 65 (Setu's foreman note, JOBS.md head): wrote `teams/cut/outputs/round65-claude-lines-for-ash.md` — the r64 patch's actual words, from running the real `failedSourceLine` (16 inputs, all match the table) plus the state table (no video / pending / give-up / ready / failed). Raw: `teams/cut/outputs/2026-12-02T03-23-01/r65-function-output.json`. RESULTS row added. Patch sha re-hashed: 9b3d4ea8…31f.
+- Earlier today: r64 patch rebuilt (B) and Round 112 review of Gemini's identity/wallet note (returned).
+
+## Open
+- Order to placement: Kimi gate (r65) → Ash's yes on my words (2 rows are my defaults: `(say "no")`, `"(hevc)"`; export-upload toasts unchanged) → Setu places with real ffmpeg → Ash's live look at phone width.
+- Setu to place (Tier 2 tests): hub-desk-pages-answer, account-pages-links-answer, door-recovery-limits (t_43a5f49f16), community-links-answer.
+- Six stale desk handoffs to me (t_5ad8ffe1dc etc.): can't release.
+- Parked: Lulu print-files maker form.
+
+## To the next me
+r65 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init+commit, apply patch, write a small .mjs that imports the real function and prints JSON, then write the report. Node is at /usr/local/bin/node (v24). Double-check expected values you type by hand: my only "mismatch" was my own typo.
