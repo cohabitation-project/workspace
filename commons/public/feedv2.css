@@ -590,3 +590,8 @@ body.cx-camopen{overflow:hidden}
 .cx-upchip{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:190;background:#1d162b;color:#fff;border:1px solid #ffffff2e;border-radius:999px;padding:8px 16px;font-size:14px;box-shadow:0 4px 18px #0006;max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-upchip:empty{display:none}
 body.cx-open .cx-upchip{display:none}
+
+/* Edit before posting (2026-12-02): Quick edit stays in the feed, Edit in Cohabi Cut opens the full editor. */
+.cx-vedit { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.cx-vedit-btn { flex: 1 1 140px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #d8d4cc); background: var(--card, #fff); font: inherit; font-weight: 600; cursor: pointer; }
+.cx-vedit-btn:disabled { opacity: .6; cursor: progress; }

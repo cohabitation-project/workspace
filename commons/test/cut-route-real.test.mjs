@@ -43,7 +43,7 @@ test("owner: 200; the video's file comes from fileFor, its size and audio from f
 	const { deps, seen } = make();
 	const r = await handleCutRender({ member: alice, body: { videoId: "vid_a", edit: edit() }, deps });
 	assert.equal(r.status, 200, JSON.stringify(r.json));
-	assert.match(r.json.url, /^\/cut\/cut_[0-9a-f]{16}\.mp4$/);
+	assert.match(r.json.url, /^\/cut-renders\/cut_[0-9a-f]{16}\.mp4$/);
 	assert.equal(r.json.seconds, 4);
 	assert.equal(seen.ffprobe.length, 1);
 	assert.equal(seen.ffprobe[0].at(-1), vfile);

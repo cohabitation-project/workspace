@@ -51,7 +51,7 @@ export function makeCutDeps({ videos, audio, labelTracks = null, outDir, ffprobe
 			return parseProbe(await run(execFileImpl, ffprobe, ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", path]));
 		},
 		outDir, maxJobs, renderJob, log,
-		publicUrl: (outPath) => `/cut/${basename(outPath)}`,
+		publicUrl: (outPath) => `/cut-renders/${basename(outPath)}`,
 	};
 }
 

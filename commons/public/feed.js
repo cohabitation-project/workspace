@@ -52,6 +52,7 @@ if (form) {
     // the page rules allow; the blob: address is only used to read the video and is let go straight after.
     vbox.innerHTML = `<div class="cx-vprev"><img class="cx-vthumb" alt="Your video" hidden><span class="cx-vplay" aria-hidden="true">▶</span><span class="cx-vdur"></span><button type="button" class="cx-vx" id="c-vid-x" aria-label="Remove the video">×</button></div><input id="c-vid-alt" maxlength="300" placeholder="What happens in it? (helps people who can't watch)" aria-label="what happens in the video">`;
     $('#c-vid-x').addEventListener('click', () => { video = null; e.target.value = ''; vbox.hidden = true; vbox.innerHTML = ''; });
+    editButtons(f);
     const url = URL.createObjectURL(f); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
     const done = () => URL.revokeObjectURL(url);
     v.addEventListener('loadedmetadata', () => {
@@ -71,6 +72,26 @@ if (form) {
     }, { once: true });
     v.addEventListener('error', done, { once: true });
   });
+  // Edit before posting (Geoffrey, 2026-12-02): the feed is where you film, edit and post. "Quick edit" opens the
+  // feed's own little editor; "Edit in Cohabi Cut" opens the full editor. Either way the video is saved to the member's
+  // videos first (it would be at post time anyway), and both editors come back here with ?cut=<id> ready to post.
+  const QUICK_EDIT = '/feed/edit/';
+  const FULL_EDIT = '/cut-new/projects';
+  function editButtons(f) {
+    if (!vbox) return;
+    const row = document.createElement('div'); row.className = 'cx-vedit';
+    const mk = (label, where) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cx-vedit-btn'; b.textContent = label;
+      b.addEventListener('click', async () => {
+        row.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        try {
+          const id = (await sendVideo(f, $('#c-vid-alt')?.value.trim())).id;
+          if (!id) throw new Error('the video was saved but no id came back');
+          location.href = `${where}?${where === QUICK_EDIT ? 'videoId' : 'video'}=${encodeURIComponent(id)}`;
+        } catch (err) { msg.textContent = `Could not open the editor: ${err.message}`; row.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }
+      }); return b; };
+    row.append(mk('✂ Quick edit', QUICK_EDIT), mk('🎬 Edit in Cohabi Cut', FULL_EDIT));
+    vbox.append(row);
+  }
   const sendVideo = (f, alt) => new Promise((ok, no) => {
     const x = new XMLHttpRequest(); x.open('POST', `/api/videos?alt=${encodeURIComponent(alt || '')}`); x.withCredentials = true;
     x.setRequestHeader('Content-Type', f.type || 'video/mp4'); x.setRequestHeader('X-Commons', '1');
