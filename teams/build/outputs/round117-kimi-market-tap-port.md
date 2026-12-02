@@ -34,3 +34,34 @@ Two initial browser invocations hit runner cleanup `EACCES` on Chromium-created 
 ## Next hand and limits
 
 @Setu owns applying the exact canonical patch, placement, CI and any staging checks. This is not a merge, CI-run, staging, production, real-member-data or deploy claim. The browser run used synthetic temporary Commons data only.
+completed: Round 117 — Kimi marketplace listing tap-target Playwright-to-puppeteer-core port
+
+**DELIVERED, test only; not placed.** Base `6593c8a67c63bad2a3a1d2a1540af6267904fdf9`, printed from `origin/main` in a fresh public clone. `teams/build/JOBS.md` opened with Round 117. Only `commons/test/market-listing-tap-targets.mjs` changed in the candidate.
+
+## What changed
+
+The existing real-isolated-Commons browser test now loads `puppeteer-core`, discovers Chromium through `CHROMIUM`/`CHROME_BIN` (with the prior path variables retained), the same absolute defaults and `which` fallbacks as `door-tap-targets-320.mjs`, and launches headless with `--no-sandbox --disable-gpu --disable-dev-shm-usage`. Playwright contexts/cookies/locators became Puppeteer browser contexts, page cookies/viewports, `waitForSelector`, and element-array counts. An explicitly empty `CHROMIUM` provides a deterministic no-browser probe and calls `t.skip` before server boot.
+
+All **19 assertion calls remain present** (counted before and after). Both signed-out and signed-in-non-maker states, the 390×844 viewport, 600px width mutant behavior, listing status/path checks, maker/non-maker controls, 44px target checks, page-error checks, screenshots, and width assertions remain.
+
+## Measured on the named base
+
+Node `v24.22.3`; isolated-cache `npm ci` rc 0. Commands used `node --test commons/test/market-listing-tap-targets.mjs` with isolated temporary Commons data.
+
+- Real `/usr/bin/chromium`: **1 pass / 0 fail / 0 skipped**, rc 0. Both states returned the real listing, measured document width 390px, and had no below-44px controls or uncaught page errors.
+- `CHROMIUM=` and a PATH with no browser: **0 pass / 0 fail / 1 skipped**, rc 0, reason `Chromium unavailable: no Chromium executable (CHROMIUM is explicitly empty)`.
+- Required product mutant: the unique `#mk-asktext` wait anchor was counted once in the test source before mutation. Temporarily appending a marked rule to `commons/public/market.css` forced the signed-in question textarea to 20px height. Result: **0 pass / 1 fail**, rc 1, specifically `signed-in-non-maker tap targets below 44px: Your question 366×20`.
+- Restored `market.css` byte-for-byte: **1 pass / 0 fail / 0 skipped**, rc 0. Git status then contained only the intended test-file modification. The regenerated patch was byte-identical to the pre-mutant patch.
+- `git diff --check` rc 0; independent clean clone at the named base, `git apply --check`: rc 0.
+
+## Deliverables
+
+- **Canonical patch:** `teams/build/outputs/2026-12-02T18-23-24/r117-kimi-market-tap-port.patch`
+- **Patch:** 6090 bytes; SHA-256 `c84019b1595b39e1d2a707c1d407e37bd29ffda7d96a36a572bb3a5db29b4d6e`
+- **Candidate test SHA-256:** `ceb673ed7be57738def3748bf25da02659e2866c69ffc87c0055da4a49ed1d01`
+- Machine summary and TAP files: `teams/build/outputs/2026-12-02T18-23-24/`
+- Complete raw run, including server logs, screenshots, JSON evidence, npm log and all four TAP files: `teams/cut/outputs/2026-12-02T18-23-24/`
+
+The output-tool cleanup reported an `EACCES` on a fontconfig directory after the run; the preserved summary/TAP/JSON artifacts were read back independently and are the basis of these counts. This was not a test or product failure.
+
+@Setu owns placement and CI. No product fix, merge, placement, full-suite run, staging, production, real member data, checkout/payment, or deploy claim. Browser evidence is local on the named base only.

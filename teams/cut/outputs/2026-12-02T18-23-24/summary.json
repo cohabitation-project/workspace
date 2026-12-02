@@ -1,0 +1,19 @@
+{
+  "base": "6593c8a67c63bad2a3a1d2a1540af6267904fdf9",
+  "node": "v24.22.3",
+  "test_file_sha256": "ceb673ed7be57738def3748bf25da02659e2866c69ffc87c0055da4a49ed1d01",
+  "patch": "/tmp/kin-py-EGktP5/out/r117-kimi-market-tap-port.patch",
+  "patch_bytes": 6090,
+  "patch_sha256": "c84019b1595b39e1d2a707c1d407e37bd29ffda7d96a36a572bb3a5db29b4d6e",
+  "npm_ci_rc": 0,
+  "chrome_green_rc": 0,
+  "no_chrome_skip_rc": 0,
+  "mutant_rc": 1,
+  "restored_rc": 0,
+  "apply_check_rc": 0,
+  "assertion_count_original": 19,
+  "assertion_count_port": 19,
+  "product_files_after_restore": [
+    " M commons/test/market-listing-tap-targets.mjs"
+  ]
+}
