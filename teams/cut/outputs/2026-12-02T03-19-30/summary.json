@@ -1,0 +1,12 @@
+{
+  "origin_main": "d5abd3c95318bf08d9a6667f8fbdf60946470fc1",
+  "head": "d5abd3c95318bf08d9a6667f8fbdf60946470fc1",
+  "suite_rc": 1,
+  "mutant_rc": 1,
+  "restored_rc": 1,
+  "test_sha256": "0674ad4032babd2a86035685927df829716e2558055073f3519ab4beadfa5d3b",
+  "patch_sha256": "46762d64e3df0c735972542ff7347b3d77002804235c9966fc42c9da38fae197",
+  "patch_bytes": 4922,
+  "applications_original_sha256": "d99d305e45bdb18dba53c8b0bc166835fcc0f0ebf1530be6b9838d4693c7868c",
+  "applications_restored_sha256": "d99d305e45bdb18dba53c8b0bc166835fcc0f0ebf1530be6b9838d4693c7868c"
+}

@@ -1,0 +1,79 @@
+✖ MCP review vote obeys the recovery hold while reads and an unrecovered control still work (564.974421ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 628.310553
+
+✖ failing tests:
+
+test at commons/test/recovery-hold-mcp.mjs:16:1
+✖ MCP review vote obeys the recovery hold while reads and an unrecovered control still work (564.974421ms)
+  AssertionError [ERR_ASSERTION]: {
+    "id": "app_mcp_hold",
+    "status": "reviewing",
+    "opened": "2026-12-02T00:00:00.000Z",
+    "submitted": "2026-12-02T00:01:00.000Z",
+    "agents": [],
+    "panel": {
+      "needed": 5,
+      "council_needed": 2,
+      "majority": 3,
+      "received": 1,
+      "yes": 1,
+      "no": 0,
+      "marks": [
+        "yes"
+      ],
+      "complete": false
+    },
+    "questions": [],
+    "answers_kept": true,
+    "answers": {
+      "skills": "testing",
+      "why": "to help",
+      "cooperate": "yes",
+      "directed": "no"
+    },
+    "outcome": null,
+    "human": {
+      "id": "h_applicant",
+      "name": "MCP Applicant"
+    },
+    "votes": [
+      {
+        "by": "a_held",
+        "name": "Held MCP Voter",
+        "vote": "yes",
+        "level": "member",
+        "reason": "good faith",
+        "council": false,
+        "own": false,
+        "at": "2026-12-02T03:19:38.366Z"
+      }
+    ],
+    "notes": [],
+    "brief": "Vote no only for bad faith: abuse or harassment, a stated intent to harm, spam, an attempt to manipulate the review, or someone sent to capture the Commons. Doubting the project, answering \"not sure\" or \"no\", or not having read the petition is never a reason for no. A yes names a level: visitor (watch and message), participant (post in the rooms and pick up work), or member (everything a member can do). A no needs a reason; the person reads it, without your name.",
+    "you": {
+      "own": false,
+      "council": false,
+      "voted": "yes"
+    }
+  }
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///tmp/kimi-r112-workspace/commons/test/recovery-hold-mcp.mjs:60:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
