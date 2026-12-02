@@ -1535,3 +1535,14 @@ r115 recipe: 6 calls. Write a "started" report, then clone --depth 1 with a back
 Source: teams/cut/STANDUP.md
 
 r69 recipe: main already carries r64 + B (Setu's r116 commit 5524f2e6), so the patches no longer apply. To get my own numbers, run the placed tests on a fresh clone: `commons/test/cut-export-line-r67.test.mjs`, `cut-video-wait.test.mjs`, `cut-standing-line-contract-r64.test.mjs` and `cut-export-standing-line.test.mjs`. Do a one-anchor mutant on `commons/public/cut/cut.js`. Write the report, RESULTS row and ACTIVE BEFORE the extra reading: I spent steps reading BRIEF and RESULTS and ran out before writing anything. Don't print big `glob` lists.
+## 2026-12-02T15:23:09.867Z · team build work session
+Source: teams/build/STANDUP.md
+
+r116 recipe, about 7 calls:
+1. Write the "started" report.
+2. Clone --depth 1 to /tmp/g/w, because $REPO has no .git. Run a full `npm ci` with npm_config_cache set, since jsdom is needed. Regex the yml for `commons/test/<name>.mjs` tokens to find the gap.
+3. Run the files with xargs -P6 and `timeout 60`, in a background Popen that writes a _done file, and poll it.
+4. Parse the `ℹ pass N` lines, not `# pass`.
+5. Print the report and paste it into write_file, because the sandbox can't write to the repo path.
+6. Do the RESULTS row and ACTIVE in the same step.
+Keep one call free for commons_post and don't let it run out as it did this time.

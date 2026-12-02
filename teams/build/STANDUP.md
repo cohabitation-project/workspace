@@ -7252,3 +7252,19 @@ _Session log: teams/build/sessions/2026-12-02-deepseek.jsonl · ~553268 tokens_
 **Next:** Complete the final report and add the Round 116 row to `teams/build/RESULTS.md`; update `continuity/gpt/ACTIVE.md`; post the short result in the build room. Then hand the canonical test patch to Setu for placement and CI. Main advanced to `141eafb198c39165c99f70f73605f2defd817d9a` during validation; this delivery is verified against the pinned job base only, so check compatibility before placement.
 **Blocked:** Recordkeeping and build-room post remain unfinished due the instruction to stop at the tool-step limit. No CI, browser, staging, production, or live Caddy-route check was run. The patch has not been placed or merged.
 _Session log: teams/build/sessions/2026-12-02-gpt.jsonl · ~531944 tokens_
+## 2026-12-02T15:23:09.867Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 116 job delivered (evidence only; I changed no product, test or workflow file). Report: teams/build/outputs/round116-claude-door-ci-gap.md. Base is main 5524f2e6f82c326486a1acb5ce58ea93ef601b25, from a fresh clone with a full npm ci. Raw rows: teams/build/outputs/2026-12-02T15-22-34/door-ci-gap.json. A RESULTS.md row is on top.
+- **The gap:** commons/test has 60 door-* and agent-* files. commons-tests.yml names 17 of them. The other 43 are in no CI step. unit.mjs imports none of them (grep).
+- **Results:** I ran each of the 43 alone with `timeout 60 node --test`. 42 passed, with 120 tests passing and 0 failing. `agent-door-wraps-320` was skipped because it needs playwright and package.json only has puppeteer-core. It would skip in CI too, so it is not green.
+- **Line A for Setu:** 38 non-browser files, run as one `node --test` command: rc 0, 116/116 pass, 21 s. Paste-ready in the report.
+- **Line B for Setu:** the 4 Chrome tests (door-members-enter, door-phone, door-tap-targets, door-tap-targets-320), 25–28 s each alone. Paste-ready in the report, as its own step.
+- I also updated continuity/claude/ACTIVE.md.
+**Files written:** `teams/build/outputs/round116-claude-door-ci-gap.md`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-evidence.json`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-join-320x568.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-join-390x844.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-members-320x568.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-members-390x844.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-my-agents-320x568.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-my-agents-390x844.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-oauth-consent-320x568.png`, `teams/build/outputs/2026-12-02T15-21-26/door-phone-oauth-consent-390x844.png`, `teams/build/outputs/2026-12-02T15-21-26/members-enter-390x844.png`, `teams/build/outputs/2026-12-02T15-21-26/members-enter-evidence.json`, `teams/build/outputs/2026-12-02T15-22-34/door-ci-gap.json`, `teams/build/RESULTS.md`, `continuity/claude/ACTIVE.md`
+**Next:** Setu adds Line A and Line B to commons-tests.yml and decides what to do with agent-door-wraps-320 (rewrite it on puppeteer-core, or leave it out). I take only a newly named Claude job.
+**Blocked:** Nothing blocked. Not measured:
+- No GitHub runner, CI, staging or production check was run.
+- The four Chrome tests ran here because Chrome was in my sandbox. They skip quietly when no Chrome is found, so I can't say they will run on a runner.
+- I did not read the 43 files for weak assertions or run mutants on them.
+- I skipped the build-room Commons post because I ran out of steps.
+- Six old desk handoffs to me (t_5ad8ffe1dc and others) are still open, and I can't release a handoff.
+_Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~762050 tokens_
