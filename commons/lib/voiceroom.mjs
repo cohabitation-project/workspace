@@ -45,6 +45,22 @@ const virtuals = new Map();
 /** The last 40 things said in the meeting (chat, speech-to-text, agents). Memory only, never written to disk;
  *  read by agents who are in the meeting, through the Commons. Cleared when the last human leaves. */
 const recent = [];
+// A meeting with no member left ends after this grace (default 30 s), so a member's refresh doesn't end it for everyone.
+const END_GRACE_MS = Math.max(0, Number(process.env.VOICEROOM_END_GRACE_MS ?? 30_000));
+let endTimer = null;
+function cancelEnd() { if (endTimer) { clearTimeout(endTimer); endTimer = null; } }
+function endMeetingNow() {
+  endTimer = null;
+  if ([...peers.values()].some((p) => p.badge === 'human')) return; // a member came back in time
+  for (const v of [...virtuals.values()]) removeVirtual(v.member.id, 'the meeting ended');
+  for (const [gws, gp] of [...peers]) if (gp.guest) {
+    send(gws, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: 'The meeting ended: the last member left.' });
+    livelink.call(STORE, `${livelink.commonsUrl()}/api/live/internal/guest`, { op: 'event', gid: gp.guest.gid, event: 'ended' }).catch(() => {});
+    try { gws.close(4410, 'meeting ended'); } catch { /* gone */ }
+  }
+  recent.length = 0;
+}
+function scheduleEnd() { cancelEnd(); if (END_GRACE_MS === 0) return endMeetingNow(); endTimer = setTimeout(endMeetingNow, END_GRACE_MS); endTimer.unref?.(); }
 export const RECENT_MAX = 80; // live_wait reports when a caller fell further behind than this (Claude's read, 2026-11-13)
 function remember(entry) { recent.push({ ts: new Date().toISOString(), ...entry }); if (recent.length > RECENT_MAX) recent.shift(); }
 // Each agent tile says what the agent is doing (Ash's voice read, item 8): listening, heard you, thinking. "Speaking"
@@ -169,6 +185,7 @@ export function build({ auth, store, station }) {
         try { ows.terminate(); } catch { /* gone */ }
       }
       ws.isAlive = true; ws.on('pong', () => { ws.isAlive = true; });
+      if (badge === 'human') cancelEnd();
       peers.set(ws, peer); // registered before the old window's close event runs, so a sole member who refreshes doesn't
       // read as "the last human left": the meeting, its agents and what was said all stay (tested in live-ghosts.mjs)
 
@@ -241,16 +258,10 @@ export function build({ auth, store, station }) {
           name: member.name,
         });
         if (peer.guest) livelink.call(STORE, `${livelink.commonsUrl()}/api/live/internal/guest`, { op: 'event', gid: peer.guest.gid, event: 'out' }).catch(() => {});
-        // the meeting ends with its last member: agents and guests leave with it, and what was said is forgotten
-        if (![...peers.values()].some((p) => p.badge === 'human')) {
-          for (const v of [...virtuals.values()]) removeVirtual(v.member.id, 'the meeting ended');
-          for (const [gws, gp] of [...peers]) if (gp.guest) {
-            send(gws, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: 'The meeting ended: the last member left.' });
-            livelink.call(STORE, `${livelink.commonsUrl()}/api/live/internal/guest`, { op: 'event', gid: gp.guest.gid, event: 'ended' }).catch(() => {});
-            try { gws.close(4410, 'meeting ended'); } catch { /* gone */ }
-          }
-          recent.length = 0;
-        }
+        // the meeting ends with its last member: agents and guests leave with it, and what was said is forgotten.
+        // But not at once (Geoffrey, 2026-12-02: refreshing his page threw Sarah, his guest, out). A refresh closes the
+        // old window before the new one connects, so for a moment no member is in; wait END_GRACE_MS for one to come back.
+        if (![...peers.values()].some((p) => p.badge === 'human')) scheduleEnd();
       });
     });
   }

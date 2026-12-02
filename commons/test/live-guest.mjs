@@ -36,7 +36,7 @@ const cookie = (id) => auth.sessionCookie(id, false, 0).split(';')[0];
 const HOST = cookie('h_host01'); const SOCIAL = cookie('h_social01');
 
 let csrv, vsrv;
-const env = { ...process.env, COMMONS_DATA: DATA, ASHRAM_PORT: String(CP), VOICEROOM_PORT: String(VP), COMMONS_URL: C, VOICEROOM_URL: V,
+const env = { ...process.env, VOICEROOM_END_GRACE_MS: '400', COMMONS_DATA: DATA, ASHRAM_PORT: String(CP), VOICEROOM_PORT: String(VP), COMMONS_URL: C, VOICEROOM_URL: V,
   COMMONS_STATION_ENABLED: '1', COMMONS_STEWARDS: 'h_host01', COHABI_LIVE_INVITE_MS: '4000', COHABI_LIVE_QUIET_MS: '3000', COHABI_LIVE_SWEEP_MS: '500', COHABI_LIVE_GUEST_GRACE_MS: '1500' };
 const up = async (url) => { for (let i = 0; i < 60; i++) { try { if ((await fetch(url)).status < 500) return; } catch { /* booting */ } await sleep(200); } throw new Error('did not boot: ' + url); };
 
@@ -130,6 +130,20 @@ test('a guest who steps out may come back within the grace window, not after', a
   const g2 = await wsAs(['commons-voiceroom', `commons-guest.${p3}`]); assert.equal(g2.status, 101);
   g2.w.close(); await sleep(2000);
   assert.equal((await pub('/api/live/guest/enter', { token: t2, name: 'Joe', agreed: true })).status, 410, 'after the grace window the link has ended');
+});
+
+test('the member refreshes (closes, then reconnects within the grace): the guest stays in (Geoffrey, Dec 2: refreshing threw Sarah out)', async () => {
+  const t4 = tokenOf((await api('POST', '/api/live/guests', { for: 'Sarah' })).data.path);
+  const p4 = (await pub('/api/live/guest/enter', { token: t4, name: 'Sarah', agreed: true })).data.pass;
+  const g = await wsAs(['commons-voiceroom', `commons-guest.${p4}`]); assert.equal(g.status, 101);
+  let closedCode = null; g.w.on('close', (code) => { closedCode = code; });
+  host.w.close(); await sleep(100);                                     // the old page unloads first
+  host = await wsAs('commons-voiceroom', { cookie: HOST }); assert.equal(host.status, 101); // the new page connects
+  await sleep(700);                                                     // past the 400 ms grace used in this test
+  assert.equal(closedCode, null, 'the guest was not shown out');
+  assert.equal(g.w.readyState, 1, 'the guest is still connected');
+  assert.ok(!g.got.some((m) => m.type === 'chat' && /meeting ended/i.test(m.text || '')), 'no "meeting ended" notice');
+  g.w.close(); await sleep(200);
 });
 
 test('when the last member leaves, guests are shown out and their links end', async () => {

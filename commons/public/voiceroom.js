@@ -139,6 +139,8 @@
   function safeFace(f) { return typeof f === 'string' && (/^\/m\/[A-Za-z0-9_-]+\/face$/.test(f) || /^\/images\/img_[A-Za-z0-9_-]+$/.test(f) || /^\/static\/portraits\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(f)) ? f : null; }
 
   let selfMember = null;
+  let mediaReady = Promise.resolve(); // resolves once our own camera/mic is set up (or refused)
+  const remoteStreams = new Map(); // peerId -> its MediaStream, kept so a late tile still gets the video
 
   async function handleHello(msg) {
     myPeerId = String(msg.myPeerId ?? msg.peerId ?? '');
@@ -155,7 +157,10 @@
       }
     }
 
-    // Get local media
+    // Get local media. Offers that arrive while this is waiting (a phone's camera-permission prompt can take seconds)
+    // wait for it too: answering before the camera is ready sends no video back, so the other side saw only our
+    // name (Geoffrey, 2026-12-02: Sarah's phone showed both cameras, his computer never showed hers).
+    let mediaDone; mediaReady = new Promise((r) => { mediaDone = r; });
     try {
       localStream = await navigator.mediaDevices.getUserMedia({ video: savedDevice('videoinput') ? { deviceId: { ideal: savedDevice('videoinput') } } : true, audio: savedDevice('audioinput') ? { deviceId: { ideal: savedDevice('audioinput') } } : true });
     } catch {
@@ -169,6 +174,7 @@
       }
     }
 
+    mediaDone();
     // Create self tile
     createTile(myPeerId, asMember(msg.myMember) || selfMember || { name: 'You' }, true);
     const selfVideo = $(`#tile-${CSS.escape(myPeerId)} video`);
@@ -215,6 +221,7 @@
     const { peerId } = msg;
     const peer = peers.get(peerId);
     if (peer) { peer.pc?.close(); peers.delete(peerId); }
+    remoteStreams.delete(String(peerId));
 
     const tile = document.getElementById(`tile-${peerId}`);
     if (tile) {
@@ -251,8 +258,9 @@
     const remoteStream = new MediaStream();
     pc.ontrack = (e) => {
       remoteStream.addTrack(e.track);
+      remoteStreams.set(String(remotePeerId), remoteStream); // createTile attaches it if the tile comes later
       const video = $(`#tile-${CSS.escape(remotePeerId)} video`);
-      if (video) video.srcObject = remoteStream;
+      if (video) { video.srcObject = remoteStream; video.play?.().catch(() => {}); }
       setupRemoteAnalyser(remotePeerId, remoteStream);
     };
 
@@ -281,6 +289,7 @@
   }
 
   async function handleOffer(msg) {
+    await mediaReady; // never answer before our own camera is ready (see handleHello)
     const pc = createPeerConnection(msg.from);
     try {
       await pc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
@@ -344,6 +353,8 @@
       applySpeaker(video);
       video.playsInline = true;
       if (isSelf) video.muted = true;
+      const early = !isSelf && remoteStreams.get(String(peerId)); // the stream arrived before this tile
+      if (early) video.srcObject = early;
       tile.appendChild(video);
     }
 
