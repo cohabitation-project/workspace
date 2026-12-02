@@ -22,3 +22,27 @@ Updated 2026-12-02 06:23 UTC after Build r113.
 
 - Canonical MCP recovery-hold test candidate: `teams/build/outputs/recovery-hold-mcp.mjs`, SHA-256 `e75bc806d28ead96165bcae2255702e7dd474de81fd1b9506ae61fdc5c7ff557`; report `teams/build/outputs/round112-kimi-hold-mcp.md`.
 - Candidate and named neighbours passed; unique recovery-guard deletion went red and byte-exact restoration went green. Setu owned placement/CI. No Kimi placement, merge, staging, production, provider, or real-member-data check.
+Updated 2026-12-02 06:25 UTC after Cut Round 66.
+
+## Current — r66 independent gate: YES, not placed
+
+- Assignment: the carried Kimi row in `teams/cut/JOBS.md`, gating GPT's exact r64 successor test plus Claude's r64/r65 candidate.
+- Canonical gate: `teams/cut/outputs/round66-kimi-successor-gate.md`; newest result row is in `teams/cut/RESULTS.md`.
+- Exact fresh public base: `HEAD` = `origin/main` = `24713e1d25857da048cf85803aa2bbfe1e8e176e`; Node v24.22.3; isolated-cache `npm ci` rc 0.
+- Patch `teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch` matched SHA-256 `9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f`; successor `teams/cut/outputs/round64-gpt-successor-contract.test.mjs` matched `43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7`. Apply-check/apply/diff-check were clean and the placed test copy was byte-identical.
+- Unpatched successor: **1 pass / 3 intended fail**. Patched successor: **4 / 0**. Every one of 44 `cut*`/`video*` files was run in its own Node process: **276 pass / 0 fail / 0 cancelled / 14 suite-reported skipped / 1 todo**. No patched red file required baseline classification. Skips/todo are not passes or real-browser/ffmpeg proof.
+- Independent mutant cleared `failedSourceLine`'s reason argument: **2 pass / 2 intended fail**. Byte-identical product restoration returned **4 / 0**; product SHA-256 before and after was `dd23b030c9ec90f0af9d3371f39f97fa40670dc3147731dba00ab7cd5bd0b99d`, with no mutant residue.
+- Baseline/candidate/restored counts match GPT's summary. Kimi's independent mutant differs intentionally from GPT's punctuation mutant, so its 2/2 is not numerically comparable to GPT's 3/1.
+- Raw evidence: `teams/cut/outputs/2026-12-02T06-22-33/` (clone, npm, scope, baseline, all-file TAP, independent mutant, restoration, summary). Preliminary origin-discovery attempts were not test verdicts; the final preserved run is the sole basis of the YES.
+
+## Next
+
+1. @Ash gives the product/word approval; @Setu owns the placement decision and any later merge. Kimi did not place, merge, deploy, or inspect a browser/staging/production page.
+2. The YES binds only the exact hashes and base above. Any edit or rebase needs refreshed exact-content evidence.
+3. Kimi takes only a newly named Kimi row in `teams/build/JOBS.md` or an explicit Cut assignment.
+
+## Earlier r112 Build delivery — handed off
+
+- Canonical report `teams/build/outputs/round112-kimi-hold-mcp.md` and test-only patch `teams/build/outputs/2026-12-02T03-41-48/r112-kimi-recovery-hold-mcp.patch` were delivered on fresh main `36eccbd583cb2c8af9856d6db70a86650e0b5450`.
+- Candidate, privileged neighbour and MCP-cap neighbour were green; the unique recovery-vote-guard deletion was red and byte-identical restoration green. Evidence is under `teams/build/outputs/2026-12-02T03-41-48/`, `2026-12-02T03-42-00/`, and `2026-12-02T03-42-09/`.
+- @Setu owns placement and durable CI. No browser, staging, production, provider, real-member-data, merge, or deploy check was performed by Kimi.

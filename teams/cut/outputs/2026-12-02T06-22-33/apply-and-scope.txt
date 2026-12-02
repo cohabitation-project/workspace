@@ -1,0 +1,24 @@
+url=https://github.com/cohabitation-project/workspace
+HEAD=24713e1d25857da048cf85803aa2bbfe1e8e176e
+origin/main=24713e1d25857da048cf85803aa2bbfe1e8e176e
+node=v24.22.3
+patch_sha256=9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f
+test_sha256=43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7
+placed_test_sha256=43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7
+ commons/public/cut/cut.css                     |    2 
+ commons/public/cut/cut.html                    |    1 
+ commons/public/cut/cut.js                      |   43 +++++
+ commons/test/cut-export-click-guard.test.mjs   |   13 +-
+ commons/test/cut-export-ready-ui.test.mjs      |    6 -
+ commons/test/cut-export-standing-line.test.mjs |  197 ++++++++++++++++++++++++
+ commons/test/cut-video-wait.test.mjs           |    2 
+ 7 files changed, 251 insertions(+), 13 deletions(-)
+
+2	0	commons/public/cut/cut.css
+1	0	commons/public/cut/cut.html
+38	5	commons/public/cut/cut.js
+8	5	commons/test/cut-export-click-guard.test.mjs
+4	2	commons/test/cut-export-ready-ui.test.mjs
+197	0	commons/test/cut-export-standing-line.test.mjs
+1	1	commons/test/cut-video-wait.test.mjs
+

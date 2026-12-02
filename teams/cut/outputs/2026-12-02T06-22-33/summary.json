@@ -1,0 +1,532 @@
+{
+  "head": "24713e1d25857da048cf85803aa2bbfe1e8e176e",
+  "origin_main": "24713e1d25857da048cf85803aa2bbfe1e8e176e",
+  "node": "v24.22.3",
+  "patch_sha256": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
+  "test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "placed_test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "patch_stat": " commons/public/cut/cut.css                     |    2 \n commons/public/cut/cut.html                    |    1 \n commons/public/cut/cut.js                      |   43 +++++\n commons/test/cut-export-click-guard.test.mjs   |   13 +-\n commons/test/cut-export-ready-ui.test.mjs      |    6 -\n commons/test/cut-export-standing-line.test.mjs |  197 ++++++++++++++++++++++++\n commons/test/cut-video-wait.test.mjs           |    2 \n 7 files changed, 251 insertions(+), 13 deletions(-)\n",
+  "patch_numstat": "2\t0\tcommons/public/cut/cut.css\n1\t0\tcommons/public/cut/cut.html\n38\t5\tcommons/public/cut/cut.js\n8\t5\tcommons/test/cut-export-click-guard.test.mjs\n4\t2\tcommons/test/cut-export-ready-ui.test.mjs\n197\t0\tcommons/test/cut-export-standing-line.test.mjs\n1\t1\tcommons/test/cut-video-wait.test.mjs\n",
+  "baseline_contract": {
+    "rc": 1,
+    "pass": 1,
+    "fail": 3,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "patched_files": [
+    {
+      "file": "cut-captions-words-insert.mjs",
+      "rc": 0,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-captions-words.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-captions.mjs",
+      "rc": 0,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-cleanup.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-cover-range.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-edit.test.mjs",
+      "rc": 0,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-effects.mjs",
+      "rc": 0,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-body.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-click-guard.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-duration.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-error-propagation.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-handoff-live.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-ready-ui.test.mjs",
+      "rc": 0,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-export-standing-line.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-failed-ui-live.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-handoff.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-model.mjs",
+      "rc": 0,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-music-list.test.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-phone-overflow.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-edit.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 2,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-error-text.test.mjs",
+      "rc": 0,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-job.test.mjs",
+      "rc": 0,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-music-fade.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-plan.mjs",
+      "rc": 0,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-real.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-timeout-orphan.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-render-timeout-unlink.mjs",
+      "rc": 0,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-http.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-real.test.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-unready-order.test.mjs",
+      "rc": 0,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route-unready.mjs",
+      "rc": 0,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-route.test.mjs",
+      "rc": 0,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-standing-line-contract-r64.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-tap-targets-320.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-tap-targets.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-timeline.mjs",
+      "rc": 0,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-failed-http.mjs",
+      "rc": 0,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-noprobe.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 3,
+      "todo": 1,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-video-wait.test.mjs",
+      "rc": 0,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-videos-mine.test.mjs",
+      "rc": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "cut-words-to-text.mjs",
+      "rc": 0,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "video-link-card.mjs",
+      "rc": 0,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "video-topics.mjs",
+      "rc": 0,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    {
+      "file": "videos-delete-mid-convert.test.mjs",
+      "rc": 0,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    }
+  ],
+  "patched_totals": {
+    "pass": 276,
+    "fail": 0,
+    "skipped": 14,
+    "todo": 1,
+    "cancelled": 0
+  },
+  "patched_red_files": [],
+  "baseline_red": [],
+  "independent_mutant": {
+    "kind": "clear failedSourceLine reason at entry",
+    "rc": 1,
+    "pass": 2,
+    "fail": 2,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "restored_contract": {
+    "rc": 0,
+    "pass": 4,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "product_sha256_before_mutant": "dd23b030c9ec90f0af9d3371f39f97fa40670dc3147731dba00ab7cd5bd0b99d",
+  "product_sha256_after_restore": "dd23b030c9ec90f0af9d3371f39f97fa40670dc3147731dba00ab7cd5bd0b99d",
+  "git_diff_check_rc": 0,
+  "status_after_restore": " M commons/public/cut/cut.css\n M commons/public/cut/cut.html\n M commons/public/cut/cut.js\n M commons/test/cut-export-click-guard.test.mjs\n M commons/test/cut-export-ready-ui.test.mjs\n M commons/test/cut-video-wait.test.mjs\n?? commons/test/cut-export-standing-line.test.mjs\n?? commons/test/cut-standing-line-contract-r64.test.mjs\n",
+  "gpt_summary": {
+    "snapshot_base_commit": "95e917dee2770247dee46df507e1a3287eab46cf",
+    "named_main_sha_available": false,
+    "patch_sha256": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
+    "test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+    "steps": [
+      {
+        "cmd": "git init -q",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git config user.email test@local",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git config user.name GPT test",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git add -A",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git commit -qm commons snapshot base",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git rev-parse HEAD",
+        "rc": 0,
+        "stdout": "95e917dee2770247dee46df507e1a3287eab46cf\n",
+        "stderr": ""
+      },
+      {
+        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+        "rc": 1,
+        "stdout": "\u2714 pending wording and ready transition remain unchanged (8.378986ms)\n\u2716 give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n\u2716 failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 3\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 70.096672\n\n\u2716 failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:76:1\n\u2716 give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n  AssertionError [ERR_ASSERTION]: give-up line has Ash\u2019s exact ending\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:85:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:92:1\n\u2716 failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n  AssertionError [ERR_ASSERTION]: visible status combines trimmed reason and approved next step\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:99:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\n  AssertionError [ERR_ASSERTION]: no punctuation follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+        "stderr": ""
+      },
+      {
+        "cmd": "git apply --check /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "git apply /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+        "rc": 0,
+        "stdout": "\u2714 pending wording and ready transition remain unchanged (5.615439ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (5.173606ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.875991ms)\n\u2714 final punctuation contract handles closing runs, ellipses, and mixed endings (3.275898ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 69.366277\n",
+        "stderr": ""
+      },
+      {
+        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+        "rc": 1,
+        "stdout": "\u2714 pending wording and ready transition remain unchanged (5.648935ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (4.819242ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.994735ms)\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 70.5236\n\n\u2716 failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\n  AssertionError [ERR_ASSERTION]: question terminal before bracket follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+        "stderr": ""
+      },
+      {
+        "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+        "rc": 0,
+        "stdout": "\u2714 pending wording and ready transition remain unchanged (5.700206ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (4.657176ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.873858ms)\n\u2714 final punctuation contract handles closing runs, ellipses, and mixed endings (3.220942ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 69.477368\n",
+        "stderr": ""
+      }
+    ],
+    "mutation": {
+      "applied": true,
+      "needle": "const TERMINAL_BEFORE_CLOSERS = /[.?!\\u2026][)\\]}\"'\\u2019\\u201D\\u00BB]*$/;",
+      "restoration_bytes_equal": true
+    },
+    "note": "Synthetic git snapshot of accessible commons; not provenance-equivalent to named main."
+  }
+}

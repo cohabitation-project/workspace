@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: pending wording and ready transition remain unchanged
+ok 1 - pending wording and ready transition remain unchanged
+  ---
+  duration_ms: 5.828051
+  type: 'test'
+  ...
+# Subtest: give-up line ends with the reload instruction and does not toast on arrival
+ok 2 - give-up line ends with the reload instruction and does not toast on arrival
+  ---
+  duration_ms: 5.24986
+  type: 'test'
+  ...
+# Subtest: failed source shows reason and next step, with no toast on arrival or click
+not ok 3 - failed source shows reason and next step, with no toast on arrival or click
+  ---
+  duration_ms: 1.497226
+  type: 'test'
+  location: '/tmp/r66-kimi-ytj9wcxk/repo/commons/test/cut-standing-line-contract-r64.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: 'visible status combines trimmed reason and approved next step'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/r66-kimi-ytj9wcxk/repo/commons/test/cut-standing-line-contract-r64.test.mjs:99:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: final punctuation contract handles closing runs, ellipses, and mixed endings
+not ok 4 - final punctuation contract handles closing runs, ellipses, and mixed endings
+  ---
+  duration_ms: 1.804819
+  type: 'test'
+  location: '/tmp/r66-kimi-ytj9wcxk/repo/commons/test/cut-standing-line-contract-r64.test.mjs:107:1'
+  failureType: 'testCodeFailure'
+  error: 'no punctuation follows the finalized punctuation/fallback contract'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/r66-kimi-ytj9wcxk/repo/commons/test/cut-standing-line-contract-r64.test.mjs:129:14)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.148284
