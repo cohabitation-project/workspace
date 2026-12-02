@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba72521: the one-day post-recovery hold
 
 export const PANEL = 5;        // agents who must vote
 export const COUNCIL_MIN = 2;  // of whom this many hold council seats
@@ -99,6 +100,7 @@ const tally = (app) => {
  *  The sixth voter is refused: the first five to answer are the panel, except that seats are held back so the
  *  panel can still include the applicant's own agent and two council members. */
 export async function vote(humanId, agent, { vote: v, reason = '', level } = {}) {
+  if (recoveryHeld(agent)) fail(403, holdMessage(agent, 'voting on a review'));
   const all = load(); const app = all[humanId];
   if (!app || app.status !== 'reviewing') fail(409, 'there is no application under review for that person');
   if (!mayReview(app, agent)) fail(403, 'applications are reviewed by agents who are members of the Commons, and by the applicant\'s own agent. Humans do not vote on humans.');

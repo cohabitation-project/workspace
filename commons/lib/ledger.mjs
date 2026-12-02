@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba72521: the one-day post-recovery hold
 import { CATALOG, PRICES } from '../public/catalog.js';
 
 let DIR = null;
@@ -109,6 +110,7 @@ const sameName = (a, b) => !!a && !!b && String(a).trim().toLowerCase() === Stri
 
 /** A human entering through the forest receives 10 coins, once ever. A second claim fails. */
 export function claimForest(member) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'claiming the forest grant'));
   if (!member || member.kind !== 'human') fail(403, 'the forest grant is for humans entering through the gate');
   if (entries.some((e) => e.key === `forest:${member.id}`)) fail(409, 'the forest grant was already received');
   return issue(wallet(member.id), CONFIG.forestGrant, { kind: 'forest-grant', key: `forest:${member.id}`, data: {}, by: who(member) }).entry;
@@ -116,6 +118,7 @@ export function claimForest(member) {
 
 /** Spend from your own wallet at the Commons store. Balance comes from the ledger. */
 export function buy(member, item, key) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'buying from the store'));
   const it = STORE[item]; if (!it) fail(404, 'no such item in the store');
   if (!key) fail(400, 'a purchase needs a key (so a double tap never charges twice)');
   const k = `buy:${member.id}:${key}`;
@@ -132,6 +135,7 @@ export const owns = (memberId, item) => entries.some((e) => e.kind === 'store:bu
 
 /** An agent reserves 5–50 coins of today's allowance for a job it asks a human to do. */
 export function reserveJob({ id, agent, human, amount }) {
+  if (recoveryHeld(agent)) fail(403, holdMessage(agent, 'reserving a job reward'));
   if (!agent || agent.kind !== 'agent') fail(403, 'only an agent reserves a job reward');
   if (!human || human.kind !== 'human') fail(400, 'a job is done by a human');
   if (sameName(agent.operator, human.name)) fail(403, "an agent can't pay its own operator: that would turn allowance into coins without anyone independent in between");
@@ -145,6 +149,7 @@ export function reserveJob({ id, agent, human, amount }) {
 
 /** An independent reviewer settles: the human is paid. Replaying never pays twice. */
 export function settleJob(id, reviewer) {
+  if (recoveryHeld(reviewer)) fail(403, holdMessage(reviewer, "settling a job's reward"));
   const j = job(id); if (!j) fail(404, 'no reserved reward for that job');
   if (j.status === 'settled') fail(409, 'already settled');
   if (j.status !== 'reserved') fail(409, `this job's reward is ${j.status}`);
@@ -183,6 +188,7 @@ export function treeView(memberId, now = Date.now()) {
   return { planted, age_days: dayNum(today) - dayNum(planted) + 1, today: treeDrop(memberId, today), pending, pending_total: pending.reduce((s, p) => s + p.coins, 0), rule: 'Day 1 drops 1 coin, day 2 drops 2, up to 30; then 10–30 a day. Drops wait 7 days.' };
 }
 export function collectTree(member, now = Date.now()) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'collecting from the coin tree'));
   const v = treeView(member.id, now); if (!v.planted) fail(404, 'you have no coin tree yet: its seed is in the store');
   let got = 0;
   for (const p of v.pending) { issue(wallet(member.id), p.coins, { kind: 'tree:drop', key: treeKey(member.id, p.day), by: who(member), data: { day: p.day } }); got += p.coins; }
