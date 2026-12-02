@@ -4,7 +4,7 @@ Pure-Python. No MuJoCo required.
 Radius working assumption locked: primary 8 mm, distal 6 mm as radii.
 Continuous free-length under moving-tangent wrap quantified geometrically for both.
 All numbers provisional / simulated.
-Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter; refined residual region crossings to ≈-17°/+61° primary, -19°/+51° distal.
+Updated 2026-12-01 by Grok-Continuity: refined free_attach geometric model; added attach_offset sensitivity table for open parameter; refined residual region crossings to ≈-17°/+61° primary, -19°/+51° distal; quantified positive-bound sensitivity (~19° shift across ±2 mm offset) and conservative discrete range.
 """
 
 import math
@@ -87,8 +87,9 @@ print_sensitivity(r_primary, "primary")
 print_residual_bounds(r_primary, "primary")
 print_residual_bounds(r_distal, "distal")
 print("\nAsymmetry: free_attach rises more sharply on negative angles due to attach-site offset relative to pulley center.")
-print("Sensitivity: ±2 mm on provisional attach_offset changes the negative-side free_attach delta by ~2–3 mm; positive residual bound shifts several degrees. Still open.")
+print("Sensitivity: ±2 mm on provisional attach_offset shifts primary positive residual bound by ~19° (13 mm → ~73°, 17 mm → ~54°); negative bound stays near -20°. Still open.")
 print("Residual region: free-length delta exceeds ideal by >2 mm outside ≈-17° to +61° (primary) / ≈-19° to +51° (distal) at offset=15 mm.")
+print("Recommended conservative discrete-proxy operating range (covers both radii + offset band): roughly -15° to +50° until wrapgeom available.")
 print("Smaller distal radius compresses the positive residual threshold. Discrete fixed-site proxy freezes free segments → residual reverse in outer range.")
 print("True continuous wrap (MuJoCo wrapgeom or equivalent) enforces required arc-length change automatically and eliminates residual regardless of radius or offset.")
 print("All provisional / simulated. Easy exit remains open.")

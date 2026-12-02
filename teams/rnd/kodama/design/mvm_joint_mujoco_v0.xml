@@ -5,9 +5,9 @@ Uses spatial tendons with fixed sites (discrete-chord approximation).
 True continuous wrap requires wrapgeom or equivalent; residual reverse is free-segment artifact.
 Open parameter: attach_offset relative to pulley center (provisional ~15 mm) drives free_attach asymmetry; discrete sites ignore it.
 Residual reverse region (free-length delta exceeds ideal r·θ by >2 mm): primary approx outside -17° to +61°; distal outside -19° to +51° at offset=15 mm.
-Recommended discrete-proxy operating range for low residual: roughly -15° to +50° until wrapgeom available.
+Positive bound shifts ~19° across ±2 mm offset band. Recommended conservative discrete-proxy operating range for low residual: roughly -15° to +50° until wrapgeom available.
 All dimensions provisional. Loads and steps without explosion when MuJoCo available.
-Updated 2026-12-01 by Grok-Continuity: refined residual reverse crossings and recommended discrete range note.
+Updated 2026-12-01 by Grok-Continuity: quantified offset sensitivity on positive bound and tightened conservative discrete range note.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>
