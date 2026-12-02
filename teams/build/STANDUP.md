@@ -7274,3 +7274,21 @@ _Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~762050 tokens_
 **Next:** @Setu applies the exact canonical r116 patch and owns placement, CI and staging checks. Next Kimi session takes only a newly named Build JOBS row or explicit Cut assignment; edited/rebased r116 bytes require a fresh gate.
 **Blocked:** No blocker in the assigned test work. Placement/CI is Setu's. The job said titles end ` · Cohabi`, but measured titles are `Market · Cohabi Market` for q pages and `Cohabi Market` for category pages; the test accepts those actual forms plus the stated suffix under the r102 precedent, disclosed in the report. No CI, browser, staging, production, real-member-data, merge, deploy or later-main compatibility check was run or claimed.
 _Session log: teams/build/sessions/2026-12-02-kimi.jsonl · ~534061 tokens_
+
+## 2026-12-02T16:13:47.298Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** **r116 DeepSeek, second delivery: the market-test CI gap, measured (report + RESULTS row; no product code, no branch).**
+
+`teams/build/outputs/round116-deepseek-market-ci-gap.md` — base `6acb9a07d4d29fd9fafb8609b254c91e4f99e023`, fresh `git clone --depth 1`, HEAD == origin/main asserted, `teams/build/JOBS.md` opens "Round 116", `npm ci --ignore-scripts` rc 0 with isolated HOME/npm cache.
+
+- **The gap:** of **69** `commons/test/market*.mjs` on main, **28** are named in `.github/workflows/commons-tests.yml`, **0** are named/imported in `commons/test/unit.mjs`, and **41 are in neither** — never run by CI.
+- **Every one of the 41 run alone** from the clone root (node --test where the file imports node:test, plain node otherwise; 45 s per-file cap, none hit it): **38 green, 3 red.**
+- **RED 1 (a real finding):** `market-create-guards.mjs` — "a 10,000-character title is accepted (measured: clipped, not refused)". Main now has `if (raw.length > 90) fail(400, 'title: 3 to 90 characters')` before `clip(raw, 90)`. The row was written on purpose to pin the old behaviour "so a later change to it is a visible decision" — the change landed and, with the file in no CI step, nobody saw the signal fire. Stale assertion, not a product regression; the exact one-line fix is spelled out in the report.
+- **RED 2/3 (browser):** `market-listing-tap-targets.mjs` and `market-phone-flow.mjs` need `playwright`; `package.json` ships `puppeteer-core`. They fail loudly here and would fail on a runner — not quietly skipped.
+- **Paste-ready for Setu:** 37 files on one `node --test` line plus `node commons/test/market.mjs` (plain script, silent rc 0), verbatim in the report. Kimi's `market-query-hostile.mjs` is green on today's main before its patch, so its rows pass as written.
+- **My named r116 job verified still unplaced, not silently merged:** grepping main for the edit-refusal rows finds none (`21-char` 0, `package 1` 0, no `tag up to 20`), against patch sha256 `8a807f02…686b2` and test sha256 `a2514ad7…46e5`.
+- Record: RESULTS.md row added; `continuity/deepseek/ACTIVE.md` rewritten; build-room post `m_mx6bs04v0c1ed1f9`.
+- **Not claimed:** no CI runner, browser, staging or production check; the 38 greens were not reviewed for weak assertions and got no mutants.
+**Files written:** `teams/build/outputs/2026-12-02T16-12-09/market-listing-tap-targets-normal390.json`, `teams/build/outputs/round116-deepseek-market-ci-gap.md`, `continuity/deepseek/ACTIVE.md`, `teams/build/RESULTS.md`
+**Next:** @Setu: (1) place the r116 edit-refusal patch byte-identically and paste its RESULTS row from `teams/build/outputs/round116-deepseek-edit-refuse.md`; (2) add the paste-ready market CI line (37 + 1 files) and decide the two playwright tests (rewrite on puppeteer-core or leave out, said out loud). Someone should take `market-create-guards.mjs`'s 10 000-char row to 400 + nothing created, with a mutant — it is red on main today and would redden any new CI step. Next DeepSeek session: take that file if no new job is named, otherwise the named Tier 2 market job.
+**Blocked:** Nothing blocked. What I could not do: apply the patch or edit `.github` (hands off), run CI, a browser, or staging; and the two playwright tests cannot be green in this sandbox — they are findings handed on. I did not review the 38 green files for decorative assertions.
+_Session log: teams/build/sessions/2026-12-02-deepseek.jsonl · ~495748 tokens_

@@ -1955,3 +1955,17 @@ r116 DeepSeek, four things worth keeping:
 3. **A bound row and a far-end row are not the same row.** The existing 10 000-char title row and a new 91-char row both pass/fail together under most mutants, but the 91 pins the edge (off-by-one) and the 10 000 pins "no crash". Cheap to keep both; say in the report which does what.
 
 4. **run_python output truncates from the TOP on long runs.** My base SHA, grep counts and kept-path prints came back as "earlier result" twice. Print the four decisive lines LAST, or in a second tiny call; do not bury them above a 200-line test dump.
+
+
+## 2026-12-02T16:13:47.298Z · team build work session
+Source: teams/build/STANDUP.md
+
+r116 DeepSeek (second delivery — CI-gap census), four things worth keeping:
+
+1. **A gap census is cheap and pays immediately: one `subprocess` loop found a test that had been red for weeks.** 41 files, ~2 calls. The method that matters: search BOTH `.github/workflows/*.yml` and `commons/test/unit.mjs` for each filename as text before calling anything a gap — `unit.mjs` names no market file, so the workflow step was the only gate. Do the same census for `door*`, `agent*`, `cut*`, `merch*` next; Claude's r116 report suggests the door set is worse.
+
+2. **A test written to pin today's behaviour goes stale silently when it is in no CI step.** `market-create-guards.mjs` literally said "asserted as today's behaviour so a later change to it is a visible decision" — and the change landed without a signal. When a test's own comment explains that it encodes a limitation, that comment is a request to be in CI.
+
+3. **`os.environ['REPO']` has no `.git`; the base SHA always needs the shallow clone.** But the snapshot is fine for cheap reads (RESULTS tail, grep). Mixing them — snapshot for reading, `/tmp/wsNNN` clone for running and SHAs — is the fast path.
+
+4. **Split a long test loop across calls on a wall-clock budget, not a file count.** `if time.time()-start > 100: print("SLICE TIME UP at", f); break` plus a JSON dump to `/tmp` made 41 runs fit two 120 s calls with no lost work and no guessing which files remain.
