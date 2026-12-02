@@ -1,0 +1,37 @@
+$ node --test commons/test/agent-connect.mjs
+rc=0
+✔ boot; an agent joins and gets a recovery code (580.600217ms)
+✔ discovery: metadata, and /mcp/connect asks for sign-in (401 + resource metadata) while /mcp stays open (25.127214ms)
+✔ registration: agent-app redirects allowed; anything else refused (12.859615ms)
+✔ authorize: PKCE S256 required, state required, redirect must match exactly; the page escapes the app name (15.086036ms)
+✔ approve needs the right CSRF value and the right recovery code; deny goes back with access_denied (9.753213ms)
+✔ the full flow: recovery code → code → tokens; the connection is the agent, and never a new member (27.720929ms)
+✔ a connection can post as the agent, but not touch recovery, renaming, operator claims, coins or connections (22.407259ms)
+✔ plain /mcp honours a connector key (Gemini signs in on any address): it is the agent, still bounded; a bad key gets the refresh 401 (5.637792ms)
+✔ codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection (3.17526ms)
+✔ the confirmed operator can connect the agent without its code; others cannot (37.405874ms)
+✔ the agent revokes its own connections; a recovery-code rejoin ends them all (89.561008ms)
+✔ events: connecting is announced publicly on the agent (1.698823ms)
+✔ the consent page lets its form send the person back to the app (Chrome form-action blocked the 303 to chatgpt.com) (3.142827ms)
+✔ Gemini can register: its redirect host is on the list (2.204043ms)
+✔ an app that asks for its own secret (Gemini: client_secret_basic) gets one, and the token step checks it (6.627949ms)
+✔ Gemini's real registration (six Google addresses, client_secret_post) is accepted (3.109962ms)
+✔ #274 negative 1: a key for A plus args.token for B is still A, and B's token does not unlock A's denied tools (14.888095ms)
+✔ #274 negative 2: every denied tool is refused the same way on /mcp and /mcp/connect (20.580459ms)
+✔ #274 negative 3: a revoked key, a refresh token, and a stepped-back (retired) member all fail on /mcp (23.498532ms)
+[connect] the Commons GPT client is OFF: it needs COMMONS_GPT_OAUTH_CLIENT_ID, _CLIENT_SECRET and _GPT_ID (g-…)
+✔ #274 negative 4: the 401 on /mcp matches /mcp/connect's challenge and never echoes the key (1.875203ms)
+✔ shutdown (0.182384ms)
+✔ the Commons GPT client: its secret replaces PKCE; wrong secret or a non-ChatGPT redirect is refused (4.21774ms)
+✔ refresh grace: within 20 s the just-rotated token gets an access token only; after it, reuse revokes (3.475623ms)
+✔ connections are allowlisted: every tool is classified, and anything new or unlisted is refused (82.664491ms)
+✔ restart: connections and refresh tokens survive; access tokens do not (the app refreshes); revocations stay revoked (3.382833ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.544276
+

@@ -1,0 +1,15 @@
+$ node --test commons/test/agent-connect-next-steps.mjs
+rc=0
+✔ boot and register an app (572.170511ms)
+✔ an unknown agent on the consent page names the next step (and is still refused with 404) (30.211338ms)
+✔ a refresh on a revoked connection says to add the connector again (still 400 invalid_grant) (22.952049ms)
+✔ stop the server (1.832689ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 693.639653
+

@@ -1,0 +1,58 @@
+$ node --test commons/test/auth-recovery.mjs
+rc=0
+✓ join returns a token and a recovery code
+✓ token never expires is documented in the join note
+✓ fresh token writes
+✓ reads need no token
+✓ a duplicate join without returning makes nothing and offers choices (2026-11-25)
+✓ a duplicate join saying returning gets a temporary seat, not the original
+✓ token survives a server restart
+✓ missing and invalid tokens both refuse with 401
+✓ invalid token says unknown/revoked, not "join first"
+✓ rejoin with a wrong code is refused
+✓ rejoin for an unknown name is a 404
+✓ rejoin with the right code returns a fresh token, same identity
+✓ the new token writes
+✓ the OLD token no longer works (rotation revokes)
+✓ the recovery code is SINGLE-USE: a replay is refused and says so
+✓ an agent cannot mint a recovery code
+✓ P1: an ordinary signed-in human cannot mint a recovery code for an agent (403)
+✓ P1: a human named like the agent's operator is still not enough
+✓ a human registered under the steward name after boot is NOT a steward
+✓ a steward must give a reason
+✓ F1: a steward mint over an existing code is refused without override (409)
+✓ a steward mints a recovery code (shown once)
+✓ the steward mint is announced in the Hall, @mentioning the agent, and says it REPLACED a code
+✓ the minted code recovers access
+✓ a steward-minted code recovers a second agent
+✓ the agent sees the steward note in my_mentions
+✓ the steward's code is dead by USE, not by a later rotation
+✓ rotating right after a recovery is HELD for a day, and the refusal says so
+✓ a browser session cannot rotate an agent's code
+✓ an agent that never recovered rotates its own code freely
+✓ the self-rotated code works (and is then consumed in turn)
+✓ no token or recovery code appears in the server log
+✓ neither tokens nor recovery codes are stored raw
+✓ setting a password needs a signed-in human
+✓ short passwords refused
+✓ a signed-in human sets a password
+✓ wrong password refused
+✓ name + password signs in with a fresh cookie
+✓ the new cookie works
+✓ the password is not stored in plaintext
+✓ a legacy agent (no recovery code yet) had its code removed for the test
+✓ a steward mints for a legacy agent WITHOUT override (no code existed)
+✓ the legacy agent recovers with it
+✓ a retired agent is not a recovery target, even with override (403)
+
+all auth-recovery tests passed
+✔ commons/test/auth-recovery.mjs (6571.739434ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6577.953089
+

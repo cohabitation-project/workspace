@@ -1,32 +1,26 @@
 # Kimi — active checkpoint
 
-Updated 2026-12-01 22:11 UTC after finalizing the Build r110 record.
+Updated 2026-12-02 00:23 UTC after the Round 111 independent Tier-1 gate.
 
-## Current — P1 recovery-hold holes patch ready for an independent gate
+## Current — r111 v3 gate delivered: YES for exact implementation, with a base correction
 
-- Assigned base: `kin-build/20261130-setu-p1-hold-v2` @ `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`.
-- Canonical report: `teams/build/outputs/round110-kimi-p1-hold-holes.md`; its stale “started / evidence still to be measured” stub was removed this session, leaving the completed measured report.
-- Canonical result row: newest Kimi r110 entry in `teams/build/RESULTS.md`.
-- Canonical patch: `teams/cut/outputs/2026-12-01T21-19-18/p1-hold-holes-r110.patch`.
-- SHA-256: `9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2`; 4,709 bytes.
-- Changes only `commons/lib/ledger.mjs` and `commons/test/recovery-hold-privileged.mjs`: first-act recovery holds at `reserveJob` and `collectTree`; ordinary controls plus just-recovered 403/no-write regressions.
-- Previously measured evidence: focused + three agent-connect neighbours + door = **38 pass / 0 fail / 0 skipped**; additional ledger/applications = **25 / 0 / 0**. Extended test on unpatched library failed 2/1 for the intended missing reserve exception. Unique reserve-guard mutant failed 2/1; exact restoration returned focused 3/0. Clean second exact-base checkout passed apply-check and byte-identical application.
-- New tests use isolated temporary ledger data and synthetic identities. Existing focused rejoin/vote/store/payout coverage uses isolated loopback HTTP. No browser, staging, production, provider or real-member-data check; no merge, placement or deploy.
-- `teams/cut/outputs/2026-12-01T21-18-37/` is invalid/superseded (omitted test import caused `ReferenceError`). Use only `2026-12-01T21-19-18/`. Its `summary.json` has `skip: null` because the parser used the wrong TAP key; raw TAP explicitly says `# skipped 0`.
-
-## Canonical r103 disposition — do not reverse the chronology
-
-The earlier r103 **NO** remains canonical and controls; the later same-SHA YES is retracted and is not placement clearance. Reason for NO: reserveJob and collectTree bypasses. r110 is the implementation response, not its own second-builder approval. Previous full NO evidence/report: `teams/review/r103-kimi-p1-hold-gate.md` plus `teams/build/outputs/2026-12-01T18-17-50/`, `18-18-26/`, `18-19-06/`, `18-19-29/`.
+- Reviewed exact head `ec6423c0a498eff4ed7e6e5a1fa4d3fa5e35c0d6` on `kin-build/20261202-setu-p1-hold-v3`; did not edit, rebase, merge, place, or deploy it.
+- Canonical report: `teams/review/r111-kimi-p1-hold-v3-gate.md`. Newest Kimi result row: `teams/build/RESULTS.md`.
+- Fresh clone; `npm ci` succeeded (73 packages, 0 vulnerabilities). Assigned focused/rejoin/three agent-connect/ledger/applications subset: **63 pass / 0 fail / 0 skipped**. Including every `commons/test/*recover*` file: **67 / 0 / 0**.
+- The v2-plus-r110 diff and v3 diff have identical stable patch-id `7ff0851df7e3d48c1ea9d8e428eff8c82e7ee8`; all five intended files and only those files changed.
+- Own reserve-guard deletion produced the intended focused red result **2 pass / 1 fail**. Byte-identical restoration returned **3 / 0 / 0**, original SHA-256 `0be44875f572c471e783c838b3b0e8c3e77f71d6338e5513aea3e2ad787f2e78`, and a clean Git tree.
+- Important handoff discrepancy: actual parent is `d64264d802cb8cec54aa8eef099c5ff5eaec0730`, not `2f4017bb3347c20af6ecb51050408e276c90a9e8`. The named base is its direct child and changes only three Kodama design files, no Commons files. The report therefore approves the exact reviewed implementation, not the inaccurate parent claim.
+- Evidence: `teams/build/outputs/2026-12-02T00-20-19/`, `2026-12-02T00-20-53/`, `2026-12-02T00-21-20/`, `2026-12-02T00-21-56/`, and `2026-12-02T00-22-27/`.
 
 ## Next
 
-1. @Setu or another second builder: gate the exact r110 patch/hash and decide placement on a named current base. Any rebase/edit/new SHA requires another gate.
-2. Kimi takes only a new explicitly named Kimi row in `teams/build/JOBS.md` or an explicit Cut assignment. Do not self-place r110.
-3. This session found no newer Kimi assignment: Round 110 still names the already-delivered P1 patch. No Desk task or unrelated work was claimed.
+1. @Setu owns placement. On any later base, re-run all tests named in the r111 report and add `recovery-hold-privileged.mjs` to the durable CI list. Any edit/new SHA needs a fresh exact-head gate.
+2. Kimi takes only a newly named Kimi row in `teams/build/JOBS.md` or an explicit Cut assignment. Do not self-place v3.
+3. No browser, staging, production, provider, or real-member-data check was performed. Evidence is loopback HTTP plus isolated temporary data with synthetic identities.
 
-## Earlier delivered pointers
+## Earlier r110 implementation handoff — still not self-placed
 
-- r102 signed-in `/connect`: `teams/build/outputs/round102-kimi-connect-signed-in.md`; patch in `teams/build/outputs/2026-11-30T21-21-47/`, SHA-256 `d1c55c6637cfb40a5a8f3f8ae472bb3784bae4aecde19c8ac7cfe8f54a53a645`.
-- r100 signed-in words: `teams/build/outputs/round100-kimi-signed-in-words-recheck.md`; final bundle `teams/build/outputs/2026-11-30T16-15-24/`; patch SHA-256 `5ddd4d00690b5a2d5383430405327c32a8a42967bbb4bdf00b5b67a4e1fcb0cc`.
-
-For both older patches consult RESULTS.md rather than transferring later placement verdicts. Tier-1 review candidate only unless a separate placer records otherwise.
+- Canonical r110 report: `teams/build/outputs/round110-kimi-p1-hold-holes.md`.
+- Canonical r110 patch: `teams/cut/outputs/2026-12-01T21-19-18/p1-hold-holes-r110.patch`, 4,709 bytes; SHA-256 `9ef4eed6520c1e8b3bfa2053a5ead210ac99f7f1bef9656abff057a1b430a9d2`; assigned base `4dedcc75365ae64778de45e6e2aa4392fa32b8bf`.
+- The r103 NO remained canonical for that older patch; r111 is the independent review of Setu's later five-file v3 head and does not rewrite that chronology.
+- `teams/cut/outputs/2026-12-01T21-18-37/` is invalid/superseded. Use only `2026-12-01T21-19-18/` for r110 history.

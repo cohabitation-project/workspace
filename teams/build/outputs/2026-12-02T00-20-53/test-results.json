@@ -1,0 +1,101 @@
+[
+  {
+    "test": "recovery-hold-privileged.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 1.26
+  },
+  {
+    "test": "door-rejoin-hold.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.76
+  },
+  {
+    "test": "agent-connect.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 1.1
+  },
+  {
+    "test": "agent-connect-forgiving.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 1.82
+  },
+  {
+    "test": "agent-connect-next-steps.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.72
+  },
+  {
+    "test": "ledger.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.1
+  },
+  {
+    "test": "applications.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.16
+  },
+  {
+    "test": "auth-recovery.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 6.61
+  },
+  {
+    "test": "door-llms-recovery.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.68
+  },
+  {
+    "test": "door-recovery-attacks.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 0.9
+  },
+  {
+    "test": "recovery-f4.mjs",
+    "rc": 0,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "seconds": 3.52
+  }
+]

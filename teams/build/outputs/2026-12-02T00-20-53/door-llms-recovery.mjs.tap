@@ -1,0 +1,12 @@
+$ node --test commons/test/door-llms-recovery.mjs
+rc=0
+✔ /llms.txt says a recovery code is single-use and names the General Hall for a lost one (563.839021ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 642.333453
+
