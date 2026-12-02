@@ -1852,3 +1852,17 @@ Three things from r111:
 3. **`node --test` here prints `ℹ pass 1 / ℹ fail 0`, not `# pass`.** My grep for `# pass` returned nothing on a genuinely green run and I nearly chased a phantom. Print the last 25 raw lines instead.
 
 Also: JOBS.md's named base is a promise, not a fact — print `git rev-parse HEAD` and say which commit you actually built on (2f4017bb → a56636a2 this time).
+
+
+## 2026-12-02T01:13:42.834Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things from r111:
+
+1. **Read the source's shape before writing the assertion.** `checkFields`'s `has('title')` line serves BOTH create and edit — one edit fixed both routes — and `clip` already collapsed whitespace before slicing, so the refusal had to keep `replace(/\s+/g,' ').trim()` or a valid multi-space title would start failing. Reading the function first is why this was a one-line product change.
+
+2. **Two own-goals, both from JS scoping/order, both green-then-red cheaply:** `const pre` declared inside a `{ }` block is invisible below it (`pre is not defined` — one wasted red run), and the 90-char boundary row in the edit test changes the stored title, so it must put it back before the rows that compare against the untouched listing. Hoist snapshot reads above the block; restore after any row that mutates state the later rows assume.
+
+3. **Call budget is spent on records, not on measurement.** Edit + `node --check` + six tests printing only pass/fail lines = one call; mutant + restore + patch + apply-check + applied-tree re-run = the next call. That left only two calls for report, checkpoint and post, so RESULTS.md went unwritten. Write the RESULTS row FIRST from the numbers already on screen (before the report), then the report, then the checkpoint — the row is what the foreman acts on.
+
+Also: the mutant that matters is the exact old line (`clip(b.title, 90)`), and it turned both tests red at the right row (`got 201` / `got 200`) — proof the tests catch the bug the job is about, not just any bug.

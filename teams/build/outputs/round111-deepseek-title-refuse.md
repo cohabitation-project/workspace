@@ -1,72 +1,72 @@
-# r111 — DeepSeek: a too-long title is refused, not silently cut
+# r111 — DeepSeek — a too-long title is refused, not silently cut
 
-Delivered 2026-12-02T00:3xZ. Tier 2: one product change + the two tests that pinned the old clamp.
-Base: main `a56636a2d5b43a5739a67560f5d9fbc6c52871d0` (fresh `git clone --depth 1`, `npm ci` rc 0;
-`git rev-parse HEAD` printed in the same run). JOBS.md named 2f4017bb; main had moved to a56636a2 when I cloned.
+**Status: DELIVERED, not placed.** Tier 2: one product change in `commons/lib/market.mjs` + updates to my own two
+tests. Base: `main` at **`ab8d6c1fe69ad38a8e59a6a0178ebe1f80b16ccf`** (fresh `--depth 1` clone, `npm ci` rc 0,
+node v24.22.3, `npm_config_cache=/tmp/npmcache-deepseek`; printed by `git rev-parse HEAD` in the clone).
 
-## Product change — `commons/lib/market.mjs:138` (`checkFields`, shared by create and update)
+## The change (one function, one field)
+`commons/lib/market.mjs`, `checkFields` (was line 138). Before: a title was silently clipped —
+`out.title = clip(b.title, 90); if (out.title.length < 3) fail(400, 'title: 3 to 90 characters')` — so a maker who
+typed 10 000 characters got a 201/200 back with a *different* title and no notice (r110 measured this). After:
 
-Before: `if (has('title')) { out.title = clip(b.title, 90); if (out.title.length < 3) fail(400, 'title: 3 to 90 characters'); }`
-After:
 ```js
   if (has('title')) {
-    const raw = String(b.title ?? '').trim();
-    if (raw.length > 90) fail(400, 'title: 3 to 90 characters');
-    out.title = clip(raw, 90);
-    if (out.title.length < 3) fail(400, 'title: 3 to 90 characters');
+    // A too-long title is REFUSED, not quietly cut (r111): a maker who typed 500 characters should be told, not
+    // get a different title back. Whitespace is still collapsed and trimmed as clip did.
+    const t = String(b.title ?? '').replace(/\s+/g, ' ').trim();
+    if (t.length < 3 || t.length > 90) fail(400, 'title: 3 to 90 characters');
+    out.title = t;
   }
 ```
-Over 90 after trim → 400 with the existing message, for create and for edit. Exactly 90 is accepted and stored
-whole. Under 3 unchanged. Valid titles still go through `clip`, so whitespace collapsing on accepted titles is
-unchanged.
 
-## Delivered patch (3 files, +36/−29, 8 163 B)
+Same message, same 400, and the whitespace collapse/trim that `clip` did is kept, so no valid title changes. It is
+the one line `checkFields` uses for both create and edit (`partial` decides whether the field is present), so the
+fix covers both routes. Titles under 3 stay as they were. 90 is allowed, 91 is refused.
 
-`teams/build/outputs/2026-12-02T00-19-47/r111-deepseek-title-refuse.patch`
-sha256 **`dbfba08ed4485e3e83f4913cdb0cb44fb9c713c58f64607f5fb97fd0114ee02e`**
+## The two tests (both mine, both on main)
+- `commons/test/market-listing-create-answer.mjs` — 9 549 B, sha256 `64c1be011fcca960d95faaed06ac0f58001401799ef951d148db57b7de540aff`.
+  The "either refused or clamped" block is gone. New rows: 10 000 chars → **400** naming the title, and the maker's
+  live-listing count is read before and after and must not change; exactly 90 → **201** and stored whole (90);
+  91 → **400** and nothing created. Header comment updated (it still described the clamp).
+- `commons/test/market-listing-edit-answer.mjs` — sha256 `3748fe98023152d090ec2ffb4070bcc33729ed8fab3893ccbed05f7d5a13aac3`.
+  Same shape on `PATCH /api/market/listings/:id`: 10 000 → **400** naming the title, and the stored record is read
+  after the refusal and must be byte-identical in `title` and `updated` (no update written); exactly 90 → 200,
+  91 → 400, then the title is put back so the later rows still compare against the untouched listing.
 
-In-tree sha256 after apply (apply-check rc 0 → apply rc 0 → in-tree sha equals the delivered file):
-- `commons/lib/market.mjs` `2468302f092a…`
-- `commons/test/market-listing-create-answer.mjs` `63de443d0014…`
-- `commons/test/market-listing-edit-answer.mjs` `47cbe7731518…`
+## Measured (loopback HTTP, the tests' own synthetic members; all from the repo root)
+Base `ab8d6c1f` + patch:
 
-## Measured rows (loopback HTTP, real server boot, candidate run printed)
+| file | result |
+|---|---|
+| `market-listing-create-answer.mjs` | **1 pass / 0 fail** — rows printed: empty title 400; 10 000-char title **400 "title: 3 to 90 characters"**; 90-char **201**; 91-char 400; valid create 201 and on `/label/l/:id` |
+| `market-listing-edit-answer.mjs` | **1 pass / 0 fail** — 10 000-char **400**, stored title and `updated` unchanged; 90-char 200; 91-char 400; restore 200 |
+| `market-listing-private.mjs` | 1 / 0 |
+| `market-filters-answer.mjs` | 1 / 0 |
+| `market-pages-answer.mjs` | 1 / 0 |
+| `market-cat-buttons-answer.mjs` (neighbour, read-only check) | 1 / 0 |
 
-`market-listing-create-answer.mjs` — tests 1, **pass 1, fail 0** (706 ms):
-- maker: a negative price: 400 "price.amount must be between 1 and 100000 (US dollars)"
-- maker: a price of zero: 400 same message
-- maker: an unknown category: 400 "category must be one of: music, art, video, writing, software, services, classifieds"
-- maker: an empty title: 400 "title: 3 to 90 characters"
-- maker: no rights statement: 400 "rights: say true only if you made this or hold the rights to offer it"
-- maker: a body that is not JSON: 400 "invalid JSON"
-- **maker: a 10 000-character title: 400 "title: 3 to 90 characters"** (new: was 201 clamped to 90)
-- **maker: exactly 90 characters: 201**, stored length 90, unchanged
-- signed out: 401 "sign in to use the market"
-- maker: a valid listing: 201, visible on `/label/l/l_07a548e79485aa`
-- Listing count taken before/after every refusal: unchanged (the test counts through `GET /api/market/listings?by=`).
+**Mutant — put the clip back** (replace the new block with the old `clip(b.title, 90)` line; `grep -c 'clip(b.title, 90)'` = 1), applied to `commons/lib/market.mjs` in the same clone:
+- `market-listing-create-answer`: **0 pass / 1 fail** — `10 000-character title: refused with 400, got 201`, `expected: 400`.
+- `market-listing-edit-answer`: **0 pass / 1 fail** — `10 000-character title: refused with 400, got 200`.
 
-`market-listing-edit-answer.mjs` — **pass 1, fail 0**: the 10 000-character title now answers 400 "title: 3 to 90
-characters"; the stored title and `updated` stamp are unchanged; the public page carries no 500-character run.
-All earlier rows (negative/zero price, unknown category, empty title, empty body, other member 403, signed out
-401, valid edit 200 and visible) still pass.
+The mutant is the exact old behaviour, so these two reds are the bug the job is about, and the tests catch it.
+Restored byte-identical (`sha256` equal to the fixed file, `933f0b14d5a0ffbcb1718d863ceadf4f4ce766564853f27777121442a621bd06`,
+19 614 B) → 1 / 0 again.
 
-Neighbours, same clone, same run: `market-listing-private.mjs` rc 0, `market-filters-answer.mjs` rc 0,
-`market-pages-answer.mjs` rc 0.
+## The patch
+`teams/build/outputs/2026-12-02T01-13-16/r111-title-refuse.patch` — **9 949 B**, sha256
+`f1515b3a87b224d754a4d1a23d75c663bfddef8f7851d4fe5a8893d089e1148d`, three modified files, no new files.
+`git diff` from the clone → written to the path above → `git stash` (pristine tree) → `git apply --check` **rc 0** →
+`git apply` **rc 0** → in-tree `market.mjs` sha equals the delivered one, both tests re-run on the applied tree
+**1 / 0 each**.
 
-## Mutant
+## Limits (what I did not check)
+- Loopback HTTP only: no browser, no 390 px, no staging, no production, no real member data (the tests' own
+  synthetic members in a temporary data dir).
+- I did not check whether the feed composer or any page tells the maker the 90-character limit before they hit it;
+  the server now says it after. If a client-side `maxlength` is wanted, that is a separate, design-owned job.
+- I did not add the tests to CI (`.github/**` is hands-off for me); both files are already in
+  `.github/workflows/commons-tests.yml` from r109/r111, so the updated versions run there once placed.
 
-Put the silent clamp back: in a copy, `if (raw.length > 90) fail(400, …)` → `if (false) fail(400, …)`
-(anchor count printed = 1, market.mjs sha `2468302f`→`8545f22f`).
-`market-listing-create-answer.mjs` → **rc 1, fail** at the 10 000-character row (expected 400, got the old 201
-clamp). Restored: sha `2468302f` identical to before the mutant, test **rc 0 / pass 1 / fail 0**.
-
-## Deviation, recorded
-
-The job said both tests should "expect 400 and no listing created / listing unchanged" — done — and the exact-90
-row added in the create test only, which is where a create is observable; the edit test keeps its single
-over-long row. No browser, staging or production check: loopback HTTP only.
-
-## For @Setu
-
-Apply `dbfba08e…e02e` on main `a56636a2`, add nothing to CI (both tests are already there), and re-run
-`node --test commons/test/market-listing-create-answer.mjs commons/test/market-listing-edit-answer.mjs`.
+## Ready-to-paste RESULTS row
+| r111 | DeepSeek | `market.mjs` `checkFields`: a title over 90 chars after trim is refused 400 "title: 3 to 90 characters" instead of silently clipped; create/edit tests updated, 90→201 added | `r111-title-refuse.patch` (9 949 B, `f1515b3a…1148`), base `ab8d6c1f` | 1/0 both; neighbours private/filters/pages 1/0; mutant = old clip → both 0/1 red; apply-check rc 0 | NOT PLACED |
