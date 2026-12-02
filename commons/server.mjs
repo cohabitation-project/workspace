@@ -95,6 +95,7 @@ import * as petition from './lib/petition.mjs';
 import * as ambassadorcharter from './lib/ambassadorcharter.mjs';
 import * as badges from './lib/badges.mjs';
 import * as ledger from './lib/ledger.mjs';
+import * as rhold from './lib/recoveryhold.mjs';
 import * as kinMod from './lib/kin.mjs';
 import * as steward from './lib/steward.mjs';
 import * as welcome from './lib/welcome.mjs';
@@ -2094,7 +2095,7 @@ app.get('/api/market/listings/:id/checkout', wrap((req) => checkout.quote(req.pa
 // Stripe, TEST MODE (2026-11-15): open only when COMMONS_PAYMENTS=stripe and a test key are set (lib/stripe.mjs).
 app.post('/api/market/listings/:id/checkout', wrap((req) => checkout.startCheckout(marketWriter(req), req.params.id, { pkg: (req.body || {}).package, amount: (req.body || {}).amount, merch: (req.body || {}).merch && typeof req.body.merch === 'object' ? { product: String(req.body.merch.product || ''), color: req.body.merch.color == null ? null : String(req.body.merch.color), size: String(req.body.merch.size || '') } : null }, { base: core.baseUrl(req) })));
 app.get('/api/payments/account', wrap((req) => checkout.payoutAccount(marketWriter(req))));
-app.post('/api/payments/account', wrap((req) => checkout.startPayoutAccount(marketWriter(req), { base: core.baseUrl(req) })));
+app.post('/api/payments/account', wrap((req) => { const me = marketWriter(req); if (rhold.recoveryHeld(me)) throw new core.CommonsError(403, rhold.holdMessage(me, 'changing where you get paid')); return checkout.startPayoutAccount(me, { base: core.baseUrl(req) }); })); // P1 t_372ba72521
 const payoutBack = async (req, res, again) => {
   const me = auth.memberFromCookie(req.headers.cookie);
   // Coming back from Stripe is a cross-site navigation, and the session cookie is SameSite=Strict, so this first
