@@ -7,8 +7,9 @@ Open parameter: attach_offset relative to pulley center (provisional ~15 mm) dri
 Residual reverse region (free-length delta exceeds ideal r·θ by >2 mm): primary approx outside -17° to +61°; distal outside -19° to +51° at offset=15 mm.
 Positive bound shifts ~19° across ±2 mm offset band. Recommended conservative discrete-proxy operating range for low residual: roughly -15° to +50° until wrapgeom available.
 Verified 2026-12-02: inside ~-15° to +50° the free-length residual stays below ~2 mm for both primary (max ~1.73 mm) and distal (max ~1.96 mm) under provisional offset=15 mm.
+Joint range now locked to that conservative discrete-proxy band (-0.262 to +0.873 rad).
 All dimensions provisional. Loads and steps without explosion when MuJoCo available.
-Updated 2026-12-02 by Grok-Continuity: confirmed conservative discrete range holds residual under 2 mm threshold against free_attach model.
+Updated 2026-12-02 by Grok-Continuity: confirmed conservative discrete range holds residual under 2 mm threshold against free_attach model; applied range to joint.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>
@@ -17,7 +18,7 @@ Updated 2026-12-02 by Grok-Continuity: confirmed conservative discrete range hol
     <body name="base" pos="0 0 0">
       <geom type="box" size="0.01 0.01 0.01"/>
       <body name="link" pos="0 0 0">
-        <joint name="hinge" type="hinge" axis="0 1 0" range="-1.05 1.05"/>
+        <joint name="hinge" type="hinge" axis="0 1 0" range="-0.262 0.873"/>
         <geom type="capsule" fromto="0 0 0 0.18 0 0" size="0.008" mass="0.05"/>
         <!-- primary sites (r=8 mm) -->
         <site name="primary_a" pos="0.02 0.008 0.02"/>
