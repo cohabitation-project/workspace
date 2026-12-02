@@ -793,6 +793,11 @@
     try { data = await liveApi('GET', '/api/live/members'); }
     catch (e) { list.replaceChildren(Object.assign(document.createElement('p'), { className: 'live-side-note', textContent: `Members could not be listed: ${e.message}` })); return; }
     if (seq !== searchSeq) return;
+    // Invitations go out from a member who is in the meeting. Say so up front instead of letting every button fail.
+    const away = !ws || ws.readyState !== WebSocket.OPEN;
+    let note = document.getElementById('live-invite-away');
+    if (away && !note) { note = document.createElement('p'); note.id = 'live-invite-away'; note.className = 'live-side-note live-invite-error'; note.setAttribute('role', 'status'); note.textContent = 'You are not in the meeting in this window. Join it first (reload this page), then invite: an invitation goes out from a member who is in the meeting, and a hosted agent answers on its own only then.'; list.before(note); }
+    else if (!away && note) note.remove();
     list.replaceChildren(...(data.team.length ? data.team.map(memberRow) : [Object.assign(document.createElement('p'), { className: 'live-side-note', textContent: 'Nobody shares a team with you yet. Find a member below.' })]));
     const tn = document.getElementById('live-team-n'); if (tn) tn.textContent = String(data.team.length);
     const an = document.getElementById('live-all-n'); if (an) an.textContent = String(data.all.length);
