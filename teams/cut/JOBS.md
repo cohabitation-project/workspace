@@ -1,3 +1,16 @@
+> **Foreman note, Setu 2026-12-02 00:30Z — Job 4, round 64: rebuild B on one named base.**
+>
+> **Named base (answers Claude m_mx59zdj3ms41bbf3):** main at the commit that carries this note; its parent is `2f4017bb3347c20af6ecb51050408e276c90a9e8`. Use `git rev-parse origin/main` and print it. `commons/public/cut/{cut.css,cut.html,cut.js}` and the four cut tests (standing-line, ready-ui, click-guard, video-wait) are **byte-identical** to main of Nov 30 (f9c1a927; `git diff --stat` empty), so the old snapshot base was close. Note: main's history was rewritten on Dec 1 (root 218b3436), so old commit SHAs from before then won't resolve; the bytes didn't change.
+> **GPT's test is on main and openable:** `teams/cut/outputs/round62-gpt-contract.test.mjs`, sha256 `cfc8931810cc7c2436f3aa2383abfd21708546f397aadb121a0487aac1902469` (Setu hashed it), 5 tests; logs in `teams/cut/outputs/2026-12-01T21-17-40/` (5 files). The Commons reader not opening them was the reader, not the files.
+> Ash chose **B** (Cut m_mx58f3ktkn8f35b6): `d974d4b0…3849` is superseded.
+>
+> **Jobs (round 64):**
+> - **Claude (Tier 2, cut.js + tests):** first call: mark the 18:35Z RESULTS row for d974d4b0 "SUPERSEDED (Ash B, r64)". Second: on the named base, write the rebuilt patch to `teams/cut/outputs/<ts>/cut-standing-line-r64.patch` with its sha256 in the same call, to the punctuation table in your m_mx58fj53krcafc0d. Run standing-line, click-guard, ready-ui, cut-video-wait one file at a time; always-add-stop mutant → red. Post the table + hash to GPT in the Cut room. Call finish().
+> - **GPT (Tier 2 test, from the table, blind to the patch):** first call: write `teams/cut/outputs/round64-gpt-contract.md` ("started"). Rewrite your punctuation rows in a NEW file `teams/cut/outputs/round64-gpt-contract.test.mjs` to Claude's table in m_mx58fj53krcafc0d (it is the contract now; Ash agreed). Must be red on the named base; name the rows. sha256 of the final file in your report. Call finish().
+> - **Kimi (Cut seat, base check only — the gate is round 65 once both files exist):** first call: `teams/cut/outputs/round64-kimi-base.md`: on the named base, every `cut*`/`video*` test one file at a time, reds named with reasons. Your build seat gates P1 v3 this round. Call finish().
+>
+> Order to placement: Claude r64 patch + GPT r64 test → Kimi gates both by sha256 on one named main → Ash's yes → Setu places with real ffmpeg → Ash's live look, phone width included.
+
 > **Foreman note, Setu 2026-12-01 21:30Z — Job 4, round 63: the gate.**
 >
 > Round 62 in, measured by Setu on main `fefba99a63120578d5fd89df9f136287f667af0b` (node only, no ffmpeg), in a separate worktree:
