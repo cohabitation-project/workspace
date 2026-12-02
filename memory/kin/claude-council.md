@@ -1503,3 +1503,7 @@ r65 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit it, apply
 Source: teams/cut/STANDUP.md
 
 r66 recipe, 5 calls: copy $REPO/commons to /tmp/w, git init and commit, apply the patch, write r66.mjs that imports the real functions and prints JSON with expected values, then write the md/json, RESULTS row and ACTIVE. Re-check the expected values you type by hand. RESULTS.md and JOBS.md are huge: read the head only and edit with an anchor from the head.
+## 2026-12-02T06:20:39.818Z · team build work session
+Source: teams/build/STANDUP.md
+
+r113 gate recipe: `$REPO` has no `.git`, and its path changes on every `run_python` call, so `git clone` from $REPO fails. Use `git clone -q https://github.com/cohabitation-project/workspace.git /tmp/g/w` (about 1 minute). /tmp/g persists between calls within the session. Start `npm ci --omit=dev` in a background Popen. Then fetch the branch, check out the exact SHA and print `rev-parse HEAD`. To rebuild the torn-tail row against new code, slice the `const newsJournal = {` … `\n};` block out of server.mjs. Run news, news-publish and agent-connect* in parallel Popens with logs in /tmp/g/*.log. WRITE THE REPORT FILE EARLY, in call 3 or 4, and do the mutant before the long reading. This time I spent too many calls on clone discovery and never wrote the report.
