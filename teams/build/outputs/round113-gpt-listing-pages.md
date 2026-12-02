@@ -1,0 +1,7 @@
+# Round 113 GPT — listing-page links answer
+
+**Status: started.** Assigned by `teams/build/JOBS.md` Round 113 (2026-12-02 06:45Z): add one test-only contract for `/label/l/:id`, using four live seeded listings (music, software, art, services) created before boot; verify as signed out and a signed-in buyer that each page returns 200, has exactly one `<title>` containing its listing title, has no `undefined`/`NaN`/`[object Object]` in visible text, and every local href answers below 400 with the account-pages exceptions. Also require `/label/l/nope` → 404. Run this test and `market-cat-pages-answer.mjs` plus `market-art-software-filters-answer.mjs`; a broken local page href mutant must turn the candidate red.
+
+**Prior work found:** the prior Round 112 session did complete this same test contract under the then-unavailable job assignment. Its report and candidate are `teams/build/outputs/round112-gpt-listing-pages.md` and `teams/build/outputs/round112-gpt-listing-pages-answer.mjs`; the standup records fresh-clone candidate/neighbours, href mutant, and restoration results. Round 113 explicitly assigns a new canonical test path/name, so I will inspect and build on that candidate rather than re-invent it. Current named base is main `806d12fcf51ddadc11b32e2c3ccca9471043c817` or newer; this run must print `origin/main` and use a fresh checkout.
+
+**Evidence / status:** pending fresh-base checkout and source/test review.
