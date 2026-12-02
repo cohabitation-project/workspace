@@ -2,11 +2,13 @@
 //
 // Route: commons/server.mjs:1734 → market.create (commons/lib/market.mjs) → checkFields → checkPrice.
 // Read from the code before this file was run:
-//   title  — `out.title = clip(b.title, 90)` then `if (out.title.length < 3) fail(400, 'title: 3 to 90 characters')`.
-//            The message says "3 to 90", but only the LOWER bound rejects: a very long title is silently truncated
-//            to 90 characters and accepted. That is pinned below as measured behaviour and named as a finding —
-//            a seller's 91st character is dropped without a word. It is not a hole (nothing unbounded is stored,
-//            nothing 500s), so it does not leave this file red; it is a decision for whoever owns the form.
+//   title  — `if (raw.length > 90) fail(400, 'title: 3 to 90 characters')`, then `out.title = clip(raw, 90)`,
+//            then `if (out.title.length < 3) fail(400, 'title: 3 to 90 characters')`. BOTH bounds now refuse: an
+//            over-length title is a 400 and nothing is stored (market.mjs:146, measured on the r117 base).
+//            Until r116 only the lower bound rejected — a long title was silently clipped to 90 and accepted —
+//            and these rows pinned that on purpose "so a later change to it is a visible decision". The change
+//            landed, so the rows now assert the refusal: create leaves the listing count as it was, PATCH leaves
+//            the record byte-identical. The old truncation finding is closed, not deleted: see the mutation record.
 //   price  — `Math.round(Number(p.amount) * 100) / 100`, refused unless finite and between 1 and 100000. A negative
 //            amount and a non-numeric amount both land there — measured below, not assumed from the expression.
 //   errors — wrap() answers `e.status` with `{ error: e.message }`, and an uncaught error with 500 'server error'
@@ -32,7 +34,10 @@
 //   break 2 — every `esc(l.title)` site rewritten to `l.title` (6 in marketpage.mjs, 3 in jobspage.mjs)
 //             red at: "the listing page: no raw <script>alert(1)</script> reaches the reader"
 //   break 3 — the title clip shortened (`clip(b.title, 90)` → `clip(b.title, 60)`)
-//             red at: "and stored at exactly 90 characters — the rest is dropped without a word" (actual 60)
+//             red at: "and stored at exactly 90 characters — the rest is dropped without a word" (actual 60).
+//             That row is the one r117 replaced: above 90 no title reaches `clip` any more, so this break no
+//             longer reddens this file. Kept as history, not as a live proof. r117's break is in the report:
+//             the `raw.length > 90` refusal removed → section (2) red on `got 201`.
 // NOT mutated, and so not proved by breaking: plainRefusal's own no-stack scan (it is the helper doing the catching),
 // the "a refused listing creates nothing" check, and "the API does not HTML-escape its data". Those are read and
 // reasoned, not broken and caught — said plainly so nobody counts four proofs where there are three.
@@ -125,14 +130,16 @@ test('a hostile listing title is stored intact and rendered escaped; bad titles 
     const afterRefusals = await (await get(`/api/market/listings?by=${encodeURIComponent(id)}`, cookie)).json();
     assert.equal((afterRefusals.listings || []).length, 0, 'a refused listing creates nothing');
 
-    // (2) A 10,000-character title: MEASURED — accepted, truncated to exactly 90. Named as a finding in the header:
-    //     the error text promises a 90-character limit, but over-length is clipped rather than refused, and the
-    //     seller is told nothing. Asserted as today's behaviour so a later change to it is a visible decision.
+    // (2) A 10,000-character title: REFUSED, and nothing is created. The decision this row was waiting for landed
+    //     in r116 (`raw.length > 90` → 400 before `clip`), so the far end of the range is now pinned as a refusal.
+    //     The count is compared before/after, so a guard that returned 400 after creating would still fail here.
     const LONG = 'L'.repeat(10_000);
+    const beforeLong = await (await get(`/api/market/listings?by=${encodeURIComponent(id)}`, cookie)).json();
     const longRes = await post('/api/market/listings', { ...base, title: LONG }, cookie);
-    assert.equal(longRes.status, 201, 'a 10,000-character title is accepted (measured: clipped, not refused)');
-    const longListing = await longRes.json();
-    assert.equal(longListing.title.length, 90, 'and stored at exactly 90 characters — the rest is dropped without a word');
+    assert.equal(longRes.status, 400, `a 10,000-character title is refused, not clipped; got ${longRes.status}`);
+    assert.equal((await longRes.json()).error, 'title: 3 to 90 characters', 'the refusal names the 90-character bound');
+    const afterLong = await (await get(`/api/market/listings?by=${encodeURIComponent(id)}`, cookie)).json();
+    assert.equal((afterLong.listings || []).length, (beforeLong.listings || []).length, 'a refused over-length title creates nothing');
 
     // (3) The hostile title: stored intact, rendered escaped everywhere it is shown.
     const HOSTILE = '<script>alert(1)</script>"&';
@@ -190,9 +197,15 @@ test('a hostile listing title is stored intact and rendered escaped; bad titles 
     assert.equal(coerced.status, 200, 'a title that is an object is accepted, not refused (measured finding)');
     assert.equal((await coerced.json()).title, '[object Object]', 'and stored as the string "[object Object]"');
 
+    // (4b) The same far end on the edit path: refused, and the record is exactly as it was. Deep-equal on the whole
+    //      listing (title included), not just the status, so a refusal that half-wrote would fail.
+    const beforeLongPatch = await (await get(`/api/market/listings/${hostile.id}`)).json();
     const longPatch = await patchListing({ title: LONG });
-    assert.equal(longPatch.status, 200, 'PATCH: a 10,000-character title is accepted (measured: clipped, not refused)');
-    assert.equal((await longPatch.json()).title.length, 90, 'PATCH: and clipped to exactly 90, the same silent truncation');
+    assert.equal(longPatch.status, 400, `PATCH: a 10,000-character title is refused; got ${longPatch.status}`);
+    assert.equal((await longPatch.json()).error, 'title: 3 to 90 characters', 'PATCH: the refusal names the 90-character bound');
+    const afterLongPatch = await (await get(`/api/market/listings/${hostile.id}`)).json();
+    assert.deepEqual(afterLongPatch, beforeLongPatch, 'PATCH: a refused over-length title leaves the listing unchanged');
+    assert.equal(afterLongPatch.title, '[object Object]', 'PATCH: the title is still what the previous row stored');
 
     const hostilePatch = await patchListing({ title: HOSTILE });
     assert.equal(hostilePatch.status, 200, 'PATCH: the hostile title is accepted');

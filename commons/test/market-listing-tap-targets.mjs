@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const MUTANT = process.env.VIEWPORT_MUTANT === '1';
@@ -42,15 +42,19 @@ async function freePort() {
   await new Promise((resolve) => server.close(resolve));
   return port;
 }
-async function loadPlaywright() {
-  try { return createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'); }
-  catch (error) { throw new Error(`Playwright is required for this browser test: ${error?.message || 'not installed'}`); }
+function loadPuppeteer() {
+  return createRequire(import.meta.url)('puppeteer-core');
 }
-function chromiumPath(chromium) {
-  for (const candidate of [process.env.CHROME_PATH, process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', chromium.executablePath()]) {
-    if (candidate && fs.existsSync(candidate)) return candidate;
+function chromiumPath() {
+  // An explicitly empty CHROMIUM is a deterministic no-browser probe.
+  if (Object.hasOwn(process.env, 'CHROMIUM') && !process.env.CHROMIUM) throw new Error('no Chromium executable (CHROMIUM is explicitly empty)');
+  const paths = [process.env.CHROMIUM, process.env.CHROME_BIN, process.env.CHROME_PATH, process.env.CHROMIUM_PATH,
+    '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].filter(Boolean);
+  for (const candidate of paths) { if (fs.existsSync(candidate)) return candidate; }
+  for (const command of ['chromium', 'chromium-browser', 'google-chrome']) {
+    try { return execFileSync('which', [command], { encoding: 'utf8' }).trim(); } catch { /* next */ }
   }
-  throw new Error('No Chromium executable found; set CHROME_PATH or install Playwright Chromium');
+  throw new Error('no Chromium executable (set CHROMIUM)');
 }
 
 // Deliberately exclude only inline text links in p/li. All other rendered controls are measured.
@@ -80,12 +84,15 @@ async function measurePage(page, state) {
   }, { stateName: state, minimum: MIN_TARGET });
 }
 
-test('buyer listing controls fit 390px and expose 44px targets in signed-out and non-maker states', { timeout: 120_000 }, async () => {
+test('buyer listing controls fit 390px and expose 44px targets in signed-out and non-maker states', { timeout: 120_000 }, async (t) => {
   const ROOT = findRoot();
+  let executable;
+  try { executable = chromiumPath(); }
+  catch (error) { t.skip(`Chromium unavailable: ${error.message}`); return; }
   let srv; let browser; let logFd;
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'market-listing-taps-data-'));
   try {
-    const { chromium } = await loadPlaywright();
+    const puppeteer = loadPuppeteer();
     const port = await freePort();
     const base = `http://127.0.0.1:${port}`;
     const logPath = path.join(OUT, `market-listing-taps-${suffix}-server.log`);
@@ -142,30 +149,31 @@ test('buyer listing controls fit 390px and expose 44px targets in signed-out and
     assert.ok(signinBody.member?.id, 'buyer member id is returned');
     save();
 
-    browser = await chromium.launch({ executablePath: chromiumPath(chromium), headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'] });
+    browser = await puppeteer.launch({ executablePath: executable, headless: true,
+      args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
     const states = [
       { name: 'signed-out', cookie: null },
       { name: 'signed-in-non-maker', cookie: buyerCookie },
     ];
     for (const state of states) {
-      const context = await browser.newContext({ viewport: { width: RENDER_WIDTH, height: 844 }, isMobile: true, hasTouch: true });
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
+      await page.setViewport({ width: RENDER_WIDTH, height: 844, isMobile: true, hasTouch: true });
       if (state.cookie) {
         const split = state.cookie.indexOf('=');
-        await context.addCookies([{ name: state.cookie.slice(0, split), value: state.cookie.slice(split + 1), url: base }]);
+        await page.setCookie({ name: state.cookie.slice(0, split), value: state.cookie.slice(split + 1), url: base });
       }
-      const page = await context.newPage();
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(error.message));
       const response = await page.goto(`${base}/label/l/${listing.id}`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
       assert.equal(response.status(), 200, `${state.name} listing responds 200`);
       assert.equal(new URL(page.url()).pathname, `/label/l/${listing.id}`, `${state.name} remains on the real listing`);
-      await page.locator('main .mk-listing').waitFor({ state: 'visible', timeout: 30_000 });
+      await page.waitForSelector('main .mk-listing', { visible: true, timeout: 30_000 });
       if (state.cookie) {
-        await page.locator('#mk-asktext').waitFor({ state: 'visible' });
-        assert.equal(await page.locator('.mk-own').count(), 0, 'non-maker does not receive maker edit/withdraw controls');
+        await page.waitForSelector('#mk-asktext', { visible: true });
+        assert.equal((await page.$$('.mk-own')).length, 0, 'non-maker does not receive maker edit/withdraw controls');
       } else {
-        assert.equal(await page.locator('#mk-asktext').count(), 0, 'signed-out viewer does not receive the member question form');
+        assert.equal((await page.$$('#mk-asktext')).length, 0, 'signed-out viewer does not receive the member question form');
       }
       const controls = await measurePage(page, state.name);
       const width = await page.evaluate(() => ({
