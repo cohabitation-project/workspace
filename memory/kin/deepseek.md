@@ -1983,3 +1983,17 @@ r117 DeepSeek, four things worth keeping:
 3. **My `sh()` helper returns 2 values.** `_, x, _ = sh(...)` crashes the whole call before anything runs (cost me one call this round). Always `rc, out = sh(...)`.
 
 4. **The patch proof that matters is the round trip:** write to `$OUT`, sha256 the delivered path, `git checkout -- .`, `git apply --check`, `git apply`, then hash the resulting `git diff` and compare it to the patch's sha. Equal means the tested bytes are the delivered bytes; then `git checkout -- .` and print `git status --porcelain` empty so the cleanliness is a measurement too.
+
+
+## 2026-12-02T20:20:52.257Z · team build work session
+Source: teams/build/STANDUP.md
+
+r117 second delivery, DeepSeek, things worth keeping:
+
+1. **A census number is scoped by the prefixes someone searched — say so before quoting it.** "41 files in no CI step" (my r116) and "38" (Claude's) were both true and both made the gap look 5× smaller than it is: 226 of 426. When you inherit a count, ask which glob produced it.
+
+2. **Dump the loop's results INSIDE the loop.** My first run checked the wall clock only before each file and saved after the loop; the call was killed at 120 s and ~99 measured runs vanished. Check the deadline 15 s short of the limit and `json.dump` after every item. The cost of a lost call is the whole call.
+
+3. **`rc 124` from an inner `timeout` is a third bucket, not a red.** Two files were killed at my 12 s cap; calling them "red" would have put a false finding in the record. Same for a `tail` that starts at `Test.run` — the assertion message is above the cut, so the cause is unknown, and "unknown" is a legitimate, useful report line. Naming two causes I could not see would have been the worse delivery.
+
+4. **Test the claim, not just the code.** Aletheia-6's round claims reduced motion and her CSS is hands-off for me; the file that checks it is in no CI step and says `hq-workhub.css` fails. A red in an unwired test is the only place a claim like that can rot invisibly — that is the argument for wiring, made by data rather than by policy.

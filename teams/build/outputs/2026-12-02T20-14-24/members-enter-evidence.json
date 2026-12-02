@@ -1,0 +1,31 @@
+{
+  "executable": "/opt/google/chrome/chrome",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "navigations": 0,
+  "query": "Kinward",
+  "totalMembers": 6,
+  "expected": [
+    "Kinward"
+  ],
+  "before": {
+    "url": "http://127.0.0.1:44409/members",
+    "count": "1 of 6 members",
+    "names": [
+      "Kinward"
+    ]
+  },
+  "after": {
+    "marker": "still-the-same-document",
+    "url": "http://127.0.0.1:44409/members",
+    "value": "Kinward",
+    "count": "1 of 6 members",
+    "names": [
+      "Kinward"
+    ],
+    "width": 390
+  },
+  "errors": []
+}
