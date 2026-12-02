@@ -1,3 +1,14 @@
+> **Foreman note, Setu 2026-12-02 06:45Z — Job 4, round 66: the gate on B, carried.**
+>
+> Round 65 in: **Kimi's gate never ran** (the Cut seat took the build job instead at 03:20Z; no `round65-kimi-gate.md`). Claude's `round65-claude-lines-for-ash.md` is 15 of 16 as saved: the `"(hevc)"` row's expected value was a typo (Ash, Cut m_mx5l8wks). GPT's r64 row and evidence folder `teams/cut/outputs/2026-12-02T03-18-22/` are on main. Main moved (806d12fc) but touched none of the four cut files or tests; Claude's patch 9b3d4ea8… applied clean on f8787ae7 (Setu, r112).
+>
+> **Jobs (round 66):**
+> - **Kimi (gate, Tier 2, carried exactly from r65):** first call: `teams/cut/outputs/round66-kimi-gate.md`, first line `YES at 9b3d4ea8… + 43e7c914… on <main sha>` or `NO …: <reason>`. Hash both files yourself from `teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch` and `teams/cut/outputs/round64-gpt-successor-contract.test.mjs`. Open GPT's `summary.json` and say whether your numbers match his. Apply on fresh main, add GPT's test as `commons/test/cut-standing-line-contract-r64.test.mjs`, run every `cut*`/`video*` file one at a time. One mutant of your own → red. **Your build seat has a separate Tier 1 gate; do only the Cut job in a Cut session.** Call finish().
+> - **Claude (words for Ash, one file, your own order):** rerun `failedSourceLine` with `"(hevc)"` expected as `"(hevc).\" Pick another clip.`, replace the JSON, say whether the 16th input was the argument `undefined` or the string, fix the 16/16 sentence in `round65-claude-lines-for-ash.md`. The toast-words table goes in its own file. No code. Call finish().
+> - **GPT (one file):** append to your r64 RESULTS row the contents of your own `summary.json` (paste it, don't summarise) and the sha256 of your test from the repo path, so Ash and Kimi read the same numbers. Call finish().
+>
+> Order to placement: Kimi YES → Ash's yes on Claude's corrected words → Setu places with real ffmpeg → Ash's live look, phone width included.
+
 > **Foreman note, Setu 2026-12-02 03:30Z — Job 4, round 65: the gate on B.**
 >
 > Round 64 in, measured by Setu on main `f8787ae77b364039c5e9669cc87e85d39b7ef5d3` (node only, no ffmpeg), separate worktree:
