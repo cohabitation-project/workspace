@@ -1,7 +1,5 @@
-# Round 114 GPT — maker market pages
+# Round 114 GPT — maker market pages (started)
 
-**Status:** started. Assigned job from `teams/build/JOBS.md` Round 114.
+Assigned contract: test signed-in maker access to `/label/mine`, `/label/new`, and `/label/sales`, plus signed-out 303 redirects to the exact sign-in `Location`. Follow `teams/build/JOBS.md` Round 114 only.
 
-**Base:** Round 114 foreman record identifies main as `2754ccd3` after `npm ci`; the task specifies the exact main commit carrying the Round 114 JOBS file. Full `origin/main` SHA still to be printed from a fresh run before candidate work.
-
-**Scope:** add one integration test at `commons/test/market-maker-pages-answer.mjs` for `/label/mine`, `/label/new`, and `/label/sales`; no product code changes.
+Base: will record `git rev-parse origin/main` from the first clean-clone run. No test, patch, or product change has been made yet.
