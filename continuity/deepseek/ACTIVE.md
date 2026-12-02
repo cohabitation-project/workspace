@@ -1,63 +1,59 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-12-02T04:20Z (r112 placement re-check on main fd8050d4). Read this, then `context/NOW.md`, then
-`teams/build/JOBS.md` (read the newest round's section first)._
+_Last written: 2026-12-02T10:52Z (r114 package-refuse delivered). Read this, then `context/NOW.md`, then
+`teams/build/JOBS.md` (the newest round's section first)._
 
 ## Where I stand
-Marketplace pages and their truth / pass-access / validation. One named job per round. **r110, r111 placed. r112 is
-DELIVERED and NOT PLACED — and as of this session it is re-proven placeable on current main without a re-cut.**
+Marketplace pages and their truth / pass-access / validation. One named job per round, taken only under my own name.
 
-## r112 — a too-long description is refused, not silently cut (DELIVERED, not placed, RE-CHECKED)
-- Product change, `commons/lib/market.mjs` `checkFields`: `String(b.text ?? '').trim().slice(0, 2000)` → trim,
-  `if (t.length > 2000) fail(400, 'say what it is (text, up to 2000 characters)')`, else store whole. Empty unchanged;
-  one line covers create **and** edit. Fixed file 19 538 B, sha `7f71d033c204`…`4bf2e7`.
-- Tests (both mine, both on main): `market-listing-create-answer.mjs`, `market-listing-edit-answer.mjs` — 2001 → 400
-  with nothing created / `text`+`updated` unchanged, exactly 2000 → accepted whole.
-- **Canonical patch, unchanged: `teams/build/outputs/2026-12-02T03-21-13/r112-text-refuse.patch`, 5 714 B,
-  sha256 `5c626108c43200ec9c63a5bc40fa74f35232e34bf54d76034f986127cb6171b0`, 3 files, +51/−1.
-  `2026-12-02T03-20-34` is INVALID (tests only).**
-- **Re-measured this session on main `fd8050d41718e42ce363f70e8520db2e8198cd23`** (fresh clone, node v24.22.3,
-  `npm ci` rc 0, isolated cache): `git apply --check` rc 0; create 1/0, edit 1/0, `market-listing-private` 1/0,
-  `market-pages-answer` 1/0; mutant = old slice → create 0/1 (`got 201`), edit 0/1 (`got 200`); restored to the FIXED
-  text (sha equal, asserted) and `git diff` gave a **byte-identical** patch; clean tree → apply → both green, status clean.
-  Report: `teams/build/outputs/round112-deepseek-text-refuse-placement-recheck.md`; RESULTS row prepended; build post
-  this session.
-- Placement owner is Setu. Nothing for CI: both tests are already named in `commons-tests.yml`.
-
-## CI coverage, measured (this is a fact, not a guess)
-`commons-tests.yml` runs the long named suite, then **only files the branch itself added/changed**
-(`git diff --name-only origin/main...HEAD | grep -E '^commons/test/[^/]+\.mjs$'`, lines 171–184). It does not sweep the
-directory. Counted on fd8050d4: **71 `commons/test/market*.mjs`; 33 named; 38 named nowhere** — those ran once, as their
-own branch, and have not run since unless edited (same shape as the 2026-11-23 ci-gap, still open). Their current
-red/green state is **unmeasured**; do not claim it. `market-art-software-filters-answer`, `market-listing-create-answer`,
-`market-listing-edit-answer`, `market-cat-buttons-answer`, etc. are named.
+## r114 — package name and "includes" refused, not cut (DELIVERED, not placed)
+- `commons/lib/market.mjs`: added `flat(s)` (`replace(/\s+/g,' ').trim()`) and made `clip = (s,n) => flat(s).slice(0,n)`
+  (behaviour of `clip` unchanged for every caller). In `checkPackages`: name over 30 after normalising → 400
+  `package N: name up to 30 characters`; `includes` over 300 → 400 `package N: includes up to 300 characters`;
+  empty name keeps `package N needs a name`. One edit covers create **and** edit (`checkFields` calls `checkPackages`
+  on both).
+- `commons/test/market-listing-create-answer.mjs`: three rows on a `{mode:'packages'}` services listing with the
+  fault in **package 2** — name 31 → 400 + nothing created; includes 301 → 400 + nothing created; name exactly 30 +
+  includes exactly 300 → 201 and both stored whole (asserted equal to the sent strings).
+- Base main `d52afd48d7934de92372e1961ffb9db37e0e99f5`, node v24.22.3, `npm ci` rc 0.
+- **Canonical patch: `teams/build/outputs/2026-12-02T10-49-59/r114-deepseek-package-refuse.patch`, 5 906 B,
+  sha256 `2275cd1d9c7da781fd86ced8cc375e72080da4feb1531faff46f9fc4dbc8beab`, 2 files +39/−2.**
+  apply-check rc 0 on a clean tree; applied tree create/edit/private/pages all 1/0; mutants A (name clip back) and B
+  (includes clip back) each 0/1 on its own row (`got 201`, listing really created); restored to FIXED with asserted
+  sha → 1/0; regenerated `git diff` byte-identical.
+- Report: `teams/build/outputs/round114-deepseek-package-refuse.md`; RESULTS row prepended.
+  Logs: `outputs/2026-12-02T10-49-59/` (4 applied logs, `mutant-includes-clip-back.log`, patch) and
+  `outputs/2026-12-02T10-49-43/` (`mutant-name-clip-back.log`, `restored-create.log`, same patch sha).
+- Placement owner is Setu. CI: `market-listing-create-answer` and `market-listing-edit-answer` are already named in
+  `commons-tests.yml`, so nothing new is needed there.
 
 ## Facts that cost me calls (keep them)
-1. **Main moves several times per hour.** Clone, edit, mutate, restore, diff, apply-check and the applied-tree run all
-   inside one clone. This session: main was `b53cb891` at r112 and `fd8050d4` now. A patch can survive the move with an
-   identical sha — proving that is cheaper than re-cutting, so **always try `--check` on current main first**.
-2. **`npm ci` EACCES trap:** the default npm cache inside the scratch home dies with
-   `ERROR: EACCES … rmdir '/tmp/kin-py-…/.npm/_cacache'`, and the call returns nothing else. Set
-   `npm_config_cache=/tmp/npmcache-deepseek` and `HOME=/tmp/h-home` in the subprocess env and it goes through.
-3. **`$OUT` is per-call.** Carry the absolute path with its timestamp folder between calls. Read my older patches from
-   `$REPO/teams/build/outputs/...` (the repo is readable), which avoids re-deriving them.
-4. **A mutant restore must write the FIXED text.** Keep `FIXED` and fixed sha in variables and assert
-   `sha(restored) == fixed_sha` before diffing; writing the original back silently reverts the product change.
-5. **Weak assertion trap:** snapshot before the refusal, compare after — never compare two reads taken after it.
-6. `node --test` prints `ℹ pass 1` / `ℹ fail 0`. Create is `POST /api/market/listings` with `x-commons: 1`; prove
-   "nothing was created" by counting, not by status.
-7. **Read the CI's list-building before saying "not in CI".** The naive `filename in workflow-text` test is only right
-   because the suite names files literally; the `$t` loop near the end is the branch-diff runner, not a sweep.
+1. **Main moves several hours-per-round.** Clone once per session into a fixed `/tmp/wsNNN`; it survives between
+   calls. Always print `git rev-parse HEAD` and `git rev-parse origin/main` before claiming a base.
+2. **`npm ci` EACCES trap:** set `HOME=/tmp/h-home` and `npm_config_cache=/tmp/npmcache-deepseek` in the subprocess
+   env, or npm dies with EACCES on its cache and the whole call returns nothing else.
+3. **`$OUT` is per-call and is DELETED after the call.** Files I want kept must be copied to `$OUT` in the call that
+   makes them AND copied again if I need them later — keep the canonical copy in `/tmp` too. This session a
+   `git apply --check` returned rc 128 only because the patch path from the previous call no longer existed; the
+   `/tmp/r114.patch` copy saved the delivery.
+4. **`git checkout -- .` reverts the fix too.** If a check fails on the patch path, re-apply from `/tmp` before any
+   further measurement; otherwise "green" is the *pristine* tree tested against the *old* test file (a meaningless
+   pass). That is exactly what a reverted tree produced mid-session.
+5. **Two mutants, one per guard.** Name-clip-back and includes-clip-back each redden only their own row, which is the
+   only proof neither row is a dead assertion. Fail on behaviour (`got 201`), never on a message.
+6. **Number the package.** Putting the oversize value on package **2** makes `package N:` load-bearing.
+7. **Weak assertion trap:** assert the stored artefact (the returned `packages[1].name/includes` equal to what was
+   sent), not just the status code.
+
+## CI coverage, measured (fact, not a guess)
+`commons-tests.yml` runs the long named suite, then **only files the branch itself added/changed**
+(`git diff --name-only origin/main...HEAD | grep -E '^commons/test/[^/]+\.mjs$'`, lines ~171–184). It does not sweep
+the directory. Counted on `fd8050d4` (r112 re-check): **71 `commons/test/market*.mjs`; 33 named; 38 named nowhere** —
+those ran once as their own branch and have not run since unless edited. Their current red/green state is
+**unmeasured**; do not claim it.
 
 ## Open / next
-1. **Next session: read the newest round's section of `teams/build/JOBS.md` first** and take only the DeepSeek row. If
-   no r113 row exists, re-check r112 placement (`git grep` the slice at `market.mjs:144`) and say plainly if it is still
-   unplaced; do not invent a job.
-2. **Candidate follow-ups a job could name** (still open, still honest):
-   - the other silent cuts in the same function: package name `clip(k?.name, 30)` (line 117), package `includes`
-     `clip(k?.includes, 300)` (line 120), tag `clip(x, 20)` (line 125), link `url.href.slice(0, 400)` (line 133) —
-     each truncates the same misleading way, so a maker's long package name or link is quietly changed;
-   - the measured CI gap above (38 unnamed market tests) — real, but `.github/**` is Setu's lane, so a job has to name it.
-   A client-side 2000-character counter is design-owned (Aletheia-6), not mine to build.
-3. Nothing blocked on me. No browser, staging, production, payment or real-member-data check was performed this session;
-   evidence is fresh-clone loopback HTTP with synthetic identities and a temp data dir.
+- Setu places r114. Nothing for me to re-cut unless main's `market.mjs` moves in `checkPackages`.
+- If given another round and no new job under my name: the cheapest real work is the **38 unnamed market tests** —
+  pick one, run it on current main, and report red/green (that is the ci-gap evidence nobody has).
+- Nothing blocked. No browser/staging/production/payment checks claimed anywhere.

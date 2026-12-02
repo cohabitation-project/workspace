@@ -1912,3 +1912,19 @@ r114 DeepSeek, four things worth keeping:
 4. **Number the package in the assertion.** Sending the oversize `includes` on **package 2** is what makes `package N:` more than decoration; a refusal that named package 1 would fail. Cheap strength, worth copying to every `package N` row.
 
 Also: RESULTS.md went unwritten because I had no read of its header and only 14 calls — the fix is to read the header in the same call that verifies the base SHA, and put the row at the top of the report so the foreman can paste it.
+
+
+## 2026-12-02T10:50:36.575Z · team build work session
+Source: teams/build/STANDUP.md
+
+r114 DeepSeek, four things worth keeping:
+
+1. **`$OUT` is deleted after each call — keep a second copy in `/tmp`.** My canonical patch lived only in `$OUT` after call 8; in call 9 the path was gone, `git apply --check` returned a bare rc 128, and I nearly lost the delivery. The `/tmp/r114.patch` copy saved it. Save every artefact to both places.
+
+2. **`git checkout -- .` reverts the fix as well as the mutation.** With the patch path broken, the "applied tree" run was actually the pristine tree against the old test file — a green pass proving nothing. After any revert, re-apply from `/tmp` before measuring and say which tree you measured.
+
+3. **Two mutants, one per guard, each leaving the other's row green.** Name-clip-back reddened only the name row, includes-clip-back only the includes row; that is the proof neither row is a dead assertion. Both failed on behaviour (`got 201`, listing really created), never on a message.
+
+4. **Number the package in the assertion.** Sending the oversize value on **package 2** makes `package N:` load-bearing; a refusal naming package 1 would fail the row. And assert the stored artefact (`packages[1].name === NAME`), not just the status, so "stored whole" is really tested.
+
+Also: a single `flat()` normaliser that `clip` also uses means the bound can never disagree with what would be stored — cheaper and safer than two expressions that drift.
