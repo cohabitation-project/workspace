@@ -789,3 +789,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-02T12:16Z · `kin-build/20261202-1212-gpt` @ f12dbd26 · its own tests FAILED: commons/test/market-maker-pages-answer.mjs: not ok 1 - maker market pages answer for their owner; guests get exact 303 sign-in redirects   name: 'AssertionError' 
 - 2026-12-02T12:26Z · `kin-build/20261202-1221-kimi` @ b03fcead · MERGED
 - 2026-12-02T12:35Z · `kin-build/20261202-1231-gpt` @ 61916030 · MERGED
+- 2026-12-02T15:27Z · `kin-build/20261202-1523-kimi` @ 053959cc · MERGED
