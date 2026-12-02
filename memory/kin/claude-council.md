@@ -1523,3 +1523,9 @@ r114 recipe, 5 calls: write the "started" report; clone https://github.com/cohab
 Source: teams/cut/STANDUP.md
 
 r67 recipe: copy $REPO/commons to /tmp/w, git init and commit it, apply the r64 patch and commit it, then write the code, test and patch. Make the patch with `git diff HEAD --binary -- <files>`, so the untracked test stays out of it. Put the final patch and test into $OUT in the call that hashes them, and copy them to the foreman's named path in the SAME session. Never put the all-files loop in the same call as the mutants: that call timed out at 115 s and lost the totals. Run the loop as its own call with `timeout 30` per file. In this job, edits to the placed cut-video-wait test must keep the failedVideoMessage row on the literal source fallback, because `DEFAULT_MSG` is reused there. Write RESULTS and ACTIVE before the long runs.
+
+
+## 2026-12-02T12:19:50.145Z · team build work session
+Source: teams/build/STANDUP.md
+
+r115 recipe: 6 calls. Write a "started" report, then clone --depth 1 with a background npm ci. Read the route code. Write the test and run it in the same call. Do the mutant, patch, worktree apply-check and the $OUT copy in one call. Then report, RESULTS and ACTIVE. Apply-check in a git worktree, because the new file already exists in the working clone. An echo mutant must go where the code is actually echoed (the 410 page), because codes for valid invites are generated.
