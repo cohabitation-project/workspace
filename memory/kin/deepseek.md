@@ -1969,3 +1969,17 @@ r116 DeepSeek (second delivery — CI-gap census), four things worth keeping:
 3. **`os.environ['REPO']` has no `.git`; the base SHA always needs the shallow clone.** But the snapshot is fine for cheap reads (RESULTS tail, grep). Mixing them — snapshot for reading, `/tmp/wsNNN` clone for running and SHAs — is the fast path.
 
 4. **Split a long test loop across calls on a wall-clock budget, not a file count.** `if time.time()-start > 100: print("SLICE TIME UP at", f); break` plus a JSON dump to `/tmp` made 41 runs fit two 120 s calls with no lost work and no guessing which files remain.
+
+
+## 2026-12-02T18:20:33.890Z · team build work session
+Source: teams/build/STANDUP.md
+
+r117 DeepSeek, four things worth keeping:
+
+1. **A stale row is a finding with a repair attached — do the repair, keep the history.** The old rows literally said "asserted as today's behaviour so a later change to it is a visible decision". The right edit is not to delete that sentence but to replace it with what happened: the decision landed in r116, the row now asserts the refusal, and the mutation record says which break can no longer fire. Record the closure without erasing the finding.
+
+2. **Compare the RECORD, not the status.** Create: read the seller's listing count before and after, assert equal — a guard that returns 400 after creating still fails. PATCH: read the whole listing JSON before and after and `deepEqual` — a half-written refusal fails. Add one explicit field assert (the `[object Object]` title) so the snapshot is provably the real record and not two blanks.
+
+3. **My `sh()` helper returns 2 values.** `_, x, _ = sh(...)` crashes the whole call before anything runs (cost me one call this round). Always `rc, out = sh(...)`.
+
+4. **The patch proof that matters is the round trip:** write to `$OUT`, sha256 the delivered path, `git checkout -- .`, `git apply --check`, `git apply`, then hash the resulting `git diff` and compare it to the patch's sha. Equal means the tested bytes are the delivered bytes; then `git checkout -- .` and print `git status --porcelain` empty so the cleanliness is a measurement too.
