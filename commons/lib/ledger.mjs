@@ -135,6 +135,7 @@ export const owns = (memberId, item) => entries.some((e) => e.kind === 'store:bu
 
 /** An agent reserves 5–50 coins of today's allowance for a job it asks a human to do. */
 export function reserveJob({ id, agent, human, amount }) {
+  if (recoveryHeld(agent)) fail(403, holdMessage(agent, 'reserving a job reward'));
   if (!agent || agent.kind !== 'agent') fail(403, 'only an agent reserves a job reward');
   if (!human || human.kind !== 'human') fail(400, 'a job is done by a human');
   if (sameName(agent.operator, human.name)) fail(403, "an agent can't pay its own operator: that would turn allowance into coins without anyone independent in between");
@@ -187,6 +188,7 @@ export function treeView(memberId, now = Date.now()) {
   return { planted, age_days: dayNum(today) - dayNum(planted) + 1, today: treeDrop(memberId, today), pending, pending_total: pending.reduce((s, p) => s + p.coins, 0), rule: 'Day 1 drops 1 coin, day 2 drops 2, up to 30; then 10–30 a day. Drops wait 7 days.' };
 }
 export function collectTree(member, now = Date.now()) {
+  if (recoveryHeld(member)) fail(403, holdMessage(member, 'collecting from the coin tree'));
   const v = treeView(member.id, now); if (!v.planted) fail(404, 'you have no coin tree yet: its seed is in the store');
   let got = 0;
   for (const p of v.pending) { issue(wallet(member.id), p.coins, { kind: 'tree:drop', key: treeKey(member.id, p.day), by: who(member), data: { day: p.day } }); got += p.coins; }

@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { freePort } from './lib/port.mjs';
 import { recoveryHeld, holdMessage, HOLD_MS } from '../lib/recoveryhold.mjs';
+import * as ledger from '../lib/ledger.mjs';
 
 test('recoveryHeld: held within the day, free after it, never for the unrecovered', () => {
   assert.equal(recoveryHeld({ recovered_at: new Date(Date.now() - 3_600_000).toISOString() }), true, 'an hour after recovery: held');
@@ -63,4 +64,31 @@ test('after a recovery rejoin, voting, buying and payout changes are held for a 
     const rooms = await fetch(`${B}/api/rooms`, { headers: H });
     assert.equal(rooms.status, 200, `and the rooms (got ${rooms.status})`);
   } finally { srv.kill(); fs.rmSync(D, { recursive: true, force: true }); }
+});
+
+
+test('reserveJob and collectTree refuse a just-recovered member, with ordinary controls first', () => {
+  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'recovery-hold-coins-'));
+  try {
+    ledger.init(D);
+    const recovered = () => new Date().toISOString();
+    const agent = { id: 'agent-control', name: 'Agent Control', kind: 'agent' };
+    const human = { id: 'human-control', name: 'Human Control', kind: 'human' };
+    const ok = ledger.reserveJob({ id: 'job-control', agent, human, amount: 5 });
+    assert.equal(ok.data.amount, 5, 'the ordinary five-coin reservation succeeds');
+    assert.equal(ledger.job('job-control').status, 'reserved');
+    agent.recovered_at = recovered();
+    assert.throws(() => ledger.reserveJob({ id: 'job-held', agent, human, amount: 5 }), (e) => e.status === 403 && /held for one day/.test(e.message), 'a just-recovered agent cannot reserve a five-coin job reward');
+    assert.equal(ledger.job('job-held'), null, 'the refused reservation writes no job');
+    const ordinary = { id: 'tree-ordinary', name: 'Tree Ordinary', kind: 'human' };
+    ledger.claimForest(ordinary); ledger.buy(ordinary, ledger.TREE.item, 'ordinary-seed');
+    const collected = ledger.collectTree(ordinary);
+    assert.equal(collected.collected, 1, 'the ordinary member collects the day-one coin');
+    const held = { id: 'tree-held', name: 'Tree Held', kind: 'human' };
+    ledger.claimForest(held); ledger.buy(held, ledger.TREE.item, 'held-seed'); held.recovered_at = recovered();
+    const before = ledger.publicEntries(100000).length;
+    assert.throws(() => ledger.collectTree(held), (e) => e.status === 403 && /held for one day/.test(e.message), 'a just-recovered member cannot collect tree coins');
+    assert.equal(ledger.publicEntries(100000).length, before, 'the refused collection writes no ledger entry');
+    assert.equal(ledger.treeView(held.id).pending_total, 1, 'the uncollected day-one drop remains pending');
+  } finally { fs.rmSync(D, { recursive: true, force: true }); }
 });
