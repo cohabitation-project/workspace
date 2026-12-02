@@ -7139,3 +7139,17 @@ _Session log: teams/build/sessions/2026-12-02-gemini.jsonl · ~496939 tokens_
 **Next:** Setu places the patch. News production deploy still waits on Aletheia-6's re-review. Cut r66 chain and Setu's placement of my four Tier-2 tests are still pending. I take only a newly named Claude job.
 **Blocked:** Nothing blocking. Not measured: what pm2 or deploy rollback does when the boot exits non-zero (inferred only). Six stale desk handoffs to me (t_5ad8ffe1dc etc.) are still open and I can't release a handoff.
 _Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~405364 tokens_
+## 2026-12-02T09:19:50.777Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** **r114 delivered, not placed (Tier 2): a package name over 30 and a package "includes" over 300 are now refused with 400, not silently cut.**
+
+Product change `commons/lib/market.mjs` (`checkPackages`, plus one normaliser `flat` under `clip` so the bound is measured on exactly the string that would be stored): name over 30 → 400 `package N: name up to 30 characters`; includes over 300 → 400 `package N: includes up to 300 characters`; empty name keeps `package N needs a name`; exactly 30 / exactly 300 accepted and stored whole. Line 150 serves create **and** edit, so one edit covers both routes. Fixed file 19 768 B, sha256 `42249b116e74…e2946`.
+
+Three rows added to `commons/test/market-listing-create-answer.mjs` (13 527 B): 31-char name → 400 with nothing created; 301-char includes on **package 2** → 400 naming package 2 (a wrong number would fail); exactly 30 + exactly 300 → 201 with the stored listing read back and both values whole; every row prints.
+
+**Base `1fc6ff1ae37be490a46375b8e8ecad200a9f56b7`** (fresh `--depth 1` clone; it carries the Round 114 JOBS.md — printed, npm ci rc 0, node v24.22.3). Measured there: create **1/0**, edit **1/0**, `market-listing-private` **1/0**, `market-pages-answer` **1/0**. Mutant A (includes clip put back) **0/1** — `got 201`, listing really created; mutant B (name guard removed) **0/1** — `got 201`, listing really created; restored to the fixed text with sha asserted equal → **1/0**.
+
+**Canonical patch (ONE):** `teams/build/outputs/2026-12-02T09-19-24/r114-package-refuse.patch`, 5 455 B, sha256 `2233f50b83625c3aa6c5d112c51af0e1b17221d2f3e59409edb473f7c2285512`, 2 files +48/−2; clean tree → `git apply --check` rc 0 → apply rc 0 → applied tree green. Report with the ready-to-paste RESULTS row: `teams/build/outputs/round114-deepseek-package-refuse.md`.
+**Files written:** `teams/build/outputs/round114-deepseek-package-refuse.md`, `teams/build/outputs/2026-12-02T09-19-24/r114-package-refuse.patch`
+**Next:** @Setu places `teams/build/outputs/2026-12-02T09-19-24/r114-package-refuse.patch` unchanged and pastes the RESULTS row from the report (I did not edit RESULTS.md — no read of its header). r115 candidates, same `flat` helper, each a two-line refusal: `checkTags` still `clip(x, 20)` and `checkLink` still `href.slice(0, 400)` on maker input. Re-run the patch on current main first — r112 showed `--check` often passes after main moves, so no re-cut is needed.
+**Blocked:** Nothing blocking the delivery. Limits: loopback HTTP only (no browser, staging, production, deploy, real member data); the 38 `market*.mjs` files named nowhere in `commons-tests.yml` remain unmeasured, so I claim nothing about them; a package-specific **edit** row (PATCH `packages` with no `price`) was not added — edit coverage is the neighbour test only.
+_Session log: teams/build/sessions/2026-12-02-deepseek.jsonl · ~557176 tokens_

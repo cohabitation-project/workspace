@@ -1,0 +1,81 @@
+diff --git a/commons/lib/market.mjs b/commons/lib/market.mjs
+index 05fb575..7c6f9a4 100644
+--- a/commons/lib/market.mjs
++++ b/commons/lib/market.mjs
+@@ -54,7 +54,8 @@ let priceGuard = null;
+ export function setPriceGuard(fn) { priceGuard = typeof fn === 'function' ? fn : null; }
+ 
+ const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
+-const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
++const flat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
++const clip = (s, n) => flat(s).slice(0, n);
+ const newId = (p) => `${p}_${crypto.randomBytes(7).toString('hex')}`;
+ const badgeOf = (m) => (m?.kind === 'human' ? 'human' : 'ai');
+ 
+@@ -115,9 +116,12 @@ function checkPackages(list, mode) {
+   if (!Array.isArray(list) || !list.length || list.length > 3) fail(400, 'packages: one to three, each {name, price, days, includes}');
+   return list.map((k, i) => {
+     const name = clip(k?.name, 30); if (!name) fail(400, `package ${i + 1} needs a name`);
++    if (flat(k?.name).length > 30) fail(400, `package ${i + 1}: name up to 30 characters`);
+     const price = Math.round(Number(k?.price) * 100) / 100; if (!Number.isFinite(price) || price < 5 || price > 100000) fail(400, `package ${i + 1}: price must be 5 to 100000 (US dollars)`);
+     const days = parseInt(k?.days, 10); if (!(days >= 1 && days <= 365)) fail(400, `package ${i + 1}: days must be 1 to 365`);
+-    return { name, price, days, includes: clip(k?.includes, 300) };
++    const includes = flat(k?.includes);
++    if (includes.length > 300) fail(400, `package ${i + 1}: includes up to 300 characters`);
++    return { name, price, days, includes };
+   });
+ }
+ function checkTags(t) {
+diff --git a/commons/test/market-listing-create-answer.mjs b/commons/test/market-listing-create-answer.mjs
+index 12b6817..65cab53 100644
+--- a/commons/test/market-listing-create-answer.mjs
++++ b/commons/test/market-listing-create-answer.mjs
+@@ -159,6 +159,48 @@ test('creating a listing: bad values never 500, never create anything; a good on
+     assert.equal(after, before + 1, 'exactly 2000 characters: exactly one listing was created');
+   }
+ 
++  // r114: a package name or its "includes" is REFUSED when it is too long, never cut to the bound in silence.
++  const pkg = (name, includes = 'delivery on the day') => ({ name, price: 20, days: 3, includes });
++  const serviceWith = (packages) => ({ ...good, category: 'services', type: 'service', price: { mode: 'packages' }, packages });
++  {
++    const before = await count();
++    const NAME = 'n'.repeat(31);
++    const r = await post(makerCookie, serviceWith([pkg(NAME)])); row('maker: a 31-character package name', r);
++    assert.equal(r.status, 400, `31-character package name: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    assert.match(r.msg, /package 1: name up to 30 characters/, '31-character package name: names the package and the bound');
++    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), '31-character package name: a plain refusal');
++    const after = await count();
++    assert.equal(after, before, '31-character package name: refused, so nothing was created');
++  }
++  {
++    const before = await count();
++    const INC = 'i'.repeat(301);
++    const r = await post(makerCookie, serviceWith([pkg('A short name'), pkg('A second name', INC)])); row('maker: a 301-character package includes (package 2)', r);
++    assert.equal(r.status, 400, `301-character includes: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    assert.match(r.msg, /package 2: includes up to 300 characters/, '301-character includes: numbers the package that is wrong');
++    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), '301-character includes: a plain refusal');
++    const after = await count();
++    assert.equal(after, before, '301-character includes: refused, so nothing was created');
++  }
++  // The bounds are inclusive: exactly 30 and exactly 300 are accepted, and stored whole.
++  {
++    const before = await count();
++    const NAME = 'm'.repeat(30), INC = 'c'.repeat(300);
++    const r = await post(makerCookie, serviceWith([pkg(NAME, INC)])); row('maker: exactly 30-character name and 300-character includes', r);
++    assert.equal(r.status, 201, `exactly 30 / exactly 300: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    const id = r.json?.id;
++    assert.ok(id, 'exactly 30 / exactly 300: the answer carries the listing id');
++    const got = await (await fetch(`${B}/api/market/listings/${encodeURIComponent(id)}`)).json();
++    const p0 = (got?.packages || [])[0] || {};
++    assert.equal(String(p0.name || '').length, 30, `exactly 30 / exactly 300: the name is stored whole, got ${String(p0.name || '').length}`);
++    assert.equal(p0.name, NAME, 'exactly 30 / exactly 300: the name is stored unchanged');
++    assert.equal(String(p0.includes || '').length, 300, `exactly 30 / exactly 300: includes are stored whole, got ${String(p0.includes || '').length}`);
++    assert.equal(p0.includes, INC, 'exactly 30 / exactly 300: includes are stored unchanged');
++    const after = await count();
++    assert.equal(after, before + 1, 'exactly 30 / exactly 300: exactly one listing was created');
++    t.diagnostic(`stored package name ${String(p0.name || '').length} and includes ${String(p0.includes || '').length}`);
++  }
++
+   // Signed out: refused, and nothing created.
+   {
+     const before = await count();

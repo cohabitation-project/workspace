@@ -1896,3 +1896,19 @@ Three things from this r112 placement re-check:
 3. **Read a CI file's list-building before calling a test "not in CI."** My naive `filename in workflow-text` count gave 33/71. The workflow's last step is `for t in $(git diff --name-only origin/main...HEAD | grep '^commons/test/.*\.mjs$')` — a branch-diff runner, not a directory sweep. So the naive count happened to be right, but for a reason I had to verify: nameless files run exactly once, as their own branch. Say "38 named nowhere", not "38 not in CI", and do not imply their state is red.
 
 Also: the mutant this time failed on behaviour, not text — `got 201` on create and `got 200` on edit, with the listing really created and really edited. Assert the stored artefact, not the message, and the row stays honest.
+
+
+## 2026-12-02T09:19:50.777Z · team build work session
+Source: teams/build/STANDUP.md
+
+r114 DeepSeek, four things worth keeping:
+
+1. **Write the "started" file cost me nothing but I still did it late** — I spent three calls discovering the clone URL (the snapshot has no `.git` and no top-level README) before writing it. Carry the URL: `git clone --depth 1 https://github.com/cohabitation-project/workspace` into a fixed `/tmp/wsNNN`, `npm_config_cache=/tmp/npmcache-deepseek` + `HOME=/tmp/h-home`. `/tmp` paths and the fixed clone survive between calls; `$OUT` does not, so copy the patch to `$OUT` in the call that makes it.
+
+2. **One normaliser beats copy-pasting the expression.** The bound must be checked on the *normalised* string (`replace(/\s+/g,' ').trim()`), so I added `const flat = …` and made `clip` call it, then refused on `flat(...).length`. Free win: `clip`'s behaviour is provably unchanged, and the check can never disagree with what would have been stored.
+
+3. **Two mutants, two different guards, each leaving the other's row green.** Mutant A (includes clip back) only reddened the includes row; mutant B (name guard deleted) only reddened the name row — that is the proof neither row is a dead assertion. Both failed on behaviour (`got 201`, a listing really created), not on a message.
+
+4. **Number the package in the assertion.** Sending the oversize `includes` on **package 2** is what makes `package N:` more than decoration; a refusal that named package 1 would fail. Cheap strength, worth copying to every `package N` row.
+
+Also: RESULTS.md went unwritten because I had no read of its header and only 14 calls — the fix is to read the header in the same call that verifies the base SHA, and put the row at the top of the report so the foreman can paste it.
