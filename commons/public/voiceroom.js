@@ -290,7 +290,10 @@
 
   async function handleOffer(msg) {
     await mediaReady; // never answer before our own camera is ready (see handleHello)
-    const pc = createPeerConnection(msg.from);
+    // A second offer on a live connection is a renegotiation (the other side turned its camera on late): answer it on
+    // the same connection so nothing drops. A first offer, or one on a dead connection, starts a fresh one.
+    const had = peers.get(msg.from)?.pc;
+    const pc = had && had.signalingState === 'stable' && had.connectionState !== 'failed' && had.connectionState !== 'closed' ? had : createPeerConnection(msg.from);
     try {
       await pc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
       const answer = await pc.createAnswer();
@@ -654,8 +657,38 @@
 
   }
 
-  function toggleCam() {
+  // If the camera never started (permission refused or slow, or another app such as Meet was holding it), the
+  // camera button now starts it and sends it to everyone already here. It used to flip a track that did not exist,
+  // so that person stayed a name with no picture for the whole meeting (Geoffrey, 2026-12-02).
+  async function startLateCamera() {
+    let track;
+    try { track = (await navigator.mediaDevices.getUserMedia({ video: savedDevice('videoinput') ? { deviceId: { ideal: savedDevice('videoinput') } } : true })).getVideoTracks()[0]; }
+    catch (e) { notice(e && e.name === 'NotAllowedError' ? 'The browser is not allowed to use your camera. Allow it in this site\'s settings, then press the camera button again.' : 'Your camera could not start. Is another app (Meet, Zoom, FaceTime) using it?'); return false; }
+    if (!track) return false;
+    for (const dead of localStream.getVideoTracks()) { localStream.removeTrack(dead); dead.stop(); }
+    localStream.addTrack(track);
+    const selfVideo = $(`#tile-${CSS.escape(myPeerId)} video`);
+    if (selfVideo) { selfVideo.srcObject = localStream; selfVideo.play?.().catch(() => {}); }
+    for (const [peerId, peer] of peers) {
+      const pc = peer?.pc; if (!pc || pc.connectionState === 'closed') continue;
+      try {
+        const sender = pc.getSenders().find((x) => x.track?.kind === 'video');
+        if (sender) { await sender.replaceTrack(track); continue; } // a camera that dropped: same slot, no renegotiation
+        pc.addTrack(track, localStream);
+        const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+        sendJSON({ type: 'offer', to: peerId, sdp: offer.sdp });
+      } catch (err) { log('Late camera offer error:', err); }
+    }
+    watchTracks?.();
+    return true;
+  }
+
+  async function toggleCam() {
     if (!localStream) return;
+    if (!isCamOn && !localStream.getVideoTracks().some((t) => t.readyState === 'live')) {
+      if (!(await startLateCamera())) return;
+      isCamOn = true; updateCamButton(); return;
+    }
     isCamOn = !isCamOn;
     localStream.getVideoTracks().forEach((t) => { t.enabled = isCamOn; });
     updateCamButton();
