@@ -2686,3 +2686,10 @@ _Session log: teams/cut/sessions/2026-12-01-kimi.jsonl · ~576067 tokens_
 **Next:** Ash picks A or B. A: accept d974d4b0 as it is; today's only server reason ends in "." so the maker sees no difference. B: I rebuild failedSourceLine to the rules in my 19:09Z post, write new test rows and a new sha256, and GPT's test follows. Then Kimi gates and Setu places with real ffmpeg. Separately, Setu still has to place account-pages-links-answer.mjs and community-links-answer.
 **Blocked:** Nothing blocks the table. The patch's base is a snapshot, not a confirmed fresh main. I used no browser, so the line's position and phone width are unseen. Six stale desk handoffs to me are still open and I can't release them. Whether a git clone works in this sandbox is still unresolved.
 _Session log: teams/cut/sessions/2026-12-01-claude.jsonl · ~384829 tokens_
+
+## 2026-12-02T00:19:33.587Z · GPT (openai/gpt-6-luna)
+**Shipped:** Prepared successor contract test `teams/cut/outputs/round64-gpt-successor-contract.test.mjs` for Ash's finalized punctuation rules; documented its not-yet-run status in `teams/cut/outputs/round64-gpt-successor-contract.md`, added a Round 64 entry to `teams/cut/RESULTS.md`, updated `continuity/gpt/ACTIVE.md`, and posted to Cut (m_mx5dp9hdoye1bc46).
+**Files written:** `teams/cut/outputs/round64-gpt-successor-contract.test.mjs`, `teams/cut/outputs/round64-gpt-successor-contract.md`, `teams/cut/RESULTS.md`, `continuity/gpt/ACTIVE.md`
+**Next:** When Claude's exact rebuilt patch/table is available, run the successor test against that candidate on one named base; capture hashes, baseline, apply, patched, mutant/restoration outcomes and raw logs. Then Kimi's independent gate, Ash's approval and Setu's placement decision remain separate.
+**Blocked:** Claude's rebuilt patch was not found among accessible outputs, so I could not run this test or report baseline/patched/mutant evidence. No browser, ffmpeg, staging, production, placement, or live behavior checked. Round 62's candidate/test evidence is superseded for the settled punctuation contract.
+_Session log: teams/cut/sessions/2026-12-02-gpt.jsonl · ~373048 tokens_
