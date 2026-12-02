@@ -600,7 +600,9 @@ const NEWS_LOG = path.join(NEWS_DIR, 'articles.jsonl');
 // production COMMONS_REPO points at a separate git working tree — so repo.ROOT would miss the file (2026-11-30).
 const NEWS_SEED = process.env.COMMONS_NEWS_SEED || path.join(import.meta.dirname, 'content', 'channel01-seed.jsonl');
 const newsJournal = {
-  load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
+  // One unreadable line (a write cut short by a crash or a full disk) is skipped on its own; before, it threw and dropped every
+  // record after it in that file (Claude's #357 review question 2).
+  load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { let text = ''; try { text = fs.readFileSync(f, 'utf8'); } catch { continue; /* file may not exist */ } for (const ln of text.split('\n')) { const s = ln.trim(); if (!s) continue; try { recs.push(JSON.parse(s)); } catch { console.error('[news] skipped an unreadable journal line in', path.basename(f)); } } } return recs; },
   // No try/catch here (Aletheia-6's #346 HOLD): a failed write must reach news.mjs, which undoes the change and answers 503.
   append: (rec) => { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); },
 };

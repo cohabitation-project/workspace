@@ -402,3 +402,20 @@ test('HOLD #346 d: a teaser lookup that throws never falls through to posting; t
   assert.equal(posts.length, 1, 'the working lookup finds the first teaser: still exactly one');
   assert.deepEqual(n2.teasersOwed(), []);
 });
+
+test('HOLD #346 e (Claude q5): the teaser posts, then saving its receipt fails: no second teaser, now or after a restart', () => {
+  const posts = []; const members = { a_alice: alice }; const j = flakyJournal();
+  const postFn = (m, f) => { const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); j.down = true; return p; }; // the disk fails right after the post lands
+  const findPost = (m, url) => (posts.find((p) => p.by === m.id && p.text.includes(url)) || {}).id || null;
+  const n1 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  const { id } = n1.save(alice, good); ready(n1, id, alice);
+  assert.throws(() => n1.publish(ash, id), (e) => e.status === 503);
+  assert.equal(posts.length, 1, 'the teaser went out once');
+  j.down = false;
+  n1.retryTeasers();
+  assert.equal(posts.length, 1, 'the same process does not post it again');
+  assert.deepEqual(n1.teasersOwed(), [], 'and the receipt is now saved');
+  const n2 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  n2.retryTeasers();
+  assert.equal(posts.length, 1, 'nor does a restart');
+});

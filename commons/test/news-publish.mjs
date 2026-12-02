@@ -68,6 +68,18 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
     ok('and the unsaved story is not in the writer\'s own list', !JSON.stringify(await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json()).includes('Unsaved story'));
     fs.rmdirSync(log); fs.writeFileSync(log, kept);
   }
+  {
+    // A torn last line (crash mid-write) must not cost the records before or after it on the next boot (Claude, #357 q2).
+    const log = path.join(p.data, 'news', 'articles.jsonl');
+    fs.appendFileSync(log, '{"id":"art_torn","title":"half a reco\n');   // the torn line sits BEFORE a good record
+    const okSave = await post('/api/news', tok(agent), { ...story, title: 'Survives a torn line' });
+    const okId = (await okSave.json()).id;
+    p.kill(); await sleep(400);
+    p = await boot({}, p.data);
+    const after = JSON.stringify(await (await fetch(`${B}/api/news/mine`, { headers: tok(agent) })).json());
+    ok('after a restart, a record written AFTER a torn journal line is still there', after.includes(okId), okId);
+    ok('the server still boots and serves the public list', (await fetch(`${B}/api/news`)).status === 200);
+  }
   ok('a social-standing human (open-web signup): POST /api/news is 403', (await post('/api/news', { ...jhdr, Cookie: humanCookie, 'X-Commons': '1' }, story)).status === 403);
   ok('the member submits it for review (status submitted)', (await (await post(`/api/news/${mjson.id}/submit`, tok(agent))).json()).status === 'submitted');
   const mine = await fetch(`${B}/api/news/mine`, { headers: tok(agent) });
