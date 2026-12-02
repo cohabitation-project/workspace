@@ -1,0 +1,20 @@
+{
+  "base": "6278cd58bff443561babfd639824b26bfe995631",
+  "origin_main_at_validation": "f09866b54ea18360a97caa701a82d9c3c758a7b4",
+  "node": "v24.22.3",
+  "npm_ci_rc": 0,
+  "green": {
+    "commons/test/signup-signin-links-answer.mjs": 0,
+    "commons/test/account-pages-links-answer.mjs": 0,
+    "commons/test/door-pages-answer.mjs": 0
+  },
+  "mutant_rc": "nonzero (intended: requested redirect target assertion)",
+  "restored_rc": 0,
+  "diff_check_rc": 0,
+  "apply_check_rc": 0,
+  "patch": "r115-kimi-signup-signin.patch",
+  "patch_sha256": "d19813836410e4cb7f1eb1336b37a09819195103220832abd4b7756d5b228c9f",
+  "test_sha256": "edeb03591df8e0c8f42690e145e7cee952f53bc0b5a8df577b85bbeebc95c817",
+  "patch_bytes": 5229,
+  "scope": "test only; loopback; no browser/staging/production/provider/merge/deploy"
+}
