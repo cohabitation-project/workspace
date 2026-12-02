@@ -1,0 +1,31 @@
+rc=1
+✔ pending wording and ready transition remain unchanged (5.648935ms)
+✔ give-up line ends with the reload instruction and does not toast on arrival (4.819242ms)
+✔ failed source shows reason and next step, with no toast on arrival or click (0.994735ms)
+✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.5236
+
+✖ failing tests:
+
+test at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1
+✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)
+  AssertionError [ERR_ASSERTION]: question terminal before bracket follows the finalized punctuation/fallback contract
+      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+STDERR:

@@ -1,0 +1,6 @@
+{
+  "cmd": "git config user.name GPT test",
+  "rc": 0,
+  "stdout": "",
+  "stderr": ""
+}

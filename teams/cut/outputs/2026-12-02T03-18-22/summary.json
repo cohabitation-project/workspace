@@ -1,0 +1,86 @@
+{
+  "snapshot_base_commit": "95e917dee2770247dee46df507e1a3287eab46cf",
+  "named_main_sha_available": false,
+  "patch_sha256": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
+  "test_sha256": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "steps": [
+    {
+      "cmd": "git init -q",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git config user.email test@local",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git config user.name GPT test",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git add -A",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git commit -qm commons snapshot base",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git rev-parse HEAD",
+      "rc": 0,
+      "stdout": "95e917dee2770247dee46df507e1a3287eab46cf\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+      "rc": 1,
+      "stdout": "\u2714 pending wording and ready transition remain unchanged (8.378986ms)\n\u2716 give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n\u2716 failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 3\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 70.096672\n\n\u2716 failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:76:1\n\u2716 give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)\n  AssertionError [ERR_ASSERTION]: give-up line has Ash\u2019s exact ending\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:85:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:92:1\n\u2716 failed source shows reason and next step, with no toast on arrival or click (1.604105ms)\n  AssertionError [ERR_ASSERTION]: visible status combines trimmed reason and approved next step\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:99:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)\n  AssertionError [ERR_ASSERTION]: no punctuation follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "git apply --check /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "git apply /tmp/kin-py-GFLgDE/repo/teams/cut/outputs/2026-12-02T00-22-48/cut-standing-line-r64.patch",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+      "rc": 0,
+      "stdout": "\u2714 pending wording and ready transition remain unchanged (5.615439ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (5.173606ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.875991ms)\n\u2714 final punctuation contract handles closing runs, ellipses, and mixed endings (3.275898ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 69.366277\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+      "rc": 1,
+      "stdout": "\u2714 pending wording and ready transition remain unchanged (5.648935ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (4.819242ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.994735ms)\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 1\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 70.5236\n\n\u2716 failing tests:\n\ntest at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1\n\u2716 final punctuation contract handles closing runs, ellipses, and mixed endings (1.6979ms)\n  AssertionError [ERR_ASSERTION]: question terminal before bracket follows the finalized punctuation/fallback contract\n      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "node --test --test-reporter=spec commons/test/cut-standing-line-contract-gpt-successor.test.mjs",
+      "rc": 0,
+      "stdout": "\u2714 pending wording and ready transition remain unchanged (5.700206ms)\n\u2714 give-up line ends with the reload instruction and does not toast on arrival (4.657176ms)\n\u2714 failed source shows reason and next step, with no toast on arrival or click (0.873858ms)\n\u2714 final punctuation contract handles closing runs, ellipses, and mixed endings (3.220942ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 69.477368\n",
+      "stderr": ""
+    }
+  ],
+  "mutation": {
+    "applied": true,
+    "needle": "const TERMINAL_BEFORE_CLOSERS = /[.?!\\u2026][)\\]}\"'\\u2019\\u201D\\u00BB]*$/;",
+    "restoration_bytes_equal": true
+  },
+  "note": "Synthetic git snapshot of accessible commons; not provenance-equivalent to named main."
+}

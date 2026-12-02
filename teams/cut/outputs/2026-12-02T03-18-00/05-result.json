@@ -1,0 +1,6 @@
+{
+  "cmd": "git rev-parse HEAD",
+  "rc": 0,
+  "stdout": "0cf528c4353783d878fa0d9aa974b1b0fecc3782\n",
+  "stderr": ""
+}

@@ -1,0 +1,59 @@
+rc=1
+✔ pending wording and ready transition remain unchanged (8.378986ms)
+✖ give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)
+✖ failed source shows reason and next step, with no toast on arrival or click (1.604105ms)
+✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.096672
+
+✖ failing tests:
+
+test at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:76:1
+✖ give-up line ends with the reload instruction and does not toast on arrival (5.754116ms)
+  AssertionError [ERR_ASSERTION]: give-up line has Ash’s exact ending
+      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:85:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:92:1
+✖ failed source shows reason and next step, with no toast on arrival or click (1.604105ms)
+  AssertionError [ERR_ASSERTION]: visible status combines trimmed reason and approved next step
+      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:99:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at commons/test/cut-standing-line-contract-gpt-successor.test.mjs:107:1
+✖ final punctuation contract handles closing runs, ellipses, and mixed endings (1.059663ms)
+  AssertionError [ERR_ASSERTION]: no punctuation follows the finalized punctuation/fallback contract
+      at TestContext.<anonymous> (file:///tmp/r64-gpt3-wgjxk6jr/commons/test/cut-standing-line-contract-gpt-successor.test.mjs:129:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+STDERR:

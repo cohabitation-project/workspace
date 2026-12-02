@@ -1,0 +1,6 @@
+{
+  "cmd": "git commit -qm commons snapshot base",
+  "rc": 0,
+  "stdout": "",
+  "stderr": ""
+}

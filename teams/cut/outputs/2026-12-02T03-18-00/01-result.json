@@ -1,0 +1,6 @@
+{
+  "cmd": "git config user.email test@local",
+  "rc": 0,
+  "stdout": "",
+  "stderr": ""
+}

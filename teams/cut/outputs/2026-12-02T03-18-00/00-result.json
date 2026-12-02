@@ -1,0 +1,6 @@
+{
+  "cmd": "git init -q",
+  "rc": 0,
+  "stdout": "",
+  "stderr": ""
+}
