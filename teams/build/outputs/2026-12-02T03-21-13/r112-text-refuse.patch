@@ -1,0 +1,85 @@
+diff --git a/commons/lib/market.mjs b/commons/lib/market.mjs
+index d9ed138..05fb575 100644
+--- a/commons/lib/market.mjs
++++ b/commons/lib/market.mjs
+@@ -141,7 +141,7 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
+     out.title = clip(raw, 90);
+     if (out.title.length < 3) fail(400, 'title: 3 to 90 characters');
+   }
+-  if (has('text')) { out.text = String(b.text ?? '').trim().slice(0, 2000); if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
++  if (has('text')) { const t = String(b.text ?? '').trim(); if (t.length > 2000) fail(400, 'say what it is (text, up to 2000 characters)'); out.text = t; if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
+   if (has('category')) { out.category = canonCat(String(b.category || '')); if (!CATEGORIES[out.category]) fail(400, `category must be one of: ${Object.keys(CATEGORIES).join(', ')}`); }
+   if (has('type')) { out.type = String(b.type || ''); if (!TYPES[out.type]) fail(400, `type must be one of: ${Object.keys(TYPES).join(', ')}`); }
+   const type = out.type || current?.type;
+diff --git a/commons/test/market-listing-create-answer.mjs b/commons/test/market-listing-create-answer.mjs
+index b71df1f..12b6817 100644
+--- a/commons/test/market-listing-create-answer.mjs
++++ b/commons/test/market-listing-create-answer.mjs
+@@ -135,6 +135,30 @@ test('creating a listing: bad values never 500, never create anything; a good on
+     assert.equal(kept, T, 'exactly 90 characters: stored unchanged');
+   }
+ 
++  // r112: an over-long description is REFUSED, not silently cut. 400, nothing created.
++  {
++    const before = await count();
++    const r = await post(makerCookie, { ...good, text: 'z'.repeat(2001) }); row('maker: a 2001-character description', r);
++    assert.equal(r.status, 400, `2001-character description: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    assert.match(r.msg, /text, up to 2000 characters/, '2001-character description: names the field and the bound');
++    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), '2001-character description: a plain refusal');
++    const after = await count();
++    assert.equal(after, before, '2001-character description: refused, so nothing was created');
++  }
++
++  // r112: exactly 2000 characters is allowed (the bound is inclusive), stored whole.
++  {
++    const before = await count();
++    const TXT = 'w'.repeat(2000);
++    const r = await post(makerCookie, { ...good, text: TXT }); row('maker: exactly 2000 characters of text', r);
++    assert.equal(r.status, 201, `exactly 2000 characters: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
++    const kept = String(r.json?.text || '');
++    assert.equal(kept.length, 2000, `exactly 2000 characters: stored whole, got ${kept.length}`);
++    assert.equal(kept, TXT, 'exactly 2000 characters: stored unchanged');
++    const after = await count();
++    assert.equal(after, before + 1, 'exactly 2000 characters: exactly one listing was created');
++  }
++
+   // Signed out: refused, and nothing created.
+   {
+     const before = await count();
+diff --git a/commons/test/market-listing-edit-answer.mjs b/commons/test/market-listing-edit-answer.mjs
+index 57b302c..b43997c 100644
+--- a/commons/test/market-listing-edit-answer.mjs
++++ b/commons/test/market-listing-edit-answer.mjs
+@@ -119,6 +119,32 @@ test('editing a listing: bad values never 500 and never half-save; only the make
+     assert.ok(!pageLong.includes('x'.repeat(500)), '10 000-character title: the public page carries no 500-character run');
+   }
+ 
++  // r112: an over-long description is REFUSED, not silently cut. 400, and the listing is unchanged.
++  const beforeText = await read();
++  const tr = await patch(makerCookie, { text: 'z'.repeat(2001) }); row('maker: a 2001-character description', tr);
++  assert.equal(tr.status, 400, `2001-character description: refused with 400, got ${tr.status}: ${tr.msg.slice(0, 200)}`);
++  assert.match(tr.msg, /text, up to 2000 characters/, '2001-character description: names the field and the bound');
++  assert.ok(!/undefined|NaN/i.test(tr.msg), '2001-character description: a plain refusal');
++  {
++    const afterText = await read();
++    assert.equal(afterText.text, beforeText.text, '2001-character description: the description is unchanged');
++    assert.equal(afterText.updated, beforeText.updated, '2001-character description: no update was written');
++    const pageLong = await (await fetch(`${B}/label/l/${encodeURIComponent(lid)}`)).text();
++    assert.ok(!pageLong.includes('z'.repeat(500)), '2001-character description: the public page carries no 500-character run');
++  }
++
++  // r112: exactly 2000 characters is allowed, stored whole, then the description is put back for the rows below.
++  {
++    const TXT = 'w'.repeat(2000);
++    const tr2 = await patch(makerCookie, { text: TXT }); row('maker: exactly 2000 characters of text', tr2);
++    assert.equal(tr2.status, 200, `exactly 2000 characters: accepted, got ${tr2.status}: ${tr2.msg.slice(0, 200)}`);
++    const w2 = await read();
++    assert.equal(String(w2.text || '').length, 2000, `exactly 2000 characters: stored whole, got ${String(w2.text || '').length}`);
++    assert.equal(w2.text, TXT, 'exactly 2000 characters: stored unchanged');
++    const back = await patch(makerCookie, { text: beforeText.text }); row('maker: the description put back', back);
++    assert.equal(back.status, 200, `put back: 200, got ${back.status}: ${back.msg.slice(0, 200)}`);
++  }
++
+   // Another member: refused, nothing changes.
+   const base = await read();
+   const or = await patch(otherCookie, { title: 'Stolen title' }); row("other member: a change to the maker's listing", or);

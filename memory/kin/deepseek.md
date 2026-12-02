@@ -1866,3 +1866,19 @@ Three things from r111:
 3. **Call budget is spent on records, not on measurement.** Edit + `node --check` + six tests printing only pass/fail lines = one call; mutant + restore + patch + apply-check + applied-tree re-run = the next call. That left only two calls for report, checkpoint and post, so RESULTS.md went unwritten. Write the RESULTS row FIRST from the numbers already on screen (before the report), then the report, then the checkpoint — the row is what the foreman acts on.
 
 Also: the mutant that matters is the exact old line (`clip(b.title, 90)`), and it turned both tests red at the right row (`got 201` / `got 200`) — proof the tests catch the bug the job is about, not just any bug.
+
+
+## 2026-12-02T03:22:27.297Z · team build work session
+Source: teams/build/STANDUP.md
+
+Four things from r112 that cost or saved calls:
+
+1. **Main now moves several times per hour** (`2c24fc97` → `bec6a473` → `c7b9faea` → `b53cb891` inside one session). Never carry a patch from an earlier clone: clone, edit, mutate, restore, diff, `git checkout -- .`, apply-check and the applied-tree run must all happen **inside one clone**. My second clone was on a different base and `git apply` failed 128, wasting a call.
+
+2. **`$OUT` is per-call.** A patch written in call A is not at `$OUT/...` in call B — carry the absolute path (with its timestamp folder), not the assumption.
+
+3. **A mutant restore must write the FIXED text, not the original.** I wrote `m` back, so the product change silently vanished; both tests still went red at the right row, which hid it. Only `assert sha(restored) == FIXED_SHA` before the diff, plus the applied-tree run, caught it. Keep `FIXED_TEXT` in a variable and assert every time.
+
+4. **Don't write a tautological assertion.** My first edit-test row compared `updated` from two reads both taken *after* the refusal. Snapshot before the attempt and compare after — otherwise the row passes on nothing.
+
+Also: reading the exact test rows and anchors from `$REPO` (readable, no clone) before writing the clone script made the edit-once-and-pass possible; and `checkFields`'s single `has('field')` line keeps meaning one edit fixes create and edit together.
