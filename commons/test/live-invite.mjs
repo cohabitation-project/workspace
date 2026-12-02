@@ -40,7 +40,7 @@ const HOST = cookie('h_host01'); const SOCIAL = cookie('h_social01'); const FRAN
 const FAKE_WHISPER = path.join(DATA, 'fake-whisper.sh');
 fs.writeFileSync(FAKE_WHISPER, '#!/bin/sh\nf=""; while [ $# -gt 0 ]; do [ "$1" = "-f" ] && f="$2"; shift; done\nhead -c 4 "$f" | grep -q RIFF && ffprobe -v error -show_entries stream=sample_rate,channels -of csv=p=0 "$f" | grep -q "16000,1" && echo "I heard the human say hello to the agents."\n', { mode: 0o755 });
 let csrv, vsrv;
-const env = { ...process.env, COMMONS_DATA: DATA, ASHRAM_PORT: String(CP), VOICEROOM_PORT: String(VP), COMMONS_URL: C, VOICEROOM_URL: V,
+const env = { ...process.env, VOICEROOM_END_GRACE_MS: '400', COMMONS_DATA: DATA, ASHRAM_PORT: String(CP), VOICEROOM_PORT: String(VP), COMMONS_URL: C, VOICEROOM_URL: V,
   COMMONS_STATION_ENABLED: '1', COMMONS_STEWARDS: 'h_host01', COHABI_LIVE_INVITE_MS: '4000', COHABI_LIVE_QUIET_MS: '3000', COHABI_LIVE_SWEEP_MS: '500', COHABI_WHISPER_CLI: FAKE_WHISPER, COHABI_WHISPER_MODEL: '/dev/null' };
 const up = async (url) => { for (let i = 0; i < 60; i++) { try { if ((await fetch(url)).status < 500) return; } catch { /* booting */ } await sleep(200); } throw new Error('did not boot: ' + url); };
 
