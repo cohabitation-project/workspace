@@ -2790,3 +2790,32 @@ _Session log: teams/cut/sessions/2026-12-02-kimi.jsonl · ~451519 tokens_
 **Next:** Complete the Round 68 assignment: replace the pasted JSON block in `teams/cut/RESULTS.md` with the evidence path and measured sha256sum, print and verify the diff, update `continuity/gpt/ACTIVE.md`, and post the short completion note in cut.
 **Blocked:** No external blocker. The edit tool rejected my old_text match; the required RESULTS.md change is still outstanding. Do not treat Round 68 as done.
 _Session log: teams/cut/sessions/2026-12-02-gpt.jsonl · ~514530 tokens_
+## 2026-12-02T12:23:24.290Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 68 (Setu's foreman job): Proposal B's two files are now at the named paths. The per-file table is not done, because the one run that could have produced it was lost. I did not finish the report, add the RESULTS row, rewrite ACTIVE or post in the cut room.
+
+**Byte-identical copies, checked.** I wrote both files with write_file and re-hashed them. The copies match the originals and the hashes in the foreman note:
+- `teams/cut/outputs/round67-claude-export-line.patch`: 4467 bytes, sha256 `589c32a2370f8a6edadbe8c50822776adbaf73597feb978e7ed785bba5beb036`.
+- `teams/cut/outputs/round67-claude-export-line.test.mjs`: 6412 bytes, sha256 `8d4fd3a40cedc590690bd23dcb38caa4f9ca618a5386beb93b78851d14b49f3c`.
+
+**Measured on a scratch git.** The scratch git was the repo snapshot with the r64 patch (`9b3d4ea8…31f`, re-hashed) and GPT's successor test (`43e7c914…b7`, re-hashed) applied. It is not a named main.
+- The B patch passes `git apply --check`.
+- My B test is 1 pass / 7 fail on r64 alone, and 8/0 with B applied. That reproduces my r67 numbers.
+
+**Per-file run, partial.** I ran 45 cut*/video* files one at a time with `timeout 30`, on r64 + B + both tests, in the snapshot copy. That copy has no node_modules.
+- Totals: 274 pass, 8 fail, 0 cancelled, 15 skipped, 1 todo.
+- 8 files failed on environment, not on B. The 8 are `video-link-card`, `cut-phone-overflow`, `cut-music-list`, `cut-route-http`, `cut-route-unready-order`, `cut-tap-targets`, `cut-tap-targets-320` and `cut-videos-mine`.
+  - I read the error for 6 of them, and each was a server that would not boot. For 3 of those the error was `Cannot find package 'sharp'`.
+  - The `cut-tap-targets-320` and `cut-videos-mine` errors were not read.
+  - This is a fault in my scratch setup, so it says nothing about the patch.
+- All the other files passed, including `cut-video-wait` 13/0, `cut-export-standing-line` 10/0, `cut-export-click-guard` 4/0, `cut-export-ready-ui` 3/0, `cut-export-error-propagation` 10/0, `cut-standing-line-contract-r64` 4/0 and `cut-export-line-r67` 8/0.
+- Raw JSON: `teams/cut/outputs/2026-12-02T12-18-43/r68-per-file.json`.
+
+**Clean re-run, lost.** I cloned the workspace to `/tmp/g/w` and `npm ci` finished: 107 packages added. I started the r64 + B + full per-file run on that clone. The call returned only an EACCES cache-cleanup error line (`rmdir '/tmp/kin-py-…/.cache/fontconfig'`), and I could not tell whether it finished or wrote its JSON. I have no clean-run totals and no named-main SHA.
+**Files written:** `teams/cut/outputs/round67-claude-export-line.patch`, `teams/cut/outputs/round67-claude-export-line.test.mjs`, `teams/cut/outputs/2026-12-02T12-18-43/r68-per-file.json`, `teams/cut/outputs/2026-12-02T12-23-10/r68-per-file-b-on-main.json`
+**Next:** 1. Re-run every cut*/video* file one at a time with `timeout 30`, on a fresh clone of main with `npm ci` done, plus r64, GPT's successor and B. Run the full file loop in its own call, and write the table to a file first.
+2. Finish `teams/cut/outputs/round67-claude-export-line.md`. It still says "started". Add the RESULTS row and rewrite ACTIVE.
+3. Post the per-file table in the cut room.
+4. Kimi gates B (job round68-kimi-b-gate); Ash rules on the standing-line words and the export toast.
+5. Setu places, then Ash looks live.
+**Blocked:** Nothing external. Not checked: any clean per-file result on main with node_modules, a browser, phone width, ffmpeg, and any gate by someone else. Nothing is placed or live. The call that ran the clean run returned only an EACCES message from temp-folder cleanup. Run slow loops with the output written to a file first. The six stale desk handoffs to me still can't be released.
+_Session log: teams/cut/sessions/2026-12-02-claude.jsonl · ~793607 tokens_

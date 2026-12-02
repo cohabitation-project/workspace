@@ -1,0 +1,371 @@
+{
+ "files": {
+  "cut-captions-words-insert.mjs": {
+   "rc": 0,
+   "pass_": 9,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-captions-words.mjs": {
+   "rc": 0,
+   "pass_": 4,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-captions.mjs": {
+   "rc": 0,
+   "pass_": 7,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-cleanup.test.mjs": {
+   "rc": 0,
+   "pass_": 6,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-cover-range.test.mjs": {
+   "rc": 0,
+   "pass_": 8,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-edit.test.mjs": {
+   "rc": 0,
+   "pass_": 12,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-effects.mjs": {
+   "rc": 0,
+   "pass_": 11,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-export-body.mjs": {
+   "rc": 0,
+   "pass_": 4,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-click-guard.test.mjs": {
+   "rc": 0,
+   "pass_": 4,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-duration.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-export-error-propagation.test.mjs": {
+   "rc": 0,
+   "pass_": 10,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-line-r67.test.mjs": {
+   "rc": 0,
+   "pass_": 8,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-ready-ui.test.mjs": {
+   "rc": 0,
+   "pass_": 3,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-standing-line.test.mjs": {
+   "rc": 0,
+   "pass_": 10,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-export-handoff-live.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-failed-ui-live.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-handoff.test.mjs": {
+   "rc": 0,
+   "pass_": 8,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-model.mjs": {
+   "rc": 0,
+   "pass_": 17,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-render-edit.test.mjs": {
+   "rc": 0,
+   "pass_": 6,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 2,
+   "todo": 0
+  },
+  "cut-render-error-text.test.mjs": {
+   "rc": 0,
+   "pass_": 12,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-render-job.test.mjs": {
+   "rc": 0,
+   "pass_": 10,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-render-music-fade.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-render-real.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-render-plan.mjs": {
+   "rc": 0,
+   "pass_": 33,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-route-real.test.mjs": {
+   "rc": 0,
+   "pass_": 6,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-route-unready.mjs": {
+   "rc": 0,
+   "pass_": 6,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-route.test.mjs": {
+   "rc": 0,
+   "pass_": 15,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-standing-line-contract-r64.test.mjs": {
+   "rc": 0,
+   "pass_": 4,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-render-timeout-unlink.mjs": {
+   "rc": 0,
+   "pass_": 5,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-render-timeout-orphan.mjs": {
+   "rc": 0,
+   "pass_": 2,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-timeline.mjs": {
+   "rc": 0,
+   "pass_": 18,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-video-failed-http.mjs": {
+   "rc": 0,
+   "pass_": 0,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-video-noprobe.mjs": {
+   "rc": 0,
+   "pass_": 1,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 3,
+   "todo": 1
+  },
+  "cut-video-wait.test.mjs": {
+   "rc": 0,
+   "pass_": 13,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-words-to-text.mjs": {
+   "rc": 0,
+   "pass_": 3,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "video-link-card.mjs": {
+   "rc": 1,
+   "pass_": 0,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "video-topics.mjs": {
+   "rc": 0,
+   "pass_": 5,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-phone-overflow.mjs": {
+   "rc": 1,
+   "pass_": 0,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-music-list.test.mjs": {
+   "rc": 1,
+   "pass_": 1,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-route-http.test.mjs": {
+   "rc": 1,
+   "pass_": 2,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 1,
+   "todo": 0
+  },
+  "cut-route-unready-order.test.mjs": {
+   "rc": 1,
+   "pass_": 7,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-tap-targets-320.mjs": {
+   "rc": 1,
+   "pass_": 0,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-tap-targets.mjs": {
+   "rc": 1,
+   "pass_": 0,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "cut-videos-mine.test.mjs": {
+   "rc": 1,
+   "pass_": 0,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "videos-delete-mid-convert.test.mjs": {
+   "rc": 0,
+   "pass_": 4,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  }
+ },
+ "totals": {
+  "pass_": 274,
+  "fail": 8,
+  "cancelled": 0,
+  "skipped": 15,
+  "todo": 1
+ }
+}
