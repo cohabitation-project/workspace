@@ -40,9 +40,12 @@ const server = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'se
 });
 test.after(() => { server.kill(); fs.rmSync(D, { recursive: true, force: true }); });
 
-const visible = (html) => html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')
-  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
-const junk = (html) => (visible(html).match(/\\bundefined\\b|\\bNaN\\b|\\[object Object\\]/g) || []).slice(0, 3);
+const visible = (html) => html
+  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ');
+const junk = (html) => (visible(html).match(/\bundefined\b|\bNaN\b|\[object Object\]/g) || []).slice(0, 3);
 const audiences = [['guest', undefined], ['buyer', { Cookie: cookie }]];
 
 test('Software licence filters and Art sort answer for guests and signed-in buyers', { timeout: 120000 }, async () => {
@@ -58,7 +61,7 @@ test('Software licence filters and Art sort answer for guests and signed-in buye
     let response, html;
     try { response = await fetch(`${B}${url}`, { headers: audience[1] }); html = await response.text(); }
     catch (e) { rows.push(`${audience[0]} ${label}: fetch error=${e.message}`); failures.push(`${audience[0]} ${label}: fetch failed: ${e.message}`); return; }
-    const titles = html.match(/<title\\b[^>]*>[\\s\\S]*?<\\/title>/gi) || [];
+    const titles = html.match(/<title\b[^>]*>[\s\S]*?<\/title>/gi) || [];
     const text = visible(html);
     const bad = junk(html);
     const requiredPresent = required.every((x) => text.includes(x));

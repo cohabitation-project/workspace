@@ -10,3 +10,6 @@ None yet. No runtime result, mutant, neighbour, patch, or staging/production che
 
 ## Round 110 continuation
 Continuing the carried assignment. The existing candidate was explicitly a scaffold (`assert.ok(true)`) and is not verification evidence. I am replacing it with executable assertions and will record only measurements actually performed. This remains a Tier 2 test-only job; no source fix or live behavior is implied.
+
+## Round 111: started
+Continuing the same Tier 2 test-only assignment per `teams/build/JOBS.md` r111. Candidate currently has a syntax error in its `visible()` regex; next I will copy the helper verbatim from `commons/test/market-cat-buttons-answer.mjs`, then attempt the named-base clone and required measurements. No runtime, mutant, neighbor, patch, apply-check, or live result is claimed yet.
