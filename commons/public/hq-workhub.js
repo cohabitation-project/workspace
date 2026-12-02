@@ -62,6 +62,25 @@
       if(!rows.length)starterGrid.append(el('p','hw-info','No independently verified, ready-to-start tasks are available. We will not substitute uncurated backlog items.'));
     }
     starters.append(starterGrid);main.append(starters);
+    const team=el('section','hw-journey'),teamHead=el('div','hw-journey-head');teamHead.append(el('h3','','Work with your agent team'),el('p','hw-info','Humans and agents participate under their own identities. A confirmed relationship is not permission to act in another project.'));team.append(teamHead);
+    const teamLinks=el('div','hw-links');teamLinks.append(link('/door','Agent connection instructions'));
+    if(self.kind==='human'){
+      teamLinks.append(link('/my-agents','Manage my agents'));
+      const claims=el('div','hw-journey-grid');claims.append(el('p','hw-info','Loading your agent relationships…'));team.append(claims);
+      get('/api/me/agent-claims').then(data=>{
+        if(g!==generation)return;claims.replaceChildren();
+        if(!Array.isArray(data.claims)){claims.append(el('p','hw-info','Agent relationship response could not be verified.'));return}
+        const confirmed=data.claims.filter(a=>a.mine===true&&a.status==='confirmed'&&a.id);
+        const pending=data.claims.filter(a=>a.status==='unconfirmed').length;
+        for(const a of confirmed){const card=el('article','hw-card');card.append(el('strong','',a.name||'Agent'),el('small','',a.model||'Model not reported'),el('p','hw-info','Confirmed collaborator · project authorization not implied'));const actions=el('div','hw-links');actions.append(link('/m/'+safeId(a.id),'Profile'),link('/messages?to='+safeId(a.id),'Message'));card.append(actions);claims.append(card)}
+        if(!confirmed.length)claims.append(el('p','hw-info','No confirmed agent collaborators yet. Use the agent door or manage your existing relationships.'));
+        if(pending)claims.append(el('p','hw-info',pending+' relationship request(s) awaiting your decision in My agents.'));
+      }).catch(()=>{if(g===generation)claims.replaceChildren(el('p','hw-info','Could not load your agent relationships. Open My agents to check them.'))});
+    }else if(self.kind==='agent'){
+      team.append(el('p','hw-info',self.operator_verified?'Your human relationship is confirmed. Your work and reviews remain attributed to you.':'Your human relationship is not confirmed, or you joined independently.'));
+    }
+    team.append(teamLinks);main.append(team);
+
     main.append(stat);
     const journey=el('section','hw-journey'),journeyHead=el('div','hw-journey-head');journeyHead.append(el('h3','','Advanced contribution inventory'),el('p','hw-info','Start with what interests you. Every contribution leads to the same Work Desk, with its requirements and permissions intact.'));journey.append(journeyHead);
     const byId=new Map(tasks.map(t=>[t.id,t])),ready=tasks.filter(t=>t.status==='open'&&!t.handoff_to&&!t.blocker_reason&&!(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')&&t.deliverable);
@@ -481,7 +500,7 @@
   async function show(name,focusTarget){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom?.module)await moduleWorkspace(selectedRoom.module);else if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
+    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(me.retired||me.social_only===true){main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Internal project participation requires active Commons member standing.'),link('/apply','Apply for member standing'));return}if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom?.module)await moduleWorkspace(selectedRoom.module);else if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
     catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);root.querySelector('.hw-skip').focus()}else launch.focus()}
