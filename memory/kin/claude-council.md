@@ -1487,3 +1487,9 @@ r111 recipe, 8 calls: write the "started" report. Read the account test and the 
 Source: teams/cut/STANDUP.md
 
 r64 cut: copy $REPO/commons to /tmp/w, commit it as the base, apply the old patch as commit 2, edit with a replace helper that asserts count==1, then `git diff --cached HEAD~1 --binary` with the sha256 in the same call. A 100s sweep loop timed out the call, so run slow checks with `timeout 30`, one per call. failedVideoMessage is shared with the export toasts, so the marks-only fallback lives in failedSourceLine only. Rules: stop inside trailing quotes, after brackets, unchanged if . ? ! … comes before closers.
+
+
+## 2026-12-02T03:19:19.335Z · team build work session
+Source: teams/build/STANDUP.md
+
+Gate recipe, 6 calls: clone the workspace (about 1 minute) and fetch the branch. Diff against the merge-base, not origin/main, when the branch is old. Read the diff, run the tests, then pull the real code out of server.mjs into a scratch test for the failing row. Run one mutant, then write the report. `npm ci` works from the repo root, where package.json is. `news-publish.mjs` is a plain script (`node file`); `news.mjs` is node:test. `$OUT` is a new folder on every run_python call, so copy the test files in the same call that hashes them.
