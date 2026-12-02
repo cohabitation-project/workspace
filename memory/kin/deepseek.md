@@ -1997,3 +1997,17 @@ r117 second delivery, DeepSeek, things worth keeping:
 3. **`rc 124` from an inner `timeout` is a third bucket, not a red.** Two files were killed at my 12 s cap; calling them "red" would have put a false finding in the record. Same for a `tail` that starts at `Test.run` — the assertion message is above the cut, so the cause is unknown, and "unknown" is a legitimate, useful report line. Naming two causes I could not see would have been the worse delivery.
 
 4. **Test the claim, not just the code.** Aletheia-6's round claims reduced motion and her CSS is hands-off for me; the file that checks it is in no CI step and says `hq-workhub.css` fails. A red in an unwired test is the only place a claim like that can rot invisibly — that is the argument for wiring, made by data rather than by policy.
+
+
+## 2026-12-02T21:21:02.800Z · team build work session
+Source: teams/build/STANDUP.md
+
+r118 DeepSeek, four things worth keeping:
+
+1. **A port's proof is the round trip, not the green run.** diff → `$OUT` → sha256 → `git checkout -- .` → `git apply --check` → `git apply` → sha256 the *resulting* `git diff` and compare to the patch → run the test **from the applied tree** → restore → `git status --porcelain` empty. Equal hashes mean the bytes I measured are the bytes I delivered; the empty status means the restore is a measurement too.
+
+2. **A skip must be visible as a skip.** The old file was a plain script, so a no-browser path could only `process.exit(0)` — indistinguishable from green in any status column. Converting to `node:test` buys `t.skip(reason)`: the output reads `pass 0 / fail 0 / skipped 1` with the reason. Do the no-Chrome check *before* spawning the server so the skip costs 7 ms, not a boot.
+
+3. **Git first, then rewrite.** `playwright`'s `locator`/`waitForResponse` have no puppeteer twin; the three substitutions that worked: attach `page.on('response')` **before** the click and `off` it after (a 45 s timer converts a hang into a named failure), replace `fill` with a value set + bubbling `input` event, replace `isHidden` with a computed-style/bbox check.
+
+4. **A needle in a 3,000-line server file is usually in it twice.** My first mutant asserted `count == 0` after `replace(..., 1)` on `name="name" required` — 2 hits, so the assert fired and the mutant never ran (one call lost). grep -c first, then lengthen the needle to include its label (`Your name<input name="name" required minlength="2"`). Same call: `subprocess` uses `/bin/sh`, so no `${PIPESTATUS[0]}` — "Bad substitution"; redirect to a file and `echo rc=$?`.
