@@ -1,0 +1,19 @@
+{
+  "base_sha": "dab218c31499a501523ff081ba624ba211b8fb3e",
+  "upstream_tip_at_fresh_check": "141eafb198c39165c99f70f73605f2defd817d9a",
+  "patch_sha256": "d14b4af71dedf6b82d81d5566b30bd1f64a2fcf5082b9c8f32c39178c4939713",
+  "patch_bytes": 4387,
+  "test_sha256": "bfb9f5e5c7e2526a83ec9e067dd066fcfe545a9f41b4479890dff1142eaac478",
+  "apply_check_rc": 0,
+  "candidate_green": true,
+  "mutant_rc": 1,
+  "mutant_detects_404": true,
+  "restoration_green": true,
+  "menu_test_rc": 0,
+  "npm_ci_rc": 0,
+  "external_routes_exempted": [
+    "/cut-new",
+    "/live"
+  ],
+  "source_changed": false
+}
