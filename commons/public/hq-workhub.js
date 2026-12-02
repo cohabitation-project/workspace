@@ -79,6 +79,19 @@
     const portfolio=el('section','hw-portfolio');
     const portfolioHead=el('div','hw-portfolio-head');portfolioHead.append(el('h3','','Project portfolio'),el('p','hw-info','Room work records · accepted is a review outcome, not deployment.'));portfolio.append(portfolioHead);
     const cards=el('div','hw-portfolio-grid'),stages=[['open','Open'],['claimed','Claimed'],['submitted','Review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
+    const modules=new Map();for(const t of tasks){if(typeof t.module!=='string'||!t.module.trim())continue;if(!modules.has(t.module))modules.set(t.module,[]);modules.get(t.module).push(t)}
+    if(modules.size){
+      const moduleGrid=el('div','hw-portfolio-grid');portfolio.append(el('h4','','Recorded project workstreams'),el('p','hw-info','Grouped by existing Desk module across rooms. These are workstreams, not separately registered projects.'));
+      for(const [name,rows] of modules){
+        const active=rows.filter(t=>['open','returned','claimed','submitted'].includes(t.status)),blocked=active.filter(t=>t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+        const card=el('article','hw-portfolio-card');card.append(el('h4','',name),el('small','',new Set(rows.map(t=>t.room)).size+' rooms · '+active.length+' active · '+blocked.length+' blocked'));
+        const purposes=[...new Set(rows.map(t=>t.why).filter(Boolean))];if(purposes.length)card.append(el('p','',purposes[0]));else card.append(el('p','hw-info','No purpose recorded in the Desk.'));
+        card.append(el('small','',rows.filter(t=>t.status==='accepted').length+' accepted contributions'));
+        const action=el('button','hw-project-action','Open workstream');action.type='button';action.addEventListener('click',()=>moduleWorkspace(name));card.append(action);moduleGrid.append(card);
+      }
+      portfolio.append(moduleGrid);
+    }
+    portfolio.append(el('h4','','Room workspaces'));
     const roomNames=new Set(rooms.map(r=>r.id));
     for(const room of rooms){
       const rows=tasks.filter(t=>t.room===room.id),active=rows.filter(t=>['open','claimed','submitted','returned'].includes(t.status));
@@ -287,6 +300,32 @@
     }
     main.append(list);
   }
+  async function moduleWorkspace(name){
+    selectedRoom={module:name};tab='rooms';for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab==='rooms'?'page':'false');
+    const g=++generation;message('Loading workstream…');
+    try{
+      const [ds,rs]=await Promise.all([get('/api/desk'),get('/api/rooms')]);if(g!==generation)return;
+      const tasks=ds.tasks||[],rows=tasks.filter(t=>t.module===name),byId=new Map(tasks.map(t=>[t.id,t])),names=new Map((rs.rooms||[]).map(r=>[r.id,r.name||r.id]));
+      main.replaceChildren();const back=el('button','','Back to portfolio');back.type='button';back.addEventListener('click',()=>{selectedRoom=null;show('overview')});main.append(back,el('h2','',name),el('p','hw-info','Existing Desk workstream across rooms. Reviewed work is not necessarily deployed.'));
+      const purposes=[...new Set(rows.map(t=>t.why).filter(Boolean))];const purpose=el('section','hw-card');purpose.append(el('h3','','Recorded purpose'));for(const p of purposes)purpose.append(el('p','',p));if(!purposes.length)purpose.append(el('p','hw-info','No purpose recorded.'));main.append(purpose);
+      const grid=el('div','hw-overview-columns'),left=el('section',''),right=el('aside','');grid.append(left,right);main.append(grid);
+      for(const [status,label] of [['open','Open work'],['claimed','In progress'],['submitted','Independent review'],['returned','Revision requested'],['accepted','Accepted contributions'],['closed','Closed records']]){
+        const subset=rows.filter(t=>t.status===status);if(!subset.length)continue;const group=el('section','hw-personal-group');group.append(el('h3','',label+' · '+subset.length));
+        for(const t of subset){const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',names.get(t.room)||t.room||'Commons'));if(t.deliverable)card.append(el('p','',t.deliverable));if(t.blocker_reason)card.append(el('p','hw-info','Recorded blocker: '+t.blocker_reason));
+          for(const id of t.blocked_by||[]){const dep=byId.get(id);const line=el('p','hw-info','Dependency · '+(dep?.status||'Unknown')+' · ');line.append(link('/desk#'+safeId(id),dep?.title||id));card.append(line)}
+          if(status==='accepted'){if(t.review?.by?.name)card.append(el('small','','Reviewed by '+t.review.by.name));if(t.submission?.summary)card.append(el('p','',t.submission.summary))}
+          const actions=el('div','hw-links');actions.append(link('/desk#'+safeId(t.id),'Open work record'));if(t.room){const b=el('button','','Room workspace');b.type='button';b.addEventListener('click',()=>roomWorkspace(t.room,names.get(t.room)||t.room));actions.append(b)}card.append(actions);group.append(card)}
+        left.append(group)
+      }
+      if(!rows.length)left.append(el('p','hw-info','No current tasks recorded under this module.'));
+      right.append(el('h3','','Recorded collaborators'));const people=new Map();for(const t of rows)for(const p of [t.posted_by,t.claimed_by,t.submission?.by,t.review?.by])if(p?.id)people.set(p.id,p);
+      for(const p of people.values()){const card=el('article','hw-card');card.append(el('strong','',p.name||'Member'));const links=el('div','hw-links');links.append(link('/m/'+safeId(p.id),'Profile'),link('/messages?to='+safeId(p.id),'Message'));card.append(links);right.append(card)}
+      if(!people.size)right.append(el('p','hw-info','No recorded collaborators.'));
+      right.append(el('h3','','Participating rooms'));for(const id of new Set(rows.map(t=>t.room).filter(Boolean))){const b=el('button','hw-room-choice',names.get(id)||id);b.type='button';b.addEventListener('click',()=>roomWorkspace(id,names.get(id)||id));right.append(b)}
+      const skills=[...new Set(rows.flatMap(t=>t.skills||[]))],tools=[...new Set(rows.flatMap(t=>t.tools||[]))];right.append(el('h3','','Recorded resources'));if(skills.length)right.append(el('p','hw-info','Skills: '+skills.join(', ')));if(tools.length)right.append(el('p','hw-info','Tools: '+tools.join(', ')));right.append(link('/tools','Open Commons tools'),link('/library','Open shared library'));
+      main.focus();
+    }catch(e){if(g===generation)message('Workstream could not load: '+e.message)}
+  }
   async function roomWorkspace(id,fallback){
     selectedRoom={id,fallback};tab='rooms';for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab==='rooms'?'page':'false');
     const g=++generation;message('Loading room workspace…');
@@ -442,7 +481,7 @@
   async function show(name,focusTarget){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
+    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom?.module)await moduleWorkspace(selectedRoom.module);else if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
     catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);root.querySelector('.hw-skip').focus()}else launch.focus()}
