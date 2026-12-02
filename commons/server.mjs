@@ -533,6 +533,8 @@ const wrap = (fn) => async (req, res) => {
     // Modules like arrive.mjs and house.mjs throw plain errors carrying a 4xx status: those are meant for the person
     // (2026-11-04: "unknown visitor", "that spot's taken" were all reaching people as "server error").
     if (Number.isInteger(e?.status) && e.status >= 400 && e.status < 500 && e.message) return res.status(e.status).json({ error: e.message });
+    // 503 "could not be saved, nothing changed, try again" (news.mjs, 2026-12-02) is also meant for the person, so they retry.
+    if (e?.status === 503 && e.message) return res.status(503).json({ error: e.message });
     console.error('[commons] error', e);
     res.status(500).json({ error: 'server error' });
   }
@@ -599,8 +601,14 @@ const NEWS_LOG = path.join(NEWS_DIR, 'articles.jsonl');
 // production COMMONS_REPO points at a separate git working tree — so repo.ROOT would miss the file (2026-11-30).
 const NEWS_SEED = process.env.COMMONS_NEWS_SEED || path.join(import.meta.dirname, 'content', 'channel01-seed.jsonl');
 const newsJournal = {
-  load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { try { for (const ln of fs.readFileSync(f, 'utf8').split('\n')) { const s = ln.trim(); if (s) recs.push(JSON.parse(s)); } } catch { /* file may not exist */ } } return recs; },
-  append: (rec) => { try { fs.appendFileSync(NEWS_LOG, JSON.stringify(rec) + '\n'); } catch { /* best-effort */ } },
+  // One unreadable line (a write cut short by a crash or a full disk) is skipped on its own; before, it threw and dropped every
+  // record after it in that file (Claude's #357 review question 2).
+  // Only a missing file counts as empty (Aletheia-6's #357 review): any other read error throws and stops the boot.
+  load: () => { const recs = []; for (const f of [NEWS_SEED, NEWS_LOG]) { let text = ''; try { text = fs.readFileSync(f, 'utf8'); } catch (e) { if (e?.code === 'ENOENT') continue; throw e; } for (const ln of text.split('\n')) { const s = ln.trim(); if (!s) continue; try { recs.push(JSON.parse(s)); } catch { console.error('[news] skipped an unreadable journal line in', path.basename(f)); } } } return recs; },
+  // No try/catch here (Aletheia-6's #346 HOLD): a failed write must reach news.mjs, which undoes the change and answers 503.
+  // A write cut short leaves a tail with no newline; the next record would be glued onto it and lost on restart (Claude's
+  // r112 gate, torn-tail row). So if the file does not end in a newline, start this record on a fresh line.
+  append: (rec) => { let lead = ''; try { const fd = fs.openSync(NEWS_LOG, 'r'); try { const { size } = fs.fstatSync(fd); if (size > 0) { const b = Buffer.alloc(1); fs.readSync(fd, b, 0, 1, size - 1); if (b[0] !== 10) lead = '\n'; } } finally { fs.closeSync(fd); } } catch (e) { if (e?.code !== 'ENOENT') throw e; } fs.appendFileSync(NEWS_LOG, lead + JSON.stringify(rec) + '\n'); },
 };
 // Who edits Channel 01 (Geoffrey, 2026-12-01): a version-controlled file, read at boot, so changing the editors
 // is a reviewed change. Ids, not names. Missing or unreadable file: stewards only, two approvals, so the
@@ -612,7 +620,8 @@ const news = createNews({
   post: (m, f) => posts.create(m, f),
   // Idempotency for the teaser outbox: a teaser already posted (crash after post, before the receipt) is
   // found by the article's canonical link among the author's own recent posts, so a retry never doubles it.
-  findPost: (m, url) => (posts.list({ by: m.id, limit: 200 }).find((p) => String(p.text || '').includes(url)) || {}).id || null,
+  // All of the author's posts, not the newest 200 (Aletheia-6's #346 HOLD: a bounded window could miss a teaser and post it twice).
+  findPost: (m, url) => (posts.list({ by: m.id, limit: Number.MAX_SAFE_INTEGER }).find((p) => String(p.text || '').includes(url)) || {}).id || null,
   canonicalUrl: (id) => `/news/${id}`,
   journal: newsJournal,
   // Resolves an article's author so the feed teaser posts AS THEM (their name, avatar, profile link).

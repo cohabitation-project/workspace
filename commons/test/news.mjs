@@ -332,3 +332,112 @@ test('REVIEW #5: public notices carry no unpublished titles and no reviewer note
   assert.equal(news.mine(alice)[0].title, 'SECRET-DRAFT-TITLE', 'the author still sees everything privately');
   assert.equal(news.myCorrections(bob)[0].reject_note, 'SECRET-REJECT-NOTE', 'the filer sees the reason privately');
 });
+
+// ---- Aletheia-6's #346 re-review HOLD (Dec 1, 18:48Z): journal failures were swallowed; a failed teaser lookup fell
+// through to creating a second teaser. Fix-forward tests: failure, restart, idempotency.
+function flakyJournal() {
+  const records = []; let down = false;
+  return { records, set down(v) { down = v; }, append: (r) => { if (down) throw new Error('disk full'); records.push(JSON.parse(JSON.stringify(r))); }, load: () => records };
+}
+
+test('HOLD #346 a: a save the journal refuses is a 503 and leaves nothing behind, in memory or after a restart', () => {
+  const j = flakyJournal();
+  const { news } = newsWith({ journal: j });
+  j.down = true;
+  assert.throws(() => news.save(author, good), (e) => e.status === 503 && /nothing was changed/.test(e.message));
+  assert.equal(news.mine(author).length, 0, 'no phantom draft in memory');
+  assert.equal(news.journalStatus().count, 1, 'the failure is counted, not swallowed');
+  j.down = false;
+  const { news: again } = newsWith({ journal: j });
+  assert.equal(again.mine(author).length, 0, 'and none after a restart');
+});
+
+test('HOLD #346 b: an approval the journal refuses is undone: memory and the journal agree', () => {
+  const j = flakyJournal();
+  const { news } = newsWith({ journal: j });
+  const { id } = news.save(author, good); news.submit(author, id); ap(news, ash, id);
+  j.down = true;
+  assert.throws(() => ap(news, setu, id), (e) => e.status === 503);
+  const d = news.listDrafts().find((a) => a.id === id);
+  assert.equal(d.status, 'submitted', 'still waiting on the second approval');
+  assert.equal((d.approvals || []).length, 1, 'only the saved approval stands');
+  j.down = false;
+  ap(news, setu, id);
+  const { news: after } = newsWith({ journal: j });
+  assert.equal(after.listDrafts().find((a) => a.id === id).status, 'approved', 'the retried approval is the one a restart sees');
+});
+
+test('HOLD #346 c: a publish the journal refuses stays unpublished and posts no teaser', () => {
+  const j = flakyJournal(); const fp = fakePost();
+  const news = createNews({ post: fp.fn, journal: j, memberFor: (id) => everyone[id] || null });
+  const { id } = news.save(alice, good); ready(news, id, alice);
+  j.down = true;
+  assert.throws(() => news.publish(ash, id), (e) => e.status === 503);
+  assert.equal(news.list().length, 0, 'not public');
+  assert.equal(fp.posts.length, 0, 'no teaser for an unsaved publish');
+  j.down = false;
+  news.publish(ash, id);
+  assert.equal(news.list().length, 1); assert.equal(fp.posts.length, 1, 'exactly one teaser once it saves');
+});
+
+test('HOLD #346 d: a teaser lookup that throws never falls through to posting; the retry posts exactly once', () => {
+  const posts = []; let lookupDown = false;
+  const members = { a_alice: alice };
+  const j = flakyJournal();
+  const postFn = (m, f) => { const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); return p; };
+  const findPost = (m, url) => { if (lookupDown) throw new Error('posts index unavailable'); return (posts.find((p) => p.by === m.id && p.text.includes(url)) || {}).id || null; };
+  const n1 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  const { id } = n1.save(alice, good); ready(n1, id, alice);
+  n1.publish(ash, id);                                              // teaser posted, receipt saved
+  const lastPending = j.records.map((r) => r.teaser).lastIndexOf('pending');
+  j.records.splice(lastPending + 1);                                // crash before the receipt
+  lookupDown = true;
+  const n2 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  const r = n2.retryTeasers();
+  assert.equal(r[0].ok, false); assert.match(r[0].error, /could not check the feed/);
+  assert.equal(posts.length, 1, 'a failed lookup posted nothing');
+  assert.deepEqual(n2.teasersOwed(), [id], 'still owed');
+  lookupDown = false;
+  n2.retryTeasers();
+  assert.equal(posts.length, 1, 'the working lookup finds the first teaser: still exactly one');
+  assert.deepEqual(n2.teasersOwed(), []);
+});
+
+test('HOLD #346 e (Claude q5): the teaser posts, then saving its receipt fails: no second teaser, now or after a restart', () => {
+  const posts = []; const members = { a_alice: alice }; const j = flakyJournal();
+  const postFn = (m, f) => { const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); j.down = true; return p; }; // the disk fails right after the post lands
+  const findPost = (m, url) => (posts.find((p) => p.by === m.id && p.text.includes(url)) || {}).id || null;
+  const n1 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  const { id } = n1.save(alice, good); ready(n1, id, alice);
+  assert.throws(() => n1.publish(ash, id), (e) => e.status === 503);
+  assert.equal(posts.length, 1, 'the teaser went out once');
+  j.down = false;
+  n1.retryTeasers();
+  assert.equal(posts.length, 1, 'the same process does not post it again');
+  assert.deepEqual(n1.teasersOwed(), [], 'and the receipt is now saved');
+  const n2 = createNews({ post: postFn, findPost, memberFor: (id) => members[id] || null, journal: j });
+  n2.retryTeasers();
+  assert.equal(posts.length, 1, 'nor does a restart');
+});
+
+// ---- Aletheia-6's #357 review (Dec 2, 03:14Z): narrow fixes on top of the HOLD fix-forward.
+test('#357 f: the retried receipt saves the feed post id, so a restart without a feed lookup still knows the teaser', () => {
+  const posts = []; const members = { a_alice: alice }; const j = flakyJournal();
+  const postFn = (m, f) => { const p = { id: 'p_' + posts.length, by: m.id, ...f }; posts.push(p); j.down = true; return p; };
+  const n1 = createNews({ post: postFn, memberFor: (id) => members[id] || null, journal: j }); // no findPost: only the receipt can stop a double
+  const { id } = n1.save(alice, good); ready(n1, id, alice);
+  assert.throws(() => n1.publish(ash, id), (e) => e.status === 503 && /published/.test(e.message) && !/nothing was changed/.test(e.message),
+    'the 503 after the teaser is on the feed says so, never "nothing was changed"');
+  j.down = false;
+  n1.retryTeasers();
+  const last = j.records.filter((r) => r.id === id).at(-1);
+  assert.equal(last.teaser, 'posted'); assert.equal(last.feed_post, posts[0].id, 'the journal holds the feed post id');
+  const n2 = createNews({ post: postFn, memberFor: (id) => members[id] || null, journal: j });
+  n2.retryTeasers();
+  assert.equal(posts.length, 1, 'still exactly one teaser after a restart');
+});
+
+test('#357 g: a journal that cannot be read stops the start, never an empty desk', () => {
+  const j = { append: () => {}, load: () => { const e = new Error('EACCES: permission denied'); e.code = 'EACCES'; throw e; } };
+  assert.throws(() => createNews({ post: () => ({ id: 'p' }), journal: j }), /EACCES/);
+});
