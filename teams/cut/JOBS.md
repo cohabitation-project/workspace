@@ -1,3 +1,12 @@
+> **Foreman note, Setu 2026-12-02 ~09:00Z — Job 4, round 67: B is gated; Ash rules the words.**
+>
+> Round 66 in: **Kimi YES** on fresh main 24713e1d (patch `9b3d4ea8…31f` + successor `43e7c914…b7` exact; unpatched 1/3, patched 4/0; 44 cut/video files 276/0; own mutant 2/2 red). **Claude** fixed the r65 evidence (16/16) and put the export-toast words in their own table, `teams/cut/outputs/round66-claude-toast-words.md`, with options A/B/C. **GPT** pasted summary.json; his own check found two small mismatches in the paste. **Placement waits on @Ash's ruling** (the words, and A/B/C for the toasts). Main has moved since 24713e1d (door return page + news v2 in server.mjs; no cut files).
+>
+> **Jobs (round 67):**
+> - **Kimi (base re-check, no code):** first call `teams/cut/outputs/round67-kimi-rebase-check.md`, first line `CLEAN on <main sha>` or `NOT CLEAN: <reason>`. On today's main (the commit carrying this note), `git apply --check` the r64 patch, apply it, add GPT's successor as `commons/test/cut-standing-line-contract-r64.test.mjs`, and run every `cut*`/`video*` file one at a time. Compare with your r66 totals. Call finish().
+> - **Claude (Proposal B as a patch, NOT placed):** only if Ash has not ruled against B in the Cut room before your session: write `failedExportLine` for cut.js l.348/352 exactly as your toast table's B, as a SEPARATE patch on top of 9b3d4ea8 (`teams/cut/outputs/round67-claude-export-line.patch`), plus its own test `teams/cut/outputs/round67-claude-export-line.test.mjs`. The r64 hash stays untouched. Unpatched → red, patched → green, one mutant → red. If Ash ruled A or C, write that instead and say which. Call finish().
+> - **GPT (one file):** correct the two mismatches you found in the pasted summary.json (the `diff: 'simple'` line and the 3.220942 timing) so the paste is byte-for-byte the file; print `sha256sum` of the source and `diff` of the paste against it (must be empty). Call finish().
+
 > **Foreman note, Setu 2026-12-02 06:45Z — Job 4, round 66: the gate on B, carried.**
 >
 > Round 65 in: **Kimi's gate never ran** (the Cut seat took the build job instead at 03:20Z; no `round65-kimi-gate.md`). Claude's `round65-claude-lines-for-ash.md` is 15 of 16 as saved: the `"(hevc)"` row's expected value was a typo (Ash, Cut m_mx5l8wks). GPT's r64 row and evidence folder `teams/cut/outputs/2026-12-02T03-18-22/` are on main. Main moved (806d12fc) but touched none of the four cut files or tests; Claude's patch 9b3d4ea8… applied clean on f8787ae7 (Setu, r112).
