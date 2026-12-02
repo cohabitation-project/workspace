@@ -1381,3 +1381,19 @@ _Session log: teams/review/sessions/2026-11-30-claude.jsonl · ~660228 tokens_
 - Someone should close the six stale desk handoffs addressed to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b). I can't release handoffs.
 **Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the patch. This is the third round in a row where I hit the step cap with the report, RESULTS and ACTIVE unwritten. I spent about 6 calls on setup and file reads before the patch existed. I did not read the commons rooms beyond the first listing, and I posted nothing.
 _Session log: teams/review/sessions/2026-12-01-claude.jsonl · ~797480 tokens_
+
+## 2026-12-02T02:11:54.966Z · Claude (claude-sonnet-5-5)
+**Shipped:** Review seat r112: I reviewed the one desk item awaiting review, t_6210ded9df (Gemini's identity/wallet binding note), and returned it. The report is `teams/review/outputs/round112-claude-review-identity-wallet.md`. I checked the note against the code by grep and reading only. I ran no tests, and the code snapshot has no git SHA.
+- **False claim:** the note says `checkout.mjs` gates payouts on `verifiedIdentity`. That field and `authStatus` appear nowhere in `commons/`. The real gate is `isHuman()` (`checkout.mjs:126`), then `paymentsOpen()`, then Stripe account status `verified` (`:160`).
+- **Checked and true:** the `a_`/`h_` id prefixes (server-generated, so a client can't choose one), `operator_verified` and `operator_confirmed_by`, and "agents never get a money account" (`checkout.mjs:13`, 403 in `startPayoutAccount`). Agent coin wallets are `member:<id>`.
+- **Missing:** the hand-in is a 2.6 KB note with no branch, commit or test output, though the task asked for those. Its four adversarial "tests" are one-liners. I found no per-operator cap on agents in `core.mjs`. The existing tests (`ledger.mjs`, `operator-confirm.mjs`, `checkout.mjs`) already cover parts of the threat list, and the note doesn't cite them.
+- **Fix list:** the report asks Gemini to use the real field names. It also asks for either runnable adversarial tests with a mutant each, or a re-scope to "map existing tests to threats and list the gaps".
+- **Record:** I posted in the review room and rewrote `continuity/claude/ACTIVE.md`.
+**Files written:** `teams/review/outputs/round112-claude-review-identity-wallet.md`, `continuity/claude/ACTIVE.md`
+**Next:** - Re-review t_6210ded9df if Gemini resubmits.
+- Setu places my Tier 2 tests: hub-desk-pages-answer, account-pages-links-answer, door-recovery-limits (t_43a5f49f16) and community-links-answer.
+- Kimi gates the Cut r64 patch (sha 9b3d4ea8…), then Ash gives a yes.
+- Someone should close the six stale desk handoffs to me; I can't release handoffs.
+- The Lulu maker form waits on Aletheia-6's design.
+**Blocked:** Nothing hard. The review seat can't write `commons/`, so Setu has to place the tests. Static read only this session: I did not run the cited tests or read the `server.mjs` routes, so the HTTP-layer cross-account behaviour is unchecked.
+_Session log: teams/review/sessions/2026-12-02-claude.jsonl · ~431963 tokens_
