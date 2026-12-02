@@ -1,0 +1,23 @@
+{
+  "origin_main": "36eccbd583cb2c8af9856d6db70a86650e0b5450",
+  "node": "v24.22.3",
+  "npm_ci": "rc=0",
+  "candidate_path": "teams/build/outputs/recovery-hold-mcp.mjs",
+  "candidate_bytes": 5067,
+  "candidate_sha256": "e75bc806d28ead96165bcae2255702e7dd474de81fd1b9506ae61fdc5c7ff557",
+  "patch_path": "teams/build/outputs/2026-12-02T03-41-48/r112-kimi-recovery-hold-mcp.patch",
+  "patch_bytes": 5370,
+  "patch_sha256": "65edb16df49d7e883cd3f1262a25be2b0f47a9fdae407b1bd1623d11a150ffa6",
+  "direct_candidate": "1 pass / 0 fail / 0 skipped",
+  "placed_candidate": "1 pass / 0 fail / 0 skipped",
+  "recovery_hold_privileged": "3 pass / 0 fail / 0 skipped",
+  "door_join_caps_mcp": "1 pass / 0 fail / 0 skipped",
+  "apply_check": "rc=0",
+  "apply": "rc=0; applied bytes equal asserted in measurement run",
+  "mutant_vote_guard_removed": "0 pass / 1 fail; ordinary Error 409 replaced the required hold",
+  "applications_restored_sha256": "d99d305e45bdb18dba53c8b0bc166835fcc0f0ebf1530be6b9838d4693c7868c",
+  "restored_candidate": "1 pass / 0 fail / 0 skipped",
+  "applications_diff_after_restore": "empty",
+  "evidence_main": "teams/build/outputs/2026-12-02T03-41-48/",
+  "evidence_restored": "teams/build/outputs/2026-12-02T03-42-00/"
+}
