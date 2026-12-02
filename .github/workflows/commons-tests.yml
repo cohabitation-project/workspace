@@ -137,7 +137,7 @@ jobs:
       - name: Market floor, listing price, market and newest page titles (Setu r99; these were placed but never ran in CI)
         run: node --test commons/test/market-linked-floor.mjs commons/test/market-linked-cost-warn.mjs commons/test/market-listing-price-shown.mjs commons/test/market-pages-answer.mjs commons/test/new-pages-answer.mjs commons/test/one-brand.mjs
       - name: Door pages, home-page links, owner pages, floor over HTTP (Setu r100)
-        run: node --test commons/test/door-pages-answer.mjs commons/test/menu-links-answer.mjs commons/test/market-owner-pages.mjs commons/test/market-floor-http.mjs
+        run: node --test commons/test/door-pages-answer.mjs commons/test/invite-pages-answer.mjs commons/test/menu-links-answer.mjs commons/test/market-owner-pages.mjs commons/test/market-floor-http.mjs
       - name: Signed-in door words, community links, maker links, fulfillment cost stays private (Setu r101)
         run: node --test commons/test/door-signed-in-words.mjs commons/test/community-links-answer.mjs commons/test/market-maker-links-answer.mjs commons/test/market-fulfillment-private.mjs
       - name: /connect page words, member page links, public listing carries no printer cost (Setu r102)
