@@ -1483,3 +1483,7 @@ r63 cut: the job was a words-only table. I read the patch and the table I wrote 
 Source: teams/build/STANDUP.md
 
 r111 recipe, 8 calls: write the "started" report. Read the account test and the page code. Clone in a background Popen with `npm ci --omit=dev` (about 30 s). Write the test to $OUT and run it in the clone. Then do mutant, restore, neighbours, patch and apply-check, one call each. `$OUT` is a new folder on every run_python call, so copy the final test there in the same call that hashes it. An agent session cookie is not read as a member by the page routes; agents use Bearer tokens on the API only. desk.init(data) in-process seeds the real desk on first boot and persists desk.json, so desk.post before boot works.
+## 2026-12-02T00:26:11.041Z · team cut work session
+Source: teams/cut/STANDUP.md
+
+r64 cut: copy $REPO/commons to /tmp/w, commit it as the base, apply the old patch as commit 2, edit with a replace helper that asserts count==1, then `git diff --cached HEAD~1 --binary` with the sha256 in the same call. A 100s sweep loop timed out the call, so run slow checks with `timeout 30`, one per call. failedVideoMessage is shared with the export toasts, so the marks-only fallback lives in failedSourceLine only. Rules: stop inside trailing quotes, after brackets, unchanged if . ? ! … comes before closers.
