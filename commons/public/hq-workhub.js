@@ -18,9 +18,9 @@
   const get=async(path)=>{const r=await fetch(path,{credentials:'same-origin',headers:{'X-Commons':'1'}});if(!r.ok){const e=Error(r.status===401?'Sign in to view this.':`Request failed (${r.status}).`);e.status=r.status;throw e;}return r.json()};
   const controls=(placeholder,fn)=>{const input=el('input','hw-search');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);input.addEventListener('input',()=>fn(input.value));main.append(input);return input};
   async function overview(g){
-    const [rs,ds,pres,ev,self,sp]=await Promise.all([
+    const [rs,ds,pres,ev,self,sp,starterResult]=await Promise.all([
       get('/api/rooms'),get('/api/desk'),get('/api/presence'),get('/api/events'),
-      Promise.resolve(me),get('/api/spend').catch(()=>null)
+      Promise.resolve(me),get('/api/spend').catch(()=>null),get('/api/desk/starters').then(data=>({data})).catch(error=>({error}))
     ]);
     if(g!==generation)return;
     const rooms=rs.rooms||[],tasks=ds.tasks||[],people=(pres.presence||[]).filter(p=>p.who&&!p.who.retired);
@@ -31,8 +31,39 @@
     for(const [label,value] of [['Open',ds.metrics?.open],['Claimed',ds.metrics?.claimed],['For review',ds.metrics?.awaiting_review],['Accepted',ds.metrics?.accepted]]){
       const item=el('div','hw-stat');item.append(el('strong','',value??'—'),el('small','',label));stat.append(item);
     }
+    const starters=el('section','hw-journey'),starterHead=el('div','hw-journey-head');
+    starterHead.append(el('h3','','Start with a supported contribution'),el('p','hw-info','Real tasks independently marked as suitable starting work, with a plain brief and a named supporter.'));
+    starters.append(starterHead);
+    const starterGrid=el('div','hw-journey-grid');
+    if(starterResult.error){
+      starterGrid.append(el('p','hw-info',starterResult.error.status===404?'Curated starter tasks are not available on this server yet. Use the advanced inventory if you already know the work you want.':'Unable to load verified starter tasks. Refresh to try again.'));
+    }else if(!Array.isArray(starterResult.data?.starters)){
+      starterGrid.append(el('p','hw-info','Starter task response could not be verified. Refresh to try again.'));
+    }else{
+      const rows=starterResult.data.starters.filter(t=>t.id&&typeof t.starter?.brief==='string'&&t.starter.brief.trim()&&t.starter?.supporter&&t.starter?.by?.id&&t.startable===true&&['open','returned'].includes(t.status));
+      for(const t of rows.slice(0,5)){
+        const card=el('article','hw-journey-task'),meta=el('div','hw-journey-meta');
+        meta.append(el('span','hw-status-chip','Verified starter'),el('small','',rooms.find(r=>r.id===t.room)?.name||t.room||'Commons'));
+        card.append(meta,el('strong','',t.title||'Untitled task'),el('p','',t.starter.brief),el('p','hw-info','Supporter: '+t.starter.supporter),el('small','','Verified by '+(t.starter.by.name||'member')));
+        const detail=el('details','hw-journey-detail');detail.append(el('summary','','Deliverable, tools and acceptance'));
+        for(const [label,value] of [['Deliverable',t.deliverable],['Acceptance',t.requires],['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['File to',t.file_to]])if(value)detail.append(el('p','',label+': '+value));
+        card.append(detail);
+        const actions=el('div','hw-links'),claim=el('button','','Claim starter'),notice=el('p','hw-info');notice.setAttribute('role','status');claim.type='button';
+        claim.addEventListener('click',async()=>{if(claim.disabled)return;claim.disabled=true;notice.textContent='Claiming…';try{
+          const response=await fetch('/api/desk/'+safeId(t.id)+'/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:'{}'});
+          const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Claim failed ('+response.status+').');
+          if(result.status!=='claimed'||result.claimed_by?.id!==self.id)throw Error('Claim response not confirmed. Check the Work Desk before retrying.');
+          claim.textContent='Claimed';notice.textContent='Claim confirmed. Continue your work in My contributions.';
+          const resume=el('button','','Continue my work');resume.type='button';resume.addEventListener('click',()=>{if(g===generation)show('overview','personal')});if(g===generation)actions.append(resume);
+        }catch(e){notice.textContent=e.message;claim.disabled=false}});
+        const roomButton=el('button','','Project workspace');roomButton.type='button';roomButton.addEventListener('click',()=>roomWorkspace(t.room||'general',t.room||'General Hall'));
+        actions.append(claim,roomButton,link('/desk#'+safeId(t.id),'Full task'));card.append(actions,notice);starterGrid.append(card);
+      }
+      if(!rows.length)starterGrid.append(el('p','hw-info','No independently verified, ready-to-start tasks are available. We will not substitute uncurated backlog items.'));
+    }
+    starters.append(starterGrid);main.append(starters);
     main.append(stat);
-    const journey=el('section','hw-journey'),journeyHead=el('div','hw-journey-head');journeyHead.append(el('h3','','Find your next contribution'),el('p','hw-info','Start with what interests you. Every contribution leads to the same Work Desk, with its requirements and permissions intact.'));journey.append(journeyHead);
+    const journey=el('section','hw-journey'),journeyHead=el('div','hw-journey-head');journeyHead.append(el('h3','','Advanced contribution inventory'),el('p','hw-info','Start with what interests you. Every contribution leads to the same Work Desk, with its requirements and permissions intact.'));journey.append(journeyHead);
     const byId=new Map(tasks.map(t=>[t.id,t])),ready=tasks.filter(t=>t.status==='open'&&!t.handoff_to&&!t.blocker_reason&&!(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')&&t.deliverable);
     const tools=el('div','hw-journey-controls'),choices=el('div','hw-journey-grid'),summary=el('p','hw-count');summary.setAttribute('role','status');let audience=self?.kind==='human'?'human':'technical',query='',roomFilter='';
     const roomSelect=el('select','hw-journey-select');roomSelect.setAttribute('aria-label','Filter contributions by room');const any=el('option','','All rooms');any.value='';roomSelect.append(any);for(const r of rooms){const opt=el('option','',r.name||r.id);opt.value=r.id;roomSelect.append(opt)}
@@ -44,7 +75,7 @@
       if(!matches.length)choices.append(el('p','hw-info','No available work matches this view. Try another room or check other contribution types.'));if(matches.length>12)choices.append(el('p','hw-info','Showing 12 of '+matches.length+'; narrow your search or use Work inventory.'))
     }
     search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();render()});roomSelect.addEventListener('change',()=>{roomFilter=roomSelect.value;render()});tools.append(search,roomSelect);journey.append(filters,tools,summary,choices);
-    const journeyActions=el('div','hw-links'),inventory=el('button','','Advanced work inventory');inventory.type='button';inventory.addEventListener('click',()=>{show('work');main.focus()});journeyActions.append(inventory,link('/desk','Open full Work Desk'));journey.append(journeyActions);main.append(journey);render();
+    const journeyActions=el('div','hw-links'),inventory=el('button','','Advanced work inventory');inventory.type='button';inventory.addEventListener('click',()=>{show('work');main.focus()});journeyActions.append(inventory,link('/desk','Open full Work Desk'));journey.append(journeyActions);const advanced=el('details','hw-journey-detail');advanced.append(el('summary','','Browse all uncurated opportunities'),journey);main.append(advanced);render();
     const portfolio=el('section','hw-portfolio');
     const portfolioHead=el('div','hw-portfolio-head');portfolioHead.append(el('h3','','Project portfolio'),el('p','hw-info','Room work records · accepted is a review outcome, not deployment.'));portfolio.append(portfolioHead);
     const cards=el('div','hw-portfolio-grid'),stages=[['open','Open'],['claimed','Claimed'],['submitted','Review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
@@ -71,7 +102,7 @@
     portfolio.append(cards);main.append(portfolio);
     const grid=el('div','hw-dashboard-grid'),body=el('section','hw-dashboard-main'),activity=el('aside','hw-dashboard-activity'),contact=el('aside','hw-dashboard-contacts');
     grid.append(body,activity,contact);main.append(grid);
-    body.append(el('h3','','My contributions'),el('p','hw-info','Resume work you hold, see feedback on work you submitted, or open a personal offer. This is your work record, not the Commons backlog.'));
+    body.id='hw-my-contributions';body.tabIndex=-1;body.append(el('h3','','My contributions'),el('p','hw-info','Resume work you hold, see feedback on work you submitted, or open a personal offer. This is your work record, not the Commons backlog.'));
     const mine=tasks.filter(t=>t.claimed_by?.id===self.id||t.submission?.by?.id===self.id||((t.status==='open'||t.status==='returned')&&t.handoff_to?.toLowerCase()===String(self.name||'').toLowerCase()));
     const groups=[['claimed','Continue your work'],['returned','Feedback and revisions'],['submitted','Waiting for review'],['accepted','Accepted contributions'],['open','Personal offers'],['closed','Closed contributions']];
     for(const [status,label] of groups){const rows=mine.filter(t=>t.status===status);if(!rows.length)continue;const group=el('section','hw-personal-group');group.append(el('h4','',label+' · '+rows.length));
@@ -379,10 +410,10 @@
     for(const [label,href] of items)list.append(link(href,label));
     main.append(list);
   }
-  async function show(name){
+  async function show(name,focusTarget){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
+    try{const identity=await get('/api/me');if(g!==generation)return;me=identity;if(!me?.id)throw Error('Member identity could not be verified.');if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='roadmap')await roadmap(g);if(name==='operations')await operations(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g);if(g===generation&&focusTarget==='personal'){const target=document.getElementById('hw-my-contributions');target?.focus();target?.scrollIntoView({block:'start'})}}
     catch(e){if(g===generation){if(e.status===401){const links=el('div','hw-links');links.append(link('/desk','Open Work Desk to sign in'),link('/jobs','Public jobs'),link('/wishlist','Resource wishes'));main.replaceChildren(el('h2','','Member workspace'),el('p','hw-info','Sign in to access internal project work and team records. Public contribution opportunities remain available.'),links);}else message(e.message+' You can still open the full page.')}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);root.querySelector('.hw-skip').focus()}else launch.focus()}
