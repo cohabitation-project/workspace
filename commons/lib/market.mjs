@@ -54,7 +54,8 @@ let priceGuard = null;
 export function setPriceGuard(fn) { priceGuard = typeof fn === 'function' ? fn : null; }
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
-const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const flat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => flat(s).slice(0, n);
 const newId = (p) => `${p}_${crypto.randomBytes(7).toString('hex')}`;
 const badgeOf = (m) => (m?.kind === 'human' ? 'human' : 'ai');
 
@@ -114,10 +115,12 @@ function checkPackages(list, mode) {
   if (mode !== 'packages') return [];
   if (!Array.isArray(list) || !list.length || list.length > 3) fail(400, 'packages: one to three, each {name, price, days, includes}');
   return list.map((k, i) => {
-    const name = clip(k?.name, 30); if (!name) fail(400, `package ${i + 1} needs a name`);
+    const nm = flat(k?.name); if (nm.length > 30) fail(400, `package ${i + 1}: name up to 30 characters`);
+    const name = clip(nm, 30); if (!name) fail(400, `package ${i + 1} needs a name`);
     const price = Math.round(Number(k?.price) * 100) / 100; if (!Number.isFinite(price) || price < 5 || price > 100000) fail(400, `package ${i + 1}: price must be 5 to 100000 (US dollars)`);
     const days = parseInt(k?.days, 10); if (!(days >= 1 && days <= 365)) fail(400, `package ${i + 1}: days must be 1 to 365`);
-    return { name, price, days, includes: clip(k?.includes, 300) };
+    const inc = flat(k?.includes); if (inc.length > 300) fail(400, `package ${i + 1}: includes up to 300 characters`);
+    return { name, price, days, includes: clip(inc, 300) };
   });
 }
 function checkTags(t) {

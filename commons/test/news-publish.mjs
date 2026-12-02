@@ -36,6 +36,28 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
 }
 
 {
+  // Production blocker (Claude r113 gate, Aletheia-6 #357): a news log that cannot be READ (here: a directory where
+  // articles.jsonl should be, so the read is EISDIR, not ENOENT) must stop the real server's boot, not start it with an
+  // empty desk and then append over what is there. Only a missing file counts as empty. If load() ever swallows every read
+  // error again, this server comes up and answers /healthz, and this row goes red.
+  const bootData = fs.mkdtempSync(path.join(os.tmpdir(), 'np-unreadable-'));
+  fs.mkdirSync(path.join(bootData, 'news'), { recursive: true });
+  fs.mkdirSync(path.join(bootData, 'news', 'articles.jsonl'));
+  const bp = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_REPO: ROOT, COMMONS_DATA: bootData }, stdio: ['ignore', 'ignore', 'pipe'] });
+  let errText = ''; bp.stderr.on('data', (d) => { errText += d; });
+  let exitCode = null; bp.on('exit', (c, sig) => { exitCode = c ?? `signal ${sig}`; });
+  let answered = false;
+  for (let i = 0; i < 33 && exitCode === null; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) { answered = true; break; } } catch { /* not up */ } }
+  if (exitCode === null) { for (let i = 0; i < 5 && exitCode === null; i++) await sleep(200); }   // let a just-failing boot finish exiting
+  const firstErr = (errText.split('\n').find((l) => /Error/.test(l)) || errText.split('\n').find((l) => l.trim()) || '(no stderr)').slice(0, 200);
+  console.log(`  unreadable news log: exit code ${exitCode}; first stderr line: ${firstErr}`);
+  ok('a news log that cannot be read (a directory in its place) does NOT let the server answer /healthz', !answered);
+  ok('and the process exits non-zero instead of running on', typeof exitCode === 'number' && exitCode !== 0, String(exitCode));
+  ok('and the message names the unreadable log (EISDIR), not a silent start', /EISDIR|articles\.jsonl|illegal operation on a directory/i.test(errText), firstErr);
+  if (exitCode === null) bp.kill(); await sleep(300);
+}
+
+{
   let p = await boot({});
   // seed appears on the live list
   const list = await (await fetch(`${B}/api/news`)).json();

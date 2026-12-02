@@ -159,6 +159,55 @@ test('creating a listing: bad values never 500, never create anything; a good on
     assert.equal(after, before + 1, 'exactly 2000 characters: exactly one listing was created');
   }
 
+  // r114: a package NAME over 30 characters is REFUSED, not cut to 30 silently. 400 naming package 2; nothing created.
+  // A services listing priced in packages, with the fault in the SECOND package, so "package 2:" is load-bearing:
+  // a refusal that named package 1 would fail this row.
+  const svc = {
+    title: 'A service sold in packages', category: 'services', type: 'service',
+    price: { mode: 'packages' }, text: 'test-only service listing', rights: true, license: 'service',
+  };
+  const pkg = (over = {}) => [
+    { name: 'One hour', price: 40, days: 7, includes: 'a call' },
+    { name: 'Half a day', price: 150, days: 14, includes: 'a call and notes', ...over },
+  ];
+  {
+    const before = await count();
+    const r = await post(makerCookie, { ...svc, packages: pkg({ name: 'n'.repeat(31) }) }); row('packages: package 2 name of 31 characters', r);
+    assert.equal(r.status, 400, `package 2 name 31: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    assert.match(r.msg, /package 2: name up to 30 characters/, 'package 2 name 31: names the package and the bound');
+    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), 'package 2 name 31: a plain refusal');
+    const after = await count();
+    assert.equal(after, before, 'package 2 name 31: refused, so nothing was created');
+  }
+
+  // r114: package "includes" over 300 characters is REFUSED, not cut to 300. 400 naming package 2; nothing created.
+  {
+    const before = await count();
+    const r = await post(makerCookie, { ...svc, packages: pkg({ includes: 'i'.repeat(301) }) }); row('packages: package 2 includes of 301 characters', r);
+    assert.equal(r.status, 400, `package 2 includes 301: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    assert.match(r.msg, /package 2: includes up to 300 characters/, 'package 2 includes 301: names the package and the bound');
+    assert.ok(!/undefined|NaN|\[object Object\]/i.test(r.msg), 'package 2 includes 301: a plain refusal');
+    const after = await count();
+    assert.equal(after, before, 'package 2 includes 301: refused, so nothing was created');
+  }
+
+  // r114: exactly 30 characters of name and exactly 300 of includes are allowed (the bounds are inclusive), stored whole.
+  {
+    const before = await count();
+    const NAME = 'a'.repeat(30), INC = 'b'.repeat(300);
+    const r = await post(makerCookie, { ...svc, packages: pkg({ name: NAME, includes: INC }) }); row('packages: name of exactly 30, includes of exactly 300', r);
+    assert.equal(r.status, 201, `packages at the bound: created, got ${r.status}: ${r.msg.slice(0, 200)}`);
+    const list = Array.isArray(r.json?.packages) ? r.json.packages : [];
+    assert.equal(list.length, 2, `packages at the bound: both packages came back, got ${list.length}`);
+    const kept = list[1] || {};
+    assert.equal(String(kept.name || '').length, 30, `packages at the bound: the 30-character name is stored whole, got ${String(kept.name || '').length}`);
+    assert.equal(kept.name, NAME, 'packages at the bound: the name is stored unchanged');
+    assert.equal(String(kept.includes || '').length, 300, `packages at the bound: the 300-character includes are stored whole, got ${String(kept.includes || '').length}`);
+    assert.equal(kept.includes, INC, 'packages at the bound: includes are stored unchanged');
+    const after = await count();
+    assert.equal(after, before + 1, 'packages at the bound: exactly one listing was created');
+  }
+
   // Signed out: refused, and nothing created.
   {
     const before = await count();
