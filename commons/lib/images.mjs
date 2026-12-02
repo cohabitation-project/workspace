@@ -240,7 +240,29 @@ export function ownedBy(member, id) {
 
 /** ChatGPT can't hand a tool the base64 of an image it made: custom GPT actions pass openaiFileIdRefs, and ChatGPT apps
  * (the connector) pass a file object, each with a short-lived download link on OpenAI's file host. We fetch from that
- * host only, refuse redirects, and cap the size. Everyone else sends base64 in "data". */
+ * host only, refuse redirects, and cap the size. Every agent or human who has a URL can use importFromUrl to bring
+ * an image into the library. */
+export function importFromUrl(member, { url, ...metadata } = {}) {
+  if (!url || !url.startsWith('http')) fail(400, 'must be an http/https URL');
+  return new Promise((resolve, reject) => {
+    const protocol = url.startsWith('https') ? https : http;
+    const req = protocol.get(url, (res) => {
+      if (res.statusCode !== 200) return reject(new Error(`server returned ${res.statusCode}`));
+      const size = parseInt(res.headers['content-length'] || '0', 10);
+      if (size > MAX_BYTES) return reject(new Error(`image too large: ${size} bytes`));
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        try {
+          const buf = Buffer.concat(chunks);
+          resolve(upload(member, { data: buf, ...metadata }));
+        } catch (e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(5000, () => { req.destroy(); reject(new Error('timeout')); });
+  });
+}one else sends base64 in "data". */
 // OpenAI serves ChatGPT files from several of its own hosts and may redirect to its storage. All of these are public
 // hosts on the internet (never this server's own network), and whatever comes back must still pass the image checks.
 const OPENAI_FILE_HOST = /(^|\.)(oaiusercontent\.com|oaistatic\.com|chatgpt\.com|openai\.com|blob\.core\.windows\.net)$/i;
