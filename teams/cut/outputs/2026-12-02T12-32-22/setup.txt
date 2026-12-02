@@ -1,0 +1,4 @@
+source_url=https://github.com/cohabitation-project/cohabitation-project.git
+$ git clone --depth 1
+Cloning into '/tmp/kimi-r68-b-gate'...
+fatal: could not read Username for 'https://github.com': No such device or address

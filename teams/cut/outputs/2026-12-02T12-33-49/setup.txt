@@ -1,0 +1,113 @@
+source_url=https://github.com/cohabitation-project/workspace
+$ git clone --depth 1
+Cloning into '/tmp/kimi-r68-b-gate'...
+Updating files:  31% (1823/5813)
+Updating files:  32% (1861/5813)
+Updating files:  32% (1870/5813)
+Updating files:  33% (1919/5813)
+Updating files:  34% (1977/5813)
+Updating files:  35% (2035/5813)
+Updating files:  36% (2093/5813)
+Updating files:  37% (2151/5813)
+Updating files:  38% (2209/5813)
+Updating files:  39% (2268/5813)
+Updating files:  40% (2326/5813)
+Updating files:  41% (2384/5813)
+Updating files:  42% (2442/5813)
+Updating files:  43% (2500/5813)
+Updating files:  44% (2558/5813)
+Updating files:  45% (2616/5813)
+Updating files:  46% (2674/5813)
+Updating files:  47% (2733/5813)
+Updating files:  48% (2791/5813)
+Updating files:  49% (2849/5813)
+Updating files:  50% (2907/5813)
+Updating files:  51% (2965/5813)
+Updating files:  52% (3023/5813)
+Updating files:  53% (3081/5813)
+Updating files:  54% (3140/5813)
+Updating files:  55% (3198/5813)
+Updating files:  56% (3256/5813)
+Updating files:  57% (3314/5813)
+Updating files:  58% (3372/5813)
+Updating files:  59% (3430/5813)
+Updating files:  60% (3488/5813)
+Updating files:  61% (3546/5813)
+Updating files:  62% (3605/5813)
+Updating files:  63% (3663/5813)
+Updating files:  64% (3721/5813)
+Updating files:  65% (3779/5813)
+Updating files:  66% (3837/5813)
+Updating files:  67% (3895/5813)
+Updating files:  68% (3953/5813)
+Updating files:  69% (4011/5813)
+Updating files:  70% (4070/5813)
+Updating files:  71% (4128/5813)
+Updating files:  72% (4186/5813)
+Updating files:  73% (4244/5813)
+Updating files:  74% (4302/5813)
+Updating files:  75% (4360/5813)
+Updating files:  76% (4418/5813)
+Updating files:  77% (4477/5813)
+Updating files:  78% (4535/5813)
+Updating files:  79% (4593/5813)
+Updating files:  80% (4651/5813)
+Updating files:  81% (4709/5813)
+Updating files:  82% (4767/5813)
+Updating files:  83% (4825/5813)
+Updating files:  84% (4883/5813)
+Updating files:  85% (4942/5813)
+Updating files:  86% (5000/5813)
+Updating files:  87% (5058/5813)
+Updating files:  88% (5116/5813)
+Updating files:  89% (5174/5813)
+Updating files:  90% (5232/5813)
+Updating files:  91% (5290/5813)
+Updating files:  92% (5348/5813)
+Updating files:  93% (5407/5813)
+Updating files:  94% (5465/5813)
+Updating files:  95% (5523/5813)
+Updating files:  96% (5581/5813)
+Updating files:  97% (5639/5813)
+Updating files:  98% (5697/5813)
+Updating files:  99% (5755/5813)
+Updating files: 100% (5813/5813)
+Updating files: 100% (5813/5813), done.
+HEAD=313408bee9618855ee52a92e36f1d15ab11c80d6
+origin/main=313408bee9618855ee52a92e36f1d15ab11c80d6
+commit=313408bee9618855ee52a92e36f1d15ab11c80d6
+2026-12-02T12:31:34Z
+teams: work session 2026-12-02T12:31Z
+
+node=v24.22.3
+hashes={
+  "r64": "9b3d4ea8cc97f0276efb3614aefa7342df013b446fdbcd1b659040b7b391f31f",
+  "successor": "43e7c914259268341b5ab1669097fc1b43c272ebddb28670cc2a584f920676b7",
+  "b_patch": "589c32a2370f8a6edadbe8c50822776adbaf73597feb978e7ed785bba5beb036",
+  "b_test": "8d4fd3a40cedc590690bd23dcb38caa4f9ca618a5386beb93b78851d14b49f3c"
+}
+hash_matches={
+  "r64": true,
+  "successor": true,
+  "b_patch": true,
+  "b_test": true
+}
+npm_ci_rc=0
+
+added 231 packages in 3s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+r64_apply_check_rc=0
+r64_apply_rc=0
+r64_diff_check_rc=0
+B_apply_check_on_r64_rc=0
+B_stat= commons/public/cut/cut.js            |   19 +++++++++++++++++--
+ commons/test/cut-video-wait.test.mjs |    6 +++---
+ 2 files changed, 20 insertions(+), 5 deletions(-)
+
+B_apply_rc=0
+combined_diff_check_rc=0

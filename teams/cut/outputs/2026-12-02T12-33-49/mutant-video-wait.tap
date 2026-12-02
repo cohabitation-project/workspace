@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: ready after two polls
+ok 1 - ready after two polls
+  ---
+  duration_ms: 1.326639
+  type: 'test'
+  ...
+# Subtest: failed returns the server reason, so Cut can show it and withhold "Post it"
+ok 2 - failed returns the server reason, so Cut can show it and withhold "Post it"
+  ---
+  duration_ms: 0.179272
+  type: 'test'
+  ...
+# Subtest: only the asked-for id counts (another ready video does not end the wait)
+ok 3 - only the asked-for id counts (another ready video does not end the wait)
+  ---
+  duration_ms: 0.139065
+  type: 'test'
+  ...
+# Subtest: a failed fetch or network error is retried, then times out; it never claims ready
+ok 4 - a failed fetch or network error is retried, then times out; it never claims ready
+  ---
+  duration_ms: 0.205045
+  type: 'test'
+  ...
+# Subtest: export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box
+ok 5 - export flow: upload says ready:false, own list says failed -> message shown, no Post link, no result box
+  ---
+  duration_ms: 5.822986
+  type: 'test'
+  ...
+# Subtest: export flow: the upload response itself says failed -> same message, nothing to post
+ok 6 - export flow: the upload response itself says failed -> same message, nothing to post
+  ---
+  duration_ms: 0.656074
+  type: 'test'
+  ...
+# Subtest: export flow: a video that becomes ready still offers Post it (the failure path did not break success)
+ok 7 - export flow: a video that becomes ready still offers Post it (the failure path did not break success)
+  ---
+  duration_ms: 0.740418
+  type: 'test'
+  ...
+# Subtest: export flow: failed with no reason from the poll -> the plain default sentence, once
+ok 8 - export flow: failed with no reason from the poll -> the plain default sentence, once
+  ---
+  duration_ms: 0.623419
+  type: 'test'
+  ...
+# Subtest: export flow: failed on the upload answer with no reason -> the plain default sentence
+ok 9 - export flow: failed on the upload answer with no reason -> the plain default sentence
+  ---
+  duration_ms: 0.528498
+  type: 'test'
+  ...
+# Subtest: failedVideoMessage: reason alone, trimmed; blank or non-string gives the default
+ok 10 - failedVideoMessage: reason alone, trimmed; blank or non-string gives the default
+  ---
+  duration_ms: 0.295584
+  type: 'test'
+  ...
+# Subtest: waitForVideo: failed with no reason resolves reason "" (the page supplies the default)
+ok 11 - waitForVideo: failed with no reason resolves reason "" (the page supplies the default)
+  ---
+  duration_ms: 0.157754
+  type: 'test'
+  ...
+# Subtest: export save HTTP 500 with server error: exactly one Disk is full toast, Post box hidden
+ok 12 - export save HTTP 500 with server error: exactly one Disk is full toast, Post box hidden
+  ---
+  duration_ms: 0.813066
+  type: 'test'
+  ...
+# Subtest: export save HTTP 500 with no response body: status fallback, Post box hidden
+ok 13 - export save HTTP 500 with no response body: status fallback, Post box hidden
+  ---
+  duration_ms: 0.526016
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.891086

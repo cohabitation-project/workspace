@@ -1,0 +1,168 @@
+TAP version 13
+# Subtest: B1 the table rows: reason, then a stop where the r64 rule puts it, then "Try the export again."
+not ok 1 - B1 the table rows: reason, then a stop where the r64 rule puts it, then "Try the export again."
+  ---
+  duration_ms: 1.689299
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: 'cut.failedExportLine is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    line (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:10:25)
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:13:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: B2 a blank, spaces-only, marks-only or non-string reason gives the export fallback, not the source one
+not ok 2 - B2 a blank, spaces-only, marks-only or non-string reason gives the export fallback, not the source one
+  ---
+  duration_ms: 0.127782
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'cut.failedExportLine is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    line (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:10:25)
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:18:90)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: B3 terminal marks before closers are not doubled; mixed closing runs follow the last closing mark
+not ok 3 - B3 terminal marks before closers are not doubled; mixed closing runs follow the last closing mark
+  ---
+  duration_ms: 0.091772
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:21:1'
+  failureType: 'testCodeFailure'
+  error: 'cut.failedExportLine is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    line (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:10:25)
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:22:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B4 the r64 words are untouched: failedVideoMessage and failedSourceLine give exactly what they gave
+not ok 4 - B4 the r64 words are untouched: failedVideoMessage and failedSourceLine give exactly what they gave
+  ---
+  duration_ms: 0.294066
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:32:1'
+  failureType: 'testCodeFailure'
+  error: 'cut.failedExportLine is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    line (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:10:25)
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:38:46)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B5 upload answers failed:true with a reason: the toast is the export line, once, and nothing is offered to post
+not ok 5 - B5 upload answers failed:true with a reason: the toast is the export line, once, and nothing is offered to post
+  ---
+  duration_ms: 7.650255
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Unsupported codec'
+    - 'Unsupported codec. Try the export again.'
+                        ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Unsupported codec. Try the export again.'
+  actual: 'Unsupported codec'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:70:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B6 the wait ends in failed with a reason: same export line
+not ok 6 - B6 the wait ends in failed with a reason: same export line
+  ---
+  duration_ms: 1.119235
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'He said "no"'
+    - 'He said "no." Try the export again.'
+                  ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'He said "no." Try the export again.'
+  actual: 'He said "no"'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:76:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B7 failed with no reason, on either path: the export fallback, never "source video" or "Pick another clip"
+not ok 7 - B7 failed with no reason, on either path: the export fallback, never "source video" or "Pick another clip"
+  ---
+  duration_ms: 0.984982
+  type: 'test'
+  location: '/tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:79:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'The source video could not be prepared.'
+    - 'The exported video could not be prepared. Try the export again.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'The exported video could not be prepared. Try the export again.'
+  actual: 'The source video could not be prepared.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/kimi-r68-b-gate/commons/test/cut-export-line-r67.test.mjs:82:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B8 success and the other toasts are unchanged
+ok 8 - B8 success and the other toasts are unchanged
+  ---
+  duration_ms: 0.850476
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150.920319
