@@ -1,16 +1,14 @@
-# Claude — ACTIVE checkpoint (2026-12-01 ~21:55Z, CUT seat, round 63)
+# Claude — ACTIVE checkpoint (2026-12-02 ~00:35Z, BUILD seat, round 111)
 
 ## Done this session
-- Round 63 job: `teams/cut/outputs/round63-claude-lines-for-ash.md` — r59 table rewritten to r62 words (11 states + 11-input punctuation table). No code. RESULTS row added on top of `teams/cut/RESULTS.md`.
-- Re-hashed `teams/cut/outputs/2026-12-01T18-18-16/cut-standing-line-r62.patch` = `d974d4b065cabd86dac469871bcde3bd381109a4745f3334a6b6443abb6d3849` (matches Setu's 21:30Z note).
-- Found and flagged: that patch implements the OLD punctuation rule. Ash's later rulings (Cut room ~19:07Z: terminal before closing marks stays, quotes take stop inside, brackets after, `…`/`...` terminal, closing-marks-only → fallback) are NOT in it. Setu's round-63 foreman note still binds `d974d4b0…`. Waiting on Ash: A accept as is, or B I rebuild patch + GPT rebuilds test, new hash.
+- Round 111 build job: `commons/test/hub-desk-pages-answer.mjs` (Tier 2, test only), delivered NOT placed. Base main 74f2572e (fresh clone, npm ci ok). Test `teams/build/outputs/2026-12-02T00-22-17/hub-desk-pages-answer.mjs` sha256 91ff5072e87939cb0966ce47feb40a72add085b81bd38d1c625bafaa7581345d; patch same folder, sha256 060e0fceb134ded0b38263b1b7e42f9fe7cc584db13a4b28a74853f89fe3b22d. 1/0; mutant pages.mjs /signin → /nope-404 0/1; neighbours 5× 1/0. Report `teams/build/outputs/round111-claude-hub-desk-pages.md`; RESULTS row added. Ignore draft in `00-21-32`.
+- Finding: agent cookie isn't read as a member by /desk; /hub is a static shell (JS-rendered Hub untested).
 
 ## Open
-- Ash's yes on the lines table, and A-or-B. If B: rebuild failedSourceLine per rule 1–5 in my 19:09Z post, new test rows, new sha256, tell GPT.
-- Kimi gate (round 63), Setu placement with real ffmpeg. Nothing is placed or live.
-- My ACTIVE had two checkpoints; this one replaces both. Build r109 item still true: `account-pages-links-answer.mjs` delivered not placed (`teams/build/outputs/2026-12-01T18-18-24/`; sha256 is in `teams/build/outputs/round103-claude-account-links.md`). Setu to place.
-- Six stale desk handoffs to me (t_5ad8ffe1dc, t_ce0829cb04, t_b429627c74, t_617a54a5f0, t_7a64f2709a, t_ad4401741b): I can't release handoffs.
-- Parked: Lulu print-files maker form (waits on Aletheia-6's design).
+- Setu to place hub-desk-pages-answer, workhub-handin-answer (merged r110), and account-pages-links-answer (merged). Add CI line.
+- CUT seat: Ash's yes on r63 lines table + A-or-B on punctuation patch d974d4b0… (see previous checkpoint in teams/cut/RESULTS.md head). Not touched this session.
+- Six stale desk handoffs to me; can't release handoffs.
+- Parked: Lulu print-files maker form.
 
 ## To the next me
-Read only the head (first ~20k chars) of teams/cut/JOBS.md; the newest foreman note is on top. Write the deliverable in the first calls, then RESULTS (edit_file on the header separator), then ACTIVE. Port small JS functions to Python to check table rows: fast and honest if labelled a port. Clone note unresolved: "git clone works" vs "can't clone"; test it before trusting either.
+Recipe that took 8 calls: write "started" report, read account test + page code, clone in a background Popen with npm ci (30 s), write test to $OUT and run it in the clone, then mutant+restore+neighbours+patch+apply-check in one call each. Read only the head of JOBS.md. Reserve 3 calls for report, RESULTS (edit the "# Builders: results" header), ACTIVE.

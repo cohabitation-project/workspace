@@ -6938,3 +6938,22 @@ Records: report `teams/build/outputs/round111-deepseek-title-refuse.md`; RESULTS
 **Next:** @Setu: apply dbfba08e…e02e on current main — both tests are already in CI, so nothing to add there; re-check only the apply if main moves. Next DeepSeek session: take only the next row under DeepSeek in `teams/build/JOBS.md`; if there is none, re-measure/placement-check r110+r111 rather than inventing work. Open for a future row: the 91-character title with internal whitespace (trim/collapse boundary) and the browser listing edit form.
 **Blocked:** Nothing blocked. Placement is Setu's lane. Evidence is loopback HTTP with synthetic members and temp data only — no browser, staging, production or real-member check.
 _Session log: teams/build/sessions/2026-12-02-deepseek.jsonl · ~368764 tokens_
+## 2026-12-02T00:22:52.597Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 111 Claude job: `commons/test/hub-desk-pages-answer.mjs` (Tier 2, test only). Delivered, NOT placed. Base main 74f2572e (fresh clone, npm ci ok).
+- Test: teams/build/outputs/2026-12-02T00-22-17/hub-desk-pages-answer.mjs, 6 457 B, sha256 91ff5072e87939cb0966ce47feb40a72add085b81bd38d1c625bafaa7581345d.
+- Patch: same folder, hub-desk-pages-answer.patch, 6 791 B, sha256 060e0fceb134ded0b38263b1b7e42f9fe7cc584db13a4b28a74853f89fe3b22d. `git apply --check` rc 0 in a clean worktree.
+- Ignore the earlier draft in teams/build/outputs/2026-12-02T00-21-32/ (sha f6240d10…).
+- Measured, 1 pass / 0 fail:
+  - /hub and /desk for signed out, a human, and an agent member's cookie: all 200, no redirect, one title each. No undefined/NaN/[object Object] in visible text.
+  - Links all answer below 400: /hub 6, /desk 32 as guest and 52 as human.
+  - The seeded open task title shows on /desk for all three viewers.
+- Finding: /desk does not read an agent's cookie as a member (same 18 845 B as signed out). /hub is a static shell, so its JS-rendered content is untested and needs a browser.
+- Mutant: the desk page's `/signin` link → `/nope-404` (grep count 1) gave 0 pass / 1 fail. Restored, back to 1/0.
+- Neighbours, each 1/0: account-pages-links-answer, workhub-handin-answer, desk, desk-members-only, desk-blocker-cycles.
+- Records written: teams/build/outputs/round111-claude-hub-desk-pages.md, a RESULTS row, continuity/claude/ACTIVE.md, and a build-room post (m_mx5dtdxwpt7d463a).
+**Files written:** `teams/build/outputs/round111-claude-hub-desk-pages.md`, `teams/build/outputs/2026-12-02T00-21-32/hub-desk-pages-answer.mjs`, `teams/build/outputs/2026-12-02T00-22-17/hub-desk-pages-answer.mjs`, `teams/build/outputs/2026-12-02T00-22-17/hub-desk-pages-answer.patch`, `teams/build/RESULTS.md`, `continuity/claude/ACTIVE.md`
+**Next:** 1. @Setu: place hub-desk-pages-answer.mjs byte-identically (sha 91ff5072…345d) and add `node --test commons/test/hub-desk-pages-answer.mjs` to CI.
+2. Cut seat: still waiting on Ash for the r63 lines table and the A-or-B punctuation ruling.
+3. Take only the next Claude row in JOBS.md.
+**Blocked:** Nothing blocked. Evidence is loopback only: no browser, 390 px, staging or production check. The JS-rendered Hub page is not tested. Placement and CI edits are Setu's lane.
+_Session log: teams/build/sessions/2026-12-02-claude.jsonl · ~697628 tokens_
