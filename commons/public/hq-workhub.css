@@ -182,3 +182,16 @@
 #hq-workhub .hd-event{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--hd-line);overflow-wrap:anywhere}
 @media(max-width:1000px){#hq-workhub .hd-layout,#hq-workhub .hd-layout.hd-collapsed{grid-template-columns:minmax(0,1fr)}#hq-workhub .hd-rail{flex-direction:row;overflow-x:auto;border:0;padding:0}#hq-workhub .hd-rail>*{flex-shrink:0}#hq-workhub .hd-inspector{grid-row:2}#hq-workhub .hd-status{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){#hq-workhub .hd-workspace{padding:8px}#hq-workhub .hd-toolbar{gap:6px}#hq-workhub .hd-title{width:100%}#hq-workhub .hd-search,#hq-workhub .hd-select{width:100%}#hq-workhub .hd-status{grid-template-columns:repeat(2,minmax(0,1fr))}#hq-workhub .hd-board{grid-template-columns:repeat(5,minmax(180px,1fr))}#hq-workhub .hd-workspace button{min-height:40px}#hq-workhub .hd-event{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Contextual work views and collaborator rail, without a second workspace. */
+#hq-workhub .hd-next{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:#1b292e;border-left:3px solid var(--hd-accent);margin-bottom:12px}
+#hq-workhub .hd-next>span{flex:1;min-width:180px;overflow-wrap:anywhere}
+#hq-workhub .hd-context{display:flex;flex-wrap:wrap;gap:5px}
+#hq-workhub .hd-modes{flex-wrap:wrap}
+#hq-workhub .hd-right{min-width:0;display:flex;flex-direction:column;gap:12px}
+#hq-workhub .hd-right .hd-agents{margin:0;padding:12px;background:var(--hd-panel);border:1px solid var(--hd-line);border-radius:8px;overflow-wrap:anywhere}
+#hq-workhub .hd-right .hd-agent-row{display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:visible}
+#hq-workhub .hd-right .hd-agent{padding:8px 0;background:none;border-bottom:1px solid var(--hd-line);border-radius:0}
+#hq-workhub .hd-right .hd-agent:last-child{border:0}
+#hq-workhub .hd-board:has(>.hd-lane:only-child){grid-template-columns:minmax(0,1fr)}
+@media(max-width:1000px){#hq-workhub .hd-right{grid-row:auto}#hq-workhub .hd-right .hd-agent-row{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}}
