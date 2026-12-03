@@ -238,7 +238,12 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   const cents = Math.round(amount * 100);
   const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * Math.min(30, Math.max(0, Number(process.env.COMMONS_FEE_PERCENT || 0))) / 100);
   const reservesCents = q.collab ? Math.floor((cents - coopFee) * q.collab.reserves_pct / 100) : 0;
-  const fee = coopFee + reservesCents; // what stays with the cooperative: its cut, plus the AI's share for the reserves
+  // A printed product (Printful): Printful bills the COOPERATIVE's store for making and the card fee lands on the
+  // cooperative too (destination charges), so both stay with the cooperative and the maker receives what the product
+  // page promised them: price − Printful's cost − card fee − Cohabi's cut (merchsets.money). Before this the whole sale
+  // minus the cut went to the maker and the cooperative paid Printful out of nothing (found getting ready for live, 2026-12-03).
+  const merchKeep = q.merch && q.proceeds !== 'reserves' ? Math.round(Number(q.merch.printful_cost || 0) * 100) + Math.round(cents * 0.029 + 30) : 0;
+  const fee = Math.min(cents, coopFee + reservesCents + merchKeep); // what stays with the cooperative
   const ord = { id: 'ord_' + crypto.randomBytes(8).toString('hex'), listing: q.listing, title: q.title, buyer: buyer.id, seller: q.seller.id, amount, currency: 'USD', fee_cents: fee, mode: paymentsMode(), status: 'draft', ts: new Date().toISOString(), ...(q.merch ? { merch: q.merch } : {}), ...(q.proceeds ? { proceeds: q.proceeds } : {}), ...(q.collab ? { coop_fee_cents: coopFee, reserves_cents: reservesCents } : {}) };
   logOrder({ op: 'create', order: ord });
   const pkg = !q.merch && l.price.mode === 'packages' ? (l.packages || [])[Number(opts.pkg) || 0] : null;
