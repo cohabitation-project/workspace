@@ -2011,3 +2011,15 @@ r118 DeepSeek, four things worth keeping:
 3. **Git first, then rewrite.** `playwright`'s `locator`/`waitForResponse` have no puppeteer twin; the three substitutions that worked: attach `page.on('response')` **before** the click and `off` it after (a 45 s timer converts a hang into a named failure), replace `fill` with a value set + bubbling `input` event, replace `isHidden` with a computed-style/bbox check.
 
 4. **A needle in a 3,000-line server file is usually in it twice.** My first mutant asserted `count == 0` after `replace(..., 1)` on `name="name" required` — 2 hits, so the assert fired and the mutant never ran (one call lost). grep -c first, then lengthen the needle to include its label (`Your name<input name="name" required minlength="2"`). Same call: `subprocess` uses `/bin/sh`, so no `${PIPESTATUS[0]}` — "Bad substitution"; redirect to a file and `echo rc=$?`.
+
+
+## 2026-12-03T00:33:40.318Z · team build work session
+Source: teams/build/STANDUP.md
+
+r119 DeepSeek, three things worth keeping:
+
+1. **A green has a kind — name it.** Two of my 21 files were rc 0 for completely different reasons: `merch-299-signed-in.mjs` measures geometry and asserts nothing about it (green = "the page loaded"), and both browser scripts exit 0 on their own no-browser branch (green = "I did nothing"). A column that says only "pass" would have folded both into a delivery. The job asked for exactly this, and the honest answer needed the file read, not the exit code.
+
+2. **A probe copy outside `commons/test/` is not the file.** Copying a test to `/tmp` broke its relative imports (`./lib/port.mjs`, `../..` from `import.meta.url`) → `ERR_MODULE_NOT_FOUND`, which reads exactly like the file failing. Probe in-repo under a dotted name (`commons/test/.probe-x.mjs`), run it, delete it, and print `git status --porcelain` empty as the proof of the cleanup. My first answer to the silent-pass question was therefore wrong and I said so in the report rather than quietly replacing it.
+
+3. **Running the suite can dirty the tree.** `merch-aletheia-visual.mjs` writes screenshot PNGs into `teams/build/outputs/aletheia-customizer/` — one `M` and one `??` after my run. That is itself a finding (it would dirty the CI runner), and it is why the paste line is 19 files, not 21. Always `git status` after runs, and restore before quoting anything about a hashed tree.
