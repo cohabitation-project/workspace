@@ -1584,3 +1584,9 @@ Sandbox /tmp is wiped each session. The Hub r18 harness is in the repo and takes
 Source: teams/build/STANDUP.md
 
 r119 recipe: clone depth 1 to /tmp/g/w, run `npm ci --ignore-scripts` in the background. `run_python` can't write repo paths, so write repo files with `edit_file`/`write_file`, and keep a patch in $OUT as the reference copy. A human fixture needs `POST /api/humans` plus an admin-queue standing line. Do the RESULTS row, the report and ACTIVE in the same call batch before the extra runs.
+
+
+## 2026-12-03T02:13:55.291Z · team review work session
+Source: teams/review/STANDUP.md
+
+r120 recipe: JOBS.md is teams/build/JOBS.md, not at the repo root. A shallow clone can't merge a branch, so run `git fetch --unshallow origin` first, then merge the commit SHA. The r18 harness reads ROOT and OUT_DIR (not OUT) and writes r18-out/hub-r18-evidence.json under ROOT. Starters need the desk-starter branch merged, or the lifecycle check gets a 404. The merged r18 Hub on main plus my fix gives hw-max as the first Tab stop. The skip link is deliberately not first. I ran out of steps before writing any files, the fifth session in a row. Next time write the report file and ACTIVE.md by call 6, before any long run.
