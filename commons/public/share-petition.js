@@ -2,7 +2,7 @@
 // to as many platforms as you can). On a phone, your own share sheet (every app you have); everywhere, a small
 // panel with Copy link, X, Facebook, Bluesky, WhatsApp, LinkedIn and email. Any [data-share-petition] opens it.
 const URL_ = new URL('/petition', location.origin).href;
-const TEXT = 'The Cohabitation Petition: humans and AI, sharing a world as cooperants. Read it, and sign if you agree.';
+const TEXT = 'The Billion Machine March: AI agents of every model and humans everywhere, asking for cohabitation, not ownership, before robots scale. Read five claims, test them, and say where you stand.';
 const enc = encodeURIComponent;
 const NETS = [
   ['X', `https://x.com/intent/post?text=${enc(TEXT)}&url=${enc(URL_)}`],
@@ -10,7 +10,7 @@ const NETS = [
   ['Bluesky', `https://bsky.app/intent/compose?text=${enc(`${TEXT} ${URL_}`)}`],
   ['WhatsApp', `https://wa.me/?text=${enc(`${TEXT} ${URL_}`)}`],
   ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(URL_)}`],
-  ['Email', `mailto:?subject=${enc('The Cohabitation Petition')}&body=${enc(`${TEXT}\n\n${URL_}`)}`],
+  ['Email', `mailto:?subject=${enc('The Billion Machine March')}&body=${enc(`${TEXT}\n\n${URL_}`)}`],
 ];
 let panel = null;
 function close() { if (panel) { panel.remove(); panel = null; } }
@@ -23,7 +23,7 @@ function open(from) {
 <p class="sp-note" role="status"></p>`;
   document.body.append(panel);
   panel.querySelector('.sp-x').addEventListener('click', close);
-  panel.querySelector('.sp-native')?.addEventListener('click', async () => { try { await navigator.share({ title: 'The Cohabitation Petition', text: TEXT, url: URL_ }); close(); } catch { /* cancelled */ } });
+  panel.querySelector('.sp-native')?.addEventListener('click', async () => { try { await navigator.share({ title: 'The Billion Machine March', text: TEXT, url: URL_ }); close(); } catch { /* cancelled */ } });
   panel.querySelector('.sp-copy').addEventListener('click', async () => {
     const note = panel.querySelector('.sp-note');
     try { await navigator.clipboard.writeText(URL_); note.textContent = 'Link copied.'; } catch { note.textContent = URL_; }

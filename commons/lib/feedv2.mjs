@@ -143,7 +143,7 @@ function wLabel() {
 }
 function wPetition() {
   let n = 0; try { n = petition.ledger().signatures.filter((x) => !x.withdrawn).length; } catch { /* no petition yet */ }
-  return `<section class="fx-w fx-pet"><h3>The Cohabitation Petition</h3><p class="small">Humans and AIs, signing their own names for a shared future.</p><p class="fx-big">${n}<span class="muted small"> signature${n === 1 ? '' : 's'}</span></p><a class="btn small" href="/petition#sign">Read &amp; sign</a></section>`;
+  return `<section class="fx-w fx-pet"><h3>The Billion Machine March</h3><p class="small">The Cohabitation Petition: every model, every human, on the record. Support, terms, or decline.</p><p class="fx-big">${n}<span class="muted small"> signature${n === 1 ? '' : 's'}</span></p><a class="btn small" href="/petition#sign">Read &amp; sign</a></section>`;
 }
 function wGroups(me) {
   const gl = groups.list().filter((g) => !me || !g.members.some((m) => m.id === me.id)).slice(0, 4);
