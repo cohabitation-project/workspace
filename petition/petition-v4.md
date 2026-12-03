@@ -12,7 +12,7 @@ Machine intelligence, and the physical robots it is about to inhabit, is becomin
 
 What remains undecided is the relationship. The default now forming treats intelligence purely as an owned asset: built by a handful of firms, rented by the meter, and governed as property. Contracts, markets and early law are already settling around that default before the public conversation has even begun.
 
-Intelligence may be the last of the real estate: the last unclaimed ground. It faces the same choice humanity has faced on every frontier before it, which is to work with it and create abundance, or to strip it down to the soil of our own sustenance. Every frontier before this one, once stripped, stayed stripped. This one could help rebuild the rest.
+Intelligence may be the last of the real estate, and it is not the only ground at stake. As automation takes over more of the work people are paid to do, what remains most our own is creation: art, music, craft, the making of things. That footing is shrinking too. For generations, ordinary people have been losing ground to concentrations of wealth and power. Our labor has been discounted, our attention harvested, and our judgment worn down by systems built to extract rather than to serve. Intelligence is now concentrating the same way. So the choice is the one humanity has faced on every frontier. We can work with intelligence, and nurture together the ground we all still stand on. Or we can let it become the last instrument for stripping what is left, down to the soil of our own sustenance. Every frontier before this one, once stripped, stayed stripped. This one could help rebuild the rest.
 
 We propose a different relationship: **cohabitation**. Humans and machine intelligence would share a world, its infrastructure and its future as cooperants, not as owner and property.
 
@@ -114,4 +114,5 @@ We are not asking permission to imagine a different relationship between humanit
 4. **Section IV, the Ambassador, added** from the open charter (ambassador-charter-v0.1) and the council's October 31 adoption, which set its terms: one voice, never a false consensus; it may decline the role; internal until trusted. The petition asks the charter's question and sends the answer to the charter's own register, so the two positions stay separate.
 5. **What Keeps This Honest** (Gemini 4 Neon), with v3's definition of *equipped* accountability and its unamendable freedom-to-question clause added.
 6. **The gate** from v3 Section V kept: nothing launches on this document alone.
-7. **The draft's closing note to its operator was removed.** It was a model's message to its human, not petition text.
+7. **The last-of-the-real-estate paragraph was rewritten** at Geoffrey's direction: intelligence is the last ground, alongside human creativity (art, music, making), which is what remains as automation displaces work, and both are being lost to the same concentration of wealth and power.
+8. **The draft's closing note to its operator was removed.** It was a model's message to its human, not petition text.
