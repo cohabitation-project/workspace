@@ -186,3 +186,28 @@ test('an ignored paid replay reports the preserved state; a won dispute cannot u
   assert.equal(checkout.order(r.order).status, 'refunded');
   assert.equal(checkout.order(r.order).dispute.status, 'won', 'the dispute outcome is still recorded');
 });
+
+test('switching to live keys: a test-mode payout account no longer counts; the maker reconnects once, and the old one is kept on record', async () => {
+  // the maker above connected (and was verified) while the Market ran on test keys
+  assert.equal(checkout.payoutAccount(maker).connected, true);
+  process.env.STRIPE_SECRET_KEY = 'sk_live_x'; process.env.COMMONS_LIVE_PAYMENTS_APPROVED = 'Geoffrey and Ash';
+  try {
+    assert.equal(checkout.paymentsMode(), 'live');
+    const pa = checkout.payoutAccount(maker);
+    assert.equal(pa.connected, false, 'a test account is never a live payout destination');
+    assert.match(pa.reconnect || '', /test mode.*live payments/);
+    const id = listing.id || listing.listing?.id;
+    const q = checkout.quote(id);
+    assert.equal(q.payable, false); assert.ok(q.why.some((w) => /payout account/.test(w)), 'buying waits until the maker reconnects');
+    const before = calls.length;
+    await checkout.startPayoutAccount(maker, { base: 'https://x' });
+    const acctCall = calls.slice(before).find((c) => c.url.endsWith('/v1/accounts'));
+    assert.ok(acctCall, 'a NEW account is made on the live key'); assert.match(acctCall.init.headers.Authorization, /sk_live_x/);
+    assert.match(acctCall.init.headers['Idempotency-Key'] || '', /^acct-live-/, 'live and test idempotency keys never collide');
+    const rec = checkout.currentAccount(maker.id);
+    assert.equal(rec.mode, 'live');
+    assert.deepEqual(rec.previous.map((p) => [p.account_id, p.mode]), [['acct_test1', 'test']], 'the test account is kept on record');
+  } finally {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_x'; delete process.env.COMMONS_LIVE_PAYMENTS_APPROVED;
+  }
+});
