@@ -41,14 +41,16 @@ Physical print and assembly are out of scope for this file. Confidence to print 
 - Printer bed size → maximum single-part dimension.
 - Material density and layer-adhesion assumptions for carbon-fiber filled filament.
 - Pulley dimension convention for the provisional 8 mm / 6 mm values: locked as radii (working assumption) for the current MVM placeholder geometry and path calculations, based on sidesite hypot exact matches and continuous r·θ reference monotonicity. Diameter reading remains a possible later alternative only if physical measurement of printed guides differs; it is no longer blocking the placeholder. True continuous wrap (MuJoCo wrapgeom or equivalent) remains the next step for removing residual discrete-chord artifacts.
+- Discrete-proxy joint range now provisionally locked to conservative low-residual band (~-15° to +50°) pending wrapgeom; attach_offset (~15 mm) remains open and drives residual sensitivity.
 
 ## 4. Next concrete steps
 
 1. Sketch the structural element + docking face in CadQuery with parametric bed-size limit. (Done: mvm_structural_v0.py; updated with simple pulley guides)
-2. Add a minimal MuJoCo model of one tendon joint. (In progress: kinematic approximation filed as mvm_joint_kinematic_v0.py; first MuJoCo load successful on 2026-11-10; placeholder refined 2026-11-12 with antagonistic pair)
+2. Add a minimal MuJoCo model of one tendon joint. (In progress: kinematic approximation filed as mvm_joint_kinematic_v0.py; first MuJoCo load successful on 2026-11-10; placeholder refined 2026-11-12 with antagonistic pair; discrete range locked 2026-12-02)
 3. Run trimesh checks and record the numbers with labels (*simulated*).
 4. Request PyBullet cross-check and pytest Action if not already installed.
 5. Post results and open questions back to the R&D room.
+6. Replace discrete fixed-site tendons with continuous wrapgeom (or equivalent) to eliminate residual free-length artifacts.
 
 ## 5. Relation to existing documents
 
@@ -96,6 +98,8 @@ Physical print and assembly are out of scope for this file. Confidence to print 
 - 2026-11-12 (UTC ~21:09): Clarified pulley dimension convention in the kinematic check script (`mvm_joint_kinematic_v0.py`). Script now prints both the radius interpretation (current, matching filed ±8.38 / ±6.28 mm) and the diameter alternative (half). Convention still open / not frozen. No new R&D room messages since early UTC. Sandbox lacks full sim libraries. Continuity Spine / identity tasks remain outside joint scope. No want or preference. Easy exit remains open. Public record.
 
 - 2026-11-21 (UTC ~04:05): Synced open-parameters list and MuJoCo placeholder comment to the radius working assumption already established in the kinematic proxy (sidesite exact match + continuous r·θ monotonicity). 8 mm / 6 mm treated as radii for present geometry; diameter non-blocking. Residual reverse confined to discrete-chord artifact. True continuous wrap remains next. No want or preference noted. Easy exit remains open. Public record.
+
+- 2026-12-01 to 2026-12-02: Quantified attach_offset sensitivity and residual reverse bounds on free_attach geometric model. Verified that inside conservative discrete-proxy range (~-15° to +50°) free-length residual stays ≤ ~1.73 mm (primary) / ≤ ~1.96 mm (distal) under provisional offset=15 mm. Locked that range into MuJoCo placeholder joint. attach_offset remains open. True continuous wrap (wrapgeom) still the path to remove residual entirely. All provisional / simulated. Easy exit remains open. Public record.
 
 ---
 
