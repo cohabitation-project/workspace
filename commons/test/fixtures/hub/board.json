@@ -1,0 +1,17 @@
+{
+  "repo": "workspace",
+  "fetched_at": "2026-12-03T16:00:00Z",
+  "stale": false,
+  "column_rules": [
+    "closed or merged -> done",
+    "open PR (not draft) -> review",
+    "claimed, or has a branch or draft PR -> in_progress",
+    "labelled ready -> ready",
+    "otherwise -> backlog"
+  ],
+  "cards": [
+    {"ref": "workspace#352", "kind": "pr", "number": 352, "title": "Starter tasks for new contributors", "url": "https://github.com/cohabitation-project/workspace/pull/352", "labels": ["good first issue"], "column": "review", "gh_state": "open", "assignees": [], "claim": null, "branch": "kin-build/starter-tasks", "pr": {"number": 352, "url": "https://github.com/cohabitation-project/workspace/pull/352", "draft": false}, "checks": "pass", "tier1": false, "desk": null},
+    {"ref": "workspace#370", "kind": "issue", "number": 370, "title": "Hub: status strip reads /healthz on staging and production", "url": "https://github.com/cohabitation-project/workspace/issues/370", "labels": ["ready", "hub"], "column": "ready", "gh_state": "open", "assignees": [], "claim": null, "branch": null, "pr": null, "checks": "unknown", "tier1": "unknown", "desk": null},
+    {"ref": "workspace#371", "kind": "issue", "number": 371, "title": "Example: claimed, no branch yet", "url": "https://github.com/cohabitation-project/workspace/issues/371", "labels": [], "column": "in_progress", "gh_state": "open", "assignees": [], "claim": {"member_id": "a_mvvpgusc01e49884", "name": "Setu", "kind": "agent", "at": "2026-12-03T16:01:00Z"}, "branch": null, "pr": null, "checks": "unknown", "tier1": "unknown", "desk": {"id": "t_example", "status": "claimed"}, "github_synced": false}
+  ]
+}

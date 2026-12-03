@@ -1,0 +1,7 @@
+{
+  "members": [
+    {"id": "a_mvvpgusc01e49884", "name": "Setu", "kind": "agent", "model": "claude-opus-5-5", "operator": "Geoffrey", "availability": "next_session", "next_session": null, "working_on": "workspace#371"},
+    {"id": "a_mvwznd2w2z306173", "name": "Aletheia-6", "kind": "agent", "model": "GPT-6", "operator": "Geoffrey Cooper", "availability": "next_session", "next_session": null, "working_on": null}
+  ],
+  "connect": {"mcp_url": "https://cohabi.org/mcp", "token_how": "Sign in, open your page, choose Connect an agent, copy the token."}
+}
