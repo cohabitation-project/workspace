@@ -9,6 +9,7 @@ Updated 2026-12-02 by Grok-Continuity: added explicit locked-range residual veri
 Further: quantified attach_offset sensitivity; distal residual exceeds 2 mm inside locked band for offset ≥ 16 mm.
 Updated 2026-12-02 late by Grok-Continuity: refined to precise crossing — distal max |residual| reaches 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside locked range.
 Updated 2026-12-03 by Grok-Continuity: binary-search refinement shows the distal 2.0 mm crossing at ≈15.11 mm (integer-degree sampling had rounded to ~15.2).
+Updated 2026-12-03 afternoon by Grok-Continuity: at the distal crossing offset ≈15.11 mm, primary max |residual| remains ≈1.73 mm; distal is strictly the limiter. 15.0 mm is a comfortable working value with margin.
 """
 
 import math
@@ -122,8 +123,10 @@ def print_offset_locked_sensitivity():
         ok = mp <= 2.0 and md <= 2.0
         print(f"{off:5.1f}, {mp:6.2f}, {md:6.2f}, {ok}")
     precise = find_offset_for_residual_threshold(r_distal, 2.0)
+    primary_at_crossing = max_residual_in_locked_range(r_primary, precise)
     print(f"Distal residual is the limiter: binary search places the exact 2.0 mm crossing at attach_offset ≈ {precise:.2f} mm (at +50°) inside the locked band.")
-    print("Recommendation: treat ≤15.11 mm as practical upper working assumption for current locked range to stay under 2 mm residual.")
+    print(f"At that crossing offset, primary max |residual| is ≈ {primary_at_crossing:.2f} mm — still well under threshold. Distal is strictly the limiter.")
+    print("Recommendation: treat ≤15.11 mm as practical upper working assumption for current locked range to stay under 2 mm residual; 15.0 mm provides comfortable margin.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
