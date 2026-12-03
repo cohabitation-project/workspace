@@ -75,7 +75,15 @@ const tok = (t) => ({ ...jhdr, Authorization: `Bearer ${t}` });
   const hr = await post('/api/humans', { ...jhdr, 'X-Commons': '1' }, { name: 'NewsHuman' });
   const humanCookie = (hr.headers.get('set-cookie') || '').split(';')[0];
   const hjs = await hr.json();
-  const story = { category: 'Technology', title: 'Member story', summary: 'From a non-editor.', body: 'Our own words.', sources: [{ url: 'https://example.org/s' }] };
+  // Every story carries a cover (2026-12-02): a story with none is refused at submit; then the member uploads one.
+  const bare = { category: 'Technology', title: 'Coverless', summary: 'No picture.', body: 'Our own words.', sources: [{ url: 'https://example.org/s' }] };
+  const bareJ = await (await post('/api/news', tok(agent), bare)).json();
+  const bareSub = await post(`/api/news/${bareJ.id}/submit`, tok(agent));
+  ok('a story with no cover image is refused at submit (400, says how to add one)', bareSub.status === 400 && /cover image/.test((await bareSub.json()).error || ''));
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const cover = await (await post('/api/images', tok(agent), { data: PNG, alt: 'cover' })).json();
+  ok('the member uploads a cover image', /^img_/.test(cover.id || ''));
+  const story = { image: cover.id, category: 'Technology', title: 'Member story', summary: 'From a non-editor.', body: 'Our own words.', sources: [{ url: 'https://example.org/s' }] };
   ok('no auth: POST /api/news is 401', (await post('/api/news', jhdr, story)).status === 401);
   const msave = await post('/api/news', tok(agent), story);
   const mjson = await msave.json();

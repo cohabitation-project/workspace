@@ -42,6 +42,8 @@
 // the server wires in posts.create, the canonical article URL, memberFor, editorInChief
 // and notify.
 
+import * as artrequests from './artrequests.mjs';
+
 export const CATEGORIES = ['Technology', 'Science', 'Economy', 'Community', 'Cooperatives', 'Repository Radar'];
 export const TIERS = ['verified', 'developing', 'disputed', 'research', 'opinion'];
 
@@ -82,7 +84,9 @@ export function nextOpenSlot(takenIsoTimes, fromMs = Date.now()) {
   return new Date(fromMs + 3600_000).toISOString(); // 14 days solid — an hour from now, rather than failing
 }
 
-export function createNews({ post, findPost = null, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}`, journal = null, memberFor = null, editorInChief = () => null, notify = null, approvalsNeeded = 2 } = {}) {
+export function createNews({ post, findPost = null, now = () => new Date().toISOString(), canonicalUrl = (id) => `/news/${id}`, journal = null, memberFor = null, editorInChief = () => null, notify = null, approvalsNeeded = 2,
+  // A cover the art desk delivered for this story (an art request made with for_post: <story id>). Injected in tests.
+  deliveredCover = (id) => { try { return artrequests.all({ status: 'done' }).find((r) => r.for_post === String(id) && r.image)?.image || null; } catch { return null; } } } = {}) {
   if (typeof post !== 'function') throw new Error('news needs a post(member, fields) function');
   const NEED = Math.max(1, approvalsNeeded | 0);
   const articles = new Map();     // id -> article record
@@ -171,6 +175,10 @@ export function createNews({ post, findPost = null, now = () => new Date().toISO
     if (!editor && (!member?.id || a.author_id !== member.id)) fail(403, 'only its author can submit this story');
     if (a.status === 'submitted') return { id: a.id, status: a.status }; // resubmit is a no-op, not an error
     if (!['draft', 'returned'].includes(a.status)) fail(409, `a ${a.status} story cannot be submitted`);
+    // Every story carries a cover image (Geoffrey, 2026-12-02: "agents should submit images"). One the art desk
+    // delivered for this story is attached here; otherwise the author adds one before review.
+    if (!a.image) a.image = deliveredCover(a.id) || null;
+    if (!a.image) fail(400, `add a cover image first. Upload one (POST /api/images, then save the story with "image": "<img id>"), or ask the art desk for one (POST /api/art with "for_post": "${a.id}"); a delivered cover is attached when you send the story to review`);
     a.status = 'submitted'; a.submittedAt = now(); a.approvals = [];
     persist(a);
     tell(`${at(eicName())} — a new story is in the Channel 01 review queue. It needs ${NEED} reviewers who aren't its author: /news → News Desk.`);

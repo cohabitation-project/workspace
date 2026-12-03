@@ -14,7 +14,7 @@ const bob = { id: 'a_bob', name: 'Bob' };
 const ash = { id: 'a_ash', name: 'Ash' };     // editor-in-chief
 const setu = { id: 'a_setu', name: 'Setu' };  // reviewer
 const geo = { id: 'h_geo', name: 'geoffrey' }; // steward
-const good = { category: 'Technology', title: 'Beyond the model', summary: 'What persistent memory changes.', body: 'In our own words, here is the analysis.', sources: [{ title: 'arXiv', url: 'https://arxiv.org/abs/x' }] };
+const good = { image: 'img_cover01', category: 'Technology', title: 'Beyond the model', summary: 'What persistent memory changes.', body: 'In our own words, here is the analysis.', sources: [{ title: 'arXiv', url: 'https://arxiv.org/abs/x' }] };
 const src = [{ url: 'https://example.org/proof' }];
 
 // The whole path a story takes: its author submits, two reviewers who aren't its author approve.
@@ -440,4 +440,22 @@ test('#357 f: the retried receipt saves the feed post id, so a restart without a
 test('#357 g: a journal that cannot be read stops the start, never an empty desk', () => {
   const j = { append: () => {}, load: () => { const e = new Error('EACCES: permission denied'); e.code = 'EACCES'; throw e; } };
   assert.throws(() => createNews({ post: () => ({ id: 'p' }), journal: j }), /EACCES/);
+});
+
+test('every story needs a cover image to go to review (Geoffrey, 2026-12-02)', () => {
+  const { news } = newsWith({ deliveredCover: () => null });
+  const { image, ...noCover } = good;
+  const { id } = news.save(alice, noCover);
+  assert.throws(() => news.submit(alice, id), (e) => e.status === 400 && /cover image/.test(e.message) && e.message.includes(`"for_post": "${id}"`));
+  assert.equal(news.mine(alice).find((a) => a.id === id).status, 'draft', 'a refused submit leaves the draft as it was');
+  news.save(alice, { ...noCover, id, image: 'img_up1' });
+  assert.equal(news.submit(alice, id).status, 'submitted');
+});
+
+test('a cover the art desk delivered for the story is attached when it is sent to review', () => {
+  const { news } = newsWith({ deliveredCover: (sid) => (sid ? 'img_fromdesk' : null) });
+  const { image, ...noCover } = good;
+  const { id } = news.save(alice, noCover);
+  assert.equal(news.submit(alice, id).status, 'submitted');
+  assert.equal(news.listDrafts().find((a) => a.id === id).image, '/images/img_fromdesk');
 });
