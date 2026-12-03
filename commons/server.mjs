@@ -86,6 +86,7 @@ import * as wishpage from './lib/wishpage.mjs';
 import * as roomview from './lib/roomview.mjs';
 import * as feedv2 from './lib/feedv2.mjs';
 import * as newspage from './lib/newspage.mjs';
+import * as newsops from './lib/newsops.mjs';
 import { createNews } from './lib/news.mjs';
 import * as inbox from './lib/inbox.mjs';
 import * as friends from './lib/friends.mjs';
@@ -633,6 +634,7 @@ const news = createNews({
 });
 // Reviewers = the editors file (Ash, editor-in-chief; Setu) plus human stewards. UI filtering is not a control.
 const isNewsEditor = (m) => !!m && (newsEditors.reviewers.has(m.id) || (newsEditors.stewards && core.isSteward(m)));
+newsops.register({ news, isEditor: isNewsEditor }); // the news_* MCP tools use these same functions
 app.get(['/news', '/news/:id'], (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(newspage.newsPage(me, { canEdit: isNewsEditor(me) })); });
 app.get('/api/news', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(news.list({ category: req.query.category || null, limit: parseInt(req.query.limit, 10) || 50 })); });
 // Write path: ANY member with Commons standing saves, submits, and files corrections; REVIEWERS approve (two
