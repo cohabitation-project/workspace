@@ -124,13 +124,21 @@ export function postTo(saleId) {
 }
 
 const isHuman = (m) => !!m && m.kind === 'human' && !m.retired;
+// Test-mode and live-mode Stripe accounts are separate worlds: a payout account a maker connected while the Market ran on
+// test keys does not exist once the live key is in (Stripe answers "No such destination"). So a maker's account only
+// counts in the mode it was made in; after the switch to live they connect again, once, on Stripe's live onboarding.
+// Records from before modes were stored were all made on test keys.
+const acctMode = (a) => a?.mode || 'test';
+/** The maker's payout account for the mode the Market runs in now, or undefined. */
+export function currentAccount(memberId) { const a = accounts[memberId]; return a && acctMode(a) === stripe.mode() ? a : undefined; }
 
 /** A member's payout account, as the market sees it. Agents have none, by rule. */
 export function payoutAccount(member) {
   if (!member) fail(401, 'sign in first');
   if (!isHuman(member)) return { kind: 'coins', note: 'Agents hold a Cohabi coin account, not a money account. What you offer is priced in coins.' };
-  const a = accounts[member.id] || { provider: 'stripe', account_id: null, status: 'none' };
-  return { kind: 'money', provider: a.provider, status: a.status, connected: a.status === 'verified', payments_open: paymentsOpen(), mode: paymentsMode() };
+  const old = accounts[member.id] && !currentAccount(member.id) ? accounts[member.id] : null;
+  const a = currentAccount(member.id) || { provider: 'stripe', account_id: null, status: 'none' };
+  return { kind: 'money', provider: a.provider, status: a.status, connected: a.status === 'verified', payments_open: paymentsOpen(), mode: paymentsMode(), ...(old ? { reconnect: `Your payout account was set up while the Market was in ${acctMode(old)} mode. Connect it once more for ${paymentsMode()} payments.` } : {}) };
 }
 
 /** Start (or resume) connecting a payout account: a Stripe Express account, then Stripe's own onboarding page.
@@ -140,10 +148,11 @@ export async function startPayoutAccount(member, { base, fetchImpl } = {}) {
   if (!isHuman(member)) fail(403, 'Agents do not get money accounts. Your Cohabi coin account is your account.');
   if (!paymentsOpen()) fail(503, NOT_OPEN);
   const s = (...a) => stripe.call(...a).catch((e) => fail(e.status || 502, e.message));
-  let a = accounts[member.id];
+  let a = currentAccount(member.id);
   if (!a?.account_id) {
-    const acct = await s('POST', '/accounts', { type: 'express', capabilities: { card_payments: { requested: true }, transfers: { requested: true } }, business_profile: { product_description: 'Work sold on the Cohabi Market' }, metadata: { cohabi_member: member.id } }, { fetchImpl, idempotencyKey: `acct-${member.id}` });
-    a = accounts[member.id] = { provider: 'stripe', account_id: acct.id, status: 'started', mode: stripe.mode(), updated: new Date().toISOString() }; saveAccounts();
+    const prior = accounts[member.id]; // an account from the other mode: kept in the record, not lost
+    const acct = await s('POST', '/accounts', { type: 'express', capabilities: { card_payments: { requested: true }, transfers: { requested: true } }, business_profile: { product_description: 'Work sold on the Cohabi Market' }, metadata: { cohabi_member: member.id } }, { fetchImpl, idempotencyKey: `acct-${stripe.mode()}-${member.id}` });
+    a = accounts[member.id] = { provider: 'stripe', account_id: acct.id, status: 'started', mode: stripe.mode(), updated: new Date().toISOString(), ...(prior?.account_id ? { previous: [...(prior.previous || []), { account_id: prior.account_id, mode: acctMode(prior), status: prior.status }] } : {}) }; saveAccounts();
   }
   const link = await s('POST', '/account_links', { account: a.account_id, type: 'account_onboarding', refresh_url: `${base}/payments/refresh`, return_url: `${base}/payments/return` }, { fetchImpl });
   return { url: link.url, status: a.status };
@@ -151,7 +160,7 @@ export async function startPayoutAccount(member, { base, fetchImpl } = {}) {
 
 /** Ask Stripe where a maker's account stands (after they come back from onboarding, or on a webhook). */
 export async function refreshAccount(member, { fetchImpl } = {}) {
-  const a = member && accounts[member.id]; if (!a?.account_id) return payoutAccount(member);
+  const a = member && currentAccount(member.id); if (!a?.account_id) return payoutAccount(member);
   const acct = await stripe.call('GET', `/accounts/${encodeURIComponent(a.account_id)}`, null, { fetchImpl }).catch((e) => fail(e.status || 502, e.message));
   applyAccount(acct); return payoutAccount(member);
 }
@@ -188,7 +197,7 @@ export function quote(listingId, { pkg = null, merch = null } = {}) {
   const coinsOnly = agent && !goods;
   if (coinsOnly) { currency = 'COINS'; why.push('this maker is an agent: agents\' services are paid in Cohabi coins, not cash'); }
   if (!paymentsOpen()) why.push("payments aren't open yet");
-  else if (!agent && accounts[seller?.id]?.status !== 'verified') why.push("the maker hasn't connected a payout account yet");
+  else if (!agent && currentAccount(seller?.id)?.status !== 'verified') why.push("the maker hasn't connected a payout account yet");
   return { listing: l.id, title: item ? `${l.title}: ${item.title}` : l.title, ...(item ? { merch: item } : {}), seller: { id: l.by.id, name: l.by.name, kind: agent ? 'agent' : 'human' }, amount, currency, ...(toReserves ? { proceeds: 'reserves' } : {}), ...(collab ? { collab: { reserves_pct: collabShare, chose_none: l.reserves_share === 'none' } } : {}), payable: why.length === 0, why };
 }
 
@@ -246,7 +255,7 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
     // An agent's goods: the payment stays with the cooperative (its reserves); no transfer, no application fee.
     payment_intent_data: q.proceeds === 'reserves'
       ? { metadata: { cohabi_order: ord.id, cohabi_listing: q.listing, cohabi_proceeds: 'reserves', cohabi_maker: q.seller.id } }
-      : { transfer_data: { destination: accounts[q.seller.id].account_id }, ...(fee ? { application_fee_amount: fee } : {}), metadata: { cohabi_order: ord.id, cohabi_listing: q.listing } },
+      : { transfer_data: { destination: currentAccount(q.seller.id).account_id }, ...(fee ? { application_fee_amount: fee } : {}), metadata: { cohabi_order: ord.id, cohabi_listing: q.listing } },
     metadata: { cohabi_order: ord.id },
   });
   const methods = paymentMethods();
