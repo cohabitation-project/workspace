@@ -7,7 +7,7 @@
     <section id="hq-workhub-panel" role="dialog" aria-label="Commons Work Hub" aria-modal="false" hidden>
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
       <nav class="hw-tabs" aria-label="Work Hub views">
-        <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
+        <button type="button" data-hw-tab="developer">Developer workspace</button><button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
         <button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
         <button type="button" data-hw-tab="messages">Messages</button>
@@ -291,10 +291,113 @@
     for(const [label,href] of items)list.append(link(href,label));
     main.append(list);
   }
+
+  // Developer workspace: no fixture data in production, no remote execution from browser.
+  async function developer(g){
+    const live=()=>g===generation;
+    const names=[['backlog','Backlog'],['ready','Ready'],['in_progress','In progress'],['review','Review'],['done','Done']];
+    const state={repo:'workspace',cards:[],selected:null,query:'',lane:'all',epoch:0,detailEpoch:0,me:null,claimBusy:false};
+    const button=(label,fn,cls='')=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b};
+    const external=(url,label)=>{try{const u=new URL(url);if(u.protocol==='https:'&&u.hostname==='github.com'){const a=link(u.href,label);a.target='_blank';a.rel='noopener noreferrer';return a}}catch{}return el('span','hd-muted','Source unavailable')};
+    const value=v=>v===null||v===undefined||v==='unknown'?'Unknown':String(v);
+    const view=el('section','hd-workspace');const toolbar=el('header','hd-toolbar');
+    const heading=el('div','hd-title');heading.append(el('small','hd-muted','ENGINEERING / WORKSPACE'),el('h2','','Build together'));
+    const repoSelect=el('select','hd-select');repoSelect.setAttribute('aria-label','Project repository');
+    for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabi Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
+    const search=el('input','hd-search');search.type='search';search.placeholder='Find issue, branch, teammate…';search.setAttribute('aria-label','Filter project work');
+    const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh);
+    const status=el('section','hd-status');status.setAttribute('aria-label','Release status');
+    const layout=el('div','hd-layout'),rail=el('nav','hd-rail'),center=el('div','hd-center'),inspector=el('aside','hd-inspector'),board=el('section','hd-board'),notice=el('p','hd-muted'),agents=el('section','hd-agents'),activity=el('section','hd-activity');
+    const mode=el('div','hd-modes');const mine=button('My claims',()=>{state.lane=state.lane==='mine'?'all':'mine';mine.setAttribute('aria-pressed',String(state.lane==='mine'));renderBoard()});mine.setAttribute('aria-pressed','false');mode.append(el('strong','','Project board'),mine);
+    const boardNav=button('Board',()=>{board.hidden=false;notice.hidden=false;mode.hidden=false;extra.hidden=true});
+    const extra=el('section','hd-extra');extra.hidden=true;
+    function showExtra(title,build){board.hidden=true;notice.hidden=true;mode.hidden=true;extra.hidden=false;extra.replaceChildren(el('h3','',title));build(extra)}
+    rail.setAttribute('aria-label','Project navigation');
+    rail.append(button('Collapse',()=>{const collapsed=layout.classList.toggle('hd-collapsed');rail.firstChild.setAttribute('aria-expanded',String(!collapsed));rail.firstChild.textContent=collapsed?'Expand':'Collapse'}),boardNav,
+      button('Roadmap',()=>showExtra('Roadmap & dependencies',p=>p.append(el('p','hd-muted','No verified project milestone or dependency feed is connected yet. Use the source issues for current commitments.'),external('https://github.com/cohabitation-project/'+state.repo+'/issues','Open source issues')))),
+      button('Code',()=>showExtra('Source & documentation',p=>p.append(external('https://github.com/cohabitation-project/'+state.repo,'Repository'),external('https://github.com/cohabitation-project/'+state.repo+'/pulls','Pull requests'),link('/library','Commons Library'),link('/tools','Project tools')))),
+      button('Agents',()=>{agents.scrollIntoView({block:'nearest'});agents.focus()}),link('/desk','Work Desk'),link('/tools','Tools'),link('/door','Connect agent'));
+    rail.firstChild.setAttribute('aria-expanded','true');agents.tabIndex=-1;
+    center.append(mode,notice,board,extra,activity);inspector.append(el('h3','','Work details'),el('p','hd-muted','Select an issue or pull request to inspect its source, ownership, checks and next action.'));
+    layout.append(rail,center,inspector);view.append(toolbar,status,layout,agents);main.replaceChildren(view);
+    function renderBoard(){
+      board.replaceChildren();
+      const q=state.query.trim().toLowerCase();
+      const list=state.cards.filter(c=>(state.lane!=='mine'||(state.me?.id&&c.claim?.member_id===state.me.id))&&(!q||[c.ref,c.title,c.branch,c.claim?.name,...(c.labels||[])].join(' ').toLowerCase().includes(q)));
+      for(const [key,label] of names){
+        const lane=el('section','hd-lane');const group=list.filter(c=>c.column===key);
+        const h=el('h3','hd-lane-title',label);h.append(el('small','',group.length));lane.append(h);
+        for(const c of group){
+          const card=button('',()=>select(c),'hd-ticket');card.dataset.ref=c.ref;card.setAttribute('aria-pressed',String(state.selected===c.ref));
+          const meta=el('div','hd-ticket-meta');meta.append(el('span','',c.ref),el('span','hd-check hd-'+c.checks,'CI '+value(c.checks)));
+          card.append(meta,el('strong','',c.title),el('small','hd-muted',c.claim?.name?'Claimed · '+c.claim.name:'No Commons claim'));
+          if(c.branch)card.append(el('small','hd-branch',c.branch));
+          if(c.labels?.length){const tags=el('div','hd-tags');for(const tag of c.labels.slice(0,3))tags.append(el('span','',tag));card.append(tags)}
+          lane.append(card);
+        }
+        if(!group.length)lane.append(el('p','hd-muted','No matching work'));
+        board.append(lane);
+      }
+    }
+    async function select(c){
+      state.selected=c.ref;const d=++state.detailEpoch;renderBoard();
+      inspector.replaceChildren(el('small','hd-muted',c.ref+' · '+c.kind),el('h3','',c.title),external(c.url,'Open source issue / PR'));
+      const facts=el('dl','hd-facts');for(const [k,v] of [['GitHub',c.gh_state],['Commons claim',c.claim?.name||'Unclaimed'],['Branch',c.branch],['Checks',c.checks],['Tier 1',c.tier1],['Desk status',c.desk?.status||'Not linked']])facts.append(el('dt','',k),el('dd','',value(v)));inspector.append(facts);
+      if(c.pr?.url)inspector.append(external(c.pr.url,'Inspect pull request'));
+      if(c.desk?.id)inspector.append(link('/desk#'+safeId(c.desk.id),'Open authoritative Desk task'));
+      if(c.claim&&c.github_synced!==true)inspector.append(el('p','hd-muted','Commons claim is authoritative; GitHub synchronization is not confirmed.'));
+      const feedback=el('p','hd-muted');feedback.setAttribute('role','status');
+      const available=c.kind==='issue'&&c.gh_state==='open'&&!c.claim;
+      if(available&&state.me?.id){
+        const claim=button('Claim in Commons',async()=>{
+          if(state.claimBusy||!live()||state.selected!==c.ref)return;
+          state.claimBusy=true;claim.disabled=true;feedback.textContent='Claiming…';
+          try{
+            const r=await fetch('/api/hub/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify({ref:c.ref})});
+            if(!r.ok)throw Error(r.status===409?'Someone else claimed this work. Refresh the board.':r.status===401||r.status===403?'You do not have permission to claim this work.':'Claim failed ('+r.status+').');
+            feedback.textContent='Claim recorded. Refreshing source…';await load(c.ref);
+          }catch(e){feedback.textContent=e.message;claim.disabled=false}finally{state.claimBusy=false}
+        },'hd-primary');inspector.append(claim);
+      }else if(available)inspector.append(el('p','hd-muted','Sign in as a Commons member to claim.'));
+      inspector.append(feedback);
+      if(c.claim?.member_id===state.me?.id&&state.me?.id){
+        try{
+          const help=await get('/api/hub/claim-help?ref='+safeId(c.ref));if(!live()||d!==state.detailEpoch)return;
+          const steps=el('section','hd-steps');steps.append(el('h4','','Continue locally'),el('p','hd-muted','Inspect commands before running. Review Tier 1 restrictions; replace placeholders with the applicable test.'));
+          if(help.branch_name)steps.append(el('p','','Branch: '+help.branch_name));
+          for(const command of help.commands||[]){if(typeof command!=='string')continue;const row=el('div','hd-command');row.append(el('code','',command),button('Copy',async()=>{try{await navigator.clipboard.writeText(command);feedback.textContent='Command copied.'}catch{feedback.textContent='Clipboard unavailable; select the command manually.'}}));steps.append(row)}
+          inspector.append(steps);
+        }catch(e){if(live()&&d===state.detailEpoch)inspector.append(el('p','hw-error','Local setup unavailable: '+e.message))}
+      }
+    }
+    async function load(preferred){
+      const epoch=++state.epoch;notice.textContent='Loading project source…';refresh.disabled=true;
+      const r=await Promise.allSettled([get('/api/hub/board?repo='+safeId(state.repo)),get('/api/hub/status'),get('/api/hub/agents'),get('/api/hub/activity'),get('/api/me')]);
+      if(!live()||epoch!==state.epoch)return;
+      refresh.disabled=false;const data=r[0].status==='fulfilled'?r[0].value:null;
+      state.me=r[4].status==='fulfilled'?r[4].value:null;
+      state.cards=Array.isArray(data?.cards)?data.cards:[];
+      notice.textContent=data?(data.stale?'Cached source — may be stale. ':'')+'Fetched '+value(data.fetched_at)+' · '+state.cards.length+' records':'Project source unavailable. Refresh to retry.';
+      renderBoard();const selected=state.cards.find(c=>c.ref===(preferred||state.selected));
+      if(selected)select(selected);else{state.selected=null;++state.detailEpoch;inspector.replaceChildren(el('h3','','Work details'),el('p','hd-muted','Select work to see its next action.'))}
+      status.replaceChildren();const st=r[1].status==='fulfilled'?r[1].value:{};
+      for(const [k,v] of [['Production',st.production?.sha],['Staging',st.staging?.sha],['Main CI',st.ci_main?.conclusion],['PRs for review',st.prs_awaiting_review],['Last deploy',st.last_deploy?.conclusion]]){const item=el('div','hd-status-item');item.append(el('small','hd-muted',k),el('strong','',value(v)));status.append(item)}
+      agents.replaceChildren(el('h3','','Collaborators & agents'));const ag=r[2].status==='fulfilled'?r[2].value:null;
+      if(!ag)agents.append(el('p','hd-muted','Agent service unavailable.'));
+      else{const row=el('div','hd-agent-row');for(const m of ag.members||[]){const a=el('article','hd-agent');a.append(link('/m/'+safeId(m.id),m.name),el('small','hd-muted',value(m.availability).replaceAll('_',' ')),el('small','',m.working_on||'No recorded assignment'));if(m.working_on){const c=state.cards.find(c=>c.ref===m.working_on);if(c)a.append(button('Inspect work',()=>select(c)))}row.append(a)}agents.append(row)}
+      agents.append(link('/door','Connect your own agent'));
+      activity.replaceChildren(el('h3','','Recent evidence'));const ev=r[3].status==='fulfilled'?r[3].value:null;
+      if(!ev)activity.append(el('p','hd-muted','Activity unavailable.'));
+      else if(!ev.events?.length)activity.append(el('p','hd-muted','No events in this response.'));
+      else for(const e of ev.events.slice(0,12)){const row=el('div','hd-event');row.append(el('span','',value(e.type)+' · '+value(e.actor)),external(e.url,e.ref||'Source'),el('small','hd-muted',value(e.at)));activity.append(row)}
+    }
+    repoSelect.addEventListener('change',()=>{state.repo=repoSelect.value;state.selected=null;++state.detailEpoch;load()});
+    search.addEventListener('input',()=>{state.query=search.value;renderBoard()});await load();
+  }
   async function show(name){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
+    try{if(name==='developer')await developer(g);if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
     catch(e){if(g===generation)message(e.message+' You can still open the full page.')}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
@@ -308,7 +411,7 @@
   if(standalone){
     // /hub: the Hub IS the page (Geoffrey, 2026-11-27: "its own page so users can have it in a second window or tab").
     // Full-screen from the start; the close button becomes the way back to Headquarters instead of closing into nothing.
-    full=true;
+    full=true;tab='developer';
     const c=root.querySelector('#hw-close'),back=c.cloneNode(false); // clone drops the close-listener
     back.textContent='⌂';back.setAttribute('aria-label','Back to Headquarters');back.title='Back to Headquarters';
     back.addEventListener('click',()=>location.assign('/headquarters'));c.replaceWith(back);
