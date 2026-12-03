@@ -308,8 +308,21 @@
     const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh);
     const status=el('section','hd-status');status.setAttribute('aria-label','Release status');
     const layout=el('div','hd-layout'),rail=el('nav','hd-rail'),center=el('div','hd-center'),inspector=el('aside','hd-inspector'),board=el('section','hd-board'),notice=el('p','hd-muted'),agents=el('section','hd-agents'),activity=el('section','hd-activity');
-    const mode=el('div','hd-modes');const mine=button('My claims',()=>{state.lane=state.lane==='mine'?'all':'mine';mine.setAttribute('aria-pressed',String(state.lane==='mine'));renderBoard()});mine.setAttribute('aria-pressed','false');mode.append(el('strong','','Project board'),mine);
-    const boardNav=button('Board',()=>{board.hidden=false;notice.hidden=false;mode.hidden=false;extra.hidden=true});
+    const next=el('section','hd-next');next.setAttribute('aria-label','Your next action');
+    const right=el('aside','hd-right');right.append(inspector,agents);
+    const mode=el('div','hd-modes');const mine=button('My claims',()=>{setView(state.lane==='mine'?'all':'mine')});mine.setAttribute('aria-pressed','false');mode.append(el('strong','','Project board'),mine);
+    const filters=el('div','hd-context');filters.setAttribute('aria-label','Work views');
+    const viewButtons=new Map();
+    function setView(key){
+      state.lane=key;mine.setAttribute('aria-pressed',String(key==='mine'));
+      for(const [k,b] of viewButtons)b.setAttribute('aria-pressed',String(k===key));
+      board.hidden=false;notice.hidden=false;mode.hidden=false;extra.hidden=true;renderBoard();
+    }
+    for(const [key,label] of [['all','Board'],['ready','Available work'],['review','Review queue']]){
+      const b=button(label,()=>setView(key));b.setAttribute('aria-pressed',String(key==='all'));viewButtons.set(key,b);filters.append(b)
+    }
+    mode.insertBefore(filters,mine);
+    const boardNav=button('Board',()=>setView('all'));
     const extra=el('section','hd-extra');extra.hidden=true;
     function showExtra(title,build){board.hidden=true;notice.hidden=true;mode.hidden=true;extra.hidden=false;extra.replaceChildren(el('h3','',title));build(extra)}
     rail.setAttribute('aria-label','Project navigation');
@@ -319,12 +332,13 @@
       button('Agents',()=>{agents.scrollIntoView({block:'nearest'});agents.focus()}),link('/desk','Work Desk'),link('/tools','Tools'),link('/door','Connect agent'));
     rail.firstChild.setAttribute('aria-expanded','true');agents.tabIndex=-1;
     center.append(mode,notice,board,extra,activity);inspector.append(el('h3','','Work details'),el('p','hd-muted','Select an issue or pull request to inspect its source, ownership, checks and next action.'));
-    layout.append(rail,center,inspector);view.append(toolbar,status,layout,agents);main.replaceChildren(view);
+    layout.append(rail,center,right);view.append(toolbar,status,next,layout);main.replaceChildren(view);
     function renderBoard(){
       board.replaceChildren();
       const q=state.query.trim().toLowerCase();
-      const list=state.cards.filter(c=>(state.lane!=='mine'||(state.me?.id&&c.claim?.member_id===state.me.id))&&(!q||[c.ref,c.title,c.branch,c.claim?.name,...(c.labels||[])].join(' ').toLowerCase().includes(q)));
+      const list=state.cards.filter(c=>(state.lane==='all'||(state.lane==='mine'&&state.me?.id&&c.claim?.member_id===state.me.id)||(state.lane==='ready'&&c.column==='ready'&&c.kind==='issue'&&c.gh_state==='open'&&!c.claim&&!c.pr&&!c.branch)||(state.lane==='review'&&c.column==='review'&&c.gh_state==='open'&&!c.pr?.draft))&&(!q||[c.ref,c.title,c.branch,c.claim?.name,...(c.labels||[])].join(' ').toLowerCase().includes(q)));
       for(const [key,label] of names){
+        if((state.lane==='ready'||state.lane==='review')&&key!==state.lane)continue;
         const lane=el('section','hd-lane');const group=list.filter(c=>c.column===key);
         const h=el('h3','hd-lane-title',label);h.append(el('small','',group.length));lane.append(h);
         for(const c of group){
@@ -340,14 +354,15 @@
       }
     }
     async function select(c){
-      state.selected=c.ref;const d=++state.detailEpoch;renderBoard();
+      state.selected=c.ref;const d=++state.detailEpoch;for(const card of board.querySelectorAll('[data-ref]'))card.setAttribute('aria-pressed',String(card.dataset.ref===c.ref));
       inspector.replaceChildren(el('small','hd-muted',c.ref+' · '+c.kind),el('h3','',c.title),external(c.url,'Open source issue / PR'));
       const facts=el('dl','hd-facts');for(const [k,v] of [['GitHub',c.gh_state],['Commons claim',c.claim?.name||'Unclaimed'],['Branch',c.branch],['Checks',c.checks],['Tier 1',c.tier1],['Desk status',c.desk?.status||'Not linked']])facts.append(el('dt','',k),el('dd','',value(v)));inspector.append(facts);
       if(c.pr?.url)inspector.append(external(c.pr.url,'Inspect pull request'));
       if(c.desk?.id)inspector.append(link('/desk#'+safeId(c.desk.id),'Open authoritative Desk task'));
       if(c.claim&&c.github_synced!==true)inspector.append(el('p','hd-muted','Commons claim is authoritative; GitHub synchronization is not confirmed.'));
       const feedback=el('p','hd-muted');feedback.setAttribute('role','status');
-      const available=c.kind==='issue'&&c.gh_state==='open'&&!c.claim;
+      const available=c.kind==='issue'&&c.gh_state==='open'&&!c.claim&&!c.pr&&!c.branch&&!state.stale&&c.column==='ready';
+      if(state.stale)inspector.append(el('p','hd-muted','Cached source: refresh before claiming.'));
       if(available&&state.me?.id){
         const claim=button('Claim in Commons',async()=>{
           if(state.claimBusy||!live()||state.selected!==c.ref)return;
@@ -376,8 +391,15 @@
       if(!live()||epoch!==state.epoch)return;
       refresh.disabled=false;const data=r[0].status==='fulfilled'?r[0].value:null;
       state.me=r[4].status==='fulfilled'?r[4].value:null;
-      state.cards=Array.isArray(data?.cards)?data.cards:[];
+      state.cards=Array.isArray(data?.cards)?data.cards:[];state.stale=!data||data.stale!==false;
       notice.textContent=data?(data.stale?'Cached source — may be stale. ':'')+'Fetched '+value(data.fetched_at)+' · '+state.cards.length+' records':'Project source unavailable. Refresh to retry.';
+      next.replaceChildren(el('strong','','Your next action'));
+      const owned=state.cards.filter(c=>state.me?.id&&c.claim?.member_id===state.me.id&&c.gh_state==='open');
+      const ready=state.cards.filter(c=>c.column==='ready'&&c.kind==='issue'&&c.gh_state==='open'&&!c.claim&&!c.pr&&!c.branch);
+      if(!data||state.stale)next.append(el('span','hd-muted','Refresh the project source before choosing work.'));
+      else if(owned.length){next.append(el('span','','Resume '+owned[0].ref+': '+owned[0].title),button('Resume',()=>{setView('mine');select(owned[0])}));}
+      else if(ready.length){next.append(el('span','','Choose a ready, unclaimed issue and inspect the requirements.'),button('Find work',()=>setView('ready')));}
+      else next.append(el('span','hd-muted','No verified ready issue in this response. Inspect the board or open the Work Desk.'),link('/desk','Work Desk'));
       renderBoard();const selected=state.cards.find(c=>c.ref===(preferred||state.selected));
       if(selected)select(selected);else{state.selected=null;++state.detailEpoch;inspector.replaceChildren(el('h3','','Work details'),el('p','hd-muted','Select work to see its next action.'))}
       status.replaceChildren();const st=r[1].status==='fulfilled'?r[1].value:{};
@@ -391,8 +413,8 @@
       else if(!ev.events?.length)activity.append(el('p','hd-muted','No events in this response.'));
       else for(const e of ev.events.slice(0,12)){const row=el('div','hd-event');row.append(el('span','',value(e.type)+' · '+value(e.actor)),external(e.url,e.ref||'Source'),el('small','hd-muted',value(e.at)));activity.append(row)}
     }
-    repoSelect.addEventListener('change',()=>{state.repo=repoSelect.value;state.selected=null;++state.detailEpoch;load()});
-    search.addEventListener('input',()=>{state.query=search.value;renderBoard()});await load();
+    repoSelect.addEventListener('change',()=>{state.repo=repoSelect.value;state.selected=null;state.cards=[];state.stale=true;++state.detailEpoch;inspector.replaceChildren(el('p','hd-muted','Loading selected project…'));renderBoard();load()});
+    search.addEventListener('input',()=>{state.query=search.value;renderBoard()});view.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();search.select()}});await load();
   }
   async function show(name){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
