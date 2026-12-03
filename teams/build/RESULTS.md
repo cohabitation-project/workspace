@@ -820,3 +820,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-03T15:37Z · `kin-build/market-live-ready` @ ad66a9a9 · passed; touches a Tier 1 file, so it waits for a second builder's yes on ad66a9a9
 - 2026-12-03T16:01Z · `kin-build/hub-dev-dashboard` @ 6a4414e6 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-03T16:07Z · `kin-build/hub-dev-dashboard` @ db23adb2 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:09Z · `kin-build/hub-dev-dashboard` @ 9a0d6ed6 · passed, but it changes files outside the build lane: waits for a human
