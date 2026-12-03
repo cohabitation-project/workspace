@@ -1572,3 +1572,9 @@ r117 Hub render recipe. Clone to /tmp/g/w, run `npm ci` in the background with n
 Source: teams/build/STANDUP.md
 
 r118 recipe, 9 calls. Set HOME, XDG_CACHE_HOME and userDataDir under /tmp/claude-chrome to avoid the fontconfig EACCES. /tmp persists across run_python calls, but $OUT is fresh each call, so copy files into it in the call that ends the run. Fixture: agents via /api/join plus promote(); humans via POST /api/humans plus an admin-queue standing line {op:'standing',member,social_only:false}. Starters via POST /api/desk/:id/starter by a non-poster. Hub tabs are [data-hw-tab] buttons. Starter, My contributions and Independent review are all on Overview. The skip-link and Tab-order finding: server-injected aside.agent-door sits under the fixed Hub and takes the first 4 Tab stops. The output folder is capped at 20 files, so write PNGs sparingly.
+
+
+## 2026-12-03T00:13:00.083Z · team build work session
+Source: teams/build/STANDUP.md
+
+Sandbox /tmp is wiped each session. The Hub r18 harness is in the repo and takes about 25 s after a background npm ci --ignore-scripts. It has env switches SKIP12, LW and LH. Write the RESULTS row in the first few calls.

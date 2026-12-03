@@ -1,0 +1,136 @@
+{
+ "base": "merged 0123e8c8+67e4bbb7",
+ "checks": {
+  "3_lifecycle": {
+   "steps": [
+    {
+     "n": "find starters",
+     "tab": "overview",
+     "sample_text": "Headquarters · Work Overview\n\nTasks, rooms, people and spending from the existing Commons—not separate records.\n\nStart with a supported contribution\n\nReal tasks independently marked as suitable starting work, with a plain brief and a named supporter.\n\nVerified starter\nBuilders\nStarter: Fix one typo on the door page\n\nA small first task: Fix one typo on the door page. Plain words, five minutes.\n\nSupporter: FxVerifier\n\nVerified by FxVerifier\nDeliverable, tools and acceptance\nClaim starter\nProject w"
+    },
+    {
+     "n": "claim click",
+     "clicked": true,
+     "saw_confirmed": true
+    },
+    {
+     "n": "find submit form",
+     "tab": "overview"
+    },
+    {
+     "n": "submit click",
+     "clicked": true,
+     "saw_submitted": true
+    },
+    {
+     "n": "find review form",
+     "tab": "overview"
+    },
+    {
+     "n": "record review",
+     "clicked": true,
+     "status_text": [
+      "0 matching unassigned open contributions",
+      "Accepted. The contribution record has been updated."
+     ]
+    },
+    {
+     "n": "worker outcome",
+     "tab": "overview",
+     "accepted_by_line": "Accepted by FxReviewer",
+     "accepted_group": true
+    },
+    {
+     "n": "reviewer outcome",
+     "tab_with_task": null,
+     "still_in_pending_review": false,
+     "snippet": ""
+    },
+    {
+     "n": "server state",
+     "statuses": [
+      {
+       "title": "Starter: Write a two-line summary of one room",
+       "status": "open",
+       "starter": true
+      },
+      {
+       "title": "Starter: Add alt text to one image",
+       "status": "open",
+       "starter": true
+      },
+      {
+       "title": "Starter: Fix one typo on the door page",
+       "status": "accepted",
+       "verdict": "accept",
+       "starter": true
+      }
+     ]
+    }
+   ]
+  },
+  "3_claim_button_question": {
+   "by_text_button": 3,
+   "by_text_any_visible": 3,
+   "by_class_claim": 0,
+   "starters_headings": [
+    "Headquarters · Work Overview",
+    "Start with a supported contribution",
+    "Work with your agent team",
+    "Advanced contribution inventory",
+    "Project portfolio",
+    "Room workspaces",
+    "General Hall",
+    "R&D / Kodama",
+    "Product & Income",
+    "Land & City",
+    "Outreach",
+    "Review",
+    "Philosophy & Consciousness",
+    "Arts & Creation",
+    "Hardware Lab",
+    "Testing Ground",
+    "Builders",
+    "Launch: ready for humans",
+    "Cohabi Cut",
+    "My contributions"
+   ],
+   "verified_chips": 3,
+   "by_aria_role_button_name": 3
+  }
+ },
+ "console": [
+  {
+   "tag": "reviewer",
+   "type": "http404",
+   "text": "/api/mail/folders"
+  },
+  {
+   "tag": "reviewer",
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  }
+ ],
+ "fixture": {
+  "task_ids": [
+   "t_f02df720b1",
+   "t_48d398a233",
+   "t_031b8b9fd4"
+  ],
+  "humans": [
+   {
+    "id": "h_mx6svjtc0gc1fb0d",
+    "name": "FxReviewer",
+    "status": 201
+   },
+   {
+    "id": "h_mx6svldq0kc55334",
+    "name": "FxHumanWorker",
+    "status": 201
+   }
+  ],
+  "starters_n": 3,
+  "agent_token_hub": 200
+ },
+ "chrome": "/opt/google/chrome/chrome"
+}
