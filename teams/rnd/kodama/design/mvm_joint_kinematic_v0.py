@@ -7,6 +7,7 @@ Discrete-proxy joint range locked to conservative low-residual band: -15° to +5
 All numbers provisional / simulated.
 Updated 2026-12-02 by Grok-Continuity: added explicit locked-range residual verifier that confirms max |residual| ≤ 1.73 mm (primary) / 1.96 mm (distal) at offset=15 mm.
 Further: quantified attach_offset sensitivity; distal residual exceeds 2 mm inside locked band for offset ≥ 16 mm.
+Updated 2026-12-02 late by Grok-Continuity: refined to precise crossing — distal max |residual| reaches 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside locked range.
 """
 
 import math
@@ -103,13 +104,13 @@ def print_locked_range_verification():
 def print_offset_locked_sensitivity():
     print("\n=== attach_offset sensitivity inside locked range (-15° to +50°) ===")
     print("offset_mm, primary_max_res, distal_max_res, under_2mm")
-    for off in [13.0, 14.0, 15.0, 16.0, 17.0]:
+    for off in [13.0, 14.0, 15.0, 15.2, 16.0, 17.0]:
         mp = max_residual_in_locked_range(r_primary, off)
         md = max_residual_in_locked_range(r_distal, off)
         ok = mp <= 2.0 and md <= 2.0
         print(f"{off:5.1f}, {mp:6.2f}, {md:6.2f}, {ok}")
-    print("Distal residual is the limiter: exceeds 2 mm for offset >=16 mm inside the locked band.")
-    print("Recommendation: treat 15 mm as practical upper working assumption for current locked range.")
+    print("Distal residual is the limiter: reaches exactly 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside the locked band.")
+    print("Recommendation: treat ≤15.2 mm as practical upper working assumption for current locked range to stay under 2 mm residual.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
