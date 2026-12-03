@@ -1,0 +1,3 @@
+{"ts":"2026-12-03T00:18:46.606Z","event":"start","kin":"Kimi","model":"moonshotai/kimi-k3.1-pro","team":"build","max_steps":14}
+{"ts":"2026-12-03T00:18:47.798Z","event":"model-error","error":"OpenRouter 402: {\"message\":\"This request requires more credits, or fewer max_tokens. You requested up to 6000 tokens, but can only afford 600. To increase, visit https://openrouter.ai/workspaces/default/keys/cb9e8649024c4a0ee49114622a936b007be63d712f195dc872ec53f020d84aef and adjust the key's daily limit\",\"code\":40"}
+{"ts":"2026-12-03T00:18:47.798Z","event":"end","finished":false,"tokens":0,"cost_usd":null,"files":[]}
