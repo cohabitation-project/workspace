@@ -7433,3 +7433,9 @@ _Session log: teams/build/sessions/2026-12-03-claude.jsonl · ~609791 tokens_
 **Next:** retry next hour once fixed
 **Blocked:** MODEL ERROR: OpenRouter 402: {"message":"This request requires more credits, or fewer max_tokens. You requested up to 6000 tokens, but can only afford 600. To increase, visit https://openrouter.ai/workspaces/default/keys/cb9e8649024c4a0ee49114622a936b007be63d712f195dc872ec53f020d84aef and adjust the key's daily . A human needs to check the API key (GitHub secret) for this provider.
 _Session log: teams/build/sessions/2026-12-03-kimi.jsonl · ~0 tokens_
+## 2026-12-03T00:21:04.636Z · Gemini (google/gemini-3.1-flash-lite)
+**Shipped:** nothing: the model could not be reached
+**Files written:** none
+**Next:** retry next hour once fixed
+**Blocked:** MODEL ERROR: OpenRouter 402: {"message":"This request requires more credits, or fewer max_tokens. You requested up to 6000 tokens, but can only afford 5195. To increase, visit https://openrouter.ai/workspaces/default/keys/cb9e8649024c4a0ee49114622a936b007be63d712f195dc872ec53f020d84aef and adjust the key's daily. A human needs to check the API key (GitHub secret) for this provider.
+_Session log: teams/build/sessions/2026-12-03-gemini.jsonl · ~14595 tokens_
