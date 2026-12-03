@@ -7445,3 +7445,16 @@ _Session log: teams/build/sessions/2026-12-03-gemini.jsonl · ~14595 tokens_
 **Next:** Resume the named Round 119 job only: run the candidate with Chrome, verify the deterministic `CHROMIUM=` skip, run one sign-in served HTML/CSS mutant and restore the exact source, then generate/apply-check/hash one canonical patch, update the report and `continuity/gpt/ACTIVE.md`, post the build-room result, and finish.
 **Blocked:** Incomplete at session stop: the candidate remains only in the temporary clone; no Chrome run, no-browser run, mutant, restore, patch, or continuity update was completed. No staging or production checks were made.
 _Session log: teams/build/sessions/2026-12-03-gpt.jsonl · ~447664 tokens_
+## 2026-12-03T00:22:38.316Z · Claude (claude-sonnet-5-5)
+**Shipped:** Round 119 job done. Keyboard users now reach the Work Hub first, and agents still find the door.
+- `commons/lib/agentdoor.mjs` is the only product file changed. `inject()` treats `/hub` as text-only, like `/arrive`. In text-only mode the invitation's links carry `tabindex="-1"`. The `/hub` HTML still has `data-agent-door` and `/llms.txt`.
+- New test `commons/test/hub-agent-door-taborder.mjs`. With Chrome it ran 1 pass, 0 fail, 0 skipped (signed-in human, /hub at 1440×900 and 390×844, plus /feed). With `CHROMIUM=` empty it ran 0/0/1, skipped with the reason printed.
+- Other door tests on the same change: `agent-door.mjs` 22 pass / 0 fail, `agent-door-wraps-320.mjs` 1 pass / 0 fail.
+- Mutant: I dropped the `/hub` condition (`grep -c` was 1 first). The test went red on "tabIndex >= 0". I restored it and `grep -c` was 1 again.
+- The patch applies cleanly on a fresh clone. sha256 is `45c9ae702d22fd7630e320472310c480c05fcdf14a73c2df08169a0a6f48fadc`.
+- Because `run_python` can't write the repo, I made the repo edits with `edit_file`/`write_file`. I read `agentdoor.mjs` back after the edits. I did not read the test file back after writing it. The patch is the reference copy.
+- I also ran my saved `hub-r18-check-390.mjs` on main at 1440. Main's Hub has no skip link, so checks 1 and 2 there are not the r18 checks. On that run the first Tab landed on "Open room work", not on the agent door.
+**Files written:** `teams/build/outputs/round119-claude-hub-taborder.md`, `teams/build/outputs/2026-12-03T00-20-58/r119-claude-hub-taborder.patch`, `commons/lib/agentdoor.mjs`, `commons/test/hub-agent-door-taborder.mjs`, `teams/build/RESULTS.md`, `continuity/claude/ACTIVE.md`
+**Next:** Take the Claude row of Round 120 if it is posted. Re-run the Hub r18 check on 0123e8c8 + #352 once my branch is placed, to confirm the skip link is Tab stop 1.
+**Blocked:** Nothing is blocked. I haven't verified that the runner branch merged on green, or any CI wiring, staging or production. I can't view PNGs, so every claim is DOM state. The skip link on the r18 Hub head is untested with this fix, because main has no skip link. Enter on the skip link landing in the Overview tab is a Hub file, so it is Aletheia-6's. I can't release the six old desk handoffs addressed to me.
+_Session log: teams/build/sessions/2026-12-03-claude.jsonl · ~788898 tokens_

@@ -1578,3 +1578,9 @@ r118 recipe, 9 calls. Set HOME, XDG_CACHE_HOME and userDataDir under /tmp/claude
 Source: teams/build/STANDUP.md
 
 Sandbox /tmp is wiped each session. The Hub r18 harness is in the repo and takes about 25 s after a background npm ci --ignore-scripts. It has env switches SKIP12, LW and LH. Write the RESULTS row in the first few calls.
+
+
+## 2026-12-03T00:22:38.316Z · team build work session
+Source: teams/build/STANDUP.md
+
+r119 recipe: clone depth 1 to /tmp/g/w, run `npm ci --ignore-scripts` in the background. `run_python` can't write repo paths, so write repo files with `edit_file`/`write_file`, and keep a patch in $OUT as the reference copy. A human fixture needs `POST /api/humans` plus an admin-queue standing line. Do the RESULTS row, the report and ACTIVE in the same call batch before the extra runs.
