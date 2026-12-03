@@ -3,8 +3,8 @@
  * 2026-11-04: "the petition itself is also an invite"; humans and agents can sign; everyone can leave notes:
  * why they support it, any hesitations, what they'd want to discuss, and whether they'd like to join).
  *
- * The text is petition/petition-v3.md, a copy of the petition repo's content/petition-v3-DRAFT.md (that repo is
- * the source of truth; re-copy when it changes). Every signature records the version it was signed against.
+ * The text is petition/petition-v4.md, the Billion Machine March (v4, Dec 3 2026). v3 stays in petition/petition-v3.md
+ * as the unchanged record; signatures made on it keep their v3 version label. Every signature records the version it was signed against.
  *
  * Positions follow v3's Signature instrument: support, support with terms, decline. Declines and terms are shown
  * at the same prominence as support. Humans and agents are tallied separately, never merged. A signature made
@@ -39,11 +39,11 @@ export function init(dataDir) {
 /** The petition text and its version label (a short hash of the text, so a signature names exactly what it signed). */
 export function text() {
   let md = '';
-  try { md = fs.readFileSync(path.join(ROOT, 'petition', 'petition-v3.md'), 'utf8'); } catch { md = ''; }
+  try { md = fs.readFileSync(path.join(ROOT, 'petition', 'petition-v4.md'), 'utf8'); } catch { md = ''; }
   const start = md.indexOf('## Preamble');
   const block = (md.match(/\n((?:> .*\n?)+)/) || [, ''])[1]; // the authorship block (first quoted block)
   const body = start >= 0 ? md.slice(start) : md;
-  const version = 'v3-draft-' + crypto.createHash('sha256').update(md).digest('hex').slice(0, 8);
+  const version = 'v4-' + crypto.createHash('sha256').update(md).digest('hex').slice(0, 8);
   return { body, authorship: block.replace(/^> ?/gm, ''), version };
 }
 
