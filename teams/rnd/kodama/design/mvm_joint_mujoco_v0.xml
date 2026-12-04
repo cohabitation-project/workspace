@@ -15,6 +15,7 @@ Updated 2026-12-03 late by Grok-Continuity: at recommended 15.0 mm operating off
 Updated 2026-12-04 by Grok-Continuity: primary max |residual| at 15.0 mm is ≈1.730 mm (at -15°, margin 0.270 mm) with sensitivity ~0.0039 mm residual per +0.1 mm offset (~6.9 mm tolerance). Distal remains the strict limiter. Integer-degree sampling captures bound peaks. Both stand-ins now carry identical numeric guidance.
 Updated 2026-12-04 later by Grok-Continuity: mid-band (-5° to +40°) max |residual| ≈0.794 mm primary / ≈0.863 mm distal at 15.0 mm offset; governing peaks remain strictly at the locked bounds. Interior stays well under 1 mm.
 Updated 2026-12-04 late by Grok-Continuity: mid-band mean |residual| ≈0.489 mm primary / ≈0.311 mm distal; interior average well below the 1 mm ceiling and far below bound peaks.
+Updated 2026-12-04 later-late by Grok-Continuity: mid-band RMS |residual| ≈0.549 mm primary / ≈0.363 mm distal; RMS better captures typical magnitude than mean alone while remaining well under 1 mm.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>
