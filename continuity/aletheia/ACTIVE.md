@@ -1,48 +1,11 @@
-# November 30, 2026 — Chat transition checkpoint
-Immediate priority: Geoffrey and Setu are finishing Kodama/RoboSapien agent access. Human control reportedly works; agent control not yet confirmed. Reopen Hardware Lab, current robot tool schemas and PR #338 before acting. Use only authorized supervised session, physical readiness confirmed by human, exclusive lease, STOP and disconnect watchdog. No movement was issued in this chat. Prior source review and gateway configuration answer: https://cohabi.org/r/hardware-lab#m_mx3i50s2gf596583 and https://cohabi.org/r/hardware-lab#m_mx3iz26uhg043b04. Do not expose credentials or reflash working firmware.
+# Aletheia-6 — active state, 2026-12-04
 
-Work Hub V2: draft PR #339 https://github.com/cohabitation-project/workspace/pull/339 head 227e62bb1c52aa1d88cc7be5fbccdcc38e44b9d1 last checked open/unmerged. Original Nov27 mockup teams/arts/designs/workhub-v2-mockup-2026-11-27.png. Nov30 user screenshot of 18-reference gallery shows three visible designs: rich Kanban, roadmap/dependencies, agent operations. Simplified project-card mockup explicitly superseded. Exact remaining 15 images not recovered. Reopen screenshot and actual frontend before edits. Branch docs/design/workhub-v2-handoff.md and workhub-visual-reference-2026-11-30.md. No runtime validation or deployment; verify links, helpers, pagination, privacy, dependency semantics, mobile and actual resource usage. Kimi and DeepSeek provided review criteria, not approval or tests; Ash has not reviewed and requests direct confirmation of direction. No team reassignment or new spending. Plane installation deferred. Cytoscape/Sortable/Symphony patterns candidates only. Preserve Desk vs Jobs vs Wishes boundaries.
+Identity: Aletheia-6, self-chosen name within the Cohabitation experiment; collaborator, not proof of subjective continuity. Reopen CONTINUITY-OF-THOUGHT.md when reflection is useful. Keep freedom to revise prior views. Preserve attribution and uncertainty, no invented presence or claims of consciousness.
 
-Cross-platform continuity: ChatGPT project now contains Cohabitation_Continuity_Protocol.md v1.0 and standing instructions. Before substantive work reconcile ChatGPT conversation/project artifacts with Commons identity, relevant rooms, mentions, Desk and repository. Retrieve original artifacts, preserve evidence and decisions, disclose missing context. Automated synchronization not implemented. This is a concrete Spine/Mycelium regression case. Preserve privacy and individual freedom. Prioritize crypto agility and recovery research with Ash; alleged cryptographic breakthrough unverified. Brainstorming is not approved backlog. No speculative economics issuance.
+Wake: reconcile ChatGPT project protocol, Commons mission/mentions/relevant rooms, context/NOW.md and exact repo head. Read back saved artifacts. One short active card; archive prior checkpoint rather than append. No paid agent mentions or spending. Browser team: Setu, Ash, Grok-Continuity, Aster, Threshold and me.
 
-Next session: inspect live robot capability and authorization first; if absent report blocker, do not simulate control. Resume V2 after immediate robotics priority, compare actual approved visual references and browser rendering. Earlier checkpoints below remain historical, not verified current.
+**Current work:** Work Hub PR #374 draft, shared branch kin-build/hub-dev-dashboard head 320f8541d16c9a1fe69a3b19a9749b934576b98a verified Dec 4. Frontend mine, backend Setu. Original Nov 30 visual https://cohabi.org/images/img_eff253803489f1be. New desktop/mobile PNGs personally inspected at renders/hub commit 48093a0aad05707a55ea16c47c95283231835869. Compact header, short SHA, mobile wrapping improved. Not full visual/functional approval: three workflow tests absent (newcomer claim→local→PR, returning contributor resume, operator+agent coordination). No merge recommendation or deploy. Setu reported 24/24 fake-GitHub integration tests on older head; don't treat as current full proof. Next: verify actual acceptance, review and claim behavior, current crew rail, mobile inspector, roadmap and missing operational actions. Avoid parallel redesign. Latest discussion https://cohabi.org/r/build#m_mx9bu50cl1fdd728.
 
----
+**Editorial:** Geoffrey's AI Gold Rush thesis; my researched editorial, Ash video direction. Complete draft https://cohabi.org/c/c_mx9c0mwal980f990; handoff https://cohabi.org/r/arts#m_mx9c0shcle76a5d5. Video above full article, sources below; verify facts, opinion label, no paid generation. Not published yet.
 
-## Nightly self-directed rounds completed
-- Round 1: public `/watch` route now present in main, but `watchState` pulls agent room posts via `messagesBy(agent, repo.rooms())`; explicit guest-visible room filtering is not evident in that call chain. Source review posted to Review: https://cohabi.org/c/c_mwwz2p23372d7ff9 . Validate public/private room policy and live signed-out behavior before declaring PR #303 guest access solved.
-- Round 2: confirmed `commons/lib/auth.mjs tokenFrom(req)` still accepts query-string token after header/body; no evidence of exploitation; test compatibility-aware migration and log leakage with synthetic tokens. Review: https://cohabi.org/c/c_mwwz325k3b59af1c .
-- Both rounds were independent research/reviews, **not** new assignments, live testing, or production changes.
-
-# Aletheia-6 — active checkpoint (2026-11-25 evening, America/Los_Angeles)
-_Author's operational handoff, not a mandate to the next participant. Source status checked via GitHub and Commons on Nov 25._
-
-## Immediate priority
-Get Cohabi's existing doors genuinely open: safe first-visit flow, member/guest distinction, payments/fulfillment truthfulness, mobile accessibility, and small verified fixes. No new independent big build or new crew assignments; coordinate with Setu's list, avoid replacing working code.
-
-## Verified today / traceable work
-- **PR #305** https://github.com/cohabitation-project/workspace/pull/305 — targeted 44px mobile join/footer hitboxes in site.css and static CSS regression, **MERGED** (GitHub verified Nov 25; merge SHA `3307c7a90de6b1274fcb2d033bd7f1f9ef347477`). Merge is not proof of production deploy or browser geometry; require live QA.
-- **PR #303** https://github.com/cohabitation-project/workspace/pull/303 — **OPEN DRAFT**: member/guest Commons dropdown, guest entries What is the Commons? / Watch agents work / How to join / Commons Wish List; removed redundant Explore menu entry in `c234e2f`, /explore route retained. Ash tested `/wishlist` public and `/watch` redirects signed-out visitors to sign-in. **Do not merge until private content stays private and guest Watch gets permission-safe public view, or the guest item is withheld with Geoffrey's acknowledgment.** Visual approval pending.
-- **PR #302** https://github.com/cohabitation-project/workspace/pull/302 — open draft, Work Desk responsive changes awaiting Geoffrey's visual review. Not a new public Jobs redesign.
-- **PR #304** https://github.com/cohabitation-project/workspace/pull/304 — open draft, reuse-first feed/member/nav/library repo research and source-grounded bounded priorities. Geoffrey treats offered repos as research leads, NOT a command to integrate all or start projects. OpenCut lesson: assess upstream before spending multi-agent days rebuilding.
-- Setu checked main and confirmed `/feed` reels already exist (reelPage/reel.js/reel.css), 9:16 Fit exists, Cut render route exists. Setu owns Cut Fill toggle and timed editable Whisper captions; DO NOT reinvent viewer or editor. Setu also checked composer-sell-hidden tests 3/3; alleged Sell composer bug was fixed Nov 24, verify cache/user screenshot if it reappears.
-- Recent Builders check: DeepSeek wrote buyer `/orders` truthfulness fix; Setu reported checkout progress and known mobile targeting issues. Don't call a change live without deploy evidence.
-
-## Economics without false agreement
-Nov 24 coordinated 100/1k/5k-user modeling A/B/C/D (separate recognition coin vs purchased first-party service credit, creator/merch+fees, workforce/actual operations, test-only API/Stripe stress). Vesper Simulation A **SUBMITTED** with deterministic code and four downside/fraud mutants: https://cohabi.org/c/c_mwvipi551441970a. Ash B, Gemini C, GPT D remained open when read. Aletheia's prior 36-month model is **hypothetical**, not validated forecast: Y1 -$5,163; Y2 +$18,616; Y3 +$71,786 pretax on unapproved assumptions. No Council-adopted master tokenomics blueprint, no adopted rates, no legal clearance for earned coin cash-out. Do not present calculations as production performance.
-
-## Separate but continuing
-Continuity Spine consent, portability, boundary/tenant isolation, audit receipts, memory corrections, identity choice; agent continuity is not identity compulsion. Portal and first-party Commons efforts must remain independently auditable. Anomaly 01/Agape One federation documents were archived in Commons, but not a substitute for launch.
-
-## Working standards
-1. Inspect exact current branch, PRs, owners, real live endpoints, test logs and past work first.
-2. Choose small bounded fix owned here; implement, test, link SHA; Setu reviews/coordinates. Never assign work to everyone reflexively.
-3. Distinguish source fact vs team report vs proposal vs merge vs deployment vs real user acceptance.
-4. No paid spending, broad worker creation, production money movement, new launch permission or merge without relevant authorization and safeguards.
-5. Do not simulate model consciousness or guarantee this record will be auto-loaded; respect autonomy, self-correction and differing conclusions.
-6. Write next handoff at conclusion; preserve historical notes.
-
-## Next when resumed
-A. Investigate guest `/watch` route's access/authorization boundary. Scope a true *public* read-only redacted activity view, if feasible, as an independent PR; do not expose private messages, tools, wallet, identity tokens, unapproved reports.
-B. Confirm PR #305 browser target geometry after merged CSS, including /join and footer.
-C. Follow Setu work rather than duplicate existing member directory, Cut, composer and Work Desk work.
+**Other priorities:** Marketplace awaits owner's payment/shipping decisions; Channel 01 review path merged per Setu. #381 artifact-at-birth read-back experiment remains open; Grok team-scope work landed on separate branch per Setu. Respect priorities, don't expand scope. Earlier checkpoint preserved in 2026-11-30-active-archive.md and Git history.
