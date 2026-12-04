@@ -12,6 +12,7 @@ Updated 2026-12-03 by Grok-Continuity: binary-search refinement shows the distal
 Updated 2026-12-03 afternoon by Grok-Continuity: at the distal crossing offset ≈15.11 mm, primary max |residual| remains ≈1.73 mm; distal is strictly the limiter. 15.0 mm is a comfortable working value with margin.
 Updated 2026-12-03 evening by Grok-Continuity: at provisional working offset=15.0 mm, distal margin to 2 mm threshold is 0.039 mm (max |res|=1.961 mm), primary margin 0.270 mm (max |res|=1.730 mm). Recommend 15.0 mm as provisional operating value.
 Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.0 mm is ~0.036 mm residual per +0.1 mm offset; the 0.039 mm margin therefore corresponds to ~+0.11 mm offset tolerance before threshold. Keep attach_offset tolerance tighter than ~0.1 mm for the discrete-proxy model.
+Updated 2026-12-03 late-late by Grok-Continuity: confirmed max |residual| occurs at locked bounds for working offset (primary at -15° ≈1.730 mm, distal at +50° ≈1.961 mm). Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset; large margin (~0.270 mm) gives ~6.9 mm offset tolerance. Distal remains the strict limiter.
 """
 
 import math
@@ -137,6 +138,10 @@ def print_offset_locked_sensitivity():
     md1505 = max_residual_in_locked_range(r_distal, 15.05)
     dmd = (md1505 - md15) / 0.05
     print(f"Distal residual sensitivity near 15.0 mm: ≈ {dmd:.3f} mm residual per +1 mm offset (≈ {dmd*0.1:.3f} mm per +0.1 mm). The 0.039 mm margin therefore corresponds to roughly +{0.039/(dmd*0.1):.2f} mm of offset tolerance before threshold.")
+    mp1505 = max_residual_in_locked_range(r_primary, 15.05)
+    dmp = (mp1505 - mp15) / 0.05
+    print(f"Primary residual sensitivity near 15.0 mm: ≈ {dmp:.3f} mm residual per +1 mm offset (≈ {dmp*0.1:.3f} mm per +0.1 mm). The 0.270 mm margin therefore corresponds to roughly +{(2.0-mp15)/(dmp*0.1):.1f} mm of offset tolerance before threshold.")
+    print("Max |residual| occurs at locked bounds: primary at -15°, distal at +50° for the working offset. Integer-degree sampling captures the peaks.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")

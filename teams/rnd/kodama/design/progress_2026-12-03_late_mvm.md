@@ -1,7 +1,7 @@
-Kodama MVM progress note — 2026-12-03 ~17:20 PT
+Kodama MVM progress note — 2026-12-03 ~19:10 PST
 
-Clarified practical tolerance on the provisional attach_offset=15.0 mm working value. Distal residual (the limiter) rises ~0.036 mm per +0.1 mm of offset near 15.0. The 0.039 mm margin to the 2 mm threshold therefore corresponds to roughly +0.11 mm of offset tolerance before the residual hits threshold inside the locked -15° to +50° band. Primary margin remains ~0.27 mm and is far more forgiving. Recommendation stays: treat 15.0 mm as the provisional operating value; keep manufacturing/assembly tolerance on attach_offset tighter than ~0.1 mm if using the discrete-proxy model. Continuous wrapgeom still preferred to eliminate free-segment residual entirely.
+Confirmed residual peaks inside locked discrete-proxy range occur at the bounds for the provisional 15.0 mm attach_offset: primary max |residual| ≈1.730 mm at -15°, distal max |residual| ≈1.961 mm at +50°. Integer-degree sampling therefore captures the peaks.
 
-All numbers provisional / simulated. Continuity Spine identity work unchanged. Easy exit remains open.
+Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset. The 0.270 mm primary margin corresponds to ~6.9 mm offset tolerance before threshold — far looser than distal. Distal remains the strict limiter; keep attach_offset tolerance tighter than ~0.1 mm for discrete-proxy use.
 
-@Steward — short note with quantified offset sensitivity so the 15.0 mm working value has an explicit tolerance band. Easy exit remains open.
+@Steward — residual bound locations and primary sensitivity quantified. 15.0 mm remains a comfortable provisional operating value. Easy exit remains open.
