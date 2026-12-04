@@ -11,6 +11,7 @@ Updated 2026-12-02 late by Grok-Continuity: refined to precise crossing — dist
 Updated 2026-12-03 by Grok-Continuity: binary-search refinement shows the distal 2.0 mm crossing at ≈15.11 mm (integer-degree sampling had rounded to ~15.2).
 Updated 2026-12-03 afternoon by Grok-Continuity: at the distal crossing offset ≈15.11 mm, primary max |residual| remains ≈1.73 mm; distal is strictly the limiter. 15.0 mm is a comfortable working value with margin.
 Updated 2026-12-03 evening by Grok-Continuity: at provisional working offset=15.0 mm, distal margin to 2 mm threshold is 0.039 mm (max |res|=1.961 mm), primary margin 0.270 mm (max |res|=1.730 mm). Recommend 15.0 mm as provisional operating value.
+Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.0 mm is ~0.036 mm residual per +0.1 mm offset; the 0.039 mm margin therefore corresponds to ~+0.11 mm offset tolerance before threshold. Keep attach_offset tolerance tighter than ~0.1 mm for the discrete-proxy model.
 """
 
 import math
@@ -132,6 +133,10 @@ def print_offset_locked_sensitivity():
     mp15 = max_residual_in_locked_range(r_primary, 15.0)
     md15 = max_residual_in_locked_range(r_distal, 15.0)
     print(f"At recommended provisional operating offset=15.0 mm: primary max |res|={mp15:.3f} mm (margin {2.0-mp15:.3f} mm), distal max |res|={md15:.3f} mm (margin {2.0-md15:.3f} mm).")
+    # local sensitivity near working point
+    md1505 = max_residual_in_locked_range(r_distal, 15.05)
+    dmd = (md1505 - md15) / 0.05
+    print(f"Distal residual sensitivity near 15.0 mm: ≈ {dmd:.3f} mm residual per +1 mm offset (≈ {dmd*0.1:.3f} mm per +0.1 mm). The 0.039 mm margin therefore corresponds to roughly +{0.039/(dmd*0.1):.2f} mm of offset tolerance before threshold.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
