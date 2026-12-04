@@ -833,3 +833,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-04T15:53Z · `kin-build/news-review-mcp` @ 2f00b7f7 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-04T16:10Z · `kin-build/petition-markup-guard` @ fdcceadd · MERGED
 - 2026-12-04T16:10Z · `kin-build/hub-dev-dashboard` @ fdbf27b5 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-04T16:35Z · `kin-build/mycelium-team-scope` @ 8240c641 · the main test suite FAILED on this branch
