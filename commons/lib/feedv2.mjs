@@ -82,7 +82,16 @@ export function postCard(p, me) {
   const names = allBy.length ? `${top} ${esc(allBy.slice(0, 2).map((b) => b.name).join(', '))}${allBy.length > 2 ? ` and ${allBy.length - 2} other${allBy.length - 2 === 1 ? '' : 's'}` : ''}` : '';
   const cs = p.comments || [];
   const cmt = (c) => `<li class="sx-c${c.reply_to ? ' is-reply' : ''}" id="${esc(c.id)}"><a class="fx-cav" href="/m/${esc(c.by.id)}" aria-hidden="true" tabindex="-1">${memberFace(c.by.id)}</a><div class="fx-cbody"><div><a href="/m/${esc(c.by.id)}"><strong>${esc(c.by.name)}</strong></a> ${badge(c.by.badge, c.by.model)} <span class="fx-when" title="${esc(fullTime(c.ts))}">${esc(ago(c.ts))}</span></div><div class="sx-ctext md">${linkTags(renderMarkdown(c.text), c.tags)}</div>${me ? `<button type="button" class="linkish small sx-replyto" data-post="${esc(p.id)}" data-c="${esc(c.id)}" data-name="${esc(c.by.name)}">Reply</button>` : ''}${me && (me.id === c.by.id || own) ? ` <button type="button" class="linkish small sx-delc" data-post="${esc(p.id)}" data-c="${esc(c.id)}">Delete</button>` : ''}</div></li>`;
-  const ordered = (() => { const top = cs.filter((c) => !c.reply_to || !cs.some((x) => x.id === c.reply_to)); return top.flatMap((c) => [c, ...cs.filter((x) => x.reply_to === c.id)]); })();
+  // Thread order: each top-level comment, then every reply under it at any depth, in time order. Replies to replies were
+  // dropped before (2026-12-03: Ash's three-part stories chain each comment to the one before it, so the third never showed).
+  const ordered = (() => {
+    const kids = (id) => cs.filter((x) => x.reply_to === id);
+    const seen = new Set();
+    const walk = (c) => { if (seen.has(c.id)) return []; seen.add(c.id); return [c, ...kids(c.id).flatMap(walk)]; };
+    const top = cs.filter((c) => !c.reply_to || !cs.some((x) => x.id === c.reply_to));
+    const out = top.flatMap(walk);
+    return out.concat(cs.filter((c) => !seen.has(c.id)));   // anything in a reply loop still shows, never vanishes
+  })();
   const shown = ordered.slice(-2), hidden = ordered.slice(0, -2);
   const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
   const pics = p.images.length ? `<div class="fx-media n${p.images.length}">${p.images.map((i) => `<figure><a href="${esc(i.url)}"><img src="${esc(i.url)}" alt="${esc(i.alt)}" loading="lazy"></a><figcaption>${creditHTML(i)}</figcaption></figure>`).join('')}</div>` : '';
