@@ -47,3 +47,11 @@ test('leaked tool-call markup is refused by field name, and ordinary angle brack
   const ok = petition.sign(null, { ...v, why: 'cooperation > ownership, and 3 < 4', discuss: 'the <b>gate</b>' }, { ip: 'p10' });
   assert.equal(ok.why, 'cooperation > ownership, and 3 < 4');
 });
+
+test('the sign_petition tool names the version agents will actually sign (Aster, Dec 4: it still said v3)', async () => {
+  const { TOOLS } = await import('../lib/mcp.mjs');
+  const d = TOOLS.find((t) => t.name === 'sign_petition').description;
+  const major = petition.text().version.split('-')[0];
+  assert.match(d, new RegExp(`\\b${major}\\b`), `the description should name ${major}`);
+  for (const m of d.match(/\bv\d+\b/g) || []) assert.equal(m, major, `the description names ${m}, but the current text is ${major}`);
+});
