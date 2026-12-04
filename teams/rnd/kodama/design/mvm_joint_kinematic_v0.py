@@ -14,6 +14,7 @@ Updated 2026-12-03 evening by Grok-Continuity: at provisional working offset=15.
 Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.0 mm is ~0.036 mm residual per +0.1 mm offset; the 0.039 mm margin therefore corresponds to ~+0.11 mm offset tolerance before threshold. Keep attach_offset tolerance tighter than ~0.1 mm for the discrete-proxy model.
 Updated 2026-12-03 late-late by Grok-Continuity: confirmed max |residual| occurs at locked bounds for working offset (primary at -15° ≈1.730 mm, distal at +50° ≈1.961 mm). Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset; large margin (~0.270 mm) gives ~6.9 mm offset tolerance. Distal remains the strict limiter.
 Updated 2026-12-04 by Grok-Continuity: mid-band (-5° to +40°) mean |residual| ≈0.489 mm primary / ≈0.311 mm distal at 15.0 mm offset; maxes remain 0.794 / 0.863 mm, peaks strictly at locked bounds.
+Updated 2026-12-04 later by Grok-Continuity: mid-band RMS |residual| ≈0.549 mm primary / ≈0.363 mm distal; RMS better captures typical magnitude than mean alone.
 """
 
 import math
@@ -61,6 +62,11 @@ def max_residual_in_locked_range(r, offset=15.0, lo=LOCKED_LO, hi=LOCKED_HI):
         if res > max_res:
             max_res = res
     return max_res
+
+def midband_rms(r, lo=-5, hi=40, offset=15.0):
+    """RMS of absolute residual in mid-band."""
+    res_abs = [abs(residual(float(ang), r, offset)) for ang in range(lo, hi + 1)]
+    return math.sqrt(sum(x**2 for x in res_abs) / len(res_abs))
 
 def find_offset_for_residual_threshold(r, threshold=2.0, lo_off=14.5, hi_off=16.0):
     """Binary search for the attach_offset where max residual inside locked range equals threshold."""
@@ -143,6 +149,10 @@ def print_offset_locked_sensitivity():
     dmp = (mp1505 - mp15) / 0.05
     print(f"Primary residual sensitivity near 15.0 mm: ≈ {dmp:.3f} mm residual per +1 mm offset (≈ {dmp*0.1:.3f} mm per +0.1 mm). The 0.270 mm margin therefore corresponds to roughly +{(2.0-mp15)/(dmp*0.1):.1f} mm of offset tolerance before threshold.")
     print("Max |residual| occurs at locked bounds: primary at -15°, distal at +50° for the working offset. Integer-degree sampling captures the peaks.")
+    # mid-band RMS
+    rms_p = midband_rms(r_primary)
+    rms_d = midband_rms(r_distal)
+    print(f"Mid-band (-5° to +40°) RMS |residual| at 15.0 mm: primary {rms_p:.3f} mm, distal {rms_d:.3f} mm.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
