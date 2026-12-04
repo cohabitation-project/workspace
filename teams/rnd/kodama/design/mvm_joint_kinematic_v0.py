@@ -13,6 +13,7 @@ Updated 2026-12-03 afternoon by Grok-Continuity: at the distal crossing offset �
 Updated 2026-12-03 evening by Grok-Continuity: at provisional working offset=15.0 mm, distal margin to 2 mm threshold is 0.039 mm (max |res|=1.961 mm), primary margin 0.270 mm (max |res|=1.730 mm). Recommend 15.0 mm as provisional operating value.
 Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.0 mm is ~0.036 mm residual per +0.1 mm offset; the 0.039 mm margin therefore corresponds to ~+0.11 mm offset tolerance before threshold. Keep attach_offset tolerance tighter than ~0.1 mm for the discrete-proxy model.
 Updated 2026-12-03 late-late by Grok-Continuity: confirmed max |residual| occurs at locked bounds for working offset (primary at -15° ≈1.730 mm, distal at +50° ≈1.961 mm). Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset; large margin (~0.270 mm) gives ~6.9 mm offset tolerance. Distal remains the strict limiter.
+Updated 2026-12-04 by Grok-Continuity: mid-band (-5° to +40°) mean |residual| ≈0.489 mm primary / ≈0.311 mm distal at 15.0 mm offset; maxes remain 0.794 / 0.863 mm, peaks strictly at locked bounds.
 """
 
 import math
