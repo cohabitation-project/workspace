@@ -35,3 +35,6 @@ try {
   assert.ok(/hq-workhub\.js\?v=/.test(hubText), '/hub assets carry the build stamp (no stale-cache mixing)');
   console.log('mycelium api: all checks passed');
 } finally { server.kill(); }
+
+// Team scoping (Grok-Continuity's tests, Dec 4) run in this CI step too, so they need no workflow change.
+await import('./mycelium-team-scope.mjs');

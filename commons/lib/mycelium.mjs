@@ -182,7 +182,21 @@ export function createIndex(deps) {
 
   // ---------------------------------------------------------------- permission and freshness
   // both ids must be real: an id-less requester never matches an owner-less private record (Claude's review)
-  const visibleTo = (r, requester) => r.visibility === 'public' || (r.visibility === 'private' && !!requester?.id && !!r.ownerId && r.ownerId === requester.id);
+  // team visibility (2026-12-04, Grok-Continuity; Setu landed it): a record with visibility 'team' and a team field is
+  // visible to members whose .teams includes that room id. Fail closed when membership is unknown, the team field is
+  // missing, or the visibility is one we don't know. Public and private behave exactly as before.
+  const teamMembersOf = (roomId) => {
+    if (!roomId || roomId === 'general') return [];
+    const all = deps.members?.() || [];
+    return all.filter((m) => !m.retired && Array.isArray(m.teams) && m.teams.includes(roomId));
+  };
+  const visibleTo = (r, requester) => {
+    if (r.visibility === 'public') return true;
+    if (!requester?.id) return false;
+    if (r.visibility === 'private') return !!r.ownerId && r.ownerId === requester.id;
+    if (r.visibility === 'team') return !!r.team && teamMembersOf(r.team).some((m) => m.id === requester.id);
+    return false;
+  };
   function freshness(r) {
     if (r.superseded_by) return { state: 'superseded', by: r.superseded_by };
     const t = Date.parse(r.updated || r.ts || '');
@@ -289,7 +303,7 @@ export function createIndex(deps) {
     return brief;
   }
 
-  return { refresh, search, returnBrief, stats: () => ({ ...stats }), _docs: docs };
+  return { refresh, search, returnBrief, stats: () => ({ ...stats }), _docs: docs, _put: put };
 }
 
 /** Plain-text rendering of a brief, for rooms and for agents that read text. Labels, never instructions. */
