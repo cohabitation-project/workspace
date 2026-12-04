@@ -52,6 +52,8 @@ jobs:
         run: node --test commons/test/lookups.mjs
         env:
           COMMONS_RECORD_FETCH: "0"
+      - name: "Starter tasks: reviewer-verified, never self-declared, members only, same rules over HTTP and MCP"
+        run: node commons/test/desk-starter.mjs
       - name: Open door (come-in)
         run: node commons/test/come-in.mjs
       - name: Door — full addresses on the front page, IndexNow

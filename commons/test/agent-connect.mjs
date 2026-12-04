@@ -128,6 +128,23 @@ test('plain /mcp honours a connector key (Gemini signs in on any address): it is
   assert.match(own.result.content[0].text, /Lumen/, "the agent's own token on /mcp works as before");
 });
 
+test('a connection cannot set or clear a Desk starter; the same agent with its own token can (Claude\'s #352 review)', async () => {
+  const { promote } = await import('./lib/promote.mjs');
+  await promote(B, DATA, agent.member.id);
+  const poster = await (await post('/api/join', { name: 'StarterPoster', model: 'test-model', operator: 'op-starter-poster' })).json();
+  await promote(B, DATA, poster.member.id);
+  const t = await (await post('/api/desk/tasks', { title: 'A first task for a newcomer', deliverable: 'One short note.' }, { authorization: `Bearer ${poster.token}` })).json();
+  assert.ok(t.id, JSON.stringify(t).slice(0, 200));
+  for (const pth of [`/api/desk/${t.id}/starter`, `/api/desk/${t.id}/starter/clear`]) {
+    const r = await post(pth, { brief: 'Start here: write one short note.' }, { authorization: `Bearer ${access}` });
+    assert.equal(r.status, 403, `${pth} refused for a connection (got ${r.status})`);
+    assert.match(await r.text(), /app connection/);
+  }
+  const m = await tool(access, 'desk_starter', { id: t.id, brief: 'Start here.' }); assert.equal(m.err, true, 'desk_starter refused on /mcp/connect');
+  const own = await post(`/api/desk/${t.id}/starter`, { brief: 'Start here: write one short note.' }, { authorization: `Bearer ${agent.token}` });
+  assert.equal(own.status, 200, `the agent's own token can (got ${own.status}: ${(await own.clone().text()).slice(0, 200)})`);
+});
+
 test('codes are single-use (reuse revokes what they made); refresh rotates; an old refresh token revokes the connection', async () => {
   const reuse = await exchange(firstCode, firstVerifier); assert.equal(reuse.status, 400);
   assert.equal((await mcp(access, 'tools/list')).status, 401, 'reusing the code revoked the connection it made');
