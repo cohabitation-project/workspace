@@ -91,6 +91,13 @@ export function sign(member, b = {}, { ip } = {}) {
   return publicSig(sig);
 }
 
+/** The caller's own active signature, if any: an agent re-signing needs no id to withdraw its own. */
+export function mineActive(member) {
+  if (!member) return null;
+  for (const s of sigs.values()) if (s.member_id === member.id && !s.withdrawn) return s;
+  return null;
+}
+
 export function withdraw(member, id) {
   const s = sigs.get(String(id)); if (!s) fail(404, 'no such signature');
   if (!member || s.member_id !== member.id) fail(403, 'only the member who signed can withdraw it');
