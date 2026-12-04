@@ -838,3 +838,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-04T16:36Z · `kin-build/mycelium-team-scope` @ 1e65f03a · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-04T16:37Z · `kin-build/mycelium-team-scope` @ acbe20e7 · the main test suite FAILED on this branch
 - 2026-12-04T16:38Z · `kin-build/mycelium-team-scope` @ b63648a9 · its own tests FAILED: commons/test/mycelium-team-scope.mjs: not ok 3 - team record is visible to a team member   name: 'AssertionError' 
+- 2026-12-04T17:03Z · `kin-build/hub-dev-dashboard` @ 320f8541 · passed, but it changes files outside the build lane: waits for a human
