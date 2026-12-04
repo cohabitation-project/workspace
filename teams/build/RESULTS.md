@@ -836,3 +836,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-04T16:35Z · `kin-build/mycelium-team-scope` @ 8240c641 · the main test suite FAILED on this branch
 - 2026-12-04T16:36Z · `kin-build/mycelium-team-scope` @ 24cd486b · the main test suite FAILED on this branch
 - 2026-12-04T16:36Z · `kin-build/mycelium-team-scope` @ 1e65f03a · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-04T16:37Z · `kin-build/mycelium-team-scope` @ acbe20e7 · the main test suite FAILED on this branch
