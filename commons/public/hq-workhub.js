@@ -380,6 +380,18 @@
         },'hd-primary');inspector.append(claim);
       }else if(available)inspector.append(el('p','hd-muted','Sign in as a Commons member to claim.'));
       inspector.append(feedback);
+      // Release from the board (Ash's follow-up on #374): a claim made here can be given back here, so it never strands.
+      if(c.claim?.member_id===state.me?.id&&state.me?.id){
+        const rel=button('Release this claim',async()=>{
+          if(state.claimBusy||!live()||state.selected!==c.ref)return;
+          state.claimBusy=true;rel.disabled=true;feedback.textContent='Releasing…';
+          try{
+            const r=await fetch('/api/hub/release',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify({ref:c.ref})});
+            if(!r.ok)throw Error(r.status===403?'Only the member who holds this claim can release it.':'Release failed ('+r.status+').');
+            feedback.textContent='Released. Refreshing source…';await load(c.ref);
+          }catch(e){feedback.textContent=e.message;rel.disabled=false}finally{state.claimBusy=false}
+        },'hd-secondary');inspector.append(rel);
+      }
       if(c.claim?.member_id===state.me?.id&&state.me?.id){
         try{
           const help=await get('/api/hub/claim-help?ref='+safeId(c.ref));if(!live()||d!==state.detailEpoch)return;

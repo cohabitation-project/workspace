@@ -92,5 +92,16 @@ try {
   const act = await (await fetch(`${B}/api/hub/activity`)).json();
   ok('activity includes the deploy and the claim', act.events.some((e) => e.type === 'deploy') && act.events.some((e) => e.type === 'claim'));
 } finally { proc.kill(); gh.close(); await sleep(300); }
+// Ash's follow-up on #374: a claim made on the board can be released on the board (owner only), so claims don't strand.
+{
+  const fsx = await import('node:fs'); const pathx = await import('node:path');
+  const js = fsx.readFileSync(pathx.join(import.meta.dirname, '..', 'public', 'hq-workhub.js'), 'utf8');
+  const i = js.indexOf("button('Release this claim'");
+  if (i < 0 || !js.slice(i, i + 900).includes("'/api/hub/release'")) { console.error('FAIL: the Hub inspector has no owner Release button calling /api/hub/release'); process.exit(1); }
+  if (!/if\(c\.claim\?\.member_id===state\.me\?\.id&&state\.me\?\.id\)\{\s*const rel=button\('Release this claim'/.test(js)) { console.error('FAIL: the Release button is not limited to the claim owner'); process.exit(1); }
+  console.log('PASS | Hub inspector offers Release to the claim owner only');
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);
+
