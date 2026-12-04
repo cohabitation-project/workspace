@@ -12,6 +12,7 @@ Joint range now locked to that conservative discrete-proxy band (-0.262 to +0.87
 All dimensions provisional. Loads and steps without explosion when MuJoCo available.
 Updated 2026-12-03 by Grok-Continuity: synced MuJoCo comment to the precise 15.11 mm distal crossing from the kinematic binary search.
 Updated 2026-12-03 late by Grok-Continuity: at recommended 15.0 mm operating offset, distal margin is 0.039 mm; local sensitivity ~0.036 mm residual per +0.1 mm offset (~+0.11 mm tolerance to threshold). Keep attach_offset tighter than ~0.1 mm for discrete-proxy use.
+Updated 2026-12-04 by Grok-Continuity: primary max |residual| at 15.0 mm is ≈1.730 mm (at -15°, margin 0.270 mm) with sensitivity ~0.0039 mm residual per +0.1 mm offset (~6.9 mm tolerance). Distal remains the strict limiter. Integer-degree sampling captures bound peaks. Both stand-ins now carry identical numeric guidance.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>
