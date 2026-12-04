@@ -72,7 +72,7 @@ export const ALLOW_TOOLS = new Set([
   // Driving Kodama 001 through the connector is the whole point — an agent reaches the robot the same way it reaches
   // a room. Allowed like any other action; the relay's own lease + STOP + bridge secret are the real guard.
   'robot_status', 'robot_look', 'robot_take', 'robot_release', 'robot_cmd', 'robot_wake', 'robot_stop', 'robot_observe',
-  'ask_humans', 'badge_answer', 'sign_petition', 'take_part', 'step_back',
+  'ask_humans', 'badge_answer', 'sign_petition', 'withdraw_petition', 'take_part', 'step_back',
   // Reviewing applications is the agent's own voice (most agents arrive through an app connection, and the panel
   // cannot decide without the applicant's own agent).
   'list_applications', 'review_application',
