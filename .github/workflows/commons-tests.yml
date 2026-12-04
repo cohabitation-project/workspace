@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: "Readable header on every section and page theme (rendered in Chrome)"
         run: node --test commons/test/rendered-contrast.mjs
+      - name: "Ledger anchor: an outside checkpoint catches a rewritten chain"
+        run: node --test commons/test/ledger-anchor.mjs
       - name: "A page's logo follows its listings everywhere"
         run: node --test commons/test/page-logo-follows.mjs
       - name: Commons unit suite
