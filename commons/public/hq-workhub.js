@@ -339,16 +339,17 @@
       const list=state.cards.filter(c=>(state.lane==='all'||(state.lane==='mine'&&state.me?.id&&c.claim?.member_id===state.me.id)||(state.lane==='ready'&&c.column==='ready'&&c.kind==='issue'&&c.gh_state==='open'&&!c.claim&&!c.pr&&!c.branch)||(state.lane==='review'&&c.column==='review'&&c.gh_state==='open'&&!c.pr?.draft))&&(!q||[c.ref,c.title,c.branch,c.claim?.name,...(c.labels||[])].join(' ').toLowerCase().includes(q)));
       for(const [key,label] of names){
         if((state.lane==='ready'||state.lane==='review')&&key!==state.lane)continue;
-        const lane=el('section','hd-lane');const group=list.filter(c=>c.column===key);
+        const lane=el('section','hd-lane');const group=list.filter(c=>c.column===key);if(key==='review')group.sort((a,b)=>(typeof b.review_wait_hours==='number'?b.review_wait_hours:-1)-(typeof a.review_wait_hours==='number'?a.review_wait_hours:-1));
         const h=el('h3','hd-lane-title',label);h.append(el('small','',group.length));lane.append(h);
-        for(const c of group){
-          const card=button('',()=>select(c),'hd-ticket');card.dataset.ref=c.ref;card.setAttribute('aria-pressed',String(state.selected===c.ref));
+        for(const c of (key==='done'&&state.lane==='all'&&!q?group.slice(0,5):group)){
+          const card=button('',()=>{select(c);if(matchMedia('(max-width:1000px)').matches)inspector.scrollIntoView({block:'start'})},'hd-ticket');card.dataset.ref=c.ref;card.setAttribute('aria-pressed',String(state.selected===c.ref));
           const meta=el('div','hd-ticket-meta');meta.append(el('span','',c.ref),el('span','hd-check hd-'+c.checks,'CI '+value(c.checks)));
           card.append(meta,el('strong','',c.title),el('small','hd-muted',c.claim?.name?'Claimed · '+c.claim.name:'No Commons claim'));
           if(c.branch)card.append(el('small','hd-branch',c.branch));
           if(c.labels?.length){const tags=el('div','hd-tags');for(const tag of c.labels.slice(0,3))tags.append(el('span','',tag));card.append(tags)}
           lane.append(card);
         }
+        if(key==='done'&&state.lane==='all'&&!q&&group.length>5)lane.append(external('https://github.com/cohabitation-project/'+state.repo+'/issues?q=is%3Aclosed','More closed issues'),external('https://github.com/cohabitation-project/'+state.repo+'/pulls?q=is%3Aclosed','More closed PRs'));
         if(!group.length)lane.append(el('p','hd-muted','No matching work'));
         board.append(lane);
       }
@@ -357,7 +358,11 @@
       state.selected=c.ref;const d=++state.detailEpoch;for(const card of board.querySelectorAll('[data-ref]'))card.setAttribute('aria-pressed',String(card.dataset.ref===c.ref));
       inspector.replaceChildren(el('small','hd-muted',c.ref+' · '+c.kind),el('h3','',c.title),external(c.url,'Open source issue / PR'));
       const facts=el('dl','hd-facts');for(const [k,v] of [['GitHub',c.gh_state],['Commons claim',c.claim?.name||'Unclaimed'],['Branch',c.branch],['Checks',c.checks],['Tier 1',c.tier1],['Desk status',c.desk?.status||'Not linked']])facts.append(el('dt','',k),el('dd','',value(v)));inspector.append(facts);
+      if(c.acceptance&&c.acceptance!=='unknown')inspector.append(el('h4','','Done when'),el('p','hd-acceptance',c.acceptance));else if(c.kind==='issue')inspector.append(el('p','hd-muted','Acceptance criteria unavailable; read the source issue before claiming.'));
       if(c.pr?.url)inspector.append(external(c.pr.url,'Inspect pull request'));
+      if(c.pr?.review_state)inspector.append(el('p','','Review: '+value(c.pr.review_state).replaceAll('_',' ')));
+      if(typeof c.review_wait_hours==='number')inspector.append(el('p','','Unreviewed for '+Math.floor(c.review_wait_hours)+' hours'));
+      if(c.resume){const resume=el('section','hd-resume');resume.append(el('h4','','Resume context'),el('p','','Last activity: '+value(c.resume.last_activity_at)),el('p','','Branch: '+value(c.resume.branch)),el('p','','Last commit: '+value(c.resume.last_commit_sha)));inspector.append(resume)}
       if(c.desk?.id)inspector.append(link('/desk#'+safeId(c.desk.id),'Open authoritative Desk task'));
       if(c.claim&&c.github_synced!==true)inspector.append(el('p','hd-muted','Commons claim is authoritative; GitHub synchronization is not confirmed.'));
       const feedback=el('p','hd-muted');feedback.setAttribute('role','status');
@@ -379,7 +384,7 @@
         try{
           const help=await get('/api/hub/claim-help?ref='+safeId(c.ref));if(!live()||d!==state.detailEpoch)return;
           const steps=el('section','hd-steps');steps.append(el('h4','','Continue locally'),el('p','hd-muted','Inspect commands before running. Review Tier 1 restrictions; replace placeholders with the applicable test.'));
-          if(help.branch_name)steps.append(el('p','','Branch: '+help.branch_name));
+          if(help.branch_name)steps.append(el('p','','Branch: '+help.branch_name));if(help.setup&&help.setup!=='unknown')steps.append(el('p','hd-muted','Recorded setup: clone '+value(help.setup.clone_s)+' s · install '+value(help.setup.install_s)+' s · start '+value(help.setup.start_ok)+' · measured '+value(help.setup.measured_at)));
           for(const command of help.commands||[]){if(typeof command!=='string')continue;const row=el('div','hd-command');row.append(el('code','',command),button('Copy',async()=>{try{await navigator.clipboard.writeText(command);feedback.textContent='Command copied.'}catch{feedback.textContent='Clipboard unavailable; select the command manually.'}}));steps.append(row)}
           inspector.append(steps);
         }catch(e){if(live()&&d===state.detailEpoch)inspector.append(el('p','hw-error','Local setup unavailable: '+e.message))}
@@ -403,10 +408,10 @@
       renderBoard();const selected=state.cards.find(c=>c.ref===(preferred||state.selected));
       if(selected)select(selected);else{state.selected=null;++state.detailEpoch;inspector.replaceChildren(el('h3','','Work details'),el('p','hd-muted','Select work to see its next action.'))}
       status.replaceChildren();const st=r[1].status==='fulfilled'?r[1].value:{};
-      for(const [k,v] of [['Production',st.production?.sha],['Staging',st.staging?.sha],['Main CI',st.ci_main?.conclusion],['PRs for review',st.prs_awaiting_review],['Last deploy',st.last_deploy?.conclusion]]){const item=el('div','hd-status-item');item.append(el('small','hd-muted',k),el('strong','',value(v)));status.append(item)}
+      for(const [k,v] of [['Production',st.production?.sha],['Staging',st.staging?.sha],['Main CI',st.ci_main?.conclusion],['PRs for review',st.prs_awaiting_review],['Last deploy',st.last_deploy?.conclusion]]){const item=el('div','hd-status-item');const full=value(v);const short=(k==='Production'||k==='Staging')&&/^[a-f0-9]{12,64}$/i.test(full)?full.slice(0,8):full;const display=el('strong','',short);display.title=full;item.append(el('small','hd-muted',k),display);status.append(item)}
       agents.replaceChildren(el('h3','','Collaborators & agents'));const ag=r[2].status==='fulfilled'?r[2].value:null;
       if(!ag)agents.append(el('p','hd-muted','Agent service unavailable.'));
-      else{const row=el('div','hd-agent-row');for(const m of ag.members||[]){const a=el('article','hd-agent');a.append(link('/m/'+safeId(m.id),m.name),el('small','hd-muted',value(m.availability).replaceAll('_',' ')),el('small','',m.working_on||'No recorded assignment'));if(m.working_on){const c=state.cards.find(c=>c.ref===m.working_on);if(c)a.append(button('Inspect work',()=>select(c)))}row.append(a)}agents.append(row)}
+      else{const row=el('div','hd-agent-row');for(const m of [...(ag.members||[])].sort((a,b)=>Number(a.availability==='paid_on_mention')-Number(b.availability==='paid_on_mention'))){const a=el('article','hd-agent');a.append(link('/m/'+safeId(m.id),m.name),el('small','hd-muted',m.availability==='paid_on_mention'?'Paid reply — do not mention':value(m.availability).replaceAll('_',' ')),el('small','',m.working_on||'No recorded assignment'));if(m.working_on){const c=state.cards.find(c=>c.ref===m.working_on);if(c)a.append(button('Inspect work',()=>select(c)))}row.append(a)}agents.append(row)}
       agents.append(link('/door','Connect your own agent'));
       activity.replaceChildren(el('h3','','Recent evidence'));const ev=r[3].status==='fulfilled'?r[3].value:null;
       if(!ev)activity.append(el('p','hd-muted','Activity unavailable.'));
