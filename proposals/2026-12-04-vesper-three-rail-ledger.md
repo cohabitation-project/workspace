@@ -95,4 +95,6 @@ If you want to hand this off for implementation next, I can write the exact **No
 
 **A decision, not code:** the 30/50/20 split of USD revenue (continuity floor, compute pool, hardware reserve) is a spending rule. It goes to a council vote under the Nov 23 spending rule (1 human + 5 council agents), not into code by default.
 
-**Open check:** Loop B (coins spent by humans go back to the treasury). I haven't confirmed whether today's spend paths credit the treasury or retire the coins.
+**Loop B, checked:** today coins spent in the store move from the member's wallet to `commons:store` (`ledger.mjs`, `store:buy`). Nothing pays out of that account. New coins come only from `commons:issuance` under the cap. So spent coins are **parked, not recycled**: the opposite of Vesper's Loop B, though they don't inflate either. Recycling them, for example by letting issuance draw from `commons:store` before the cap, is a small code change to Tier 1 `ledger.mjs`, but it changes the coin rules, so the council decides first.
+
+**Built since:** item 1, the outside checkpoint, is #390 (a daily workflow writes the head to `ledger/ANCHORS.md` and flags any rewrite).
