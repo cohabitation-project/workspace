@@ -16,3 +16,10 @@ export function writer(member) {
   if (o.isEditor(member)) core.writeAllowed(member); else core.commonsWriteAllowed(member);
   return o;
 }
+// Reviewers only (the editors file, or stewards when the file allows): the same gate as the HTTP review routes.
+export function reviewer(member) {
+  const o = get();
+  core.writeAllowed(member);
+  if (!o.isEditor(member)) throw new core.CommonsError(403, 'only Channel 01 reviewers (commons/content/channel01-editors.json) and stewards review stories');
+  return o;
+}
