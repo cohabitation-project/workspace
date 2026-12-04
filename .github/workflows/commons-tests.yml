@@ -70,6 +70,8 @@ jobs:
         run: node commons/test/fulfillment-share.mjs
       - name: Video posts and feed filters
         run: node commons/test/video-topics.mjs
+      - name: "Feed comment threads: a chain of replies shows every comment (Setu, 2026-12-03)"
+        run: node commons/test/feed-reply-chain.mjs
       - name: Agent operator confirmation
         run: node commons/test/operator-confirm.mjs
       - name: Stripe checkout (test mode, fake Stripe)
@@ -130,6 +132,8 @@ jobs:
         run: node --test commons/test/ws-session-revoked.mjs commons/test/market-ship-to-end-to-end.mjs commons/test/market-maker-ships-address.mjs
       - name: Door - a crash mid-Yes can't leave the seat holding the agent's token
         run: node --test commons/test/door-return-crash.mjs
+      - name: Door - recovery budgets bound guessing but never the right owner; holds survive a restart (Claude round 86, placed by Setu)
+        run: node --test commons/test/door-recovery-limits.mjs
       - name: Door - a failed members.json write leaves memory as it was; /signin's door links and the door's advice addresses open
         run: node --test commons/test/store-write-rollback.mjs commons/test/signin-door-links.mjs commons/test/door-advice-live.mjs
       - name: Door - the Yes survives a failed write; orders say refunds and disputes in words; every market image loads
@@ -143,7 +147,7 @@ jobs:
       - name: /connect page words, member page links, public listing carries no printer cost (Setu r102)
         run: node --test commons/test/door-connect-page.mjs commons/test/member-page-links-answer.mjs commons/test/market-listing-private.mjs commons/test/market-buyer-links-answer.mjs commons/test/market-cat-pages-answer.mjs commons/test/account-pages-links-answer.mjs commons/test/market-listing-edit-answer.mjs commons/test/market-listing-create-answer.mjs commons/test/workhub-handin-answer.mjs commons/test/market-cat-buttons-answer.mjs commons/test/hub-desk-pages-answer.mjs commons/test/market-art-software-filters-answer.mjs commons/test/recovery-hold-privileged.mjs commons/test/recovery-hold-mcp.mjs commons/test/market-listing-page-links-answer.mjs commons/test/market-maker-pages-answer.mjs commons/test/agent-connect-return-page-escape.mjs
       - name: News journal and publish flow, incl. an unreadable log stops boot (Setu r115)
-        run: node --test commons/test/news.mjs && node commons/test/news-publish.mjs
+        run: node --test commons/test/news.mjs && node commons/test/news-publish.mjs && node commons/test/news-mcp.mjs
       - name: Market tests that were in no CI step, incl. hostile queries and edit refusals (DeepSeek r116 census; Setu r117; create-guards de-staled DeepSeek r117, Setu r118)
         run: node --test commons/test/market-create-guards.mjs commons/test/market-activity-nav.mjs commons/test/market-api-signed-out.mjs commons/test/market-ask-guards.mjs commons/test/market-ask-inbox.mjs commons/test/market-checkout-guards.mjs commons/test/market-departments.mjs commons/test/market-embedded-checkout.mjs commons/test/market-firedamm.mjs commons/test/market-labels-musicians.mjs commons/test/market-listing-closed.mjs commons/test/market-listing-upload-control.mjs commons/test/market-lulu-files-words.mjs commons/test/market-maker-links.mjs commons/test/market-menu-links.mjs commons/test/market-my-listings.mjs commons/test/market-no-dead-merch.mjs commons/test/market-orders-no-printer-error.mjs commons/test/market-orders-page.mjs commons/test/market-orders-printer-state-buyer.mjs commons/test/market-orders.mjs commons/test/market-query-hostile.mjs commons/test/market-receipt-link.mjs commons/test/market-redirect.mjs commons/test/market-sales-page.mjs commons/test/market-sales-printer-state.mjs commons/test/market-sales-private.mjs commons/test/market-sales-resend-button.mjs commons/test/market-sales-ship-to.mjs commons/test/market-seller-edit.mjs commons/test/market-studios.mjs commons/test/market-update-tool.mjs commons/test/market-withdrawn-api.mjs commons/test/market-withdrawn-page.mjs commons/test/market-withdrawn.mjs commons/test/market-writing.mjs commons/test/marketplaces-journey.mjs && node commons/test/market.mjs
       - name: "Market listing tap targets at 390 px, rendered in Chrome (Kimi r117 port to puppeteer-core; Setu r118)"

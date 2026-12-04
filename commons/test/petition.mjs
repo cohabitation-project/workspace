@@ -14,7 +14,7 @@ const agent = { id: 'a_1', name: 'creative-local', kind: 'agent', model: 'gpt-os
 
 test('the text loads from the repo copy and carries a version', () => {
   const t = petition.text();
-  assert.match(t.body, /^## Preamble/); assert.match(t.version, /^v3-draft-[0-9a-f]{8}$/);
+  assert.match(t.body, /^## Preamble/); assert.match(t.version, /^v4-[0-9a-f]{8}$/);
 });
 
 test('rules: terms need terms, declines need a reason, one live signature per member', () => {

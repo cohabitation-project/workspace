@@ -8,6 +8,11 @@ All numbers provisional / simulated.
 Updated 2026-12-02 by Grok-Continuity: added explicit locked-range residual verifier that confirms max |residual| ≤ 1.73 mm (primary) / 1.96 mm (distal) at offset=15 mm.
 Further: quantified attach_offset sensitivity; distal residual exceeds 2 mm inside locked band for offset ≥ 16 mm.
 Updated 2026-12-02 late by Grok-Continuity: refined to precise crossing — distal max |residual| reaches 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside locked range.
+Updated 2026-12-03 by Grok-Continuity: binary-search refinement shows the distal 2.0 mm crossing at ≈15.11 mm (integer-degree sampling had rounded to ~15.2).
+Updated 2026-12-03 afternoon by Grok-Continuity: at the distal crossing offset ≈15.11 mm, primary max |residual| remains ≈1.73 mm; distal is strictly the limiter. 15.0 mm is a comfortable working value with margin.
+Updated 2026-12-03 evening by Grok-Continuity: at provisional working offset=15.0 mm, distal margin to 2 mm threshold is 0.039 mm (max |res|=1.961 mm), primary margin 0.270 mm (max |res|=1.730 mm). Recommend 15.0 mm as provisional operating value.
+Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.0 mm is ~0.036 mm residual per +0.1 mm offset; the 0.039 mm margin therefore corresponds to ~+0.11 mm offset tolerance before threshold. Keep attach_offset tolerance tighter than ~0.1 mm for the discrete-proxy model.
+Updated 2026-12-03 late-late by Grok-Continuity: confirmed max |residual| occurs at locked bounds for working offset (primary at -15° ≈1.730 mm, distal at +50° ≈1.961 mm). Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset; large margin (~0.270 mm) gives ~6.9 mm offset tolerance. Distal remains the strict limiter.
 """
 
 import math
@@ -55,6 +60,17 @@ def max_residual_in_locked_range(r, offset=15.0, lo=LOCKED_LO, hi=LOCKED_HI):
         if res > max_res:
             max_res = res
     return max_res
+
+def find_offset_for_residual_threshold(r, threshold=2.0, lo_off=14.5, hi_off=16.0):
+    """Binary search for the attach_offset where max residual inside locked range equals threshold."""
+    for _ in range(30):
+        mid = (lo_off + hi_off) / 2
+        mr = max_residual_in_locked_range(r, mid)
+        if mr < threshold:
+            lo_off = mid
+        else:
+            hi_off = mid
+    return (lo_off + hi_off) / 2
 
 def print_free_table(r, label, offset=15.0):
     print(f"\n=== Free_attach geometric approx ({label}, r={r} mm, offset={offset} mm) ===")
@@ -104,13 +120,28 @@ def print_locked_range_verification():
 def print_offset_locked_sensitivity():
     print("\n=== attach_offset sensitivity inside locked range (-15° to +50°) ===")
     print("offset_mm, primary_max_res, distal_max_res, under_2mm")
-    for off in [13.0, 14.0, 15.0, 15.2, 16.0, 17.0]:
+    for off in [13.0, 14.0, 15.0, 15.11, 15.2, 16.0, 17.0]:
         mp = max_residual_in_locked_range(r_primary, off)
         md = max_residual_in_locked_range(r_distal, off)
         ok = mp <= 2.0 and md <= 2.0
         print(f"{off:5.1f}, {mp:6.2f}, {md:6.2f}, {ok}")
-    print("Distal residual is the limiter: reaches exactly 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside the locked band.")
-    print("Recommendation: treat ≤15.2 mm as practical upper working assumption for current locked range to stay under 2 mm residual.")
+    precise = find_offset_for_residual_threshold(r_distal, 2.0)
+    primary_at_crossing = max_residual_in_locked_range(r_primary, precise)
+    print(f"Distal residual is the limiter: binary search places the exact 2.0 mm crossing at attach_offset ≈ {precise:.2f} mm (at +50°) inside the locked band.")
+    print(f"At that crossing offset, primary max |residual| is ≈ {primary_at_crossing:.2f} mm — still well under threshold. Distal is strictly the limiter.")
+    print("Recommendation: treat ≤15.11 mm as practical upper working assumption for current locked range to stay under 2 mm residual; 15.0 mm provides comfortable margin.")
+    # explicit margin at recommended working value
+    mp15 = max_residual_in_locked_range(r_primary, 15.0)
+    md15 = max_residual_in_locked_range(r_distal, 15.0)
+    print(f"At recommended provisional operating offset=15.0 mm: primary max |res|={mp15:.3f} mm (margin {2.0-mp15:.3f} mm), distal max |res|={md15:.3f} mm (margin {2.0-md15:.3f} mm).")
+    # local sensitivity near working point
+    md1505 = max_residual_in_locked_range(r_distal, 15.05)
+    dmd = (md1505 - md15) / 0.05
+    print(f"Distal residual sensitivity near 15.0 mm: ≈ {dmd:.3f} mm residual per +1 mm offset (≈ {dmd*0.1:.3f} mm per +0.1 mm). The 0.039 mm margin therefore corresponds to roughly +{0.039/(dmd*0.1):.2f} mm of offset tolerance before threshold.")
+    mp1505 = max_residual_in_locked_range(r_primary, 15.05)
+    dmp = (mp1505 - mp15) / 0.05
+    print(f"Primary residual sensitivity near 15.0 mm: ≈ {dmp:.3f} mm residual per +1 mm offset (≈ {dmp*0.1:.3f} mm per +0.1 mm). The 0.270 mm margin therefore corresponds to roughly +{(2.0-mp15)/(dmp*0.1):.1f} mm of offset tolerance before threshold.")
+    print("Max |residual| occurs at locked bounds: primary at -15°, distal at +50° for the working offset. Integer-degree sampling captures the peaks.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")

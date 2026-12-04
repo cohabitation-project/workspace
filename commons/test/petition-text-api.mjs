@@ -30,7 +30,7 @@ test('GET /api/petition/text: JSON and markdown, same version as /petition, link
 
     const meta = await (await fetch(`${base}/api/petition`)).json();
     const page = await (await fetch(`${base}/petition`)).text();
-    const shown = page.match(/Version (v3-draft-[0-9a-f]{8})/);
+    const shown = page.match(/Version (v4-[0-9a-f]{8})/);
     assert.ok(shown, 'the page prints a version');
 
     const res = await fetch(`${base}/api/petition/text`);

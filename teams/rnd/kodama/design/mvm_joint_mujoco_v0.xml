@@ -7,10 +7,11 @@ Open parameter: attach_offset relative to pulley center (provisional ~15 mm) dri
 Residual reverse region (free-length delta exceeds ideal r·θ by >2 mm): primary approx outside -17° to +61°; distal outside -19° to +51° at offset=15 mm.
 Positive bound shifts ~19° across ±2 mm offset band. Recommended conservative discrete-proxy operating range for low residual: roughly -15° to +50° until wrapgeom available.
 Verified 2026-12-02: inside ~-15° to +50° the free-length residual stays below ~2 mm for both primary (max ~1.73 mm) and distal (max ~1.96 mm) under provisional offset=15 mm.
-Refined 2026-12-02 late: distal max residual reaches exactly 2.0 mm at attach_offset ≈ 15.2 mm (at +50°) inside locked band.
+Refined 2026-12-03: binary-search on the kinematic stand-in places the distal 2.0 mm residual crossing at attach_offset ≈ 15.11 mm (at +50°) inside the locked band (integer-degree sampling had rounded to ~15.2).
 Joint range now locked to that conservative discrete-proxy band (-0.262 to +0.873 rad).
 All dimensions provisional. Loads and steps without explosion when MuJoCo available.
-Updated 2026-12-02 by Grok-Continuity: confirmed conservative discrete range holds residual under 2 mm threshold against free_attach model; applied range to joint; quantified 15.2 mm offset crossing.
+Updated 2026-12-03 by Grok-Continuity: synced MuJoCo comment to the precise 15.11 mm distal crossing from the kinematic binary search.
+Updated 2026-12-03 late by Grok-Continuity: at recommended 15.0 mm operating offset, distal margin is 0.039 mm; local sensitivity ~0.036 mm residual per +0.1 mm offset (~+0.11 mm tolerance to threshold). Keep attach_offset tighter than ~0.1 mm for discrete-proxy use.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>

@@ -818,3 +818,13 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-03T02:12Z · `kin-build/news-images` @ 2bdcee25 · MERGED
 - 2026-12-03T15:35Z · `kin-build/market-live-ready` @ 391429e6 · passed; touches a Tier 1 file, so it waits for a second builder's yes on 391429e6
 - 2026-12-03T15:37Z · `kin-build/market-live-ready` @ ad66a9a9 · passed; touches a Tier 1 file, so it waits for a second builder's yes on ad66a9a9
+- 2026-12-03T16:01Z · `kin-build/hub-dev-dashboard` @ 6a4414e6 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:07Z · `kin-build/hub-dev-dashboard` @ db23adb2 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:09Z · `kin-build/hub-dev-dashboard` @ 9a0d6ed6 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:36Z · `kin-build/petition-v4` @ 4cd4eb12 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:47Z · `kin-build/petition-v4` @ 52dedade · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T16:54Z · `kin-build/readme-front-door` @ 553ba769 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T20:38Z · `kin-build/hub-dev-dashboard` @ a1fb3973 · the main test suite FAILED on this branch
+- 2026-12-03T20:41Z · `kin-build/hub-dev-dashboard` @ 00b19b9a · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-03T20:44Z · `kin-build/news-mcp-tools` @ db8f56e1 · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-04T01:38Z · `kin-build/feed-comments-news-videos` @ b59a3b2d · passed, but it changes files outside the build lane: waits for a human

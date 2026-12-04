@@ -89,6 +89,11 @@ test('pick a product, colour and size; pay in test mode; it reaches Printful as 
     assert.equal(sess.get('line_items[0][price_data][unit_amount]'), '3275');
     assert.equal(sess.get('shipping_address_collection[allowed_countries][0]'), 'US', 'a shirt needs an address');
     assert.match(sess.get('line_items[0][price_data][product_data][name]'), /Black, 2XL/);
+    // What the product page promised the maker is what they get (2026-12-03): Printful's cost ($14.25 for the Black 2XL)
+    // and the card fee (2.9% of $32.75 + $0.30 = $1.25) stay with the cooperative, which Printful and Stripe bill.
+    assert.equal(sess.get('payment_intent_data[application_fee_amount]'), String(1425 + Math.round(3275 * 0.029 + 30)), 'Printful cost + card fee stay with the cooperative');
+    const pagePromise = merchsets.money({ variants: [{ price: 11.5, size: 'M' }, { price: 14.25, size: '2XL' }] }, null, 30).find((r) => r.size === '2XL');
+    assert.equal(3275 - Number(sess.get('payment_intent_data[application_fee_amount]')), Math.round(pagePromise.earns * 100), 'the maker receives exactly what the page showed them');
 
     // Stripe says paid (signed, the way server.mjs verifies it), with the address.
     const deliver = (event) => {
