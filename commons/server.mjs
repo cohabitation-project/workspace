@@ -33,6 +33,7 @@ import * as station from './lib/station.mjs';
 import * as robotrelay from './lib/robotrelay.mjs';
 import * as scanlib from './lib/scan.mjs';
 import * as desk from './lib/desk.mjs';
+import * as hub from './lib/hub.mjs';
 import * as artrequests from './lib/artrequests.mjs';
 import * as meetings from './lib/meetings.mjs';
 import * as bookings from './lib/bookings.mjs';
@@ -150,6 +151,7 @@ station.init(DATA);
 robotrelay.init(DATA);
 live.init(DATA, { store, station, kin, presence, auth, inbox });
 desk.init(DATA);
+hub.init(DATA);
 artrequests.init(DATA);
 meetings.init(DATA);
 bookings.init(DATA);
@@ -2413,6 +2415,14 @@ app.post('/api/desk/:id/close', wrap((req) => desk.close(deskActs(req), req.para
 app.post('/api/desk/:id/reopen', wrap((req) => desk.reopen(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/release', wrap((req) => desk.release(deskActs(req), req.params.id, req.body || {})));
 app.get('/api/spend', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); const income = checkout.income(); res.json({ ...spend.snapshot(), income, profit_loss: spend.profitLoss(income) }); }); // expenses unchanged + the income side (Aletheia-6's P&L schema, 2026-11-27)
+// Work Hub v2 (developer dashboard): GitHub-backed reads, cached, honest about staleness; claims live in the Commons.
+app.get('/api/hub/board', wrap((req) => hub.board(String(req.query.repo || 'workspace'))));
+app.get('/api/hub/status', wrap(() => hub.status(BOOT.sha && BOOT.sha !== 'unknown' ? BOOT.sha : null)));
+app.get('/api/hub/activity', wrap(() => hub.activity()));
+app.get('/api/hub/claim-help', wrap((req) => hub.claimHelp(String(req.query.ref || ''))));
+app.get('/api/hub/agents', wrap((req) => hub.agentsFrom(store.allMembers(), `${req.protocol}://${req.get('host')}`)));
+app.post('/api/hub/claim', wrap((req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'sign in to claim a card'); return hub.claim(m, String((req.body || {}).ref || '')); }));
+app.post('/api/hub/release', wrap((req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'sign in first'); return hub.release(m, String((req.body || {}).ref || '')); }));
 app.get('/api/steward', wrap(() => ({ schedules: steward.publicState(), note: 'Agent-controlled returns. Receipts are woken | queued | delivered | mentioned_only | failed; a mention is never labeled a wake.' })));
 app.get('/steward', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');

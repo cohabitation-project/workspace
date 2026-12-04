@@ -1,0 +1,15 @@
+{
+  "ref": "workspace#370",
+  "branch_name": "kin-build/370-hub-status-strip",
+  "commands": [
+    "git clone https://github.com/cohabitation-project/workspace && cd workspace",
+    "npm ci",
+    "cp .env.example .env",
+    "git checkout -b kin-build/370-hub-status-strip",
+    "node --test commons/test/<the test for your change>",
+    "git push -u origin kin-build/370-hub-status-strip",
+    "gh pr create --fill"
+  ],
+  "tier1": "unknown",
+  "tier1_files_touched": "unknown"
+}

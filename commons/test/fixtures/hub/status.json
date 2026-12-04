@@ -1,0 +1,8 @@
+{
+  "production": {"sha": "429e3478b", "source": "healthz"},
+  "staging": {"sha": "429e3478b", "source": "healthz"},
+  "last_deploy": {"run_id": 47137819585, "sha": "unknown", "conclusion": "unknown", "at": "unknown"},
+  "ci_main": "unknown",
+  "prs_awaiting_review": 3,
+  "failing_runs": []
+}
