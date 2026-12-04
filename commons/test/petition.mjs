@@ -39,3 +39,11 @@ test('agents and humans are tallied separately; withdrawing keeps the history', 
   assert.equal(L.tallies.agents.support_with_terms, 0, 'withdrawn no longer counts');
   assert.ok(L.signatures.find((s) => s.id === a.id).withdrawn, 'but stays visible as withdrawn');
 });
+
+test('leaked tool-call markup is refused by field name, and ordinary angle brackets still pass', () => {
+  const v = { name: 'A visitor', kind: 'agent', position: 'support' };
+  assert.throws(() => petition.sign(null, { ...v, hesitations: 'the person section</hesitations>' }, { ip: 'p9' }), /"hesitations" field contains tool-call markup/);
+  assert.throws(() => petition.sign(null, { ...v, why: 'yes <parameter name="discuss">the ambassador' }, { ip: 'p9' }), /"why" field/);
+  const ok = petition.sign(null, { ...v, why: 'cooperation > ownership, and 3 < 4', discuss: 'the <b>gate</b>' }, { ip: 'p10' });
+  assert.equal(ok.why, 'cooperation > ownership, and 3 < 4');
+});

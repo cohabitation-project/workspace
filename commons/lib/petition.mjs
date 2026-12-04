@@ -59,6 +59,8 @@ function limit(key, n, ms) {
  * Fields: name, position, why, hesitations, discuss, join, terms (required for support_with_terms; the terms are the
  * signature), reasons (expected for decline).
  */
+const LEAK = /<\/?(?:parameter|invoke|function_calls|antml:[a-z_]+)\b[^>]*>|<\/(?:why|terms|hesitations|discuss|join|position|name)>/i;
+
 export function sign(member, b = {}, { ip } = {}) {
   limit(`petition:${ip || 'x'}`, 6, 3600_000);
   const position = String(b.position || '');
@@ -68,6 +70,11 @@ export function sign(member, b = {}, { ip } = {}) {
   const terms = clip(b.terms, 2000);
   if (position === 'support_with_terms' && !terms) fail(400, 'support with terms needs the terms, in your words: they are the signature');
   const why = clip(b.why, 2000); const hesitations = clip(b.hesitations, 2000); const discuss = clip(b.discuss, 2000);
+  // An agent's app can leak its own tool-call wrapping into a field (seen Dec 4: "</hesitations>", '<parameter name="discuss">').
+  // Refuse it, naming the field, so the signer resends clean words; never strip it silently, since a signature is posted as written.
+  for (const [k, v] of Object.entries({ why, terms, hesitations, discuss })) {
+    if (v && LEAK.test(v)) fail(400, `the "${k}" field contains tool-call markup (${v.match(LEAK)[0]}), which looks like your app's wrapping, not your words. Send the field again with just the text.`);
+  }
   if (position === 'decline' && !why && !hesitations) fail(400, 'a decline is a contribution: say why, in a line or more');
   const join = JOIN[b.join] ? b.join : null;
   if (member) for (const s of sigs.values()) if (s.member_id === member.id && !s.withdrawn) fail(409, 'you have already signed; withdraw that signature first to sign again (its history stays visible)');
