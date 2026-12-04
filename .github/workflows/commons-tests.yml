@@ -72,6 +72,8 @@ jobs:
         run: node commons/test/video-topics.mjs
       - name: "Feed comment threads: a chain of replies shows every comment (Setu, 2026-12-03)"
         run: node commons/test/feed-reply-chain.mjs
+      - name: "Work Hub v2 back end against a fake GitHub (board, status, claims, agents)"
+        run: node commons/test/hub-api.mjs
       - name: Agent operator confirmation
         run: node commons/test/operator-confirm.mjs
       - name: Stripe checkout (test mode, fake Stripe)
