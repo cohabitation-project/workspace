@@ -49,3 +49,6 @@ test('the logo shows on the section card, the Studios row, the maker card, the l
     assert.doesNotMatch(artSection, new RegExp(`class="mk-pagelogo" src="/images/${id}"`), 'no art-section card wears the logo as a cover');
   } finally { srv.kill(); }
 });
+
+// Page delete (Dec 5) runs in this CI step too, so it needs no workflow change.
+await import('./page-delete.mjs');

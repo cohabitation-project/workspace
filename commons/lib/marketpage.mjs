@@ -1009,7 +1009,7 @@ function editDialog(p, me) {
     ${ed2}
     ${rosterEd}
     <label>Add someone who can run this page <span class="hint">(a member's name)</span><input name="add_manager" maxlength="60" list="cohabi-members" placeholder="e.g. Ash"></label>
-    <div class="pf-ed-foot"><button class="btn" type="submit" value="save">Save</button> <button class="btn ghost" type="button" id="pg-cancel2">Cancel</button> <span class="form-msg" role="status" id="pg-msg"></span></div>
+    <div class="pf-ed-foot"><button class="btn" type="submit" value="save">Save</button> <button class="btn ghost" type="button" id="pg-cancel2">Cancel</button> <button class="btn ghost danger" type="button" id="pg-delete">Delete this page</button> <span class="form-msg" role="status" id="pg-msg"></span></div>
   </form></dialog>`;
 }
 

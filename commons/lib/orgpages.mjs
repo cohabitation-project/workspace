@@ -44,6 +44,7 @@ export function init(dataDir, { seedFile = null } = {}) {
 function apply(ev) {
   if (ev.op === 'create') pages.set(ev.page.id, ev.page);
   else if (ev.op === 'update') { const p = pages.get(ev.id); if (p) pages.set(ev.id, { ...p, ...ev.patch, updated: ev.ts }); }
+  else if (ev.op === 'delete') pages.delete(ev.id);
 }
 function write(ev) { fs.appendFileSync(FILE, JSON.stringify(ev) + '\n'); apply(ev); }
 
@@ -121,6 +122,18 @@ export function create(member, { kind, name } = {}) {
   const page = { id: newId(), slug, kind, name: nm, created: new Date().toISOString(), by: { id: member.id, name: member.name }, managers: [{ id: member.id, name: member.name }], label: false, theme: DEFAULT_THEME[kind], headline: '', bio: '', kind_info: {}, links: [] };
   write({ op: 'create', page, ts: page.created });
   return page;
+}
+/** Delete a page (Geoffrey, 2026-12-05: "I made this page, I wanted to erase it, and there's no delete").
+ * Only a manager, and only when they run it alone: a page run with others is theirs too, so a co-manager leaves
+ * instead. Label pages and pages the project seeds aren't deleted here. Listings made on the page stay live and show
+ * under their maker; nothing a buyer paid for disappears. The name is free to use again. */
+export function remove(member, id) {
+  const p = get(id); if (!p) fail(404, 'no such page');
+  if (!isManager(p, member?.id)) fail(403, 'only the members who run this page can delete it');
+  if (p.label || p.seeded) fail(400, 'this page is part of the project (a Label or seeded page); ask a steward');
+  if (p.managers.length > 1) fail(409, 'other members run this page too; ask them, or take yourself off the managers');
+  write({ op: 'delete', id: p.id, by: member.id, ts: new Date().toISOString() });
+  return { deleted: true, id: p.id, name: p.name };
 }
 /** The server's own changes to a page (seeded pictures and listings), never a member's. */
 export function systemPatch(id, patch) { const p = get(id); if (!p) return null; write({ op: 'update', id: p.id, patch, by: 'system', ts: new Date().toISOString() }); return get(p.id); }

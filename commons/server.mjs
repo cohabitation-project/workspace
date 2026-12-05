@@ -1980,6 +1980,7 @@ app.get('/api/pages', wrap((req) => { const me = actor(req); orgpages.ensureLabe
 app.get('/api/me/pages', wrap((req) => { const m = actor(req); if (!m) throw new core.CommonsError(401, 'sign in first'); return { pages: orgpages.managedBy(m.id).map((p) => pageFor(m, p)) }; }));
 app.get('/api/pages/:id', wrap((req) => { const me = actor(req); const p = orgpages.get(req.params.id) || orgpages.bySlug(req.params.id); if (!p) throw new core.CommonsError(404, 'no such page'); return pageFor(me, p); }));
 app.post('/api/pages', wrap((req, res) => { const pw = pageWriter(req); core.socialActsAllowed(pw); const p = orgpages.create(pw, req.body || {}); res.status(201); return { ...p, href: orgpages.href(p) }; }));
+app.delete('/api/pages/:id', wrap((req) => orgpages.remove(pageWriter(req), req.params.id)));
 app.patch('/api/pages/:id', wrap((req) => { const p = orgpages.update(pageWriter(req), req.params.id, req.body || {}); return { ...p, href: orgpages.href(p) }; }));
 app.get('/label/a/:slug', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); const html = marketpage.artistPage({ me, slug: String(req.params.slug) });
