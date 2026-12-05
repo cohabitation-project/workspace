@@ -65,6 +65,18 @@ if (dlg) {
     finally { uploading--; }
   });
 
+  // Delete the page (2026-12-05). Asked twice in plain words; listings made on it stay live under their maker.
+  $('#pg-delete')?.addEventListener('click', async () => {
+    if (saving || uploading) return;
+    const name = form.querySelector('[name=name]')?.value || 'this page';
+    if (!window.confirm(`Delete "${name}"? The page and its words and pictures go. Anything you listed on it stays in the Market under your name.`)) return;
+    msg.textContent = 'Deleting…'; saving = true;
+    try {
+      const r = await fetch(`/api/pages/${form.dataset.id}`, { method: 'DELETE', headers: { 'X-Commons': '1' } });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `error ${r.status}`);
+      location.href = '/label';
+    } catch (err) { msg.textContent = `Not deleted: ${err.message}`; saving = false; }
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (saving || uploading) { msg.textContent = uploading ? 'Finish uploading before saving.' : 'Already saving…'; return; }
