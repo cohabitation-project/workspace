@@ -843,3 +843,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-04T18:41Z · `kin-build/sign-petition-v4` @ 9ce791da · MERGED
 - 2026-12-04T18:42Z · `kin-build/mycelium-team-scope-landed` @ 4fece3b7 · MERGED
 - 2026-12-04T21:40Z · `kin-build/hub-release-button` @ 32f4cedb · MERGED
+- 2026-12-05T13:05Z · `kin-build/hub-review-grounding` @ 179446e2 · MERGED
