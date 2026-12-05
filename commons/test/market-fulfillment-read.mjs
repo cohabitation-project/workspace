@@ -47,3 +47,6 @@ await import('./lulu-test-payment-guard.mjs');
 
 // The Lulu print-files box (Dec 5) runs in this CI step too.
 await import('./lulu-print-files-ui.mjs');
+
+// Shipping at checkout and the co-op's hold for Lulu (Dec 5) run in this CI step too.
+await import('./checkout-shipping.mjs');

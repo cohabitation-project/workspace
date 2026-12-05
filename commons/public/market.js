@@ -49,6 +49,8 @@ if (form) {
       link: f.get('link') || null, tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
       desk: f.get('desk') || null, images: f.getAll('images'),
     };
+    // Shipping (Dec 5): charged at checkout ('$price + shipping') or included in the price.
+    if (f.get('ship_mode')) body.shipping = f.get('ship_mode') === 'included' ? { mode: 'included' } : { mode: 'checkout', ...(f.get('ship_usd') !== '' && f.get('ship_usd') != null ? { usd: Number(f.get('ship_usd')) } : {}) };
     if (mode === 'packages') body.packages = [0, 1, 2].map((i) => ({ name: f.get(`pk_name_${i}`), price: Number(f.get(`pk_price_${i}`)), days: Number(f.get(`pk_days_${i}`)), includes: f.get(`pk_includes_${i}`) })).filter((k) => k.name);
     const id = form.dataset.id;
     if (!id) { body.rights = f.get('rights') === 'on'; if (f.get('team')) body.team = f.get('team'); if (f.get('page')) body.page = f.get('page'); }
@@ -209,7 +211,7 @@ document.addEventListener('submit', async (ev) => {
     if (!interior || !cover) throw new Error('Lulu needs both files: the interior and the cover.');
     say('Linking to Lulu…');
     const r = await fetch(`/api/market/listings/${encodeURIComponent(form.dataset.id)}/fulfillment`, { method: 'POST', credentials: 'same-origin', headers: H,
-      body: JSON.stringify({ provider: 'lulu', product_id: form.dataset.id, sku: f.sku.value.trim(), interior_url: interior, cover_url: cover }) });
+      body: JSON.stringify({ provider: 'lulu', product_id: form.dataset.id, sku: f.sku.value.trim(), pages: Number(f.pages.value), interior_url: interior, cover_url: cover }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `The server said no (${r.status}).`);
     say('Linked. Each paid order of this book now goes to Lulu.'); setTimeout(() => location.reload(), 900);
   } catch (e) { say(e.message); btn.disabled = false; }

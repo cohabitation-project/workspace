@@ -28,6 +28,7 @@ test('test-mode payment + live Lulu: nothing is sent, and the order says why', a
     if (u.host === 'api.lulu.com') {
       calls.push({ path: p, body: init.body ? String(init.body) : '' });
       if (/token/.test(p)) return ok({ access_token: 't' });
+      if (p === '/print-job-cost-calculations/') return ok({ line_item_costs: [{ total_cost_excl_discounts: '3.39' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '5.69' }, total_cost_excl_tax: '9.83', currency: 'USD' }); // checkout's fresh price quote (Dec 5)
       if (init.method === 'POST') return ok({ id: 'job_' + calls.length });
     }
     return ok({ error: { message: 'unexpected ' + url } }, 404);
@@ -49,14 +50,14 @@ test('test-mode payment + live Lulu: nothing is sent, and the order says why', a
     const SKU = '0600X0900BWSTDPB060UW444MXX';
     // 1. addresses: only our own paths or https, nothing else is stored
     for (const v of ['http://x.example/c.pdf', 'javascript:alert(1)', '//evil.example/c.pdf', '/etc/passwd', '/files/../x', 'https://user:pw@x.example/c.pdf', 'ftp://x.example/c.pdf', 'file:///etc/passwd', 'https://localhost/c.pdf']) {
-      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, cover_url: v }), (e) => e.status === 400, 'refused: ' + v);
+      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', pages: 56, product_id: 'bk-bad', sku: SKU, cover_url: v }), (e) => e.status === 400, 'refused: ' + v);
       assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, interior_url: v }), (e) => e.status === 400, 'refused as interior: ' + v);
     }
     assert.equal(fulfillment.linkFor(bad), null, 'nothing stored from a refused link');
-    fulfillment.link(maker, withFiles, { provider: 'lulu', product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: 'https://files.example.org/interior.pdf' });
+    fulfillment.link(maker, withFiles, { provider: 'lulu', pages: 56, product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: 'https://files.example.org/interior.pdf' });
     assert.equal(fulfillment.linkFor(withFiles).cover_url, '/files/f_cover1');
     fulfillment.link(maker, noFiles, { provider: 'lulu', product_id: 'bk-2', sku: SKU });
-    fulfillment.link(maker, halfFiles, { provider: 'lulu', product_id: 'bk-3', sku: SKU, cover_url: '/images/img_c' });
+    fulfillment.link(maker, halfFiles, { provider: 'lulu', pages: 56, product_id: 'bk-3', sku: SKU, cover_url: '/images/img_c' });
     // other providers ignore the fields (nothing stored)
     const other = mk('A tee'); fulfillment.link(maker, other, { provider: 'printify', product_id: 'py-1', variant_ids: ['7'], cover_url: '/files/f_x' });
     assert.equal(fulfillment.linkFor(other).cover_url, undefined, 'printify link keeps no print-file fields');
@@ -75,18 +76,18 @@ test('test-mode payment + live Lulu: nothing is sent, and the order says why', a
 
 
     const fully = mk('Book with files');
-    fulfillment.link(maker, fully, { provider: 'lulu', product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: '/files/f_int1' });
+    fulfillment.link(maker, fully, { provider: 'lulu', pages: 56, product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: '/files/f_int1' });
     assert.equal(fulfillment.PIPES.lulu.base(), 'https://api.lulu.com', 'pointed at the live printer, as production is');
     assert.equal(checkout.paymentsMode(), 'test', 'payments are in test mode, as production is');
     const o = await paid(fully);
     await checkout.sendToPrinter(o, BASE);
-    assert.equal(calls.length, 0, 'no request at all to api.lulu.com: no sign-in, no print job');
+    assert.equal(jobs().length, 0, 'no print job on api.lulu.com (checkout may read a price quote; that creates nothing)');
     const f = checkout.order(o).fulfillment;
     assert.equal(f.provider, 'lulu'); assert.equal(f.state, 'failed'); assert.equal(f.provider_order, null);
     assert.equal(f.error, fulfillment.LULU_TEST_ON_LIVE);
     assert.match(f.error, /test mode/);
     const r = await checkout.resendUnsent(BASE);
-    assert.deepEqual(r.sent, [], 'a resend does not turn it into a send'); assert.equal(calls.length, 0);
+    assert.deepEqual(r.sent, [], 'a resend does not turn it into a send'); assert.equal(jobs().length, 0);
     // The sandbox is still allowed with test money (that is what the sandbox is for).
     process.env.LULU_API_URL = 'https://api.sandbox.lulu.com';
     assert.equal(fulfillment.status().lulu.sandbox, true);

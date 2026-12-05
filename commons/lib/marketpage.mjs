@@ -127,7 +127,7 @@ export function listingCard(l, opts = {}) {
   return `<article class="mk-card"><a class="mk-cover" href="/label/l/${esc(l.id)}">${cover(l)}</a>
   <div class="mk-body"><p class="mk-cat small">${esc(market.CATEGORIES[l.category])} · ${esc(market.TYPES[l.type])} ${madeBy(l)}</p>
   <h3><a href="/label/l/${esc(l.id)}">${esc(l.title)}</a></h3>
-  <p class="mk-price">${esc(market.priceLine(l.price, l.packages))}</p>
+  <p class="mk-price">${esc(priceOf(l))}</p>
   ${providerLine(l)}${buy}</div></article>`;
 }
 const howItWorks = () => `<details class="mk-how"><summary>How the market works</summary><ul class="small">
@@ -810,6 +810,7 @@ function luluBox(l, me) {
   <p class="small">${ready ? '✓ This book is linked to Lulu with both print files. Each paid order is sent to Lulu to print and ship.' : 'Attach your print files so each paid order is printed and shipped by Lulu. You need two PDFs: the <strong>interior</strong> (every page, at your trim size) and the <strong>cover</strong> (one wraparound spread: back, spine and front, with 0.125 in bleed).'}</p>
   <form class="form mk-luluform" data-id="${esc(l.id)}">
     <label>Lulu print package <input name="sku" value="${esc(cur?.sku || LULU_DEFAULT_SKU)}" maxlength="40" required></label>
+    <label>Interior page count <input name="pages" type="number" min="32" max="800" step="1" value="${esc(cur?.pages ?? '')}" required> <span class="small muted">Lulu prices printing and shipping by it.</span></label>
     <p class="small muted">${esc(LULU_DEFAULT_SKU)} is a 6×9 in black-and-white paperback on 60# white paper, matte cover. Use Lulu's pricing calculator for other sizes.</p>
     <fieldset><legend>Interior PDF</legend>${cur?.interior_url ? `<p class="small">Now: <a href="${esc(cur.interior_url)}">${esc(cur.interior_url)}</a></p>` : ''}
       <input type="file" name="interior_file" accept="application/pdf"> <span class="small muted">or a link:</span> <input name="interior_url" type="text" placeholder="https://… or /files/doc_…" value="${esc(cur?.interior_url || '')}"></fieldset>
@@ -819,6 +820,15 @@ function luluBox(l, me) {
   </form>
   <p class="small muted">Files up to 10 MB each. Uploaded files are public: anyone with the link can read them.</p></section>`;
 }
+/** The price as a buyer reads it (Dec 5): "$11 + shipping" when shipping is charged at checkout. A Lulu book charges
+ *  shipping at checkout unless its maker chose 'included'; anything else only when the maker set a shipping amount. */
+function shipNote(l) {
+  const lk = fulfillment.linkFor(l.id); const lulu = lk && lk.provider === 'lulu';
+  const mode = l.shipping?.mode || (lulu ? 'checkout' : null);
+  if (mode !== 'checkout') return '';
+  return lulu || !l.shipping?.usd ? ' + shipping' : ` + $${Number(l.shipping.usd).toFixed(2)} shipping`;
+}
+const priceOf = (l) => market.priceLine(l.price, l.packages) + (l.price?.mode === 'fixed' || l.price?.mode === 'packages' ? shipNote(l) : '');
 export function listingPage({ me, l, paid = null, cancelled = false }) {
   const own = me && me.id === l.by.id;
   // The receipt (2026-11-18): Stripe sends the buyer back here with ?paid=ord_…. Until the webhook lands the order is
@@ -855,7 +865,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   <article class="mk-listing">${gallery}
   <div class="mk-detail"><p class="mk-cat small">${esc(market.CATEGORIES[l.category])} · ${esc(market.TYPES[l.type])} ${madeBy(l)}</p>
   <h1>${esc(l.title)}</h1>
-  <p class="mk-price big">${esc(market.priceLine(l.price, l.packages))}</p>
+  <p class="mk-price big">${esc(priceOf(l))}</p>
   <div class="mk-by">${providerLine(l)}</div>
   ${l.status === 'live' ? `<p class="mk-actions">${action}</p>` : ''}
   ${['fixed', 'donation', 'packages'].includes(l.price.mode) && !live ? `<p class="small muted">${esc(NOT_OPEN)}</p>` : ''}
@@ -917,6 +927,12 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
     <option value="packages"${l?.price?.mode === 'packages' ? ' selected' : ''}>Service packages (up to three)</option>
     <option value="quote"${l?.price?.mode === 'quote' ? ' selected' : ''}>Ask for a quote</option></select></label>
   <label class="mk-amount">Asking price (US$)<input name="price_amount" type="number" min="1" step="0.01" value="${esc(l?.price?.amount ?? '')}"></label>
+  <fieldset class="mk-ship"><legend>Shipping, if it's posted</legend>
+    <label><input type="radio" name="ship_mode" value="checkout"${l?.shipping?.mode === 'included' ? '' : ' checked'}> Buyer pays shipping at checkout <span class="small muted">(shown as "$price + shipping")</span></label>
+    <label class="mk-amount">Shipping you charge (US$, leave empty for a book Lulu prints: Lulu's own rate is used)<input name="ship_usd" type="number" min="0" max="200" step="0.01" value="${esc(l?.shipping?.usd ?? '')}"></label>
+    <label><input type="radio" name="ship_mode" value="included"${l?.shipping?.mode === 'included' ? ' checked' : ''}> Shipping is included in my price</label>
+    <p class="small muted">Setting your price: printing, shipping and the card fee all come out of what the buyer pays. If shipping is included, make sure your price covers it.</p>
+  </fieldset>
   <div class="mk-packsform">${[0, 1, 2].map(pkRow).join('')}</div>
   <label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
   <label>Tags (up to 13, separated by commas)<input name="tags" maxlength="300" value="${esc((l?.tags || []).join(', '))}"></label>
