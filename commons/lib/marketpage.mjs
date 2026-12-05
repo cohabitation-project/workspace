@@ -236,6 +236,12 @@ const howCohabi = () => `<section class="mk-coop" id="how-cohabi"><p class="lp-k
   </div>
   <p class="small muted">Membership in the cooperative is by application. What the membership tiers will cost, and how votes, ownership and any shares will work, is still being decided by the council with legal advice, in public. Nothing here is an offer to sell anything or a promise of returns.</p></section>`;
 
+/** A listing that reads as a test (title starting "test", or "TEST ONLY" / "not for sale" in its title or opening
+ *  words). Kept off featured rows and the front page; still reachable on its own page and in its section. */
+export function isTestListing(l) {
+  const title = String(l?.title || '').trim(); const head = `${title} ${String(l?.text || '').slice(0, 200)}`;
+  return /^test\b/i.test(title) || /\btest only\b|\bnot for sale\b/i.test(head);
+}
 // ------------------------------------------------------------------------------------------ the home: blocks, then featured rows
 /** A rotating pick: the same order for an hour, then a new one. Not ranked, never paid placement. */
 function rotate(list, salt) {
@@ -264,8 +270,14 @@ function homeCenter(me) {
     return `<a class="mk-block" data-block="${esc(k)}" href="/label?cat=${esc(k)}"${img ? ` style="--mk-img:url('${esc(img)}')"` : ''}><span class="mk-blockart${img ? ' has-img' : ''}" aria-hidden="true">${visual}</span><span class="mk-blockcontent"><span class="mk-blockname">${esc(n)}</span><span class="mk-blockdesc">${esc({music:'Record · Release · Share · Distribute',art:'Paint · Sculpt · Build · Make',video:'Film · Animation · Graphics · 3D',writing:'Books · Poetry · Zines · Essays',software:'Code · Open Source · Build · Devices',services:'Skills · Collaboration · Support · Projects',classifieds:'Buy · Sell · Trade · Find · Local'}[k])}</span><span class="mk-blockcta">Explore ${esc(n)} →</span></span></a>`;
   }).join('');
   const live = market.list({});
-  const of = (cat) => rotate(live.filter((l) => l.category === cat), cat).slice(0, 8).map(listingCard);
-  const teams = rotate(live.filter((l) => market.isMixed(l) || l.provider.kind === 'team'), 'teams').slice(0, 8).map(listingCard);
+  // Ash's audit (Dec 5): featured rows showed "TEST ONLY" listings and the same work two or three times. Featured rows
+  // skip anything that reads as a test, and show each work once across the whole page (same id, or same title by the
+  // same maker). Section pages and search still list everything.
+  const shown = new Set(); const key = (l) => `${l.by?.id || ''}|${String(l.title || '').trim().toLowerCase()}`;
+  const fresh = (l) => { if (isTestListing(l) || shown.has(l.id) || shown.has(key(l))) return false; shown.add(l.id); shown.add(key(l)); return true; };
+  const pick = (list, salt) => rotate(list, salt).filter(fresh).slice(0, 8).map(listingCard);
+  const of = (cat) => pick(live.filter((l) => l.category === cat), cat);
+  const teams = () => pick(live.filter((l) => market.isMixed(l) || l.provider.kind === 'team'), 'teams'); // in page order
   const music = [...rotate(artists(), 'artists').map(artistCard), ...of('music')].slice(0, 10);
   const TILE = { music: ['Music', 'Artists and releases'], art: ['Art and handmade', 'Gallery and workshop'], video: ['Film and design', 'Visual stories'], writing: ['Books and writing', 'Pages and poems'], software: ['Software and hardware', 'Tools and inventions'], services: ['Services', 'Work and commissions'], classifieds: ['Classifieds', 'Community exchange'] };
   // Aletheia-6's approved seven-tile grid (Geoffrey approved it, 2026-11-19): one picture with each tile's words
@@ -315,7 +327,7 @@ function homeCenter(me) {
   ${row('Featured video & digital design', of('video'), { cat: 'video', more: '/label?cat=video', me })}
   ${row('Featured books & writing', of('writing'), { cat: 'writing', more: '/label?cat=writing', me })}
   ${row('Featured software & hardware', of('software'), { cat: 'software', more: '/label?cat=software', me })}
-  ${row('Featured human + AI teams', teams, { cat: 'services', more: '/label?by=mixed', me })}
+  ${row('Featured human + AI teams', teams(), { cat: 'services', more: '/label?by=mixed', me })}
   ${row('Featured services', of('services'), { cat: 'services', more: '/label?cat=services', me })}
   ${row('Classifieds', of('classifieds'), { cat: 'classifieds', more: '/label?cat=classifieds', me })}
   <div id="mh-about">${howCohabi()}${howItWorks()}</div>

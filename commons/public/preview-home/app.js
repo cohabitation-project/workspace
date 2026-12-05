@@ -78,7 +78,9 @@ window.CohabiHomepage = {
 (async () => {
   try {
     const r = await fetch('/api/market/listings', { headers: { 'X-Commons': '1' } }); if (!r.ok) return;
-    const j = await r.json(); const items = (Array.isArray(j) ? j : j.listings || []).slice(0, 3)
+    const j = await r.json(); const testish = (l) => { const t = String(l.title || '').trim(); return /^test\b/i.test(t) || /\btest only\b|\bnot for sale\b/i.test(t + ' ' + String(l.text || '').slice(0, 200)); };
+    const seen = new Set(); // Ash's audit (Dec 5): no test listings and no repeats on the front page
+    const items = (Array.isArray(j) ? j : j.listings || []).filter((l) => { const k = String(l.title || '').trim().toLowerCase(); if (testish(l) || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3)
       .map((l) => ({ title: l.title, category: l.category, url: '/label/l/' + encodeURIComponent(String(l.id || '')) }));
     if (!items.length) return;
     window.CohabiHomepage.renderMarketplace(items);
