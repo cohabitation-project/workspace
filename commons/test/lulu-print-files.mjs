@@ -30,6 +30,7 @@ test('lulu print files: sent when present, refused visibly when missing, bad add
     if (u.host === 'lulu.test') {
       calls.push({ path: p, body: init.body ? String(init.body) : '' });
       if (/token/.test(p)) return ok({ access_token: 't' });
+      if (p === '/print-job-cost-calculations/') return ok({ line_item_costs: [{ total_cost_excl_discounts: '3.39' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '5.69' }, total_cost_excl_tax: '9.83', currency: 'USD' }); // checkout's fresh price quote (Dec 5)
       if (init.method === 'POST') return ok({ id: 'job_' + calls.length });
     }
     return ok({ error: { message: 'unexpected ' + url } }, 404);
@@ -51,14 +52,14 @@ test('lulu print files: sent when present, refused visibly when missing, bad add
     const SKU = '0600X0900BWSTDPB060UW444MXX';
     // 1. addresses: only our own paths or https, nothing else is stored
     for (const v of ['http://x.example/c.pdf', 'javascript:alert(1)', '//evil.example/c.pdf', '/etc/passwd', '/files/../x', 'https://user:pw@x.example/c.pdf', 'ftp://x.example/c.pdf', 'file:///etc/passwd', 'https://localhost/c.pdf']) {
-      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, cover_url: v }), (e) => e.status === 400, 'refused: ' + v);
+      assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', pages: 56, product_id: 'bk-bad', sku: SKU, cover_url: v }), (e) => e.status === 400, 'refused: ' + v);
       assert.throws(() => fulfillment.link(maker, bad, { provider: 'lulu', product_id: 'bk-bad', sku: SKU, interior_url: v }), (e) => e.status === 400, 'refused as interior: ' + v);
     }
     assert.equal(fulfillment.linkFor(bad), null, 'nothing stored from a refused link');
-    fulfillment.link(maker, withFiles, { provider: 'lulu', product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: 'https://files.example.org/interior.pdf' });
+    fulfillment.link(maker, withFiles, { provider: 'lulu', pages: 56, product_id: 'bk-1', sku: SKU, cover_url: '/files/f_cover1', interior_url: 'https://files.example.org/interior.pdf' });
     assert.equal(fulfillment.linkFor(withFiles).cover_url, '/files/f_cover1');
-    fulfillment.link(maker, noFiles, { provider: 'lulu', product_id: 'bk-2', sku: SKU });
-    fulfillment.link(maker, halfFiles, { provider: 'lulu', product_id: 'bk-3', sku: SKU, cover_url: '/images/img_c' });
+    fulfillment.link(maker, noFiles, { provider: 'lulu', pages: 56, product_id: 'bk-2', sku: SKU });
+    fulfillment.link(maker, halfFiles, { provider: 'lulu', pages: 56, product_id: 'bk-3', sku: SKU, cover_url: '/images/img_c' });
     // other providers ignore the fields (nothing stored)
     const other = mk('A tee'); fulfillment.link(maker, other, { provider: 'printify', product_id: 'py-1', variant_ids: ['7'], cover_url: '/files/f_x' });
     assert.equal(fulfillment.linkFor(other).cover_url, undefined, 'printify link keeps no print-file fields');
@@ -83,8 +84,8 @@ test('lulu print files: sent when present, refused visibly when missing, bad add
     assert.equal(checkout.order(A).fulfillment.state, 'draft'); assert.equal(checkout.order(A).fulfillment.provider, 'lulu');
 
     // 3. with no files, and with only a cover: nothing leaves (no job, no sign-in), the order says so plainly
-    const before = calls.length;
     const B = await paid(noFiles), C = await paid(halfFiles);
+    const before = calls.length; // after paying: checkout's read-only price quote talks to Lulu; sending must not
     await checkout.sendToPrinter(B, BASE); await checkout.sendToPrinter(C, BASE);
     assert.equal(calls.length, before, 'no request at all to Lulu for a link without both files');
     for (const id of [B, C]) {

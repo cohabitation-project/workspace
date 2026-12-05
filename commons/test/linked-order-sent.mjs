@@ -31,6 +31,7 @@ test('a paid order on a Lulu-linked and a Printify-linked listing is sent to its
     }
     if (u.host === 'lulu.test' || u.host === 'printify.test') {
       if (/token/.test(p)) return ok({ access_token: 't' });
+      if (p === '/print-job-cost-calculations/') return ok({ line_item_costs: [{ total_cost_excl_discounts: '3.39' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '5.69' }, total_cost_excl_tax: '9.83', currency: 'USD' }); // checkout's fresh price quote (Dec 5)
       if (init.method === 'POST') { posts.push(u.host + p); return ok({ id: 'job_1' }); }
     }
     return ok({ error: { message: 'unexpected ' + url } }, 404);
@@ -48,7 +49,7 @@ test('a paid order on a Lulu-linked and a Printify-linked listing is sent to its
     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
     const lulu = mk('A Lulu book'), pify = mk('A Printify tee'), plain = mk('A maker-ships-it print');
-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+    fulfillment.link(maker, lulu, { provider: 'lulu', pages: 56, product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
     // `plain` is left unlinked on purpose: the maker ships it by hand, so no printer call should ever fire.
     const BASE = { base: 'https://cohabi.test' };
@@ -100,6 +101,7 @@ test('a failed Lulu send records its error under lulu, not a hard-coded printful
     }
     if (u.host === 'lulu.test') {
       if (/token/.test(p)) return ok({ access_token: 't' });
+      if (p === '/print-job-cost-calculations/') return ok({ line_item_costs: [{ total_cost_excl_discounts: '3.39' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '5.69' }, total_cost_excl_tax: '9.83', currency: 'USD' }); // checkout's fresh price quote (Dec 5)
       if (init.method === 'POST') return ok({ error: { message: 'Lulu refused the print package' } }, 422); // the printer says no
     }
     return ok({ error: { message: 'unexpected ' + url } }, 404);
@@ -117,7 +119,7 @@ test('a failed Lulu send records its error under lulu, not a hard-coded printful
     assert.equal((await checkout.refreshAccount(maker)).status, 'verified');
     const l = market.create(maker, { title: 'A book', text: 'x', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true });
     const id = l.id || l.listing?.id;
-    fulfillment.link(maker, id, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+    fulfillment.link(maker, id, { provider: 'lulu', pages: 56, product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
     const o = (await checkout.startCheckout(buyer, id, {}, { base: 'https://cohabi.test' })).order;
     const event = { id: 'evt_f', type: 'checkout.session.completed', data: { object: { id: 'cs_f', payment_status: 'paid', payment_intent: 'pi_f', metadata: { cohabi_order: o },
       shipping_details: { name: 'Buyer', address: { line1: '1 Main St', city: 'Sierra Vista', state: 'AZ', postal_code: '85635', country: 'US' } } } } };

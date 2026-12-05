@@ -236,6 +236,25 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
     amount = a;
   }
   const cents = Math.round(amount * 100);
+  // Shipping and the printer's bill (Dec 5). Geoffrey: "$11 plus shipping… that goes for anybody." A book Lulu prints is
+  // quoted fresh here (like Printful merch above): the buyer pays Lulu's own shipping as its own line, unless the maker
+  // chose 'included'; and the co-op keeps exactly what Lulu will bill its account (print + fulfillment + shipping) plus
+  // the card fee, because Lulu bills the co-op, not the maker (before this a Lulu sale sent everything to the maker and
+  // the co-op paid Lulu out of nothing). Anything else the maker posts: their flat shipping amount, if they set one.
+  const lk = !q.merch ? fulfillment.linkFor(l.id) : null;
+  const lulu = lk && lk.provider === 'lulu';
+  const shipMode = l.shipping?.mode || (lulu ? 'checkout' : null);
+  let shipCents = 0, luluKeep = 0, luluQuote = null;
+  if (lulu) {
+    if (!lk.pages) fail(409, "This book can't be bought yet: its maker hasn't given the page count Lulu prices it by.");
+    luluQuote = await fulfillment.luluCost({ pages: lk.pages, bind: /CW/.test(lk.sku || '') ? 'CW' : 'PB', level: 'MAIL' }, fetchImpl || fetch);
+    const c = (v) => Math.round(Number(v || 0) * 100);
+    if (luluQuote.print_usd == null || luluQuote.shipping_usd == null) fail(502, "Lulu didn't give a full price for this book just now. Try again in a minute.");
+    luluKeep = c(luluQuote.print_usd) + c(luluQuote.fulfillment_usd) + c(luluQuote.shipping_usd);
+    if (shipMode === 'checkout') shipCents = c(luluQuote.shipping_usd);
+  } else if (shipMode === 'checkout' && l.shipping?.usd) shipCents = Math.round(l.shipping.usd * 100);
+  const total = cents + shipCents;
+  if (lulu && luluKeep + Math.round(total * 0.029 + 30) > total) fail(409, `This book's price doesn't cover printing and shipping right now (Lulu: $${(luluKeep / 100).toFixed(2)}). Its maker needs to raise the price.`);
   const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * Math.min(30, Math.max(0, Number(process.env.COMMONS_FEE_PERCENT || 0))) / 100);
   const reservesCents = q.collab ? Math.floor((cents - coopFee) * q.collab.reserves_pct / 100) : 0;
   // A printed product (Printful): Printful bills the COOPERATIVE's store for making and the card fee lands on the
@@ -243,8 +262,9 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   // page promised them: price − Printful's cost − card fee − Cohabi's cut (merchsets.money). Before this the whole sale
   // minus the cut went to the maker and the cooperative paid Printful out of nothing (found getting ready for live, 2026-12-03).
   const merchKeep = q.merch && q.proceeds !== 'reserves' ? Math.round(Number(q.merch.printful_cost || 0) * 100) + Math.round(cents * 0.029 + 30) : 0;
-  const fee = Math.min(cents, coopFee + reservesCents + merchKeep); // what stays with the cooperative
-  const ord = { id: 'ord_' + crypto.randomBytes(8).toString('hex'), listing: q.listing, title: q.title, buyer: buyer.id, seller: q.seller.id, amount, currency: 'USD', fee_cents: fee, mode: paymentsMode(), status: 'draft', ts: new Date().toISOString(), ...(q.merch ? { merch: q.merch } : {}), ...(q.proceeds ? { proceeds: q.proceeds } : {}), ...(q.collab ? { coop_fee_cents: coopFee, reserves_cents: reservesCents } : {}) };
+  const luluHold = lulu && q.proceeds !== 'reserves' ? luluKeep + Math.round(total * 0.029 + 30) : 0;
+  const fee = q.proceeds === 'reserves' ? total : Math.min(total, coopFee + reservesCents + merchKeep + luluHold); // what stays with the cooperative
+  const ord = { id: 'ord_' + crypto.randomBytes(8).toString('hex'), listing: q.listing, title: q.title, buyer: buyer.id, seller: q.seller.id, amount, ...(shipCents ? { shipping_cents: shipCents } : {}), ...(luluQuote ? { printer_cost_cents: luluKeep } : {}), currency: 'USD', fee_cents: fee, mode: paymentsMode(), status: 'draft', ts: new Date().toISOString(), ...(q.merch ? { merch: q.merch } : {}), ...(q.proceeds ? { proceeds: q.proceeds } : {}), ...(q.collab ? { coop_fee_cents: coopFee, reserves_cents: reservesCents } : {}) };
   logOrder({ op: 'create', order: ord });
   const pkg = !q.merch && l.price.mode === 'packages' ? (l.packages || [])[Number(opts.pkg) || 0] : null;
   const pk = publishableKey();
@@ -256,7 +276,8 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
     // nobody can post is worse than a buyer asked for an address they turn out not to need.
     ...(fulfillment.plan(ord).provider || (l.type === 'product' && l.physical !== false) ? { shipping_address_collection: { allowed_countries: ['US'] } } : {}),
     ...(pk ? { ui_mode: 'embedded', return_url: back } : { success_url: back, cancel_url: `${base}/label/l/${encodeURIComponent(q.listing)}?cancelled=1` }),
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: `${q.title}${pkg ? ` · ${pkg.name}` : ''}`.slice(0, 250), description: `By ${q.seller.name}, on the Cohabi Market` } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: `${q.title}${pkg ? ` · ${pkg.name}` : ''}`.slice(0, 250), description: `By ${q.seller.name}, on the Cohabi Market` } } },
+      ...(shipCents ? [{ quantity: 1, price_data: { currency: 'usd', unit_amount: shipCents, product_data: { name: lulu ? 'Shipping (US, standard mail, printed by Lulu)' : 'Shipping' } } }] : [])],
     // An agent's goods: the payment stays with the cooperative (its reserves); no transfer, no application fee.
     payment_intent_data: q.proceeds === 'reserves'
       ? { metadata: { cohabi_order: ord.id, cohabi_listing: q.listing, cohabi_proceeds: 'reserves', cohabi_maker: q.seller.id } }

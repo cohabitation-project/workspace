@@ -57,7 +57,7 @@ const ownerOf = (member, listingId) => {
 };
 
 /** A maker links their listing to the product they designed in a provider's own tool. */
-export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null, cover_url, interior_url } = {}) {
+export function link(member, listingId, { provider, product_id, variant_ids = [], sku = '', design = null, cover_url, interior_url, pages } = {}) {
   const l = ownerOf(member, listingId);
   const p = PIPES[provider]; if (!p || p.mode !== 'api') fail(400, `provider must be one of: ${Object.keys(PIPES).filter((k) => PIPES[k].mode === 'api').join(', ')}`);
   const id = String(product_id || '').trim().slice(0, 80); if (!/^[\w.-]{1,80}$/.test(id)) fail(400, "product_id: the product's id from the provider (letters, numbers, - . _)");
@@ -73,6 +73,13 @@ export function link(member, listingId, { provider, product_id, variant_ids = []
   // /files/<id>) or an https address. Anything else is refused here, not stored. A Lulu link with no files is allowed to
   // exist (the maker can add them later) but plan() refuses to send it. Other providers ignore these fields.
   const printFiles = {};
+  // The book's page count (Dec 5): Lulu's print and shipping cost depends on it, and checkout quotes it fresh, so the
+  // buyer pays Lulu's real shipping and the co-op keeps exactly what Lulu will bill it. Optional so older links still
+  // load; a Lulu book without it can't be sold (checkout says so) until the maker adds it.
+  if (provider === 'lulu' && pages != null && pages !== '') {
+    const n = Math.trunc(Number(pages)); if (!Number.isFinite(n) || n < 32 || n > 800) fail(400, 'pages: the interior page count, 32 to 800');
+    printFiles.pages = n;
+  }
   if (provider === 'lulu') for (const [k, raw] of [['cover_url', cover_url], ['interior_url', interior_url]]) {
     const v = printUrl(raw); if (v === null) fail(400, `${k}: use a file from this site (/files/<id> or /images/<id>) or an https address`);
     if (v) printFiles[k] = v;

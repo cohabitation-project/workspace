@@ -184,6 +184,20 @@ function provider(member, teamId) {
 }
 
 // ------------------------------------------------------------------------------------------ writes
+/** Shipping (Geoffrey, 2026-12-05: "say $11 plus shipping… so that goes for anybody, and somebody should be able to
+ * add shipping into the cost"). mode 'checkout': the buyer pays shipping as its own line at checkout. For a book Lulu
+ * prints, that is Lulu's own shipping, quoted fresh at checkout; for anything the maker posts, the flat amount the
+ * maker sets here. mode 'included': the maker's price already covers shipping. Absent = the maker hasn't said: Lulu
+ * books are treated as 'checkout' (their shipping is known), everything else as before (no shipping line). */
+export function parseShipping(v) {
+  if (v == null) return null;
+  const mode = v.mode;
+  if (mode === 'included') return { mode: 'included' };
+  if (mode !== 'checkout') fail(400, "shipping.mode: 'checkout' (the buyer pays shipping at checkout) or 'included' (your price covers it)");
+  const usd = v.usd == null || v.usd === '' ? null : Math.round(Number(v.usd) * 100) / 100;
+  if (usd != null && (!Number.isFinite(usd) || usd < 0 || usd > 200)) fail(400, 'shipping.usd: from 0 to 200 dollars');
+  return { mode: 'checkout', ...(usd != null ? { usd } : {}) };
+}
 export function create(member, b = {}) {
   if (!member) fail(401, 'sign in to list something');
   const today = new Date().toISOString().slice(0, 10);
@@ -200,6 +214,7 @@ export function create(member, b = {}) {
     provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null, status: 'live', ts: new Date().toISOString(),
     title: f.title, text: f.text, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
     tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}),
+    ...(b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
   };
   write({ op: 'create', listing, ts: listing.ts });
@@ -217,6 +232,7 @@ export function update(member, id, b = {}) {
   const l = mine(member, id);
   const patch = checkFields(member, b, { partial: true, current: l });
   delete patch.rights;
+  if (b.shipping !== undefined) patch.shipping = parseShipping(b.shipping);
   if (!Object.keys(patch).length) fail(400, 'nothing to change');
   if (patch.price && priceGuard) priceGuard(l, patch.price);
   write({ op: 'update', id, patch, by: member.id, ts: new Date().toISOString() });

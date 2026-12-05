@@ -48,6 +48,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
     const sessionBodies = new Map();
     let sessionNumber = 0;
     const fakeStripe = async (url, init = {}) => {
+      if (new URL(url).host === 'lulu.test') return fakePrinter(url, init); // checkout's fresh Lulu price quote (Dec 5)
       const p = new URL(url).pathname;
       const ok = (j) => ({ ok: true, status: 200, json: async () => j });
       if (p === '/v1/accounts' && init.method === 'POST') return ok({ id: 'acct_e2e' });
@@ -71,6 +72,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
       printerCalls.push({ host: u.host, pathname: u.pathname, method: init.method, headers: init.headers || {}, body: raw.startsWith('{') ? JSON.parse(raw) : raw });
       if (u.host === 'lulu.test') {
         if (u.pathname.includes('/token')) return { ok: true, status: 200, json: async () => ({ access_token: 'lulu-access-token' }) };
+        if (u.pathname === '/print-job-cost-calculations/') return { ok: true, status: 200, json: async () => ({ line_item_costs: [{ total_cost_excl_discounts: '3.39' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '5.69' }, total_cost_excl_tax: '9.83', currency: 'USD' }) }; // checkout's fresh price quote (Dec 5)
         return { ok: true, status: 200, json: async () => ({ id: 'lulu_job_7003' }) };
       }
       const id = u.host === 'printful.test' ? 7001 : 'printify_order_7002';
@@ -184,7 +186,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
       process.env.LULU_CLIENT_SECRET = 'test-lulu-secret';
       process.env.LULU_API_URL = 'https://lulu.test';
       const listing = makeListing('E2E Lulu print job');
-      fulfillment.link(seller, listing, { provider: 'lulu', product_id: 'book_e2e_1', sku: '0850X0600BW.PB', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+      fulfillment.link(seller, listing, { provider: 'lulu', pages: 56, product_id: 'book_e2e_1', sku: '0850X0600BW.PB', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
       const started = await start(listing);
       assert.equal(deliver(paidEvent(started, shippingDetails)).status, 'paid');
       const order = checkout.order(started.order);
@@ -214,7 +216,7 @@ test('a paid Stripe order reaches Printful and Printify with the buyer address i
 
     await t.test('Lulu with no address: refused 409 before even its sign-in fetch', async () => {
       const listing = makeListing('E2E Lulu no address');
-      fulfillment.link(seller, listing, { provider: 'lulu', product_id: 'book_e2e_2', sku: '0850X0600BW.PB' });
+      fulfillment.link(seller, listing, { provider: 'lulu', pages: 56, product_id: 'book_e2e_2', sku: '0850X0600BW.PB' });
       const started = await start(listing);
       assert.equal(deliver(paidEvent(started)).status, 'paid');
       const order = checkout.order(started.order);
