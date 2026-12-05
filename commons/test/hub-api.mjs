@@ -102,6 +102,36 @@ try {
   console.log('PASS | Hub inspector offers Release to the claim owner only');
 }
 
+// Review grounding (Setu, 2026-12-05): with HUB_GITHUB_TOKEN set the server reads per-PR reviews (capped at 20) and
+// grounds review_state and review_wait_hours; without data both stay "unknown"/null. Pure transforms, no server needed.
+{
+  const hub = await import('../lib/hub.mjs');
+  ok('reviews unreadable -> review_state "unknown"', hub.reviewStateOf(null) === 'unknown' && hub.reviewStateOf(undefined) === 'unknown');
+  ok('no verdicts yet -> review_pending (COMMENTED and PENDING are not verdicts)',
+    hub.reviewStateOf([]) === 'review_pending'
+    && hub.reviewStateOf([{ user: { login: 'a' }, state: 'COMMENTED', submitted_at: '2026-12-01T00:00:00Z' }]) === 'review_pending');
+  ok('the latest verdict per reviewer wins (changes_requested, then approved -> approved)', hub.reviewStateOf([
+    { user: { login: 'a' }, state: 'CHANGES_REQUESTED', submitted_at: '2026-12-01T00:00:00Z' },
+    { user: { login: 'a' }, state: 'APPROVED', submitted_at: '2026-12-02T00:00:00Z' },
+  ]) === 'approved');
+  ok('one standing changes_requested outranks another reviewer\'s approval', hub.reviewStateOf([
+    { user: { login: 'a' }, state: 'APPROVED', submitted_at: '2026-12-02T00:00:00Z' },
+    { user: { login: 'b' }, state: 'CHANGES_REQUESTED', submitted_at: '2026-12-01T00:00:00Z' },
+  ]) === 'changes_requested');
+  const at = Date.parse('2026-12-05T12:00:00Z');
+  const mk = (reviews) => hub.buildCards('workspace', {
+    issues: [{ number: 20, title: 'PR', state: 'open', html_url: 'u', pull_request: {}, labels: [], assignees: [], user: { login: 'alice' }, created_at: '2026-12-05T00:00:00Z', updated_at: '2026-12-05T00:00:00Z' }],
+    pulls: [{ number: 20, html_url: 'u', draft: false, user: { login: 'alice' }, head: { ref: 'b', sha: 's' }, body: '', created_at: '2026-12-05T00:00:00Z' }],
+    runs: null, reviews,
+  }, {}, at)[0];
+  const waiting = mk({ 20: [] });
+  ok('an unreviewed open PR carries review_wait_hours from its creation', waiting.pr.review_state === 'review_pending' && waiting.review_wait_hours === 12);
+  const done = mk({ 20: [{ user: { login: 'b' }, state: 'APPROVED', submitted_at: '2026-12-05T01:00:00Z' }] });
+  ok('a reviewed PR -> approved, and the wait no longer applies (null)', done.pr.review_state === 'approved' && done.review_wait_hours === null);
+  const unk = mk(null);
+  ok('no review data on the card -> "unknown" and null, never a guess', unk.pr.review_state === 'unknown' && unk.review_wait_hours === null);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);
 
