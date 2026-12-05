@@ -1,0 +1,6 @@
+# Ledger anchors
+
+One line a day, written by the ledger-anchor workflow from cohabi.org's public ledger endpoints.
+Each line: date · seq · head hash · verify · check against the previous anchor. Never edit this file by hand.
+
+- 2026-12-05 · seq 2 · `d69dcb062dc9db333d9c43d83444b46c875226c24de65bc697e4389f321596ac` · verify ok · first anchor
