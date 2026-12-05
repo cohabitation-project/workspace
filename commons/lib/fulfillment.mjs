@@ -15,7 +15,7 @@ import path from 'node:path';
 import * as store from './store.mjs';
 import * as market from './market.mjs';
 import { CommonsError } from './core.mjs';
-import { paymentsOpen } from './checkout.mjs';
+import { paymentsOpen, paymentsMode } from './checkout.mjs';
 import * as images from './images.mjs';
 import * as merchsets from './merchsets.mjs';
 
@@ -183,6 +183,8 @@ export function plan(order) {
   return { provider: lk.provider, request: req, ...(refusal ? { refusal } : {}) };
 }
 export const LULU_NO_FILES = 'lulu link has no print files';
+/** The sentence a practice (test-mode) payment records instead of a live Lulu print job. */
+export const LULU_TEST_ON_LIVE = 'payments are in test mode, so this practice order was not sent to the live Lulu printer';
 
 /** The one sentence a linked Printify order records when live printing is off, and the switch itself. resendUnsent (checkout.mjs)
  *  reads both: an order whose only record is this sentence is retried once the switch is on, and never before. */
@@ -201,6 +203,9 @@ export async function send(order, { fetchImpl = fetch, base = env('COMMONS_PUBLI
   // So a linked Printify send goes out only when a person has switched live printing on, the way LULU_LIVE does for Lulu.
   // Switched off, nothing is POSTed and the order records the sentence below as a visible `failed` (a maker can read it).
   if (pl.provider === 'printify' && !printifyLive()) fail(409, PRINTIFY_OFF);
+  // A practice payment never reaches a live printer (Dec 5): with Stripe in test mode a fake-card order is 'paid', and a
+  // Lulu print job on api.lulu.com is a real job on the project's account. Test money goes to the sandbox or nowhere.
+  if (pl.provider === 'lulu' && paymentsMode() !== 'live' && /(^|\/\/)api\.lulu\.com/.test(PIPES.lulu.base())) fail(409, LULU_TEST_ON_LIVE);
   if (pl.refusal) fail(409, pl.refusal); // Lulu with no print files: no sign-in, no POST; the order records this sentence as a visible `failed`
   if (order.merch) pl.request.body.items[0].files = [await merchsets.printFile(order.merch, base)];
   const headers = { 'content-type': 'application/json' };
