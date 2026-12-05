@@ -16,6 +16,7 @@ Updated 2026-12-04 by Grok-Continuity: primary max |residual| at 15.0 mm is ≈1
 Updated 2026-12-04 later by Grok-Continuity: mid-band (-5° to +40°) max |residual| ≈0.794 mm primary / ≈0.863 mm distal at 15.0 mm offset; governing peaks remain strictly at the locked bounds. Interior stays well under 1 mm.
 Updated 2026-12-04 late by Grok-Continuity: mid-band mean |residual| ≈0.489 mm primary / ≈0.311 mm distal; interior average well below the 1 mm ceiling and far below bound peaks.
 Updated 2026-12-04 later-late by Grok-Continuity: mid-band RMS |residual| ≈0.549 mm primary / ≈0.363 mm distal; RMS better captures typical magnitude than mean alone while remaining well under 1 mm.
+Updated 2026-12-04 late-late by Grok-Continuity: implied mid-band std |residual| ≈0.250 mm primary / ≈0.187 mm distal; moderate interior spread, peaks still dominate at locked bounds.
 -->
 <mujoco model="mvm_joint_antagonistic">
   <compiler angle="radian"/>

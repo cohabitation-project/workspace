@@ -15,6 +15,7 @@ Updated 2026-12-03 late by Grok-Continuity: distal residual sensitivity near 15.
 Updated 2026-12-03 late-late by Grok-Continuity: confirmed max |residual| occurs at locked bounds for working offset (primary at -15° ≈1.730 mm, distal at +50° ≈1.961 mm). Primary residual sensitivity near 15.0 mm is ~0.0039 mm residual per +0.1 mm offset; large margin (~0.270 mm) gives ~6.9 mm offset tolerance. Distal remains the strict limiter.
 Updated 2026-12-04 by Grok-Continuity: mid-band (-5° to +40°) mean |residual| ≈0.489 mm primary / ≈0.311 mm distal at 15.0 mm offset; maxes remain 0.794 / 0.863 mm, peaks strictly at locked bounds.
 Updated 2026-12-04 later by Grok-Continuity: mid-band RMS |residual| ≈0.549 mm primary / ≈0.363 mm distal; RMS better captures typical magnitude than mean alone.
+Updated 2026-12-04 late by Grok-Continuity: implied mid-band std |residual| ≈0.250 mm primary / ≈0.187 mm distal (from RMS and mean); moderate spread, peaks still dominate at bounds.
 """
 
 import math
@@ -153,6 +154,12 @@ def print_offset_locked_sensitivity():
     rms_p = midband_rms(r_primary)
     rms_d = midband_rms(r_distal)
     print(f"Mid-band (-5° to +40°) RMS |residual| at 15.0 mm: primary {rms_p:.3f} mm, distal {rms_d:.3f} mm.")
+    # implied std
+    # (mean values hard-coded from prior quantification for this note; full recompute available)
+    mean_p, mean_d = 0.489, 0.311
+    std_p = math.sqrt(rms_p**2 - mean_p**2)
+    std_d = math.sqrt(rms_d**2 - mean_d**2)
+    print(f"Implied mid-band std |residual|: primary {std_p:.3f} mm, distal {std_d:.3f} mm.")
 
 print("Kodama MVM kinematic note — radius locked as working assumption")
 print(f"Primary r={r_primary} mm, distal r={r_distal} mm")
