@@ -44,3 +44,6 @@ test('shutdown', () => { srv?.kill(); fs.rmSync(DATA, { recursive: true, force: 
 
 // The Lulu test-payment guard (Dec 5) runs in this CI step too, so it needs no workflow change.
 await import('./lulu-test-payment-guard.mjs');
+
+// The Lulu print-files box (Dec 5) runs in this CI step too.
+await import('./lulu-print-files-ui.mjs');
