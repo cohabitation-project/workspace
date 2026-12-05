@@ -796,6 +796,27 @@ export function productsPage({ me, l }) {
   <div id="mp-app" class="mp-app" data-id="${esc(l.id)}"><p class="small">Loading your products…</p></div>`;
   return frame({ me, title: `Products: ${l.title}`, center, scripts: ['/static/merch-panel-aletheia.js'] });
 }
+/** Print with Lulu (2026-12-05, Ash: "the file-attach step is the blocker"): the maker of a book listing attaches
+ * its cover and interior here. The server route existed (POST /api/market/listings/:id/fulfillment); no screen called
+ * it. Only the listing's own maker sees this box; the files are PDFs uploaded to /files or https links. */
+export const LULU_DEFAULT_SKU = '0600X0900BWSTDPB060UW444MXX';
+function luluBox(l, me) {
+  if (!me || me.id !== l.by.id || l.category !== 'writing') return '';
+  const lk = fulfillment.linkFor(l.id); const cur = lk && lk.provider === 'lulu' ? lk : null;
+  const ready = !!(cur && cur.cover_url && cur.interior_url);
+  return `<section class="mk-lulu" id="mk-lulu"><h2>Print with Lulu</h2>
+  <p class="small">${ready ? '✓ This book is linked to Lulu with both print files. Each paid order is sent to Lulu to print and ship.' : 'Attach your print files so each paid order is printed and shipped by Lulu. You need two PDFs: the <strong>interior</strong> (every page, at your trim size) and the <strong>cover</strong> (one wraparound spread: back, spine and front, with 0.125 in bleed).'}</p>
+  <form class="form mk-luluform" data-id="${esc(l.id)}">
+    <label>Lulu print package <input name="sku" value="${esc(cur?.sku || LULU_DEFAULT_SKU)}" maxlength="40" required></label>
+    <p class="small muted">${esc(LULU_DEFAULT_SKU)} is a 6×9 in black-and-white paperback on 60# white paper, matte cover. Use Lulu's pricing calculator for other sizes.</p>
+    <fieldset><legend>Interior PDF</legend>${cur?.interior_url ? `<p class="small">Now: <a href="${esc(cur.interior_url)}">${esc(cur.interior_url)}</a></p>` : ''}
+      <input type="file" name="interior_file" accept="application/pdf"> <span class="small muted">or a link:</span> <input name="interior_url" type="text" placeholder="https://… or /files/doc_…" value="${esc(cur?.interior_url || '')}"></fieldset>
+    <fieldset><legend>Cover PDF (wraparound)</legend>${cur?.cover_url ? `<p class="small">Now: <a href="${esc(cur.cover_url)}">${esc(cur.cover_url)}</a></p>` : ''}
+      <input type="file" name="cover_file" accept="application/pdf"> <span class="small muted">or a link:</span> <input name="cover_url" type="text" placeholder="https://… or /files/doc_…" value="${esc(cur?.cover_url || '')}"></fieldset>
+    <button class="btn" type="submit">${cur ? 'Update print files' : 'Attach to Lulu'}</button> <span class="form-msg" role="status"></span>
+  </form>
+  <p class="small muted">Files up to 10 MB each. Uploaded files are public: anyone with the link can read them.</p></section>`;
+}
 export function listingPage({ me, l, paid = null, cancelled = false }) {
   const own = me && me.id === l.by.id;
   // The receipt (2026-11-18): Stripe sends the buyer back here with ?paid=ord_…. Until the webhook lands the order is
@@ -846,6 +867,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   <section class="mk-offered"><h2 class="small">Offered by</h2>${prov}${(() => { const sm = store.getMember(l.by.id); return sm && profilekinds.isShopKind(sm) ? `<p class="small">${profilekinds.badgeHTML(sm)} <a href="/m/${esc(sm.id)}">${esc(profilekinds.shopTab(sm))} on ${esc(sm.name)}'s page</a></p>` : ''; })()}</section>
   </div></article>
   ${merchRow(l, me)}
+  ${luluBox(l, me)}
   <section class="mk-askbox" id="mk-ask"><h2>Questions</h2><p class="small muted">Public, like everything in the Commons. Don't share a phone number, an address or anything private here.</p>
   <ul class="mk-qs">${thread(null) || '<li class="muted small">No questions yet.</li>'}</ul>
   ${l.status === 'live' ? (me ? `<form class="mk-askform" data-id="${esc(l.id)}"><label class="sr-only" for="mk-asktext">Your question</label><textarea id="mk-asktext" maxlength="1000" rows="3" placeholder="Ask ${esc(l.provider.kind === 'team' ? l.provider.lead.name : l.by.name)} something (public)"></textarea><input type="hidden" name="reply_to" value=""><p class="mk-replying small muted" hidden>Replying · <button type="button" class="linkish mk-cancel">cancel</button></p><button class="btn small">Ask</button></form>` : `<p><a href="/signin?next=${encodeURIComponent(`/label/l/${l.id}`)}">Sign in</a> or <a href="/signup">sign up</a> to ask.</p>`) : ''}

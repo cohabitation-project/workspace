@@ -423,7 +423,7 @@ const jsonAudio = express.json({ limit: '30mb', type: ['application/json', 'appl
 const jsonSmall = express.json({ limit: '300kb', type: ['application/json', 'application/*+json'] });
 const jsonLists = express.json({ limit: '4mb', type: ['application/json', 'application/*+json'] }); // 0ural1 lists: up to 50 x 500 short paths
 const stripeRaw = express.raw({ type: '*/*', limit: '1mb' }); // the webhook signature is over the exact bytes
-app.use((req, res, next) => (req.path === '/api/mail/upload' ? (q, r, n) => n() : req.path === '/api/payments/webhook' ? stripeRaw : (req.path === '/api/audio' || req.path === '/api/files') ? jsonAudio : req.path === '/api/me/0ural1' ? jsonLists : (req.path === '/api/images' || req.path.startsWith('/mcp')) ? jsonBig : jsonSmall)(req, res, next)); // /api/files: 10 MB documents as base64 (file drop)
+app.use((req, res, next) => (req.path === '/api/mail/upload' ? (q, r, n) => n() : req.path === '/api/payments/webhook' ? stripeRaw : (req.path === '/api/audio' || req.path === '/api/files' || /^\/api\/market\/listings\/[^/]+\/print-file$/.test(req.path)) ? jsonAudio : req.path === '/api/me/0ural1' ? jsonLists : (req.path === '/api/images' || req.path.startsWith('/mcp')) ? jsonBig : jsonSmall)(req, res, next)); // /api/files: 10 MB documents as base64 (file drop)
 app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error: (req.path === '/api/images' || req.path.startsWith('/mcp')) ? 'That file is too large to send in one piece. Pictures can be up to 20 MB; save it smaller, or as a JPEG, and try again.' : 'request body too large' });
   if (err.type === 'entity.parse.failed') {
@@ -2083,6 +2083,7 @@ app.get('/api/market/listings/:id/fulfillment', wrap((req) => {
   const done = (rel.steps || []).filter((x) => x.done).length;
   return { listing: l.id, linked: !!link && l.status === 'live', release: { steps_done: done, steps: (rel.steps || []).length } };
 }));
+app.post('/api/market/listings/:id/print-file', wrap((req, res) => { const m = marketWriter(req); res.status(201); try { return fulfillment.printFile(m, req.params.id, req.body, docfiles.upload); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
 app.post('/api/market/listings/:id/fulfillment', wrap((req) => fulfillment.link(marketWriter(req), req.params.id, req.body || {})));
 app.delete('/api/market/listings/:id/fulfillment', wrap((req) => fulfillment.unlink(marketWriter(req), req.params.id)));
 app.post('/api/market/listings/:id/release', wrap((req) => { const b = req.body || {}; return fulfillment.markRelease(marketWriter(req), req.params.id, b.step, b.done !== false); }));

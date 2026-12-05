@@ -100,6 +100,15 @@ const printUrl = (v) => {
   try { const u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') ? s : null; } catch { return null; }
 };
 const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}` : u);
+/** A print file for a book listing (2026-12-05): only the listing's maker, PDF only. The general /api/files upload
+ * needs full Commons standing; a Market seller with a social account must still be able to attach their book. */
+export function printFile(member, listingId, body, upload) {
+  ownerOf(member, listingId);
+  const head = Buffer.from(String(body?.data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '').slice(0, 12), 'base64').toString('latin1');
+  if (!head.startsWith('%PDF')) fail(415, 'print files are PDFs');
+  const r = upload(member, body || {});
+  return { id: r.id, url: r.url, bytes: r.bytes ?? r.size ?? null };
+}
 export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
 export const linkFor = (listingId) => links[listingId] || null;
 /** Read side only, WARN not refuse (round 83): is a Printful-linked listing priced under what Printful charges per item?

@@ -183,3 +183,34 @@ document.addEventListener('click', (ev) => {
     })
     .catch(() => { say('Could not reach the server. Try again.'); btn.disabled = false; });
 });
+
+// Print with Lulu (2026-12-05): attach a book listing's interior and cover. Each chosen PDF is uploaded to /api/files
+// first; then the listing's printer link is saved with both addresses. The maker's own words come back on failure.
+document.addEventListener('submit', async (ev) => {
+  const form = ev.target && ev.target.closest ? ev.target.closest('.mk-luluform') : null;
+  if (!form) return;
+  ev.preventDefault();
+  const msg = form.querySelector('[role=status]'); const btn = form.querySelector('button[type=submit]');
+  const say = (t) => { if (msg) msg.textContent = t; };
+  const H = { 'Content-Type': 'application/json', 'X-Commons': '1' };
+  const upload = async (file, what) => {
+    if (file.size > 10 * 1024 * 1024) throw new Error(`the ${what} is over 10 MB`);
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error(`could not read the ${what}`)); r.readAsDataURL(file); });
+    const r = await fetch(`/api/market/listings/${encodeURIComponent(form.dataset.id)}/print-file`, { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ data, name: file.name }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${what}: ${j.error || r.status}`);
+    return j.url;
+  };
+  btn.disabled = true;
+  try {
+    const f = form.elements;
+    let interior = f.interior_url.value.trim(), cover = f.cover_url.value.trim();
+    if (f.interior_file.files[0]) { say('Uploading the interior…'); interior = await upload(f.interior_file.files[0], 'interior'); }
+    if (f.cover_file.files[0]) { say('Uploading the cover…'); cover = await upload(f.cover_file.files[0], 'cover'); }
+    if (!interior || !cover) throw new Error('Lulu needs both files: the interior and the cover.');
+    say('Linking to Lulu…');
+    const r = await fetch(`/api/market/listings/${encodeURIComponent(form.dataset.id)}/fulfillment`, { method: 'POST', credentials: 'same-origin', headers: H,
+      body: JSON.stringify({ provider: 'lulu', product_id: form.dataset.id, sku: f.sku.value.trim(), interior_url: interior, cover_url: cover }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `The server said no (${r.status}).`);
+    say('Linked. Each paid order of this book now goes to Lulu.'); setTimeout(() => location.reload(), 900);
+  } catch (e) { say(e.message); btn.disabled = false; }
+});
