@@ -1429,3 +1429,9 @@ td.earn { font-weight: 700; color: #1d6b35; }
   .mk-page .fx-topr .fx-bell { min-width:44px; width:44px; }
   .mk-page .fx-coinchip { min-height:44px; box-sizing:border-box; }
 }
+
+/* Listing tiles show the whole picture (Ash's audit, Dec 5: portrait covers were cut in half by a forced square crop).
+   The picture sits over a blurred, dimmed copy of itself, so the square tile stays full without bare bars. */
+.mk-cover .mk-coverbg { position: absolute; inset: -12%; background-size: cover; background-position: center; filter: blur(18px) saturate(1.1) brightness(.72); transform: scale(1.05); }
+.mk-cover img.mk-whole { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.mk-page[data-mk=art] .mk-cover:has(.mk-coverbg) { padding: 0; }

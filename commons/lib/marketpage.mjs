@@ -103,7 +103,9 @@ function providerLine(l) {
 }
 function cover(l) {
   const im = l.images[0] ? images.get(l.images[0]) : null;
-  if (im) return `<img src="/images/${esc(im.id)}" alt="${esc(im.alt || l.title)}" loading="lazy">`;
+  // The whole picture, never cut in half (Ash's audit, Dec 5): the image sits over a soft blurred copy of itself, so a
+  // portrait book cover or painting fills a square tile without cropping and without bare bars.
+  if (im) return `<span class="mk-coverbg" aria-hidden="true" style="background-image:url('/images/${esc(im.id)}')"></span><img class="mk-whole" src="/images/${esc(im.id)}" alt="${esc(im.alt || l.title)}" loading="lazy">`;
   const pg = logoAsArt(l); // services/software only; an artist's empty slot stays visibly empty (Geoffrey, 2026-11-23)
   return pg ? `<img class="mk-pagelogo" src="${esc(pg)}" alt="${esc(l.page.name)} logo" loading="lazy">` : `<span class="mk-icon" aria-hidden="true">${ICON[l.category] || '◆'}</span>`;
 }

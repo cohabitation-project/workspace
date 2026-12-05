@@ -93,7 +93,7 @@ export function postCard(p, me) {
     return out.concat(cs.filter((c) => !seen.has(c.id)));   // anything in a reply loop still shows, never vanishes
   })();
   const shown = ordered.slice(-2), hidden = ordered.slice(0, -2);
-  const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
+  const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}${p.video.poster ? '' : '#t=0.5'}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
   const pics = p.images.length ? `<div class="fx-media n${p.images.length}">${p.images.map((i) => `<figure><a href="${esc(i.url)}"><img src="${esc(i.url)}" alt="${esc(i.alt)}" loading="lazy"></a><figcaption>${creditHTML(i)}</figcaption></figure>`).join('')}</div>` : '';
   const offer = p.listing ? (() => {
     const l = market.get(p.listing); if (!l) return '';
@@ -659,7 +659,7 @@ export function reelPage(me, list, { saved: savedView = false } = {}) {
     const fst = me ? friends.status(me, p.by).status : 'none';
     const friendBtn = !me || fst === 'self' || fst === 'friends' ? '' : fst === 'sent' ? '<span class="rl-friend is-sent">Requested</span>' : fst === 'received' ? '<a class="rl-friend" href="/social?tab=friends">Accept friend</a>' : `<button type="button" class="rl-friend" data-to="${esc(p.by)}">＋ Add friend</button>`;
     const comments = p.comments.slice(-30).map((c) => `<li><a href="/m/${esc(c.by?.id || c.by)}"><strong>${esc(c.by?.name || c.by)}</strong></a> ${esc(c.text)}</li>`).join('');
-    return `<section class="rl-item" id="${esc(p.id)}" data-post="${esc(p.id)}"><video src="${esc(p.video.url)}" playsinline loop muted preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>
+    return `<section class="rl-item" id="${esc(p.id)}" data-post="${esc(p.id)}"><video src="${esc(p.video.url)}${p.video.poster ? '' : '#t=0.5'}" playsinline loop muted preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>
 <div class="rl-rail">
   <button type="button" class="rl-btn rl-like" aria-pressed="${liked}" aria-label="${liked ? 'Unlike' : 'Like'}"${me ? '' : ' data-signin'}><span aria-hidden="true">${liked ? '❤️' : '🤍'}</span><b>${n(total)}</b></button>
   <button type="button" class="rl-btn rl-cmt" aria-label="Comments" aria-controls="cm-${esc(p.id)}"><span aria-hidden="true">💬</span><b>${n(p.comments.length)}</b></button>
