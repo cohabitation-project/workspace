@@ -16,6 +16,8 @@
  *            photos: { [color]: { img, pos } }, queue: [color], tasks: { [color]: key }, errors: { [color]: text } }
  * A photo counts only while `photos[c].pos` equals the item's current position (move the art -> new photo needed).
  */
+// checkout.mjs imports this file too; the cycle is safe because feePercentFor is only called inside FEES(), never at load.
+import { feePercentFor } from './checkout.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -54,7 +56,7 @@ const clamp = (n, lo, hi, d) => { const v = Number(n); return Number.isFinite(v)
 // ------------------------------------------------------------------ the money, the same formula the page shows live
 // Card fee: Stripe's standard US card rate, 2.9% + $0.30 per charge (the rate the fee tables v0.2 use). Who carries it
 // is Geoffrey's open call; until he decides it is shown coming out of the maker's side, so earnings are never overstated.
-export const FEES = () => ({ card_pct: 0.029, card_fixed: 0.30, cohabi_pct: Math.min(30, Math.max(0, Number(process.env.COMMONS_FEE_PERCENT || 0))) / 100, card_fee_payer: 'undecided' });
+export const FEES = () => ({ card_pct: 0.029, card_fixed: 0.30, cohabi_pct: feePercentFor('art') / 100, card_fee_payer: 'undecided' });
 const cents = (n) => Math.round(n * 100) / 100;
 /** Per size: what the buyer pays (the maker's price + Printful's size upcharge passed through), Printful's cost, the
  *  card fee, Cohabi's cut, and what the maker earns. Bigger sizes cost more to print; the maker's earnings stay level. */
