@@ -102,8 +102,12 @@ const printUrl = (v) => {
 const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}` : u);
 /** A print file for a book listing (2026-12-05): only the listing's maker, PDF only. The general /api/files upload
  * needs full Commons standing; a Market seller with a social account must still be able to attach their book. */
+export const PRINT_FILE_MAX = 10 * 1024 * 1024;
 export function printFile(member, listingId, body, upload) {
-  ownerOf(member, listingId);
+  const l = ownerOf(member, listingId);
+  if (l.category !== 'writing') fail(400, 'print files are for book listings (Books & Writing)');
+  const b64 = String(body?.data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+  if (Math.floor(b64.length * 3 / 4) > PRINT_FILE_MAX) fail(413, 'a print file can be up to 10 MB');
   const head = Buffer.from(String(body?.data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '').slice(0, 12), 'base64').toString('latin1');
   if (!head.startsWith('%PDF')) fail(415, 'print files are PDFs');
   const r = upload(member, body || {});

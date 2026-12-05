@@ -22,6 +22,12 @@ test('printFile: maker only, PDFs only, nothing stored on a refusal', async () =
   assert.equal(st(() => fulfillment.printFile(maker, id, { data: txt, name: 'i.txt' }, upload)), 415, 'not a PDF');
   assert.equal(calls.length, 0, 'nothing stored on either refusal');
   assert.deepEqual(fulfillment.printFile(maker, id, { data: pdf, name: 'i.pdf' }, upload), { id: 'doc_x', url: '/files/doc_x', bytes: 9 });
+  // Ash's two fix-forwards (#397 review): the server enforces the 10 MB the box promises, and only book listings take print files.
+  const big = 'data:application/pdf;base64,' + Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(10 * 1024 * 1024 + 1)]).toString('base64');
+  assert.equal(st(() => fulfillment.printFile(maker, id, { data: big, name: 'big.pdf' }, upload)), 413, 'over 10 MB');
+  const tee = market.create(maker, { title: 'A tee shirt', text: 'Cotton.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true });
+  assert.equal(st(() => fulfillment.printFile(maker, tee.id || tee.listing?.id, { data: pdf, name: 'i.pdf' }, upload)), 400, 'not a book listing');
+  assert.equal(calls.length, 1, 'only the one good upload was stored');
 });
 
 test('the box, the route and the handler exist', () => {
