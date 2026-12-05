@@ -41,3 +41,6 @@ test('a withdrawn listing reads as not connected to strangers', async () => {
   assert.equal(j.linked, false); assert.equal(j.link, undefined);
 });
 test('shutdown', () => { srv?.kill(); fs.rmSync(DATA, { recursive: true, force: true }); });
+
+// The Lulu test-payment guard (Dec 5) runs in this CI step too, so it needs no workflow change.
+await import('./lulu-test-payment-guard.mjs');
