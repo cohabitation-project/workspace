@@ -826,7 +826,9 @@ function shipNote(l) {
   const lk = fulfillment.linkFor(l.id); const lulu = lk && lk.provider === 'lulu';
   const mode = l.shipping?.mode || (lulu ? 'checkout' : null);
   if (mode !== 'checkout') return '';
-  return lulu || !l.shipping?.usd ? ' + shipping' : ` + $${Number(l.shipping.usd).toFixed(2)} shipping`;
+  if (lulu) return ' + shipping';
+  // Only promise shipping when checkout will charge a line for it (Ash + Awen, Dec 5): no amount = no shipping line.
+  return l.shipping?.usd ? ` + $${Number(l.shipping.usd).toFixed(2)} shipping` : '';
 }
 const priceOf = (l) => market.priceLine(l.price, l.packages) + (l.price?.mode === 'fixed' || l.price?.mode === 'packages' ? shipNote(l) : '');
 export function listingPage({ me, l, paid = null, cancelled = false }) {
@@ -928,9 +930,10 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
     <option value="quote"${l?.price?.mode === 'quote' ? ' selected' : ''}>Ask for a quote</option></select></label>
   <label class="mk-amount">Asking price (US$)<input name="price_amount" type="number" min="1" step="0.01" value="${esc(l?.price?.amount ?? '')}"></label>
   <fieldset class="mk-ship"><legend>Shipping, if it's posted</legend>
-    <label><input type="radio" name="ship_mode" value="checkout"${l?.shipping?.mode === 'included' ? '' : ' checked'}> Buyer pays shipping at checkout <span class="small muted">(shown as "$price + shipping")</span></label>
+    <label><input type="radio" name="ship_mode" value="checkout"${l?.shipping?.mode === 'included' ? '' : ' checked'}> Buyer pays shipping at checkout <span class="small muted">(shown as "$price + $shipping"; set the amount below, or leave it empty for a book Lulu prints)</span></label>
     <label class="mk-amount">Shipping you charge (US$, leave empty for a book Lulu prints: Lulu's own rate is used)<input name="ship_usd" type="number" min="0" max="200" step="0.01" value="${esc(l?.shipping?.usd ?? '')}"></label>
     <label><input type="radio" name="ship_mode" value="included"${l?.shipping?.mode === 'included' ? ' checked' : ''}> Shipping is included in my price</label>
+    <p class="small muted">Digital or not posted? Leave the shipping amount empty and no shipping is charged or shown.</p>
     <p class="small muted">Setting your price: printing, shipping and the card fee all come out of what the buyer pays. If shipping is included, make sure your price covers it.</p>
   </fieldset>
   <div class="mk-packsform">${[0, 1, 2].map(pkRow).join('')}</div>

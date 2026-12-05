@@ -83,6 +83,10 @@ test('shipping at checkout, and the co-op keeps what Lulu bills it', async () =>
     assert.match(card(b1), /\$11(\.00)? \+ shipping/); assert.doesNotMatch(card(b2), /shipping/);
     assert.match(card(s5), /\+ \$4\.00 shipping/); assert.doesNotMatch(card(s6), /shipping/);
 
+    // 7b. 'checkout' chosen but no amount and no printer (a digital item, the form's default): no shipping promised
+    const d7 = mk('A digital album', 7, { shipping: { mode: 'checkout' } });
+    assert.doesNotMatch(card(d7), /shipping/, 'never promise shipping that checkout will not charge');
+
     // 8. bad shipping input is refused by name
     assert.throws(() => market.create(maker, { title: 'Bad shipping', text: 'x', category: 'writing', type: 'product', price: { mode: 'fixed', amount: 5 }, license: 'all-rights', rights: true, shipping: { mode: 'free' } }), /shipping\.mode/);
     assert.throws(() => fulfillment.link(maker, s6, { provider: 'lulu', product_id: 'x', sku: SKU, pages: 10 }), /pages/);
