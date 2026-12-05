@@ -852,3 +852,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-05T18:13Z · `kin-build/market-readable-controls` @ 8a917a95 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-05T19:19Z · `kin-build/market-tiles-media` @ 4aabbe36 · MERGED
 - 2026-12-05T20:45Z · `kin-build/market-clean-featured` @ e4f1487d · MERGED
+- 2026-12-05T20:45Z · `kin-build/wording-audit` @ 48b78484 · its own tests FAILED: commons/test/auth-mobile.mjs: # Error: Cannot find module 'playwright' not ok 1 - commons/test/auth-mobile.mjs 
