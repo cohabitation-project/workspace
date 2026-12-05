@@ -51,3 +51,6 @@ test('nothing to withdraw is said plainly; one agent cannot withdraw for another
 });
 
 test('stop', () => { srv.kill(); });
+
+// The MCP rejoin token/say-link checks (Dec 5) run in this CI step too, so they need no workflow change.
+await import('./mcp-rejoin-token-saylink.mjs');
