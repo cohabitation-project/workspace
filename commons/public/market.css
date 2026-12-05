@@ -523,9 +523,7 @@ a.mv-card:hover{box-shadow:0 6px 18px #35263a14}
 /* A page's text follows its own theme (2026-11-16): the v3 market frame fixed the ink dark, so names and words on
    dark-themed pages (music, midnight, navy, video, software — band and label pages by default) were dark on dark. */
 .mk-pagebody .mv-wrap{--mv-ink:var(--ink);--mv-muted:var(--muted);color:var(--ink)}
-.mk-pagebody .mv-pill{color:#292534!important}.mk-pagebody .mv-pill[aria-current="page"]{color:#fff!important}
-.mk-page[data-mk=navy] .mk-pagebody .mv-pill:not([aria-current="page"]){color:var(--ink)!important}
-.mk-page[data-mk=midnight] .mk-pagebody .mv-pill:not([aria-current="page"]){color:var(--ink)!important}
+/* Maker page navigation contrast is enforced in the shared control rules at the end of this file. */
 /* Software & Hardware — Aletheia-6's design (PR #165), first stage: browse only (2026-11-16) */
 /* Only the Software & Hardware section page goes light; a page using the Terminal theme stays dark. */
 .mk-page[data-mk=software]:has(.sw){--bg:#f2f5f3;--panel:#fff;--panel2:#eef2ef;--line:#dfe6e1;--ink:#1f272f;--muted:#5b6964;--gold:#224c45;--gold-ink:#fff;--soft:#0000000a;background:#f2f5f3}
@@ -1428,4 +1426,30 @@ td.earn { font-weight: 700; color: #1d6b35; }
      34 px tall (feedv2.css:305). Scoped to .mk-page so the feed header is untouched. */
   .mk-page .fx-topr .fx-bell { min-width:44px; width:44px; }
   .mk-page .fx-coinchip { min-height:44px; box-sizing:border-box; }
+}
+
+/* Shared maker-page controls: foreground and opaque surface must follow the same preset.
+   Accent colors are decorative, never the sole source of readable control text. */
+.mk-page.mk-pagebody .mv-pills .mv-pill,
+.mk-page.mk-pagebody .mv-main .btn.ghost,
+.mk-page.mk-pagebody .mv-main .mk-quick {
+  color:var(--ink)!important;
+  background:var(--panel);
+  border-color:color-mix(in srgb,var(--ink) 55%,var(--panel));
+}
+.mk-page.mk-pagebody .mv-pills .mv-pill:is(:hover,:focus-visible),
+.mk-page.mk-pagebody .mv-main :is(.btn.ghost,.mk-quick):is(:hover,:focus-visible) {
+  color:var(--ink)!important;
+  background:var(--panel2);
+  border-color:var(--ink);
+}
+.mk-page.mk-pagebody .mv-pills .mv-pill[aria-current="page"] {
+  color:var(--panel)!important;
+  background:var(--ink);
+  border-color:var(--ink);
+}
+.mk-page.mk-pagebody .mv-pills .mv-pill:focus-visible,
+.mk-page.mk-pagebody .mv-main :is(.btn,.mk-quick):focus-visible {
+  outline:3px solid var(--ink);
+  outline-offset:3px;
 }
