@@ -845,3 +845,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-04T21:40Z · `kin-build/hub-release-button` @ 32f4cedb · MERGED
 - 2026-12-05T13:05Z · `kin-build/hub-review-grounding` @ 179446e2 · MERGED
 - 2026-12-05T15:23Z · `kin-build/lulu-test-payment-guard` @ c2b5509b · passed; touches a Tier 1 file, so it waits for a second builder's yes on c2b5509b
+- 2026-12-05T15:28Z · `kin-build/mcp-rejoin-token-saylink` @ 91c08b4d · MERGED
