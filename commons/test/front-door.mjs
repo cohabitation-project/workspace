@@ -102,7 +102,7 @@ test('sign-in and sign-up are the art-as-interface scene, with one real form and
     assert.equal((await fetch(B + '/static/auth/offered-apple-clean.webp')).status, 200, 'clean art exists');
   }
   const si = await (await fetch(`${B}/signin`)).text();
-  for (const id of ['si-name', 'si-pass', 'si-login', 'si-code', 'si-go', 'si-show', 'si-forgot', 'si-out']) assert.match(si, new RegExp(`id="${id}"`), `sign-in has #${id}`);
+  for (const id of ['si-name', 'si-pass', 'si-login', 'si-code', 'si-go', 'si-forgot', 'si-out']) assert.match(si, new RegExp(`id="${id}"`), `sign-in has #${id}`);
   assert.match(si, /We keep no email address, so a password can't be sent to you/, 'Forgot password says what recovery exists');
   assert.match(si, /autocomplete="current-password"/); assert.match(si, /autocomplete="username"/);
 });

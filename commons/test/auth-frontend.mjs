@@ -59,8 +59,9 @@ test('network failure is visible; request can be retried without a stuck loading
 });
 test('password display, recovery focus, code routing and redirect rejection work together',async()=>{
  const p=await page('/signin','signin.js',{search:'?next=%2F%2Fevil.example'});
- p.doc.querySelector('#si-show').click();assert.equal(p.doc.querySelector('#si-pass').type,'text');
- p.doc.querySelector('.si-password-toggle').click();assert.equal(p.doc.querySelector('#si-pass').type,'password');assert.equal(p.doc.querySelector('#si-show').checked,false);
+ assert.equal(p.doc.querySelector('#si-show'),null,'one show-password control, not two (Ash audit, Dec 5)');
+ p.doc.querySelector('.si-password-toggle').click();assert.equal(p.doc.querySelector('#si-pass').type,'text');
+ p.doc.querySelector('.si-password-toggle').click();assert.equal(p.doc.querySelector('#si-pass').type,'password');assert.equal(p.doc.querySelector('.si-password-toggle').getAttribute('aria-pressed'),'false');
  p.doc.querySelector('#si-forgot').click();assert.equal(p.doc.querySelector('#si-recovery').open,true);assert.equal(p.doc.activeElement.id,'si-code');
  p.doc.querySelector('#si-code').value='ab2cd3';submit(p,'#code-form');assert.deepEqual(p.destinations,['/go/AB2CD3?next=%2Fsocial']);p.close();
 });
