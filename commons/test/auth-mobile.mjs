@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
-const {chromium}=createRequire(import.meta.url)('playwright');
+let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log('# skip: playwright is not installed here (a real-browser release check; run it where Chromium is available)'); process.exit(0); }
 const root=path.resolve(import.meta.dirname,'../..');
 const out=path.resolve(process.argv[2]||'/tmp/auth-mobile-evidence');fs.mkdirSync(out,{recursive:true});
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'auth-mobile-'));
@@ -24,11 +24,11 @@ try{
   assert.deepEqual(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.naturalWidth).map(i=>i.src)),[],`${route} ${width}: images load`);
   for(const button of await page.locator('button:visible').all()){const rect=await button.boundingBox();assert.ok(rect.height>=44,`${route} ${width}: button has 44px target`);}
   if(route==='signin'){
-   await page.locator('#si-show').check();assert.equal(await page.locator('#si-pass').getAttribute('type'),'text');
+   await page.locator('.si-password-toggle').click();assert.equal(await page.locator('#si-pass').getAttribute('type'),'text');
    await page.locator('#si-forgot').click();assert.ok(await page.locator('#si-forgot-help').isVisible());assert.ok(await page.locator('#si-code').evaluate(el=>el===el.ownerDocument.activeElement));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'expanded recovery stays within viewport');
    await page.screenshot({path:path.join(out,`signin-recovery-${width}.png`),fullPage:true});
-   await page.locator('#si-forgot').click();await page.locator('#si-recovery summary').click();await page.locator('#si-show').uncheck();
+   await page.locator('#si-forgot').click();await page.locator('#si-recovery summary').click();await page.locator('.si-password-toggle').click();
   }
   await page.screenshot({path:path.join(out,`${route}-${width}.png`),fullPage:true});assert.deepEqual(errors,[],`${route} ${width}: no script errors`);await page.close();
  }

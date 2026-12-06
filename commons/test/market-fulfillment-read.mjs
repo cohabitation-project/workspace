@@ -50,3 +50,4 @@ await import('./lulu-print-files-ui.mjs');
 
 // Shipping at checkout and the co-op's hold for Lulu (Dec 5) run in this CI step too.
 await import('./checkout-shipping.mjs');
+await import('./fee-schedule.mjs');

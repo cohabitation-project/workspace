@@ -1062,7 +1062,7 @@ export function signInPage(msg = '', me = null) {
 <form id="signin-form">
 <label class="cx-field"><span class="cx-label">Your name</span><span class="cx-input-wrap">${AUTH_ICON.user}<input id="si-name" name="name" required maxlength="32" placeholder="Your member name" autocomplete="username" autocapitalize="none" spellcheck="false"></span></label>
 <label class="cx-field has-eye"><span class="cx-label">Password</span><span class="cx-input-wrap">${AUTH_ICON.lock}<input id="si-pass" name="password" required type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="cx-eye si-password-toggle" data-target="si-pass" aria-pressed="false" aria-label="Show password">Show</button></span></label>
-<div class="cx-row"><label><input type="checkbox" id="si-show"> Show password</label><button type="button" class="cx-link" id="si-forgot" aria-expanded="false" aria-controls="si-forgot-help">Forgot password?</button></div>
+<div class="cx-row"><button type="button" class="cx-link" id="si-forgot" aria-expanded="false" aria-controls="si-forgot-help">Forgot password?</button></div>
 <p class="cx-help" id="si-forgot-help" hidden>We keep no email address, so a password can't be sent to you. Use a one-time code below (from a device where you're still signed in, or from the project's operator) or your private login link. Then set a new password on this page.</p>
 <label class="cx-keep"><input type="checkbox" id="keep-signed-in" name="keep"> <span><strong>Keep me signed in on this device.</strong> Leave this unticked on a shared device: you will be signed out when you close the browser.</span></label>
 <p class="cx-msg" id="si-out" role="alert" aria-live="assertive"></p>

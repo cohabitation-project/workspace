@@ -137,5 +137,14 @@ const gdp = await page('/label/a/geoffrey-david');
 ok('no donation buttons on the albums; $5 or 50 coins, coming soon', !/Donate from/.test(gdp) && /\$5 or 50 Cohabi Coins for the album, 10 coins a song · coming soon/.test(gdp));
 ok('a priced album is listened to free, and its downloads come with buying', /<audio controls/.test(gdp) && !/ download>download<\/a>/.test(gdp));
 ok('an album with no price set stays free to download', / download>download<\/a>/.test(await page('/label/a/church-searcher')) || !/<audio controls/.test(await page('/label/a/church-searcher')));
+// Ash's audit (Dec 5): featured rows never show test listings, and never show the same work twice
+const art = { ...base, category: 'art', title: 'Clay Moon', text: 'A small fired-clay moon.' };
+await call('/api/market/listings', { ...art, title: 'TEST ONLY, not for sale' }, A);
+await call('/api/market/listings', art, A); await call('/api/market/listings', art, A);
+const home3 = await page('/label');
+const featuredArt = (home3.match(/Featured arts &amp; crafts[\s\S]*?<\/section>/) || [''])[0];
+ok('featured rows skip listings that read as tests', !/TEST ONLY/.test(featuredArt));
+ok('featured rows show a work once, even when it is listed twice', (featuredArt.match(/>Clay Moon<\/a>/g) || []).length === 1);
+ok('the test listing is still reachable in its section', /TEST ONLY/.test(await page('/label?cat=art')));
 p.kill(); await sleep(300);
 console.log(failures ? `\n${failures} FAILED` : '\nall market tests passed'); process.exit(failures ? 1 : 0);
