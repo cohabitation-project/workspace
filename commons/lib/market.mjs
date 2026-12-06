@@ -143,9 +143,9 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
   const has = (k) => !partial || b[k] !== undefined;
   if (has('title')) {
     const raw = String(b.title ?? '').trim();
-    if (raw.length > 90) fail(400, 'title: 3 to 90 characters');
+    if (raw.length > 90) fail(400, 'title: 2 to 90 characters');
     out.title = clip(raw, 90);
-    if (out.title.length < 3) fail(400, 'title: 3 to 90 characters');
+    if (out.title.length < 2) fail(400, 'title: 2 to 90 characters');
   }
   if (has('text')) { const t = String(b.text ?? '').trim(); if (t.length > 2000) fail(400, 'say what it is (text, up to 2000 characters)'); out.text = t; if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
   if (has('category')) { out.category = canonCat(String(b.category || '')); if (!CATEGORIES[out.category]) fail(400, `category must be one of: ${Object.keys(CATEGORIES).join(', ')}`); }

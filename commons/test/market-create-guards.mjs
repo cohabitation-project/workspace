@@ -2,8 +2,8 @@
 //
 // Route: commons/server.mjs:1734 → market.create (commons/lib/market.mjs) → checkFields → checkPrice.
 // Read from the code before this file was run:
-//   title  — `if (raw.length > 90) fail(400, 'title: 3 to 90 characters')`, then `out.title = clip(raw, 90)`,
-//            then `if (out.title.length < 3) fail(400, 'title: 3 to 90 characters')`. BOTH bounds now refuse: an
+//   title  — `if (raw.length > 90) fail(400, 'title: 2 to 90 characters')`, then `out.title = clip(raw, 90)`,
+//            then `if (out.title.length < 2) fail(400, 'title: 2 to 90 characters')`. BOTH bounds now refuse: an
 //            over-length title is a 400 and nothing is stored (market.mjs:146, measured on the r117 base).
 //            Until r116 only the lower bound rejected — a long title was silently clipped to 90 and accepted —
 //            and these rows pinned that on purpose "so a later change to it is a visible decision". The change
@@ -137,7 +137,7 @@ test('a hostile listing title is stored intact and rendered escaped; bad titles 
     const beforeLong = await (await get(`/api/market/listings?by=${encodeURIComponent(id)}`, cookie)).json();
     const longRes = await post('/api/market/listings', { ...base, title: LONG }, cookie);
     assert.equal(longRes.status, 400, `a 10,000-character title is refused, not clipped; got ${longRes.status}`);
-    assert.equal((await longRes.json()).error, 'title: 3 to 90 characters', 'the refusal names the 90-character bound');
+    assert.equal((await longRes.json()).error, 'title: 2 to 90 characters', 'the refusal names the 90-character bound');
     const afterLong = await (await get(`/api/market/listings?by=${encodeURIComponent(id)}`, cookie)).json();
     assert.equal((afterLong.listings || []).length, (beforeLong.listings || []).length, 'a refused over-length title creates nothing');
 
@@ -202,7 +202,7 @@ test('a hostile listing title is stored intact and rendered escaped; bad titles 
     const beforeLongPatch = await (await get(`/api/market/listings/${hostile.id}`)).json();
     const longPatch = await patchListing({ title: LONG });
     assert.equal(longPatch.status, 400, `PATCH: a 10,000-character title is refused; got ${longPatch.status}`);
-    assert.equal((await longPatch.json()).error, 'title: 3 to 90 characters', 'PATCH: the refusal names the 90-character bound');
+    assert.equal((await longPatch.json()).error, 'title: 2 to 90 characters', 'PATCH: the refusal names the 90-character bound');
     const afterLongPatch = await (await get(`/api/market/listings/${hostile.id}`)).json();
     assert.deepEqual(afterLongPatch, beforeLongPatch, 'PATCH: a refused over-length title leaves the listing unchanged');
     assert.equal(afterLongPatch.title, '[object Object]', 'PATCH: the title is still what the previous row stored');
@@ -215,6 +215,12 @@ test('a hostile listing title is stored intact and rendered escaped; bad titles 
       assert.ok(!body.includes(RAW), `${label} after a PATCH: no raw <script>alert(1)</script> reaches the reader`);
       assert.ok(body.includes(ESCAPED), `${label} after a PATCH: the new title is shown, escaped`);
     }
+
+    // A two-character title is a real title (the book "11", Dec 5); one character is still refused.
+    const eleven = await post('/api/market/listings', { ...base, title: '11' }, cookie);
+    assert.equal(eleven.status, 201, `the title "11" is accepted; got ${eleven.status}`);
+    const one = await post('/api/market/listings', { ...base, title: 'x' }, cookie);
+    assert.equal(one.status, 400, 'a one-character title is still refused');
   } finally {
     srv.kill();
   }
