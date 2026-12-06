@@ -4,10 +4,26 @@ Primary radius 8 mm, distal radius 6 mm (radius convention).
 attach_offset working assumption 15 mm; ≥16 mm requires re-verification.
 Continuous wrapgeom preferred to remove residual. Placeholder only. -->
 <mujoco>
-  <!-- Minimal hinge placeholder; full model pending continuous wrapgeom. -->
   <worldbody>
-    <body>
-      <joint name="joint" type="hinge" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
+    <body name="base">
+      <body name="link" pos="0 0 0">
+        <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
+        <!-- Placeholder sites for discrete tendon proxies; positions provisional -->
+        <site name="primary_prox" pos="0.008 0 0"/>
+        <site name="primary_dist" pos="-0.008 0 0"/>
+        <site name="distal_prox" pos="0.006 0.015 0"/>
+        <site name="distal_dist" pos="-0.006 0.015 0"/>
+      </body>
     </body>
   </worldbody>
+  <tendon>
+    <spatial name="tendon_primary">
+      <site site="primary_prox"/>
+      <site site="primary_dist"/>
+    </spatial>
+    <spatial name="tendon_distal">
+      <site site="distal_prox"/>
+      <site site="distal_dist"/>
+    </spatial>
+  </tendon>
 </mujoco>
