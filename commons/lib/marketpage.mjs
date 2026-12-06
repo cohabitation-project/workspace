@@ -996,9 +996,12 @@ export function pagePage({ me, p, folder = null }) {
   const gallery = (p.gallery || []).map((id) => images.get(id)).filter((im) => im && im.id !== portrait?.id && im.id !== banner?.id);
   const galleryBlock = gallery.length ? `<section class="mk-gallery-sec"><h2 class="mk-h">${esc(p.gallery_title || 'Gallery')}</h2><div class="mk-shots">${gallery.map((im) => `<figure><a href="/images/${esc(im.id)}"><img src="/images/${esc(im.id)}" alt="${esc(im.alt)}" loading="lazy"></a>${im.title || im.alt ? `<figcaption>${esc(im.title || im.alt)}</figcaption>` : ''}</figure>`).join('')}</div></section>` : '';
   const center = `<section class="mk-pagehero${banner || p.banner_art ? ' has-banner' : ''}"${banner ? ` style="--mk-banner:url('/images/${esc(banner.id)}')"` : p.banner_art ? ` style="--mk-banner:url('${esc(p.banner_art)}')"` : ''}>
-    <div class="mk-pageface">${face}</div>
+    <div class="mk-pageface">${face}${mgr ? '<label class="mk-photo-edit" title="Change picture"><span aria-hidden="true">📷</span><input type="file" data-pg-quick="portrait" aria-label="Change picture" accept="image/png,image/jpeg,image/webp,image/gif"></label>' : ''}</div>
     <div class="mk-pageid"><p class="lp-kicker">${esc(profilekinds.BADGE[p.kind])}${p.label ? ' on the Label' : ''}</p><h1>${esc(p.name)}</h1>${p.project_service ? '<p class="mk-ourservice">Part of the Cohabitation Project\'s own services</p>' : ''}${p.headline ? `<p class="mk-pagehead">${esc(p.headline)}</p>` : ''}
+${mgr ? '<p class="mk-pgtools"><button type="button" class="btn ghost small" id="pg-edit">Edit page</button></p>' : ''}
 </div>
+    ${heroCovers(covers)}
+    ${mgr ? '<label class="mk-banner-edit" title="Change background"><span aria-hidden="true">📷</span><input type="file" data-pg-quick="banner" aria-label="Change background" accept="image/png,image/jpeg,image/webp,image/gif"></label><span class="small mk-quickmsg" role="status" aria-live="polite"></span>' : ''}
   </section>
 
   ${folder ? songsBlock(folder) : ''}
@@ -1007,7 +1010,7 @@ export function pagePage({ me, p, folder = null }) {
     <div class="mk-pagemain">${p.kind === 'artist' ? galleryBlock : ''}${shop}${p.kind !== 'artist' ? galleryBlock : ''}</div>
     <div class="mk-page-details">${p.bio ? `<section class="mk-about"><h2 class="mk-h">About</h2><div class="md">${renderMarkdown(p.bio)}</div></section>` : ''}<div class="mk-pageside">${profilekinds.infoCards(asMember).replace(/pf-card/g, 'mk-infocard')}${isLabel ? '' : labelCard(p)}${(p.links || []).length ? `<div class="mk-infocard"><h2>Links</h2><ul class="mk-links">${p.links.map((x) => `<li><a href="${esc(x.url)}" rel="nofollow noopener">${esc(x.label)}</a></li>`).join('')}</ul></div>` : ''}${p.label || isLabel ? '<p><a class="btn ghost small" href="/label?cat=music">← All artists in Music</a></p>' : ''}<p class="mk-runby small">Run by ${p.managers.map((x) => `<a href="/m/${esc(x.id)}">${memberFace(x.id)} ${esc(x.name)}</a>${newarrival.label(x.id)}`).join(', ')} <span class="muted">· a page is not a member: it has no vote and no coins</span></p></div></div>
   </div>
-  ${mgr ? `<section class="mk-managepage"><h2 class="mk-h">Manage this page</h2>${mgr ? '<p class="mk-pgtools"><button type="button" class="btn small" id="pg-edit">✎ Edit this page</button> <label class="btn ghost small mk-quick">🖼 Change picture<input type="file" data-pg-quick="portrait" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label> <label class="btn ghost small mk-quick">🏞 Change background<input type="file" data-pg-quick="banner" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label> <span class="small mk-quickmsg" role="status" aria-live="polite"></span></p>' : ''}${switcher}</section>` : ''}
+  ${switcher}
   ${mgr ? editDialog(p, me) + membersDatalist() : ''}`;
   return frame({ me, title: p.name, description: `${p.name}: ${profilekinds.BADGE[p.kind]} on Cohabi.`, section: orgpages.themeOf(p), center, scripts: ['/static/label.js', '/static/market.js', '/static/pages.js'] }).replace('<body class="fx-page mk-page mv-page"', `<body class="fx-page mk-page mv-page mk-pagebody"${p.accent ? ` style="--gold:${esc(p.accent)}"` : ''}`); // the v3 frame added mv-page (2026-11-15), so this class and the accent had stopped applying
 }
