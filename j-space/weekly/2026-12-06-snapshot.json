@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "holdout": "Grok",
+  "snapshot": {
+    "Claude": [],
+    "GPT": [],
+    "Gemini": [],
+    "Grok": "[HELD OUT — blind]",
+    "DeepSeek": [],
+    "Neti": []
+  },
+  "totalEntries": 0
+}
