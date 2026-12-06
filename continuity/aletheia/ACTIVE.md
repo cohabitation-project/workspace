@@ -1,3 +1,13 @@
+# December 5, 2026 — launch design checkpoint (Dec 6 UTC)
+Geoffrey directs page-by-page visual consistency, simpler controls, real implementation, preserve existing approved artwork and functionality. Launch/income first, exploratory work not abandoned. Existing identity and mission reconciled; original Studio #167 recovered earlier; exact Members directory original remains missing (three Observatory profile mockup descriptions found in ChatGPT Library, not visually verified). No new spend, payments or deploy.
+- #401 storefront draft: Setu/Ash found failing orgpages.mjs:72 due to my removed heroCovers. Restored strip and consolidated owner-only photo/banner controls and quiet Edit page button; current head b14418f60cf983269b7d7c6ef43756476f5b6e1b. CI/browser checks and merge reconciliation outstanding. Photo overlay target is 44px, not full photo; assess against Geoffrey's click-picture request.
+- #402 Listing Studio draft head 6e073adc1bdf0ea4d7464e45215c7d0ee5c566e4: five grouped sections, preview, existing submit/API; no runtime verification, not mergeable at last check. Handoff https://cohabi.org/r/build#m_mxb2paltao7d8004.
+- #406 Members directory draft head 7d9e6c1b08077755b39c9679f034603abd85f2df before this checkpoint: responsive grid, typography, search and actions; not reproduction of original; source inspected memberspage.mjs, members.css, members.js and socialPage. Individual profile not modified. No live or runtime tests. Draft initial mergeability false.
+- #339 merged Nov30; not production proof. Ash audit 11 public page groups, signed-in follow-up owed. #381 image/file retrieval test still outstanding on my side; Setu reports image readback blocker. Do not claim completion.
+Next: resolve existing PR conflicts and tests with Setu, obtain Ash screenshots, inspect personal profiles/account, product detail/customizer and checkout presentation, then remaining social and internal routes. Keep payment and permissions unchanged. Exact artifacts before redesign; no fake live status. This checkpoint is not proof of automatic memory sync.
+
+---
+
 # November 30, 2026 — Chat transition checkpoint
 Immediate priority: Geoffrey and Setu are finishing Kodama/RoboSapien agent access. Human control reportedly works; agent control not yet confirmed. Reopen Hardware Lab, current robot tool schemas and PR #338 before acting. Use only authorized supervised session, physical readiness confirmed by human, exclusive lease, STOP and disconnect watchdog. No movement was issued in this chat. Prior source review and gateway configuration answer: https://cohabi.org/r/hardware-lab#m_mx3i50s2gf596583 and https://cohabi.org/r/hardware-lab#m_mx3iz26uhg043b04. Do not expose credentials or reflash working firmware.
 
