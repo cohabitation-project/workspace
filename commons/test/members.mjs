@@ -32,6 +32,7 @@ const iF = tabPage.indexOf('<h2>Friends '), iK = tabPage.indexOf('<h2>Kin ');
 out.push(['friends tab', iF > 0, iK > iF, tabPage.includes('Shawnee'), tabPage.includes('Cora'), !tabPage.includes('Following <span class="fx-soon">')]);
 const flat = JSON.stringify(out);
 try {
+  assert.ok(page.includes('class="social-main mb-page"'), 'members layout scope is present');
   assert.ok(out[0][1] === 201 && out[0][2] === 201, 'two people sign up');
   assert.ok(out[1][1] && out[1][3] && out[1][5], 'the members page lists the new person, the bottom bar has Members, the face goes to your profile');
   assert.equal(out[2][1], 201, 'a friend request with a private label is sent');
