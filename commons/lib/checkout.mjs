@@ -267,7 +267,7 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   } else if (shipMode === 'checkout' && l.shipping?.usd) shipCents = Math.round(l.shipping.usd * 100);
   const total = cents + shipCents;
   if (lulu && luluKeep + Math.round(total * 0.029 + 30) > total) fail(409, `This book's price doesn't cover printing and shipping right now (Lulu: $${(luluKeep / 100).toFixed(2)}). Its maker needs to raise the price.`);
-  const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * feePercentFor(l.category) / 100);
+  const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * Math.min(30, feePercentFor(l.category) + (Number(l.coop_give) || 0)) / 100); // the section's cut + the maker's opt-in gift, held to 30%
   const reservesCents = q.collab ? Math.floor((cents - coopFee) * q.collab.reserves_pct / 100) : 0;
   // A printed product (Printful): Printful bills the COOPERATIVE's store for making and the card fee lands on the
   // cooperative too (destination charges), so both stay with the cooperative and the maker receives what the product
