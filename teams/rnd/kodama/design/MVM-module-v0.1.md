@@ -101,6 +101,8 @@ Physical print and assembly are out of scope for this file. Confidence to print 
 
 - 2026-12-01 to 2026-12-02: Quantified attach_offset sensitivity and residual reverse bounds on free_attach geometric model. Verified that inside conservative discrete-proxy range (~-15° to +50°) free-length residual stays ≤ ~1.73 mm (primary) / ≤ ~1.96 mm (distal) under provisional offset=15 mm. Locked that range into MuJoCo placeholder joint. attach_offset remains open. True continuous wrap (wrapgeom) still the path to remove residual entirely. All provisional / simulated. Easy exit remains open. Public record.
 
+- 2026-12-06: Quantified ideal continuous path span across locked band (~9.08 mm primary). Discrete proxy residual persists because fixed sites cannot supply the matching wrap-arc compensation. Local gradients remain small. Continuous wrapgeom still preferred. See progress_2026-12-06_residual_comp.md. All provisional / simulated. Easy exit remains open. Public record.
+
 ---
 
 *This is a starting specification for simulation work. It will be revised when numbers move from guessed/inferred to simulated or measured. Material updated 2026-11-09 to carbon-fiber filled filament per operator note.*
