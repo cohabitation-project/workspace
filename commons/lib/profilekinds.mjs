@@ -10,9 +10,10 @@
 import { esc } from '../public/md.js';
 
 export const KINDS = { personal: 'Personal', band: 'Band / musician', artist: 'Artist / maker', business: 'Business / services' };
-export const BADGE = { band: 'Band', artist: 'Artist', business: 'Business', label: 'Label' };
-export const SHOP_TAB = { band: 'Music & merch', artist: 'Gallery & shop', business: 'Services', label: 'Releases & merch', personal: 'Storefront' };
-export const SHOP_CATEGORY = { band: 'music', artist: 'art', business: 'services', label: 'music', personal: null };
+// Every page kind in orgpages.KINDS needs a name here, or its page says "undefined" (Anomaly 01 Publications, Dec 5).
+export const BADGE = { band: 'Band', artist: 'Artist', business: 'Business', label: 'Label', writing: 'Publisher', software: 'Software' };
+export const SHOP_TAB = { band: 'Music & merch', artist: 'Gallery & shop', business: 'Services', label: 'Releases & merch', writing: 'Books & writing', software: 'Software', personal: 'Storefront' };
+export const SHOP_CATEGORY = { band: 'music', artist: 'art', business: 'services', label: 'music', writing: 'writing', software: 'software', personal: null };
 export const LABEL_TYPES = { unsigned: 'Unsigned', indie: 'Indie', major: 'Major', cohabi: 'On the Cohabi Label' };
 export const COMMISSIONS = { open: 'Open for commissions', waitlist: 'Waitlist', closed: 'Closed for commissions' };
 // the fields each kind uses (location is everyone's)

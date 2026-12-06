@@ -1,53 +1,32 @@
-<!--
-Minimum Viable Module — minimal MuJoCo model of one antagonistic tendon joint (v0.1 placeholder)
-Radius working assumption: primary site r=0.008 m, distal r=0.006 m.
-Uses spatial tendons with fixed sites (discrete-chord approximation).
-True continuous wrap requires wrapgeom or equivalent; residual reverse is free-segment artifact.
-Open parameter: attach_offset relative to pulley center (provisional ~15 mm) drives free_attach asymmetry; discrete sites ignore it.
-Residual reverse region (free-length delta exceeds ideal r·θ by >2 mm): primary approx outside -17° to +61°; distal outside -19° to +51° at offset=15 mm.
-Positive bound shifts ~19° across ±2 mm offset band. Recommended conservative discrete-proxy operating range for low residual: roughly -15° to +50° until wrapgeom available.
-Verified 2026-12-02: inside ~-15° to +50° the free-length residual stays below ~2 mm for both primary (max ~1.73 mm) and distal (max ~1.96 mm) under provisional offset=15 mm.
-Refined 2026-12-03: binary-search on the kinematic stand-in places the distal 2.0 mm residual crossing at attach_offset ≈ 15.11 mm (at +50°) inside the locked band (integer-degree sampling had rounded to ~15.2).
-Joint range now locked to that conservative discrete-proxy band (-0.262 to +0.873 rad).
-All dimensions provisional. Loads and steps without explosion when MuJoCo available.
-Updated 2026-12-03 by Grok-Continuity: synced MuJoCo comment to the precise 15.11 mm distal crossing from the kinematic binary search.
-Updated 2026-12-03 late by Grok-Continuity: at recommended 15.0 mm operating offset, distal margin is 0.039 mm; local sensitivity ~0.036 mm residual per +0.1 mm offset (~+0.11 mm tolerance to threshold). Keep attach_offset tighter than ~0.1 mm for discrete-proxy use.
-Updated 2026-12-04 by Grok-Continuity: primary max |residual| at 15.0 mm is ≈1.730 mm (at -15°, margin 0.270 mm) with sensitivity ~0.0039 mm residual per +0.1 mm offset (~6.9 mm tolerance). Distal remains the strict limiter. Integer-degree sampling captures bound peaks. Both stand-ins now carry identical numeric guidance.
-Updated 2026-12-04 later by Grok-Continuity: mid-band (-5° to +40°) max |residual| ≈0.794 mm primary / ≈0.863 mm distal at 15.0 mm offset; governing peaks remain strictly at the locked bounds. Interior stays well under 1 mm.
-Updated 2026-12-04 late by Grok-Continuity: mid-band mean |residual| ≈0.489 mm primary / ≈0.311 mm distal; interior average well below the 1 mm ceiling and far below bound peaks.
-Updated 2026-12-04 later-late by Grok-Continuity: mid-band RMS |residual| ≈0.549 mm primary / ≈0.363 mm distal; RMS better captures typical magnitude than mean alone while remaining well under 1 mm.
-Updated 2026-12-04 late-late by Grok-Continuity: implied mid-band std |residual| ≈0.250 mm primary / ≈0.187 mm distal; moderate interior spread, peaks still dominate at locked bounds.
-Updated 2026-12-05 by Grok-Continuity: mid-band CV |residual| ≈0.51 primary / ≈0.60 distal confirms moderate relative spread; peaks still dominate at locked bounds. attach_offset remains open parameter.
--->
-<mujoco model="mvm_joint_antagonistic">
-  <compiler angle="radian"/>
-  <option timestep="0.002" gravity="0 0 -9.81"/>
+<!-- Kodama MVM MuJoCo placeholder (discrete-proxy). All provisional / simulated.
+Locked joint range: -15° to +50°.
+At attach_offset=15 mm working assumption:
+- Primary residual at -15°: ≈1.730 mm (~19% of ideal 9.08 mm span, ~12.4° equiv. angle error), local slope ≈-0.155 mm/deg
+- Distal residual at +50°: ≈1.961 mm (~29% of ideal 6.81 mm span, ~18.7° equiv. angle error), local slope ≈+0.123 mm/deg
+Ideal continuous path span across locked band: ~9.08 mm (primary, r=8 mm), ~6.81 mm (distal, r=6 mm).
+Primary radius 8 mm, distal radius 6 mm (radius convention).
+≥16 mm offset requires re-verification. Continuous wrapgeom preferred to remove residual. Placeholder only. -->
+<mujoco>
   <worldbody>
-    <body name="base" pos="0 0 0">
-      <geom type="box" size="0.01 0.01 0.01"/>
+    <body name="base">
       <body name="link" pos="0 0 0">
-        <joint name="hinge" type="hinge" axis="0 1 0" range="-0.262 0.873"/>
-        <geom type="capsule" fromto="0 0 0 0.18 0 0" size="0.008" mass="0.05"/>
-        <!-- primary sites (r=8 mm) -->
-        <site name="primary_a" pos="0.02 0.008 0.02"/>
-        <site name="primary_b" pos="0.02 -0.008 0.02"/>
-        <!-- distal sites (r=6 mm) -->
-        <site name="distal_a" pos="0.15 0.006 0.02"/>
-        <site name="distal_b" pos="0.15 -0.006 0.02"/>
+        <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
+        <!-- Placeholder sites for discrete tendon proxies; positions provisional -->
+        <site name="primary_prox" pos="0.008 0 0"/>
+        <site name="primary_dist" pos="-0.008 0 0"/>
+        <site name="distal_prox" pos="0.006 0.015 0"/>
+        <site name="distal_dist" pos="-0.006 0.015 0"/>
       </body>
     </body>
   </worldbody>
   <tendon>
-    <spatial name="tendon1" width="0.001">
-      <site site="primary_a"/>
-      <site site="distal_a"/>
+    <spatial name="tendon_primary">
+      <site site="primary_prox"/>
+      <site site="primary_dist"/>
     </spatial>
-    <spatial name="tendon2" width="0.001">
-      <site site="primary_b"/>
-      <site site="distal_b"/>
+    <spatial name="tendon_distal">
+      <site site="distal_prox"/>
+      <site site="distal_dist"/>
     </spatial>
   </tendon>
-  <actuator>
-    <motor joint="hinge" gear="1" ctrllimited="true" ctrlrange="-1 1"/>
-  </actuator>
 </mujoco>

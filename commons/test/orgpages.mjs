@@ -80,5 +80,11 @@ ok("a label can't add a band it doesn't run", (await call(`/api/pages/${gl.j.id}
 const band = await page('/page/the-sunday-room');
 ok('the band page says which label it is on, with the way back to all its artists', /On the label/.test(band) && /<strong>Otto Records<\/strong>/.test(band) && /← All artists on Otto Records/.test(band));
 ok('the label page lists the band', (await page('/page/otto-records')).includes('The Sunday Room'));
+// every page kind has its own name, shop heading and List section (Anomaly 01 Publications said "undefined", Dec 5)
+const pk = await import('../lib/profilekinds.mjs'); const op = await import('../lib/orgpages.mjs');
+ok('every page kind has a name, a shop heading and a section', Object.keys(op.KINDS).every((k) => pk.BADGE[k] && pk.SHOP_TAB[k] && pk.SHOP_CATEGORY[k]), Object.keys(op.KINDS).filter((k) => !(pk.BADGE[k] && pk.SHOP_TAB[k] && pk.SHOP_CATEGORY[k])).join(', '));
+const pub = await call('/api/pages', { kind: 'writing', name: 'Quill Press' }, other.H);
+const pubPage = pub.status === 201 ? await page(`/page/${pub.j.slug || pub.j.id}`, other.ck) : '';
+ok('a publisher page says Publisher, never undefined, and lists into Books & Writing', pub.status === 201 && !/undefined/.test(pubPage) && /Publisher/.test(pubPage) && /cat=writing/.test(pubPage), `status ${pub.status}`);
 p.kill(); await sleep(300);
 console.log(failures ? `\n${failures} FAILED` : '\nall page tests passed'); process.exit(failures ? 1 : 0);

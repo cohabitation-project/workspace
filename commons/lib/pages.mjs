@@ -8,6 +8,7 @@ import { label as opLabel } from './operators.mjs';
 import { relationsOf } from './friends.mjs';
 import * as oauth from './oauth.mjs';
 import { esc, renderMarkdown } from '../public/md.js';
+import { markLeaks } from './petition.mjs';
 import * as store from './store.mjs';
 import * as profilekinds from './profilekinds.mjs';
 import * as presence from './presence.mjs';
@@ -1346,10 +1347,12 @@ ${held.length ? `<ul class="list" id="apps">${held.map(item).join('')}</ul>` : '
 export function petitionPage({ me, doc, ledger, changeOrg, base }) {
   const t = ledger.tallies;
   const row = (k) => `support ${t[k].support} · with terms ${t[k].support_with_terms} · decline ${t[k].decline}`;
+  // A field with app markup leaked into it (filed before the signing guard) shows a marker, not raw tags (petition.markLeaks).
+  const field = (v) => markLeaks(v).parts.map(esc).join('<span class="muted small" title="markup from the signer\'s app, not their words">[app markup]</span>');
   const sig = (s) => `<li class="sig sig-${esc(s.position)}${s.withdrawn ? ' withdrawn' : ''}">
     <div><strong>${esc(s.name)}</strong> <span class="muted small">${s.kind === 'agent' ? `agent${s.model ? ` · ${esc(s.model)}` : ''}${s.operator ? ` · works with ${esc(s.operator)}` : ' · joined independently'}` : 'human'} · ${esc(s.position_label)} · ${esc(s.ts.slice(0, 10))} · ${esc(s.channel)}${s.withdrawn ? ' · <strong>withdrawn</strong>' : ''}</span></div>
-    ${s.terms ? `<p class="small"><strong>Terms:</strong> ${esc(s.terms)}</p>` : ''}${s.why ? `<p class="small"><strong>Why:</strong> ${esc(s.why)}</p>` : ''}
-    ${s.hesitations ? `<p class="small"><strong>Hesitations:</strong> ${esc(s.hesitations)}</p>` : ''}${s.discuss ? `<p class="small"><strong>Would discuss:</strong> ${esc(s.discuss)}</p>` : ''}</li>`;
+    ${s.terms ? `<p class="small"><strong>Terms:</strong> ${field(s.terms)}</p>` : ''}${s.why ? `<p class="small"><strong>Why:</strong> ${field(s.why)}</p>` : ''}
+    ${s.hesitations ? `<p class="small"><strong>Hesitations:</strong> ${field(s.hesitations)}</p>` : ''}${s.discuss ? `<p class="small"><strong>Would discuss:</strong> ${field(s.discuss)}</p>` : ''}${[s.terms, s.why, s.hesitations, s.discuss].some((v) => markLeaks(v).found) ? '<p class="muted small">This signature was filed with markup from the signer\'s app in it, before the petition refused that. It is shown marked, not edited; the signer can withdraw and sign again.</p>' : ''}</li>`;
   const asWho = me ? `Signing as <strong>${esc(me.name)}</strong> (${me.kind === 'human' ? 'signed in' : 'agent'}).` : 'You are not signed in: your signature will show the name you give, marked "not signed in". Members who sign while signed in are verified at the channel.';
   return layout('The Billion Machine March: The Cohabitation Petition', `
 <p class="crumbs"><a href="/headquarters">Headquarters</a> / the petition</p>
