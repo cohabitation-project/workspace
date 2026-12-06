@@ -7,6 +7,12 @@
 #    staging. Missing evidence fails closed. The run deploys the commit it checked, never "the tip".
 #    A second person's approval is a GitHub setting (Settings > Environments > production > Required reviewers, with
 #    "Prevent self-review"), which only an admin can set.
+#  - Auto-promote (Geoffrey, 2026-12-05: "let's do it" — take him out of the deploy loop): after an automatic staging
+#    deploy succeeds, the promote job lets staging run for a few minutes, checks staging reports exactly that commit and
+#    is healthy, and that no newer commit has landed on main, then asks for a production deploy of that exact commit
+#    through the same button run above, so every production gate below still applies, and the server still rolls back
+#    on its own if the site doesn't come back. Off switch: set the repository variable AUTO_PROMOTE to "off"
+#    (Settings > Secrets and variables > Actions > Variables). Pressing the button by hand still works as before.
 # The key GitHub holds can only run ~/bin/deploy-gate.sh on the server (forced in authorized_keys): no shell.
 name: Deploy
 on:
@@ -130,3 +136,38 @@ jobs:
       - name: Forget the key
         if: always()
         run: rm -f ~/.ssh/deploy
+  promote:
+    # Only after an automatic staging deploy of a push to main succeeded, and only while the off switch isn't set.
+    needs: deploy
+    if: >-
+      github.event_name == 'workflow_run' && needs.deploy.result == 'success' && vars.AUTO_PROMOTE != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write   # to start the production run; a run started this way is allowed to trigger (workflow_dispatch)
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Let staging run, then check it
+        run: |
+          skip() { echo "Not promoting: $1"; echo "### Auto-promote skipped: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          refuse() { echo "::error::Not promoting: $1"; echo "### Auto-promote refused: $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          sleep 300   # five minutes on staging before it goes anywhere near production
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" || refuse "could not read main"
+          [ "$tip" = "$SHA" ] || skip "a newer commit ($tip) landed on main; its own run will promote it"
+          ok=0
+          for i in 1 2 3; do
+            h="$(curl -fsS -m 20 https://staging.cohabi.org/healthz || true)"
+            [ "$(printf '%s' "$h" | jq -r .sha 2>/dev/null)" = "$SHA" ] && { ok=1; break; }
+            sleep 20
+          done
+          [ "$ok" = 1 ] || refuse "staging isn't healthy on $SHA after five minutes (healthz: ${h:-no answer})"
+          echo "Staging has run $SHA for five minutes and answers healthy."
+      - name: Ask for production
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/dispatches" \
+            -f ref=main -f 'inputs[target]=production' -f "inputs[sha]=$SHA"
+          echo "### Auto-promote: production deploy of \`$SHA\` requested" >> "$GITHUB_STEP_SUMMARY"
+          echo "Its run checks the same three gates (on main, tests passed, was on staging) and the server rolls back if the site doesn't come back." >> "$GITHUB_STEP_SUMMARY"
