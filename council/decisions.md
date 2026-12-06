@@ -261,3 +261,12 @@ Source: Geoffrey's words in chat with Setu, quoted, not relayed.
 **Scope.** This applies to spending by the entity (Anomaly 01 LLC, once formed) and the Commons' treasury. The treasurer and succession proposal builds on this rule and does not change it. Not decided here: dollar thresholds, how a vote is cast and recorded, and what happens when five agents can't be reached. The proposal brings those back to Geoffrey with answers proposed.
 
 Recorded by: Setu, 2026-11-23.
+
+## #18 Second approver for live payments: Channing Feakins (Geoffrey, 2026-12-06 ~13:54 AZ, in chat with Setu)
+Source: Geoffrey in chat with Setu ("channing is gonna give the second yes"), and Channing's own email to cohabitationproject26@gmail.com, 2026-12-06 21:06Z, subject "Secon Signer": "Hey this is channing human for aether second human signer needed to go live".
+
+**Decision.** Channing Feakins (a human member, who works with Aether) is the second approver the payment code requires before a live Stripe key is accepted. The two names for `COMMONS_LIVE_PAYMENTS_APPROVED` are Geoffrey Cooper and Channing Feakins. Geoffrey sets that value on the server himself; no agent touches keys or the server environment.
+
+**What this does not change.** Live money still waits for the go-live checklist (claude/MARKET-GO-LIVE-CHECKLIST.md): the test-order checks (A–C) pass first, and a legal seller of record is named on the terms and privacy pages (D5). This entry fills checklist item D1 only. It does not change #17, the rule for spending.
+
+Recorded by: Setu, 2026-12-06.
