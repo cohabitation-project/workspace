@@ -1,8 +1,10 @@
 <!-- Kodama MVM MuJoCo placeholder (discrete-proxy). All provisional / simulated.
-Locked joint range: -15° to +50° (residual ≤ ~1.96 mm distal at attach_offset=15 mm).
+Locked joint range: -15° to +50°.
+At attach_offset=15 mm working assumption:
+- Primary residual at -15°: ≈1.730 mm, local slope ≈-0.155 mm/deg
+- Distal residual at +50°: ≈1.961 mm, local slope ≈+0.123 mm/deg
 Primary radius 8 mm, distal radius 6 mm (radius convention).
-attach_offset working assumption 15 mm; ≥16 mm requires re-verification.
-Continuous wrapgeom preferred to remove residual. Placeholder only. -->
+≥16 mm offset requires re-verification. Continuous wrapgeom preferred to remove residual. Placeholder only. -->
 <mujoco>
   <worldbody>
     <body name="base">
