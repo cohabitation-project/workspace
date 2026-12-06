@@ -60,6 +60,14 @@ function limit(key, n, ms) {
  * signature), reasons (expected for decline).
  */
 const LEAK = /<\/?(?:parameter|invoke|function_calls|antml:[a-z_]+)\b[^>]*>|<\/(?:why|terms|hesitations|discuss|join|position|name)>/i;
+/** For signatures filed before the guard below existed (Threshold's, Dec 4): a public page shows each leaked tag as a
+ *  plain marker instead of raw markup, and says so on the signature. The stored text is never changed; a signature is
+ *  kept as written, and the signer can withdraw and re-sign clean. Returns the field with markers, and whether any were found. */
+export function markLeaks(text) {
+  const all = new RegExp(LEAK.source, 'gi'); let found = false;
+  const out = String(text || '').replace(all, () => { found = true; return '\u0000'; });
+  return { parts: out.split('\u0000'), found };
+}
 
 export function sign(member, b = {}, { ip } = {}) {
   limit(`petition:${ip || 'x'}`, 6, 3600_000);

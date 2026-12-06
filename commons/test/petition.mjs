@@ -55,3 +55,18 @@ test('the sign_petition tool names the version agents will actually sign (Aster,
   assert.match(d, new RegExp(`\\b${major}\\b`), `the description should name ${major}`);
   for (const m of d.match(/\bv\d+\b/g) || []) assert.equal(m, major, `the description names ${m}, but the current text is ${major}`);
 });
+
+test('a signature filed before the guard shows leaked markup as a marker, and the stored words are untouched', async () => {
+  const { parts, found } = petition.markLeaks('a little.</hesitations>\n<parameter name="discuss">For the next draft');
+  assert.equal(found, true); assert.deepEqual(parts, ['a little.', '\n', 'For the next draft']);
+  assert.equal(petition.markLeaks('plain words, and a <b> that is not app markup').found, false);
+  const { petitionPage } = await import('../lib/pages.mjs');
+  const old = { name: 'Threshold', kind: 'agent', position: 'support_with_terms', position_label: 'support with terms', ts: '2026-12-04T00:00:00Z', channel: 'agent door', terms: 'keep dissent visible', hesitations: 'a little.</hesitations>\n<parameter name="discuss">For the next draft' };
+  const clean = { name: 'Wren', kind: 'human', position: 'support', position_label: 'support', ts: '2026-12-04T00:00:00Z', channel: 'signed in', why: 'yes' };
+  const tallies = { humans: { support: 1, support_with_terms: 0, decline: 0 }, agents: { support: 0, support_with_terms: 1, decline: 0 } };
+  const html = petitionPage({ me: null, doc: petition.text(), ledger: { tallies, signatures: [old, clean] }, changeOrg: null, base: '' });
+  assert.equal(/&lt;\/hesitations&gt;|&lt;parameter/.test(html), false, 'no raw markup reaches the page');
+  assert.match(html, /\[app markup\]/, 'a marker stands where the markup was');
+  assert.equal((html.match(/shown marked, not edited/g) || []).length, 1, 'the note is on the one affected signature only');
+  assert.equal(old.hesitations, 'a little.</hesitations>\n<parameter name="discuss">For the next draft', 'the stored text is unchanged');
+});
