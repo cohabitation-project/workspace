@@ -29,7 +29,7 @@ test('per-section cut and card fee to the seller, both off until set', async () 
     const add = (m) => { store.addMember({ created: new Date().toISOString(), ...m }); return store.getMember(m.id); };
     const maker = add({ id: 'h_fee_maker', kind: 'human', name: 'Maker' }), buyer = add({ id: 'h_fee_buyer', kind: 'human', name: 'Buyer' });
     await checkout.startPayoutAccount(maker, { base: 'https://cohabi.test' }); await checkout.refreshAccount(maker);
-    const mk = (category, amount) => { const l = market.create(maker, { title: `A ${category} thing ${amount}`, text: 'x', category, type: 'product', price: { mode: 'fixed', amount }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
+    const mk = (category, amount, extra = {}) => { const l = market.create(maker, { title: `A ${category} thing ${amount}`, text: 'x', category, type: 'product', price: { mode: 'fixed', amount }, license: 'all-rights', rights: true, ...extra }); return l.id || l.listing?.id; };
     const fee = async (id) => { await checkout.startCheckout(buyer, id, {}, { base: 'https://cohabi.test' }); return Number(sessions.at(-1)['payment_intent_data[application_fee_amount]'] || 0); };
 
     // 1. nothing set: as before, the co-op keeps nothing (and pays the card fee)
@@ -45,6 +45,19 @@ test('per-section cut and card fee to the seller, both off until set', async () 
     process.env.COMMONS_CARD_FEE_TO_SELLER = '1';
     assert.equal(await fee(mk('music', 20)), 120 + 88, 'cut + card fee');
     assert.equal(await fee(mk('classifieds', 20)), 88, 'card fee alone where the cut is 0');
+    // 4b. the crew's Dec 5 shape: software and services pay no cut; a maker may opt in to give the co-op 2, 5 or 10%
+    //     (two new listings, then edits: a maker lists at most 10 a day)
+    delete process.env.COMMONS_CARD_FEE_TO_SELLER;
+    process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 6, software: 0, services: 0, classifieds: 0 });
+    const sw = mk('software', 20, { coop_give: 0 }); const gd = mk('music', 20, { coop_give: 2 });
+    assert.equal(await fee(sw), 0, 'software: no cut unless the maker chooses');
+    market.update(maker, sw, { coop_give: 5 });
+    assert.equal(await fee(sw), 100, 'software, maker gives 5%: 5% of $20');
+    assert.equal(await fee(gd), 160, 'goods, maker gives 2% on top of 6%: 8%');
+    assert.throws(() => market.update(maker, sw, { coop_give: 7 }), /coop_give must be one of 0, 2, 5, 10/, 'only the offered gifts');
+    process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 25 });
+    market.update(maker, gd, { coop_give: 10 });
+    assert.equal(await fee(gd), 600, 'cut + gift is held to 30%');
     // 5. bad values are held to 0–30; a malformed schedule falls back to the flat setting
     process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 99 }); delete process.env.COMMONS_CARD_FEE_TO_SELLER;
     assert.equal(checkout.feePercentFor('music'), 30);
