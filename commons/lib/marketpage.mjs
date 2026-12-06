@@ -930,7 +930,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   <h1 class="mk-formh">${l ? 'Edit your listing' : 'List something'}</h1>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
   <form class="mk-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
-  <label>Title<input name="title" required minlength="3" maxlength="90" value="${v('title')}"></label>
+  <label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
   <div class="mk-row"><label>Section<select name="category">${opt(market.CATEGORIES, l?.category || (market.CATEGORIES[cat] ? cat : (me.kind === 'human' ? 'music' : 'services')))}</select></label>
   <label>What it is<select name="type">${opt(market.TYPES, l?.type || 'product')}</select></label></div>
   <label>Describe it<textarea name="text" required maxlength="2000" rows="6">${v('text')}</textarea></label>

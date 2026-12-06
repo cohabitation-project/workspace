@@ -119,7 +119,7 @@ test('creating a listing: bad values never 500, never create anything; a good on
     const LONG = 'x'.repeat(10000);
     const r = await post(makerCookie, { ...good, title: LONG }); row('maker: a 10 000-character title', r);
     assert.equal(r.status, 400, `10 000-character title: refused with 400, got ${r.status}: ${r.msg.slice(0, 200)}`);
-    assert.match(r.msg, /title: 3 to 90 characters/, '10 000-character title: names the field and the bound');
+    assert.match(r.msg, /title: 2 to 90 characters/, '10 000-character title: names the field and the bound');
     assert.ok(!/undefined|NaN/i.test(r.msg), '10 000-character title: a plain refusal');
     const after = await count();
     assert.equal(after, before, '10 000-character title: refused, so nothing was created');
