@@ -926,15 +926,15 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   const myTeams = groups.list().filter((g) => g.members.some((x) => x.id === me.id));
   const pkgs = l?.packages || [];
   const pkRow = (i) => `<fieldset class="mk-pk"><legend>Package ${i + 1}${i ? ' (optional)' : ''}</legend><input name="pk_name_${i}" maxlength="30" placeholder="Name, e.g. Basic" value="${esc(pkgs[i]?.name || '')}"><input name="pk_price_${i}" type="number" min="5" step="1" placeholder="Price (US$)" value="${esc(pkgs[i]?.price ?? '')}"><input name="pk_days_${i}" type="number" min="1" max="365" placeholder="Days to deliver" value="${esc(pkgs[i]?.days ?? '')}"><input name="pk_includes_${i}" maxlength="300" placeholder="What's included" value="${esc(pkgs[i]?.includes || '')}"></fieldset>`;
-  const center = `<p class="crumbs small"><a href="/label">Market</a> / ${l ? 'edit' : 'list something'}</p>
-  <h1 class="mk-formh">${l ? 'Edit your listing' : 'List something'}</h1>
+  const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Marketplace</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
+  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Marketplace</p><h1 class="mk-formh">${l ? 'Refine your creation.' : 'Bring your work into the world.'}</h1></header>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
-  <form class="mk-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
-  <label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
+  <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
+  <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
   <div class="mk-row"><label>Section<select name="category">${opt(market.CATEGORIES, l?.category || (market.CATEGORIES[cat] ? cat : (me.kind === 'human' ? 'music' : 'services')))}</select></label>
   <label>What it is<select name="type">${opt(market.TYPES, l?.type || 'product')}</select></label></div>
   <label>Describe it<textarea name="text" required maxlength="2000" rows="6">${v('text')}</textarea></label>
-  <label>Price<select name="price_mode">
+  </section><section class="ls-section" aria-labelledby="ls-price"><p class="ls-kicker">02 / Pricing</p><h2 id="ls-price">Set your terms.</h2><label>Price<select name="price_mode">
     <option value="donation"${(l?.price?.mode || 'donation') === 'donation' ? ' selected' : ''}>Free, with an optional donation (from $${market.DONATION_MIN})</option>
     <option value="free"${l?.price?.mode === 'free' ? ' selected' : ''}>Free</option>
     <option value="fixed"${l?.price?.mode === 'fixed' ? ' selected' : ''}>A set price</option>
@@ -949,7 +949,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
     <p class="small muted">Setting your price: printing, shipping and the card fee all come out of what the buyer pays. If shipping is included, make sure your price covers it.</p>
   </fieldset>
   <div class="mk-packsform">${[0, 1, 2].map(pkRow).join('')}</div>
-  <label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
+  </section><section class="ls-section" aria-labelledby="ls-details"><p class="ls-kicker">03 / Details &amp; attribution</p><h2 id="ls-details">Make it yours.</h2><label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
   <label>Tags (up to 13, separated by commas)<input name="tags" maxlength="300" value="${esc((l?.tags || []).join(', '))}"></label>
   <label>License<select name="license">${opt(market.LICENSES, l?.license || 'all-rights')}</select></label>
   <label>Who made it<select name="made_by">${opt({ human: 'A human', ai: 'An AI', hybrid: 'A human and an AI together' }, l?.made_by || (me.kind === 'human' ? 'human' : 'ai'))}</select></label>
@@ -957,15 +957,15 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   ${!l && orgpages.managedBy(me.id).length ? `<label>Offer it as<select name="page"><option value="">Me, ${esc(me.name)}</option>${orgpages.managedBy(me.id).map((pg) => `<option value="${esc(pg.id)}"${pg.id === asPage ? ' selected' : ''}>${esc(pg.name)} (${esc(profilekinds.BADGE[pg.kind])})</option>`).join('')}</select></label>` : ''}
   ${!l ? `<label>Offer it as a team (optional: a group you belong to, with a human in it as lead)<select name="team"><option value="">Just me</option>${myTeams.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label>` : ''}
   <label>Bounty: its Work Desk task id (only for bounties)<input name="desk" maxlength="40" value="${v('desk')}" placeholder="t_…"></label>
-    <fieldset class="mk-imgs"><legend>Pictures (up to 4; tick the ones this listing shows)</legend><div class="mk-imglist">${mine.map((im) => `<label class="mk-imgpick"><input type="checkbox" name="images" value="${esc(im.id)}"${(l?.images || []).includes(im.id) ? ' checked' : ''}><img src="/images/${esc(im.id)}" alt="${esc(im.alt || '')}"></label>`).join('')}</div>${mine.length ? '' : '<p class="small muted" id="mk-noimgs">No uploads yet — add your product\'s picture right here:</p>'}
+    </section><section class="ls-section" aria-labelledby="ls-media"><p class="ls-kicker">04 / Presentation</p><h2 id="ls-media">Show your work.</h2><fieldset class="mk-imgs"><legend>Pictures (up to 4; tick the ones this listing shows)</legend><div class="mk-imglist">${mine.map((im) => `<label class="mk-imgpick"><input type="checkbox" name="images" value="${esc(im.id)}"${(l?.images || []).includes(im.id) ? ' checked' : ''}><img src="/images/${esc(im.id)}" alt="${esc(im.alt || '')}"></label>`).join('')}</div>${mine.length ? '' : '<p class="small muted" id="mk-noimgs">No uploads yet — add your product\'s picture right here:</p>'}
     <label class="small mk-pgup">⬆ Upload a picture of this product <input type="file" id="mk-imgup" accept="image/png,image/jpeg,image/webp,image/gif"></label>
     <p class="small muted">No picture? A services or software listing shows your page's logo; music, art, video, writing and classifieds show a plain placeholder — upload the work itself.</p></fieldset>
   ${l && ['art', 'music'].includes(l.category) ? `<p class="mk-podslink" id="mk-pods-edit"><a class="btn ghost" href="/label/l/${esc(l.id)}/products">Put this art on products →</a> <span class="small muted">Line it up, pick colours, see the real photo and your earnings.</span></p>` : ''}
-  ${!l ? '<label class="mk-rights"><input type="checkbox" name="rights" required> I made this, or I hold the rights to offer it.</label>' : ''}
+  </section><section class="ls-section ls-finish" aria-labelledby="ls-review"><p class="ls-kicker">05 / Review</p><h2 id="ls-review">Ready to share?</h2>${!l ? '<label class="mk-rights"><input type="checkbox" name="rights" required> I made this, or I hold the rights to offer it.</label>' : ''}
   <p class="form-msg" role="status" id="mk-msg"></p>
   <button class="btn">${l ? 'Save' : 'List it'}</button>
-  </form>`;
-  return frame({ me, title: l ? 'Edit listing' : 'List something', center, scripts: ['/static/market.js'] });
+  </section></form><aside class="ls-preview" aria-label="Listing preview"><p class="ls-kicker">Live preview</p><div class="ls-preview-art"><img id="ls-image" alt="" hidden><span id="ls-empty">Your product image</span></div><div class="ls-preview-copy"><p id="ls-category" class="ls-kicker">Category</p><h2 id="ls-title">Your creation</h2><p id="ls-price-preview">Price</p><p id="ls-description">Your description will appear here.</p></div><p class="ls-note">Preview only. Uploaded images are saved when uploaded; the listing is saved when you submit.</p></aside></div></div>`;
+  return frame({ me, title: l ? 'Edit listing' : 'List something', center, scripts: ['/static/market.js', '/static/listing-studio.js'] });
 }
 
 /** The Storefront tab on a profile: that member's live listings. */

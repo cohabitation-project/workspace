@@ -92,7 +92,8 @@ test('edit page and order pages: only the maker edits, only the buyer and the ma
 
   const editMine = show(await call(`/label/l/${lid}/edit`, maker));
   assert.equal(editMine.status, 200, 'the maker opens their own edit page');
-  assert.match(editMine.body, /<form class="mk-form" id="mk-form"/, 'with the listing form');
+  assert.match(editMine.body, /<form class="mk-form ls-form" id="mk-form"/, 'with the listing form');
+  assert.ok(editMine.body.includes('id="ls-title"'), 'listing preview present');
   assert.ok(editMine.body.includes(`data-id="${lid}"`), 'bound to this listing');
   assert.ok(editMine.body.includes('A parcel of my own'), 'and pre-filled with its title');
 
