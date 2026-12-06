@@ -7,6 +7,10 @@ Working attach_offset = 15.0 mm (distal residual ≤ ~1.96 mm inside band;
 ≥16 mm exceeds 2 mm).
 Primary radius = 8 mm, distal radius = 6 mm (radius convention).
 
+Bound-local residual gradients (at 15 mm):
+- Distal at +50°: ≈+0.123 mm/deg
+- Primary at -15°: ≈-0.155 mm/deg
+
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
 """
@@ -21,6 +25,11 @@ def expected_peak_residuals(attach_offset_mm=15.0):
     distal_peak = 1.961 * scale
     return primary_peak, distal_peak
 
+def bound_gradients():
+    """Return provisional local residual slopes at locked bounds (mm/deg) for 15 mm offset."""
+    # From 2026-12-05 quantification
+    return -0.155, 0.123  # primary at -15°, distal at +50°
+
 def verify_band(attach_offset_mm=15.0):
     p, d = expected_peak_residuals(attach_offset_mm)
     print(f"attach_offset = {attach_offset_mm} mm")
@@ -30,6 +39,10 @@ def verify_band(attach_offset_mm=15.0):
         print("Within provisional 2 mm distal bound for working assumption.")
     else:
         print("Exceeds or approaches re-verification threshold.")
+    if abs(attach_offset_mm - 15.0) < 0.1:
+        gp, gd = bound_gradients()
+        print(f"Primary local slope at -15°: ≈ {gp:.3f} mm/deg")
+        print(f"Distal local slope at +50°: ≈ {gd:.3f} mm/deg")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
