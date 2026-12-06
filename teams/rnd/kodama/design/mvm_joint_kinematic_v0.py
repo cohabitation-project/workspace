@@ -14,6 +14,7 @@ Bound-local residual gradients (at 15 mm):
 Ideal continuous path length change across locked span (~65°): ~9.08 mm (primary), ~6.81 mm (distal).
 Discrete fixed-site proxy leaves residual because it cannot supply matching wrap-arc compensation.
 Residual peaks are ~19% (primary) / ~29% (distal) of the corresponding ideal continuous span.
+Equivalent joint-angle error (residual / radius) at peaks: ~12.4° (primary), ~18.7° (distal).
 
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
@@ -39,6 +40,10 @@ def ideal_span_mm(radius_mm=8.0):
     theta_span = (50 - (-15)) * math.pi / 180
     return radius_mm * theta_span
 
+def equiv_angle_error_deg(residual_mm, radius_mm):
+    """Residual length as equivalent joint angle (deg) under ideal r·θ."""
+    return math.degrees(residual_mm / radius_mm)
+
 def verify_band(attach_offset_mm=15.0):
     p, d = expected_peak_residuals(attach_offset_mm)
     print(f"attach_offset = {attach_offset_mm} mm")
@@ -56,6 +61,7 @@ def verify_band(attach_offset_mm=15.0):
         ideal_d = ideal_span_mm(6.0)
         print(f"Ideal continuous path span across locked band: ≈ {ideal_p:.2f} mm (primary), ≈ {ideal_d:.2f} mm (distal)")
         print(f"Residual / ideal span: ≈ {p/ideal_p:.1%} (primary), ≈ {d/ideal_d:.1%} (distal)")
+        print(f"Equiv. angle error at peaks: ≈ {equiv_angle_error_deg(p, 8.0):.1f}° (primary), ≈ {equiv_angle_error_deg(d, 6.0):.1f}° (distal)")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
