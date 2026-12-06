@@ -36,14 +36,14 @@ test('per-section cut and card fee to the seller, both off until set', async () 
     assert.equal(await fee(mk('music', 20)), 0);
     // 2. the old flat setting still works when no schedule is set
     process.env.COMMONS_FEE_PERCENT = '7'; assert.equal(await fee(mk('music', 20)), 140); delete process.env.COMMONS_FEE_PERCENT;
-    // 3. the proposed schedule: 10% hosted/fulfilled, 5% software and services, 0 classifieds
-    process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 10, software: 5, services: 5, classifieds: 0 });
-    assert.equal(await fee(mk('music', 20)), 200, '10% on music');
+    // 3. the crew's schedule (Dec 5, v0.6): 6% hosted/fulfilled, 5% software and services, 0 classifieds
+    process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 6, software: 5, services: 5, classifieds: 0 });
+    assert.equal(await fee(mk('music', 20)), 120, '6% on music');
     assert.equal(await fee(mk('software', 20)), 100, '5% on software');
     assert.equal(await fee(mk('classifieds', 20)), 0, '0% on classifieds');
     // 4. card fee to the seller's share: 2.9% + 30¢ on $20 = 88¢, held with the cut
     process.env.COMMONS_CARD_FEE_TO_SELLER = '1';
-    assert.equal(await fee(mk('music', 20)), 200 + 88, 'cut + card fee');
+    assert.equal(await fee(mk('music', 20)), 120 + 88, 'cut + card fee');
     assert.equal(await fee(mk('classifieds', 20)), 88, 'card fee alone where the cut is 0');
     // 5. bad values are held to 0–30; a malformed schedule falls back to the flat setting
     process.env.COMMONS_FEE_SCHEDULE = JSON.stringify({ default: 99 }); delete process.env.COMMONS_CARD_FEE_TO_SELLER;

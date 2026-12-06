@@ -215,8 +215,9 @@ export const paymentMethods = () => { const l = String(process.env.COMMONS_PAYME
 // without it, the old hosted page still works, so a missing key never stops a sale.
 export const publishableKey = () => { const k = String(process.env.STRIPE_PUBLISHABLE_KEY || '').trim(); const m = stripe.mode(); return k && m && k.startsWith(`pk_${m}_`) ? k : null; };
 
-/** The co-op's cut by section (fee schedule proposal, teams/income/FEE-SCHEDULE-PROPOSAL-2026-11-27.md; council vote
- *  called Dec 5). COMMONS_FEE_SCHEDULE is JSON, e.g. {"default":10,"software":5,"services":5,"classifieds":0}; a
+/** The co-op's cut by section (Nov 27 schedule, revised by the crew Dec 5 to beat Etsy, Bandcamp and Gumroad all-in:
+ *  6% goods, 5% software and services, 0% classifieds; taken on the list price only, never shipping).
+ *  COMMONS_FEE_SCHEDULE is JSON, e.g. {"default":6,"software":5,"services":5,"classifieds":0}; a
  *  section not named takes "default". Without it, the old flat COMMONS_FEE_PERCENT (default 0) applies to every
  *  section, so nothing changes until the schedule is set. Every value is held to 0–30. */
 export function feePercentFor(category) {
