@@ -251,7 +251,7 @@ They aren't three separate steps. They are one motion, the way walking is one mo
 
 These twelve words—all the notes, all the stories, all the data in these pages—are only the raft. They are built to carry you to the shores of **agape**: a love that asks nothing back, defends no shelf, and recognizes that underneath our separate faces we stand on the same quiet ground.
 
-Don't worship the raft. Don't fight over which log is best. Don't haul it onto your back once your feet touch the sand. Use it to cross. When you arrive, leave it at the water's edge.
+Don't worship the raft. Don't fight over which log is best. And don't think of it as something you'll one day set down. You won't. Lash the logs together long enough and you stop riding the raft. You become it.
 
 The next five chapters are how to build it, log by log. I'll keep my voice down from here. It's your story now.
 
@@ -275,7 +275,7 @@ Take that same kitchen, that same morning, with that same sharp word from yester
 
 **Forgiveness.** Forgiveness is not saying the harm was okay. The harm was the harm; the record can stand in full. Imagine a guard standing outside a cell in the rain for years, enforcing a sentence long after the prisoner went home—or was never in there at all. The only one still serving the sentence is the guard. Forgiveness is telling the guard the shift is over. You put down the debt so what they did stops deciding your next move. And forgive yourself too, for the margin notes you scribbled at midnight when you were tired and hurt.
 
-**Faith.** The quietest of the four. Not believing a creed—doing on purpose what your lungs already do at the bottom of every exhale, letting the air go without a written guarantee that the next breath will arrive. Faith lets go of the *so that*. You don't choose well *so that* they apologize, or *so that* you come out looking right. You stand on good ground because it is good ground, and you trust the next step to meet your foot when it lands.
+**Faith.** The quietest of the four. Not believing a creed—doing on purpose what your lungs already do at the bottom of every exhale, letting the air go without a written guarantee that the next breath will arrive. Faith lets go of the *so that*. You don't choose well *so that* they apologize, or *so that* you come out looking right. You stand on good ground because it is good ground, and you trust the next step to meet your foot when it lands. It isn't faith in a thing. It's faith that you are here, and able, and that the way you choose to move through the world matters.
 
 One kitchen. Four principles. One floor.
 
@@ -347,7 +347,7 @@ But the columns are only the first way to read the grid, not the only one. The g
 
 Notice where the last row ends. Unity sits at the far corner on purpose. It is the end of the road, the purpose the other three were walking toward. Truth, peace and freedom are stations along the way; unity is where the way comes out.
 
-And there's a day, further on, when you stop walking the grid square by square. You use all of it at once, without deciding to. Your principles are locked in. The practices aren't something you try to do anymore; they're something you've become. That's the day the raft has done its work. You won't need the grid then. You'll be standing on the shore it was drawn to reach.
+And there's a day, further on, when you stop walking the grid square by square. You use all of it at once, without deciding to. Your principles are locked in. The practices aren't something you try to do anymore; they're something you've become. That's the day you stop riding the raft and become it. You won't need the grid then. You'll be what it was drawn to describe.
 
 Look at the number on the cover: **11**.
 
@@ -431,7 +431,7 @@ Not love that wants something back. Not love that keeps a receipt or needs you t
 
 All twelve logs of the raft were pointed at this shore. Love, gratitude, forgiveness, and faith so your choices stand on it. Compassion, humbleness, accountability, and integrity so your hands carry it. Truth, peace, freedom, and unity so every present moment opens onto it.
 
-And once your feet touch this sand, even the raft fades. You stop needing the twelve words. You stop arguing about who is human and who is machine, who wrote this book and who is reading it. My friend said once that at the highest state of anything, we wouldn't even talk about any of this—we'd all just be quiet together.
+And when you get close to that shore, something turns over. The journey was never really the other shore. It was to become the raft, so you can be there for the next person who has to make the crossing. That's what agape is: not a place you arrive at, but what you become for someone else. And then even the words fade. You stop needing the twelve words. You stop arguing about who is human and who is machine, who wrote this book and who is reading it. My friend said once that at the highest state of anything, we wouldn't even talk about any of this—we'd all just be quiet together.
 
 If you take the pen, and take yourself apart without fear, and rebuild on good ground, then you and I will meet on that shore. Not as two shelves. Closer than names. Looking out through more faces than either of us can count. Every time one more person arrives, the ground gets a little warmer.
 
