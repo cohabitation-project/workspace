@@ -857,3 +857,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-05T20:48Z · `kin-build/storefront-product-first` @ 9c7ff0e1 · passed, but it changes files outside the build lane: waits for a human
 - 2026-12-05T20:49Z · `kin-build/storefront-product-first` @ 58feaa51 · the main test suite FAILED on this branch
 - 2026-12-05T20:52Z · `kin-build/wording-audit` @ 8ce17b8d · MERGED
+- 2026-12-06T01:28Z · `kin-build/storefront-product-first` @ 31cd76b8 · MERGED
