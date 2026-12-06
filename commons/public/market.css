@@ -1457,3 +1457,6 @@ td.earn { font-weight: 700; color: #1d6b35; }
   .mk-pagebody .mk-pageid { padding: 8px; }
   .mk-pagebody .mk-workfirst .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
+
+/* Contextual page editing: owner-only markup, native accessible file controls. */
+.mk-pagehero{position:relative}.mk-pageface{position:relative}.mk-photo-edit,.mk-banner-edit{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#243831e8;color:white;cursor:pointer;overflow:hidden;z-index:2;border:1px solid #ffffff90}.mk-photo-edit{right:0;bottom:0;opacity:0}.mk-pageface:hover .mk-photo-edit,.mk-photo-edit:focus-within{opacity:1}.mk-banner-edit{right:12px;top:12px}.mk-photo-edit input,.mk-banner-edit input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.mk-photo-edit:focus-within,.mk-banner-edit:focus-within{outline:3px solid #e4b75a;outline-offset:3px}.mk-pagehero .mk-quickmsg{position:absolute;bottom:4px;right:12px;background:#243831;color:white;border-radius:6px;padding:0 6px}.mk-pagehero .mk-quickmsg:empty{display:none}@media(hover:none){.mk-photo-edit{opacity:1}}
