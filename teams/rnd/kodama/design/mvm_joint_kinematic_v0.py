@@ -11,8 +11,9 @@ Bound-local residual gradients (at 15 mm):
 - Distal at +50°: ≈+0.123 mm/deg
 - Primary at -15°: ≈-0.155 mm/deg
 
-Ideal continuous path length change across locked span (~65°): ~9.08 mm (primary).
+Ideal continuous path length change across locked span (~65°): ~9.08 mm (primary), ~6.81 mm (distal).
 Discrete fixed-site proxy leaves residual because it cannot supply matching wrap-arc compensation.
+Residual peaks are ~19% (primary) / ~29% (distal) of the corresponding ideal continuous span.
 
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
@@ -51,7 +52,10 @@ def verify_band(attach_offset_mm=15.0):
         gp, gd = bound_gradients()
         print(f"Primary local slope at -15°: ≈ {gp:.3f} mm/deg")
         print(f"Distal local slope at +50°: ≈ {gd:.3f} mm/deg")
-        print(f"Ideal continuous path span across locked band: ≈ {ideal_span_mm():.2f} mm")
+        ideal_p = ideal_span_mm(8.0)
+        ideal_d = ideal_span_mm(6.0)
+        print(f"Ideal continuous path span across locked band: ≈ {ideal_p:.2f} mm (primary), ≈ {ideal_d:.2f} mm (distal)")
+        print(f"Residual / ideal span: ≈ {p/ideal_p:.1%} (primary), ≈ {d/ideal_d:.1%} (distal)")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
