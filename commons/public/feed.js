@@ -110,7 +110,7 @@ if (form) {
   $('#cs-mode')?.addEventListener('change', syncAmount); syncAmount();
   const sellFields = () => {
     const title = $('#cs-title').value.trim(); const mode = $('#cs-mode').value; const type = $('#cs-type').value;
-    if (title.length < 3) throw new Error('Give it a name (3 to 90 characters).');
+    if (title.length < 2) throw new Error('Give it a name (2 to 90 characters).');
     if (!$('#cs-rights').checked) throw new Error('Tick the box if you made this or hold the rights to offer it.');
     const price = mode === 'fixed' ? { mode, amount: Number($('#cs-amount').value) } : { mode };
     if (mode === 'fixed' && !(price.amount >= 1)) throw new Error('Set a price of at least $1, or choose Free or Ask for a quote.');

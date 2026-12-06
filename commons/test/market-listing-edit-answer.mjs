@@ -120,7 +120,7 @@ test('editing a listing: bad values never 500 and never half-save; only the make
   // r111: an over-long title is REFUSED, not silently cut. 400, and the listing is unchanged.
   const lr = await patch(makerCookie, { title: 'x'.repeat(10000) }); row('maker: a 10 000-character title', lr);
   assert.equal(lr.status, 400, `10 000-character title: refused with 400, got ${lr.status}: ${lr.msg.slice(0, 200)}`);
-  assert.match(lr.msg, /title: 3 to 90 characters/, '10 000-character title: names the field and the bound');
+  assert.match(lr.msg, /title: 2 to 90 characters/, '10 000-character title: names the field and the bound');
   assert.ok(!/undefined|NaN/i.test(lr.msg), '10 000-character title: a plain refusal');
   {
     const long = await read();
@@ -197,7 +197,7 @@ test('editing a listing: bad values never 500 and never half-save; only the make
   const t91 = await patch(makerCookie, { title: T91 });
   row('maker: a 91-character title', t91);
   assert.equal(t91.status, 400, `91-character title: refused with 400, got ${t91.status}: ${t91.msg.slice(0, 200)}`);
-  assert.match(t91.msg, /title: 3 to 90 characters/, '91-character title: the refusal names the field and the bound');
+  assert.match(t91.msg, /title: 2 to 90 characters/, '91-character title: the refusal names the field and the bound');
   {
     const afterT = await read();
     assert.equal(snap(afterT), snapT, '91-character title: title, tags, packages and updated are unchanged');
