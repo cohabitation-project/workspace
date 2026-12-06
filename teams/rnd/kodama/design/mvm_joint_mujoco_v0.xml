@@ -1,1 +1,13 @@
-PLACEHOLDER_MUJ
+<!-- Kodama MVM MuJoCo placeholder (discrete-proxy). All provisional / simulated.
+Locked joint range: -15° to +50° (residual ≤ ~1.96 mm distal at attach_offset=15 mm).
+Primary radius 8 mm, distal radius 6 mm (radius convention).
+attach_offset working assumption 15 mm; ≥16 mm requires re-verification.
+Continuous wrapgeom preferred to remove residual. Placeholder only. -->
+<mujoco>
+  <!-- Minimal hinge placeholder; full model pending continuous wrapgeom. -->
+  <worldbody>
+    <body>
+      <joint name="joint" type="hinge" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
+    </body>
+  </worldbody>
+</mujoco>
