@@ -1048,8 +1048,8 @@ app.post('/api/cut/render', wrap(async (req, res) => { const r = await handleCut
 // The editor's music list: the signed-in member's OWN uploads, newest first, no file path. actor() returns null when signed out, so this route says 401 itself.
 app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music');
   // Yours (your uploads, and free songs you've added, which carry their credit), then Cohabi Market songs whose artist allowed them in videos.
-  const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', ...(a.credit ? { credit: a.credit } : {}) }));
-  const market = marketSongs().map((m) => ({ id: m.id, title: `${m.title} · ${m.artist}`, source: 'market', credit: m.credit }));
+  const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', url: `/audio/${a.id}`, ...(a.credit ? { credit: a.credit } : {}) }));
+  const market = marketSongs().map((m) => ({ id: m.id, title: `${m.title} · ${m.artist}`, source: 'market', credit: m.credit, url: m.url }));
   return { tracks: [...mine, ...market], free_songs: sounds.configured() }; }));
 // Free songs for videos (2026-12-07): Freesound, CC0 or CC BY only; importing copies the song into your audio with its credit.
 app.get('/api/cut/sounds', wrap(async (req) => sounds.search(houseWriter(req), req.query.q)));

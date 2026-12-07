@@ -18,7 +18,7 @@ export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {})
 			if (!f?.path || !AUDIO.test(f.path) || String(f.path).includes("..")) return;
 			const title = String(f.label || path.basename(f.path)).slice(0, 120);
 			const artist = String(r.artist || "a Cohabi artist").slice(0, 120);
-			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabi Market`, path: path.join(root, "label", f.path) });
+			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabi Market`, path: path.join(root, "label", f.path), url: `/label/files/${f.path}` });
 		});
 	}
 	return out;

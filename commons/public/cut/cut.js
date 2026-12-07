@@ -131,6 +131,7 @@ function trackLabel(track) {
 
 // Song credits by id (free songs and Cohabi Market songs carry one); the credit goes on the finished video.
 export const musicCredits = new Map();
+export const musicUrls = new Map(); // song id -> a playable address, for hearing the edit before Export
 const SHELVES = [['yours', 'Your songs'], ['free', 'Free songs you added'], ['market', 'From Cohabi Market']];
 async function loadMusic(select, wrapper, selectedId = '') {
   try {
@@ -147,6 +148,7 @@ async function loadMusic(select, wrapper, selectedId = '') {
       option.value = track.id;
       option.textContent = trackLabel(track);
       if (typeof track.credit === 'string' && track.credit) musicCredits.set(track.id, track.credit);
+      if (typeof track.url === 'string' && /^\/(audio|label\/files)\//.test(track.url)) musicUrls.set(track.id, track.url);
       const shelf = SHELVES.some(([k]) => k === track.source) ? track.source : 'yours';
       if (!groups[shelf]) { groups[shelf] = document.createElement('optgroup'); groups[shelf].label = SHELVES.find(([k]) => k === shelf)[1]; }
       groups[shelf].append(option);
@@ -326,6 +328,7 @@ export function initCutEditor(root = document) {
   }
   function selectClip(i) {
     if (!clips[i]) return;
+    const cutLink = byId('open-full-cut'); if (cutLink) cutLink.href = `/cut-new/projects?video=${encodeURIComponent(clips[0]?.id || clips[i].id)}`;
     saveDraft();
     sel = i;
     const c = clips[i];
@@ -432,7 +435,38 @@ export function initCutEditor(root = document) {
     saveDraft();
   });
   video.addEventListener('timeupdate', () => {
+    if (playing) { const c = clips[sel]; if (c && Number.isFinite(c.trimEnd) && video.currentTime >= c.trimEnd - 0.05) playClip(sel + 1); return; }
     if (Number(cover.value) !== video.currentTime) cover.value = String(video.currentTime);
+  });
+  // ▶ Play it through (Geoffrey, 2026-12-07: "It's not playing through when you're editing it, so you can't really see how
+  // this flow is going to go"). Plays every clip's trimmed part in order with the chosen song under it; the cover is untouched.
+  let playing = false;
+  const playAllButton = byId('play-all');
+  const songPlayer = typeof globalThis.Audio === 'function' ? new Audio() : null;
+  function stopPlaying() {
+    playing = false;
+    try { video.pause(); } catch { /* nothing playing */ }
+    if (songPlayer) songPlayer.pause();
+    if (playAllButton) { playAllButton.textContent = '▶ Play it through'; playAllButton.setAttribute('aria-pressed', 'false'); }
+  }
+  function playClip(i) {
+    if (!playing) return;
+    if (i >= clips.length) { stopPlaying(); showToast('That is your whole video.'); return; }
+    const go = () => { const c = clips[sel]; video.currentTime = Number(c.trimStart) || 0; video.play().catch(() => stopPlaying()); };
+    if (i === sel && duration) { go(); return; }
+    video.addEventListener('loadedmetadata', go, { once: true });
+    selectClip(i);
+  }
+  video.addEventListener('ended', () => { if (playing) playClip(sel + 1); });
+  playAllButton?.addEventListener('click', () => {
+    if (playing) { stopPlaying(); return; }
+    if (!clips.length) { showToast('Add a clip first.'); return; }
+    saveDraft();
+    playing = true;
+    playAllButton.textContent = '■ Stop'; playAllButton.setAttribute('aria-pressed', 'true');
+    const songUrl = musicUrls.get(music.value);
+    if (songPlayer && songUrl) { songPlayer.src = songUrl; songPlayer.currentTime = 0; songPlayer.volume = Math.min(1, Math.max(0, Number(volume.value) || 0.5)); songPlayer.play().catch(() => {}); }
+    playClip(0);
   });
   start.addEventListener('input', () => syncRange(start));
   end.addEventListener('input', () => syncRange(end));
@@ -646,6 +680,7 @@ export function initCutEditor(root = document) {
     } catch { songStatus.textContent = 'Could not reach the song search. Check your connection.'; }
   });
 
+  { const cutLink = byId('open-full-cut'); if (cutLink && clips[0]) cutLink.href = `/cut-new/projects?video=${encodeURIComponent(clips[0].id)}`; }
   renderClips();
   void refreshSourceReadiness();
   loadMusic(music, musicWrap, draft?.musicId || '').then((payload) => {
