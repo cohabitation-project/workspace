@@ -2043,7 +2043,7 @@ app.get('/api/market/listings/:id/merch', wrap((req) => { const me = actor(req);
 // The listing's art turned 90/180/270° (wide art on a tall canvas hangs sideways). Public: Printful fetches print files
 // from us, and the art is already public on its listing. Made on demand from the listing's own picture only.
 app.get('/api/merch/art/:listing/:rot', async (req, res) => {
-  try { const buf = await merchsets.rotatedArt(req.params.listing, req.params.rot); res.setHeader('Cache-Control', 'public, max-age=3600'); res.type('image/png').send(buf); }
+  try { const buf = await merchsets.rotatedArt(req.params.listing, req.params.rot, { cover: req.query.cover ?? null, fx: req.query.fx, fy: req.query.fy }); res.setHeader('Cache-Control', 'public, max-age=3600'); res.type('image/png').send(buf); }
   catch (e) { res.status(e.status || 500).type('text/plain').send(e.message || 'no picture'); }
 });
 app.get('/api/merch/product-image/:product', async (req, res) => {
