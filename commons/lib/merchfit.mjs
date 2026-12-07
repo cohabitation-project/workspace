@@ -26,6 +26,41 @@ const TOL = 0.02; // aspect within 2% counts as a full fit: Printful's own areas
 /** Chest prints sit high on the shirt; everything else is centred. */
 const topAligned = (placement) => /^(front|back)$/i.test(String(placement || ''));
 
+/** Products printed edge to edge, where empty print area is blank fabric or a blank edge: all-over prints, sublimated
+ *  blankets and towels, canvas, posters. These are COVERED (the art fills the area, its edges trimmed); everything else
+ *  (a chest print, a mug, a sticker) is FITTED (all the art shows). Judged on Printful's own title and placement. */
+export function coverable(p) {
+  if (!p || (p.placement && p.placement !== 'default')) return false;
+  return /all-over|sublimat|blanket|towel|pillow|canvas|poster/i.test(String(p.title || ''));
+}
+
+/** Cover: the art fills the whole print area; what doesn't fit its shape is trimmed (shared between both sides). */
+export function suggestCover(area, dpi, art) {
+  const aw = Number(area?.width) || 0, ah = Number(area?.height) || 0, iw = Number(art?.width) || 0, ih = Number(art?.height) || 0;
+  const pdpi = Number(dpi) || 150;
+  if (!aw || !ah || !iw || !ih) return suggestFit(area, dpi, art);
+  const areaAspect = aw / ah, artAspect = iw / ih;
+  // The art is scaled so its SHORT side (relative to the area) meets the area; the long side is trimmed.
+  const wider = artAspect > areaAspect;
+  const printedW = wider ? ah * artAspect : aw, printedH = wider ? ah : aw / artAspect; // print pixels the whole art would take
+  const cutPx = Math.round(wider ? printedW - aw : printedH - ah);
+  const crop = cutPx >= 2 ? { sides: wider ? 'left-right' : 'top-bottom', px: cutPx, inches: round(cutPx / pdpi, 2), cm: round((cutPx / pdpi) * CM_PER_INCH, 1),
+    share: Math.round((cutPx / (wider ? printedW : printedH)) * 100) } : null;
+  const print_dpi = Math.round(iw / (printedW / pdpi));
+  const quality = print_dpi >= pdpi * 0.95 ? 'good' : print_dpi >= pdpi * 0.66 ? 'ok' : 'soft';
+  let say = crop
+    ? `Fills the whole print area. ${crop.cm} cm (${crop.inches} in, ${crop.share}% of the art) is trimmed, half from each ${crop.sides === 'left-right' ? 'side' : 'end (top and bottom)'}.`
+    : 'Your art fills the whole print area exactly.';
+  if (quality === 'soft') say += ` At this size it prints at about ${print_dpi} DPI, which will look soft; a bigger file (at least ${Math.round((printedW / pdpi) * pdpi)} px wide) fixes that.`;
+  else if (quality === 'ok') say += ` It prints at about ${print_dpi} DPI: fine for most people, sharper with a bigger file.`;
+  return { mode: 'cover', pos: { scale: 1, x: 0.5, y: 0.5, rot: 0, cover: true }, fills: 'all', gap: null, crop, extend: null, print_dpi, quality, choices: ['fit'], say };
+}
+
+/** The suggestion for a product: covered when it prints edge to edge, fitted otherwise. */
+export function fitFor(p, area, dpi, art) {
+  return coverable(p) ? suggestCover(area, dpi, art) : { mode: 'fit', ...suggestFit(area, dpi, art, { placement: p?.placement }) };
+}
+
 export function suggestFit(area, dpi, art, { placement = null } = {}) {
   const aw = Number(area?.width) || 0, ah = Number(area?.height) || 0;
   const iw = Number(art?.width) || 0, ih = Number(art?.height) || 0;
