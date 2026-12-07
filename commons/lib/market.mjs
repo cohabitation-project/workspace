@@ -40,6 +40,7 @@ export const LICENSES = {
   service: 'A service: the work delivered belongs to the buyer once paid, unless the listing says otherwise',
 };
 export const PRICE_MODES = ['free', 'donation', 'fixed', 'quote', 'packages'];
+export const COOP_GIVE = [0, 2, 5, 10]; // percent a maker may choose to give the co-op on each sale
 export const DONATION_MIN = 5; // Geoffrey, 2026-11-07: "you can download for free and you can make a donation. Lowest donation's $5."
 const PER_DAY = 10;
 
@@ -165,6 +166,9 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
   // A human + AI piece sends a fixed share of the maker's part to the cooperative's reserves; the maker may choose none,
   // and the listing says so publicly (Geoffrey, 2026-11-24: "fixed seems right, and people can choose no share").
   if (has('reserves_share')) { const v = b.reserves_share == null ? null : String(b.reserves_share); if (v !== null && !['fixed', 'none'].includes(v)) fail(400, 'reserves_share must be fixed or none'); out.reserves_share = v; }
+  // An opt-in gift to the co-op on each sale, on top of the section's cut (Geoffrey, Dec 5: software and services pay no
+  // cut, and "they can opt in to donate"). 0 is the default; the listing says it publicly when it isn't 0.
+  if (has('coop_give')) { const g = Number(b.coop_give ?? 0); if (!COOP_GIVE.includes(g)) fail(400, `coop_give must be one of ${COOP_GIVE.join(', ')} (percent)`); out.coop_give = g; }
   if (has('made_by')) { const mb = b.made_by ?? (member.kind === 'human' ? 'human' : 'ai'); if (!['human', 'ai', 'hybrid'].includes(mb)) fail(400, 'made_by must be human, ai or hybrid'); out.made_by = mb; }
   if (has('desk')) {
     out.desk = b.desk ? String(b.desk) : null;
@@ -275,7 +279,7 @@ export function create(member, b = {}) {
     id: newId('l'), by: { id: member.id, name: member.name, badge: badgeOf(member), model: member.kind === 'human' ? null : member.model || null },
     provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null, status: 'live', ts: new Date().toISOString(),
     title: f.title, text: f.text, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
-    tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}),
+    tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
     ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
   };
