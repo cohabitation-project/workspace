@@ -17,7 +17,7 @@ f = suggestFit(shirt, 150, { width: 3000, height: 3000 }, { placement: 'front' }
 assert.equal(f.fills, 'width'); assert.equal(f.pos.scale, 1); assert.equal(f.pos.y, 0);
 assert.equal(f.gap.where, 'below'); assert.equal(f.gap.px, 600); assert.equal(f.gap.inches, 4); assert.equal(f.gap.cm, 10.2);
 assert.deepEqual(f.extend, { width: 3000, height: 4000 }); assert.deepEqual(f.choices, ['extend', 'fit']);
-assert.match(f.say, /10\.2 cm \(4 in\).*below it.*Extend the art/);
+assert.match(f.say, /10\.2 cm \(4 in\).*below it\./); assert.doesNotMatch(f.say, /Extend/);
 
 // 3. Square art on a mug wrap: fills the height, centred, gap split left and right.
 f = suggestFit(mug, 150, { width: 2000, height: 2000 });

@@ -69,7 +69,8 @@ export function suggestFit(area, dpi, art, { placement = null } = {}) {
   else {
     const amount = `${gap.cm} cm (${gap.inches} in)`;
     const each = gap.sides === 'left-right' ? ' in total, half on each side' : gap.where === 'below' ? ' below it' : ' in total, half above and half below';
-    say = `Fitted as large as it goes, your art leaves ${amount} of print area empty${each}. Extend the art to fill it, or keep it fitted?`;
+    // No "extend it?" question until extending the art really exists (Setu, after rendering #418): the card offers what works today.
+    say = `Fitted as large as it goes, your art leaves ${amount} of print area empty${each}.`;
   }
   if (quality === 'soft') say += ` At this size it prints at about ${print_dpi} DPI, which will look soft; a bigger file (at least ${Math.round(printedInches * pdpi)} px wide) fixes that.`;
   else if (quality === 'ok') say += ` It prints at about ${print_dpi} DPI: fine for most people, sharper with a bigger file.`;
