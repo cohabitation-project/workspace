@@ -18,6 +18,8 @@ let D = null; let sel = null; let st = null; let poll = null; let dirty = false;
 
 // ------------------------------------------------------------------ the same rules the server enforces
 const isColors = (p) => p.kind === 'colors';
+// Cover previews use the same server crop endpoint as fulfillment, not a stretched picture.
+const coverSrc = (area, pos) => '/api/merch/art/'+encodeURIComponent(LID)+'/'+(pos.rot||0)+'?cover='+Math.round(area.width/area.height*10000)+'&fx='+(pos.x??.5)+'&fy='+(pos.y??.5);
 const chosenVariants = (p) => p.variants.filter((v) => (isColors(p) ? st.opts.includes(v.color) : st.opts.includes(v.size)));
 function previewArea(p) { if (isColors(p)) return { area: p.area, dpi: p.dpi }; const z = p.sizes.find((x) => x.name === st.view) || p.sizes[0]; return { area: z.area, dpi: z.dpi }; }
 function fitted(p) { // the share of the print width the art really covers (the size slider, unless the art hits the height first)
@@ -27,7 +29,8 @@ function fitted(p) { // the share of the print width the art really covers (the 
 function grade(p) {
   if (!D.art.width) return { text: 'Print quality: unknown', cls: 'unknown' };
   const { area, dpi } = previewArea(p); const across = st.rot % 180 ? D.art.height : D.art.width;
-  const eff = Math.round(across / ((area.width / (dpi || 150)) * fitted(p)));
+  const along = st.rot % 180 ? D.art.width : D.art.height;
+  const eff = Math.round(st.cover ? Math.min(across / area.width, along / area.height) * (dpi || 150) : across / ((area.width / (dpi || 150)) * fitted(p)));
   const g = eff >= 150 ? ['Excellent', 'excellent'] : eff >= 110 ? ['Good', 'good'] : eff >= 75 ? ['Acceptable', 'acceptable'] : ['Poor — may print blurry. Make it smaller or upload a larger file', 'poor'];
   return { text: `Print quality: ${g[0]} · ${eff} dpi`, cls: g[1] };
 }
@@ -61,13 +64,14 @@ function railPreview(p) {
     el('span', { class: 'cz-thumb-note', text: 'No preview' }));
   const fp = (isColors(p) ? p.fit : size?.fit)?.pos;
   const rot = cur?.pos?.rot ?? fp?.rot ?? (!isColors(p) && D.art.width > D.art.height ? 90 : 0);
+  const cover = cur ? cur.pos?.cover === true : fp?.cover === true;
   const scale = cur?.pos?.scale ?? fp?.scale ?? (isColors(p) ? .7 : 1);
   const x = cur?.pos?.x ?? fp?.x ?? .5, y = cur?.pos?.y ?? fp?.y ?? (isColors(p) ? .3 : .5);
   const turned = rot % 180 !== 0;
   const aspect = D.art.width && D.art.height ? D.art.width / D.art.height : 1;
   const a = turned ? 1 / aspect : aspect, z = pa.width / pa.height;
   let w = scale, h = w * z / a;
-  if (h > 1) { h = 1; w = a / z; }
+  if (cover) { w = 1; h = 1; } else if (h > 1) { h = 1; w = a / z; }
   const stage = el('span', { class: 'cz-mini-stage' });
   const hung = !isColors(p) && turned;
   const outerW = hung ? H : W, outerH = hung ? W : H;
@@ -79,9 +83,9 @@ function railPreview(p) {
   Object.assign(zone.style, { left: ((tpl ? pa.left : 0) / W * 100) + '%', top: ((tpl ? pa.top : 0) / H * 100) + '%', width: (pa.width / W * 100) + '%', height: (pa.height / H * 100) + '%' });
   const art = el('span', { class: 'cz-mini-art' });
   Object.assign(art.style, { width: w * 100 + '%', height: h * 100 + '%', left: (1-w)*x*100 + '%', top: (1-h)*y*100 + '%' });
-  const image = el('img', { src: D.art.url, alt: '', loading: 'lazy' });
+  const image = el('img', { src: cover ? coverSrc(isColors(p) ? p.area : size.area,{rot,x,y}) : D.art.url, alt: '', loading: 'lazy' });
   const ratio = h / (w*z);
-  Object.assign(image.style, { width: turned ? ratio*100+'%' : '100%', height: turned ? 100/ratio+'%' : '100%', transform: 'translate(-50%, -50%) rotate('+rot+'deg)' });
+  Object.assign(image.style, { width: !cover && turned ? ratio*100+'%' : '100%', height: !cover && turned ? 100/ratio+'%' : '100%', transform: 'translate(-50%, -50%) rotate('+(cover ? 0 : rot)+'deg)' });
   art.append(image); zone.append(art); stage.append(zone);
   if (tpl?.image) stage.append(el('img', { class: 'cz-mini-tpl', src: tpl.image, alt: '', loading: 'lazy' }));
   box.append(stage);
@@ -117,7 +121,7 @@ function pick(key, force) {
   const opts = cur ? (isColors(p) ? cur.colors : cur.chosen_sizes) : (isColors(p) ? [firstColor] : [firstSize]);
   const suggested = (isColors(p) ? p.fit : p.sizes.find(z => z.name === opts[0])?.fit)?.pos;
   st = { opts: [...opts], view: opts[0], rot: cur?.pos?.rot ?? suggested?.rot ?? (!isColors(p) && wide ? 90 : 0),
-    scale: cur?.pos?.scale ?? suggested?.scale ?? (isColors(p) ? 0.7 : 1), x: cur?.pos?.x ?? suggested?.x ?? 0.5, y: cur?.pos?.y ?? suggested?.y ?? (isColors(p) ? 0.3 : 0.5), price: cur?.price ?? 0 };
+    scale: cur?.pos?.scale ?? suggested?.scale ?? (isColors(p) ? 0.7 : 1), x: cur?.pos?.x ?? suggested?.x ?? 0.5, y: cur?.pos?.y ?? suggested?.y ?? (isColors(p) ? 0.3 : 0.5), price: cur?.price ?? 0, cover: cur ? cur.pos?.cover === true : suggested?.cover === true };
   if (!cur) st.price = Math.ceil(floorOf(p) * 1.6);
   render();
 }
@@ -168,10 +172,12 @@ function editor(p) {
   const sliders = {};
   const place = () => {
     let aspect = D.art.width && D.art.height ? D.art.width / D.art.height : 1; if (st.rot % 180) aspect = 1 / aspect;
-    let w = st.scale; let h = (w * zAspect) / aspect; if (h > 1) { h = 1; w = aspect / zAspect; }
+    let w = st.scale; let h = (w * zAspect) / aspect; if (st.cover) { w = 1; h = 1; } else if (h > 1) { h = 1; w = aspect / zAspect; }
     Object.assign(art.style, { width: `${w * 100}%`, height: `${h * 100}%`, left: `${(1 - w) * st.x * 100}%`, top: `${(1 - h) * st.y * 100}%` });
     const r = h / (w * zAspect); // art box height / width, in pixels; turned 90/270 the picture's own box swaps sides
-    Object.assign(img.style, st.rot % 180 ? { width: `${r * 100}%`, height: `${(1 / r) * 100}%` } : { width: '100%', height: '100%' }, { transform: `translate(-50%, -50%) rotate(${st.rot}deg)` });
+    const src = st.cover ? coverSrc(pa, st) : D.art.url;
+    if (img.getAttribute('src') !== src) img.src = src;
+    Object.assign(img.style, !st.cover && st.rot % 180 ? { width: `${r * 100}%`, height: `${(1 / r) * 100}%` } : { width: '100%', height: '100%' }, { transform: `translate(-50%, -50%) rotate(${st.cover ? 0 : st.rot}deg)` });
     const gq = grade(p); q.textContent = gq.text; q.className = `cz-quality ${gq.cls}`;
     for (const [k, s] of Object.entries(sliders)) s.forEach((i) => { i.value = String(Math.round(st[k] * 100)); });
     const artWide = st.rot % 180 ? D.art.height > D.art.width : D.art.width > D.art.height; const tall = pa.height > pa.width * 1.05;
@@ -179,7 +185,7 @@ function editor(p) {
   };
   // drag: on a turned stage, the screen movement is turned back into the print's own directions
   let drag = null;
-  art.addEventListener('pointerdown', (e) => { if (!advanced) return; drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, fw: zone.offsetWidth - art.offsetWidth, fh: zone.offsetHeight - art.offsetHeight }; art.setPointerCapture(e.pointerId); });
+  art.addEventListener('pointerdown', (e) => { if (!advanced || st.cover) return; drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, fw: zone.offsetWidth - art.offsetWidth, fh: zone.offsetHeight - art.offsetHeight }; art.setPointerCapture(e.pointerId); });
   art.addEventListener('pointermove', (e) => {
     if (!drag) return; let dx = e.clientX - drag.x; let dy = e.clientY - drag.y;
     if (hung) { const a = (st.rot * Math.PI) / 180; [dx, dy] = [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
@@ -188,6 +194,7 @@ function editor(p) {
   centre.append(el('div', { class: 'cz-stagewrap' }, stageWrap, el('p', { class: 'cz-cap', text: isColors(p) ? `Design preview · ${p.title} · ${st.view} · ${p.placement} print area` : `Design preview · ${p.title} · ${st.view}${hung ? ' · hangs landscape' : ''}` })), hint);
   // ---- art placement card
   const slider = (label, key, min = 0, max = 100) => { const r = el('input', { type: 'range', min: String(min), max: String(max), 'aria-label': label }); const n = el('input', { type: 'number', min: String(min), max: String(max), 'aria-label': `${label} exact` });
+    r.disabled = n.disabled = st.cover && key === 'scale';
     const on = (v) => { st[key] = Math.min(max, Math.max(min, Number(v))) / 100; dirty = true; place(); }; r.addEventListener('input', () => on(r.value)); n.addEventListener('input', () => on(n.value));
     sliders[key] = [r, n]; return el('div', { class: 'cz-slider' }, el('span', { text: label }), r, el('span', { class: 'cz-num' }, n, '%')); };
   const small = (text, fn) => el('button', { type: 'button', class: 'cz-btn ghost', text, onclick: () => { fn(); dirty = true; place(); if (text.startsWith('↻')) render(); } });
@@ -196,16 +203,17 @@ function editor(p) {
     el('div', { class: 'cz-row' }, small('Centre artwork', () => { st.x = 0.5; if (!isColors(p)) st.y = 0.5; }), small('↻ Turn 90°', () => { st.rot = (st.rot + 90) % 360; }),
       !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null));
   const usable = fit?.pos && fit.quality != null;
-  const fitMatches = usable && ['scale','x','y','rot'].every(k => Math.abs(st[k] - fit.pos[k]) < .0001);
+  const fitMatches = usable && st.cover === !!fit.pos.cover && ['scale','x','y','rot'].every(k => Math.abs(st[k] - fit.pos[k]) < .0001);
   const fitCard = el('div', { class: 'cz-card cz-fit' }, el('h3', { text: fitMatches ? 'Recommended fit' : 'Artwork placement' }),
     el('p', { class: 'cz-muted', text: usable ? (fitMatches ? fit.say : 'Your current placement is preserved. Apply the recommendation to change it.') : 'Automatic fit is unavailable for this product. Check the print area and provider mockup before publishing.' }), q);
   if (usable && !fitMatches) fitCard.append(el('p', { class: 'cz-muted', text: fit.say }));
-  if (usable) fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost', text: fitMatches ? 'Keep recommended fit' : 'Apply recommended fit', onclick: () => { Object.assign(st, fit.pos); if (!fitMatches) dirty = true; render(); } }));
+  if (usable) fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost', text: fitMatches ? 'Keep recommended fit' : 'Apply recommended fit', onclick: () => { Object.assign(st, fit.pos, {cover: !!fit.pos.cover}); if (!fitMatches) dirty = true; render(); } }));
   if (usable && fit.choices?.includes('extend')) fitCard.append(el('p', { class: 'cz-muted', text: 'Extend artwork — not available yet. Keep the fitted design or adjust placement.' }));
+  if (fit?.mode === 'cover') fitCard.append(el('button', {type:'button',class:'cz-btn ghost',text:st.cover?'Fit without cropping':'Fill print area',onclick:()=>{if(st.cover){st.cover=false;st.scale=1;st.x=.5;st.y=.5;}else Object.assign(st,fit.pos,{cover:true});dirty=true;render();}}));
   fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost cz-customize', 'aria-expanded': String(advanced), text: advanced ? 'Hide placement controls' : 'Customize placement', onclick: () => { advanced = !advanced; render(); } }));
   centre.append(fitCard, placementCard);
   // Keep the recommendation visible without sacrificing the artwork's width.
-  centre.prepend(fitCard);
+  side.prepend(fitCard);
   // ---- colours (shirts, mugs) or sizes (wall art): pick what to PREVIEW, and separately whether you SELL it
   const sells = st.opts.includes(st.view); const word = isColors(p) ? 'colour' : 'size';
   const optCard = el('div', { class: 'cz-card' }, el('h3', { text: isColors(p) ? `Product colour (${p.title})` : 'Print sizes' }),
@@ -241,7 +249,7 @@ function editor(p) {
   const cur = p.current; const cv = cur?.options.find((o) => o.name === st.view);
   const msg = el('p', { class: 'cz-msg', role: 'status', text: note });
   const say = (t) => { note = t; msg.textContent = t; };
-  const saveDraft = async () => { say('Saving…'); const res = await send(`/api/market/listings/${LID}/merch/${sel}`, 'PUT', { colors: isColors(p) ? st.opts : [], sizes: isColors(p) ? [] : st.opts, scale: st.scale, x: st.x, y: st.y, rot: st.rot, price: st.price }); p.current = res; dirty = false; return res; };
+  const saveDraft = async () => { say('Saving…'); const res = await send(`/api/market/listings/${LID}/merch/${sel}`, 'PUT', { colors: isColors(p) ? st.opts : [], sizes: isColors(p) ? [] : st.opts, scale: st.scale, x: st.x, y: st.y, rot: st.rot, cover: st.cover === true, price: st.price }); p.current = res; dirty = false; return res; };
   const act = (label, cls, fn, disabled) => el('button', { type: 'button', class: `cz-btn ${cls}`, disabled, text: label, onclick: async () => { try { await fn(); } catch (e) { say(e.message); } } });
   const approved = cur?.status === 'approved' && !dirty;
   side.append(el('div', { class: 'cz-actions' },
