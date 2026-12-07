@@ -212,8 +212,8 @@ function editor(p) {
   if (fit?.mode === 'cover') fitCard.append(el('button', {type:'button',class:'cz-btn ghost',text:st.cover?'Fit without cropping':'Fill print area',onclick:()=>{if(st.cover){st.cover=false;st.scale=1;st.x=.5;st.y=.5;}else Object.assign(st,fit.pos,{cover:true});dirty=true;render();}}));
   fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost cz-customize', 'aria-expanded': String(advanced), text: advanced ? 'Hide placement controls' : 'Customize placement', onclick: () => { advanced = !advanced; render(); } }));
   centre.append(fitCard, placementCard);
-  // Keep the recommendation visible without sacrificing the artwork's width.
-  side.prepend(fitCard);
+  // The fit card stays beside the large preview on desktop, below it on mobile via the centre grid.
+  fitCard.classList.add('cz-guidance');
   // ---- colours (shirts, mugs) or sizes (wall art): pick what to PREVIEW, and separately whether you SELL it
   const sells = st.opts.includes(st.view); const word = isColors(p) ? 'colour' : 'size';
   const optCard = el('div', { class: 'cz-card' }, el('h3', { text: isColors(p) ? `Product colour (${p.title})` : 'Print sizes' }),
@@ -230,7 +230,10 @@ function editor(p) {
     el('button', { type: 'button', class: `cz-btn${sells ? ' ghost' : ''}`, text: sells ? `✓ Selling this ${word} — stop selling` : `+ Sell this ${word}`, onclick: () => {
       st.opts = sells ? st.opts.filter((n) => n !== st.view) : [...(isColors(p) ? p.colors : p.sizes).map((x) => x.name).filter((n) => n === st.view || st.opts.includes(n))]; dirty = true; render(); } })),
   el('p', { class: 'cz-muted', text: st.opts.length ? `You sell: ${st.opts.join(', ')}` : `Pick at least one ${word} to sell.` }));
-  centre.append(optCard);
+  optCard.classList.add('cz-options');
+  const artReference = el('figure', { class: 'cz-art-reference' }, el('img', { src: D.art.url, alt: 'Original artwork: '+D.title }), el('figcaption', { text: 'Original artwork' }));
+  const stageTools = el('section', { class: 'cz-stage-tools', 'aria-label': 'Artwork and product options' }, artReference, fitCard, placementCard, optCard);
+  centre.append(stageTools);
   // ---- pricing & earnings (summary first)
   const r = rows(p, st.price); const fl = floorOf(p); const first = r[0];
   const priceIn = el('input', { type: 'number', step: '0.01', min: String(fl), value: String(st.price), 'aria-label': 'Your price' });
