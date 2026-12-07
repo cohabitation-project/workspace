@@ -1,8 +1,8 @@
 <!-- Kodama MVM MuJoCo placeholder (discrete-proxy). All provisional / simulated.
-Locked joint range: -15° to +50°.
+Locked joint range: -15° to +50° (65° span).
 At attach_offset=15 mm working assumption:
-- Primary residual at -15°: ≈1.730 mm (~19% of ideal 9.08 mm span, ~12.4° equiv. angle error), local slope ≈-0.155 mm/deg
-- Distal residual at +50°: ≈1.961 mm (~29% of ideal 6.81 mm span, ~18.7° equiv. angle error), local slope ≈+0.123 mm/deg
+- Primary residual at -15°: ≈1.730 mm (~19% of ideal 9.08 mm span, ~12.4° equiv. angle error ≈19% of locked range), local slope ≈-0.155 mm/deg
+- Distal residual at +50°: ≈1.961 mm (~29% of ideal 6.81 mm span, ~18.7° equiv. angle error ≈29% of locked range), local slope ≈+0.123 mm/deg
 Ideal continuous path span across locked band: ~9.08 mm (primary, r=8 mm), ~6.81 mm (distal, r=6 mm).
 Primary radius 8 mm, distal radius 6 mm (radius convention).
 ≥16 mm offset requires re-verification. Continuous wrapgeom preferred to remove residual. Placeholder only. -->

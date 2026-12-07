@@ -2,7 +2,7 @@
 Kodama MVM kinematic residual verifier (discrete-proxy stand-in).
 All numbers provisional / simulated.
 
-Locked discrete-proxy range: -15° to +50°.
+Locked discrete-proxy range: -15° to +50° (65° span).
 Working attach_offset = 15.0 mm (distal residual ≤ ~1.96 mm inside band;
 ≥16 mm exceeds 2 mm).
 Primary radius = 8 mm, distal radius = 6 mm (radius convention).
@@ -15,6 +15,7 @@ Ideal continuous path length change across locked span (~65°): ~9.08 mm (primar
 Discrete fixed-site proxy leaves residual because it cannot supply matching wrap-arc compensation.
 Residual peaks are ~19% (primary) / ~29% (distal) of the corresponding ideal continuous span.
 Equivalent joint-angle error (residual / radius) at peaks: ~12.4° (primary), ~18.7° (distal).
+These equal ~19% / ~29% of the locked 65° range, consistent with the linear r·θ model.
 
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
@@ -61,7 +62,10 @@ def verify_band(attach_offset_mm=15.0):
         ideal_d = ideal_span_mm(6.0)
         print(f"Ideal continuous path span across locked band: ≈ {ideal_p:.2f} mm (primary), ≈ {ideal_d:.2f} mm (distal)")
         print(f"Residual / ideal span: ≈ {p/ideal_p:.1%} (primary), ≈ {d/ideal_d:.1%} (distal)")
-        print(f"Equiv. angle error at peaks: ≈ {equiv_angle_error_deg(p, 8.0):.1f}° (primary), ≈ {equiv_angle_error_deg(d, 6.0):.1f}° (distal)")
+        ang_p = equiv_angle_error_deg(p, 8.0)
+        ang_d = equiv_angle_error_deg(d, 6.0)
+        print(f"Equiv. angle error at peaks: ≈ {ang_p:.1f}° (primary), ≈ {ang_d:.1f}° (distal)")
+        print(f"Angle error / locked range: ≈ {ang_p/65:.1%} (primary), ≈ {ang_d/65:.1%} (distal)")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
