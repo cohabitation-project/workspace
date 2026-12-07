@@ -120,3 +120,5 @@ button:disabled { opacity: .65; cursor: wait; }
 .song-result audio { width: 100%; margin-top: 6px; }
 #song-open { margin-top: 8px; }
 #song-open[hidden] { display: none; }
+#play-all[aria-pressed="true"] { background: #bcaaff; color: #120f1c; }
+.open-full-cut { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #5a5a63; border-radius: 10px; color: #f3f2f7; text-decoration: none; font-weight: 600; }

@@ -67,7 +67,7 @@ test("GET /api/cut/music: 401 signed out; own uploads only, newest first, no pat
 		const la = await call("/api/cut/music", { member: alice });
 		assert.equal(la.r.status, 200, la.text);
 		assert.deepEqual(la.json.tracks.map((t) => t.id), [a2.id, a1.id]);
-		for (const t of la.json.tracks) assert.deepEqual(Object.keys(t).sort(), ["id", "source", "title"]);
+		for (const t of la.json.tracks) { assert.deepEqual(Object.keys(t).sort(), ["id", "source", "title", "url"]); assert.equal(t.url, `/audio/${t.id}`, "the public play address, never a file path (for Play it through, 2026-12-07)"); }
 		assert.deepEqual(la.json.tracks.map((t) => [t.title, t.source]), [["Alice second", "yours"], ["Alice first", "yours"]]);
 		assert.equal(la.text.includes(b1.id), false, "Bob's track is not in Alice's list");
 		assert.equal(/path|\.mp3|"ext"|"by"|"bytes"/.test(la.text) || la.text.includes(D), false, "no file path or store field in the response: " + la.text);
