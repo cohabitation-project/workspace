@@ -14,7 +14,7 @@ const send = async (url, method = 'GET', body) => {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `error ${r.status}`); return j;
 };
 const money = (n) => `$${Number(n).toFixed(2)}`;
-let D = null; let sel = null; let st = null; let poll = null; let dirty = false; let note = '';
+let D = null; let sel = null; let st = null; let poll = null; let dirty = false; let note = ''; let advanced = false;
 
 // ------------------------------------------------------------------ the same rules the server enforces
 const isColors = (p) => p.kind === 'colors';
@@ -42,8 +42,51 @@ function floorOf(p) {
   const f = D.fees; const vs = chosenVariants(p).length ? chosenVariants(p) : p.variants;
   const baseMin = Math.min(...vs.map((v) => v.price)); return Math.ceil(((baseMin + f.card_fixed + 0.01) / (1 - f.card_pct - f.cohabi_pct)) * 100) / 100;
 }
-const statusOf = (p) => (!p.current ? ['Not on', 'off'] : p.current.status === 'approved' ? ['On your listing', 'live'] : ['Draft', 'draft']);
-const thumbOf = (p) => p.current?.main || p.current?.options?.find((o) => o.photo)?.photo || p.image || null;
+const statusOf = (p) => (!p.current ? ['Not listed', 'off'] : p.current.status === 'approved' ? ['Published', 'live'] : ['Draft', 'draft']);
+const thumbOf = (p) => p.current?.main || p.current?.options?.find((o) => o.photo)?.photo || null;
+// Local, non-publishing design previews: same fit and placement geometry as the editor.
+// Never overlay artwork onto a generic catalog photograph with unknown print coordinates.
+function railPreview(p) {
+  const photo = thumbOf(p);
+  if (photo) return el('span', { class: 'cz-thumb verified', title: 'Generated Printful mockup' }, el('img', { src: photo, alt: '', loading: 'lazy' }));
+  const cur = p.current;
+  const color = cur?.colors?.[0] || p.colors.find(c => /^black$/i.test(c.name))?.name || p.colors.find(c => /^white$/i.test(c.name))?.name || p.colors[0]?.name;
+  const size = p.sizes.find(z => z.name === cur?.chosen_sizes?.[0]) || p.sizes.find(z => z.name === '16″×20″') || p.sizes.find(z => z.name === '12″×16″') || p.sizes[0];
+  const tpl = isColors(p) ? p.template : null;
+  const pa = isColors(p) ? tpl?.area : size?.area;
+  const W = isColors(p) ? tpl?.width : pa?.width, H = isColors(p) ? tpl?.height : pa?.height;
+  const valid = pa && [W,H,pa.width,pa.height].every(n => Number.isFinite(n) && n > 0) && (!isColors(p) || tpl?.image || tpl?.background);
+  if (!valid) return el('span', { class: 'cz-thumb unavailable', title: 'Artwork preview unavailable: product template missing' },
+    p.image ? el('img', { src: p.image, alt: '', loading: 'lazy' }) : el('span', { class: 'cz-ph', text: productGlyph(p) }),
+    el('span', { class: 'cz-thumb-note', text: 'No preview' }));
+  const fp = (isColors(p) ? p.fit : size?.fit)?.pos;
+  const rot = cur?.pos?.rot ?? fp?.rot ?? (!isColors(p) && D.art.width > D.art.height ? 90 : 0);
+  const scale = cur?.pos?.scale ?? fp?.scale ?? (isColors(p) ? .7 : 1);
+  const x = cur?.pos?.x ?? fp?.x ?? .5, y = cur?.pos?.y ?? fp?.y ?? (isColors(p) ? .3 : .5);
+  const turned = rot % 180 !== 0;
+  const aspect = D.art.width && D.art.height ? D.art.width / D.art.height : 1;
+  const a = turned ? 1 / aspect : aspect, z = pa.width / pa.height;
+  let w = scale, h = w * z / a;
+  if (h > 1) { h = 1; w = a / z; }
+  const stage = el('span', { class: 'cz-mini-stage' });
+  const hung = !isColors(p) && turned;
+  const outerW = hung ? H : W, outerH = hung ? W : H;
+  const box = el('span', { class: 'cz-mini-fit' });
+  Object.assign(box.style, { width: outerW >= outerH ? '100%' : (outerW / outerH * 100) + '%', height: outerH >= outerW ? '100%' : (outerH / outerW * 100) + '%' });
+  Object.assign(stage.style, { width: hung ? W / H * 100 + '%' : '100%', height: hung ? H / W * 100 + '%' : '100%', transform: 'translate(-50%, -50%)' + (hung ? ' rotate(' + (-rot) + 'deg)' : ''), background: isColors(p) ? p.colors.find(c => c.name === color)?.code || tpl?.background_color || '#fffdf8' : '#fffdf8' });
+  if (tpl?.background) stage.append(el('img', { class: 'cz-mini-bg', src: tpl.background, alt: '', loading: 'lazy' }));
+  const zone = el('span', { class: 'cz-mini-zone' });
+  Object.assign(zone.style, { left: ((tpl ? pa.left : 0) / W * 100) + '%', top: ((tpl ? pa.top : 0) / H * 100) + '%', width: (pa.width / W * 100) + '%', height: (pa.height / H * 100) + '%' });
+  const art = el('span', { class: 'cz-mini-art' });
+  Object.assign(art.style, { width: w * 100 + '%', height: h * 100 + '%', left: (1-w)*x*100 + '%', top: (1-h)*y*100 + '%' });
+  const image = el('img', { src: D.art.url, alt: '', loading: 'lazy' });
+  const ratio = h / (w*z);
+  Object.assign(image.style, { width: turned ? ratio*100+'%' : '100%', height: turned ? 100/ratio+'%' : '100%', transform: 'translate(-50%, -50%) rotate('+rot+'deg)' });
+  art.append(image); zone.append(art); stage.append(zone);
+  if (tpl?.image) stage.append(el('img', { class: 'cz-mini-tpl', src: tpl.image, alt: '', loading: 'lazy' }));
+  box.append(stage);
+  return el('span', { class: 'cz-thumb design', title: 'Illustrative design preview; not a verified Printful mockup' }, box);
+}
 // Missing provider photos must never turn into fictional merchandise photographs.
 // Use recognizable labeled pictograms until the actual Printful product image/mockup exists.
 const productGlyph = (p) => {
@@ -67,13 +110,14 @@ async function load() {
 }
 function pick(key, force) {
   if (!force && dirty && !confirm('You have changes on this product that are not saved. Leave them?')) return;
-  dirty = false; note = ''; sel = key; const p = D.products.find((x) => x.product === key); const cur = p.current;
+  dirty = false; note = ''; advanced = false; sel = key; const p = D.products.find((x) => x.product === key); const cur = p.current;
   const wide = D.art.width > D.art.height;
   const firstSize = p.sizes.find((z) => z.name === '16″×20″')?.name || p.sizes.find((z) => z.name === '12″×16″')?.name || p.sizes[0]?.name;
   const firstColor = p.colors.find((c) => /^black$/i.test(c.name))?.name || p.colors.find((c) => /^white$/i.test(c.name))?.name || p.colors[0]?.name;
   const opts = cur ? (isColors(p) ? cur.colors : cur.chosen_sizes) : (isColors(p) ? [firstColor] : [firstSize]);
-  st = { opts: [...opts], view: opts[0], rot: cur?.pos?.rot ?? (!isColors(p) && wide ? 90 : 0),
-    scale: cur?.pos?.scale ?? (isColors(p) ? 0.7 : 1), x: cur?.pos?.x ?? 0.5, y: cur?.pos?.y ?? (isColors(p) ? 0.3 : 0.5), price: cur?.price ?? 0 };
+  const suggested = (isColors(p) ? p.fit : p.sizes.find(z => z.name === opts[0])?.fit)?.pos;
+  st = { opts: [...opts], view: opts[0], rot: cur?.pos?.rot ?? suggested?.rot ?? (!isColors(p) && wide ? 90 : 0),
+    scale: cur?.pos?.scale ?? suggested?.scale ?? (isColors(p) ? 0.7 : 1), x: cur?.pos?.x ?? suggested?.x ?? 0.5, y: cur?.pos?.y ?? suggested?.y ?? (isColors(p) ? 0.3 : 0.5), price: cur?.price ?? 0 };
   if (!cur) st.price = Math.ceil(floorOf(p) * 1.6);
   render();
 }
@@ -87,10 +131,10 @@ function render() {
       el('h2', { class: 'cz-title', text: D.page || D.title }),
       D.page ? el('p', { class: 'cz-artname', text: D.title }) : null,
       el('p', { class: 'cz-sub', text: `By ${D.maker} · ${live} product${live === 1 ? '' : 's'} published · Place, preview and approve each product` })));
-  const rail = el('nav', { class: 'cz-rail', 'aria-label': `Products (${D.products.length})` }, el('h3', { text: `Products (${D.products.length})` }),
-    D.products.map((q) => { const [t, c] = statusOf(q); const th = thumbOf(q);
+  const rail = el('nav', { class: 'cz-rail', 'aria-label': `Products (${D.products.length})` }, el('h3', { text: `Products (${D.products.length})` }), el('p', { class: 'cz-rail-help', text: 'Design previews · saved status' }),
+    D.products.map((q) => { const [t, c] = statusOf(q);
       return el('button', { type: 'button', class: `cz-prod${q.product === sel ? ' on' : ''}`, 'aria-current': q.product === sel ? 'true' : null, onclick: () => pick(q.product) },
-        th ? el('img', { src: th, alt: '', loading: 'lazy' }) : el('span', { class: 'cz-ph', 'aria-label': `${q.title} product preview pending`, role: 'img', text: productGlyph(q) }),
+        railPreview(q),
         el('span', { class: 'cz-pname' }, el('b', { text: q.title }), el('span', { class: `cz-chip ${c}`, text: t }))); }));
   app.replaceChildren(header, rail, ...editor(p));
 }
@@ -111,7 +155,7 @@ function editor(p) {
   const area = t ? t.area : { left: 0, top: 0, width: W, height: H };
   const zone = el('div', { class: 'cz-zone', title: 'Print area' });
   Object.assign(zone.style, { left: `${(area.left / W) * 100}%`, top: `${(area.top / H) * 100}%`, width: `${(area.width / W) * 100}%`, height: `${(area.height / H) * 100}%` });
-  const art = el('div', { class: 'cz-artbox', role: 'img', 'aria-label': 'Your art. Drag to move it.' }); const img = el('img', { src: D.art.url, alt: '', draggable: 'false' }); art.append(img); zone.append(art); stage.append(zone);
+  const art = el('div', { class: 'cz-artbox', role: 'img', 'aria-label': advanced ? 'Your art. Drag to move it.' : 'Your fitted artwork' }); const img = el('img', { src: D.art.url, alt: '', draggable: 'false' }); art.append(img); zone.append(art); stage.append(zone);
   let stageWrap = stage;
   if (hung) { // the print turned back so it reads as it hangs: the wrapper is landscape, the print inside turns -rot
     stageWrap = el('div', { class: 'cz-hang' }); stageWrap.style.aspectRatio = `${H} / ${W}`;
@@ -134,7 +178,7 @@ function editor(p) {
   };
   // drag: on a turned stage, the screen movement is turned back into the print's own directions
   let drag = null;
-  art.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, fw: zone.offsetWidth - art.offsetWidth, fh: zone.offsetHeight - art.offsetHeight }; art.setPointerCapture(e.pointerId); });
+  art.addEventListener('pointerdown', (e) => { if (!advanced) return; drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, fw: zone.offsetWidth - art.offsetWidth, fh: zone.offsetHeight - art.offsetHeight }; art.setPointerCapture(e.pointerId); });
   art.addEventListener('pointermove', (e) => {
     if (!drag) return; let dx = e.clientX - drag.x; let dy = e.clientY - drag.y;
     if (hung) { const a = (st.rot * Math.PI) / 180; [dx, dy] = [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
@@ -146,10 +190,20 @@ function editor(p) {
     const on = (v) => { st[key] = Math.min(max, Math.max(min, Number(v))) / 100; dirty = true; place(); }; r.addEventListener('input', () => on(r.value)); n.addEventListener('input', () => on(n.value));
     sliders[key] = [r, n]; return el('div', { class: 'cz-slider' }, el('span', { text: label }), r, el('span', { class: 'cz-num' }, n, '%')); };
   const small = (text, fn) => el('button', { type: 'button', class: 'cz-btn ghost', text, onclick: () => { fn(); dirty = true; place(); if (text.startsWith('↻')) render(); } });
-  centre.append(el('div', { class: 'cz-card' }, el('h3', { text: 'Art placement' }), el('p', { class: 'cz-muted', text: 'Move your artwork directly on the product. Only the outlined print area will be printed.' }),
+  const placementCard = el('div', { class: 'cz-card cz-placement', hidden: !advanced }, el('h3', { text: 'Art placement' }), el('p', { class: 'cz-muted', text: 'Move your artwork directly on the product. Only the outlined print area will be printed.' }),
     slider('Size', 'scale', 10, 100), slider('Left ↔ right', 'x'), slider('Up ↕ down', 'y'),
     el('div', { class: 'cz-row' }, small('Centre artwork', () => { st.x = 0.5; if (!isColors(p)) st.y = 0.5; }), small('↻ Turn 90°', () => { st.rot = (st.rot + 90) % 360; }),
-      !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null), q));
+      !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null)));
+  const fit = isColors(p) ? p.fit : p.sizes.find(z => z.name === st.view)?.fit;
+  const usable = fit?.pos && fit.quality != null;
+  const fitMatches = usable && ['scale','x','y','rot'].every(k => Math.abs(st[k] - fit.pos[k]) < .0001);
+  const fitCard = el('div', { class: 'cz-card cz-fit' }, el('h3', { text: fitMatches ? 'Recommended fit' : 'Artwork placement' }),
+    el('p', { class: 'cz-muted', text: usable ? (fitMatches ? fit.say : 'Your current placement is preserved. Apply the recommendation to change it.') : 'Automatic fit is unavailable for this product. Check the print area and provider mockup before publishing.' }), q);
+  if (usable && !fitMatches) fitCard.append(el('p', { class: 'cz-muted', text: fit.say }));
+  if (usable) fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost', text: fitMatches ? 'Keep recommended fit' : 'Apply recommended fit', onclick: () => { Object.assign(st, fit.pos); if (!fitMatches) dirty = true; render(); } }));
+  if (usable && fit.choices?.includes('extend')) fitCard.append(el('p', { class: 'cz-muted', text: 'Extend artwork — not available yet. Keep the fitted design or adjust placement.' }));
+  fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost cz-customize', 'aria-expanded': String(advanced), text: advanced ? 'Hide placement controls' : 'Customize placement', onclick: () => { advanced = !advanced; render(); } }));
+  centre.append(fitCard, placementCard);
   // ---- colours (shirts, mugs) or sizes (wall art): pick what to PREVIEW, and separately whether you SELL it
   const sells = st.opts.includes(st.view); const word = isColors(p) ? 'colour' : 'size';
   const optCard = el('div', { class: 'cz-card' }, el('h3', { text: isColors(p) ? `Product colour (${p.title})` : 'Print sizes' }),
