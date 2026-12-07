@@ -76,7 +76,7 @@ test("GET /api/cut/music: 401 signed out; own uploads only, newest first, no pat
 		// 2b. A signed-in member with no uploads gets the exact empty-list shape, not an error or anyone else's track.
 		const le = await call("/api/cut/music", { member: empty });
 		assert.equal(le.r.status, 200, le.text);
-		assert.deepEqual(le.json, { tracks: [] });
+		assert.deepEqual(le.json, { tracks: [], free_songs: false }); // free_songs: whether the Freesound key is on the server (2026-12-07)
 		assert.equal("error" in le.json, false);
 		assert.equal([a1.id, a2.id, b1.id].some((id) => le.text.includes(id)), false, "no other member's track is exposed in the empty list");
 

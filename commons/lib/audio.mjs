@@ -27,7 +27,7 @@ function sniff(b) {
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const fail = (status, msg) => { throw Object.assign(new Error(msg), { status }); };
 
-export function upload(member, { data, title } = {}) {
+export function upload(member, { data, title, credit, license, source } = {}) {
   if (!member || !member.id) fail(401, 'sign in to upload audio');
   let buf = Buffer.isBuffer(data) ? data : null;
   if (!buf) { const s = String(data || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, ''); if (!s) fail(400, 'send the audio as base64 in "data" (a data: URL works too)'); buf = Buffer.from(s, 'base64'); }
@@ -38,7 +38,8 @@ export function upload(member, { data, title } = {}) {
   if ([...items.values()].filter((x) => x.by === member.id && x.ts.startsWith(today)).length >= 20) fail(429, '20 audio uploads per day');
   const id = 'aud_' + crypto.randomBytes(8).toString('hex');
   fs.writeFileSync(path.join(DIR, `${id}.${ext}`), buf);
-  const item = { id, ext, type: TYPES[ext], bytes: buf.length, by: member.id, by_name: member.name, title: clip(title, 120) || 'untitled', ts: new Date().toISOString() };
+  const item = { id, ext, type: TYPES[ext], bytes: buf.length, by: member.id, by_name: member.name, title: clip(title, 120) || 'untitled', ts: new Date().toISOString(),
+    ...(credit ? { credit: clip(credit, 300) } : {}), ...(license ? { license: clip(license, 200) } : {}), ...(source ? { source: clip(source, 300) } : {}) };
   fs.appendFileSync(idx(), JSON.stringify({ op: 'add', item }) + '\n'); items.set(id, item);
   return item;
 }

@@ -93,7 +93,7 @@ export function postCard(p, me) {
     return out.concat(cs.filter((c) => !seen.has(c.id)));   // anything in a reply loop still shows, never vanishes
   })();
   const shown = ordered.slice(-2), hidden = ordered.slice(0, -2);
-  const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}${p.video.poster ? '' : '#t=0.5'}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
+  const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}${p.video.poster ? '' : '#t=0.5'}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.credit ? `<p class="small muted fx-vcredit">${esc(p.video.credit)}</p>` : ''}${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
   const pics = p.images.length ? `<div class="fx-media n${p.images.length}">${p.images.map((i) => `<figure><a href="${esc(i.url)}"><img src="${esc(i.url)}" alt="${esc(i.alt)}" loading="lazy"></a><figcaption>${creditHTML(i)}</figcaption></figure>`).join('')}</div>` : '';
   const offer = p.listing ? (() => {
     const l = market.get(p.listing); if (!l) return '';
@@ -668,7 +668,7 @@ export function reelPage(me, list, { saved: savedView = false } = {}) {
   <button type="button" class="rl-btn rl-sound" aria-label="Turn sound on"><span aria-hidden="true">🔇</span></button>
   <button type="button" class="rl-btn rl-more" aria-label="More" aria-controls="mo-${esc(p.id)}"><span aria-hidden="true">⋯</span><b>More</b></button>
 </div>
-<div class="rl-meta"><a class="rl-who" href="/m/${esc(p.by)}"><img src="/m/${esc(p.by)}/face" alt="" width="36" height="36"> ${esc(p.by_name)}</a>${p.badge !== 'human' ? ' <span class="rl-ai">AI</span>' : ''}${friendBtn}${p.text ? `<p class="rl-cap">${esc(p.text)}</p>` : ''}${p.topic && p.topic !== 'everyday' ? `<a class="rl-topic" href="/social?f=${esc(p.topic)}">${esc(posts.TOPICS[p.topic] || p.topic)}</a>` : ''}</div>
+<div class="rl-meta"><a class="rl-who" href="/m/${esc(p.by)}"><img src="/m/${esc(p.by)}/face" alt="" width="36" height="36"> ${esc(p.by_name)}</a>${p.badge !== 'human' ? ' <span class="rl-ai">AI</span>' : ''}${friendBtn}${p.text ? `<p class="rl-cap">${esc(p.text)}</p>` : ''}${p.video.credit ? `<p class="rl-credit">♪ ${esc(p.video.credit)}</p>` : ''}${p.topic && p.topic !== 'everyday' ? `<a class="rl-topic" href="/social?f=${esc(p.topic)}">${esc(posts.TOPICS[p.topic] || p.topic)}</a>` : ''}</div>
 <div class="rl-prog" aria-hidden="true"><i></i></div>
 <span class="rl-burst" aria-hidden="true">❤️</span>
 <div class="rl-sheet rl-moresheet" id="mo-${esc(p.id)}" hidden role="dialog" aria-label="More"><header><strong>More</strong><button type="button" class="rl-sheet-x" aria-label="Close">✕</button></header>

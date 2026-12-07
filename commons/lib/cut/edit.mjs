@@ -93,36 +93,66 @@ function frameMode(v) {
 	return v;
 }
 
-export function editToTracks(edit, { durationSec, width = 1080, height = 1920, videoSrc = "main-video", musicSrc } = {}) {
-	if (!edit || typeof edit !== "object" || Array.isArray(edit)) throw makerRefusal(TypeError, "edit must be an object");
-	finite("durationSec", durationSec, false); // the stored length: a server value, not the maker's
-	if (durationSec <= 0) throw new RangeError("durationSec must be greater than 0");
-	const trimStart = finite("trimStart", edit.trimStart);
-	const trimEnd = finite("trimEnd", edit.trimEnd);
-	if (trimEnd <= trimStart) throw makerRefusal(RangeError, `trimEnd (${trimEnd}) must be greater than trimStart (${trimStart})`);
-	if (trimStart < 0 || trimEnd > durationSec) throw makerRefusal(RangeError, `trim ${trimStart}..${trimEnd} must lie within 0..${durationSec} seconds of the video`);
-	const coverSec = finite("coverSec", edit.coverSec);
-	if (coverSec < trimStart || coverSec > trimEnd) throw makerRefusal(RangeError, `coverSec ${coverSec} must lie inside the trimmed range ${trimStart}..${trimEnd}`);
+export const MAX_CLIPS = 6;
 
-	const startTick = ticks(trimStart);
-	const durationTicks = ticks(trimEnd) - startTick;
-	if (durationTicks < 1) throw makerRefusal(RangeError, "the trimmed clip is shorter than one tick");
+// Several clips, one video (Geoffrey, 2026-12-07: "I shot a video this morning and then went to pick stock clip to put
+// like an Arizona sunrise in the beginning of the clip. There's no way to do that. It was either one or the other").
+// `clips` is built by the SERVER (route.mjs) from the maker's { videoId, trimStart, trimEnd } list: each has the real
+// file path as src and its probed length. They play in the order given, back to back. In this mode the cover is a time
+// in the FINISHED video (0..total), because no single source owns it.
+function mainFromClips(clips, fit) {
+	if (!Array.isArray(clips) || clips.length === 0) throw makerRefusal(TypeError, "add at least one clip");
+	if (clips.length > MAX_CLIPS) throw makerRefusal(RangeError, `up to ${MAX_CLIPS} clips in one video, got ${clips.length}`);
+	const elements = []; let at = 0;
+	clips.forEach((c, i) => {
+		const n = i + 1;
+		finite(`clip ${n} length`, c.durationSec, false);
+		const a = finite(`clip ${n} start`, c.trimStart), b = finite(`clip ${n} end`, c.trimEnd);
+		if (b <= a) throw makerRefusal(RangeError, `clip ${n}: the end (${b}) must be after the start (${a})`);
+		if (a < 0 || b > c.durationSec + 0.05) throw makerRefusal(RangeError, `clip ${n}: ${a}..${b} must lie within 0..${Math.round(c.durationSec * 10) / 10} seconds`);
+		const st = ticks(a), dur = ticks(Math.min(b, c.durationSec)) - st;
+		if (dur < 1) throw makerRefusal(RangeError, `clip ${n} is too short`);
+		elements.push({ id: `cut-main-${n}`, type: "video", startTime: at, duration: dur, trimStart: st, sourceDuration: ticks(c.durationSec), params: { src: c.src, fit } });
+		at += dur;
+	});
+	return { elements, durationTicks: at };
+}
+
+export function editToTracks(edit, { durationSec, width = 1080, height = 1920, videoSrc = "main-video", musicSrc, clips } = {}) {
+	if (!edit || typeof edit !== "object" || Array.isArray(edit)) throw makerRefusal(TypeError, "edit must be an object");
+	let mainElements, durationTicks;
+	if (clips !== undefined) {
+		const m = mainFromClips(clips, frameMode(edit.fit));
+		mainElements = m.elements; durationTicks = m.durationTicks;
+		const coverSec = finite("coverSec", edit.coverSec);
+		const total = durationTicks / TICKS_PER_SECOND;
+		if (coverSec < 0 || coverSec > total) throw makerRefusal(RangeError, `the cover frame (${coverSec} s) must lie inside the finished video, 0..${Math.round(total * 10) / 10} s`);
+	} else {
+		finite("durationSec", durationSec, false); // the stored length: a server value, not the maker's
+		if (durationSec <= 0) throw new RangeError("durationSec must be greater than 0");
+		const trimStart = finite("trimStart", edit.trimStart);
+		const trimEnd = finite("trimEnd", edit.trimEnd);
+		if (trimEnd <= trimStart) throw makerRefusal(RangeError, `trimEnd (${trimEnd}) must be greater than trimStart (${trimStart})`);
+		if (trimStart < 0 || trimEnd > durationSec) throw makerRefusal(RangeError, `trim ${trimStart}..${trimEnd} must lie within 0..${durationSec} seconds of the video`);
+		const coverSec = finite("coverSec", edit.coverSec);
+		if (coverSec < trimStart || coverSec > trimEnd) throw makerRefusal(RangeError, `coverSec ${coverSec} must lie inside the trimmed range ${trimStart}..${trimEnd}`);
+		const startTick = ticks(trimStart);
+		durationTicks = ticks(trimEnd) - startTick;
+		if (durationTicks < 1) throw makerRefusal(RangeError, "the trimmed clip is shorter than one tick");
+		mainElements = [{
+			id: "cut-main-1",
+			type: "video",
+			startTime: 0,
+			duration: durationTicks,
+			trimStart: startTick,
+			sourceDuration: ticks(durationSec),
+			params: { src: videoSrc, fit: frameMode(edit.fit) },
+		}];
+	}
 
 	const tracks = {
 		overlay: [],
-		main: {
-			id: "main",
-			type: "video",
-			elements: [{
-				id: "cut-main-1",
-				type: "video",
-				startTime: 0,
-				duration: durationTicks,
-				trimStart: startTick,
-				sourceDuration: ticks(durationSec),
-				params: { src: videoSrc, fit: frameMode(edit.fit) },
-			}],
-		},
+		main: { id: "main", type: "video", elements: mainElements },
 		audio: [],
 	};
 

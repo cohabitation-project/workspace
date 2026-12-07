@@ -129,22 +129,33 @@ function trackLabel(track) {
   return String(track?.title ?? track?.name ?? track?.label ?? 'Untitled track');
 }
 
+// Song credits by id (free songs and Cohabi Market songs carry one); the credit goes on the finished video.
+export const musicCredits = new Map();
+const SHELVES = [['yours', 'Your songs'], ['free', 'Free songs you added'], ['market', 'From Cohabi Market']];
 async function loadMusic(select, wrapper, selectedId = '') {
   try {
     const response = await fetch('/api/cut/music', { headers: { Accept: 'application/json' } });
-    if (!response.ok) return;
+    if (!response.ok) return null;
     const payload = await response.json();
     const tracks = Array.isArray(payload) ? payload : (Array.isArray(payload?.tracks) ? payload.tracks : []);
+    if (typeof document?.createElement !== 'function') return payload;
+    for (const node of [...(select.querySelectorAll?.('optgroup') || [])]) node.remove();
+    const groups = {};
     for (const track of tracks) {
       if (!track || typeof track.id !== 'string' || !track.id) continue;
       const option = document.createElement('option');
       option.value = track.id;
       option.textContent = trackLabel(track);
-      select.append(option);
+      if (typeof track.credit === 'string' && track.credit) musicCredits.set(track.id, track.credit);
+      const shelf = SHELVES.some(([k]) => k === track.source) ? track.source : 'yours';
+      if (!groups[shelf]) { groups[shelf] = document.createElement('optgroup'); groups[shelf].label = SHELVES.find(([k]) => k === shelf)[1]; }
+      groups[shelf].append(option);
     }
-    if (select.options.length > 1) wrapper.hidden = false;
+    for (const [k] of SHELVES) if (groups[k]) select.append(groups[k]);
+    if (wrapper) wrapper.hidden = false;
     if (selectedId) select.value = selectedId;
-  } catch { /* the optional library is unavailable; keep its control hidden */ }
+    return payload;
+  } catch { return null; /* the list is unavailable; "No music" still works */ }
 }
 
 function stockDuration(seconds) {
@@ -204,6 +215,15 @@ export function initCutEditor(root = document) {
   const stockStatus = byId('stock-status');
   const stockResults = byId('stock-results');
   const selectedCredit = byId('selected-clip-credit');
+  // Several clips, one video (Geoffrey, 2026-12-07: a stock Arizona sunrise first, then the video he shot that morning;
+  // "It was either one or the other"). Every clip keeps its own trim; the preview and the trim controls show the selected
+  // one; Export sends them in order. With one clip, Export sends exactly what it always did ({ videoId, edit }).
+  const clipList = byId('clip-list');
+  const trimWhich = byId('trim-which');
+  const clips = [];
+  let sel = 0;
+  if (videoId && VIDEO_ID_RE.test(videoId)) clips.push({ id: videoId, url: video.src || `/videos/${videoId}`, poster: `/videos/${videoId}/poster.jpg`, credit: '' });
+  const canDraw = () => typeof globalThis.document?.createElement === 'function';
   stockOpen?.addEventListener('click', () => { stockSheet.hidden = false; stockQuery?.focus(); });
   stockClose?.addEventListener('click', () => { stockSheet.hidden = true; stockOpen?.focus(); });
   stockForm?.addEventListener('submit', async (event) => {
@@ -269,8 +289,76 @@ export function initCutEditor(root = document) {
       musicVolume: Number(volume.value), coverSec: clampTime(cover.value), fit: frame.value === 'fill' ? 'fill' : 'fit',
     };
     safeWrite(draftKey, values);
+    // The numbers beside the trim sliders follow the sliders (they read 0 and 30 whatever the clip, before 2026-12-07).
+    const so = byId('trim-start-output'), eo = byId('trim-end-output');
+    if (so) so.textContent = values.trimStart.toFixed(1);
+    if (eo) eo.textContent = values.trimEnd.toFixed(1);
+    const c = clips[sel];
+    if (c && c.id === videoId && duration) { c.trimStart = values.trimStart; c.trimEnd = values.trimEnd; c.dur = duration; }
     return values;
   };
+  const mmss = (t) => { const n = Math.max(0, Math.round(Number(t) || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+  function renderClips() {
+    if (trimWhich) trimWhich.textContent = clips.length > 1 ? `(clip ${sel + 1} of ${clips.length})` : '';
+    if (!clipList || !canDraw()) return;
+    const mk = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    clipList.replaceChildren();
+    clips.forEach((c, i) => {
+      const li = mk('li', { className: 'clip-chip' });
+      li.setAttribute('aria-current', String(i === sel));
+      const pick = mk('button', { type: 'button', className: 'clip-pick' });
+      pick.setAttribute('aria-label', `Clip ${i + 1}: show and trim it`);
+      const img = c.poster ? mk('img', { alt: '', loading: 'lazy', src: c.poster }) : mk('span', { className: 'clip-noimg' });
+      if (img.tagName === 'IMG') img.addEventListener('error', () => { img.replaceWith(mk('span', { className: 'clip-noimg' })); });
+      const len = Number.isFinite(c.trimEnd) && Number.isFinite(c.trimStart) ? ` · ${mmss(c.trimEnd - c.trimStart)}` : '';
+      pick.append(img, mk('span', { className: 'clip-label', textContent: `${i + 1}${len}${c.credit ? ' · stock' : ''}` }));
+      pick.addEventListener('click', () => selectClip(i));
+      const moves = mk('div', { className: 'clip-moves' });
+      const btn = (label, aria, fn, off) => { const b = mk('button', { type: 'button', textContent: label, disabled: !!off }); b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; };
+      moves.append(
+        btn('◀', `Move clip ${i + 1} earlier`, () => moveClip(i, -1), i === 0),
+        btn('▶', `Move clip ${i + 1} later`, () => moveClip(i, 1), i === clips.length - 1),
+        btn('✕', `Remove clip ${i + 1}`, () => removeClip(i), clips.length === 1),
+      );
+      li.append(pick, moves);
+      clipList.append(li);
+    });
+  }
+  function selectClip(i) {
+    if (!clips[i]) return;
+    saveDraft();
+    sel = i;
+    const c = clips[i];
+    videoId = c.id;
+    video.dataset.videoId = videoId;
+    video.src = c.url;
+    draftKey = `${DRAFT_PREFIX}${videoId}`;
+    draft = Number.isFinite(c.trimStart) ? { trimStart: c.trimStart, trimEnd: c.trimEnd, coverSec: c.trimStart } : null;
+    duration = 0;
+    if (selectedCredit) selectedCredit.textContent = c.credit;
+    video.load();
+    renderClips();
+  }
+  function addClip(c) {
+    saveDraft();
+    clips.push(c);
+    selectClip(clips.length - 1);
+    void refreshSourceReadiness();
+  }
+  function moveClip(i, by) {
+    const j = i + by; if (j < 0 || j >= clips.length) return;
+    saveDraft();
+    [clips[i], clips[j]] = [clips[j], clips[i]];
+    if (sel === i) sel = j; else if (sel === j) sel = i;
+    renderClips();
+    showToast(`Clip moved. It now plays ${j === 0 ? 'first' : j === clips.length - 1 ? 'last' : `as number ${j + 1}`}.`);
+  }
+  function removeClip(i) {
+    if (clips.length < 2) return;
+    clips.splice(i, 1);
+    selectClip(Math.min(sel > i ? sel - 1 : sel, clips.length - 1));
+    void refreshSourceReadiness();
+  }
   async function importStockClip(stockId, button, maker = '') {
     button.disabled = true;
     stockStatus.textContent = 'Adding this clip to your videos…';
@@ -291,16 +379,26 @@ export function initCutEditor(root = document) {
         showToast(message);
         return;
       }
+      const credit = `by ${String(payload.by || maker || 'Pixabay contributor')} on Pixabay`;
+      if (clips.length) {
+        // A clip is already in the edit: this one joins it (after it), it never replaces it.
+        addClip({ id: String(payload.id), url: payload.url, poster: payload.poster || null, credit });
+        stockStatus.textContent = `Clip added as number ${clips.length}. Use ◀ to move it earlier.`;
+        stockSheet.hidden = true;
+        return;
+      }
       videoId = String(payload.id);
       video.dataset.videoId = videoId;
       video.src = payload.url;
       draftKey = `${DRAFT_PREFIX}${videoId}`;
+      clips.push({ id: videoId, url: payload.url, poster: payload.poster || null, credit });
+      renderClips();
       void refreshSourceReadiness();
       // Carry the current edit forward to the imported video as its local draft.
       draft = null;
       duration = 0;
       safeWrite(draftKey, saveDraft());
-      selectedCredit.textContent = `by ${String(payload.by || maker || 'Pixabay contributor')} on Pixabay`;
+      selectedCredit.textContent = credit;
       stockStatus.textContent = 'Clip added. Your edit is saved in this draft.';
       stockSheet.hidden = true;
       video.load();
@@ -361,7 +459,9 @@ export function initCutEditor(root = document) {
     const file = await fetch(payload.url, { credentials: 'same-origin' });
     if (!file.ok) { showToast('The export is ready but could not be fetched. Try again.'); return; }
     const blob = await file.blob();
-    const up = await fetch(`/api/videos?alt=${encodeURIComponent(text.value.trim().slice(0, 300))}`, {
+    const credits = [musicCredits.get(music.value), ...clips.map((c) => c.credit && `Footage ${c.credit}`)].filter(Boolean);
+    const creditQ = credits.length ? `&credit=${encodeURIComponent([...new Set(credits)].join(' · ').slice(0, 300))}` : '';
+    const up = await fetch(`/api/videos?alt=${encodeURIComponent(text.value.trim().slice(0, 300))}${creditQ}`, {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'video/mp4', 'X-Commons': '1' }, body: blob,
     });
     const saved = await up.json().catch(() => ({}));
@@ -381,17 +481,25 @@ export function initCutEditor(root = document) {
   function syncExportButton() {
     exportButton.disabled = !sourceReady || exportInProgress;
   }
+  async function waitForAll(ids) {
+    for (const one of ids) {
+      const r = await waitForVideo(one);
+      if (r.state !== 'ready') return r;
+    }
+    return { state: 'ready' };
+  }
   async function refreshSourceReadiness() {
     const id = videoId;
+    const ids = clips.length ? clips.map((c) => c.id) : (id ? [id] : []);
     const run = ++readinessRun;
     sourceReady = false;
     sourceFailedMessage = '';
     syncExportButton();
-    if (!id) { setExportStatus(''); return; }
+    if (!ids.length) { setExportStatus(''); return; }
     setExportStatus(SOURCE_PENDING_LINE);
-    const result = await waitForVideo(id);
+    const result = ids.length === 1 ? await waitForVideo(ids[0]) : await waitForAll(ids);
     // A stock import or another source change may have started a newer poll while this one slept.
-    if (run !== readinessRun || id !== videoId) return;
+    if (run !== readinessRun) return;
     if (result.state === 'ready') {
       sourceReady = true;
       setExportStatus('');
@@ -406,6 +514,15 @@ export function initCutEditor(root = document) {
     }
   }
 
+  // Several clips: each clip's own trim, in order; the cover becomes a time in the finished video.
+  function manyBody(edit, values) {
+    const list = clips.map((c) => ({ videoId: c.id, trimStart: Number(c.trimStart) || 0, trimEnd: Number.isFinite(c.trimEnd) ? c.trimEnd : Number(c.dur) || 0 }));
+    const before = list.slice(0, sel).reduce((t, c) => t + (c.trimEnd - c.trimStart), 0);
+    const here = coverInRange(values.coverSec, values.trimStart, values.trimEnd) - values.trimStart;
+    const coverSec = Math.max(0, Math.round((before + here) * 100) / 100);
+    const { trimStart, trimEnd, ...rest } = edit;
+    return { clips: list, edit: { ...rest, coverSec } };
+  }
   exportButton.addEventListener('click', async () => {
     if (!sourceReady) {
       // A failed source is already on screen in the standing line: a click adds no toast (round 60, Ash).
@@ -430,7 +547,7 @@ export function initCutEditor(root = document) {
     try {
       const response = await fetch('/api/cut/render', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Commons': '1' },
-        body: JSON.stringify({ videoId, edit }),
+        body: JSON.stringify(clips.length > 1 ? manyBody(edit, values) : { videoId, edit }),
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
@@ -446,8 +563,99 @@ export function initCutEditor(root = document) {
     }
   });
 
+  // + One of my videos: anything already in your videos (a clip you filmed, one you made elsewhere and uploaded).
+  const mineOpen = byId('mine-open');
+  const mineSheet = byId('mine-sheet');
+  const mineClose = byId('mine-close');
+  const mineStatus = byId('mine-status');
+  const mineResults = byId('mine-results');
+  mineClose?.addEventListener('click', () => { mineSheet.hidden = true; mineOpen?.focus(); });
+  mineOpen?.addEventListener('click', async () => {
+    mineSheet.hidden = false;
+    if (!canDraw()) return;
+    mineStatus.textContent = 'Loading your videos…';
+    mineResults.replaceChildren();
+    try {
+      const response = await fetch('/api/videos?by=me&limit=60', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const list = response.ok ? ((await response.json().catch(() => ({}))).videos || []).filter((v) => v && VIDEO_ID_RE.test(String(v.id)) && !v.failed) : [];
+      if (!response.ok) { mineStatus.textContent = response.status === 401 ? 'Sign in to see your videos.' : `Could not load your videos (${response.status}).`; return; }
+      mineStatus.textContent = list.length ? 'Tap a video to add it as the next clip.' : 'No videos yet. Film one from the feed, or add a stock clip.';
+      for (const v of list) {
+        const card = document.createElement('article'); card.className = 'stock-result';
+        const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; if (v.poster) img.src = v.poster;
+        const info = document.createElement('div');
+        const p1 = document.createElement('p'); p1.textContent = v.alt || (v.credit ? 'Stock clip' : 'Your video');
+        const p2 = document.createElement('p'); p2.textContent = Number.isFinite(v.seconds) ? stockDuration(v.seconds) : (v.ready ? '' : 'Still being prepared');
+        info.append(p1, p2);
+        const add = document.createElement('button'); add.type = 'button'; add.textContent = 'Add this clip';
+        add.addEventListener('click', () => {
+          addClip({ id: String(v.id), url: v.url || `/videos/${v.id}`, poster: v.poster || null, credit: v.credit ? String(v.credit) : '' });
+          mineSheet.hidden = true;
+          showToast(`Added as clip ${clips.length}. Use ◀ to move it earlier.`);
+        });
+        card.append(img, info, add); mineResults.append(card);
+      }
+    } catch { mineStatus.textContent = 'Could not load your videos. Check your connection and try again.'; }
+  });
+
+  // Free songs (Freesound, CC0 or CC BY only): search, listen, add. An added song joins "Free songs you added" and is chosen.
+  const songOpen = byId('song-open');
+  const songSheet = byId('song-sheet');
+  const songClose = byId('song-close');
+  const songForm = byId('song-search-form');
+  const songQuery = byId('song-query');
+  const songStatus = byId('song-status');
+  const songResults = byId('song-results');
+  const musicNote = byId('music-note');
+  songOpen?.addEventListener('click', () => { songSheet.hidden = false; songQuery?.focus(); });
+  songClose?.addEventListener('click', () => { songSheet.hidden = true; songOpen?.focus(); });
+  songForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!canDraw()) return;
+    const q = songQuery.value.trim();
+    if (q.length < 2) { songStatus.textContent = 'Say what kind of song, like "calm guitar".'; return; }
+    songStatus.textContent = 'Searching free songs…'; songResults.replaceChildren();
+    try {
+      const r = await fetch(`/api/cut/sounds?q=${encodeURIComponent(q)}`, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Commons': '1' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { songStatus.textContent = j.error || `Song search failed (${r.status}).`; return; }
+      const hits = Array.isArray(j.hits) ? j.hits : [];
+      songStatus.textContent = hits.length ? `${hits.length} songs. Free to use; the credit goes on your video.` : 'No songs found. Try other words.';
+      for (const h of hits) {
+        const card = document.createElement('article'); card.className = 'stock-result song-result';
+        const info = document.createElement('div');
+        const t = document.createElement('p'); t.textContent = `${h.title} · ${stockDuration(h.seconds)}`;
+        const by = document.createElement('p'); by.className = 'stock-credit'; by.textContent = `by ${h.by} · ${h.licence}${h.licence === 'CC BY' ? ' (credit shown)' : ''}`;
+        info.append(t, by);
+        if (typeof h.listen === 'string' && /^\/api\/cut\/sounds\/\d+\/listen$/.test(h.listen)) { const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = h.listen; info.append(a); }
+        const add = document.createElement('button'); add.type = 'button'; add.textContent = 'Use this song';
+        add.addEventListener('click', async () => {
+          add.disabled = true; songStatus.textContent = 'Adding the song…';
+          try {
+            const ir = await fetch(`/api/cut/sounds/${encodeURIComponent(h.id)}/import`, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Commons': '1' } });
+            const a = await ir.json().catch(() => ({}));
+            if (!ir.ok || typeof a.id !== 'string') { songStatus.textContent = a.error || `Could not add that song (${ir.status}).`; return; }
+            await loadMusic(music, musicWrap);
+            music.value = a.id; saveDraft();
+            songSheet.hidden = true;
+            showToast(`Song added: ${a.title}. Its credit goes on your video.`);
+          } catch { songStatus.textContent = 'Could not add that song. Check your connection.'; } finally { add.disabled = false; }
+        });
+        card.append(info, add); songResults.append(card);
+      }
+    } catch { songStatus.textContent = 'Could not reach the song search. Check your connection.'; }
+  });
+
+  renderClips();
   void refreshSourceReadiness();
-  loadMusic(music, musicWrap, draft?.musicId || '').then(saveDraft);
+  loadMusic(music, musicWrap, draft?.musicId || '').then((payload) => {
+    if (musicNote) {
+      const free = payload && payload.free_songs;
+      if (songOpen) songOpen.hidden = !free;
+      musicNote.textContent = free ? 'Your songs, songs Cohabi artists allow in videos, or find a free one.' : 'Your songs and songs Cohabi artists allow in videos. Free song search is coming once its key is on the server.';
+    }
+    saveDraft();
+  });
   saveDraft();
 }
 
