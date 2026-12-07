@@ -145,6 +145,7 @@ function editor(p) {
   const side = el('aside', { class: 'cz-side', 'aria-label': 'Pricing and publishing' });
   // ---- stage. Wall art turned 90/270 is shown turned too, as it hangs (landscape, art upright).
   const { area: pa } = previewArea(p); const t = isColors(p) ? p.template : null;
+  const fit = isColors(p) ? p.fit : p.sizes.find(z => z.name === st.view)?.fit;
   const W = t ? t.width : pa.width; const H = t ? t.height : pa.height;
   const hung = !isColors(p) && st.rot % 180 !== 0;
   const stage = el('div', { class: `cz-stage${isColors(p) ? '' : ' wall'}` }); stage.style.aspectRatio = `${W} / ${H}`;
@@ -174,7 +175,7 @@ function editor(p) {
     const gq = grade(p); q.textContent = gq.text; q.className = `cz-quality ${gq.cls}`;
     for (const [k, s] of Object.entries(sliders)) s.forEach((i) => { i.value = String(Math.round(st[k] * 100)); });
     const artWide = st.rot % 180 ? D.art.height > D.art.width : D.art.width > D.art.height; const tall = pa.height > pa.width * 1.05;
-    hint.textContent = !isColors(p) && artWide && tall ? 'Your art is wider than this print. Turn it 90° to fill it: the print then hangs sideways, as a landscape.' : hung ? `Shown as it hangs: turned ${st.rot}°, landscape.` : '';
+    hint.textContent = fit ? '' : !isColors(p) && artWide && tall ? 'Your art is wider than this print. Turn it 90° to fill it: the print then hangs sideways, as a landscape.' : hung ? `Shown as it hangs: turned ${st.rot}°, landscape.` : '';
   };
   // drag: on a turned stage, the screen movement is turned back into the print's own directions
   let drag = null;
@@ -194,7 +195,6 @@ function editor(p) {
     slider('Size', 'scale', 10, 100), slider('Left ↔ right', 'x'), slider('Up ↕ down', 'y'),
     el('div', { class: 'cz-row' }, small('Centre artwork', () => { st.x = 0.5; if (!isColors(p)) st.y = 0.5; }), small('↻ Turn 90°', () => { st.rot = (st.rot + 90) % 360; }),
       !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null));
-  const fit = isColors(p) ? p.fit : p.sizes.find(z => z.name === st.view)?.fit;
   const usable = fit?.pos && fit.quality != null;
   const fitMatches = usable && ['scale','x','y','rot'].every(k => Math.abs(st[k] - fit.pos[k]) < .0001);
   const fitCard = el('div', { class: 'cz-card cz-fit' }, el('h3', { text: fitMatches ? 'Recommended fit' : 'Artwork placement' }),
@@ -204,6 +204,8 @@ function editor(p) {
   if (usable && fit.choices?.includes('extend')) fitCard.append(el('p', { class: 'cz-muted', text: 'Extend artwork — not available yet. Keep the fitted design or adjust placement.' }));
   fitCard.append(el('button', { type: 'button', class: 'cz-btn ghost cz-customize', 'aria-expanded': String(advanced), text: advanced ? 'Hide placement controls' : 'Customize placement', onclick: () => { advanced = !advanced; render(); } }));
   centre.append(fitCard, placementCard);
+  // Keep the recommendation visible without sacrificing the artwork's width.
+  centre.prepend(fitCard);
   // ---- colours (shirts, mugs) or sizes (wall art): pick what to PREVIEW, and separately whether you SELL it
   const sells = st.opts.includes(st.view); const word = isColors(p) ? 'colour' : 'size';
   const optCard = el('div', { class: 'cz-card' }, el('h3', { text: isColors(p) ? `Product colour (${p.title})` : 'Print sizes' }),
