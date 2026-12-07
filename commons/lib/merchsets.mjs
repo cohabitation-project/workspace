@@ -117,7 +117,8 @@ export async function rotatedArt(listingId, rot, { cover = null, fx = 0.5, fy = 
 }
 const artUrl = (base, s, rot, artId, pos = null, area = null) => {
   if (pos?.cover && area?.width && area?.height) return `${base}/api/merch/art/${s.listing}/${rot || 0}?cover=${Math.round((area.width / area.height) * 10000)}&fx=${pos.x ?? 0.5}&fy=${pos.y ?? 0.5}`;
-  return rot ? `${base}/api/merch/art/${s.listing}/${rot}` : `${base}/images/${artId}`;
+  // /images/<id> serves a light WebP copy unless ?size=original (2026-11-11); print partners accept only PNG or JPG (Geoffrey's Black tee mockup, 2026-12-07).
+  return rot ? `${base}/api/merch/art/${s.listing}/${rot}` : `${base}/images/${artId}?size=original`;
 };
 /** Where the art goes on the print area: covered products fill it edge to edge (the art was cut to its shape). */
 const placeOn = (area, pos, aspect) => (pos?.cover ? { area_width: area.width, area_height: area.height, width: area.width, height: area.height, left: 0, top: 0 } : printful.positionFor(area, { ...pos, aspect }));

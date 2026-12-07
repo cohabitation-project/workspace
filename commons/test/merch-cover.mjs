@@ -56,5 +56,7 @@ test('the picture Printful fetches is cut to the area shape, and the print file 
   assert.equal(f.url, `https://cohabi.org/api/merch/art/${l.id}/0?cover=7778&fx=0.5&fy=0.5`);
   const fitted = await merchsets.printFile({ ...spec, pos: { scale: 1, x: 0.5, y: 0.5, rot: 0 } }, 'https://cohabi.org');
   assert.equal(fitted.position.height < 5400, true, 'without cover the art is fitted, as before');
+  // Printful refused the light WebP copy /images/<id> serves by default (Geoffrey's Black tee, 2026-12-07): the ORIGINAL is handed over.
+  assert.match(fitted.url, /\/images\/img_[0-9a-f]+\?size=original$/);
   fs.rmSync(D, { recursive: true, force: true });
 });

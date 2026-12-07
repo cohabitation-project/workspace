@@ -199,7 +199,7 @@ export async function startMockup(member, { product, variant, art, scale, x, y, 
   const now = Date.now(); while (recent.length && now - recent[0] > 60_000) recent.shift();
   if (recent.length >= PER_MINUTE()) fail(429, `The print partner makes only ${PER_MINUTE()} mockups a minute for the whole market. Try again in ${Math.ceil((60_000 - (now - recent[0])) / 1000)} seconds.`);
   const position = positionFor(p.area, { scale, x, y, aspect });
-  const r = await api(`/mockup-generator/create-task/${p.id}`, { method: 'POST', body: { variant_ids: [v.id], format: 'jpg', files: [{ placement: p.placement, image_url: `${base}/images/${artId}`, position }] } });
+  const r = await api(`/mockup-generator/create-task/${p.id}`, { method: 'POST', body: { variant_ids: [v.id], format: 'jpg', files: [{ placement: p.placement, image_url: `${base}/images/${artId}?size=original`, position }] } });
   if (!r?.task_key) fail(502, "The print partner didn't start the mockup.");
   recent.push(now);
   tasks.set(r.task_key, { member: member.id, product: p.key, product_id: p.id, product_title: p.title, variant: v.id, variant_name: v.name, placement: p.placement, art: artId, position, base: v.price, ts: now, image: null });

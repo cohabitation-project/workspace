@@ -106,7 +106,8 @@ const printUrl = (v) => {
   if (/^\/(images|files)\/[\w.-]{1,80}$/.test(s)) return s;
   try { const u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') ? s : null; } catch { return null; }
 };
-const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}` : u);
+// /images/<id> serves a light WebP copy unless ?size=original (2026-11-11); print partners accept only PNG or JPG (Geoffrey's Black tee mockup, 2026-12-07).
+const absUrl = (u) => (u.startsWith('/') ? `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}${u}${/^\/images\//.test(u) ? '?size=original' : ''}` : u);
 /** A print file for a book listing (2026-12-05): only the listing's maker, PDF only. The general /api/files upload
  * needs full Commons standing; a Market seller with a social account must still be able to attach their book. */
 export function printFile(member, listingId, body, upload) {
@@ -188,7 +189,7 @@ export function plan(order) {
     ? { method: 'POST', url: `${p.base()}/orders`, body: { external_id: order.id, recipient: recipientFor('printful', order.ship_to), items: [
       lk.design?.art && lk.design.placement
         ? { variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1,
-          files: [{ type: lk.design.placement, url: `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}/images/${lk.design.art}`, ...(lk.design.position ? { position: lk.design.position } : {}) }] }
+          files: [{ type: lk.design.placement, url: `${env('COMMONS_PUBLIC_URL') || 'https://cohabi.org'}/images/${lk.design.art}?size=original`, ...(lk.design.position ? { position: lk.design.position } : {}) }] }
         : { sync_variant_id: Number(lk.variant_ids[0]) || lk.variant_ids[0], quantity: order.quantity || 1 },
     ] } }
     : lk.provider === 'printify'
