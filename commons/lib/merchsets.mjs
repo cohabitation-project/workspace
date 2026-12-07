@@ -25,6 +25,7 @@ import { CommonsError } from './core.mjs';
 import * as market from './market.mjs';
 import * as images from './images.mjs';
 import * as printful from './printful.mjs';
+import { suggestFit } from './merchfit.mjs';
 import * as store from './store.mjs';
 
 const fail = (s, m) => { throw new CommonsError(s, m); };
@@ -138,9 +139,11 @@ export async function panel(member, listingId) {
     let tpl = null; if (kind === 'colors') { try { tpl = await printful.template(p.id, p.placement); } catch { tpl = null; } }
     if (tpl) tpl = { ...tpl, image: tpl.image ? `/api/merch/template/${p.id}/image` : null, background: tpl.background ? `/api/merch/template/${p.id}/background` : null };
     const colors = [...new Map(p.variants.map((v) => [colorOf(v), v.color_code || null]))].map(([name, code]) => ({ name, code }));
-    const sizes = [...new Map(p.variants.map((v) => [sizeOf(v), v]))].map(([name, v]) => ({ name, area: v.area || p.area, dpi: v.dpi || p.dpi, price: v.price }));
+    const sizes = [...new Map(p.variants.map((v) => [sizeOf(v), v]))].map(([name, v]) => ({ name, area: v.area || p.area, dpi: v.dpi || p.dpi, price: v.price,
+      fit: px ? suggestFit(v.area || p.area, v.dpi || p.dpi, px, { placement: p.placement }) : null }));
     out.push({ product: p.key, kind, title: shortTitle(p.title), image: p.image ? `/api/merch/product-image/${p.id}` : null, placement: p.placement_label, area: p.area, dpi: p.dpi, template: tpl, colors, sizes,
       variants: p.variants.map((v) => ({ id: v.id, color: colorOf(v), size: sizeOf(v), price: v.price })),
+      fit: px ? suggestFit(p.area, p.dpi, px, { placement: p.placement }) : null,
       floor: floor(p, []), current: current.find((c) => c.product === p.key) || null });
   }
   return { listing: l.id, title: l.title, maker: l.by.name, page: l.page?.name || null, art: { id: art.id, url: `/images/${art.id}`, ...(px || {}) }, fees, products: out };
