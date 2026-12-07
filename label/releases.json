@@ -53,7 +53,8 @@
           "path": "audio/this-is-who-i-am/08-external-island-within.mp3",
           "label": "External Island Within"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2026-03-06-lo-fidelity-acoustic-passions",
@@ -126,7 +127,8 @@
           "path": "audio/lo-fidelity-acoustic-passions/12-the-living-room.mp3",
           "label": "The Living Room"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2026-03-04-the-ninja-twins",
@@ -329,7 +331,8 @@
           "path": "audio/the-ninja-twins/38-dry-sealing-the-gun.mp3",
           "label": "Dry Sealing The Gun"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2026-01-10-nothings-ever-really-finished",
@@ -437,7 +440,8 @@
           "path": "audio/nothings-ever-really-finished/19-white-cap.mp3",
           "label": "White Cap"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2026-01-06-jakey-boy",
@@ -490,7 +494,8 @@
           "path": "audio/jakey-boy/08-rings-of-the-wraith-sep-25.mp3",
           "label": "Rings Of The Wraith Sep 25"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2025-sinanemia",
@@ -553,7 +558,8 @@
           "path": "audio/sinanemia/10-sinanemia.mp3",
           "label": "Sinanemia"
         }
-      ]
+      ],
+      "in_videos": true
     },
     {
       "id": "2025-mickee-mickee-mouse-crustacean",
@@ -636,7 +642,8 @@
           "path": "audio/mickee-mickee-mouse-crustacean/14-let-me-take-you-there.mp3",
           "label": "Let Me Take You There"
         }
-      ]
+      ],
+      "in_videos": true
     }
   ],
   "bio": "We're an artist-led project releasing music to support recovery-centered, land-based living. What we make helps fund food, shelter, creative space, and mutual care. This isn't hype or a label chasing trends — it's real people, real art, and slow, intentional work rooted in community.",

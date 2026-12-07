@@ -5,6 +5,9 @@
 import path from "node:path";
 import { releases as allReleases } from "../music.mjs";
 import * as repo from "../repo.mjs";
+import { videosAllowed } from "../labelperms.mjs";
+
+const artistSlug = (name) => String(name || "").replace(/\(.*?\)/g, "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artist"; // the same slug as the artist page
 
 const AUDIO = /\.(mp3|wav|ogg|m4a|flac)$/i;
 const slug = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 80);
@@ -13,7 +16,7 @@ const slug = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 80);
 export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {}) {
 	const out = [];
 	for (const r of releases) {
-		if (r?.in_videos !== true) continue;
+		if (!r || !videosAllowed(artistSlug(r.artist), r)) continue; // the artist's own switch on their page, else the release's in_videos
 		(r.files || []).forEach((f, i) => {
 			if (!f?.path || !AUDIO.test(f.path) || String(f.path).includes("..")) return;
 			const title = String(f.label || path.basename(f.path)).slice(0, 120);

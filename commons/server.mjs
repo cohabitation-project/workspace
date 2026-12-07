@@ -57,6 +57,7 @@ import * as inboxes from './lib/inboxes.mjs';
 import * as videos from './lib/videos.mjs';
 import * as stock from './lib/stock.mjs';
 import * as sounds from './lib/sounds.mjs';
+import * as labelperms from './lib/labelperms.mjs';
 import { marketSongs, marketSongTracks } from './lib/cut/market-songs.mjs';
 import { handleCutRender } from './lib/cut/route.mjs';
 import { makeCutDeps } from './lib/cut/wire.mjs';
@@ -161,6 +162,7 @@ arrive.init(DATA);
 house.init(DATA);
 images.init(DATA);
 audio.init(DATA);
+labelperms.init(DATA);
 docfiles.init(DATA);
 const VARIANTS = await variants.init(DATA); // { images, audio }: which lighter copies this machine can make
 videos.init(DATA);
@@ -1994,6 +1996,9 @@ app.get('/api/pages/:id', wrap((req) => { const me = actor(req); const p = orgpa
 app.post('/api/pages', wrap((req, res) => { const pw = pageWriter(req); core.socialActsAllowed(pw); const p = orgpages.create(pw, req.body || {}); res.status(201); return { ...p, href: orgpages.href(p) }; }));
 app.delete('/api/pages/:id', wrap((req) => orgpages.remove(pageWriter(req), req.params.id)));
 app.patch('/api/pages/:id', wrap((req) => { const p = orgpages.update(pageWriter(req), req.params.id, req.body || {}); return { ...p, href: orgpages.href(p) }; }));
+// An artist's own switches (2026-12-07): their songs on 0ural1, and under members' videos. The artist's linked member or a steward.
+app.post('/api/label/artists/:slug/permissions', wrap((req) => { const me = actor(req, { write: true }); const slug = String(req.params.slug || '');
+  return labelperms.set(me, slug, { videos: req.body?.videos, stream: req.body?.stream }, { may: (m) => core.isSteward(m) || marketpage.artistOwners()[slug]?.member === m.id }); }));
 app.get('/label/a/:slug', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); const html = marketpage.artistPage({ me, slug: String(req.params.slug) });
   if (!html) return res.status(404).type('html').send(pages.notFound('No such artist on the Label.', { me }));

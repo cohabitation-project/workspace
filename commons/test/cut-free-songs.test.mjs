@@ -79,6 +79,8 @@ test('Cohabi Market songs: only releases with in_videos: true, each with a credi
   assert.equal(marketSongTracks({ releases, root: '/repo' }).get('lbl_r-off_1'), null);
 });
 
-test("the real label: no release is in videos until its artist says so", () => {
-  assert.deepEqual(marketSongs(), []);
+test("the real label: Geoffrey's releases are in videos (his yes, 2026-12-07), each song credited", () => {
+  const s = marketSongs();
+  assert.ok(s.length > 0);
+  for (const x of s) assert.match(x.credit, /^Music: ".+" by .+, from Cohabi Market$/);
 });
