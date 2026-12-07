@@ -18,6 +18,10 @@ Equivalent joint-angle error (residual / radius) at peaks: ~12.4° (primary), ~1
 These equal ~19% / ~29% of the locked 65° range, consistent with the linear r·θ model.
 Local residual slopes exceed ideal rates near bounds (by 11.0% / 17.5%), so residual accumulates faster than path change itself.
 
+Near-bound excess accumulation (final 5° window at locked bounds):
+- Primary: extra ≈0.075 mm ≈4.3% of peak residual (1.730 mm)
+- Distal: extra ≈0.090 mm ≈4.6% of peak residual (1.961 mm)
+
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
 """
@@ -71,6 +75,10 @@ def verify_band(attach_offset_mm=15.0):
         ideal_rate_d = 6 * math.pi / 180
         print(f"Residual slope / ideal rate: ≈ {abs(gp)/ideal_rate_p:.1%} (primary), ≈ {gd/ideal_rate_d:.1%} (distal)")
         print(f"Excess above ideal: ≈ {abs(gp)/ideal_rate_p - 1:.1%} (primary), ≈ {gd/ideal_rate_d - 1:.1%} (distal)")
+        # Near-bound 5° excess accumulation
+        extra_p = 0.015 * 5
+        extra_d = 0.018 * 5
+        print(f"Near-bound extra residual over final 5°: ≈ {extra_p:.3f} mm primary ({extra_p/p:.1%} of peak), ≈ {extra_d:.3f} mm distal ({extra_d/d:.1%} of peak)")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
