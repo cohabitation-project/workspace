@@ -193,7 +193,7 @@ function editor(p) {
   const placementCard = el('div', { class: 'cz-card cz-placement', hidden: !advanced }, el('h3', { text: 'Art placement' }), el('p', { class: 'cz-muted', text: 'Move your artwork directly on the product. Only the outlined print area will be printed.' }),
     slider('Size', 'scale', 10, 100), slider('Left ↔ right', 'x'), slider('Up ↕ down', 'y'),
     el('div', { class: 'cz-row' }, small('Centre artwork', () => { st.x = 0.5; if (!isColors(p)) st.y = 0.5; }), small('↻ Turn 90°', () => { st.rot = (st.rot + 90) % 360; }),
-      !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null)));
+      !isColors(p) ? small('Fill the print', () => { st.scale = 1; st.x = 0.5; st.y = 0.5; }) : null));
   const fit = isColors(p) ? p.fit : p.sizes.find(z => z.name === st.view)?.fit;
   const usable = fit?.pos && fit.quality != null;
   const fitMatches = usable && ['scale','x','y','rot'].every(k => Math.abs(st[k] - fit.pos[k]) < .0001);
