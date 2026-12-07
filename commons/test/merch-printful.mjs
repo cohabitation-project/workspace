@@ -61,7 +61,7 @@ test('a maker turns their art into a Printful product with a real mockup', async
     assert.equal(mk.r.status, 202, JSON.stringify(mk.j)); assert.equal(mk.j.base_price, 12.95);
     const sent = seen.tasks.at(-1);
     assert.deepEqual(sent.variant_ids, [4012]); assert.equal(sent.files[0].placement, 'front');
-    assert.equal(sent.files[0].image_url, `${B}/images/${art.j.id}`);
+    assert.equal(sent.files[0].image_url, `${B}/images/${art.j.id}?size=original`); // the original, not the light WebP copy (2026-12-07)
     assert.deepEqual(sent.files[0].position, { area_width: 1800, area_height: 2400, width: 900, height: 450, left: 450, top: 390 });
 
     // Nobody else can read it; it's pending, then done, and our copy is kept.
@@ -117,7 +117,7 @@ test('WebP art becomes a PNG before Printful is handed its address', async () =>
     images.init(D); printful.resetCache();
     const maker = { id: 'm1', name: 'Maker One' }; const other = { id: 'm2', name: 'Other Maker' };
     const base = 'http://shop.test';
-    const idIn = (url) => { const m = /\/images\/([^/?#]+)$/.exec(String(url || '')); return m ? m[1] : null; };
+    const idIn = (url) => { const m = /\/images\/([^/?#]+)(?:\?size=original)?$/.exec(String(url || '')); return m ? m[1] : null; };
 
     // A WebP uploads fine and stays a WebP in the library — that is the bug's first half, and it must stay true.
     const webp = images.upload(maker, { data: WEBP, alt: 'my sunflower drawing, saved as a webp', title: 'sunflower' });
@@ -134,7 +134,7 @@ test('WebP art becomes a PNG before Printful is handed its address', async () =>
     assert.match(sentIt.alt, /webp/);
     const bytes = fs.readFileSync(images.fileOf(sentIt));
     assert.equal(bytes.subarray(0, 4).toString('hex'), '89504e47', 'the stored file really is a PNG (89 50 4E 47)');
-    assert.equal(seen.at(-1).files[0].image_url, `${base}/images/${sentId}`);
+    assert.equal(seen.at(-1).files[0].image_url, `${base}/images/${sentId}?size=original`);
 
     // The mockup's task is keyed on the PNG id (the same `artId` the order later prints). Asking again for the same
     // WebP reuses that one PNG — identical bytes never enter the library twice — so a maker who retries a mockup

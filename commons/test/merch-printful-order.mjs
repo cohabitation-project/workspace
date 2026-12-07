@@ -84,7 +84,7 @@ test('defect 2: the Printful order carries catalog variant_id and the design fil
   assert.equal(item.variant_id, 4012, 'the catalog variant the maker linked');
   assert.equal(item.sync_variant_id, undefined, 'sync_variant_id is a store variant id, not a catalog one');
   assert.equal(item.quantity, 2);
-  assert.deepEqual(item.files, [{ type: 'front', url: `https://example.test/images/${mine}`, position: DESIGN.position }]);
+  assert.deepEqual(item.files, [{ type: 'front', url: `https://example.test/images/${mine}?size=original`, position: DESIGN.position }]); // the original PNG/JPG, never the light WebP copy (2026-12-07)
 });
 
 // Amended 2026-11-23 (Setu, merging #291 onto round 42): with no design here, the only order that prints anything is
