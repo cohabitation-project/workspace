@@ -56,6 +56,8 @@ jobs:
         run: node --test commons/test/lookups.mjs
         env:
           COMMONS_RECORD_FETCH: "0"
+      - name: "Reading for the kin: branches read, fetch before 'not found', every read names the main it served and never calls a stale copy fresh"
+        run: node --test commons/test/lookups-fresh.mjs commons/test/lookups-honest.mjs
       - name: Open door (come-in)
         run: node commons/test/come-in.mjs
       - name: Door — full addresses on the front page, IndexNow
