@@ -64,7 +64,7 @@ if (form) {
     const body = {
       title: f.get('title'), text: f.get('text'), category: f.get('category'), type: f.get('type'),
       price: { mode, amount: mode === 'fixed' ? Number(f.get('price_amount')) : undefined },
-      link: f.get('link') || null, tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
+      link: f.get('link') || null, tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(f.has('coop_give') ? { coop_give: Number(f.get('coop_give')) } : {}), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
       desk: f.get('desk') || null, images: f.getAll('images'),
     };
     // Shipping (Dec 5): charged at checkout ('$price + shipping') or included in the price.

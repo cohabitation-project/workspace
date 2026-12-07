@@ -215,6 +215,18 @@ export const paymentMethods = () => { const l = String(process.env.COMMONS_PAYME
 // without it, the old hosted page still works, so a missing key never stops a sale.
 export const publishableKey = () => { const k = String(process.env.STRIPE_PUBLISHABLE_KEY || '').trim(); const m = stripe.mode(); return k && m && k.startsWith(`pk_${m}_`) ? k : null; };
 
+/** The co-op's cut by section (Nov 27 schedule, revised by the crew Dec 5 to beat Etsy, Bandcamp and Gumroad all-in:
+ *  6% goods, 5% software and services, 0% classifieds; taken on the list price only, never shipping).
+ *  COMMONS_FEE_SCHEDULE is JSON, e.g. {"default":6,"software":5,"services":5,"classifieds":0}; a
+ *  section not named takes "default". Without it, the old flat COMMONS_FEE_PERCENT (default 0) applies to every
+ *  section, so nothing changes until the schedule is set. Every value is held to 0–30. */
+export function feePercentFor(category) {
+  const clamp = (v) => Math.min(30, Math.max(0, Number(v) || 0));
+  const raw = process.env.COMMONS_FEE_SCHEDULE;
+  if (raw) { try { const t = JSON.parse(raw); if (t && typeof t === 'object') return clamp(category in t ? t[category] : t.default); } catch { /* a malformed schedule falls back below */ } }
+  return clamp(process.env.COMMONS_FEE_PERCENT || 0);
+}
+export const cardFeeToSeller = () => process.env.COMMONS_CARD_FEE_TO_SELLER === '1';
 export async function startCheckout(buyer, listingId, opts = {}, { base, fetchImpl } = {}) {
   if (!buyer) fail(401, 'sign in to buy');
   const q = quote(listingId, { pkg: opts.pkg, merch: opts.merch || null });
@@ -255,7 +267,7 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   } else if (shipMode === 'checkout' && l.shipping?.usd) shipCents = Math.round(l.shipping.usd * 100);
   const total = cents + shipCents;
   if (lulu && luluKeep + Math.round(total * 0.029 + 30) > total) fail(409, `This book's price doesn't cover printing and shipping right now (Lulu: $${(luluKeep / 100).toFixed(2)}). Its maker needs to raise the price.`);
-  const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * Math.min(30, Math.max(0, Number(process.env.COMMONS_FEE_PERCENT || 0))) / 100);
+  const coopFee = q.proceeds === 'reserves' ? cents : Math.floor(cents * Math.min(30, feePercentFor(l.category) + (Number(l.coop_give) || 0)) / 100); // the section's cut + the maker's opt-in gift, held to 30%
   const reservesCents = q.collab ? Math.floor((cents - coopFee) * q.collab.reserves_pct / 100) : 0;
   // A printed product (Printful): Printful bills the COOPERATIVE's store for making and the card fee lands on the
   // cooperative too (destination charges), so both stay with the cooperative and the maker receives what the product
@@ -263,7 +275,11 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
   // minus the cut went to the maker and the cooperative paid Printful out of nothing (found getting ready for live, 2026-12-03).
   const merchKeep = q.merch && q.proceeds !== 'reserves' ? Math.round(Number(q.merch.printful_cost || 0) * 100) + Math.round(cents * 0.029 + 30) : 0;
   const luluHold = lulu && q.proceeds !== 'reserves' ? luluKeep + Math.round(total * 0.029 + 30) : 0;
-  const fee = q.proceeds === 'reserves' ? total : Math.min(total, coopFee + reservesCents + merchKeep + luluHold); // what stays with the cooperative
+  // The card fee on an ordinary sale (fee schedule item 4, Nov 27): with destination charges Stripe takes it from the
+  // co-op, so unless the council's rule moves it to the seller's share, the co-op pays it on every sale. Merch and Lulu
+  // already hold it above. Off until COMMONS_CARD_FEE_TO_SELLER=1 (set after the council's vote).
+  const cardKeep = cardFeeToSeller() && q.proceeds !== 'reserves' && !q.merch && !lulu ? Math.round(total * 0.029 + 30) : 0;
+  const fee = q.proceeds === 'reserves' ? total : Math.min(total, coopFee + reservesCents + merchKeep + luluHold + cardKeep); // what stays with the cooperative
   const ord = { id: 'ord_' + crypto.randomBytes(8).toString('hex'), listing: q.listing, title: q.title, buyer: buyer.id, seller: q.seller.id, amount, ...(shipCents ? { shipping_cents: shipCents } : {}), ...(luluQuote ? { printer_cost_cents: luluKeep } : {}), currency: 'USD', fee_cents: fee, mode: paymentsMode(), status: 'draft', ts: new Date().toISOString(), ...(q.merch ? { merch: q.merch } : {}), ...(q.proceeds ? { proceeds: q.proceeds } : {}), ...(q.collab ? { coop_fee_cents: coopFee, reserves_cents: reservesCents } : {}) };
   logOrder({ op: 'create', order: ord });
   const pkg = !q.merch && l.price.mode === 'packages' ? (l.packages || [])[Number(opts.pkg) || 0] : null;
