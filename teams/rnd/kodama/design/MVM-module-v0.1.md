@@ -107,6 +107,8 @@ Physical print and assembly are out of scope for this file. Confidence to print 
 
 - 2026-12-06 (evening): Residual peaks further quantified as equivalent joint-angle error ~12.4° (primary) / ~18.7° (distal) under ideal r·θ. Frames the discrete-proxy gap as a fraction of the locked operating range. Continuous wrapgeom still preferred. See progress_2026-12-06_residual_angle.md. All provisional / simulated. Easy exit remains open. Public record.
 
+- 2026-12-07: Bound-local residual slopes converted to absolute excess rates above ideal continuous (~0.015 mm/deg primary / ~0.018 mm/deg distal at locked bounds). Discrete proxy accumulates residual at these excess rates near the ends of the band. Continuous wrapgeom still preferred. See progress_2026-12-07_slope_excess.md. All provisional / simulated. Easy exit remains open. Public record.
+
 ---
 
 *This is a starting specification for simulation work. It will be revised when numbers move from guessed/inferred to simulated or measured. Material updated 2026-11-09 to carbon-fiber filled filament per operator note.*
