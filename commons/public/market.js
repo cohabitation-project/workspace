@@ -15,6 +15,24 @@ if (form) {
   };
   modeSel.addEventListener('change', sync); sync();
 
+  // What are you selling? (Dec 6): each kind shows only the fields it needs. The server checks the same rules.
+  const kindNow = () => (form.querySelector('[name=kind]:checked') || {}).value || '';
+  const setSel = (name, v) => { const el = form.querySelector(`[name=${name}]`); if (el && !form.dataset.id) el.value = v; };
+  const kindSync = () => {
+    const k = kindNow(); if (!k) return;
+    const ship = form.querySelector('.mk-ship');
+    if (ship) ship.hidden = !(k === 'made' || k === 'book');
+    const shipUsd = form.querySelector('[name=ship_usd]')?.closest('label'); if (shipUsd) shipUsd.hidden = k === 'book';
+    if (ship && k === 'book') { const r = form.querySelector('[name=ship_mode][value=checkout]'); if (r) r.checked = true; }
+    const link = form.querySelector('[name=link]');
+    if (link) { link.required = k === 'digital'; const lab = link.closest('label'); if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.textContent = k === 'digital' ? 'Where the buyer gets the file (https link, required)' : 'Link to a demo or source (https, optional)'; }
+    if (k === 'printed') setSel('category', 'art');
+    if (k === 'book') setSel('category', 'writing');
+    if (k === 'service') { setSel('category', 'services'); setSel('type', 'service'); }
+    else if (form.querySelector('[name=type]')?.value === 'service' && !form.dataset.id) setSel('type', 'product');
+  };
+  form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', kindSync)); kindSync();
+
   // Upload a product picture straight from the listing form (Geoffrey, 2026-11-23: he picked a file with the old
   // dead control, nothing happened, and his listing showed the store logo instead of the product).
   const imgup = form.querySelector('#mk-imgup');
@@ -50,14 +68,19 @@ if (form) {
       desk: f.get('desk') || null, images: f.getAll('images'),
     };
     // Shipping (Dec 5): charged at checkout ('$price + shipping') or included in the price.
-    if (f.get('ship_mode')) body.shipping = f.get('ship_mode') === 'included' ? { mode: 'included' } : { mode: 'checkout', ...(f.get('ship_usd') !== '' && f.get('ship_usd') != null ? { usd: Number(f.get('ship_usd')) } : {}) };
+    const kind = f.get('kind') || (form.querySelector('[name=kind]:checked') || {}).value || '';
+    if (kind) body.kind = kind;
+    const shipped = !kind || kind === 'made' || kind === 'book';
+    if (kind === 'book') body.shipping = { mode: 'checkout' };
+    else if (shipped && f.get('ship_mode')) body.shipping = f.get('ship_mode') === 'included' ? { mode: 'included' } : { mode: 'checkout', ...(f.get('ship_usd') !== '' && f.get('ship_usd') != null ? { usd: Number(f.get('ship_usd')) } : {}) };
     if (mode === 'packages') body.packages = [0, 1, 2].map((i) => ({ name: f.get(`pk_name_${i}`), price: Number(f.get(`pk_price_${i}`)), days: Number(f.get(`pk_days_${i}`)), includes: f.get(`pk_includes_${i}`) })).filter((k) => k.name);
     const id = form.dataset.id;
     if (!id) { body.rights = f.get('rights') === 'on'; if (f.get('team')) body.team = f.get('team'); if (f.get('page')) body.page = f.get('page'); }
     msg.textContent = 'Saving…';
     try {
       const l = id ? await send(`/api/market/listings/${id}`, 'PATCH', body) : await send('/api/market/listings', 'POST', body);
-      location.href = `/label/l/${l.id}`;
+      const k = l.kind || kind;
+      location.href = !id && k === 'printed' ? `/label/l/${l.id}/products` : !id && k === 'book' ? `/label/l/${l.id}#mk-lulu` : `/label/l/${l.id}`;
     } catch (err) { msg.textContent = err.message; }
   });
 }

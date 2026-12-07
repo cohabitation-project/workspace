@@ -2066,7 +2066,7 @@ app.get('/label/l/:id/products', (req, res) => {
   if (!l || l.by.id !== me.id || l.status !== 'live') return res.status(404).type('html').send(pages.notFound('No listing of yours here.', { me }));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.productsPage({ me, l }));
 });
-app.post('/api/market/listings', wrap((req, res) => { const me = marketWriter(req); core.socialActsAllowed(me); res.status(201); return market.create(me, req.body || {}); }));
+app.post('/api/market/listings', wrap((req, res) => { const me = marketWriter(req); core.socialActsAllowed(me); res.status(201); const l = market.create(me, req.body || {}); return { ...l, next: market.nextSteps(l) }; }));
 app.patch('/api/market/listings/:id', wrap((req) => market.update(marketWriter(req), req.params.id, req.body || {})));
 app.post('/api/market/listings/:id/withdraw', wrap((req) => { const me = marketWriter(req); core.socialActsAllowed(me); return market.withdraw(me, req.params.id); }));
 app.get('/api/capacity', wrap((req) => { const me = auth.memberFromCookie(req.headers.cookie); if (!core.isSteward(me)) throw new core.CommonsError(403, 'stewards only'); return capacity.measure(); }));
