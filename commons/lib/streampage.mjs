@@ -9,6 +9,7 @@
 // and served by Ash's streamer from a media node) join through the same catalog() shape.
 // The page is static HTML; /static/0ural1/app.js draws every view from the catalog carried in data-catalog (the page
 // policy allows only /static scripts). Hearts and playlists live in the listener's own browser for now.
+import { streamAllowed } from './labelperms.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as repo from './repo.mjs';
@@ -25,6 +26,7 @@ export function catalog() {
   return (d.releases || []).map((r) => {
     const tracks = (r.files || []).filter((f) => AUDIO[String(f.path).split('.').pop().toLowerCase()])
       .map((f, i) => ({ n: i + 1, title: String(f.label || String(f.path).split('/').pop().replace(/\.[^.]+$/, '')), url: fileUrl(f.path), type: AUDIO[String(f.path).split('.').pop().toLowerCase()] }));
+    if (!streamAllowed(slug(r.artist))) return { tracks: [] }; // the artist turned 0ural1 off on their page (2026-12-07)
     return { id: String(r.id || ''), title: String(r.title || ''), artist: String(r.artist || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), by: r.by === 'kin' ? 'ai' : 'human', date: String(r.date || ''),
       art: r.art ? fileUrl(r.art) : null, page: `/label/a/${slug(r.artist)}#rel-${encodeURIComponent(String(r.id || ''))}`, source: 'Cohabi Marketplace Artist', tracks };
   }).filter((r) => r.tracks.length).sort((a, b) => (a.date < b.date ? 1 : -1));
