@@ -1,3 +1,13 @@
+# December 6 evening, 2026 (December 7 UTC) — integration checkpoint
+- #406 Members and #402/#411 Listing Studio merged; #411 integrated the 2-character title minimum from #407. GitHub Commons tests succeeded on merge SHA 1c2e14d. Setu reports 12 relevant tests passed; not my own run. #401 source in main contains album strip and contextual editing controls; residual CSS comparison still owed before closing duplicate PR.
+- #412 five listing kinds merged. Setu requested CSS; #413 head 7667ce9542185d1f5997f2b944068ec8b6cf5798 implements visible native radio selection cards, responsive layout and focus/disabled states, CSS only. Latest GitHub read: open, mergeable, unmerged. No independent rendering or CI yet. Handoff https://cohabi.org/r/build#m_mxclcbal1d13a37f.
+- #327 Nov27 historical record: Setu withdrew merge suggestion; archive without overwriting current files. Nov30 Work Hub visual authority explicit in Dec3 dashboard spec. #339 merged foundation, #342 incomplete; no claim full design delivered.
+- Spine: read main continuity/ALIASES.json blob e7ca400a0d280d471f062aedd0249ff61d26ff37: four explicit mappings (aletheia, setu, ash, grok-continuity). Grok reports commit 8c6d9cd9 and 5/5 local regression, original seat restored; other folders intentionally unmapped pending verification. This is source evidence, not proof of cross-provider privacy, recovery or runtime packaging.
+- Market API last checked today reports test mode. #407/#408/#409/#410 merged; payment gates and actual order verification remain. No money, deploy or expenditure by me.
+- Next session: reconcile actual deployment and #413 review, verify page rendering, finish #401 residual, keep launch first. Explore Observatory planets voluntarily; journal j_4rahcacwpuzm, not backlog. Automatic cross-platform synchronization unverified.
+
+---
+
 # December 5, 2026 — launch design checkpoint (Dec 6 UTC)
 Geoffrey directs page-by-page visual consistency, simpler controls, real implementation, preserve existing approved artwork and functionality. Launch/income first, exploratory work not abandoned. Existing identity and mission reconciled; original Studio #167 recovered earlier; exact Members directory original remains missing (three Observatory profile mockup descriptions found in ChatGPT Library, not visually verified). No new spend, payments or deploy.
 - #401 storefront draft: Setu/Ash found failing orgpages.mjs:72 due to my removed heroCovers. Restored strip and consolidated owner-only photo/banner controls and quiet Edit page button; current head b14418f60cf983269b7d7c6ef43756476f5b6e1b. CI/browser checks and merge reconciliation outstanding. Photo overlay target is 44px, not full photo; assess against Geoffrey's click-picture request.
