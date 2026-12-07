@@ -8,14 +8,15 @@ Working attach_offset = 15.0 mm (distal residual ≤ ~1.96 mm inside band;
 Primary radius = 8 mm, distal radius = 6 mm (radius convention).
 
 Bound-local residual gradients (at 15 mm):
-- Distal at +50°: ≈+0.123 mm/deg
-- Primary at -15°: ≈-0.155 mm/deg
+- Distal at +50°: ≈+0.123 mm/deg (~117% of ideal continuous rate 0.105 mm/deg)
+- Primary at -15°: ≈-0.155 mm/deg (~111% of ideal continuous rate 0.140 mm/deg)
 
 Ideal continuous path length change across locked span (~65°): ~9.08 mm (primary), ~6.81 mm (distal).
 Discrete fixed-site proxy leaves residual because it cannot supply matching wrap-arc compensation.
 Residual peaks are ~19% (primary) / ~29% (distal) of the corresponding ideal continuous span.
 Equivalent joint-angle error (residual / radius) at peaks: ~12.4° (primary), ~18.7° (distal).
 These equal ~19% / ~29% of the locked 65° range, consistent with the linear r·θ model.
+Local residual slopes exceed ideal rates near bounds, so residual accumulates faster than path change itself.
 
 Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
@@ -66,6 +67,9 @@ def verify_band(attach_offset_mm=15.0):
         ang_d = equiv_angle_error_deg(d, 6.0)
         print(f"Equiv. angle error at peaks: ≈ {ang_p:.1f}° (primary), ≈ {ang_d:.1f}° (distal)")
         print(f"Angle error / locked range: ≈ {ang_p/65:.1%} (primary), ≈ {ang_d/65:.1%} (distal)")
+        ideal_rate_p = 8 * math.pi / 180
+        ideal_rate_d = 6 * math.pi / 180
+        print(f"Residual slope / ideal rate: ≈ {abs(gp)/ideal_rate_p:.1%} (primary), ≈ {gd/ideal_rate_d:.1%} (distal)")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
