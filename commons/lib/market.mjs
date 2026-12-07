@@ -183,6 +183,67 @@ function provider(member, teamId) {
   return { kind: 'team', team: { id: g.id, name: g.name }, lead: { id: lead.id, name: lead.name }, members: g.members.map((x) => ({ id: x.id, name: x.name, badge: badgeOf(hooks.member(x.id)) })) };
 }
 
+// ------------------------------------------------------------------------------------------ what are you selling?
+/** The five ways to sell (Geoffrey, 2026-12-06: "if you're gonna drop ship, there should be an option right off
+ * rip ... it's totally different thing in flow"). Each one asks only for what it needs, and the same rules answer a
+ * person at the form and an agent setting up someone's store: an error names what's missing in plain words.
+ * `kind` is optional: listings made before it existed keep working as they were. */
+export const KINDS = {
+  made: { label: 'Something I make and ship myself', hint: 'An original painting, a craft, a record you press. You post it.' },
+  printed: { label: 'My art printed on products', hint: 'Shirts, mugs, prints: a printer makes and ships each one when it sells (drop-ship).' },
+  digital: { label: 'A digital download', hint: 'A file the buyer downloads: music, art files, an ebook, software. No shipping.' },
+  book: { label: 'A book printed on demand', hint: 'Lulu prints and posts each copy. You give the interior PDF, the cover and the page count.' },
+  service: { label: 'A service or commission', hint: 'Your time and skill: a design, a mix, a website, lessons.' },
+};
+const PRINT_CATS = ['art', 'music', 'video'];
+const SERVICE_TYPES = ['service', 'commission', 'collaboration', 'bounty'];
+/** Fill the defaults a kind implies (only where the maker left them out), then check the kind's own rules against
+ *  the listing as it will be. Returns { physical, shipping } to store. */
+function applyKind(kind, b, current = null) {
+  if (!KINDS[kind]) fail(400, `kind must be one of: ${Object.keys(KINDS).join(', ')} (what are you selling?)`);
+  const val = (k) => (b[k] !== undefined ? b[k] : current?.[k]);
+  const ship = b.shipping !== undefined ? b.shipping : current?.shipping;
+  if (kind === 'service') {
+    if (b.type === undefined && !current) b.type = 'service';
+    if (b.category === undefined && !current) b.category = 'services';
+    if (!SERVICE_TYPES.includes(val('type'))) fail(400, `a service is sold as type ${SERVICE_TYPES.join(', ')}, not ${val('type')}`);
+    if (ship) fail(400, 'a service has no shipping: leave shipping out');
+    return { physical: false, shipping: null };
+  }
+  if (b.type === undefined && !current) b.type = 'product';
+  if (SERVICE_TYPES.includes(val('type'))) fail(400, `${KINDS[kind].label.toLowerCase()} is a product, not a ${val('type')}: use kind "service" for that`);
+  if (kind === 'made') {
+    if (!ship) fail(400, 'something you ship yourself needs shipping: {"mode":"included"} if your price covers it, or {"mode":"checkout","usd":8} for a flat amount the buyer pays at checkout');
+    if (ship.mode === 'checkout' && ship.usd == null) fail(400, 'shipping.usd: say what you charge to post it (0 is fine), or use {"mode":"included"}');
+    return { physical: true, shipping: ship };
+  }
+  if (kind === 'printed') {
+    if (b.category === undefined && !current) b.category = 'art';
+    if (!PRINT_CATS.includes(val('category'))) fail(400, `art printed on products goes in ${PRINT_CATS.join(', ')}, not ${val('category')}`);
+    if (ship) fail(400, 'the printer ships it and the buyer pays its shipping at checkout: leave shipping out');
+    const imgs = b.images !== undefined ? b.images : current?.images;
+    if (!imgs || !imgs.length) fail(400, 'upload the art first (upload_image, or the upload button) and include it in images: it becomes the print file');
+    return { physical: true, shipping: null };
+  }
+  if (kind === 'digital') {
+    if (ship) fail(400, 'a download has no shipping: leave shipping out');
+    if (!val('link')) fail(400, 'a download needs link: the https address where the buyer gets the file');
+    return { physical: false, shipping: null };
+  }
+  // book
+  if (b.category === undefined && !current) b.category = 'writing';
+  if (val('category') !== 'writing') fail(400, `a book goes in writing, not ${val('category')}`);
+  if (ship && ship.mode === 'checkout' && ship.usd != null) fail(400, "a book Lulu prints uses Lulu's own shipping: leave shipping.usd out");
+  return { physical: true, shipping: ship || { mode: 'checkout' } };
+}
+/** What still has to happen before a listing can sell, in plain words, for the person or the agent setting it up. */
+export function nextSteps(l) {
+  const at = `/label/l/${l.id}`;
+  if (l.kind === 'printed') return [`Pick the products, line the art up and approve each mockup: ${at}/products. Nothing is on sale until a product is approved.`];
+  if (l.kind === 'book') return [`Link the print files under "Print with Lulu" on ${at}: the interior PDF, the wraparound cover PDF (its spine sized to the page count) and the page count. Checkout refuses until they are linked, and refuses a price that doesn't cover printing.`];
+  return [];
+}
+
 // ------------------------------------------------------------------------------------------ writes
 /** Shipping (Geoffrey, 2026-12-05: "say $11 plus shipping… so that goes for anybody, and somebody should be able to
  * add shipping into the cost"). mode 'checkout': the buyer pays shipping as its own line at checkout. For a book Lulu
@@ -202,11 +263,12 @@ export function create(member, b = {}) {
   if (!member) fail(401, 'sign in to list something');
   const today = new Date().toISOString().slice(0, 10);
   if ([...listings.values()].filter((l) => l.by.id === member.id && l.ts.slice(0, 10) === today).length >= PER_DAY) fail(429, `up to ${PER_DAY} new listings a day`);
+  const kindOut = b.kind != null ? applyKind(String(b.kind), b) : null;
   const f = checkFields(member, { made_by: undefined, ...b });
   // physical: has the buyer got a thing that has to be posted? true / false / absent = the maker has not said.
   // Absent stays absent (this is the maker's claim about their own object, so nothing here infers it from category
   // or price); checkout treats absent as "probably posted", and a refused answer names the field.
-  const physical = b.physical === true || b.physical === false ? b.physical
+  const physical = kindOut ? kindOut.physical : b.physical === true || b.physical === false ? b.physical
     : b.physical == null ? null
       : fail(400, "physical must be true or false: has the buyer got a thing that has to be posted? Leave it out if the maker hasn't said");
   const listing = {
@@ -214,7 +276,7 @@ export function create(member, b = {}) {
     provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null, status: 'live', ts: new Date().toISOString(),
     title: f.title, text: f.text, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
     tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}),
-    ...(b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
+    ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
   };
   write({ op: 'create', listing, ts: listing.ts });
@@ -230,9 +292,12 @@ export function byOrigin(memberId, key) {
 }
 export function update(member, id, b = {}) {
   const l = mine(member, id);
+  const kind = b.kind !== undefined ? String(b.kind) : l.kind;
+  const kindOut = kind ? applyKind(kind, b, l) : null;
   const patch = checkFields(member, b, { partial: true, current: l });
   delete patch.rights;
-  if (b.shipping !== undefined) patch.shipping = parseShipping(b.shipping);
+  if (kindOut) { if (b.kind !== undefined) patch.kind = kind; patch.physical = kindOut.physical; patch.shipping = kindOut.shipping ? parseShipping(kindOut.shipping) : null; }
+  else if (b.shipping !== undefined) patch.shipping = parseShipping(b.shipping);
   if (!Object.keys(patch).length) fail(400, 'nothing to change');
   if (patch.price && priceGuard) priceGuard(l, patch.price);
   write({ op: 'update', id, patch, by: member.id, ts: new Date().toISOString() });

@@ -1488,3 +1488,11 @@ td.earn { font-weight: 700; color: #1d6b35; }
   .mk-pagebody .mk-pageid { padding: 8px; }
   .mk-pagebody .mk-workfirst .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
+
+/* What are you selling? (Setu, Dec 6): five choices before anything else. Aletheia-6 to restyle. */
+.mk-kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mk-kind{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid currentColor;border-radius:10px;cursor:pointer;opacity:.85}
+.mk-kind:has(input:checked){opacity:1;outline:2px solid currentColor;outline-offset:1px}
+.mk-kind input{position:absolute;opacity:0;pointer-events:none}
+.mk-kind-t{font-weight:600}
+.mk-kind:focus-within{outline:2px dashed currentColor;outline-offset:2px}
