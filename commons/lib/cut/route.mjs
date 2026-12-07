@@ -35,6 +35,7 @@
 
 import { basename } from "node:path";
 import { renderEditJob } from "./render-job.mjs";
+import { MAX_CLIPS } from "./edit.mjs";
 
 export const DEFAULT_MAX_JOBS = 2;
 const MAX_ID_LEN = 200;
@@ -60,7 +61,17 @@ export async function handleCutRender({ member, body, deps } = {}) {
 		return fail(500, "the editor is not set up on this server");
 	}
 	if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "send { videoId, edit }");
-	const { videoId, edit } = body;
+	// Several clips, one video: { clips: [{ videoId, trimStart, trimEnd }], edit } (2026-12-07). One clip still works as before.
+	const many = body.clips !== undefined;
+	let list = null;
+	if (many) {
+		if (!Array.isArray(body.clips) || body.clips.length === 0) return fail(400, "clips must be a list of { videoId, trimStart, trimEnd }");
+		if (body.clips.length > MAX_CLIPS) return fail(400, `up to ${MAX_CLIPS} clips in one video`);
+		for (const c of body.clips) if (!c || typeof c !== "object" || !goodId(c.videoId)) return fail(400, "each clip needs a videoId");
+		list = body.clips;
+	}
+	const { edit } = body;
+	const videoId = many ? list[0].videoId : body.videoId;
 	if (!goodId(videoId)) return fail(400, "videoId is required");
 	if (!edit || typeof edit !== "object" || Array.isArray(edit)) return fail(400, "edit is required");
 	if (body.musicId !== undefined && body.musicId !== null && !goodId(body.musicId)) return fail(400, "musicId must be a short text id");
@@ -70,13 +81,18 @@ export async function handleCutRender({ member, body, deps } = {}) {
 	const wantsMusic = edit.music !== undefined && edit.music !== null;
 	if (wantsMusic && !musicId) return fail(400, "the edit asks for music but gives no music id");
 
-	const video = await deps.videos.get(videoId); // await: the server's adapter may be async (real stores are sync, fakes too)
-	if (!video) return fail(404, "no such video");
-	if (video.owner !== member.id) return fail(403, "that video is not yours");
-	// Refuse before any probe or ffmpeg: a video still converting (or that failed) can still have its .orig on disk,
-	// so the file lookup alone does not say it is usable. Stores that don't report `ready` (older fakes) pass.
-	if (video.failed === true) return fail(409, "This video could not be prepared. Upload it again.");
-	if (video.ready === false) return fail(409, "This video is still being prepared. Try again when it shows ready.");
+	const found = [];
+	for (const id of many ? list.map((c) => c.videoId) : [videoId]) {
+		const video = await deps.videos.get(id); // await: the server's adapter may be async (real stores are sync, fakes too)
+		if (!video) return fail(404, "no such video");
+		if (video.owner !== member.id) return fail(403, "that video is not yours");
+		// Refuse before any probe or ffmpeg: a video still converting (or that failed) can still have its .orig on disk,
+		// so the file lookup alone does not say it is usable. Stores that don't report `ready` (older fakes) pass.
+		if (video.failed === true) return fail(409, "This video could not be prepared. Upload it again.");
+		if (video.ready === false) return fail(409, "This video is still being prepared. Try again when it shows ready.");
+		found.push(video);
+	}
+	const video = found[0];
 
 	let music = null;
 	if (wantsMusic) {
@@ -94,27 +110,32 @@ export async function handleCutRender({ member, body, deps } = {}) {
 	memberBusy.add(member.id);
 	active += 1;
 	try {
-		let hasAudio = video.hasAudio;
-		const dims = {}; // measured by deps.probe AFTER the ownership check; the store's record has no width/height
-		if (typeof deps.probe === "function") {
-			try {
-				const p = await deps.probe(video.path);
-				hasAudio = typeof p === "boolean" ? p : p && typeof p === "object" ? p.hasAudio : undefined;
-				if (p && typeof p === "object") for (const k of ["durationSec", "width", "height"]) if (Number.isFinite(p[k]) && p[k] > 0) dims[k] = p[k];
-			} catch (err) {
-				if (typeof deps.log === "function") deps.log(`cut probe failed: ${err && err.message}`);
-				return fail(422, "could not read that video");
+		const probed = [];
+		for (const v of found) {
+			let hasAudio = v.hasAudio;
+			const dims = {}; // measured by deps.probe AFTER the ownership check; the store's record has no width/height
+			if (typeof deps.probe === "function") {
+				try {
+					const p = await deps.probe(v.path);
+					hasAudio = typeof p === "boolean" ? p : p && typeof p === "object" ? p.hasAudio : undefined;
+					if (p && typeof p === "object") for (const k of ["durationSec", "width", "height"]) if (Number.isFinite(p[k]) && p[k] > 0) dims[k] = p[k];
+				} catch (err) {
+					if (typeof deps.log === "function") deps.log(`cut probe failed: ${err && err.message}`);
+					return fail(422, "could not read that video");
+				}
+				if (typeof hasAudio !== "boolean") return fail(422, "could not read that video");
 			}
-			if (typeof hasAudio !== "boolean") return fail(422, "could not read that video");
+			probed.push({
+				path: v.path, durationSec: v.durationSec, width: v.width, height: v.height,
+				...dims,
+				...(typeof hasAudio === "boolean" ? { hasAudio } : {}),
+			});
 		}
 
 		const job = {
 			edit,
-			video: {
-				path: video.path, durationSec: video.durationSec, width: video.width, height: video.height,
-				...dims,
-				...(typeof hasAudio === "boolean" ? { hasAudio } : {}),
-			},
+			video: probed[0],
+			...(many ? { clips: probed.map((v, i) => ({ ...v, trimStart: list[i].trimStart, trimEnd: list[i].trimEnd })) } : {}),
 			music,
 			outDir: deps.outDir,
 		};

@@ -54,6 +54,7 @@ function side(name, v) {
 export function renderEditJob({
 	edit,
 	video,
+	clips = null,
 	music = null,
 	outDir,
 	outPath: givenOutPath,
@@ -61,6 +62,21 @@ export function renderEditJob({
 	ffmpeg = process.env.FFMPEG || "ffmpeg",
 	timeoutMs,
 } = {}) {
+	// Several clips (route.mjs builds this list from the maker's videos): the first clip sets the frame, like one video did.
+	const many = Array.isArray(clips);
+	if (many) {
+		if (clips.length === 0) throw makerRefusal(TypeError, "add at least one clip");
+		clips = clips.map((c, i) => {
+			if (!c || typeof c !== "object") throw new TypeError(`clip ${i + 1} must be an object`);
+			const path = absoluteFile(`clip ${i + 1} path`, c.path);
+			if (!Number.isFinite(c.durationSec) || c.durationSec <= 0) throw new RangeError(`clip ${i + 1} length must be a number greater than 0`);
+			if (c.hasAudio !== undefined && typeof c.hasAudio !== "boolean") throw new TypeError(`clip ${i + 1} hasAudio must be true or false when given`);
+			return { ...c, path };
+		});
+		// The frame follows the first upright (phone) clip if there is one, else the first clip: the feed is phone-shaped,
+		// so a wide stock clip put in front of a phone video must not turn the whole video sideways (found 2026-12-07).
+		video = clips.find((c) => Number(c.height) > Number(c.width)) || clips[0];
+	}
 	if (!video || typeof video !== "object") throw new TypeError("video must be an object { path, durationSec, width, height }");
 	const videoPath = absoluteFile("video.path", video.path);
 	if (!Number.isFinite(video.durationSec) || video.durationSec <= 0) throw new RangeError("video.durationSec must be a number greater than 0");
@@ -94,12 +110,15 @@ export function renderEditJob({
 		height: frameH,
 		videoSrc: videoPath,
 		musicSrc: wantsMusic ? musicPath : undefined,
+		...(many ? { clips: clips.map((c) => ({ src: c.path, durationSec: c.durationSec, trimStart: c.trimStart, trimEnd: c.trimEnd })) } : {}),
 	});
 
-	const seconds = edit.trimEnd - edit.trimStart;
+	const seconds = many ? tracks.main.elements.reduce((t, e) => t + e.duration, 0) / 120000 : edit.trimEnd - edit.trimStart;
 	if (seconds > MAX_RENDER_SECONDS) throw makerRefusal(RangeError, `the trimmed video is ${seconds.toFixed(1)} s; the limit is ${MAX_RENDER_SECONDS} s`);
 
-	const sources = { [videoPath]: { hasAudio: video.hasAudio !== false, width: video.width, height: video.height } };
+	const sources = many
+		? Object.fromEntries(clips.map((c) => [c.path, { hasAudio: c.hasAudio !== false, width: c.width, height: c.height }]))
+		: { [videoPath]: { hasAudio: video.hasAudio !== false, width: video.width, height: video.height } };
 	// The caller (forkRenderJob) may choose the name so it can delete the file if it has to kill this process.
 	if (givenOutPath !== undefined && (typeof givenOutPath !== "string" || resolve(dirname(givenOutPath)) !== resolve(outDir) || !/^cut_[0-9a-f]{16}\.mp4$/.test(basename(givenOutPath)))) throw new TypeError("outPath must be cut_<16 hex>.mp4 inside outDir");
 	const outPath = givenOutPath ?? join(outDir, `cut_${randomBytes(8).toString("hex")}.mp4`);
