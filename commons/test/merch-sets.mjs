@@ -97,7 +97,7 @@ test('preview, colours, placement and money before a product reaches buyers', as
     const ready = await until(async () => (await call(`/api/market/listings/${id}/merch?mine=1`, 'GET', null, maker)).j.items[0]?.ready_to_approve);
     assert.ok(ready, 'the real photo arrived');
     assert.equal(seen.tasks.length, 1); assert.equal(seen.tasks[0].variant_ids[0], 4012, 'the photo is of the colour asked for');
-    assert.equal(seen.tasks[0].files[0].image_url, `${B}/images/${art.j.id}`);
+    assert.equal(seen.tasks[0].files[0].image_url, `${B}/images/${art.j.id}?size=original`); // the original, not the light WebP copy (2026-12-07)
     assert.equal((await call(`/api/market/listings/${id}/merch/tee/approve`, 'POST', null, maker)).j.status, 'approved');
     const pub = (await call(`/api/market/listings/${id}/merch`)).j.items;
     assert.equal(pub.length, 1); assert.equal(pub[0].sizes[0].earns, undefined, 'buyers see prices, not the maker\'s earnings');
@@ -187,8 +187,8 @@ test('the set photo is made from a PNG Printful can print, not the WebP as uploa
     await merchsets.tick(base);
     assert.equal(seen.tasks.length, 1, 'the queued photo was started');
     const url = seen.tasks[0].files[0].image_url;
-    assert.match(url, new RegExp(`^${base}/images/[^/]+$`), 'Printful fetches the art from our address');
-    const sentId = url.split('/').pop();
+    assert.match(url, new RegExp(`^${base}/images/[^/?]+\\?size=original$`), 'Printful fetches the ORIGINAL art from our address');
+    const sentId = url.split('/').pop().split('?')[0];
     assert.notEqual(sentId, a.art.id, 'Printful is never handed the WebP itself');
     const sent = images.get(sentId); assert.ok(sent, 'a stored picture answers that address');
     assert.equal(fs.readFileSync(images.fileOf(sent)).subarray(0, 4).toString('hex'), '89504e47', 'the file behind that id is a PNG');
@@ -201,6 +201,6 @@ test('the set photo is made from a PNG Printful can print, not the WebP as uploa
     await merchsets.requestPhoto(maker, b.l.id, 'tee', 'White');
     await merchsets.tick(base);
     assert.equal(seen.tasks.length, 2, 'the second queued photo was started on the next tick');
-    assert.equal(seen.tasks[1].files[0].image_url, `${base}/images/${b.art.id}`, 'a PNG is passed through unchanged');
+    assert.equal(seen.tasks[1].files[0].image_url, `${base}/images/${b.art.id}?size=original`, 'a PNG is passed through unchanged');
   } finally { Object.assign(process.env, savedEnv); fake.close(); }
 });
