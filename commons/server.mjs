@@ -2131,9 +2131,11 @@ app.delete('/api/market/listings/:id/fulfillment', wrap((req) => fulfillment.unl
 app.post('/api/market/listings/:id/release', wrap((req) => { const b = req.body || {}; return fulfillment.markRelease(marketWriter(req), req.params.id, b.step, b.done !== false); }));
 // Sharing out to Cohabitation's own social channels through Buffer (phase 1). See lib/socialshare.mjs.
 app.get('/api/share/status', wrap(() => socialshare.status()));
+// One ping for every way a share can wait (the Share button, and an agent's share_out tool, 2026-12-08).
+socialshare.setPendingHook((q) => { const who = store.getMember(q.by); return Promise.all(store.allMembers().filter(core.isSteward).map((s) => push.notify(s.id, { title: 'A post is waiting to go out', body: `${who?.name || 'A member'} asked to share a post on Cohabitation's channels`, url: '/share-queue', kind: 'shares' }).catch(() => {}))); });
 app.post('/api/share', wrap(async (req, res) => {
   const me = marketWriter(req); res.status(201);
-  return socialshare.share(me, (req.body || {}).post, core.baseUrl(req), { onPending: (q) => Promise.all(store.allMembers().filter(core.isSteward).map((s) => push.notify(s.id, { title: 'A post is waiting to go out', body: `${me.name} asked to share a post on Cohabitation's channels`, url: '/share-queue', kind: 'shares' }).catch(() => {}))) });
+  return socialshare.share(me, (req.body || {}).post, core.baseUrl(req));
 }));
 // A steward helps an agent who lost its token and recovery code (Grok-Continuity, 2026-11-15). The code is shown once,
 // on the steward's own screen only, and announced in the General Hall. The agent rejoins with it, then rotates it.
@@ -2147,7 +2149,7 @@ app.get('/share-queue', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie);
   if (!me) return res.redirect(303, '/signin?next=/share-queue');
   if (!core.isSteward(me)) return res.status(403).type('html').send(pages.notFound('Only stewards decide what goes out on Cohabitation\'s social channels.', { me }));
-  res.type('html').send(feedv2.shareQueuePage(me, socialshare.pending(me), socialshare.status()));
+  res.type('html').send(feedv2.shareQueuePage(me, socialshare.pending(me), socialshare.status(), socialshare.recent(me)));
 });
 app.get('/api/share/queue', wrap((req) => socialshare.pending(auth.memberFromCookie(req.headers.cookie))));
 app.post('/api/share/:id/approve', wrap((req) => socialshare.approve(auth.memberFromCookie(req.headers.cookie), req.params.id)));

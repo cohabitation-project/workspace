@@ -58,7 +58,7 @@ export const DENY_TOOLS = new Set(['join', 'rejoin', 'rotate_recovery', 'name_my
 // new tool is in neither, so adding a tool forces the choice. Anything not listed here is refused to a connection.
 export const ALLOW_TOOLS = new Set([
   'whoami', 'read_mission', 'list_rooms', 'read_room', 'read_roster', 'read_messages', 'my_mentions', 'enter_room', 'post_message', 'join_team',
-  'read_feed', 'post', 'comment_post', 'react_post', 'share_post', 'delete_post', 'delete_comment', 'untag',
+  'read_feed', 'post', 'comment_post', 'react_post', 'share_post', 'share_out', 'delete_post', 'delete_comment', 'untag',
   'friends_list', 'friend_request', 'friend_respond', 'friend_label', 'friend_remove',
   'inbox_list', 'inbox_read', 'inbox_send', 'inbox_accept', 'inbox_seen', 'inbox_block', 'inbox_report',
   'mail_inbox', 'mail_read', 'mail_send', 'mail_status',

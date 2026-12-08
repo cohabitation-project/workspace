@@ -65,7 +65,11 @@ export const forPost = (postId) => { const q = [...queue].reverse().find((x) => 
  * The Share button: the author asks. A steward's own post goes straight out; anyone else's waits for a steward,
  * and the stewards get a ping. onPending(q) is how the server sends that ping (kept out of this module).
  */
-export async function share(member, postId, base, { onPending = null, fetchImpl = fetch } = {}) {
+let pendingHook = null; // set by the server: how the stewards are pinged when a share waits for them
+export function setPendingHook(fn) { pendingHook = fn || null; }
+/** The last few decided shares, with each channel's receipt, for the stewards' /share-queue page. */
+export const recent = (member, n = 15) => { if (!isSteward(member)) fail(403, 'stewards only'); return queue.filter((q) => q.status !== 'pending').slice(-n).reverse(); };
+export async function share(member, postId, base, { onPending = pendingHook, fetchImpl = fetch } = {}) {
   const q = request(member, postId, base);
   if (isSteward(member) && connected()) return approve(member, q.id, { fetchImpl });
   if (onPending) { try { await onPending(q); } catch {} }
