@@ -92,7 +92,8 @@ def verify_band(attach_offset_mm=15.0):
         margin = 2.0 - d
         print(f"Distal residual margin under 2 mm: ≈ {margin:.3f} mm")
         print(f"Exact offset for 2 mm distal residual: ≈ {thresh:.3f} mm")
-        print(f"Primary residual at exact threshold: ≈ {primary_at_15 * (thresh / 15.0):.3f} mm")  # wait, fix this
+        p_at_thresh, _ = expected_peak_residuals(thresh)
+        print(f"Primary residual at exact threshold: ≈ {p_at_thresh:.3f} mm")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
