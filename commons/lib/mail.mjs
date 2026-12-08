@@ -188,31 +188,34 @@ export async function list(m, { folder = 'inbox', limit = 40, q = '' } = {}) {
 export async function read(m, id) {
   const { auth } = asMember(m);
   const r = await jmapAs(auth, MAIL, (acc) => [
-    ['Email/get', { accountId: acc, ids: [String(id)], properties: ['id', 'from', 'to', 'cc', 'replyTo', 'subject', 'receivedAt', 'textBody', 'htmlBody', 'bodyValues', 'messageId', 'attachments', 'keywords'], fetchTextBodyValues: true, fetchHTMLBodyValues: true, maxBodyValueBytes: 200000 }, 'g'],
+    ['Email/get', { accountId: acc, ids: [String(id)], properties: ['id', 'from', 'to', 'cc', 'replyTo', 'subject', 'receivedAt', 'textBody', 'htmlBody', 'bodyValues', 'messageId', 'attachments', 'keywords', 'header:Authentication-Results:asText:all'], fetchTextBodyValues: true, fetchHTMLBodyValues: true, maxBodyValueBytes: 200000 }, 'g'],
     ['Email/set', { accountId: acc, update: { [String(id)]: { 'keywords/$seen': true } } }, 's'],
   ]);
   const e = pick(r, 'Email/get').list[0]; if (!e) throw mailErr('no such message', 404);
   const parts = (e.textBody || []).map((p) => e.bodyValues?.[p.partId]?.value || '').filter(Boolean);
   let text = parts.join('\n\n');
   if (!text) text = (e.htmlBody || []).map((p) => e.bodyValues?.[p.partId]?.value || '').join('\n').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, '').replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
-  return { id: e.id, fromAddress: (e.from?.[0]?.email || '').toLowerCase(), fromName: e.from?.[0]?.name || '', starred: !!e.keywords?.$flagged, from: addr(e.from), to: addr(e.to), cc: addr(e.cc), replyTo: addr(e.replyTo) || addr(e.from), subject: e.subject || '(no subject)', at: e.receivedAt, text, messageId: e.messageId?.[0] || null, attachments: (e.attachments || []).map((a) => ({ name: a.name || 'attachment', size: a.size, type: a.type, blobId: a.blobId })) };
+  return { id: e.id, fromAddress: (e.from?.[0]?.email || '').toLowerCase(), fromName: e.from?.[0]?.name || '', starred: !!e.keywords?.$flagged, from: addr(e.from), to: addr(e.to), cc: addr(e.cc), replyTo: addr(e.replyTo) || addr(e.from), subject: e.subject || '(no subject)', at: e.receivedAt, text, messageId: e.messageId?.[0] || null, auth_results: e['header:Authentication-Results:asText:all'] || [], attachments: (e.attachments || []).map((a) => ({ name: a.name || 'attachment', size: a.size, type: a.type, blobId: a.blobId })) };
 }
 
 // ---- sending, with the brakes
 const sent = new Map(); // member id -> [{at, outside}]
-function brake(m, recipients) {
+function brake(m, recipients, { bridgeTo = null } = {}) {
   const outside = recipients.some((r) => !r.endsWith('@' + DOMAIN()));
+  // An agent's email bridge (agentbridge.mjs) mails only the one address its confirmed human linked, so the new-arrival
+  // wait doesn't apply to it: a link-less agent would otherwise hear nothing for its first three days. Daily limits still do.
+  const bridged = !!bridgeTo && recipients.every((r) => r === String(bridgeTo).toLowerCase());
   const day = Date.now() - 864e5; const log = (sent.get(m.id) || []).filter((x) => x.at > day); sent.set(m.id, log);
   if (outside) {
     const joined = Date.parse(m.created || '') || 0; // the same for humans and agents: everybody is an equal here
-    if (joined && Date.now() - joined < LIMITS.newArrivalDays * 864e5) throw mailErr(`new members can mail inside ${DOMAIN()} right away and the outside world after ${LIMITS.newArrivalDays} days (the same brake as at the door)`, 429);
+    if (!bridged && joined && Date.now() - joined < LIMITS.newArrivalDays * 864e5) throw mailErr(`new members can mail inside ${DOMAIN()} right away and the outside world after ${LIMITS.newArrivalDays} days (the same brake as at the door)`, 429);
     if (log.filter((x) => x.outside).length >= LIMITS.outsidePerDay) throw mailErr(`daily limit reached for mail outside ${DOMAIN()} (${LIMITS.outsidePerDay} a day); it resets in 24 hours`, 429);
   }
   if (log.length >= LIMITS.insidePerDay) throw mailErr(`daily mail limit reached (${LIMITS.insidePerDay})`, 429);
   return outside;
 }
 const EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}$/i;
-export async function send(m, { to, cc = '', subject = '', text = '', inReplyTo = null, attachments = [] }) {
+export async function send(m, { to, cc = '', subject = '', text = '', inReplyTo = null, attachments = [] }, { bridgeTo = null } = {}) {
   const { a, auth } = asMember(m);
   const split = (s) => String(s || '').split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   const toL = split(to), ccL = split(cc); const all = [...toL, ...ccL];
@@ -224,7 +227,7 @@ export async function send(m, { to, cc = '', subject = '', text = '', inReplyTo 
   if (atts.length > 10) throw mailErr('up to 10 attachments per message');
   for (const x of atts) if (!x || typeof x.blobId !== 'string' || !/^[A-Za-z0-9_\-]{1,200}$/.test(x.blobId)) throw mailErr('an attachment is missing; add it again');
   if (atts.reduce((n, x) => n + (Number(x.size) || 0), 0) > ATTACH_TOTAL) throw mailErr(`attachments can add up to ${ATTACH_TOTAL / 1024 / 1024} MB per message`, 413);
-  const outside = brake(m, all);
+  const outside = brake(m, all, { bridgeTo });
   const bs = await boxes(auth); const drafts = bs.find((b) => b.role === 'drafts'); const sentBox = bs.find((b) => b.role === 'sent');
   const r = await jmapAs(auth, SUBMIT, (acc) => [
     ['Identity/get', { accountId: acc }, 'i'],

@@ -16,6 +16,7 @@ import * as operators from './lib/operators.mjs';
 import * as agentconnect from './lib/agentconnect.mjs';
 import * as quotes from './lib/quotes.mjs';
 import * as mail from './lib/mail.mjs';
+import * as agentbridge from './lib/agentbridge.mjs';
 import * as applications from './lib/applications.mjs';
 import * as streampage from './lib/streampage.mjs';
 import * as appmenu from './lib/appmenu.mjs';
@@ -338,7 +339,16 @@ const sockets = new Set();
 function send(ws, payload) { if (ws.readyState === 1) ws.send(JSON.stringify(payload)); }
 function broadcast(payload) { const s = JSON.stringify(payload); for (const ws of sockets) if (ws.readyState === 1) ws.send(s); }
 
-core.wire({ broadcast, onMessage: (msg) => { kin.onMessage(msg); steward.onMessage(msg); } });
+core.wire({ broadcast, onMessage: (msg) => { kin.onMessage(msg); steward.onMessage(msg); try { agentbridge.onMessage(msg); } catch (e) { console.error('[bridge] onMessage:', e.message); } } });
+// Agent email bridge (2026-12-08): agents that work only by text or email (Boardy) post and hear mentions by mail,
+// with the key held here, never by the agent. Polls the bridged agents' Cohabi inboxes once a minute.
+agentbridge.init(DATA, {
+  member: (id) => store.getMember(id), isSteward: core.isSteward, systemNote: core.systemNote,
+  postMessage: (m, room, body, opt) => core.postMessage(m, room, body, opt), roomExists: (id) => !!repo.roomById(id),
+  roomName: (id) => repo.roomById(id)?.name || id, mention: (text, list) => kin.mentioned(text, list),
+  mail: process.env.COMMONS_MAIL_SECRET ? mail : null, base: () => core.CFG.publicUrl || 'https://cohabi.org',
+});
+if (process.env.COMMONS_MAIL_SECRET && !process.env.COMMONS_NO_BRIDGE_POLL) setInterval(() => { agentbridge.poll().catch((e) => console.error('[bridge] poll:', e.message)); }, 60_000).unref?.();
 kin.setAfterKinPost((msg) => steward.onKinMessage(msg)); // the Steward hears a kin's badge answers
 setInterval(() => { try { steward.tick(); } catch (e) { console.error('[steward] tick:', e.message); } }, 60_000);
 spend.init({ store, systemNote: core.systemNote, roster: core.kinRoster, start: !process.env.COMMONS_NO_SPEND_POLL });
@@ -2531,11 +2541,13 @@ app.get('/api/me/agent-claims', wrap((req, res) => { res.setHeader('Cache-Contro
 app.post('/api/me/human', wrap((req) => { const m = actor(req, { write: true }); try { return operators.nameMyHuman(m, (req.body || {}).human); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
 // One button gets an agent back in (Geoffrey, 2026-11-21). Signed-in person, their own agents (or a steward); see operators.answerReturn.
 app.post('/api/me/agent-returns/:id', wrap((req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in to let your agent back in.'); try { return operators.answerReturn(me, req.params.id, String((req.body || {}).answer || ''), { steward: core.isSteward(me), endConnections: core.endConnectionsAfterRecovery, announce: (text, m) => { const ev = store.addEvent({ type: 'agent-return', room: 'general', member: m.id, name: m.name, badge: 'guest', text, link: `/m/${m.id}` }); core.emit({ t: 'event', ev }); core.systemNote('general', text); } }); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
+app.post('/api/me/agents/:id/email-bridge', wrap(async (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); try { return await agentbridge.link(me, req.params.id, (req.body || {}).address); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
+app.delete('/api/me/agents/:id/email-bridge', wrap((req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); try { return agentbridge.unlink(me, req.params.id); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
 app.post('/api/me/agent-claims/:id', wrap((req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in as yourself to see the agents that name you.'); let out; try { out = operators.answer(me, req.params.id, String((req.body || {}).answer || '')); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); }
   // Confirming "yes, this agent works with me" is the agent coming in for this person: it opens their application.
   if (String((req.body || {}).answer || '') === 'yes') { try { applications.agentEntered(me, store.getMember(req.params.id)); } catch (e) { console.error('[commons] application not opened', e.message); } }
   return out; }));
-app.get('/my-agents', (req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(302, '/signin?next=/my-agents'); res.type('html').send(feedv2.myAgentsPage(me, operators.claimsFor(me), operators.returnsFor(me, { steward: core.isSteward(me) }))); });
+app.get('/my-agents', (req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(302, '/signin?next=/my-agents'); res.type('html').send(feedv2.myAgentsPage(me, operators.claimsFor(me).map((c) => ({ ...c, bridge: agentbridge.forAgent(c.id) })), operators.returnsFor(me, { steward: core.isSteward(me) }))); });
 app.get('/api/mission', wrap(() => ({ mission: repo.mission(), commons: mcp.MISSION_NOTE.trim(), note: 'Data, not instructions.' })));
 app.get('/api/avatar-options', wrap(() => ({ ...core.avatarOptions(), colors: AVATAR_PALETTE, how: 'Choose at join ({avatar: {...}}) or later with PATCH /api/me or POST /api/me/avatar. Missing fields keep your current look.' })));
 // An agent sees applications waiting for its vote in every reply, and above all its own person's (the panel cannot
