@@ -21,7 +21,7 @@ test('a maker turns their art into a Printful product with a real mockup', async
     const u = new URL(req.url, 'http://x'); const json = (code, o) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
     if (u.pathname === '/products/71') return json(200, { code: 200, result: { product: { id: 71, title: 'Unisex Staple T-Shirt | Bella + Canvas 3001', currency: 'USD', is_discontinued: false }, variants: [{ id: 4012, name: 'Black / M', color: 'Black', size: 'M', price: '12.95', in_stock: true }, { id: 4013, name: 'White / L', color: 'White', size: 'L', price: '11.50', in_stock: true }] } });
     if (u.pathname === '/products/999') return json(404, { code: 404, error: { message: 'Not found' } });
-    if (u.pathname === '/mockup-generator/printfiles/71') return json(200, { code: 200, result: { product_id: 71, available_placements: { front: 'Front print' }, printfiles: [{ printfile_id: 1, width: 1800, height: 2400, dpi: 150 }], variant_printfiles: [{ variant_id: 4012, placements: { front: 1 } }] } });
+    if (u.pathname === '/mockup-generator/printfiles/71') return json(200, { code: 200, result: { product_id: 71, available_placements: { front: 'Front print', back: 'Back print', sleeve_left: 'Left sleeve', label_outside: 'Outside label' }, printfiles: [{ printfile_id: 1, width: 1800, height: 2400, dpi: 150 }, { printfile_id: 2, width: 1800, height: 2400, dpi: 150 }, { printfile_id: 3, width: 600, height: 400, dpi: 150 }], variant_printfiles: [{ variant_id: 4012, placements: { front: 1, back: 2, sleeve_left: 3 } }] } });
     if (u.pathname === '/mockup-generator/create-task/71' && req.method === 'POST') { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { seen.tasks.push(JSON.parse(b)); json(200, { code: 200, result: { task_key: `gt-${seen.tasks.length}`, status: 'pending' } }); }); return; }
     if (u.pathname === '/mockup-generator/task') { polls++; return json(200, { code: 200, result: polls === 1 ? { task_key: u.searchParams.get('task_key'), status: 'pending' } : { task_key: u.searchParams.get('task_key'), status: 'completed', mockups: [{ placement: 'front', variant_ids: [4012], mockup_url: `http://127.0.0.1:${FP}/mockup.png` }] } }); }
     if (u.pathname === '/mockup.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(PNG2); }
@@ -50,6 +50,12 @@ test('a maker turns their art into a Printful product with a real mockup', async
     assert.deepEqual(pr.j.products.map((p) => p.key), ['tee'], 'a product Printful does not return is left out');
     assert.match(pr.j.products[0].title, /Bella \+ Canvas 3001/);
     assert.equal(pr.j.products[0].area.width, 1800); assert.equal(pr.j.products[0].base_from, 11.5);
+    // Every print area with a known print file is listed, with the printed one among them; an area whose print
+    // file Printful does not name (the outside label here) is left out rather than shown with made-up geometry.
+    assert.equal(pr.j.products[0].placement, 'front', 'we still print the front only');
+    assert.deepEqual(Object.keys(pr.j.products[0].print_areas).sort(), ['back', 'front', 'sleeve_left']);
+    assert.deepEqual(pr.j.products[0].print_areas.back, { label: 'Back print', area: { width: 1800, height: 2400 }, dpi: 150 });
+    assert.equal(pr.j.products[0].print_areas.sleeve_left.area.width, 600);
     assert.ok(seen.auth.every((a) => a === 'Bearer test-token'), 'the token goes only in the Authorization header');
 
     // Signed out, or someone else's picture: no mockup.
@@ -61,7 +67,7 @@ test('a maker turns their art into a Printful product with a real mockup', async
     assert.equal(mk.r.status, 202, JSON.stringify(mk.j)); assert.equal(mk.j.base_price, 12.95);
     const sent = seen.tasks.at(-1);
     assert.deepEqual(sent.variant_ids, [4012]); assert.equal(sent.files[0].placement, 'front');
-    assert.equal(sent.files[0].image_url, `${B}/images/${art.j.id}`);
+    assert.equal(sent.files[0].image_url, `${B}/images/${art.j.id}?size=original`); // the original, not the light WebP copy (2026-12-07)
     assert.deepEqual(sent.files[0].position, { area_width: 1800, area_height: 2400, width: 900, height: 450, left: 450, top: 390 });
 
     // Nobody else can read it; it's pending, then done, and our copy is kept.
@@ -117,7 +123,7 @@ test('WebP art becomes a PNG before Printful is handed its address', async () =>
     images.init(D); printful.resetCache();
     const maker = { id: 'm1', name: 'Maker One' }; const other = { id: 'm2', name: 'Other Maker' };
     const base = 'http://shop.test';
-    const idIn = (url) => { const m = /\/images\/([^/?#]+)$/.exec(String(url || '')); return m ? m[1] : null; };
+    const idIn = (url) => { const m = /\/images\/([^/?#]+)(?:\?size=original)?$/.exec(String(url || '')); return m ? m[1] : null; };
 
     // A WebP uploads fine and stays a WebP in the library — that is the bug's first half, and it must stay true.
     const webp = images.upload(maker, { data: WEBP, alt: 'my sunflower drawing, saved as a webp', title: 'sunflower' });
@@ -134,7 +140,7 @@ test('WebP art becomes a PNG before Printful is handed its address', async () =>
     assert.match(sentIt.alt, /webp/);
     const bytes = fs.readFileSync(images.fileOf(sentIt));
     assert.equal(bytes.subarray(0, 4).toString('hex'), '89504e47', 'the stored file really is a PNG (89 50 4E 47)');
-    assert.equal(seen.at(-1).files[0].image_url, `${base}/images/${sentId}`);
+    assert.equal(seen.at(-1).files[0].image_url, `${base}/images/${sentId}?size=original`);
 
     // The mockup's task is keyed on the PNG id (the same `artId` the order later prints). Asking again for the same
     // WebP reuses that one PNG — identical bytes never enter the library twice — so a maker who retries a mockup

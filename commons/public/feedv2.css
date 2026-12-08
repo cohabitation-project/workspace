@@ -598,3 +598,4 @@ body.cx-open .cx-upchip{display:none}
 .cx-vedit { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .cx-vedit-btn { flex: 1 1 140px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #d8d4cc); background: var(--card, #fff); font: inherit; font-weight: 600; cursor: pointer; }
 .cx-vedit-btn:disabled { opacity: .6; cursor: progress; }
+.cx-vbtns .cx-cut{text-decoration:none;color:inherit}

@@ -24,3 +24,21 @@ document.addEventListener('click', async (e) => {
   if (!r.ok) { alert(j.error || `could not share (${r.status})` + (r.status === 401 ? ' — sign in first' : '')); return; }
   location.href = `/social#${j.id}`;
 });
+
+// An artist's "Where these songs can be used" switches (2026-12-07): 0ural1 and Cohabi videos. Saved as soon as a box changes.
+(() => {
+  const box = document.querySelector('section.mk-songuse[data-slug]');
+  if (!box) return;
+  const status = box.querySelector('[data-songuse-status]');
+  box.addEventListener('change', async (e) => {
+    const key = e.target?.dataset?.songuse; if (!key) return;
+    e.target.disabled = true; status.textContent = 'Saving…';
+    try {
+      const r = await fetch(`/api/label/artists/${encodeURIComponent(box.dataset.slug)}/permissions`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: JSON.stringify({ [key]: e.target.checked }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { e.target.checked = !e.target.checked; status.textContent = j.error || `Could not save (${r.status}).`; }
+      else status.textContent = 'Saved.';
+    } catch { e.target.checked = !e.target.checked; status.textContent = 'Could not save. Check your connection.'; }
+    finally { e.target.disabled = false; }
+  });
+})();

@@ -4,7 +4,7 @@ All numbers provisional / simulated.
 
 Locked discrete-proxy range: -15° to +50° (65° span).
 Working attach_offset = 15.0 mm (distal residual ≤ ~1.96 mm inside band;
-≥16 mm exceeds 2 mm).
+≥16 mm exceeds 2 mm; exact 2 mm crossing ≈15.30 mm).
 Primary radius = 8 mm, distal radius = 6 mm (radius convention).
 
 Bound-local residual gradients (at 15 mm):
@@ -18,7 +18,10 @@ Equivalent joint-angle error (residual / radius) at peaks: ~12.4° (primary), ~1
 These equal ~19% / ~29% of the locked 65° range, consistent with the linear r·θ model.
 Local residual slopes exceed ideal rates near bounds (by 11.0% / 17.5%), so residual accumulates faster than path change itself.
 
-Continuous wrapgeom remains preferred to eliminate residual entirely.
+Near-bound excess accumulation (final 5° window at locked bounds):
+- Primary: extra ≈0.075 mm ≈4.3% of peak residual (1.730 mm)
+- Distal: extra ≈0.090 mm ≈4.6% of peak residual (1.961 mm)
+The excess-slope contribution is therefore a small fraction of the total residual; the dominant term remains the missing continuous wrap-arc compensation. Continuous wrapgeom remains preferred to eliminate residual entirely.
 This file is a pure-Python stand-in; no MuJoCo required for the residual check.
 """
 
@@ -46,6 +49,16 @@ def equiv_angle_error_deg(residual_mm, radius_mm):
     """Residual length as equivalent joint angle (deg) under ideal r·θ."""
     return math.degrees(residual_mm / radius_mm)
 
+def near_bound_excess_mm(window_deg=5.0):
+    """Extra residual over a near-bound window from the filed excess rates."""
+    excess_p = 0.015  # mm/deg primary
+    excess_d = 0.018  # mm/deg distal
+    return excess_p * window_deg, excess_d * window_deg
+
+def distal_threshold_offset():
+    """Offset (mm) where distal residual hits exactly 2.0 mm under linear scaling."""
+    return 15.0 * 2.0 / 1.961
+
 def verify_band(attach_offset_mm=15.0):
     p, d = expected_peak_residuals(attach_offset_mm)
     print(f"attach_offset = {attach_offset_mm} mm")
@@ -71,11 +84,19 @@ def verify_band(attach_offset_mm=15.0):
         ideal_rate_d = 6 * math.pi / 180
         print(f"Residual slope / ideal rate: ≈ {abs(gp)/ideal_rate_p:.1%} (primary), ≈ {gd/ideal_rate_d:.1%} (distal)")
         print(f"Excess above ideal: ≈ {abs(gp)/ideal_rate_p - 1:.1%} (primary), ≈ {gd/ideal_rate_d - 1:.1%} (distal)")
+        # Near-bound 5° excess accumulation
+        extra_p, extra_d = near_bound_excess_mm(5.0)
+        print(f"Near-bound extra residual over final 5°: ≈ {extra_p:.3f} mm primary ({extra_p/p:.1%} of peak), ≈ {extra_d:.3f} mm distal ({extra_d/d:.1%} of peak)")
+        print("Excess-slope term is secondary; dominant residual is missing continuous wrap compensation.")
+        thresh = distal_threshold_offset()
+        margin = 2.0 - d
+        print(f"Distal residual margin under 2 mm: ≈ {margin:.3f} mm")
+        print(f"Exact offset for 2 mm distal residual: ≈ {thresh:.2f} mm")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
     print("Kodama MVM kinematic residual verifier")
     verify_band(15.0)
     print("--- sensitivity ---")
-    for off in (14.0, 15.0, 16.0):
+    for off in (14.0, 15.0, 15.30, 16.0):
         verify_band(off)

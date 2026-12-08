@@ -26,6 +26,8 @@ import * as orgpages from './orgpages.mjs';
 import * as newarrival from './newarrival.mjs';
 import * as fulfillment from './fulfillment.mjs';
 import * as merchsets from './merchsets.mjs';
+import * as labelperms from './labelperms.mjs';
+import { isSteward } from './core.mjs';
 
 const ASSET_V = Date.now().toString(36);
 const ICON = { music: '♪', art: '🎨', video: '🎬', writing: '📖', software: '🛠', services: '🤝', classifieds: '📌' };
@@ -63,7 +65,7 @@ function labelData() { try { return JSON.parse(fs.readFileSync(path.join(repo.RO
 function releases() { return labelData().releases || []; }
 // Which member a Label artist folder belongs to: set only in the Label's own record (releases.json "artists"), by
 // commit, so nobody can claim an artist's folder by typing the name on a profile (Geoffrey, 2026-11-07).
-const artistOwners = () => labelData().artists || {};
+export const artistOwners = () => labelData().artists || {};
 export const artistSlug = (name) => String(name || '').replace(/\(.*?\)/g, '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
 /** The label's releases, gathered into one folder per artist (the name before any parenthesis), most releases first. */
 export function artists() {
@@ -659,6 +661,23 @@ export function marketPage({ me, query = {} }) {
 }
 
 // ------------------------------------------------------------------------------------------ an artist's folder
+// "Allow these songs" (Geoffrey, 2026-12-07): the artist's own switches for 0ural1 and members' videos. The switches show to
+// the artist's linked member and to stewards; everyone else sees what the artist allows, in plain words.
+function songUse(a, me) {
+  const videos = a.releases.some((r) => labelperms.videosAllowed(a.slug, r));
+  const stream = labelperms.streamAllowed(a.slug);
+  const may = !!me && (isSteward(me) || a.member === me.id);
+  const said = [stream ? 'plays on 0ural1' : null, videos ? 'is free to use under Cohabi videos, with credit' : null].filter(Boolean);
+  if (!may) return said.length ? `<p class="mk-songuse small">♪ ${esc(a.name)}'s music ${said.join(' and ')}.</p>` : '';
+  const box = (key, on, label, hint) => `<label class="mk-songuse-opt"><input type="checkbox" data-songuse="${key}"${on ? ' checked' : ''}> <span><strong>${label}</strong><br><span class="small muted">${hint}</span></span></label>`;
+  return `<section class="mk-songuse" aria-labelledby="songuse-h" data-slug="${esc(a.slug)}">
+    <h2 id="songuse-h">Where these songs can be used</h2>
+    ${box('stream', stream, 'Play on 0ural1', "Cohabi's music stream.")}
+    ${box('videos', videos, 'Allow in Cohabi videos', "Members can put these songs under their Quick edit and Cohabi Cut videos. Your name is credited on every video.")}
+    <p class="small muted" role="status" data-songuse-status></p>
+  </section>`;
+}
+
 export function artistPage({ me, slug }) {
   const a = artists().find((x) => x.slug === slug); if (!a) return null;
   orgpages.ensureLabelPages();
@@ -680,6 +699,7 @@ export function artistPage({ me, slug }) {
     <div><p class="lp-kicker">Artist on the Label</p><h1>${esc(a.name)}</h1>${a.member && store.getMember(a.member) ? `<p class="mk-artistlink"><a href="/m/${esc(a.member)}">${memberFace(a.member)} ${esc(store.getMember(a.member).name)}'s page on Cohabi →</a></p>` : ''}<p>${byBadge(a.by)} · ${a.releases.length} release${a.releases.length === 1 ? '' : 's'} · ${esc(a.coins ? albumPrice(a) : 'free to download')}</p></div>
   </section>
   <h2 class="mk-h">Discography</h2>
+  ${songUse(a, me)}
   <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>
   <div class="mk-releases">${a.releases.map(rel).join('')}</div>`;
   return frame({ me, title: a.name, description: `${a.name} on Last of the Real Estate, the Cohabi Market's label.`, section: 'music', center, scripts: ['/static/label.js'] });
@@ -1040,7 +1060,7 @@ ${mgr ? '<p class="mk-pgtools"><button type="button" class="btn ghost small" id=
     ${mgr ? '<label class="mk-banner-edit" title="Change background"><span aria-hidden="true">📷</span><input type="file" data-pg-quick="banner" aria-label="Change background" accept="image/png,image/jpeg,image/webp,image/gif"></label><span class="small mk-quickmsg" role="status" aria-live="polite"></span>' : ''}
   </section>
 
-  ${folder ? songsBlock(folder) : ''}
+  ${folder ? songUse(folder, me) + songsBlock(folder) : ''}
   ${artistsGrid}
   <div class="mk-pagegrid mk-workfirst">
     <div class="mk-pagemain">${p.kind === 'artist' ? galleryBlock : ''}${shop}${p.kind !== 'artist' ? galleryBlock : ''}</div>

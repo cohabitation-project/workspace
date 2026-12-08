@@ -111,7 +111,8 @@ function isParameterizedPrefix(hrefPath, routes) {
 test('literal internal links answer from a booted Commons server while signed out', async () => {
   const paths = collectLinks();
   const routes = registeredRoutes(fs.readFileSync(SERVER, 'utf8'));
-  const otherService = (link) => link.path.startsWith('/voiceroom');
+  // /cut-new* is Cohabi Cut's own app on :3330 (ops/caddy/Caddyfile.template: handle /cut-new*), not this server (2026-12-07).
+  const otherService = (link) => link.path.startsWith('/voiceroom') || link.path.startsWith('/cut-new');
   const skipped = paths.filter((link) => isParameterizedPrefix(link.path, routes));
   const elsewhere = paths.filter((link) => !isParameterizedPrefix(link.path, routes) && otherService(link));
   const targets = paths.filter((link) => !isParameterizedPrefix(link.path, routes) && !otherService(link));

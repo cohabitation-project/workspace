@@ -25,6 +25,7 @@ import { CommonsError } from './core.mjs';
 import * as market from './market.mjs';
 import * as images from './images.mjs';
 import * as printful from './printful.mjs';
+import { fitFor, coverable } from './merchfit.mjs';
 import * as store from './store.mjs';
 
 const fail = (s, m) => { throw new CommonsError(s, m); };
@@ -50,7 +51,7 @@ const chosen = (p, it) => p.variants.filter((v) => (kindOf(p) === 'colors' ? it.
 const variantFor = (p, it, opt) => p.variants.find((v) => (kindOf(p) === 'colors' ? colorOf(v) === opt : sizeOf(v) === opt));
 const optionsOf = (p, it) => (kindOf(p) === 'colors' ? it.colors : it.sizes);
 const ROTS = [0, 90, 180, 270];
-const posKey = (p) => `${p.scale.toFixed(3)}:${p.x.toFixed(3)}:${p.y.toFixed(3)}:${p.rot || 0}`;
+const posKey = (p) => `${p.scale.toFixed(3)}:${p.x.toFixed(3)}:${p.y.toFixed(3)}:${p.rot || 0}${p.cover ? ':cover' : ''}`;
 const clamp = (n, lo, hi, d) => { const v = Number(n); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 
 // ------------------------------------------------------------------ the money, the same formula the page shows live
@@ -90,14 +91,37 @@ async function artPixels(art) { try { const m = await sharp(images.fileOf(art)).
 // The art turned 90/180/270°, for products where it has to turn (wide art on a tall canvas hangs sideways). Served at a
 // public address because Printful fetches the print file from us; made on demand from the listing's own picture.
 const turned = new Map(); // `${artId}:${rot}` -> png buffer
-export async function rotatedArt(listingId, rot) {
-  const r = Number(rot); if (![90, 180, 270].includes(r)) fail(404, 'No such turn.');
+// Cover (2026-12-07, all-over shirts and blankets): the art is cut to the print area's own shape, so it fills the whole
+// product with no blank fabric. `cover` is the area's width/height x 10000; fx/fy (0..1) say where to keep (0.5 = centre).
+export async function rotatedArt(listingId, rot, { cover = null, fx = 0.5, fy = 0.5 } = {}) {
+  const r = Number(rot); const c = cover == null ? null : Number(cover);
+  if (!ROTS.includes(r) || (!r && !c)) fail(404, 'No such turn.');
+  if (c != null && !(Number.isInteger(c) && c >= 500 && c <= 200000)) fail(404, 'No such shape.');
+  const keep = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, Math.round(n * 100) / 100)) : 0.5; };
   const l = market.get(listingId); if (!l || l.status !== 'live') fail(404, 'No such listing.');
   const art = (l.images || []).map((id) => images.get(id)).find(Boolean); if (!art) fail(404, 'No art.');
-  const k = `${art.id}:${r}`; if (!turned.has(k)) { if (turned.size > 200) turned.clear(); turned.set(k, await sharp(images.fileOf(art)).rotate(r).png().toBuffer()); }
+  const kx = keep(fx), ky = keep(fy);
+  const k = `${art.id}:${r}:${c || ''}:${kx}:${ky}`;
+  if (!turned.has(k)) {
+    if (turned.size > 200) turned.clear();
+    let img = sharp(images.fileOf(art)).rotate(r);
+    if (c) {
+      const turnedPng = await img.png().toBuffer(); const m = await sharp(turnedPng).metadata();
+      const want = c / 10000; let w = m.width, h = m.height;
+      if (w / h > want) w = Math.max(1, Math.round(h * want)); else h = Math.max(1, Math.round(w / want));
+      img = sharp(turnedPng).extract({ left: Math.round((m.width - w) * kx), top: Math.round((m.height - h) * ky), width: w, height: h });
+    }
+    turned.set(k, await img.png().toBuffer());
+  }
   return turned.get(k);
 }
-const artUrl = (base, s, rot, artId) => (rot ? `${base}/api/merch/art/${s.listing}/${rot}` : `${base}/images/${artId}`);
+const artUrl = (base, s, rot, artId, pos = null, area = null) => {
+  if (pos?.cover && area?.width && area?.height) return `${base}/api/merch/art/${s.listing}/${rot || 0}?cover=${Math.round((area.width / area.height) * 10000)}&fx=${pos.x ?? 0.5}&fy=${pos.y ?? 0.5}`;
+  // /images/<id> serves a light WebP copy unless ?size=original (2026-11-11); print partners accept only PNG or JPG (Geoffrey's Black tee mockup, 2026-12-07).
+  return rot ? `${base}/api/merch/art/${s.listing}/${rot}` : `${base}/images/${artId}?size=original`;
+};
+/** Where the art goes on the print area: covered products fill it edge to edge (the art was cut to its shape). */
+const placeOn = (area, pos, aspect) => (pos?.cover ? { area_width: area.width, area_height: area.height, width: area.width, height: area.height, left: 0, top: 0 } : printful.positionFor(area, { ...pos, aspect }));
 
 // ------------------------------------------------------------------ reading
 export const get = (listingId) => sets[String(listingId)] || null;
@@ -138,9 +162,14 @@ export async function panel(member, listingId) {
     let tpl = null; if (kind === 'colors') { try { tpl = await printful.template(p.id, p.placement); } catch { tpl = null; } }
     if (tpl) tpl = { ...tpl, image: tpl.image ? `/api/merch/template/${p.id}/image` : null, background: tpl.background ? `/api/merch/template/${p.id}/background` : null };
     const colors = [...new Map(p.variants.map((v) => [colorOf(v), v.color_code || null]))].map(([name, code]) => ({ name, code }));
-    const sizes = [...new Map(p.variants.map((v) => [sizeOf(v), v]))].map(([name, v]) => ({ name, area: v.area || p.area, dpi: v.dpi || p.dpi, price: v.price }));
-    out.push({ product: p.key, kind, title: shortTitle(p.title), image: p.image ? `/api/merch/product-image/${p.id}` : null, placement: p.placement_label, area: p.area, dpi: p.dpi, template: tpl, colors, sizes,
+    const sizes = [...new Map(p.variants.map((v) => [sizeOf(v), v]))].map(([name, v]) => ({ name, area: v.area || p.area, dpi: v.dpi || p.dpi, price: v.price,
+      fit: px ? fitFor(p, v.area || p.area, v.dpi || p.dpi, px) : null }));
+    out.push({ product: p.key, kind, title: shortTitle(p.title), image: p.image ? `/api/merch/product-image/${p.id}` : null, placement: p.placement_label, area: p.area, dpi: p.dpi,
+      // Every print area the product offers (front, back, sleeves…), so the stage can say honestly which one it
+      // shows. Only `placement` is printed today; the rest are geometry for labels and for phase 2 (Setu, 2026-12-08).
+      print_areas: p.print_areas || null, template: tpl, colors, sizes,
       variants: p.variants.map((v) => ({ id: v.id, color: colorOf(v), size: sizeOf(v), price: v.price })),
+      fit: px ? fitFor(p, p.area, p.dpi, px) : null,
       floor: floor(p, []), current: current.find((c) => c.product === p.key) || null });
   }
   return { listing: l.id, title: l.title, maker: l.by.name, page: l.page?.name || null, art: { id: art.id, url: `/images/${art.id}`, ...(px || {}) }, fees, products: out };
@@ -182,9 +211,9 @@ export async function printFile(spec, base) {
   const owner = store.getMember(get(spec.listing)?.by); if (!owner) fail(409, 'The maker is no longer here.');
   const px = await artPixels(art); const rot = spec.pos.rot || 0;
   let aspect = px?.width && px?.height ? px.width / px.height : 1; if (rot % 180) aspect = 1 / aspect;
-  const position = printful.positionFor(spec.area, { ...spec.pos, aspect });
-  const artId = rot ? spec.art : await printful.printableArt(owner, art);
-  return { type: spec.placement, url: artUrl(String(base || '').replace(/\/+$/, ''), { listing: spec.listing }, rot, artId), position };
+  const position = placeOn(spec.area, spec.pos, aspect);
+  const artId = rot || spec.pos.cover ? spec.art : await printful.printableArt(owner, art);
+  return { type: spec.placement, url: artUrl(String(base || '').replace(/\/+$/, ''), { listing: spec.listing }, rot, artId, spec.pos, spec.area), position };
 }
 
 // ------------------------------------------------------------------ the maker's actions
@@ -223,7 +252,7 @@ function checkFloor(p, vs, price) {
 
 /** Save the maker's choices for one product as a DRAFT: colours (or sizes), where the art sits and how it's turned, and
  *  the price. Moving or turning the art, or changing what's offered, takes an approved product back to draft. */
-export async function saveDraft(member, listingId, key, { colors, sizes, scale, x, y, rot, price } = {}) {
+export async function saveDraft(member, listingId, key, { colors, sizes, scale, x, y, rot, price, cover } = {}) {
   const { l, art } = mine(member, listingId); const p = await productOf(key); const kind = kindOf(p);
   const pickFrom = (want, all, max) => [...new Set((Array.isArray(want) ? want : []).map(String))].filter((c) => all.has(c)).slice(0, max);
   const requested = kind === 'colors' ? colors : sizes;
@@ -235,7 +264,7 @@ export async function saveDraft(member, listingId, key, { colors, sizes, scale, 
   if (kind === 'colors' && !cols.length) fail(400, 'Pick at least one colour to offer.');
   if (kind === 'sizes' && !szs.length) fail(400, 'Pick at least one size to offer.');
   const r = Number(rot) || 0; if (!ROTS.includes(r)) fail(400, 'Turn the art by 90° steps.');
-  const pos = { scale: clamp(scale, 0.1, 1, 0.7), x: clamp(x, 0, 1, 0.5), y: clamp(y, 0, 1, 0.3), rot: r };
+  const pos = { scale: clamp(scale, 0.1, 1, 0.7), x: clamp(x, 0, 1, 0.5), y: clamp(y, 0, 1, 0.3), rot: r, ...(cover === true && coverable(p) ? { cover: true, scale: 1 } : {}) };
   const probe = { colors: cols, sizes: szs }; const vs = chosen(p, probe);
   const { pr } = checkFloor(p, vs, price);
   if (pr > 10000) fail(400, 'That price is too high.');
@@ -306,14 +335,14 @@ export async function tick(publicUrl) {
       const v = variantFor(p, it, o); if (!v) { it.queue.shift(); save(); continue; }
       const art = images.get(s.art); const px = await artPixels(art); const rot = it.pos.rot || 0;
       let aspect = px?.width && px?.height ? px.width / px.height : 1; if (rot % 180) aspect = 1 / aspect;
-      const position = printful.positionFor(v.area || p.area, { ...it.pos, aspect });
+      const position = placeOn(v.area || p.area, it.pos, aspect);
       // The art as uploaded may be a WebP or a GIF, which Printful refuses. A PNG copy is made (as the maker's own picture)
       // and Printful is handed THAT id, the same fix startMockup has. Rotated art is already re-encoded as PNG by
       // /api/merch/art, so it is passed through untouched.
       const owner = store.getMember(s.by);
       if (!owner) { it.queue.shift(); it.errors[o] = 'the maker is no longer here'; save(); continue; }
-      const artId = rot ? s.art : await printful.printableArt(owner, art);
-      const k = await printful.queueMockup({ productId: p.id, variantId: v.id, placement: p.placement, imageUrl: artUrl(base, s, rot, artId), position });
+      const artId = rot || it.pos.cover ? s.art : await printful.printableArt(owner, art);
+      const k = await printful.queueMockup({ productId: p.id, variantId: v.id, placement: p.placement, imageUrl: artUrl(base, s, rot, artId, it.pos, v.area || p.area), position });
       if (!k) return;
       it.queue.shift(); it.tasks[o] = { key: k, pos: posKey(it.pos) }; save(); return;
     }

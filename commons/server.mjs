@@ -56,6 +56,9 @@ import * as studio from './lib/studio.mjs';
 import * as inboxes from './lib/inboxes.mjs';
 import * as videos from './lib/videos.mjs';
 import * as stock from './lib/stock.mjs';
+import * as sounds from './lib/sounds.mjs';
+import * as labelperms from './lib/labelperms.mjs';
+import { marketSongs, marketSongTracks } from './lib/cut/market-songs.mjs';
 import { handleCutRender } from './lib/cut/route.mjs';
 import { makeCutDeps } from './lib/cut/wire.mjs';
 import { sweepRenders } from './lib/cut/cleanup.mjs';
@@ -159,6 +162,7 @@ arrive.init(DATA);
 house.init(DATA);
 images.init(DATA);
 audio.init(DATA);
+labelperms.init(DATA);
 docfiles.init(DATA);
 const VARIANTS = await variants.init(DATA); // { images, audio }: which lighter copies this machine can make
 videos.init(DATA);
@@ -970,7 +974,7 @@ app.post('/api/images', wrap(async (req, res) => {
   const data = b.data || (b.url ? await images.fetchLink(b.url) : null); // a link to the picture works where the bytes cannot be sent
   res.status(201); return images.upload(me, { ...b, data, for_id });
 }));
-app.post('/api/audio', wrap((req, res) => { const me = actor(req, { write: true }); res.status(201); return audio.upload(me, req.body || {}); }));
+app.post('/api/audio', wrap((req, res) => { const me = actor(req, { write: true }); res.status(201); return audio.upload(me, { data: req.body?.data, title: req.body?.title }); })); // credit/licence are set only by the free-song import, never by the uploader
 app.get('/api/audio', wrap((req) => { const by = req.query.by === 'me' ? actor(req)?.id : req.query.by || null; return { audio: audio.list({ by, limit: Math.min(100, parseInt(req.query.limit, 10) || 60) }) }; }));
 app.delete('/api/audio/:id', wrap((req) => audio.remove(actor(req, { write: true }), req.params.id)));
 // File drop (2026-11-17): documents for room messages. Rooms are public, so a shared file is public. Served ONLY as a
@@ -1032,7 +1036,7 @@ app.post('/api/posts/sell', wrap((req, res) => { const me = marketWriter(req); c
 // Video posts (2026-11-15). The video is sent as raw bytes (up to 200 MB), then the post refers to it by id.
 app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES + 1024 }), wrap((req, res) => {
   const me = houseWriter(req); if (!Buffer.isBuffer(req.body)) throw new core.CommonsError(415, 'send the video itself as the body, with its type (video/mp4, video/quicktime or video/webm)');
-  res.status(201); return videos.upload(me, req.body, { type: req.get('content-type'), alt: String(req.query.alt || '') });
+  res.status(201); return videos.upload(me, req.body, { type: req.get('content-type'), alt: String(req.query.alt || ''), credit: String(req.query.credit || '') });
 }));
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
@@ -1040,15 +1044,26 @@ app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = h
 // Your own videos, newest first (Cohabi Cut on OpenCut, 2026-11-24: the "From Cohabi" tab lists them). Signed in only.
 app.get('/api/videos', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to see your videos'); if (req.query.by !== 'me') throw new core.CommonsError(400, 'only your own videos are listed here: use ?by=me'); return { videos: videos.listMine(me.id, parseInt(req.query.limit, 10) || 60) }; }));
 app.delete('/api/videos/:id', wrap((req) => videos.remove(houseWriter(req), req.params.id)));
+// Cohabi Market songs an artist allowed in videos are public music for the render (2026-12-07); everything else stays the member's own.
+{ const own = cutDeps.music.get, market = marketSongTracks(); cutDeps.music.get = (id) => { const t = market.get(id); return t ? { public: true, path: t.path } : own(id); }; }
 app.post('/api/cut/render', wrap(async (req, res) => { const r = await handleCutRender({ member: houseWriter(req), body: req.body || {}, deps: cutDeps }); res.status(r.status); return r.json; }));
 // The editor's music list: the signed-in member's OWN uploads, newest first, no file path. actor() returns null when signed out, so this route says 401 itself.
-app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music'); return { tracks: audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: 'yours' })) }; }));
+app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music');
+  // Yours (your uploads, and free songs you've added, which carry their credit), then Cohabi Market songs whose artist allowed them in videos.
+  const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', url: `/audio/${a.id}`, artist: a.credit ? String(a.credit).replace(/^Music: ".*" by /, '').replace(/ \(Freesound.*$/, '') : me.name, ...(a.credit ? { credit: a.credit } : {}) }));
+  const market = marketSongs().map((m) => ({ id: m.id, title: m.title, artist: m.artist, release: m.release, cover: m.cover, seconds: m.seconds, source: 'market', credit: m.credit, url: m.url }));
+  return { tracks: [...mine, ...market], free_songs: sounds.configured() }; }));
+// Free songs for videos (2026-12-07): Freesound, CC0 or CC BY only; importing copies the song into your audio with its credit.
+app.get('/api/cut/sounds', wrap(async (req) => sounds.search(houseWriter(req), req.query.q)));
+app.get('/api/cut/sounds/:id/listen', wrap(async (req, res) => { const buf = await sounds.listen(actor(req), req.params.id); res.setHeader('Cache-Control', 'private, max-age=3600'); res.type('audio/mpeg'); res.send(buf); return undefined; }));
+app.post('/api/cut/sounds/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const a = await sounds.importSound(me, req.params.id); res.status(201); return { id: a.id, title: a.title, credit: a.credit, source: 'free' }; }));
 app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(f.type); res.sendFile(f.file); });
 app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.sendFile(f); });
 // The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
 // Cohabi Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
 // The old /cut routes stay until Caddy hands /cut to Cohabi Cut, so nothing breaks in between.
-app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
+// no-cache (2026-12-07): the page and its script must change together after a deploy, or a phone mixes old and new for 5 minutes.
+app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
 app.use('/cut-renders', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
@@ -1982,6 +1997,9 @@ app.get('/api/pages/:id', wrap((req) => { const me = actor(req); const p = orgpa
 app.post('/api/pages', wrap((req, res) => { const pw = pageWriter(req); core.socialActsAllowed(pw); const p = orgpages.create(pw, req.body || {}); res.status(201); return { ...p, href: orgpages.href(p) }; }));
 app.delete('/api/pages/:id', wrap((req) => orgpages.remove(pageWriter(req), req.params.id)));
 app.patch('/api/pages/:id', wrap((req) => { const p = orgpages.update(pageWriter(req), req.params.id, req.body || {}); return { ...p, href: orgpages.href(p) }; }));
+// An artist's own switches (2026-12-07): their songs on 0ural1, and under members' videos. The artist's linked member or a steward.
+app.post('/api/label/artists/:slug/permissions', wrap((req) => { const me = actor(req, { write: true }); const slug = String(req.params.slug || '');
+  return labelperms.set(me, slug, { videos: req.body?.videos, stream: req.body?.stream }, { may: (m) => core.isSteward(m) || marketpage.artistOwners()[slug]?.member === m.id }); }));
 app.get('/label/a/:slug', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); const html = marketpage.artistPage({ me, slug: String(req.params.slug) });
   if (!html) return res.status(404).type('html').send(pages.notFound('No such artist on the Label.', { me }));
@@ -2043,7 +2061,7 @@ app.get('/api/market/listings/:id/merch', wrap((req) => { const me = actor(req);
 // The listing's art turned 90/180/270° (wide art on a tall canvas hangs sideways). Public: Printful fetches print files
 // from us, and the art is already public on its listing. Made on demand from the listing's own picture only.
 app.get('/api/merch/art/:listing/:rot', async (req, res) => {
-  try { const buf = await merchsets.rotatedArt(req.params.listing, req.params.rot); res.setHeader('Cache-Control', 'public, max-age=3600'); res.type('image/png').send(buf); }
+  try { const buf = await merchsets.rotatedArt(req.params.listing, req.params.rot, { cover: req.query.cover ?? null, fx: req.query.fx, fy: req.query.fy }); res.setHeader('Cache-Control', 'public, max-age=3600'); res.type('image/png').send(buf); }
   catch (e) { res.status(e.status || 500).type('text/plain').send(e.message || 'no picture'); }
 });
 app.get('/api/merch/product-image/:product', async (req, res) => {

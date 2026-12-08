@@ -29,3 +29,12 @@ test('memory warns only after it stays low, never on a brief dip or right after 
   assert.ok(cap.check(T0 + 30 * 60_000).warned.includes('mem'));
   assert.ok(!cap.check(T0 + 31 * 60_000).warned.includes('mem'), 'once a day, as before');
 });
+
+test('a restart does not repeat a warning inside the day', () => {
+  cap._reset({ boot: 100_000_000 }); // like a reboot: memory gone, the file still on disk
+  const T = 200_000_000;
+  const a = cap.check(T); assert.ok(a.warned.includes('disk'), 'a fresh day warns');
+  cap._reset({ boot: T + 3600_000 }); // the restart that used to re-warn (2026-12-08, 04:18 and 05:21)
+  const b = cap.check(T + 3700_000); assert.ok(!b.warned.includes('disk'), 'the warned-at time came back from the file');
+  const c = cap.check(T + 25 * 3600_000); assert.ok(c.warned.includes('disk'), 'the next day still warns');
+});

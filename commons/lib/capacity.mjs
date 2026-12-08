@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import * as store from './store.mjs';
 import * as push from './push.mjs';
 import { systemNote, isSteward } from './core.mjs';
@@ -30,6 +31,16 @@ export function measure() {
 }
 
 const last = new Map(); // which warning went out when (once a day each)
+// "Once a day" survives a restart (2026-12-08: the disk warning posted at 04:18 and again at 05:21 — each boot
+// forgot it had warned). The times are kept in a small file next to the data; losing the file only means one
+// extra warning, so every read and write is best-effort.
+let lastLoaded = false;
+const lastFile = () => path.join(store.dataDir(), 'capacity-warned.json');
+function loadLast() {
+  if (lastLoaded) return; lastLoaded = true;
+  try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(lastFile(), 'utf8')))) if (!last.has(k)) last.set(k, Number(v) || 0); } catch { /* first run, or unreadable: warn as before */ }
+}
+function saveLast() { try { fs.writeFileSync(lastFile(), JSON.stringify(Object.fromEntries(last))); } catch { /* best effort */ } }
 // Memory dips for a minute or two whenever a deploy restarts the sites and installs packages (2026-11-16: one dip to
 // 719 MB posted an alarm while the server sat at 2.7 GB available minutes later). So memory is sampled every five
 // minutes and only warns when it has stayed low for the whole window, and never in the first ten minutes after a start.
@@ -38,9 +49,10 @@ const memSamples = [];
 let bootAt = Date.now();
 export function sampleMemory(mb = memAvailableMB()) { memSamples.push(mb); while (memSamples.length > MEM_WINDOW) memSamples.shift(); return memSamples.slice(); }
 export const memoryLowSustained = (now = Date.now()) => now - bootAt >= 10 * 60_000 && memSamples.length >= MEM_WINDOW && memSamples.every((x) => x < LIMITS.memFreeMB);
-export function _reset({ boot = Date.now() } = {}) { memSamples.length = 0; last.clear(); bootAt = boot; } // tests
+export function _reset({ boot = Date.now() } = {}) { memSamples.length = 0; last.clear(); lastLoaded = false; bootAt = boot; } // tests: like a restart — memory gone, the file still there
 
 export function check(now = Date.now()) {
+  loadLast();
   const m = measure(); const warn = [];
   if (m.disk_pct != null && m.disk_pct >= LIMITS.diskPct) warn.push(['disk', `Disk is ${m.disk_pct}% full (warning at ${LIMITS.diskPct}%). Time to add a Hetzner volume before email and music fill it.`]);
   if (memoryLowSustained(now)) warn.push(['mem', `Memory has stayed under ${LIMITS.memFreeMB} MB free for ${MEM_WINDOW * 5} minutes (now ${m.mem_free_mb} MB). Time to move to a bigger server size.`]);
@@ -48,7 +60,7 @@ export function check(now = Date.now()) {
   const sent = [];
   for (const [k, text] of warn) {
     if (last.has(k) && now - last.get(k) < 24 * 3600_000) continue;
-    last.set(k, now); sent.push(k);
+    last.set(k, now); saveLast(); sent.push(k);
     try { systemNote('general', `⚠️ Capacity: ${text}`); } catch { /* best effort */ }
     for (const s of store.allMembers().filter(isSteward)) push.notify(s.id, { title: 'Cohabi capacity warning', body: text, url: '/r/general', kind: 'steward' }).catch(() => {});
   }
