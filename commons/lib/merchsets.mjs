@@ -164,7 +164,10 @@ export async function panel(member, listingId) {
     const colors = [...new Map(p.variants.map((v) => [colorOf(v), v.color_code || null]))].map(([name, code]) => ({ name, code }));
     const sizes = [...new Map(p.variants.map((v) => [sizeOf(v), v]))].map(([name, v]) => ({ name, area: v.area || p.area, dpi: v.dpi || p.dpi, price: v.price,
       fit: px ? fitFor(p, v.area || p.area, v.dpi || p.dpi, px) : null }));
-    out.push({ product: p.key, kind, title: shortTitle(p.title), image: p.image ? `/api/merch/product-image/${p.id}` : null, placement: p.placement_label, area: p.area, dpi: p.dpi, template: tpl, colors, sizes,
+    out.push({ product: p.key, kind, title: shortTitle(p.title), image: p.image ? `/api/merch/product-image/${p.id}` : null, placement: p.placement_label, area: p.area, dpi: p.dpi,
+      // Every print area the product offers (front, back, sleeves…), so the stage can say honestly which one it
+      // shows. Only `placement` is printed today; the rest are geometry for labels and for phase 2 (Setu, 2026-12-08).
+      print_areas: p.print_areas || null, template: tpl, colors, sizes,
       variants: p.variants.map((v) => ({ id: v.id, color: colorOf(v), size: sizeOf(v), price: v.price })),
       fit: px ? fitFor(p, p.area, p.dpi, px) : null,
       floor: floor(p, []), current: current.find((c) => c.product === p.key) || null });

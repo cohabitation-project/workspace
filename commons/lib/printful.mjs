@@ -119,9 +119,19 @@ export async function products({ fresh = false } = {}) {
       const vp = (pf.variant_printfiles || []).find((x) => x.placements?.[placement]);
       const printfile = (pf.printfiles || []).find((x) => x.printfile_id === vp?.placements?.[placement]) || (pf.printfiles || [])[0];
       if (!printfile?.width || !printfile?.height) continue;
+      // EVERY print area the product offers, with its geometry — not only the one we print (Setu, 2026-12-08).
+      // An all-over tee (257/261) also has back and sleeve_left/sleeve_right; without this list the page can only
+      // show the front and let it look like the whole shirt. Only areas whose print file is known are listed.
+      // We still PRINT only `placement`; this is the honest map of what exists, for the page and for phase 2.
+      const print_areas = {};
+      for (const [k, label] of Object.entries(placements)) {
+        const vpk = (pf.variant_printfiles || []).find((x) => x.placements?.[k]);
+        const f = (pf.printfiles || []).find((x) => x.printfile_id === vpk?.placements?.[k]);
+        if (f?.width && f?.height) print_areas[k] = { label: label || k, area: { width: f.width, height: f.height }, dpi: Number(f.dpi) || 150 };
+      }
       out.push({ key, id: Number(id), title: p.product.title || p.product.model || key, image: p.product.image || null, currency: p.product.currency || 'USD',
         placement, placement_label: placements[placement] || placement, area: { width: printfile.width, height: printfile.height }, dpi: Number(printfile.dpi) || 150, variants,
-        base_from: Math.min(...variants.map((v) => v.price).filter((n) => n > 0)) });
+        print_areas, base_from: Math.min(...variants.map((v) => v.price).filter((n) => n > 0)) });
     } catch (e) { if (e?.status === 503) throw e; if (e?.transient) hiccup = true; /* a product Printful refuses is left out */ }
   }
   // A passing problem with nothing good to fall back on is a refusal, never an empty list: say "try again" and retry
