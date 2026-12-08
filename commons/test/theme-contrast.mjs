@@ -69,8 +69,8 @@ for (const name of ['navy', 'midnight']) {
   test(`${name} inactive organisation-page category pills meet WCAG AA`, () => {
     const { tokens: v } = pageTheme(name);
     assert.match(css, /\.mk-page\.mv-page\{[^}]*--mv-paper:var\(--panel,/);
-    const themePill = new RegExp(`\\.mk-page\\[data-mk=${name}\\] \\.mk-pagebody \\.mv-pill:not\\(\\[aria-current="page"\\]\\)\\{color:var\\(--ink\\)!important\\}`);
-    assert.match(css, themePill, `${name} inactive pills must use the theme's own --ink token`);
+    // 2026-12-08: one rule for every theme (the pill takes the theme's --panel and --ink), replacing per-theme overrides.
+    assert.match(css, /\.mk-pagebody \.mv-pill\{background:var\(--panel\);border-color:var\(--line\);color:var\(--ink\)!important\}/, `${name} inactive pills must use the theme's own --panel and --ink`);
     assert.ok(ratio(v.ink, v.panel) >= 4.5,
       `${v.ink} on ${v.panel} is ${ratio(v.ink, v.panel).toFixed(2)}:1; needs 4.5:1 (normal 12px text)`);
   });
