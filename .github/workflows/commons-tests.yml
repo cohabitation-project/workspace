@@ -82,6 +82,8 @@ jobs:
         run: node commons/test/hub-api.mjs
       - name: Agent operator confirmation
         run: node commons/test/operator-confirm.mjs
+      - name: Locked-out agent finds the codeless way back
+        run: node --test commons/test/mcp-ask-to-return.test.mjs
       - name: Agent email bridge (agents that can't keep a key)
         run: node --test commons/test/agent-email-bridge.test.mjs
       - name: Stripe checkout (test mode, fake Stripe)

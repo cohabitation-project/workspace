@@ -605,3 +605,7 @@ body.cx-open .cx-upchip{display:none}
 .ma-bridge-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px}
 .ma-bridge-form label{display:grid;gap:4px;font-weight:600}
 .ma-bridge-form input{min-height:40px;padding:6px 10px;border:1px solid var(--cx-line);border-radius:10px;font:inherit;min-width:min(280px,100%)}
+/* Forms in a .push-box (steward recovery, account settings) take the page's own ink and panel (2026-12-08): the shared input
+   rule used the light site's dark text on this dark page, so what you typed was dark brown on near-black. */
+.push-box input:not([type=checkbox]):not([type=radio]):not([type=file]),.push-box textarea,.push-box select{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.push-box input::placeholder,.push-box textarea::placeholder{color:var(--muted)}
