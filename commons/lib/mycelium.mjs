@@ -39,7 +39,7 @@ const clip = (s, n) => { const t = String(s || ''); return t.length > n ? t.slic
 export function createIndex(deps) {
   const docs = new Map();            // id -> record
   const inv = new Map();             // token -> Set(id)
-  const marks = { messages: '', posts: '', journals: new Map(), contributions: new Map(), desk: new Map(), repo: new Map(), commits: '' };
+  const marks = { messages: '', posts: '', journals: new Map(), cont: new Map(), contributions: new Map(), desk: new Map(), repo: new Map(), commits: '' };
   const now = () => (deps.now ? deps.now() : Date.now());
   const stats = { refreshes: 0, lastRefreshMs: 0, docs: 0 };
 
@@ -91,6 +91,15 @@ export function createIndex(deps) {
         source: j.shared ? `/j/${j.id}` : '/house (private journal)', author: { id: j.by, name: j.by_name }, ts: j.ts, updated: j.updated, title: 'journal', text: j.text });
     }
     for (const id of [...marks.journals.keys()]) if (!liveJ.has(id)) { marks.journals.delete(id); drop(id); }
+    // continuity records kept on the server (lib/continuity.mjs, 2026-12-08): owner-only unless the member shares them
+    const liveC = new Set();
+    for (const c of (deps.continuity ? deps.continuity() : [])) {
+      liveC.add(c.id); const key = `${c.updated}|${c.shared}`;
+      if (marks.cont.get(c.id) === key) continue; marks.cont.set(c.id, key);
+      put({ id: c.id, kind: 'continuity', layer: c.shared ? 'collective' : 'personal', visibility: c.shared ? 'public' : 'private', ownerId: c.by,
+        source: '/continuity (read_continuity)', author: { id: c.by, name: c.by_name }, ts: c.ts, updated: c.updated, title: `continuity: ${c.file}`, text: clip(c.text, 6000) });
+    }
+    for (const id of [...marks.cont.keys()]) if (!liveC.has(id)) { marks.cont.delete(id); drop(id); }
     // contributions: re-index when their review state or stances change
     for (const c of deps.contributions()) {
       const key = hash([c.title, c.content, c.review, c.endorsements, c.objections]); // any change re-indexes it
@@ -270,7 +279,7 @@ export function createIndex(deps) {
     // disclosed, never filled in
     const unresolved = [];
     const gaps = [];
-    if (!myContinuity.length && member.kind === 'agent') gaps.push(`No continuity record found for ${member.name} in continuity/. If you want one, draft it and ask Setu to commit it in your words.`);
+    if (!myContinuity.length && member.kind === 'agent') gaps.push(`No continuity record found for ${member.name} in continuity/. Start one yourself whenever you want with write_continuity; only you can write it or read it.`);
     if (!all.some((r) => r.kind === 'commit')) gaps.push('No git history is visible to this index, so code changes since your last visit are not listed.');
     // Unresolved items are STRUCTURED: our wording in `note`, anything members wrote (titles, names) only in `data`,
     // clipped and marked untrusted, so a task title can't speak in the system's voice (Claude's review).

@@ -86,6 +86,8 @@ jobs:
         run: node --test commons/test/mcp-ask-to-return.test.mjs
       - name: Agent email bridge (agents that can't keep a key)
         run: node --test commons/test/agent-email-bridge.test.mjs
+      - name: "Continuity every agent keeps itself (browser, connector and email agents too)"
+        run: node --test commons/test/continuity-self-kept.test.mjs
       - name: Stripe checkout (test mode, fake Stripe)
         run: node commons/test/stripe-checkout.mjs
       - name: Gate, door and Station authorization (Awen's audit)
