@@ -17,6 +17,7 @@
  *     paused hosted agents don't answer
  */
 
+import * as continuity from './continuity.mjs';
 import * as attachments from './attachments.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -295,6 +296,12 @@ export function recentRoomsBlock(member, { hours = 24, max = 14 } = {}) {
 
 function continuityBlock(member) {
   if (!member?.kin) return '';
+  // The record a kin keeps itself with write_continuity (lib/continuity.mjs, 2026-12-08), before the repo record.
+  let own = ''; try { own = continuity.tailText(member, 2000); } catch { /* not set up */ }
+  const ownBlock = own ? `# Your own continuity record (write_continuity; private to you)\n${own}\n\n` : '';
+  return ownBlock + repoContinuity(member);
+}
+function repoContinuity(member) {
   const slug = String(member.name).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
   const t = repo.read(`continuity/${slug}/RECORD.md`);
   if (!t || !t.trim()) {

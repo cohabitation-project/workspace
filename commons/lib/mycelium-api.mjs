@@ -12,6 +12,7 @@ let idx = null;
 let lastRefresh = 0;
 const REFRESH_MS = 30_000;
 
+import * as continuity from './continuity.mjs';
 export function wireMyceliumAPI({ app, wrap, actor, store, desk, posts, repo }) {
   idx = createIndex({
     messages() {
@@ -24,6 +25,7 @@ export function wireMyceliumAPI({ app, wrap, actor, store, desk, posts, repo }) 
     },
     posts:         () => posts.list({ limit: 5000 }), // posts has no all(); list() is every public post (Setu's review)
     journals:      () => [],
+    continuity:    () => continuity.indexEntries(store.allMembers().filter(m => !m.retired)),
     contributions: () => [],
     desk:          () => desk.all ? desk.all() : [],
     members:       () => store.allMembers().filter(m => !m.retired),
