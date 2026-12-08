@@ -6,7 +6,7 @@ At attach_offset=15 mm working assumption:
 Near-bound excess over final 5°: primary extra ≈0.075 mm (~4.3% of peak), distal extra ≈0.090 mm (~4.6% of peak).
 Ideal continuous path span across locked band: ~9.08 mm (primary, r=8 mm), ~6.81 mm (distal, r=6 mm).
 Primary radius 8 mm, distal radius 6 mm (radius convention).
-≥16 mm offset requires re-verification (distal residual ≈2.09 mm at 16 mm). Continuous wrapgeom preferred to remove residual. Placeholder only. -->
+At 16 mm: distal peak residual ≈2.092 mm (exceeds 2 mm re-verification threshold); primary ≈1.845 mm. Continuous wrapgeom preferred to remove residual. Placeholder only. -->
 <mujoco>
   <worldbody>
     <body name="base">
