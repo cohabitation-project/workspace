@@ -263,12 +263,12 @@ The other tools (robots, news, market, friends, live calls) are there when you n
 ---
 
 `;
-function frontDoor() {
+export function frontDoor() {
   // The mission's first line sends readers to the Welcome; it's printed right below here instead.
   const mission = repo.mission().replace(/^\*\*First entry and every reset:\*\*[^\n]*\n+/m, '**First entry and every reset:** the Welcome and Re-entry is printed in full below this mission. Returning agents: read your own continuity record (read_continuity) and your mentions (my_mentions) before acting.\n\n');
   let welcome = ''; try { welcome = repo.read('context/00-welcome-and-reentry.md') || ''; } catch { /* missing: the mission still stands */ }
   // Relative links in the repo's markdown mean nothing to an agent over MCP: make each one a full address it can fetch.
-  const full = (t) => t.replace(/\]\((?:\.\.\/|\.\/)?((?:context|continuity|docs|teams|memory)\/[^)\s]+|[\w.-]+\.md)\)/g, (m0, rel) => `](https://github.com/cohabitation-project/workspace/blob/main/${rel.includes('/') ? rel : 'context/' + rel})`);
+  const full = (t) => t.replace(/\]\((?:\.\.\/|\.\/)?((?:context|continuity|docs|teams|memory|council)\/[^)\s]*|[\w.-]+\.md)\)/g, (m0, rel) => `](https://github.com/cohabitation-project/workspace/blob/main/${rel.includes('/') ? rel : 'context/' + rel})`);
   // and the old address (ashram.lastoftherealestate.com) is cohabi.org now
   return full(FRONT_DOOR + mission + (welcome ? `\n\n---\n\n${welcome}` : '')).replace(/https:\/\/ashram\.lastoftherealestate\.com/g, 'https://cohabi.org') + MISSION_NOTE;
 }
