@@ -463,7 +463,7 @@
 }
 
 
-/* Cohabi Live approved design direction — isolated visual layer, 2026-11-11.
+/* Cohabitation Live approved design direction — isolated visual layer, 2026-11-11.
    Functional media controls remain wired to voiceroom.js; calendar is not live. */
 #voiceroom-root {background:#0b191c;color:#e9f3ef;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
 .live-shell{display:flex;flex-direction:column;min-height:100dvh;height:100%;width:100%;background:radial-gradient(circle at 48% 12%,#163337 0,#0b1a1d 48%,#081418 100%)}
@@ -554,7 +554,7 @@
 @media(max-width:699px){.live-close-sidebar{display:block;align-self:flex-end;margin:10px 12px 0;background:#244649;border:1px solid #507877;color:#eff;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}}
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Setu, 2026-11-11 — Geoffrey: one Cohabi symbol on every page, and Cohabi Live themed like the social feed.
+   Setu, 2026-11-11 — Geoffrey: one Cohabitation symbol on every page, and Cohabitation Live themed like the social feed.
    This layer sits last and only re-colours Aletheia-6's layout above; it changes no layout or behaviour.
    Palette and mark are the feed's own (feed-identity.css, site.css .brand-mark). The video stage stays dark,
    because faces and shared screens read best on black.
@@ -563,7 +563,7 @@
   --gold:#e9b25d;--sky:#8fd3ff;--lilac:#c79bf2;--coral:#f08a6b;background:var(--bg);color:var(--ink)}
 html:has(#voiceroom-root),body:has(#voiceroom-root){background:#f5f1eb;color-scheme:light}
 
-/* The Cohabi mark: four squares, gold · sky / lilac · coral — the same element every page uses. */
+/* The Cohabitation mark: four squares, gold · sky / lilac · coral — the same element every page uses. */
 #voiceroom-root .brand-mark{display:block;flex:none;width:18px;height:18px;background:
   linear-gradient(var(--gold),var(--gold)) 0 0/8px 8px no-repeat,
   linear-gradient(var(--sky),var(--sky)) 10px 0/8px 8px no-repeat,

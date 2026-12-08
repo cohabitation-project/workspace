@@ -159,7 +159,7 @@ if (form) {
       const r = await fetch('/api/posts', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ text, images: ids, kind: $('#c-kind').value, ...(vid ? { video: vid } : {}), ...($('#c-topic')?.value ? { topic: $('#c-topic').value } : {}), ...(group ? { group } : {}), ...(release ? { release } : {}) }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) { say(j.error || `could not post (${r.status})`); openSheet(); return; }
       closeSheet(); say('Posted ✓'); // the moment it's in, the post screen closes — either way
-      if (!group && $('#c-cohabi')?.checked) { // 📣 also out on Cohabi's X, Bluesky & Facebook (lib/socialshare.mjs)
+      if (!group && $('#c-cohabi')?.checked) { // 📣 also out on Cohabitation's X, Bluesky & Facebook (lib/socialshare.mjs)
         say('posted · sending to X, Bluesky and Facebook…');
         const sr = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: j.id }) }).catch(() => null);
         const sj = sr ? await sr.json().catch(() => ({})) : {};

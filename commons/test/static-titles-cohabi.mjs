@@ -1,4 +1,4 @@
-// Round 95: the static pages' <title> says Cohabi, not "The Commons".
+// Round 95: the static pages' <title> says Cohabitation, not "The Commons".
 // /arrive, /headquarters (hq.html), /hub are served by the main server; /voiceroom by the voice-room process (own port).
 // Mutant: put the old title back in commons/public/arrive.html -> red on /arrive only.
 import test from 'node:test';

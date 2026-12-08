@@ -67,14 +67,14 @@ export function setGrant(member, target, on, extra = null) {
   return { ok: true, grants: listGrants() };
 }
 
-/** An entry given by a Cohabi Live invitation lasts as long as that invitation (Claude and Ash's review, 2026-11-13:
+/** An entry given by a Cohabitation Live invitation lasts as long as that invitation (Claude and Ash's review, 2026-11-13:
  *  "nothing revokes it when the invite expires or the meeting ends"). Removes the grant only if it is still the one
  *  that invitation made; an entry a member gave separately on /station is never touched. Logged and announced. */
-export function endInviteGrant(targetId, inviteId, why = 'its Cohabi Live invitation ended') {
+export function endInviteGrant(targetId, inviteId, why = 'its Cohabitation Live invitation ended') {
   const g = grants[targetId];
   if (!g || !g.invite || g.invite !== inviteId) return false;
   delete grants[targetId]; saveGrants();
-  log({ type: 'grant', member: targetId, name: g.name, on: false, by: 'Cohabi Live', why });
+  log({ type: 'grant', member: targetId, name: g.name, on: false, by: 'Cohabitation Live', why });
   for (const ws of sockets) if (ws.memberId === targetId) { try { ws.close(4403, 'grant ended'); } catch { /* gone */ } }
   broadcast({ type: 'state', ...getState() });
   return true;

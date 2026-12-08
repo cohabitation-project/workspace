@@ -3,15 +3,15 @@
  * even if we just use Buffer free for now, we need to get on that pretty soon").
  *
  * Decision (Setu, 2026-11-14, recorded in council/decisions.md): phase 1 is Buffer's free plan and its API, posting to
- * COHABI'S OWN channels (the cooperative's accounts). Buffer's free API key is for the account owner's own channels, so
+ * COHABITATION'S OWN channels (the cooperative's accounts). Buffer's free API key is for the account owner's own channels, so
  * it can't post to each member's personal accounts. Phase 2, for members' own networks from their feed, is Postiz
  * self-hosted (Ash's recommendation), once the entity exists for the networks' developer approvals.
  *
  * How phase 1 works: a member asks to share one of their posts; a steward approves; it goes out on every connected
- * Cohabi channel, credited to the member with a link back. Nothing is shared without the author asking.
+ * Cohabitation channel, credited to the member with a link back. Nothing is shared without the author asking.
  *
  * 2026-11-14 (Geoffrey): "switch it to share now". Posts go out at once (Buffer mode shareNow), not into Buffer's
- * weekly queue. A steward sharing their own post needs no second yes: stewards already run Cohabi's accounts.
+ * weekly queue. A steward sharing their own post needs no second yes: stewards already run Cohabitation's accounts.
  * BUFFER_MODE=addToQueue on the server puts the queue back.
  */
 import fs from 'node:fs';
@@ -36,11 +36,11 @@ export function init(dataDir) { const d = path.join(dataDir, 'social'); fs.mkdir
   let changed = false; for (const q of queue) if (q.status === 'processing') { q.status = 'unknown'; changed = true; } if (changed) save(); }
 const save = () => { const t = FILE + '.tmp'; fs.writeFileSync(t, JSON.stringify(queue, null, 1), { mode: 0o600 }); fs.renameSync(t, FILE); };
 
-export const status = () => ({ provider: 'buffer', phase: 1, connected: connected(), channels: channels().length, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabi's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Members' own accounts come with Postiz in phase 2." });
+export const status = () => ({ provider: 'buffer', phase: 1, connected: connected(), channels: channels().length, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabitation's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Members' own accounts come with Postiz in phase 2." });
 
 const imgUrl = (im, base) => { if (!im) return null; const u = typeof im === 'string' ? `/images/${im}` : (im.url || (im.id ? `/images/${im.id}` : '')); return u ? (/^https?:/.test(u) ? u : base + u) : null; };
 
-/** The author asks for one of their own feed posts to be shared on Cohabi's channels. */
+/** The author asks for one of their own feed posts to be shared on Cohabitation's channels. */
 export function request(member, postId, base) {
   if (!member) fail(401, 'sign in first');
   const p = posts.get(postId); if (!p) fail(404, 'no such post');
@@ -48,7 +48,7 @@ export function request(member, postId, base) {
   if (queue.some((q) => q.post === p.id && !['declined', 'failed'].includes(q.status))) fail(409, 'already shared, or already asked');
   // The link goes to the post itself (Geoffrey, 2026-12-08: "the link is to my profile not to the video or content I'm
   // posting"), and the post's own video or pictures go with it, so people see the work where it's shared.
-  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabi ${base}/p/${p.id}`;
+  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${base}/p/${p.id}`;
   const v = p.video ? videos.get(p.video) : null;
   const video = v && v.ready && !v.failed ? base + v.url : null;
   const pics = video ? [] : (p.images || []).slice(0, 4).map((im) => imgUrl(im, base)).filter(Boolean);
@@ -72,7 +72,7 @@ export async function share(member, postId, base, { onPending = null, fetchImpl 
   return q;
 }
 
-/** A steward approves: the post goes out on every connected Cohabi channel (at once, unless BUFFER_MODE says queue). */
+/** A steward approves: the post goes out on every connected Cohabitation channel (at once, unless BUFFER_MODE says queue). */
 export async function approve(member, id, { fetchImpl = fetch } = {}) {
   if (!isSteward(member)) fail(403, 'stewards only');
   const q = queue.find((x) => x.id === id); if (!q) fail(404, 'no such request'); if (q.status !== 'pending') fail(409, `already ${q.status}`);

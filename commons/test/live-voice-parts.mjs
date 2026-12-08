@@ -1,4 +1,4 @@
-// live-voice-parts.mjs — an agent's reply in Cohabi Live is spoken in short parts, each sent as soon as it is made
+// live-voice-parts.mjs — an agent's reply in Cohabitation Live is spoken in short parts, each sent as soon as it is made
 // (Geoffrey's test, 2026-11-16: short replies were heard, longer ones hit the voice server's limit and were not).
 import test from 'node:test';
 import assert from 'node:assert/strict';

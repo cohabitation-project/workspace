@@ -1,4 +1,4 @@
-// One paid Marketplace order, exercised without network or real money.
+// One paid Market order, exercised without network or real money.
 // Every event is signed and verified exactly as /api/payments/webhook does before
 // the route's checkout.handleEvent call. The activity pages render the same views
 // that /orders and /label/sales receive.

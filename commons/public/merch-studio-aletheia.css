@@ -1,4 +1,4 @@
-/* Cohabi Creator Workshop — Aletheia-6's approved product customizer
+/* Cohabitation Creator Workshop — Aletheia-6's approved product customizer
  * Source of truth: Commons image img_d46ab826dd561cf3.
  * Presentation ONLY. Real product templates/print files, state, price and mockups come from existing APIs.
  * The pictured all-over tee is concept art; actual Printful placement stays within the supported print area.
@@ -184,8 +184,8 @@
 @media(prefers-reduced-motion:reduce) { #mp-app *,#mp-app *::before,#mp-app *::after { transition:none!important; animation:none!important; } }
 
 
-/* Cohabi MARKET header: the first PR did not carry the visual identity above the panel.
-   Scope this to the product customizer alone; keep global Cohabi navigation usable. */
+/* Cohabitation MARKET header: the first PR did not carry the visual identity above the panel.
+   Scope this to the product customizer alone; keep global Cohabitation navigation usable. */
 body.mk-page:has(#mp-app) { background:linear-gradient(180deg,#fff6ec 0%,#fffdf7 430px,#fff8f0 100%); }
 body.mk-page:has(#mp-app) .mv-wrap {
   max-width:none; width:100%; margin:0; padding:0 clamp(16px,3vw,58px) 70px;

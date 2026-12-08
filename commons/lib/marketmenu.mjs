@@ -1,6 +1,6 @@
-// marketmenu.mjs — the one "Cohabi Marketplace ▾" dropdown (Geoffrey, 2026-11-13: "Pages should really just be a drop
+// marketmenu.mjs — the one "Cohabitation Market ▾" dropdown (Geoffrey, 2026-11-13: "Pages should really just be a drop
 // down out of marketplace… that same drop down should be… when your profile, so it's identical").
-// The social app menu and the COHABI ▾ menu on Commons/profile pages both call marketMenu(me), so they can't drift.
+// The social app menu and the COHABITATION ▾ menu on Commons/profile pages both call marketMenu(me), so they can't drift.
 import { esc } from '../public/md.js';
 import * as orgpages from './orgpages.mjs';
 
@@ -24,6 +24,6 @@ function yourPages(me, pages) {
 }
 export function marketMenu(me) {
   const pages = pagesOf(me);
-  return `<details class="cm-sub mk-sub"><summary>🛍 Marketplace ▾</summary><a href="/label">Browse the marketplace</a>${me ? '<a href="/label/new">＋ List something</a><a href="/label/mine">Your listings</a><a href="/orders">Your orders</a><a href="/label/sales">Your sales</a>' : ''}${yourPages(me, pages)}</details>`;
+  return `<details class="cm-sub mk-sub"><summary>🛍 Market ▾</summary><a href="/label">Browse the marketplace</a>${me ? '<a href="/label/new">＋ List something</a><a href="/label/mine">Your listings</a><a href="/orders">Your orders</a><a href="/label/sales">Your sales</a>' : ''}${yourPages(me, pages)}</details>`;
 }
 

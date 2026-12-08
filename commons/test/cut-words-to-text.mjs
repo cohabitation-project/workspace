@@ -8,7 +8,7 @@ const textElement = (overrides = {}) => ({
   startTime: 120_000,
   duration: 240_000,
   params: {
-    content: "Hello Cohabi",
+    content: "Hello Cohabitation",
     fontSize: 42,
     color: "white",
     "transform.positionX": 24,
@@ -27,7 +27,7 @@ test("maps Words text elements to text effects with tick-derived on-screen enabl
   ]));
   assert.deepEqual(effects, [
     { id: "text", params: {
-      text: "Hello Cohabi", x: 24, y: 36, fontSize: 42, color: "white", enable: "between(t,1,3)",
+      text: "Hello Cohabitation", x: 24, y: 36, fontSize: 42, color: "white", enable: "between(t,1,3)",
     } },
     { id: "text", params: {
       text: "Next", x: 0, y: 0, fontSize: 20, color: "#fff", enable: "between(t,4.5,5)",

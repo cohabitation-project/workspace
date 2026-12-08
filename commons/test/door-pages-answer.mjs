@@ -1,4 +1,4 @@
-// Round 99 Kimi — the door pages answer with one Cohabi title, in and out.
+// Round 99 Kimi — the door pages answer with one Cohabitation title, in and out.
 // Isolated loopback server and a temporary human fixture; no production data.
 import test from 'node:test';
 import assert from 'node:assert/strict';

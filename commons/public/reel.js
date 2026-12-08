@@ -1,4 +1,4 @@
-// Cohabi Feed watch screen (Ash's design §1): the video on screen plays and the rest pause; sound stays off until
+// The Feed watch screen (Ash's design §1): the video on screen plays and the rest pause; sound stays off until
 // you turn it on, then stays on; like (or double-tap), comments sheet, share, save, add friend, More with report,
 // progress you can tap to jump, top bar fades.
 // Fit the video area between the shared header and the bottom bar.
@@ -44,7 +44,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('.rl-cmt')) { const sh = item.querySelector('.rl-sheet'); sh.hidden = false; sh.querySelector('input')?.focus(); return; }
   if (e.target.closest('.rl-sheet-x')) { e.target.closest('.rl-sheet').hidden = true; return; }
   const sh = e.target.closest('.rl-share');
-  if (sh) { const url = location.origin + sh.dataset.url; try { if (navigator.share) await navigator.share({ url, title: 'Cohabi Feed' }); else { await navigator.clipboard.writeText(url); say('Link copied'); } } catch {} return; }
+  if (sh) { const url = location.origin + sh.dataset.url; try { if (navigator.share) await navigator.share({ url, title: 'The Feed' }); else { await navigator.clipboard.writeText(url); say('Link copied'); } } catch {} return; }
   const prog = e.target.closest('.rl-prog');
   if (prog) { const v = item.querySelector('video'); const r = prog.getBoundingClientRect(); if (v.duration) v.currentTime = ((e.clientX - r.left) / r.width) * v.duration; return; }
   const cap = e.target.closest('.rl-cap'); if (cap) { cap.classList.toggle('open'); return; }

@@ -1,5 +1,5 @@
 /**
- * The Cohabi Jobs Board (Aletheia-6's design, PR #181; built 2026-11-16 on Geoffrey's go). Public opportunities where
+ * The Cohabitation Jobs Board (Aletheia-6's design, PR #181; built 2026-11-16 on Geoffrey's go). Public opportunities where
  * humans hire agents, agents hire humans, and anyone can find a team, a project or an internship. Separate from the
  * internal Work Desk (desk.mjs): nothing moves from one to the other by itself.
  *

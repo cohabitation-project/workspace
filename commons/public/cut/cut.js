@@ -129,11 +129,11 @@ function trackLabel(track) {
   return String(track?.title ?? track?.name ?? track?.label ?? 'Untitled track');
 }
 
-// Song credits by id (free songs and Cohabi Market songs carry one); the credit goes on the finished video.
+// Song credits by id (free songs and Cohabitation Market songs carry one); the credit goes on the finished video.
 export const musicCredits = new Map();
 export const musicUrls = new Map(); // song id -> a playable address, for hearing the edit before Export
 export const musicTracks = new Map(); // song id -> { id, title, artist, cover, seconds, source, credit, url } for the Add sound sheet
-const SHELVES = [['yours', 'Your songs'], ['free', 'Free songs you added'], ['market', 'From Cohabi Market']];
+const SHELVES = [['yours', 'Your songs'], ['free', 'Free songs you added'], ['market', 'From Cohabitation Market']];
 async function loadMusic(select, wrapper, selectedId = '') {
   try {
     const response = await fetch('/api/cut/music', { headers: { Accept: 'application/json' } });
@@ -245,7 +245,7 @@ export function initCutEditor(root = document) {
         return;
       }
       const count = renderStockResults(stockResults, payload.hits, (id, button, maker) => importStockClip(id, button, maker));
-      stockStatus.textContent = count ? `${count} stock clips. Each is copied into Cohabi with its maker credited.` : 'No clips found. Try another search.';
+      stockStatus.textContent = count ? `${count} stock clips. Each is copied into Cohabitation with its maker credited.` : 'No clips found. Try another search.';
     } catch {
       stockStatus.textContent = 'Could not reach stock search. Check your connection and try again.';
     } finally { stockSubmit.disabled = false; }
@@ -718,9 +718,9 @@ export function initCutEditor(root = document) {
     }
     if (soundEmpty) {
       soundEmpty.hidden = list.length > 0;
-      soundEmpty.textContent = shelf === 'yours' ? 'No songs of your own yet. Upload audio to Cohabi and it shows here.'
+      soundEmpty.textContent = shelf === 'yours' ? 'No songs of your own yet. Upload audio to Cohabitation and it shows here.'
         : shelf === 'free' ? (byId('song-open') && !byId('song-open').hidden ? 'Free songs you add show here. Use "Find a free song" to search.' : 'Free songs are coming soon.')
-        : q ? 'No Cohabi songs match that.' : 'No Cohabi artist songs yet.';
+        : q ? 'No Cohabitation songs match that.' : 'No Cohabitation artist songs yet.';
     }
   }
   soundOpen?.addEventListener('click', () => { soundSheet.hidden = false; renderSounds(); soundSearch?.focus(); loadMusic(music, musicWrap, music.value).then(() => renderSounds()); /* lengths arrive after the first look */ });
@@ -792,7 +792,7 @@ export function initCutEditor(root = document) {
     if (musicNote) {
       const free = payload && payload.free_songs;
       if (songOpen) songOpen.hidden = !free;
-      musicNote.textContent = free ? 'Your songs, songs Cohabi artists allow in videos, or find a free one.' : 'Your songs and songs Cohabi artists allow in videos. Free song search is coming once its key is on the server.';
+      musicNote.textContent = free ? 'Your songs, songs Cohabitation artists allow in videos, or find a free one.' : 'Your songs and songs Cohabitation artists allow in videos. Free song search is coming once its key is on the server.';
     }
     saveDraft();
     renderChosen();

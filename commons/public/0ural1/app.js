@@ -182,7 +182,7 @@ if (main && view && audio) {
   const V = {
     discover() {
       const recent = cat.slice(0, 8); const allId = reg(ALL, 'Everything');
-      return `<section class="ou-hero">${cover((cat[0] || {}).art, 'ou-herobg')}<div class="ou-herotext"><span class="ou-kicker">0ural1 · our all</span><h1>Every song from Cohabi's artists.</h1><p>${ALL.length} songs, ${cat.length} albums, ${ARTISTS.length} artists. Free to listen.</p>
+      return `<section class="ou-hero">${cover((cat[0] || {}).art, 'ou-herobg')}<div class="ou-herotext"><span class="ou-kicker">0ural1 · our all</span><h1>Every song from Cohabitation's artists.</h1><p>${ALL.length} songs, ${cat.length} albums, ${ARTISTS.length} artists. Free to listen.</p>
         <div class="ou-actions"><button type="button" class="ou-btn" data-ctx="${allId}" data-mode="through">${ICON.play} Play all</button><button type="button" class="ou-btn light" data-ctx="${allId}" data-mode="random">${ICON.shuffle} Shuffle every artist</button><a class="ou-btn ghost light" href="#/mix">Build a mix</a></div></div></section>
         <div class="ou-chips" role="list">${ARTISTS.map((a) => `<a role="listitem" class="ou-chip" href="#/artist/${encodeURIComponent(a.name)}">${h(a.name)}</a>`).join('')}<a class="ou-chip" href="#/liked">♥ Liked</a><a class="ou-chip" href="#/playlists">Your playlists</a></div>
         ${row('Recently added', recent.map(albumCard).join(''), '<a href="#/albums">See all</a>')}

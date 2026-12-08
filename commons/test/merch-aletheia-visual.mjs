@@ -46,10 +46,10 @@ const html=`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta nam
 <link rel="stylesheet" href="/static/market.css"><link rel="stylesheet" href="/static/merch-studio-aletheia.css">
 <style>body{margin:0;font:15px/1.5 system-ui}button,input{font:inherit} .mk-page{min-height:100vh} .mv-wrap{margin:0 auto} .mv-search{display:flex;gap:10px} .mv-search input{flex:1} .mk-searchbar .btn{padding:9px 22px}</style>
 </head><body class="mk-page mv-page" data-mk="home"><div class="mv-wrap">
-<p class="mv-eyebrow">Cohabi Market</p>
-<nav class="mv-pills"><a class="mv-pill" href="#" aria-current="page">Marketplace</a><a class="mv-pill" href="#">Music</a><a class="mv-pill" href="#">Arts & Crafts</a><a class="mv-pill" href="#">Creator Studio</a></nav>
+<p class="mv-eyebrow">Cohabitation Market</p>
+<nav class="mv-pills"><a class="mv-pill" href="#" aria-current="page">Market</a><a class="mv-pill" href="#">Music</a><a class="mv-pill" href="#">Arts & Crafts</a><a class="mv-pill" href="#">Creator Studio</a></nav>
 <form class="mk-searchbar mv-search"><input placeholder="Search music, art, crafts, services, makers..."><button type="button" class="btn">Search</button></form>
-<main class="mk-main mv-main"><p class="crumbs small">Marketplace / Spiral Sun / Products</p><h1 class="mk-formh">Put “Spiral Sun” on products</h1><p class="small muted">Select an item, adjust the design, inspect a Printful mockup, then approve. <strong>Fixture only: no real products or payments.</strong></p>
+<main class="mk-main mv-main"><p class="crumbs small">Market / Spiral Sun / Products</p><h1 class="mk-formh">Put “Spiral Sun” on products</h1><p class="small muted">Select an item, adjust the design, inspect a Printful mockup, then approve. <strong>Fixture only: no real products or payments.</strong></p>
 <div id="mp-app" class="mp-app" data-id="fixture-only">Loading...</div></main></div>
 <script src="/static/merch-panel-aletheia.js"></script></body></html>`;
 const server=createServer(async(req,res)=>{

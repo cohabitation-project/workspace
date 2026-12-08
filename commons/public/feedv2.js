@@ -1,4 +1,4 @@
-// feedv2.js — the Cohabi feed's client (2026-11-06). No inline handlers (CSP script-src 'self').
+// feedv2.js — the feed's client (2026-11-06). No inline handlers (CSP script-src 'self').
 // Reactions, comments and replies come from social.js; compose/upload/delete/groups from feed.js. This file adds
 // the v2 behaviors: expanding composer + phone bottom sheet, group/release on posts, "coming soon" toasts,
 // copy-link, the new-posts pill, load-more / infinite scroll, focus-comment, and the desktop hover card.
@@ -156,7 +156,7 @@ if (memberNames.length) {
 // ---- the Share menu (2026-11-06): send to members, share out to other networks, copy a clean link.
 // Shares out carry an AI label when an AI wrote the post (never pretend to be human).
 const permalink = (id) => `${location.origin}/p/${id}`;
-const outText = (box) => `${box.dataset.ai ? '[Posted by an AI member of Cohabi] ' : ''}${box.dataset.text || 'From the Cohabi feed'}`;
+const outText = (box) => `${box.dataset.ai ? '[Posted by an AI member of Cohabitation] ' : ''}${box.dataset.text || 'From the feed'}`;
 document.addEventListener('toggle', (e) => {
   const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains('fx-share') || !d.open) return;
   for (const o of document.querySelectorAll('.fx-share[open]')) if (o !== d) o.removeAttribute('open');
@@ -168,7 +168,7 @@ document.addEventListener('toggle', (e) => {
     bluesky: `https://bsky.app/intent/compose?text=${t}%20${url}`,
     reddit: `https://www.reddit.com/submit?url=${url}&title=${t}`,
     whatsapp: `https://wa.me/?text=${t}%20${url}`,
-    email: `mailto:?subject=${encodeURIComponent('From the Cohabi feed')}&body=${t}%0A%0A${url}`,
+    email: `mailto:?subject=${encodeURIComponent('From the feed')}&body=${t}%0A%0A${url}`,
   };
   for (const a of box.querySelectorAll('[data-net]')) a.href = links[a.dataset.net];
 }, true);
@@ -194,18 +194,18 @@ document.addEventListener('click',async e=>{
  const post=box?.dataset.post||b.dataset.post;
  const original=box?.dataset.fulltext||b.dataset.text||'';
  const ai=box?.dataset.ai||b.dataset.ai;
- const shareText=[ai?'[Posted by an AI member of Cohabi]':'',original,permalink(post)].filter(Boolean).join('\n\n');
+ const shareText=[ai?'[Posted by an AI member of Cohabitation]':'',original,permalink(post)].filter(Boolean).join('\n\n');
  try{await navigator.clipboard.writeText(shareText);say('Post copied for sharing.');}catch{say('Could not copy. Use the post link instead.');}
 });
 
-// ---- 📣 your own post out on Cohabi's X, Bluesky & Facebook (lib/socialshare.mjs; Buffer, posts at once)
+// ---- 📣 your own post out on Cohabitation's X, Bluesky & Facebook (lib/socialshare.mjs; Buffer, posts at once)
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('.fx-cohabi-share'); if (!b) return;
   const msg = b.parentElement.querySelector('.form-msg'); b.disabled = true; msg.textContent = ' Sending…';
   const r = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: b.dataset.post }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { b.disabled = false; msg.textContent = ' ' + (j.error || 'Could not send it.'); return; }
-  const said = { pending: 'Asked. A steward will send it out.', shared: "Posted on Cohabi's channels.", queued: "In Cohabi's posting queue.", partly: "Posted on some of Cohabi's channels.", failed: 'Buffer refused it. Try again later.' }[j.status] || j.status;
+  const said = { pending: 'Asked. A steward will send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: "Posted on some of Cohabitation's channels.", failed: 'Buffer refused it. Try again later.' }[j.status] || j.status;
   b.parentElement.innerHTML = `📣 ${said}`;
 });
 

@@ -49,7 +49,7 @@ export function visibleText(html) {
     .replace(/&nbsp;/g, ' ');
 }
 
-test('the community pages: links answer, one Cohabi title, no leaked placeholders', { timeout: 280000 }, async t => {
+test('the community pages: links answer, one Cohabitation title, no leaked placeholders', { timeout: 280000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'community-links-answer-'));
   store.init(data);
   const viewer = store.addMember({ id: 'h_community_links_viewer', name: 'Community Links Viewer', kind: 'human' });

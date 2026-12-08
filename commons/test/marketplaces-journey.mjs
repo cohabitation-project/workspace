@@ -1,4 +1,4 @@
-// A new member's first walk through the Marketplace, Store, Jobs, and own-account pages.
+// A new member's first walk through the Market, Store, Jobs, and own-account pages.
 // This is an HTTP integration test only: it creates one synthetic member in an isolated data directory,
 // posts one market listing and one job, and does not enable payments or use any real member data.
 import test from 'node:test';
@@ -64,9 +64,9 @@ test('a new member can walk through every marketplace surface', async () => {
 
     // 1. Start at the Market and confirm the creation door is present.
     const market = await request('/label', { member });
-    assert.equal(market.status, 200, 'the Marketplace home answers 200');
+    assert.equal(market.status, 200, 'the Market home answers 200');
     const marketHtml = await market.text();
-    assert.match(marketHtml, /href="\/label\/new(?:["?#]|$)/, 'the Marketplace links to /label/new');
+    assert.match(marketHtml, /href="\/label\/new(?:["?#]|$)/, 'the Market links to /label/new');
 
     // 2. Create through the same public listing API used by market-seller-edit.mjs.
     const title = 'Journey test — hand-drawn garden lamp';
@@ -79,7 +79,7 @@ test('a new member can walk through every marketplace surface', async () => {
         license: 'all-rights', rights: true,
       },
     });
-    assert.equal(created.r.status, 201, 'the member creates a Marketplace listing');
+    assert.equal(created.r.status, 201, 'the member creates a Market listing');
     assert.ok(created.data.id, 'the created listing has an id');
     const listingId = created.data.id;
 

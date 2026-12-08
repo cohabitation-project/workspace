@@ -1,5 +1,5 @@
 /**
- * livelink.mjs — the private wire between the Commons process and the Cohabi Live (voice room) process.
+ * livelink.mjs — the private wire between the Commons process and the Cohabitation Live (voice room) process.
  * Setu, 2026-11-11.
  *
  * Why it exists: the voice room runs as its own process (pm2 `voiceroom`, port 3201) and holds the live sockets;

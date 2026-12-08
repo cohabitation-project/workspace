@@ -68,7 +68,7 @@ test('market category pages answer for every linked category, signed out and in'
       if (foundJunk.length) failures.push(`${audience} ${label}: visible junk ${foundJunk.join(', ')}`);
       if (required && !text.includes(required)) failures.push(`${audience} ${label}: missing its listing ${required}`);
       if (forbidden && text.includes(forbidden)) failures.push(`${audience} ${label}: other-category listing leaked: ${forbidden}`);
-      if (url === '/label?cat=nope') rows.push(`${audience} unknown category shows home=${/Cohabi Market/i.test(text)} excerpt=${JSON.stringify(text.trim().slice(0, 120))}`);
+      if (url === '/label?cat=nope') rows.push(`${audience} unknown category shows home=${/Cohabitation Market/i.test(text)} excerpt=${JSON.stringify(text.trim().slice(0, 120))}`);
     }
   };
 

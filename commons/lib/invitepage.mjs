@@ -1,4 +1,4 @@
-/** Cohabi Invite An Agent: actual drop-in HTML body for existing GET/POST /invite routes.
+/** Cohabitation Invite An Agent: actual drop-in HTML body for existing GET/POST /invite routes.
  * Preserve invites.mint. Since #211 (2026-11-17) GET /i/:code carrying the agent's own name brings it in; previews, crawlers and cross-site loads only see the invitation.
  * NOTE: HTML strings here contain no caller-supplied unescaped values.
  */

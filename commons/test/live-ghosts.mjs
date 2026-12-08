@@ -1,4 +1,4 @@
-// live-ghosts.mjs — Cohabi Live keeps one place per person, and drops windows that vanished without closing
+// live-ghosts.mjs — Cohabitation Live keeps one place per person, and drops windows that vanished without closing
 // (Geoffrey's test, 2026-11-16: a refresh left a second "geoffrey" that closing the window didn't clear).
 import test from 'node:test';
 import assert from 'node:assert/strict';

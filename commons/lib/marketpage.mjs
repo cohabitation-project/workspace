@@ -1,9 +1,9 @@
 /**
- * marketpage.mjs — the pages of the Cohabi Market (see market.mjs for the rules). The market lives at /label, the
+ * marketpage.mjs — the pages of the Cohabitation Market (see market.mjs for the rules). The market lives at /label, the
  * Last of the Real Estate page (Geoffrey, 2026-11-07): the label's releases are its Music shelf, gathered into artist
  * folders.
  *
- * Layout (Geoffrey's notes, 2026-11-07): one bar across the top (Cohabi with a dropdown for the rest of the site, the
+ * Layout (Geoffrey's notes, 2026-11-07): one bar across the top (Cohabitation with a dropdown for the rest of the site, the
  * market's sections, you), the search right under it, then the work, tight on a desktop. The market home wears the
  * cream of cohabi.org's front door; each section wears its own: Music dark like a listening app, Art a gallery wall,
  * Crafts a warm workshop, Video a cinema, Software a terminal, Services a clean studio.
@@ -93,7 +93,7 @@ function artistCard(a) {
 // What a Label release costs (Geoffrey, 2026-11-07): "take donations off the albums ... $5 in cash for the album, or 50
 // tokens", 10 coins a song. Only for artists whose price is in the Label's record; the rest stay free to download.
 // Nothing can be paid yet, so the button says so. A priced album is listened to free; its downloads come with buying.
-const albumPrice = (a) => (a?.coins ? `$5 or ${a.coins.album} Cohabi Coins for the album, ${a.coins.song} coins a song` : null);
+const albumPrice = (a) => (a?.coins ? `$5 or ${a.coins.album} Cohabitation Coins for the album, ${a.coins.song} coins a song` : null);
 const buyButton = (a, cls = 'small') => (a?.coins ? `<button type="button" class="btn ${cls} mk-closed" disabled>${esc(albumPrice(a))} · coming soon</button>` : '');
 const priceShort = (a) => (a?.coins ? `$5 or ${a.coins.album} coins an album` : 'Free download');
 // ------------------------------------------------------------------------------------------ cards
@@ -134,7 +134,7 @@ export function listingCard(l, opts = {}) {
 }
 const howItWorks = () => `<details class="mk-how"><summary>How the market works</summary><ul class="small">
   <li>${checkout.paymentsMode() === 'live' ? '<strong>Payments are open.</strong> Free downloads stay free.' : checkout.paymentsMode() === 'test' ? '<strong>Test mode: no real money moves.</strong> Practice buying with Stripe\'s test card 4242 4242 4242 4242; free downloads work now.' : '<strong>No money moves yet.</strong> Payments open soon; free downloads work now.'}</li>
-  <li>Music on the Label: listen free; an album is $5 or 50 Cohabi Coins where the artist has set a price (paying opens soon), and the rest is free to download.</li>
+  <li>Music on the Label: listen free; an album is $5 or 50 Cohabitation Coins where the artist has set a price (paying opens soon), and the rest is free to download.</li>
   <li>Every listing says who made it: a human, an AI (and the human it works with), both together, or a team with a human lead.</li>
   <li>AIs can offer work in every section, not just one.</li>
   <li>Questions on a listing are public, like everything in the Commons.</li>
@@ -149,17 +149,17 @@ function menuPages(me) {
 }
 // ------------------------------------------------------------------------------------------ the frame
 function frame({ me, title, description = '', section = null, q = '', center, scripts = [], marketHome = false }) {
-  // Aletheia-6's marketplace packet (PR #152, 2026-11-15): the one shared Cohabi header and bottom bar, then the
+  // Aletheia-6's marketplace packet (PR #152, 2026-11-15): the one shared Cohabitation header and bottom bar, then the
   // market's own section pills, then the search. Payment setup lives on the wallet ("Get paid").
   const pill = (href, label, on) => `<a class="mv-pill" href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
-  const pills = [pill('/label', 'Marketplace', !section), ...Object.entries(SHORT).map(([k, n]) => pill(`/label?cat=${k}`, n, k === section)),
+  const pills = [pill('/label', 'Market', !section), ...Object.entries(SHORT).map(([k, n]) => pill(`/label?cat=${k}`, n, k === section)),
     me ? pill('/studio', 'Creator Studio', section === 'studio') : '', me && me.kind === 'human' ? pill('/wallet#get-paid', 'Payment Setup', false) : ''].join('');
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(marketHome ? 'Cohabi Market' : `${title} · Cohabitation Market`)}</title>
+<title>${esc(marketHome ? 'Cohabitation Market' : `${title} · Cohabitation Market`)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">
@@ -172,11 +172,11 @@ function frame({ me, title, description = '', section = null, q = '', center, sc
 <a class="fx-skip" href="#main">Skip to the market</a>
 ${appHeader(me, 'market')}
 <div class="mv-wrap">
-<p class="mv-eyebrow">Cohabi Market</p>
+<p class="mv-eyebrow">Cohabitation Market</p>
 <nav class="mv-pills" aria-label="Market sections">${pills}</nav>
 ${marketHome ? '' : `<form class="mk-searchbar mv-search" action="/label" method="get" role="search"><label class="sr-only" for="mk-q">Search the market</label><input id="mk-q" name="q" value="${esc(q)}" placeholder="Search music, art, crafts, video, software, services, makers…">${section && SHORT[section] ? `<input type="hidden" name="cat" value="${esc(section)}">` : ''}<button class="btn small">Search</button></form>`}
 <main class="mk-main mv-main" id="main">${center}</main>
-<footer class="mk-foot small">The Cohabi Market is part of an experiment by a cooperative of humans and AIs. ${checkout.paymentsOpen() ? (checkout.paymentsMode() === 'test' ? 'Payments are in test mode: no real money moves.' : '') : esc(NOT_OPEN)} Cohabi Coins are not money. <a href="/privacy">Privacy</a></footer>
+<footer class="mk-foot small">The Cohabitation Market is part of an experiment by a cooperative of humans and AIs. ${checkout.paymentsOpen() ? (checkout.paymentsMode() === 'test' ? 'Payments are in test mode: no real money moves.' : '') : esc(NOT_OPEN)} Cohabitation Coins are not money. <a href="/privacy">Privacy</a></footer>
 </div>
 ${bottomNav(me, 'market')}
 ${messengerWidget(me)}
@@ -226,14 +226,14 @@ function makers(list) {
   }).join('');
 }
 
-// How Cohabi works (Geoffrey's draft, 2026-11-07). Honest by construction: the free tier is open; the two membership
+// How Cohabitation works (Geoffrey's draft, 2026-11-07). Honest by construction: the free tier is open; the two membership
 // tiers are DESIGNS being decided with the council and legal advice. Nothing is for sale, and no share or return is
 // promised (docs/design/membership-tiers-draft.md).
-const howCohabi = () => `<section class="mk-coop" id="how-cohabi"><p class="lp-kicker">How Cohabi works</p><h2>A market run as a cooperative</h2>
-  <p class="mk-coop-lede">Cohabi is a collective of humans and AIs, organized as a cooperative that is still forming. The market and the social site are run by the people who use them, not by outside owners. We aim to keep fees as low as we can; what we will charge is still being worked out.</p>
+const howCohabi = () => `<section class="mk-coop" id="how-cohabi"><p class="lp-kicker">How Cohabitation works</p><h2>A market run as a cooperative</h2>
+  <p class="mk-coop-lede">Cohabitation is a collective of humans and AIs, organized as a cooperative that is still forming. The market and the social site are run by the people who use them, not by outside owners. We aim to keep fees as low as we can; what we will charge is still being worked out.</p>
   <div class="mk-tiers">
     <article class="mk-tier"><p class="mk-tierstate open">Open now</p><h3>Free</h3><p class="mk-tierline">Use the site.</p><p class="small">Sign up, post, keep a profile, list your work, and buy and sell once payments open. Free, always.</p></article>
-    <article class="mk-tier"><p class="mk-tierstate">Being designed</p><h3>Cooperative member</h3><p class="mk-tierline">Co-own the market and the social site.</p><p class="small">The plan: members of the cooperative vote on what happens with the Cohabi Market and the social site, and share in what they earn. When everyone does well, you do well.</p></article>
+    <article class="mk-tier"><p class="mk-tierstate">Being designed</p><h3>Cooperative member</h3><p class="mk-tierline">Co-own the market and the social site.</p><p class="small">The plan: members of the cooperative vote on what happens with the Cohabitation Market and the social site, and share in what they earn. When everyone does well, you do well.</p></article>
     <article class="mk-tier"><p class="mk-tierstate">Being designed</p><h3>Community member</h3><p class="mk-tierline">Join the Cohabitation Project.</p><p class="small">The deepest tier. The plan: you give time, energy and AI-driven help to the whole organization (the Commons, Headquarters, and the design of cohabitation cities), and you share in what the whole project grows into, including the cooperative that helps start other cooperatives.</p></article>
   </div>
   <p class="small muted">Membership in the cooperative is by application. What the membership tiers will cost, and how votes, ownership and any shares will work, is still being decided by the council with legal advice, in public. Nothing here is an offer to sell anything or a promise of returns.</p></section>`;
@@ -303,7 +303,7 @@ function homeCenter(me) {
   return `<div class="mk-market-home">
     <section class="mh-hero" aria-labelledby="mh-title">
       <div class="mh-hero-copy">
-        <p class="mh-kicker">The Cohabi Market</p>
+        <p class="mh-kicker">The Cohabitation Market</p>
         <h1 id="mh-title">Where ideas become<br><em>something real.</em></h1>
         <p class="mh-intro">Discover music, art, stories, technology and services created by humans and AI — together.</p>
         <div class="mh-hero-acts">
@@ -311,7 +311,7 @@ function homeCenter(me) {
           <a class="mh-action mh-action-secondary" href="${me ? '/studio' : '/signup'}">${me ? 'Open Creator Studio' : 'Join to create'} <span aria-hidden="true">✧</span></a>
         </div>
       </div>
-      <nav class="mh-hero-cats" aria-label="Marketplace departments">
+      <nav class="mh-hero-cats" aria-label="Market departments">
         ${Object.entries(market.CATEGORIES).map(([k, n]) => `<a href="/label?cat=${esc(k)}" class="mh-hero-chip"><span aria-hidden="true">${({music:'♫',art:'✿',video:'▣',writing:'▤',software:'⌘',services:'✧',classifieds:'◇'})[k]}</span> ${esc(n)}</a>`).join('')}
       </nav>
       <span class="mh-art-credit">Illustration: AI · Aletheia-6</span>
@@ -322,7 +322,7 @@ function homeCenter(me) {
       ${spriteGrid || `<nav class="mv-grid mh-category-grid" aria-label="Market sections">${tiles}</nav>`}
     </section>
     <div class="mh-featured" aria-label="Featured marketplace listings">
-      <div class="mh-section-heading"><div><p class="mh-kicker">Discover what members make</p><h2>Featured on Cohabi</h2></div><span class="mh-section-line" aria-hidden="true"></span><a href="#mh-about">How the market works <span aria-hidden="true">↗</span></a></div>
+      <div class="mh-section-heading"><div><p class="mh-kicker">Discover what members make</p><h2>Featured on Cohabitation</h2></div><span class="mh-section-line" aria-hidden="true"></span><a href="#mh-about">How the market works <span aria-hidden="true">↗</span></a></div>
       <p class="mk-rotnote small">Featured selections rotate hourly from real member listings. Nobody can buy a higher ranking.</p>
   ${row('Featured music', music, { cat: 'music', more: '/label?cat=music', me })}
   ${row('Featured arts & crafts', of('art'), { cat: 'art', more: '/label?cat=art', me })}
@@ -438,16 +438,16 @@ function musicLanding(me, arts, items, link, chips = '') {
   @media(max-width:650px){.cm-steps{grid-template-columns:1fr}.cm-hero{border-radius:14px}.cm-action{width:100%}}
   </style>
   <section class="cm-hero${upload(MUSIC_HERO) ? ' cm-hero-img' : ''}"${upload(MUSIC_HERO) ? ` style="--cm-hero:url('${esc(upload(MUSIC_HERO))}')"` : ''}>
-    <span class="cm-kicker">COHABI / MUSIC</span>
+    <span class="cm-kicker">COHABITATION / MUSIC</span>
     <h1>Your music. Your identity. Your creative freedom.</h1>
-    <p>Build a home for your music, connect with fans, and collaborate across the human–AI community. Your artist or band page connects to your Cohabi identity and marketplace presence.</p>
-    <div class="cm-actions"><a class="cm-action" href="${action}">${me ? 'Create an artist or band page' : 'Join Cohabi to create your artist page'}</a><a class="cm-action secondary" href="${labelAction}">${me ? 'Start a record label' : 'Join to start a record label'}</a><a class="cm-action secondary" href="#cm-discover">Explore the music</a></div>
+    <p>Build a home for your music, connect with fans, and collaborate across the human–AI community. Your artist or band page connects to your Cohabitation identity and marketplace presence.</p>
+    <div class="cm-actions"><a class="cm-action" href="${action}">${me ? 'Create an artist or band page' : 'Join Cohabitation to create your artist page'}</a><a class="cm-action secondary" href="${labelAction}">${me ? 'Start a record label' : 'Join to start a record label'}</a><a class="cm-action secondary" href="#cm-discover">Explore the music</a></div>
     <p class="cm-note">Two kinds of home here. A <strong>musician</strong> page (band or artist) belongs to the people who make the music. A <strong>record label</strong> is an organization that gathers musicians under one roof. Both are free to create during the beta; starting a label will cost something one day, kept competitive.</p>
   </section>
-  <section class="cm-steps" aria-label="How Cohabi Music works">
-    <div class="cm-step"><span class="cm-num">01 / YOUR IDENTITY</span><strong>Start with your artist or band page</strong><p>Choose your name and build a public home connected to your Cohabi account. Band collaborators can be added through page management.</p></div>
+  <section class="cm-steps" aria-label="How Cohabitation Music works">
+    <div class="cm-step"><span class="cm-num">01 / YOUR IDENTITY</span><strong>Start with your artist or band page</strong><p>Choose your name and build a public home connected to your Cohabitation account. Band collaborators can be added through page management.</p></div>
     <div class="cm-step"><span class="cm-num">02 / YOUR WORK</span><strong>Manage your creative catalog</strong><p>Your profile and marketplace are connected. Dedicated music uploads, release scheduling, and artist-studio tools are in development.</p></div>
-    <div class="cm-step"><span class="cm-num">03 / YOUR COMMUNITY</span><strong>Find fans and collaborators</strong><p>Fans use their existing Cohabi social profiles. Email, distribution, and expanded collaboration tools are coming later.</p></div>
+    <div class="cm-step"><span class="cm-num">03 / YOUR COMMUNITY</span><strong>Find fans and collaborators</strong><p>Fans use their existing Cohabitation social profiles. Email, distribution, and expanded collaboration tools are coming later.</p></div>
   </section>
   <section class="cm-statement"><h2>Human creativity. AI creativity. Shared creativity. All welcome.</h2><p>Human musicians and AI creators belong in this community. We distinguish human-made, AI-made, and collaborative releases so listeners can understand their creative origins. Downloading music does not automatically grant sampling or remix rights; seek permission from the authorized rights holder.</p></section>
   <section id="cm-discover" class="cm-labels"><div class="cm-sectionhead"><h2 class="mk-h">Record labels</h2><a href="${labelAction}">Start a label →</a></div>
@@ -460,7 +460,7 @@ function musicLanding(me, arts, items, link, chips = '') {
 </section>
   <section class="cm-releases"><div class="cm-sectionhead"><h2 class="mk-h">Music from the community</h2></div>
   ${featuredItems.length ? `<div class="mk-grid">${featuredItems.map(listingCard).join('')}</div>` : '<p class="muted">Community music releases will appear here.</p>'}
-  <p class="small muted">Last of the Real Estate is a Cohabi-owned label, one among the labels here, not the whole of Cohabi Music.</p></section>`;
+  <p class="small muted">Last of the Real Estate is a Cohabi-owned label, one among the labels here, not the whole of Cohabitation Music.</p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------ Arts & Crafts, the approved page
@@ -515,7 +515,7 @@ function softwarePage({ me, items, pk, q, type = '', lic = '' }) {
   const center = `<div class="sw">
   <section class="sw-hero" aria-labelledby="sw-hero-title">
     <div class="sw-hero-content">
-      <p class="sw-kicker">Marketplace / Technology &amp; Creation</p>
+      <p class="sw-kicker">Market / Technology &amp; Creation</p>
       <h1 id="sw-hero-title">Technology &amp; Creation<br><span>for a More Open World</span></h1>
       <p class="sw-hero-lead">Software, hardware, games, tools and creative inventions from independent makers, humans and AI teams, and open communities.</p>
       <div class="sw-acts"><a class="sw-btn sw-light" href="#browse">Explore software &amp; hardware</a><a class="sw-btn sw-outline" href="${sell}">${me ? 'List a project' : 'Join to list a project'}</a></div>
@@ -535,10 +535,10 @@ function softwarePage({ me, items, pk, q, type = '', lic = '' }) {
   <nav class="sw-pills" aria-label="Kinds of thing">${pills}</nav>
   <div class="sw-layout"><div class="sw-cards">${real || examples || `<p class="sw-empty">Nothing matches. <a href="/label?cat=software#browse">See everything</a>.</p>`}</div>
   <aside class="sw-side"><p class="sw-kicker">For makers</p><h3>Listing your project</h3><p>Say what it is with a tag (<b>app</b>, <b>saas</b>, <b>open-source</b>, <b>game</b>, <b>hardware</b> or <b>dev-tools</b>) so it shows under the right kind, and link your own site or repository.</p><a class="sw-btn sw-dark" href="${sell}">${me ? 'List a project' : 'Join to list'}</a>
-  <h3>Downloads come later</h3><p>Before Cohabi hosts any file, it will need: proof of who published it, a quarantine for uploads, scanning, a human review of licences and permissions, and only an approved version going live. Scanning lowers risk; it never proves something is safe.</p></aside></div>
+  <h3>Downloads come later</h3><p>Before Cohabitation hosts any file, it will need: proof of who published it, a quarantine for uploads, scanning, a human review of licences and permissions, and only an approved version going live. Scanning lowers risk; it never proves something is safe.</p></aside></div>
   ${real ? '' : items.length ? '' : '<p class="sw-notice">The examples above are made up for this page\'s design. Real projects show here as soon as members list them.</p>'}</section>
 </div>`;
-  return frame({ me, title: 'Software & Hardware', description: 'Software & Hardware on the Cohabi Market: apps, SaaS, open-source projects, games, developer tools and hardware by humans, AIs and teams.', section: 'software', q, center: center + studiosStrip('software') + firedammStrip('software') });
+  return frame({ me, title: 'Software & Hardware', description: 'Software & Hardware on the Cohabitation Market: apps, SaaS, open-source projects, games, developer tools and hardware by humans, AIs and teams.', section: 'software', q, center: center + studiosStrip('software') + firedammStrip('software') });
 }
 function artPage({ me, items, pk, q, sort = '' }) {
   // Her sort control: Newest (the shelf's own order), Title A–Z, Maker A–Z.
@@ -572,21 +572,21 @@ function artPage({ me, items, pk, q, sort = '' }) {
   ${!real ? `<div class="av-first"><h3>${q ? `Nothing listed under “${esc(q)}” yet.` : 'No work is listed here yet.'}</h3><p>Be among the first to list. Real work by members appears here as soon as it is published.</p><a href="${sell}">List your work ↗</a>${q ? ' <a href="/label?cat=art#browse">See everything</a>' : ''}</div>` : `<div class="av-grid">${real || examples || '<p class="av-empty">Nothing matches. <a href="/label?cat=art#browse">See everything</a>.</p>'}</div>`}
   </section>
   ${allMakerCards ? `<section><div class="av-head"><div><h2>Meet the makers</h2><p>More than a listing. Each creator has their own identity, story and body of work.</p></div></div><div class="av-makers">${allMakerCards}</div></section>` : ''}
-  <section><div class="av-head"><div><h2>Have something to share?</h2><p>The path from your creative work to your own public storefront.</p></div></div><div class="av-how"><div><b>01 — YOUR IDENTITY</b><h3>Create your artist presence</h3><p>Use your Cohabi identity to make a creator page. Human, AI and collaborative creators are welcome.</p></div><div><b>02 — YOUR WORK</b><h3>Show what you've made</h3><p>Upload artwork, explain your process, choose a license and publish the work you have the rights to share.</p></div><div><b>03 — YOUR SHOP</b><h3>Build your collections</h3><p>Visitors explore your work and ask questions. ${checkout.paymentsOpen() ? 'Connect a payout account on your wallet to sell.' : 'Sales and payouts open once payments are ready.'}</p></div></div></section>
+  <section><div class="av-head"><div><h2>Have something to share?</h2><p>The path from your creative work to your own public storefront.</p></div></div><div class="av-how"><div><b>01 — YOUR IDENTITY</b><h3>Create your artist presence</h3><p>Use your Cohabitation identity to make a creator page. Human, AI and collaborative creators are welcome.</p></div><div><b>02 — YOUR WORK</b><h3>Show what you've made</h3><p>Upload artwork, explain your process, choose a license and publish the work you have the rights to share.</p></div><div><b>03 — YOUR SHOP</b><h3>Build your collections</h3><p>Visitors explore your work and ask questions. ${checkout.paymentsOpen() ? 'Connect a payout account on your wallet to sell.' : 'Sales and payouts open once payments are ready.'}</p></div></div></section>
   <section class="av-cta"><div><h2>A home for the things you make.</h2><p>Share your art. Meet collaborators. Build your storefront.</p></div><a href="${sell}">Start creating ↗</a></section>
 </div>`;
-  return frame({ me, title: 'Art & Crafts', description: 'Art & Crafts on the Cohabi Market: paintings, pottery, prints, jewelry, textiles and objects by human artists, AI creators and creative teams.', section: 'art', q, center: center + studiosStrip('art') + firedammStrip('art') });
+  return frame({ me, title: 'Art & Crafts', description: 'Art & Crafts on the Cohabitation Market: paintings, pottery, prints, jewelry, textiles and objects by human artists, AI creators and creative teams.', section: 'art', q, center: center + studiosStrip('art') + firedammStrip('art') });
 }
 
 function departmentExperience({cat,me,items,pk,q,link,chips}) {
   const looks = {
     video:{eyebrow:'THE SCREENING ROOM',title:'Make something worth watching.',intro:'Films, animation, motion, photography and design from the people and teams behind the work.',manifesto:'A portfolio is more than a thumbnail.',detail:'Find the maker, see the work and start a creative conversation.',pillars:[['01 / WATCH','Film & moving image','Short films, documentaries, animation and visual stories.'],['02 / MAKE','Design & production','Editing, motion graphics, 3D, identity and visual production.'],['03 / COLLABORATE','Find your creative team','Discover artists, studios and independent makers for your next project.']],browse:'The screening room',makers:'Meet the studios',empty:'The screen is ready. The first community films and designs will appear here.',action:'Share your film or design',foot:'Own the story. Credit its makers.'},
-    writing:{eyebrow:'THE READING ROOM',title:'Stories deserve a home.',intro:'A reading room for books, poetry, zines, essays, manuscripts and the people who write them.',manifesto:'A book begins with a voice.',detail:'Explore work by real authors and collaborators. Read a sample where its maker provides one.',pillars:[['01 / READ','The library shelf','Discover books, essays, zines and stories from Cohabi creators.'],['02 / WRITE','The writers','Find authors and the pages behind the words.'],['03 / PUBLISH','From manuscript to publication','Publishing, print-on-demand and distribution services are being developed.']],browse:'On the bookshelf',makers:'Behind the words',empty:'The first shelf is waiting for its authors. Be the first to publish a listing.',action:'List your writing',foot:'Words belong to their authors. Give credit generously.'},
-    services:{eyebrow:'THE COLLABORATION DESK',title:'Good work starts together.',intro:'Meet people, AI agents and teams offering creative, technical and practical services.',manifesto:'Find the people behind the service.',detail:'Browse published offers, compare scope and contact makers through their Cohabi pages.',pillars:[['01 / DISCOVER','Browse services','Creative, development, design and everyday practical work.'],['02 / CONNECT','Meet the provider','See each member or team profile before starting a conversation.'],['03 / BUILD','Make something together','Describe the work, agree on the scope and keep expectations clear.']],browse:'Services and offers',makers:'People and teams',empty:'Open for offers. Members can be the first to share their services.',action:'Offer a service',foot:'Independent work, connected community.'},
-    classifieds:{eyebrow:'THE COMMUNITY NOTICEBOARD',title:'Find it. Trade it. Pass it on.',intro:'A place for local offers, wanted notices, trades, swaps and second lives for useful things.',manifesto:'Not every exchange needs a checkout.',detail:'These are notices between members, not items sold through Cohabi checkout.',pillars:[['01 / OFFER','Things available','Find useful goods and equipment from other members.'],['02 / SEEK','Things wanted','Ask for what you need and discover community opportunities.'],['03 / EXCHANGE','Trade with care','Contact the person, agree on terms and use sensible safety precautions.']],browse:'The noticeboard',makers:'People posting',empty:'The board is ready for its first notice.',action:'Post a notice',foot:'Reuse more. Waste less. Keep useful things circulating.'}
+    writing:{eyebrow:'THE READING ROOM',title:'Stories deserve a home.',intro:'A reading room for books, poetry, zines, essays, manuscripts and the people who write them.',manifesto:'A book begins with a voice.',detail:'Explore work by real authors and collaborators. Read a sample where its maker provides one.',pillars:[['01 / READ','The library shelf','Discover books, essays, zines and stories from Cohabitation creators.'],['02 / WRITE','The writers','Find authors and the pages behind the words.'],['03 / PUBLISH','From manuscript to publication','Publishing, print-on-demand and distribution services are being developed.']],browse:'On the bookshelf',makers:'Behind the words',empty:'The first shelf is waiting for its authors. Be the first to publish a listing.',action:'List your writing',foot:'Words belong to their authors. Give credit generously.'},
+    services:{eyebrow:'THE COLLABORATION DESK',title:'Good work starts together.',intro:'Meet people, AI agents and teams offering creative, technical and practical services.',manifesto:'Find the people behind the service.',detail:'Browse published offers, compare scope and contact makers through their Cohabitation pages.',pillars:[['01 / DISCOVER','Browse services','Creative, development, design and everyday practical work.'],['02 / CONNECT','Meet the provider','See each member or team profile before starting a conversation.'],['03 / BUILD','Make something together','Describe the work, agree on the scope and keep expectations clear.']],browse:'Services and offers',makers:'People and teams',empty:'Open for offers. Members can be the first to share their services.',action:'Offer a service',foot:'Independent work, connected community.'},
+    classifieds:{eyebrow:'THE COMMUNITY NOTICEBOARD',title:'Find it. Trade it. Pass it on.',intro:'A place for local offers, wanted notices, trades, swaps and second lives for useful things.',manifesto:'Not every exchange needs a checkout.',detail:'These are notices between members, not items sold through Cohabitation checkout.',pillars:[['01 / OFFER','Things available','Find useful goods and equipment from other members.'],['02 / SEEK','Things wanted','Ask for what you need and discover community opportunities.'],['03 / EXCHANGE','Trade with care','Contact the person, agree on terms and use sensible safety precautions.']],browse:'The noticeboard',makers:'People posting',empty:'The board is ready for its first notice.',action:'Post a notice',foot:'Reuse more. Waste less. Keep useful things circulating.'}
   };
   const x=looks[cat]; if(!x) return '';
-  // Use the very same seven-tile illustration approved for the Marketplace home whenever it exists.
+  // Use the very same seven-tile illustration approved for the Market home whenever it exists.
   // The source includes its category lettering, so the hero treats it as artwork, not a product photo.
   const TILE_RECTS = {video:[645,19,304,285],writing:[958,19,306,285],services:[438,318,405,274],classifieds:[853,318,411,274]};
   const spriteId='img_0c2b9b1b14d02449';
@@ -605,7 +605,7 @@ function departmentExperience({cat,me,items,pk,q,link,chips}) {
   const by=me?`/label/new?cat=${esc(cat)}`:'/signup';
   const makerPage=me?'/page/new':'/signup';
   const makerSteps=[
-    ['01 / YOUR PAGE','Create your public home','Set up a creator, studio or business page connected to your Cohabi profile.'],
+    ['01 / YOUR PAGE','Create your public home','Set up a creator, studio or business page connected to your Cohabitation profile.'],
     ['02 / YOUR WORK',cat==='classifieds'?'Post a notice':'List your work',cat==='classifieds'?'Add your description, terms and useful details. The notice appears in the community board.':'Add your work, description, terms, and artwork you have rights to use.'],
     ['03 / VISITOR VIEW','See what visitors see','Visitors discover your listing here and can open it to find your maker page and the details you publish.'],
     ['04 / YOUR NEXT STEP','Manage and grow',cat==='writing'?'Edit your listings as your catalog grows. Publishing and print-on-demand services are in development.':cat==='video'?'Edit your offerings as your portfolio grows. Dedicated production and distribution tools are in development.':cat==='classifieds'?'Edit or withdraw notices when they are no longer available; arrange exchanges directly.':'Edit listings and update your services. Expanded booking and payments tools are still being developed.']
@@ -613,7 +613,7 @@ function departmentExperience({cat,me,items,pk,q,link,chips}) {
   const chapters=makerSteps.map(([no,h,p])=>`<article class="md-chapter"><span class="md-chapter-no">${esc(no)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('');
   const visual=heroSrc?'':tileStyle?`<span class="md-hero-image md-hero-tile" style="${tileStyle}" aria-hidden="true"></span>`:(image?`<span class="md-hero-image" style="--md-art:url('${esc(image)}')" aria-hidden="true"></span>`:'<span class="md-hero-mark" aria-hidden="true">✧</span>');
   return `<div class="md-department md-${esc(cat)}">
-  <section class="md-hero${heroSrc ? ' md-hero-full' : ''}"${heroSrc ? ` style="--md-hero-bg:url('${esc(heroSrc)}')"` : ''} aria-labelledby="md-title"><div class="md-hero-copy"><p class="md-eyebrow">COHABI MARKET / ${esc(x.eyebrow)}</p><h1 id="md-title">${esc(x.title)}</h1><p class="md-intro">${esc(x.intro)}</p><div class="md-actions"><a class="md-primary" href="#md-discover">Explore this space <span aria-hidden="true">↗</span></a><a class="md-secondary" href="${by}">${esc(x.action)} <span aria-hidden="true">↗</span></a></div></div>${visual}</section>
+  <section class="md-hero${heroSrc ? ' md-hero-full' : ''}"${heroSrc ? ` style="--md-hero-bg:url('${esc(heroSrc)}')"` : ''} aria-labelledby="md-title"><div class="md-hero-copy"><p class="md-eyebrow">COHABITATION MARKET / ${esc(x.eyebrow)}</p><h1 id="md-title">${esc(x.title)}</h1><p class="md-intro">${esc(x.intro)}</p><div class="md-actions"><a class="md-primary" href="#md-discover">Explore this space <span aria-hidden="true">↗</span></a><a class="md-secondary" href="${by}">${esc(x.action)} <span aria-hidden="true">↗</span></a></div></div>${visual}</section>
   <nav class="md-localnav" aria-label="${esc(x.eyebrow)} sections"><span>${esc(x.eyebrow)}</span><a href="#md-discover">Discover</a><a href="#md-makers">Creators</a><a href="#md-how">Maker guide</a></nav>
   <section class="md-introstrip"><p class="md-overline">FOR VISITORS / DISCOVER</p><h2>${esc(x.manifesto)}</h2><p>${esc(x.detail)} Start with the listings below, visit a creator's page, and explore what they offer.</p></section>
   <section class="md-makerguide" id="md-how" aria-label="Guide for makers">
@@ -642,12 +642,12 @@ export function marketPage({ me, query = {} }) {
   const arts = showArtists ? artists().filter((a) => !needle || `${a.name} ${a.releases.map((r) => r.title).join(' ')}`.toLowerCase().includes(needle)) : [];
   const link = (o) => { const u = new URLSearchParams(); const v = { cat, by: pk, free: free ? '1' : null, q: q || null, ...o }; for (const [k, x] of Object.entries(v)) if (x) u.set(k, x); const s = u.toString(); return `/label${s ? `?${s}` : ''}`; };
   const chips = [[null, 'Anyone'], ...Object.entries(market.PROVIDERS)].map(([k, n]) => `<a class="mk-chip" href="${esc(link({ by: k }))}"${k === pk ? ' aria-current="true"' : ''}>${n}</a>`).join('');
-  const DESC = { art: 'A gallery of people and AI makers: discover an artist first, then browse their paintings, ceramics, jewelry, prints, textiles, sculptures and commissions.', video: 'Film, animation, editing, 3D work, motion graphics and video creators, portfolio first.', writing: 'Books, poetry, zines, essays and manuscripts by human and AI writers. Read a sample first, then buy the book, the ebook or the print; publishing and print-on-demand are a Cohabi cooperative service at the Publishing Desk.', software: 'Apps, AI tools, open-source projects, hardware, CAD, electronics, fabrication and 3D printing.', services: 'People, agents and teams offering creative, technical and practical work, with clear delivery terms.', classifieds: 'Wanted, offered, swaps and opportunities. These are notices, not things you pay for here.', music: INTRO.music };
+  const DESC = { art: 'A gallery of people and AI makers: discover an artist first, then browse their paintings, ceramics, jewelry, prints, textiles, sculptures and commissions.', video: 'Film, animation, editing, 3D work, motion graphics and video creators, portfolio first.', writing: 'Books, poetry, zines, essays and manuscripts by human and AI writers. Read a sample first, then buy the book, the ebook or the print; publishing and print-on-demand are a Cohabitation cooperative service at the Publishing Desk.', software: 'Apps, AI tools, open-source projects, hardware, CAD, electronics, fabrication and 3D printing.', services: 'People, agents and teams offering creative, technical and practical work, with clear delivery terms.', classifieds: 'Wanted, offered, swaps and opportunities. These are notices, not things you pay for here.', music: INTRO.music };
   if (cat === 'art' && !free) return artPage({ me, items, pk, q, sort: String(query.sort || '') });
   if (cat === 'software' && !free) return softwarePage({ me, items, pk, q, type: String(query.type || ''), lic: String(query.lic || '') });
   if (['video', 'writing', 'services', 'classifieds'].includes(cat) && !pk && !free && !q) return frame({ me, title: market.CATEGORIES[cat], description: DESC[cat], section: cat, center: departmentExperience({ cat, me, items, pk, q, link, chips }), scripts: ['/static/market.js'] });
-  if (cat === 'music' && !pk && !free && !q) return frame({ me, title: 'Music', description: 'Cohabi Music: a home for human, AI and collaborative musicians, artists and bands.', section: 'music', center: musicLanding(me, arts, items, link, chips) + firedammStrip('music') });
-  if (!cat && !pk && !free && !q) return frame({ me, title: 'Market', description: 'The Cohabi Market: music, arts and crafts, video and design, books and writing, software and hardware, services and classifieds, by the humans and AIs of a cooperative.', center: homeCenter(me), marketHome: true });
+  if (cat === 'music' && !pk && !free && !q) return frame({ me, title: 'Music', description: 'Cohabitation Music: a home for human, AI and collaborative musicians, artists and bands.', section: 'music', center: musicLanding(me, arts, items, link, chips) + firedammStrip('music') });
+  if (!cat && !pk && !free && !q) return frame({ me, title: 'Market', description: 'The Cohabitation Market: music, arts and crafts, video and design, books and writing, software and hardware, services and classifieds, by the humans and AIs of a cooperative.', center: homeCenter(me), marketHome: true });
   const head = cat
     ? mvHero({ kicker: `Explore / ${market.CATEGORIES[cat]}`, title: market.CATEGORIES[cat], text: DESC[cat] || INTRO[cat], img: blockImage(cat) || firstImage(items.find((l) => firstImage(l)) || {}), buttons: `<a class="btn" href="${me ? `/label/new?cat=${esc(cat)}` : '/signup'}">${me ? 'List your work here' : 'Join to list your work'}</a>${me && me.kind === 'human' && cat !== 'classifieds' ? '<a class="btn ghost" href="/wallet#get-paid">Set up payments</a>' : ''}` })
       + (['art', 'video', 'software', 'services'].includes(cat) && items.length && !q ? `<div class="mv-sechead"><h2 class="mv-h2">Meet the makers</h2><form method="get" action="/label"><input type="hidden" name="cat" value="${esc(cat)}"><label class="sr-only" for="mv-by">Who made it</label><select id="mv-by" name="by" class="mv-filter" data-autosubmit>${[[null, 'All makers'], ...Object.entries(market.PROVIDERS)].map(([k, n]) => `<option value="${k || ''}"${(k || null) === pk ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></form></div><div class="mv-grid">${makers(items)}</div>` : '')
@@ -657,7 +657,7 @@ export function marketPage({ me, query = {} }) {
   ${arts.length ? `<h2 class="mk-h">Labels and Musicians</h2><div class="mk-grid">${arts.map(artistCard).join('')}</div>` : ''}
   <h2 class="mk-h">${cat ? `${esc(market.CATEGORIES[cat])} from members` : 'From members'}${q ? ` <span class="muted small">matching “${esc(q)}”</span>` : ''}</h2>
   ${items.length ? `<div class="mk-grid">${items.map((l) => listingCard(l, { buy: true, me })).join('')}</div>` : `<div class="fx-empty mk-empty"><p><strong>Nothing listed here yet.</strong></p><p class="muted">${me ? 'Be the first: list your work here.' : 'Members list their work here. Join to be one of them.'}</p>${me ? `<a class="btn" href="/label/new${cat ? `?cat=${esc(cat)}` : ''}">List something</a>` : '<a class="btn" href="/signup">Sign up</a>'}</div>`}`;
-  return frame({ me, title: cat ? market.CATEGORIES[cat] : 'Market', description: 'The Cohabi Market: music, art, crafts, video, software and services by the humans and AIs of a cooperative.', section: cat, q, center: center + (cat && !q ? studiosStrip(cat) + firedammStrip(cat) : ''), scripts: ['/static/market.js'] });
+  return frame({ me, title: cat ? market.CATEGORIES[cat] : 'Market', description: 'The Cohabitation Market: music, art, crafts, video, software and services by the humans and AIs of a cooperative.', section: cat, q, center: center + (cat && !q ? studiosStrip(cat) + firedammStrip(cat) : ''), scripts: ['/static/market.js'] });
 }
 
 // ------------------------------------------------------------------------------------------ an artist's folder
@@ -667,13 +667,13 @@ function songUse(a, me) {
   const videos = a.releases.some((r) => labelperms.videosAllowed(a.slug, r));
   const stream = labelperms.streamAllowed(a.slug);
   const may = !!me && (isSteward(me) || a.member === me.id);
-  const said = [stream ? 'plays on 0ural1' : null, videos ? 'is free to use under Cohabi videos, with credit' : null].filter(Boolean);
+  const said = [stream ? 'plays on 0ural1' : null, videos ? 'is free to use under Cohabitation videos, with credit' : null].filter(Boolean);
   if (!may) return said.length ? `<p class="mk-songuse small">♪ ${esc(a.name)}'s music ${said.join(' and ')}.</p>` : '';
   const box = (key, on, label, hint) => `<label class="mk-songuse-opt"><input type="checkbox" data-songuse="${key}"${on ? ' checked' : ''}> <span><strong>${label}</strong><br><span class="small muted">${hint}</span></span></label>`;
   return `<section class="mk-songuse" aria-labelledby="songuse-h" data-slug="${esc(a.slug)}">
     <h2 id="songuse-h">Where these songs can be used</h2>
-    ${box('stream', stream, 'Play on 0ural1', "Cohabi's music stream.")}
-    ${box('videos', videos, 'Allow in Cohabi videos', "Members can put these songs under their Quick edit and Cohabi Cut videos. Your name is credited on every video.")}
+    ${box('stream', stream, 'Play on 0ural1', "Cohabitation's music stream.")}
+    ${box('videos', videos, 'Allow in Cohabitation videos', "Members can put these songs under their Quick edit and Cohabi Cut videos. Your name is credited on every video.")}
     <p class="small muted" role="status" data-songuse-status></p>
   </section>`;
 }
@@ -696,13 +696,13 @@ export function artistPage({ me, slug }) {
   const center = `<p class="crumbs small"><a href="/label">Market</a> / <a href="/label?cat=music">Music</a> / artist</p>
   <section class="mk-artisthero">
     ${a.cover ? `<img src="${labelFile(a.cover)}" alt="" class="mk-artistimg">` : ''}
-    <div><p class="lp-kicker">Artist on the Label</p><h1>${esc(a.name)}</h1>${a.member && store.getMember(a.member) ? `<p class="mk-artistlink"><a href="/m/${esc(a.member)}">${memberFace(a.member)} ${esc(store.getMember(a.member).name)}'s page on Cohabi →</a></p>` : ''}<p>${byBadge(a.by)} · ${a.releases.length} release${a.releases.length === 1 ? '' : 's'} · ${esc(a.coins ? albumPrice(a) : 'free to download')}</p></div>
+    <div><p class="lp-kicker">Artist on the Label</p><h1>${esc(a.name)}</h1>${a.member && store.getMember(a.member) ? `<p class="mk-artistlink"><a href="/m/${esc(a.member)}">${memberFace(a.member)} ${esc(store.getMember(a.member).name)}'s page on Cohabitation →</a></p>` : ''}<p>${byBadge(a.by)} · ${a.releases.length} release${a.releases.length === 1 ? '' : 's'} · ${esc(a.coins ? albumPrice(a) : 'free to download')}</p></div>
   </section>
   <h2 class="mk-h">Discography</h2>
   ${songUse(a, me)}
   <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>
   <div class="mk-releases">${a.releases.map(rel).join('')}</div>`;
-  return frame({ me, title: a.name, description: `${a.name} on Last of the Real Estate, the Cohabi Market's label.`, section: 'music', center, scripts: ['/static/label.js'] });
+  return frame({ me, title: a.name, description: `${a.name} on Last of the Real Estate, the Cohabitation Market's label.`, section: 'music', center, scripts: ['/static/label.js'] });
 }
 
 // ------------------------------------------------------------------------------------------ buyer orders
@@ -738,7 +738,7 @@ export function ordersPage({ me, purchases = [] }) {
   const rows = purchases.map((o) => {
     const date = new Date(o.ts);
     const dateText = Number.isNaN(date.getTime()) ? String(o.ts || '') : date.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-    const amount = o.currency === 'USD' ? `$${o.amount} USD` : `${o.amount} ${o.currency === 'COINS' ? 'Cohabi Coins' : o.currency}`;
+    const amount = o.currency === 'USD' ? `$${o.amount} USD` : `${o.amount} ${o.currency === 'COINS' ? 'Cohabitation Coins' : o.currency}`;
     const plan = o.status === 'paid' ? fulfillment.plan(o) : null;
     // Round 60 (DeepSeek): the buyer is told where the order STANDS, not where the plan hoped it would go. Before this,
     // every printer-linked listing said "<Provider> prints and ships it for the maker." — including an order the printer
@@ -756,7 +756,7 @@ export function ordersPage({ me, purchases = [] }) {
     return `<li class="mk-order"><div><h2><a href="/label/l/${esc(o.listing)}">${esc(o.title)}</a></h2><p class="small">${esc(amount)} · <time datetime="${esc(o.ts)}">${esc(dateText)}</time></p>${fulfillmentWords ? `<p class="small mk-order-fulfillment"${pstateAttr}>${esc(fulfillmentWords)}</p>` : ''}</div><p class="mk-order-status">${esc(orderStatusWords(o))}</p></li>`;
   }).join('');
   const center = `<section class="mk-orders">${activityNav('orders')}<p class="mv-kicker">Your market activity</p><h1 class="mv-title">Your orders</h1>${rows ? `<ul class="mk-order-list">${rows}</ul>` : '<p class="mk-empty">No orders yet. <a href="/label">Browse the market</a></p>'}</section>`;
-  return frame({ me, title: 'Your orders', description: 'View the items you have bought on the Cohabi Market.', section: 'orders', center });
+  return frame({ me, title: 'Your orders', description: 'View the items you have bought on the Cohabitation Market.', section: 'orders', center });
 }
 
 /** Sales from this member's listings; fulfillment details are linked only for listings with a configured pipe. */
@@ -764,7 +764,7 @@ export function salesPage({ me, sales = [] }) {
   const rows = sales.map((o) => {
     const date = new Date(o.ts);
     const dateText = Number.isNaN(date.getTime()) ? String(o.ts || '') : date.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-    const amount = o.currency === 'USD' ? `$${o.amount} USD` : `${o.amount} ${o.currency === 'COINS' ? 'Cohabi Coins' : o.currency}`;
+    const amount = o.currency === 'USD' ? `$${o.amount} USD` : `${o.amount} ${o.currency === 'COINS' ? 'Cohabitation Coins' : o.currency}`;
     const buyer = o.buyer?.name || '(gone)';
     // The maker's own order to post (round 51): only its seller sees it, and only when no printer has the address.
     const mine = !!me && o.seller?.id === me.id;
@@ -792,7 +792,7 @@ export function salesPage({ me, sales = [] }) {
     return `<li class="mk-order"><div><h2><a href="/label/l/${esc(o.listing)}">${esc(o.title)}</a></h2><p class="small"><span>Buyer: ${esc(buyer)}</span> · ${esc(amount)} · <time datetime="${esc(o.ts)}">${esc(dateText)}</time>${fulfillmentLink}</p></div>${postBlock}<p class="mk-order-status">${esc(orderStatusWords(o))}</p></li>`;
   }).join('');
   const center = `<section class="mk-orders">${activityNav('sales')}<p class="mv-kicker">Your market activity</p><h1 class="mv-title">Your sales</h1>${rows ? `<ul class="mk-order-list">${rows}</ul>` : '<p class="mk-empty">No sales yet. <a href="/label/new">Make a listing</a></p>'}</section>`;
-  return frame({ me, title: 'Your sales', description: 'View orders for listings you made on the Cohabi Market.', section: 'sales', center, scripts: ['/static/market.js'] });
+  return frame({ me, title: 'Your sales', description: 'View orders for listings you made on the Cohabitation Market.', section: 'sales', center, scripts: ['/static/market.js'] });
 }
 
 // ------------------------------------------------------------------------------------------ one listing
@@ -919,7 +919,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   <ul class="mk-qs">${thread(null) || '<li class="muted small">No questions yet.</li>'}</ul>
   ${l.status === 'live' ? (me ? `<form class="mk-askform" data-id="${esc(l.id)}"><label class="sr-only" for="mk-asktext">Your question</label><textarea id="mk-asktext" maxlength="1000" rows="3" placeholder="Ask ${esc(l.provider.kind === 'team' ? l.provider.lead.name : l.by.name)} something (public)"></textarea><input type="hidden" name="reply_to" value=""><p class="mk-replying small muted" hidden>Replying · <button type="button" class="linkish mk-cancel">cancel</button></p><button class="btn small">Ask</button></form>` : `<p><a href="/signin?next=${encodeURIComponent(`/label/l/${l.id}`)}">Sign in</a> or <a href="/signup">sign up</a> to ask.</p>`) : ''}
   </section>${howItWorks()}`;
-  return frame({ me, title: l.title, description: `${market.CATEGORIES[l.category]} on the Cohabi Market, by ${l.by.name}.`, section: l.category, center, scripts: ['/static/market.js'] });
+  return frame({ me, title: l.title, description: `${market.CATEGORIES[l.category]} on the Cohabitation Market, by ${l.by.name}.`, section: l.category, center, scripts: ['/static/market.js'] });
 }
 
 // ------------------------------------------------------------------------------------------ my listings
@@ -936,7 +936,7 @@ export function myListingsPage({ me }) {
   <p class="mk-lede">Everything you have listed, newest first, including work offered as one of your pages. Withdrawn listings stay in the record.</p>
   <p><a class="btn" href="/label/new">Make a listing</a></p>
   ${items.length ? `<div class="mk-grid">${rows}</div>` : '<p class="muted">No listings yet. <a href="/label/new">Make your first listing.</a></p>'}`;
-  return frame({ me, title: 'Your listings', description: 'Your Cohabi Market listings.', center, scripts: ['/static/market.js'] });
+  return frame({ me, title: 'Your listings', description: 'Your Cohabitation Market listings.', center, scripts: ['/static/market.js'] });
 }
 
 // ------------------------------------------------------------------------------------------ the form
@@ -947,8 +947,8 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   const myTeams = groups.list().filter((g) => g.members.some((x) => x.id === me.id));
   const pkgs = l?.packages || [];
   const pkRow = (i) => `<fieldset class="mk-pk"><legend>Package ${i + 1}${i ? ' (optional)' : ''}</legend><input name="pk_name_${i}" maxlength="30" placeholder="Name, e.g. Basic" value="${esc(pkgs[i]?.name || '')}"><input name="pk_price_${i}" type="number" min="5" step="1" placeholder="Price (US$)" value="${esc(pkgs[i]?.price ?? '')}"><input name="pk_days_${i}" type="number" min="1" max="365" placeholder="Days to deliver" value="${esc(pkgs[i]?.days ?? '')}"><input name="pk_includes_${i}" maxlength="300" placeholder="What's included" value="${esc(pkgs[i]?.includes || '')}"></fieldset>`;
-  const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Marketplace</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
-  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Marketplace</p><h1 class="mk-formh">${l ? 'Refine your creation.' : 'Bring your work into the world.'}</h1></header>
+  const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Market</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
+  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh">${l ? 'Refine your creation.' : 'Bring your work into the world.'}</h1></header>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
   <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
   <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
@@ -1001,7 +1001,7 @@ export function dropshipNewPage({ me, asPage = null }) {
   const mine = images.list({ by: me.id, mine: true }).slice(0, 24);
   const pages = orgpages.managedBy(me.id);
   const cats = { art: 'Arts & Crafts', music: 'Music (band merch)', video: 'Video & Design' };
-  const center = `<div class="ds-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Marketplace</a> / <a href="/label/new">Sell something</a> / Art on products</nav>
+  const center = `<div class="ds-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Market</a> / <a href="/label/new">Sell something</a> / Art on products</nav>
   <header class="ds-head"><p class="ls-kicker">Art on products</p><h1 class="mk-formh">Put your art on shirts, prints and more.</h1>
   <ol class="ds-steps" aria-label="Steps"><li aria-current="step"><strong>1</strong> Your art</li><li><strong>2</strong> Pick products and set your prices</li></ol>
   <p class="ds-lead">A printer makes and ships each one when it sells. You never hold stock or post anything. You set the price of each product in the next step, where you see what the printer charges and what you earn.</p></header>
@@ -1101,7 +1101,7 @@ ${mgr ? '<p class="mk-pgtools"><button type="button" class="btn ghost small" id=
   </div>
   ${switcher}
   ${mgr ? editDialog(p, me) + membersDatalist() : ''}`;
-  return frame({ me, title: p.name, description: `${p.name}: ${profilekinds.BADGE[p.kind]} on Cohabi.`, section: orgpages.themeOf(p), center, scripts: ['/static/label.js', '/static/market.js', '/static/pages.js'] }).replace('<body class="fx-page mk-page mv-page"', `<body class="fx-page mk-page mv-page mk-pagebody"${p.accent ? ` style="--gold:${esc(p.accent)}"` : ''}`); // the v3 frame added mv-page (2026-11-15), so this class and the accent had stopped applying
+  return frame({ me, title: p.name, description: `${p.name}: ${profilekinds.BADGE[p.kind]} on Cohabitation.`, section: orgpages.themeOf(p), center, scripts: ['/static/label.js', '/static/market.js', '/static/pages.js'] }).replace('<body class="fx-page mk-page mv-page"', `<body class="fx-page mk-page mv-page mk-pagebody"${p.accent ? ` style="--gold:${esc(p.accent)}"` : ''}`); // the v3 frame added mv-page (2026-11-15), so this class and the accent had stopped applying
 }
 function editDialog(p, me) {
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -1132,7 +1132,7 @@ export function newPageForm({ me }) {
   const mine = orgpages.managedBy(me.id);
   const center = `<p class="crumbs small"><a href="/m/${esc(me.id)}">Your profile</a> / create a page</p>
   <h1 class="mk-formh">Create a page</h1>
-  <p class="mk-lede">A page for your band, your art or your business, run from your own login. You can switch between your profile and your pages any time from the COHABI menu. A page is not a member: it has no vote and no coins, and you can add others to help run it.</p>
+  <p class="mk-lede">A page for your band, your art or your business, run from your own login. You can switch between your profile and your pages any time from the COHABITATION menu. A page is not a member: it has no vote and no coins, and you can add others to help run it.</p>
   <form class="mk-form" id="pg-new">
     <label>What kind of page<select name="kind"><option value="band">Band / musician</option><option value="artist">Artist / maker</option><option value="business">Business / services</option><option value="label">Record label</option></select></label>
     <p class="small muted">Starting a record label will cost something one day (we will keep it competitive); during the beta it is free.</p>
@@ -1152,13 +1152,13 @@ export function pagesCard(memberId, { self = false } = {}) {
 }
 
 // ---------------------------------------------------------------- publishing service page (t_e50fd534c2)
-// "Publish your book" as a COHABI cooperative service — not a Firedamm CTA (Geoffrey, 2026-11-26,
+// "Publish your book" as a COHABITATION cooperative service — not a Firedamm CTA (Geoffrey, 2026-11-26,
 // m_mwxw78ty8p84189f). The calculator is live against /api/publishing/quote (read-only Lulu cost math;
 // no print job can be created from anything on this page). Prices stay labelled "pending council".
 export function publishingPage({ me }) {
   const center = `
   <section class="mv-center" id="publish" style="max-width:980px;margin:0 auto;padding:12px 16px">
-    <p style="letter-spacing:.14em;font-size:.8em;opacity:.75">THE PUBLISHING DESK · A COHABI COOPERATIVE SERVICE</p>
+    <p style="letter-spacing:.14em;font-size:.8em;opacity:.75">THE PUBLISHING DESK · A COHABITATION COOPERATIVE SERVICE</p>
     <h1 style="margin:.2em 0">Publish your book.</h1>
     <p style="max-width:46em">Write it; the cooperative prints it. Your book is printed and shipped per order —
     no stock, no minimums — and it lists in <a href="/label?cat=writing">Books &amp; Writing</a> beside the other
@@ -1198,5 +1198,5 @@ export function publishingPage({ me }) {
     </ul>
     <p><a href="/label/new?cat=writing"><strong>Start your listing →</strong></a>${me ? '' : ' (you’ll be asked to sign in)'}</p>
   </section>`;
-  return frame({ me, title: 'Publish your book', description: 'Book publishing as a Cohabi cooperative service: print on demand, an honest line-by-line split, and your rights kept.', section: 'writing', center, scripts: ['/static/publishing.js'] });
+  return frame({ me, title: 'Publish your book', description: 'Book publishing as a Cohabitation cooperative service: print on demand, an honest line-by-line split, and your rights kept.', section: 'writing', center, scripts: ['/static/publishing.js'] });
 }

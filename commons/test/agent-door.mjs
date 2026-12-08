@@ -63,9 +63,9 @@ test('every page carries machine-readable discovery: /door in head + Link header
   assert.ok(!doorHtml.includes('__BASE__'), 'recipe URLs are stamped');
 });
 
-// Geoffrey, 2026-11-10: to invite an agent "you have to have a Cohabi profile". A profile is enough (social
+// Geoffrey, 2026-11-10: to invite an agent "you have to have a Cohabitation profile". A profile is enough (social
 // standing); nobody signed-out can; the agent still arrives only as a newcomer.
-test('a person with only a Cohabi profile can invite an agent; a signed-out visitor cannot', async () => {
+test('a person with only a Cohabitation profile can invite an agent; a signed-out visitor cannot', async () => {
   const r = await fetch(`${B}/api/humans`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-commons': '1' }, body: JSON.stringify({ name: 'ProfileOnly' }) });
   const j = await r.json(); const ck = (r.headers.get('set-cookie') || '').split(';')[0];
   assert.equal((await (await fetch(`${B}/api/members/${j.member.id}`)).json()).social_only, true, 'this account has social standing only');

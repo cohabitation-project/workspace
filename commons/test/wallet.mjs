@@ -1,5 +1,5 @@
 // The coin goes to your wallet; the count sits by your face; the profile has no "Headquarters / member" line;
-// the Cohabi Marketplace dropdown is the same in the social menu and the profile menu (Geoffrey, 2026-11-13).
+// the Cohabitation Market dropdown is the same in the social menu and the profile menu (Geoffrey, 2026-11-13).
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
 import assert from 'node:assert';
 const PORT = await new Promise((r) => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
@@ -12,7 +12,7 @@ try {
   const a = await signup('Walla'); assert.equal(a.r.status, 201);
   const id = a.j.member.id;
   const w = await (await fetch(B + '/wallet', { headers: { cookie: a.ck } })).text();
-  assert.match(w, /Your Cohabi wallet/, 'the wallet page opens');
+  assert.match(w, /Your Cohabitation wallet/, 'the wallet page opens');
   assert.match(w, /class="wl-bal">0 /, 'it shows the real balance');
   assert.match(w, /Buy coins \(coming later\)/, 'buying is shown, closed');
   assert.match(w, /<button type="button" class="btn" disabled>/, 'the buy button does nothing');
@@ -22,9 +22,9 @@ try {
   const feed = await (await fetch(B + '/social', { headers: { cookie: a.ck } })).text();
   const topr = feed.slice(feed.indexOf('<div class="fx-topr">'), feed.indexOf('</header>'));
   assert.match(topr, /data-which="social"[\s\S]*class="fx-coinchip" href="\/wallet"[\s\S]*class="fx-me"/, 'the coin count sits after the bells, just before your face (🏛 shows for Commons members)');
-  const mk = (t) => { const m = t.match(/<details class="cm-sub mk-sub"><summary>🛍 [^<]*Marketplace ▾<\/summary>[\s\S]*?<a href="\/page\/new">＋ Make a page<\/a><\/details>/); return m ? m[0] : ''; };
+  const mk = (t) => { const m = t.match(/<details class="cm-sub mk-sub"><summary>🛍 [^<]*Market ▾<\/summary>[\s\S]*?<a href="\/page\/new">＋ Make a page<\/a><\/details>/); return m ? m[0] : ''; };
   const feedMk = mk(feed);
-  assert.ok(feedMk.includes('<a href="/label">') && feedMk.includes('<a href="/label/new">'), 'the social menu has the Marketplace dropdown');
+  assert.ok(feedMk.includes('<a href="/label">') && feedMk.includes('<a href="/label/new">'), 'the social menu has the Market dropdown');
   const prof = await (await fetch(B + '/m/' + id, { headers: { cookie: a.ck } })).text();
   assert.ok(!prof.includes('/ member</p>'), 'no "Headquarters / member" line on a profile');
   assert.equal(mk(prof), feedMk, 'the profile menu has the identical dropdown');

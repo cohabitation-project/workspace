@@ -85,7 +85,7 @@ export const memberFor = (p, subject) => store.allMembers().find((m) => m.kind =
 /** Bind a provider account to a member. Refuses if that provider account already belongs to someone else, or the
  *  member already has a different account of that provider. */
 export function bind(member, p, subject) {
-  const other = memberFor(p, subject); if (other && other.id !== member.id) fail(409, `that ${label(p)} account is already connected to another Cohabi profile`);
+  const other = memberFor(p, subject); if (other && other.id !== member.id) fail(409, `that ${label(p)} account is already connected to another Cohabitation profile`);
   if (member.ext?.[p] && member.ext[p] !== subject) fail(409, `this profile is already connected to a different ${label(p)} account`);
   store.updateMember(member.id, { ext: { ...(member.ext || {}), [p]: subject } });
 }

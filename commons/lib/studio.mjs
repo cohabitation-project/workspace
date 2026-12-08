@@ -2,7 +2,7 @@
  * Creator Studio: the guided way to make a band, artist, business or label page (Aletheia-6's design, PR #167,
  * docs/design/prototypes/creator-studio-guided-wizard-a6-2026-11-16.html). Built 2026-11-16 on Geoffrey's yes.
  *
- * Six steps on the shared Cohabi header: you, your page, bring your work, about, look (with a logo), and publish,
+ * Six steps on the shared Cohabitation header: you, your page, bring your work, about, look (with a logo), and publish,
  * with getting paid inside the last step. Nothing is saved until "Create my page"; then the browser uses the
  * same APIs as everything else (POST /api/pages, PATCH /api/pages/:id, POST /api/images, POST /api/market/listings,
  * POST /api/posts), so identity, permissions and the page owner all come from the signed-in session.
@@ -12,7 +12,7 @@
  *  - "Software / product" waits for the Software & Hardware section; pages have four kinds today.
  *  - The layout picker became a logo picker: pages have no layouts yet, and Geoffrey asked for logos on pages.
  *  - Import is not built. A link you give goes on your page, so people can find your work there meanwhile.
- *  - Getting paid (Geoffrey): connect Stripe (test mode while payments are in test), or skip. Paying in Cohabi
+ *  - Getting paid (Geoffrey): connect Stripe (test mode while payments are in test), or skip. Paying in Cohabitation
  *    coins between members is not built yet; the step says so plainly.
  */
 import * as store from './store.mjs';
@@ -63,7 +63,7 @@ ${appHeader(me, 'market')}
           <p class="cs-seclabel">Featured work</p>
           <div class="cs-items"><div class="cs-item"><div class="cs-art" id="cs-itemart" aria-hidden="true">♫</div><b id="cs-itemtitle">Your first creation</b><span id="cs-itemprice">Coming soon</span></div>
           <div class="cs-item"><div class="cs-art cs-art2" aria-hidden="true">✧</div><b>More from your studio</b><span>Add it any time</span></div></div></div>
-        <div class="cs-prefoot"><span>On Cohabi</span><span>✦ Share · Follow</span></div></div></div>
+        <div class="cs-prefoot"><span>On Cohabitation</span><span>✦ Share · Follow</span></div></div></div>
       <p class="cs-note">A preview. The pictures are placeholders until you add your own.</p>
     </aside>
   </div>

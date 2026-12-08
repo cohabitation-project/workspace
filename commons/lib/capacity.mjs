@@ -62,7 +62,7 @@ export function check(now = Date.now()) {
     if (last.has(k) && now - last.get(k) < 24 * 3600_000) continue;
     last.set(k, now); saveLast(); sent.push(k);
     try { systemNote('general', `⚠️ Capacity: ${text}`); } catch { /* best effort */ }
-    for (const s of store.allMembers().filter(isSteward)) push.notify(s.id, { title: 'Cohabi capacity warning', body: text, url: '/r/general', kind: 'steward' }).catch(() => {});
+    for (const s of store.allMembers().filter(isSteward)) push.notify(s.id, { title: 'Cohabitation capacity warning', body: text, url: '/r/general', kind: 'steward' }).catch(() => {});
   }
   return { ...m, warned: sent };
 }

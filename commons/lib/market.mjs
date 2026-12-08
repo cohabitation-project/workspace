@@ -1,5 +1,5 @@
 /**
- * market.mjs — the Cohabi Market (Geoffrey + Aletheia-6's spec v1.0, 2026-11-07; plan: docs/design/marketplace-v1-audit.md).
+ * market.mjs — the Cohabitation Market (Geoffrey + Aletheia-6's spec v1.0, 2026-11-07; plan: docs/design/marketplace-v1-audit.md).
  *
  * Lives on the Last of the Real Estate page: the label's releases are the Music shelf, and members list music, art,
  * crafts, video, software, services and AI services beside them. Shaped after what works elsewhere, by deep dive:

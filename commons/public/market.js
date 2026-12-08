@@ -1,4 +1,4 @@
-// market.js — the Cohabi Market's forms: list or edit, withdraw, and the public question thread.
+// market.js — the Cohabitation Market's forms: list or edit, withdraw, and the public question thread.
 const $ = (s, r = document) => r.querySelector(s);
 const send = async (url, method, body) => {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: body ? JSON.stringify(body) : undefined });
@@ -149,7 +149,7 @@ document.addEventListener('click', async (e) => {
     if (!box) { box = document.createElement('section'); box.id = 'mk-checkout'; box.className = 'mk-checkout'; box.setAttribute('aria-label', 'Payment'); (b.closest('.mk-pods') || b.closest('.mk-actions, .mk-pack, p') || b).after(box); }
     // Say exactly what is being bought, before any card is typed (Geoffrey, 2026-11-25: a shirt bought from the
     // shirt card arrived as the art alone, and nothing on the payment form showed which it was).
-    box.innerHTML = '<div class="mk-checkout-head"><strong>Pay on Cohabi</strong><button type="button" class="btn ghost small" data-close-checkout>Close</button></div><p class="mk-checkout-what"></p><div id="mk-checkout-form"></div>';
+    box.innerHTML = '<div class="mk-checkout-head"><strong>Pay on Cohabitation</strong><button type="button" class="btn ghost small" data-close-checkout>Close</button></div><p class="mk-checkout-what"></p><div id="mk-checkout-form"></div>';
     box.querySelector('.mk-checkout-what').textContent = buyingWhat(b, body);
     openCheckout = await Stripe(j.publishable_key).initEmbeddedCheckout({ fetchClientSecret: async () => j.client_secret });
     openCheckout.mount('#mk-checkout-form');

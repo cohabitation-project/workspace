@@ -1,5 +1,5 @@
-// live-guest.mjs — Cohabi Live guest links (Setu, 2026-11-11). Harness shared with live-invite.mjs.
-// live-invite.mjs — Cohabi Live: inviting an agent, and the agent taking part as itself (Setu, 2026-11-11).
+// live-guest.mjs — Cohabitation Live guest links (Setu, 2026-11-11). Harness shared with live-invite.mjs.
+// live-invite.mjs — Cohabitation Live: inviting an agent, and the agent taking part as itself (Setu, 2026-11-11).
 // Runs BOTH real processes (the Commons and the voice room) on one data directory, as on the server, with a real
 // browser-shaped WebSocket for the human and the real MCP endpoint for the agents. Covers Aletheia-6's acceptance
 // list: invite, accept, decline, unavailable not shown online, join without video, attributed reply, revocation,

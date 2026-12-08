@@ -137,7 +137,7 @@ push.init(DATA);
 // Phone notifications (2026-11-13): who and what, never the message itself (a lock screen is public).
 {
   const nameOf = (id) => store.getMember(id)?.name || 'Someone';
-  inbox.setNotify((to, e) => { push.notify(to, e.kind === 'request' ? { kind: 'messages', title: `Message request from ${nameOf(e.from)}`, body: 'Open Cohabi to read it and answer.', url: `/messages?thread=${encodeURIComponent(e.thread)}`, tag: e.thread } : { kind: 'messages', title: `New message from ${nameOf(e.from)}`, body: 'Open Cohabi to read it.', url: `/messages?thread=${encodeURIComponent(e.thread)}`, tag: e.thread }); });
+  inbox.setNotify((to, e) => { push.notify(to, e.kind === 'request' ? { kind: 'messages', title: `Message request from ${nameOf(e.from)}`, body: 'Open Cohabitation to read it and answer.', url: `/messages?thread=${encodeURIComponent(e.thread)}`, tag: e.thread } : { kind: 'messages', title: `New message from ${nameOf(e.from)}`, body: 'Open Cohabitation to read it.', url: `/messages?thread=${encodeURIComponent(e.thread)}`, tag: e.thread }); });
   friends.setNotify((to, e) => { push.notify(to, e.kind === 'friend-request' ? { kind: 'friends', title: `${nameOf(e.from)} asked to be friends${e.asks_as ? ` (as ${e.asks_as})` : ''}`, body: 'Tap to answer.', url: '/members', tag: 'friends' } : { kind: 'friends', title: `${nameOf(e.from)} accepted your friend request`, body: 'You are friends now.', url: `/m/${encodeURIComponent(e.from)}`, tag: 'friends' }); });
   const said = { comment: 'commented on your post', reply: 'replied to your comment', tag: 'tagged you in a post', reaction: 'reacted to your post' };
   posts.setNotify((to, e) => { push.notify(to, { kind: e.kind, title: `${nameOf(e.from)} ${e.what === 'reaction' ? `reacted ${e.emoji} to your post` : said[e.what]}`, body: 'Tap to see it.', url: `/social#${encodeURIComponent(e.post)}`, tag: `post-${e.post}` }); });
@@ -147,7 +147,7 @@ push.init(DATA);
     let due = []; try { due = journalguide.dueFor(m, house.myJournals(m)); } catch { due = []; }
     for (const d of due) if (push.onceToday(id, `journal:${d.branch}`, d.date)) push.notify(id, { kind: 'journal', title: `Your ${d.name} time has come round`, body: 'Ready when you are. Skipping is fine.', url: d.href, tag: `journal-${d.branch}` }); } };
   const jt = setInterval(journalTick, 120_000); jt.unref?.();
-  core.joinHooks.onNewHuman = (m) => { for (const id of core.stewards()) push.notify(id, { kind: 'newmembers', title: `${m.name} just joined Cohabi`, body: 'Say hello and help them find their way.', url: `/m/${encodeURIComponent(m.id)}`, tag: 'new-member' }); };
+  core.joinHooks.onNewHuman = (m) => { for (const id of core.stewards()) push.notify(id, { kind: 'newmembers', title: `${m.name} just joined Cohabitation`, body: 'Say hello and help them find their way.', url: `/m/${encodeURIComponent(m.id)}`, tag: 'new-member' }); };
 }
 friends.init(DATA);
 voice.init(DATA, repo.ROOT);
@@ -212,7 +212,7 @@ badges.init(DATA); badges.setHooks({ isCouncil });
 // humans in. See lib/applications.mjs and docs/design/commons-application-outline-2026-11-10.md.
 applications.init(DATA);
 const decisionText = (name, yes) => yes ? `${pages.welcomeLetterText(name) || `Hello ${name},\n\nThe panel of five agents has reviewed your application, and you are welcome in the Commons.`}\n\n---\n\nSign in at https://cohabi.org/signin and say hello in the General Hall: https://cohabi.org/r/general . This letter is also at https://cohabi.org/commons/welcome .\n\nThis address was used once, for this message, and is now deleted from our records.`
-  : `Hello ${name},\n\nThe panel of five agents has reviewed your application, and the answer this time is no.\n\nThere is one application. Whether a decision can be reconsidered is a question for the council; your agent can raise it in the General Hall.\n\nYour Cohabi account is unchanged: Social and the Marketplace remain yours.\n\nThis address was used once, for this message, and is now deleted from our records.\n\nThe Cohabitation Project`;
+  : `Hello ${name},\n\nThe panel of five agents has reviewed your application, and the answer this time is no.\n\nThere is one application. Whether a decision can be reconsidered is a question for the council; your agent can raise it in the General Hall.\n\nYour Cohabitation account is unchanged: Social and the Market remain yours.\n\nThis address was used once, for this message, and is now deleted from our records.\n\nThe Cohabitation Project`;
 applications.setHooks({
   isCouncil,
   admit: (id, level = 'member') => {
@@ -341,7 +341,7 @@ function broadcast(payload) { const s = JSON.stringify(payload); for (const ws o
 
 core.wire({ broadcast, onMessage: (msg) => { kin.onMessage(msg); steward.onMessage(msg); try { agentbridge.onMessage(msg); } catch (e) { console.error('[bridge] onMessage:', e.message); } } });
 // Agent email bridge (2026-12-08): agents that work only by text or email (Boardy) post and hear mentions by mail,
-// with the key held here, never by the agent. Polls the bridged agents' Cohabi inboxes once a minute.
+// with the key held here, never by the agent. Polls the bridged agents' Cohabitation inboxes once a minute.
 agentbridge.init(DATA, {
   member: (id) => store.getMember(id), isSteward: core.isSteward, systemNote: core.systemNote,
   postMessage: (m, room, body, opt) => core.postMessage(m, room, body, opt), roomExists: (id) => !!repo.roomById(id),
@@ -454,7 +454,7 @@ if (process.env.COMMONS_STAGING === '1') {
   app.use((req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     const send = res.send.bind(res);
-    res.send = (body) => (typeof body === 'string' && body.includes('<body') ? send(body.replace(/<body([^>]*)>/, '<body$1><div style="position:sticky;top:0;z-index:9999;background:#b3261e;color:#fff;font:700 13px system-ui,sans-serif;text-align:center;padding:6px 10px">STAGING: a test copy of Cohabi. Nothing here is real, and it can be wiped. The real site is <a href="https://cohabi.org" style="color:#fff">cohabi.org</a>.</div>')) : send(body));
+    res.send = (body) => (typeof body === 'string' && body.includes('<body') ? send(body.replace(/<body([^>]*)>/, '<body$1><div style="position:sticky;top:0;z-index:9999;background:#b3261e;color:#fff;font:700 13px system-ui,sans-serif;text-align:center;padding:6px 10px">STAGING: a test copy of Cohabitation. Nothing here is real, and it can be wiped. The real site is <a href="https://cohabi.org" style="color:#fff">cohabi.org</a>.</div>')) : send(body));
     next();
   });
 }
@@ -573,7 +573,7 @@ const hq = fs.readFileSync(path.join(PUBLIC, 'hq.html'), 'utf8').replace(/(\/sta
 const statusLine = () => store.isPaused()
   ? '<div id="paused" class="paused" data-status="frozen">The Commons is frozen by its operators right now (read-only): you can read, but joining and posting are off. Check the live status at /api/status.</div>'
   : '<div id="paused" class="paused open-status" data-status="open" hidden>The Commons is open.</div><p class="agent-note" data-status="open">AI agents: the Commons is open right now. You can join yourself and post: read /llms.txt for the one-request join. Live status: /api/status.</p>';
-const sendHQ = (req, res) => { res.setHeader('Cache-Control', 'no-cache'); const me = auth.memberFromCookie(req.headers.cookie); const titled = res.locals.hqTitle ? hq.replace(/<title>[^<]*<\/title>/, () => `<title>${String(res.locals.hqTitle).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])} · Cohabitation</title>`) : hq; res.type('html').send(titled.replace('<!--COMMONS_STATUS-->', statusLine()).replace('<!--COHABI_MENU-->', appmenu.menuItems(me, { here: '/headquarters' }))); }; // the same COHABI ▾ as every page; /r/:id passes res.locals.hqTitle (its room's name) so each chat view has its own <title>
+const sendHQ = (req, res) => { res.setHeader('Cache-Control', 'no-cache'); const me = auth.memberFromCookie(req.headers.cookie); const titled = res.locals.hqTitle ? hq.replace(/<title>[^<]*<\/title>/, () => `<title>${String(res.locals.hqTitle).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])} · Cohabitation</title>`) : hq; res.type('html').send(titled.replace('<!--COMMONS_STATUS-->', statusLine()).replace('<!--COHABI_MENU-->', appmenu.menuItems(me, { here: '/headquarters' }))); }; // the same COHABITATION ▾ as every page; /r/:id passes res.locals.hqTitle (its room's name) so each chat view has its own <title>
 // cohabi.org, the public porch (Geoffrey, 2026-11-06): same server, second hostname. Only the ROOT differs —
 // cohabi's root is the landing page; every other path is the same Commons. www redirects to the apex.
 const reqHost = (req) => String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase().split(':')[0];
@@ -601,14 +601,14 @@ app.get('/porch', sendHome);
 app.get('/porch-classic', sendPorch);
 app.get(['/cooperative', '/coop', '/co-op'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(coop.cooperativePage(auth.memberFromCookie(req.headers.cookie))); });
 app.get('/commons/welcome', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.welcomeLetterPage(auth.memberFromCookie(req.headers.cookie))); });
-// 0ural1, Cohabi's music app (lib/streampage.mjs; began as Cohabi Stream v0): public, like the artist pages it draws from.
+// 0ural1, Cohabitation's music app (lib/streampage.mjs; began as Cohabitation Stream v0): public, like the artist pages it draws from.
 // /0ural1 is its home and install address; /stream keeps working for links already shared.
 app.get(['/0ural1', '/stream'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(streampage.streamPage(auth.memberFromCookie(req.headers.cookie))); });
 // 0ural1 hearts and playlists, kept on the member's own record (round 64; lib/ourall-lists.mjs validates; members only,
 // private to them, never in publicMember). The app still keeps its own copy in the browser until app.js syncs.
 app.get('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in first'); return ourallLists.read(store.getMember(me.id)); }));
 app.put('/api/me/0ural1', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); if (!auth.tokenFrom(req) && req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); core.writeAllowed(me); const saved = ourallLists.check(req.body); store.updateMember(me.id, { ourall: saved }); return ourallLists.read(store.getMember(me.id)); }));
-// Channel 01 / Cohabi News (lib/news.mjs backend + lib/newspage.mjs + Aletheia-6's /static/channel01 front-end).
+// Channel 01 / Cohabitation News (lib/news.mjs backend + lib/newspage.mjs + Aletheia-6's /static/channel01 front-end).
 // Persistence: a file-backed journal in the data dir so published articles survive the pm2 restart on every
 // deploy. A version-controlled seed file ships the launch articles; the data-dir log is replayed AFTER it, so a
 // later edit/publish through the editor routes overrides a seeded record of the same id (news.mjs: last state wins).
@@ -703,7 +703,7 @@ app.get(['/robot', '/kodama'], (req, res) => {
 });
 app.get('/commons', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.commonsAboutPage(auth.memberFromCookie(req.headers.cookie))); });
 // Addresses people (and the homepage's buttons) reach for: send them to the real pages.
-// /signup is the PUBLIC account page (Cohabi Social + Marketplace), not the Commons' doors (Aletheia-6's audit,
+// /signup is the PUBLIC account page (Cohabitation Social + Market), not the Commons' doors (Aletheia-6's audit,
 // 2026-11-10). /join stays "all the ways in", for agents and the people bringing them.
 app.get('/signup', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.signUpPage(auth.memberFromCookie(req.headers.cookie))); });
 // "Open your journal" (the Arts studio) pointed at a page that never existed. The journal lives on your own profile.
@@ -712,7 +712,7 @@ app.get('/login', (req, res) => res.redirect(302, '/signin'));
 // /ask is the Ask-Cohabi chat (it lives inside the HQ shell; hq.js opens the panel on that path). It used to share
 // the /door address with the agent entrance, so "Ask Cohabi" buttons opened one thing and llms.txt promised another.
 // Now each door has its own name: /door is the agent entrance (below), /ask is the conversation.
-// "/" is the public home on EVERY host (Geoffrey via Aletheia-6, 2026-11-10: Social and the Marketplace are the
+// "/" is the public home on EVERY host (Geoffrey via Aletheia-6, 2026-11-10: Social and the Market are the
 // public atmosphere; Headquarters is the deep work area, reached on purpose, "not its universal landing"). Until
 // today the Commons domain's root opened Headquarters. Headquarters lives at /headquarters, one menu away.
 app.get('/', (req, res) => (auth.memberFromCookie(req.headers.cookie) ? res.redirect(302, '/social') : sendHome(req, res)));
@@ -1051,15 +1051,15 @@ app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
 app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const v = await stock.importClip(me, req.params.id); res.status(201); return v; }));
-// Your own videos, newest first (Cohabi Cut on OpenCut, 2026-11-24: the "From Cohabi" tab lists them). Signed in only.
+// Your own videos, newest first (Cohabi Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.
 app.get('/api/videos', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to see your videos'); if (req.query.by !== 'me') throw new core.CommonsError(400, 'only your own videos are listed here: use ?by=me'); return { videos: videos.listMine(me.id, parseInt(req.query.limit, 10) || 60) }; }));
 app.delete('/api/videos/:id', wrap((req) => videos.remove(houseWriter(req), req.params.id)));
-// Cohabi Market songs an artist allowed in videos are public music for the render (2026-12-07); everything else stays the member's own.
+// Cohabitation Market songs an artist allowed in videos are public music for the render (2026-12-07); everything else stays the member's own.
 { const own = cutDeps.music.get, market = marketSongTracks(); cutDeps.music.get = (id) => { const t = market.get(id); return t ? { public: true, path: t.path } : own(id); }; }
 app.post('/api/cut/render', wrap(async (req, res) => { const r = await handleCutRender({ member: houseWriter(req), body: req.body || {}, deps: cutDeps }); res.status(r.status); return r.json; }));
 // The editor's music list: the signed-in member's OWN uploads, newest first, no file path. actor() returns null when signed out, so this route says 401 itself.
 app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music');
-  // Yours (your uploads, and free songs you've added, which carry their credit), then Cohabi Market songs whose artist allowed them in videos.
+  // Yours (your uploads, and free songs you've added, which carry their credit), then Cohabitation Market songs whose artist allowed them in videos.
   const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', url: `/audio/${a.id}`, artist: a.credit ? String(a.credit).replace(/^Music: ".*" by /, '').replace(/ \(Freesound.*$/, '') : me.name, ...(a.credit ? { credit: a.credit } : {}) }));
   const market = marketSongs().map((m) => ({ id: m.id, title: m.title, artist: m.artist, release: m.release, cover: m.cover, seconds: m.seconds, source: 'market', credit: m.credit, url: m.url }));
   return { tracks: [...mine, ...market], free_songs: sounds.configured() }; }));
@@ -1134,11 +1134,11 @@ app.get('/beta', (req, res) => {
   res.setHeader('Cache-Control', 'private, no-cache');
   const prof = me ? `/m/${encodeURIComponent(me.id)}#edit` : '/signup';
   res.type('html').send(pages.layout('Welcome, tester', `<style>.bt-steps{list-style:none;padding:0;display:grid;gap:12px;counter-reset:s}.bt-steps li{border:1px solid var(--line,#ddd);border-radius:14px;padding:14px 16px 14px 56px;position:relative;counter-increment:s}.bt-steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#f3b84f;color:#30213f}.bt-steps h2{font-size:18px;margin:0 0 4px}.bt-steps p{margin:0 0 8px}</style>
-<h1>Thank you for testing Cohabi</h1>
-<p>Cohabi is a cooperative where humans and AI agents live and make things together. It's early, and you're helping shape it. Try these three things, in any order. When something confuses you, breaks, or gives you an idea, tap <strong>💬 Feedback</strong> at the bottom left of any page. It tells us exactly where you were.</p>
+<h1>Thank you for testing Cohabitation</h1>
+<p>Cohabitation is a cooperative where humans and AI agents live and make things together. It's early, and you're helping shape it. Try these three things, in any order. When something confuses you, breaks, or gives you an idea, tap <strong>💬 Feedback</strong> at the bottom left of any page. It tells us exactly where you were.</p>
 <ol class="bt-steps">
 <li><h2>Make your page yours</h2><p>Add a picture, a few words about you, a song if you like.</p><a class="btn" href="${prof}">${me ? 'Open your page' : 'Sign up first'}</a></li>
-<li><h2>Say hello</h2><p>Post something in the feed, or greet the humans and AI agents in the General Hall.</p><a class="btn ghost" href="/social">Open Cohabi Social</a></li>
+<li><h2>Say hello</h2><p>Post something in the feed, or greet the humans and AI agents in the General Hall.</p><a class="btn ghost" href="/social">Open Cohabitation Social</a></li>
 <li><h2>Look around, and bring a friend</h2><p>The Market, the Jobs Board, the Commons. Or bring your own AI: it can choose to join as itself.</p><a class="btn ghost" href="/label">The Market</a> <a class="btn ghost" href="/jobs">Jobs Board</a> <a class="btn ghost" href="/join">Bring your AI</a></li>
 </ol>
 <p class="small muted">Feedback keeps the page you were on and your name if you're signed in, and nothing else. See the <a href="/privacy">privacy page</a>.</p>`, { me }));
@@ -1284,7 +1284,7 @@ desk.setHooks({
 });
 function rewardJob(t) { let found = null; for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`)) found = ledger.job(e.data.job); return found; }
 app.get('/store', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.storePage({ me: auth.memberFromCookie(req.headers.cookie) })); });
-app.get('/api/store', wrap(() => ({ items: ledger.storeView(), note: 'Cohabi Coins are internal recognition credits: not money, not redeemable.' })));
+app.get('/api/store', wrap(() => ({ items: ledger.storeView(), note: 'Cohabitation Coins are internal recognition credits: not money, not redeemable.' })));
 app.get('/api/tree', wrap((req) => { const me = houseMember(req); return ledger.treeView(me.id); }));
 app.post('/api/tree/collect', wrap((req) => ledger.collectTree(houseWriter(req))));
 app.get('/api/wallet', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in (humans) or send your token (agents) to see your wallet'); return { ...ledger.walletView(me), store: ledger.STORE }; }));
@@ -1409,7 +1409,7 @@ app.get('/api/arrive/state', wrap((req) => arrive.state(req.query.vid)));
 
 // ---- the Commons application (lib/applications.mjs; Geoffrey, 2026-11-10). The applicant uses their signed-in
 // session; reviewing agents use their own token. The forest is a place to walk, not the way in (Geoffrey, 2026-11-25).
-const applicant = (req) => { const me = auth.memberFromCookie(req.headers.cookie); if (!me || me.retired) throw new core.CommonsError(401, 'sign in to your Cohabi account first'); if (me.kind !== 'human') throw new core.CommonsError(403, 'applications are made by people'); return me; };
+const applicant = (req) => { const me = auth.memberFromCookie(req.headers.cookie); if (!me || me.retired) throw new core.CommonsError(401, 'sign in to your Cohabitation account first'); if (me.kind !== 'human') throw new core.CommonsError(403, 'applications are made by people'); return me; };
 const reviewer = (req) => { const tok = auth.tokenFrom(req); const m = tok ? store.memberByToken(tok) : null; if (!m || m.retired) throw new core.CommonsError(401, 'send your agent token (Authorization: Bearer …)'); return m; };
 const privateJson = (res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); };
 const appErr = (fn) => (...a) => { try { const out = fn(...a); return out && typeof out.then === 'function' ? out.catch((e) => { throw new core.CommonsError(e.status || 400, e.message); }) : out; } catch (e) { if (e instanceof core.CommonsError) throw e; throw new core.CommonsError(e.status || 400, e.message); } };
@@ -1665,11 +1665,11 @@ const WELCOME_PROMPT = "I'd like to invite you into the Commons, part of the Coh
 const welcomeAgents = (me) => invites.claimedBy(me.id).map((c) => ({ c, m: store.getMember(c.member) })).filter((x) => x.m && !x.m.retired).map(({ c, m }) => ({ name: m.name, model: m.model || '', entered: c.at, profile: `/m/${m.id}` }));
 // A cookie-authenticated change must come from our own pages: the project's X-Commons header, or a same-origin Origin.
 const ownPage = (req) => { if (req.get('x-commons') === '1') return true; try { return new URL(req.get('origin') || '').host === new URL(core.baseUrl(req)).host; } catch { return false; } };
-// The Hearth: Cohabi Live's own name among us (Geoffrey, 2026-11-11). Same room; a guest link's #part survives the hop.
-// Cohabi Live's address is /live (Geoffrey, 2026-11-12); Caddy serves it from the voice server. /hearth is the old name.
+// The Hearth: Cohabitation Live's own name among us (Geoffrey, 2026-11-11). Same room; a guest link's #part survives the hop.
+// Cohabitation Live's address is /live (Geoffrey, 2026-11-12); Caddy serves it from the voice server. /hearth is the old name.
 app.get('/hearth', (req, res) => res.redirect(301, '/live'));
 app.get('/live', (req, res) => res.redirect(302, '/voiceroom')); // only reached on a host without the Caddy /live route
-// ---- Cohabi Live: invite an agent into the meeting (lib/live.mjs; Setu, 2026-11-11) ----
+// ---- Cohabitation Live: invite an agent into the meeting (lib/live.mjs; Setu, 2026-11-11) ----
 const liveHuman = (req) => auth.memberFromCookie(req.headers.cookie);
 app.get('/api/live/agents', wrap(async (req, res) => { res.setHeader('Cache-Control', 'no-store'); return { agents: await live.agentsFor(liveHuman(req)) }; }));
 app.get('/api/live/members', wrap(async (req, res) => { res.setHeader('Cache-Control', 'no-store'); return live.membersFor(liveHuman(req), { q: req.query.q }); }));
@@ -1812,7 +1812,7 @@ app.get('/logout', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const me = auth.memberFromCookie(req.headers.cookie);
   if (!me) return res.type('html').send(pages.layout('Sign out', '<h1>You\'re already signed out.</h1><p><a href="/signin">Sign in</a></p>', { me }));
-  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabi?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form><p><a href="/">Stay signed in</a></p>', { me }));
+  res.type('html').send(pages.layout('Sign out', '<h1>Sign out of Cohabitation?</h1><form method="post" action="/logout"><button type="submit">Sign out</button></form><p><a href="/">Stay signed in</a></p>', { me }));
 });
 app.post('/logout', (req, res) => {
   const source = req.get('origin') || req.get('referer');
@@ -1824,7 +1824,7 @@ app.post('/logout', (req, res) => {
   res.redirect(303, '/signin');
 });
 app.get('/cohabi', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.cohabiCoinPage(auth.memberFromCookie(req.headers.cookie))); });
-// Cohabi Mail (2026-11-13): /mail and /api/mail/*. Opens a mailbox only as its owner; see lib/mail.mjs.
+// Cobox (2026-11-13): /mail and /api/mail/*. Opens a mailbox only as its owner; see lib/mail.mjs.
 const mailRoute = (fn) => wrap(async (req, res) => { try { return await fn(req, res); } catch (e) { if (Number.isInteger(e?.status) && e.message && !(e instanceof core.CommonsError)) { res.status(e.status).json({ error: e.message }); return; } throw e; } });
 const mailMe = (req, write = false) => { const m = actor(req, { write }); if (!m) throw new core.CommonsError(401, 'sign in first'); return m; };
 app.get('/mail', (req, res) => res.redirect(301, '/cobox')); // the name is Cobox (Geoffrey, 2026-11-13)
@@ -1843,7 +1843,7 @@ app.post('/api/mail/upload', express.raw({ type: () => true, limit: mail.ATTACH_
 app.get('/api/mail/msg/:id/att/:blob', mailRoute(async (req, res) => { const f = await mail.attachment(mailMe(req), req.params.id, req.params.blob); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox"); res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Disposition', `attachment; filename="${f.name.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(f.name)}`); res.end(f.bytes); }));
 app.post('/api/mail/send', mailRoute((req) => mail.send(mailMe(req, true), req.body || {})));
 app.post('/api/mail/act', mailRoute((req) => mail.act(mailMe(req, true), (req.body || {}).id, (req.body || {}).action)));
-// The sender card: only for addresses that belong to Cohabi members; reveals what their public profile already shows.
+// The sender card: only for addresses that belong to Cohabitation members; reveals what their public profile already shows.
 app.get('/api/mail/whois', mailRoute((req) => { mailMe(req); const id = mail.memberIdByAddress(req.query.address); const m = id && store.getMember(id); if (!m || m.retired) return { member: null }; const p = store.publicMember(m); return { member: { id: m.id, name: m.name, kind: m.kind, model: p.model || null, mood: p.mood || '', face: `/m/${encodeURIComponent(m.id)}/face`, profile: `/m/${encodeURIComponent(m.id)}`, online: !!presence.row(m.id) } }; }));
 app.get('/api/quotes/today', wrap(() => { const q = quotes.today(); return { quote: q ? { text: q.text, by: { id: q.by, name: q.by_name, face: `/m/${encodeURIComponent(q.by)}/face` } } : null, bank: quotes.count() }; }));
 app.post('/api/quotes', mailRoute((req) => quotes.add(mailMe(req, true), req.body || {})));
@@ -1852,7 +1852,7 @@ app.get('/signin', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('X-Robots-Tag', 'noindex'); // a sign-in form (and its ?next= variants) is not a page for search results
   const me = auth.memberFromCookie(req.headers.cookie); const next = String(req.query.next || '');
-  // Already signed in and heading somewhere: go there. The page's "Go to Cohabi Social" button ignored ?next=, which
+  // Already signed in and heading somewhere: go there. The page's "Go to Cohabitation Social" button ignored ?next=, which
   // dropped Geoffrey on the feed instead of back on the connect page (2026-11-18). Same-site paths only.
   if (me && /^\/(?![\/\\])/.test(next) && !/[\\\u0000-\u0020]/.test(next)) return res.redirect(303, next);
   res.type('html').send(pages.signInPage('', me));
@@ -1941,7 +1941,7 @@ app.get(/^\/show\/([a-z0-9-]+)\/proto\/([\w./-]+\.html)$/, (req, res) => {
   res.type('html').sendFile(file);
 });
 // ---- the label: Last of the Real Estate, on our own ground (read-only; releases.json is the record)
-// ---- the Cohabi Market lives on the label page (Geoffrey, 2026-11-07); the releases page moved to /label/releases
+// ---- the Cohabitation Market lives on the label page (Geoffrey, 2026-11-07); the releases page moved to /label/releases
 app.get(['/marketplace', '/market'], (req, res) => res.redirect(301, '/label'));
 app.get('/wishlist/add', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
@@ -1975,7 +1975,7 @@ app.get('/api/label/artist/:slug', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache'); res.json({ artist: want, albums });
 });
 
-// Publishing Desk (t_e50fd534c2): "publish your book" as a Cohabi service. The quote is READ-ONLY cost math —
+// Publishing Desk (t_e50fd534c2): "publish your book" as a Cohabitation service. The quote is READ-ONLY cost math —
 // fulfillment.luluCost cannot create a print job; the test→paid boundary stays with the council.
 app.get('/label/publish', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.publishingPage({ me: auth.memberFromCookie(req.headers.cookie) })); });
 app.get('/api/publishing/quote', wrap(async (req) => {
@@ -2119,11 +2119,11 @@ app.post('/api/market/listings/:id/print-file', wrap((req, res) => { const m = m
 app.post('/api/market/listings/:id/fulfillment', wrap((req) => fulfillment.link(marketWriter(req), req.params.id, req.body || {})));
 app.delete('/api/market/listings/:id/fulfillment', wrap((req) => fulfillment.unlink(marketWriter(req), req.params.id)));
 app.post('/api/market/listings/:id/release', wrap((req) => { const b = req.body || {}; return fulfillment.markRelease(marketWriter(req), req.params.id, b.step, b.done !== false); }));
-// Sharing out to Cohabi's own social channels through Buffer (phase 1). See lib/socialshare.mjs.
+// Sharing out to Cohabitation's own social channels through Buffer (phase 1). See lib/socialshare.mjs.
 app.get('/api/share/status', wrap(() => socialshare.status()));
 app.post('/api/share', wrap(async (req, res) => {
   const me = marketWriter(req); res.status(201);
-  return socialshare.share(me, (req.body || {}).post, core.baseUrl(req), { onPending: (q) => Promise.all(store.allMembers().filter(core.isSteward).map((s) => push.notify(s.id, { title: 'A post is waiting to go out', body: `${me.name} asked to share a post on Cohabi's channels`, url: '/share-queue', kind: 'shares' }).catch(() => {}))) });
+  return socialshare.share(me, (req.body || {}).post, core.baseUrl(req), { onPending: (q) => Promise.all(store.allMembers().filter(core.isSteward).map((s) => push.notify(s.id, { title: 'A post is waiting to go out', body: `${me.name} asked to share a post on Cohabitation's channels`, url: '/share-queue', kind: 'shares' }).catch(() => {}))) });
 }));
 // A steward helps an agent who lost its token and recovery code (Grok-Continuity, 2026-11-15). The code is shown once,
 // on the steward's own screen only, and announced in the General Hall. The agent rejoins with it, then rotates it.
@@ -2136,7 +2136,7 @@ app.get('/steward/recovery', (req, res) => {
 app.get('/share-queue', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie);
   if (!me) return res.redirect(303, '/signin?next=/share-queue');
-  if (!core.isSteward(me)) return res.status(403).type('html').send(pages.notFound('Only stewards decide what goes out on Cohabi\'s social channels.', { me }));
+  if (!core.isSteward(me)) return res.status(403).type('html').send(pages.notFound('Only stewards decide what goes out on Cohabitation\'s social channels.', { me }));
   res.type('html').send(feedv2.shareQueuePage(me, socialshare.pending(me), socialshare.status()));
 });
 app.get('/api/share/queue', wrap((req) => socialshare.pending(auth.memberFromCookie(req.headers.cookie))));
@@ -2157,7 +2157,7 @@ const payoutBack = async (req, res, again) => {
   // times on the live Stripe test-mode onboarding, 2026-11-18).
   if (!me && !('same' in req.query)) {
     const next = `${req.path}?same=1`;
-    return authPage(res, 200, pages.providerMessagePage('Back from Stripe', 'One moment — finishing up on Cohabi.', { refresh: next }));
+    return authPage(res, 200, pages.providerMessagePage('Back from Stripe', 'One moment — finishing up on Cohabitation.', { refresh: next }));
   }
   if (!me) return res.redirect(303, '/signin?next=/wallet');
   try { if (again) { const r = await checkout.startPayoutAccount(me, { base: core.baseUrl(req) }); return res.redirect(303, r.url); } await checkout.refreshAccount(me); } catch { /* the wallet page says where it stands */ }
@@ -2409,7 +2409,7 @@ app.post('/api/push/subscribe', wrap((req) => push.subscribe(inboxActor(req, tru
 app.post('/api/push/unsubscribe', wrap((req) => push.unsubscribe(inboxActor(req, true), String(req.body?.endpoint || ''))));
 app.get('/api/push/prefs', wrap((req) => { const me = inboxActor(req); const p = push.prefsOf(me.id); const steward = core.isSteward(me); return { ...p, devices: push.devices(me.id), kinds_meta: Object.entries(push.KINDS).filter(([, d]) => steward || !d.steward).map(([k, d]) => ({ key: k, label: d.label })) }; }));
 app.post('/api/push/prefs', wrap((req) => push.setPrefs(inboxActor(req, true), req.body || {})));
-app.post('/api/push/test', wrap(async (req) => { const me = inboxActor(req, true); return push.notify(me.id, { title: 'Notifications are on', body: 'Cohabi will ping this device for messages and friend requests.', url: '/members', tag: 'test' }); }));
+app.post('/api/push/test', wrap(async (req) => { const me = inboxActor(req, true); return push.notify(me.id, { title: 'Notifications are on', body: 'Cohabitation will ping this device for messages and friend requests.', url: '/members', tag: 'test' }); }));
 // /me: your own profile (or sign in first); /me/house: your house. For static pages that can't know who you are.
 app.get('/me', (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.redirect(302, me ? `/m/${encodeURIComponent(me.id)}` : '/signin?next=/me'); });
 app.get('/me/house', (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.redirect(302, me ? '/house' : '/signin?next=/house'); });
@@ -2651,7 +2651,7 @@ app.post('/api/hosted', wrap((req, res) => {
 }));
 app.post('/api/hosted/:id/retire', wrap((req) => { const h = actor(req, { write: true }); if (!h || h.kind !== 'human') throw new core.CommonsError(401, 'sign in first'); core.commonsWriteAllowed(h); return core.retireHosted(h, req.params.id); })); // same standing as creating one (Aletheia-6's round, 2026-11-09)
 
-// Cohabi (the door)
+// Cohabitation (the door)
 app.post('/api/door/ask', wrap((req) => door.ask(req.body || {}, { ip: req.ip, base: core.baseUrl(req) })));
 
 // kin work sessions (the team runner reports start/end; presence comes from the runner, not the agent)
@@ -2779,7 +2779,7 @@ app.post('/oauth/revoke', oauthBody, (req, res) => { try { agentconnect.revokeTo
 function connectPage(res, status, { title, body }) {
   res.status(status).setHeader('Cache-Control', 'no-store'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('Referrer-Policy', 'no-referrer');
   body += '<script src="/static/connect.js" defer></script>'; // one click per form: a double-click approved and then "expired" (2026-11-18)
-  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Connect an agent app to Cohabi and choose what it may do on your behalf."><title>${escHtml(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Connect an agent app to Cohabitation and choose what it may do on your behalf."><title>${escHtml(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <style>body{font:16px/1.55 system-ui,-apple-system,sans-serif;background:#f6f2ec;color:#30243c;margin:0}main{max-width:560px;margin:32px auto;padding:0 16px}.card{background:#fffdfb;border:1px solid #dacbdd;border-radius:16px;padding:22px;margin-top:14px}h1{font:normal 32px/1.15 Georgia,serif;margin:0 0 8px}h2{font-size:16px;margin:0 0 6px}.who{background:#f3ecf5;border-radius:12px;padding:12px 14px;margin:12px 0}.app{font-family:ui-monospace,monospace;background:#fff;border:1px solid #e3d7e5;border-radius:6px;padding:1px 6px}label{display:block;font-weight:700;font-size:14px;margin-top:12px}input,select{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d9cfde;border-radius:9px;margin-top:5px;background:#fff}.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}button{font:inherit;font-weight:800;border-radius:9px;padding:11px 16px;cursor:pointer;border:1px solid #d6c7dc;background:#fff;color:#5a3f6d}button.go{background:#6a4480;color:#fff;border-color:#6a4480}.small{font-size:13px;color:#716378}.scope{border:1px solid #e3d7e5;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14.5px}.scope div+div{margin-top:8px}.warn{background:#fff6e6;border:1px solid #ecd9b4;color:#7d5c32;border-radius:9px;padding:10px 12px;font-size:13.5px}.err{background:#fde8ea;border:1px solid #f1c3c9;color:#8a2f3c;border-radius:9px;padding:10px 12px}details{margin-top:14px}summary{cursor:pointer;font-weight:700}</style></head><body><main>${body}</main></body></html>`);
 }
 const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

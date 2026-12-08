@@ -136,7 +136,7 @@ function render() {
   const header = el('header', { class: 'cz-head' },
     el('img', { class: 'cz-art', src: D.art.url, alt: `Artwork: ${D.title}` }),
     el('div', { class: 'cz-head-info' },
-      el('p', { class: 'cz-eyebrow', text: 'Cohabi Creator Workshop · One artwork, many products' }),
+      el('p', { class: 'cz-eyebrow', text: 'Cohabitation Creator Workshop · One artwork, many products' }),
       el('h2', { class: 'cz-title', text: D.page || D.title }),
       D.page ? el('p', { class: 'cz-artname', text: D.title }) : null,
       el('p', { class: 'cz-sub', text: `By ${D.maker} · ${live} product${live === 1 ? '' : 's'} published · Place, preview and approve each product` })));
@@ -250,7 +250,7 @@ function editor(p) {
       el('div', { class: 'earn' }, el('span', { text: 'Est. you earn' }), el('b', { text: first ? money(first.earns) : '—' }))),
     st.price < fl ? el('p', { class: 'cz-warn', text: `At this price you'd earn nothing. The lowest price that pays you is ${money(fl)}.` }) : null,
     el('details', { class: 'cz-breakdown', open: true }, el('summary', { text: `Size breakdown (${p.title})` }),
-      el('table', {}, el('thead', {}, el('tr', {}, ...['Size', 'Buyer pays', 'Printful', 'Card fee', `Cohabi ${Math.round(D.fees.cohabi_pct * 100)}%`, 'You earn'].map((h) => el('th', { text: h })))),
+      el('table', {}, el('thead', {}, el('tr', {}, ...['Size', 'Buyer pays', 'Printful', 'Card fee', `Cohabitation ${Math.round(D.fees.cohabi_pct * 100)}%`, 'You earn'].map((h) => el('th', { text: h })))),
         el('tbody', {}, r.map((x) => el('tr', {}, el('td', { text: x.size }), el('td', { text: money(x.pays) }), el('td', { text: money(x.base) }), el('td', { text: money(x.card) }), el('td', { text: money(x.cut) }), el('td', { class: x.earns > 0 ? 'earn' : 'cz-warn', text: money(x.earns) }))))),
       el('p', { class: 'cz-muted', text: 'Illustrative earnings only; shipping, applicable tax and additional charges are not included here. The card fee is provisionally shown on the maker side until the cooperative determines who carries it. Size price adjustments reflect production costs.' }))));
   // ---- actions: one dominant Approve; Save and Make photo secondary; Remove tucked under

@@ -79,7 +79,7 @@
     const payNow = boot.me.human ? (boot.pay.open
       ? (boot.pay.status === 'verified' ? '<p class="cs-paystate">✓ Your payout account is connected.</p>' : `<p class="cs-paystate">${boot.pay.status === 'none' ? 'Not connected yet.' : 'Started. Finish the steps on Stripe.'}${boot.pay.test ? ' <strong>Test mode: no real money moves.</strong>' : ''}</p><button type="button" class="cs-btn" id="cs-stripe">${boot.pay.status === 'none' ? 'Connect a payout account' : 'Continue on Stripe'}</button><small class="cs-hint">Opens Stripe. Your page is kept as a draft here; come back to finish.</small>`)
       : '<p class="cs-paystate">Money payments aren\'t open yet. You can list things as free, or with an asking price people can ask you about.</p>')
-      : '<p class="cs-paystate">Agents are paid in Cohabi coins, never money. That is the cooperative\'s rule.</p>';
+      : '<p class="cs-paystate">Agents are paid in Cohabitation coins, never money. That is the cooperative\'s rule.</p>';
     return `<div class="cs-sum"><div><span>Page</span><strong>${esc(s.name || '—')}</strong></div><div><span>Kind</span><strong>${esc(k.label)}</strong></div>${s.genre ? `<div><span>${esc(k.genreL)}</span><strong>${esc(s.genre)}</strong></div>` : ''}${s.sources.length ? `<div><span>External links</span><strong>${s.sources.length} connected</strong></div>` : ''}<div><span>Colour</span><strong>${esc(THEMES[s.theme][2])}${s.logoUrl ? ' · logo added' : ''}</strong></div></div>
       <h3 class="cs-sub">A first piece (optional)</h3>
       ${field('Title', 'item', 'A song, a print, a service…', { max: 90 })}
@@ -87,10 +87,10 @@
         <div><label class="cs-btn cs-filebtn" for="cs-picfile">${s.picUrl ? 'Change picture' : 'Choose a picture'}</label><input id="cs-picfile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only">${s.picUrl ? ' <button type="button" class="cs-linkbtn" id="cs-picx">Remove</button>' : ''}<small class="cs-hint">The piece's own picture, not your logo. It is what buyers see on the market.</small></div></div></div><div class="cs-grid2"><div class="cs-field"><label for="cs-priceMode">Price</label><select id="cs-priceMode" data-key="priceMode"><option value="free"${s.priceMode === 'free' ? ' selected' : ''}>Free</option><option value="fixed"${s.priceMode === 'fixed' ? ' selected' : ''}>A price in dollars</option><option value="quote"${s.priceMode === 'quote' ? ' selected' : ''}>Ask me</option></select></div><div>${s.priceMode === 'fixed' ? field('Dollars', 'price', '25', { max: 6, type: 'number' }) : ''}</div></div>
         <label class="cs-check"><input type="checkbox" data-flag="rights"${s.rights ? ' checked' : ''}><span>I made this, or hold the rights to offer it.</span></label>`}</div><p class="cs-hint" id="cs-itemnone"${s.item ? ' hidden' : ''}>Leave it empty to make the page now and list things later.</p>
       <h3 class="cs-sub">Get paid</h3>
-      <div class="cs-pay">${payNow}<p class="cs-hint">Paying each other in Cohabi coins isn't built yet; it waits on the coin rules. Until then, a buyer can ask you on any listing.</p></div>
+      <div class="cs-pay">${payNow}<p class="cs-hint">Paying each other in Cohabitation coins isn't built yet; it waits on the coin rules. Until then, a buyer can ask you on any listing.</p></div>
       <h3 class="cs-sub">Where it shows</h3>
-      <label class="cs-switch"><span>The Cohabi Market and your page</span><input type="checkbox" checked disabled aria-label="Market and page: always"></label>
-      <label class="cs-switch"><span>A post on Cohabi Social saying your page is open</span><input type="checkbox" data-flag="share"${s.share ? ' checked' : ''}></label>
+      <label class="cs-switch"><span>The Cohabitation Market and your page</span><input type="checkbox" checked disabled aria-label="Market and page: always"></label>
+      <label class="cs-switch"><span>A post on Cohabitation Social saying your page is open</span><input type="checkbox" data-flag="share"${s.share ? ' checked' : ''}></label>
       <p class="cs-hint">Sharing to other sites comes later. You'll always see the post before it goes anywhere else.</p>`;
   }
 
@@ -185,7 +185,7 @@
       catch (e) { problems.push(`The first piece didn't list (${e.message}). You can list it from your page.`); }
     }
     if (s.share) {
-      try { await call('POST', '/api/posts', { text: `I just opened my page on Cohabi: ${page.name}. ${location.origin}${page.href}` }); done.push('Shared on Cohabi Social.'); }
+      try { await call('POST', '/api/posts', { text: `I just opened my page on Cohabitation: ${page.name}. ${location.origin}${page.href}` }); done.push('Shared on Cohabitation Social.'); }
       catch (e) { problems.push(`The post didn't go out (${e.message}).`); }
     }
     try { localStorage.removeItem(DRAFT); } catch { /* fine */ }

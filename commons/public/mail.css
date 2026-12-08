@@ -73,7 +73,7 @@
 .cbx-quote { border-radius: 16px; padding: 22px 18px; color: #fff; min-height: 150px; display: grid; align-content: end; gap: 10px;
   background: linear-gradient(180deg, rgba(29,27,58,.15), rgba(29,27,58,.75)), url('/static/brand/cobox-quote.webp') center / cover, linear-gradient(160deg, #3b2d5c, #d9875a); box-shadow: 0 10px 30px rgba(20,10,40,.25); }
 .cbx-qtext { margin: 0; font: italic 1.15rem/1.4 Georgia, serif; } .cbx-qby { display: flex; align-items: center; gap: 8px; color: #fff !important; font-size: 13px; text-decoration: none !important; margin: 0; } .cbx-qby .cbx-av { width: 26px; height: 26px; font-size: 12px; }
-/* the bar back to Cohabi */
+/* the bar back to Cohabitation */
 .cbx-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 22px; padding: 10px 22px; background: rgba(22, 20, 44, .96); color: #e9e2f5; font-size: 14px; }
 .cbx-bar a { display: inline-flex; align-items: center; gap: 7px; color: #e9e2f5 !important; text-decoration: none !important; } .cbx-bar a:hover { color: #fff !important; }
 .cbx-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: #8fd6a2; } .cbx-status i { width: 8px; height: 8px; border-radius: 50%; background: #2fae5a; }
@@ -101,7 +101,7 @@
 
 
 /* Aletheia-6 Cobox visual pass — approved sunset / ink / cream reference.
-   The global Cohabi header is still provided by socialPage(); do not fake a second identity.
+   The global Cohabitation header is still provided by socialPage(); do not fake a second identity.
    Background art intentionally falls back to gradients until a credited local WebP is supplied. */
 .cbx {
   --cx-ink:#182744;
@@ -394,19 +394,19 @@
   .cbx-route .cbx-bar .cbx-gifts,.cbx-route .cbx-bar .cbx-status {display:none}
 }
 
-/* The top-left shared dropdown shows the genuine multicolor Cohabi symbol only; the title beneath reads Cohabi CoBox. */
+/* The top-left shared dropdown shows the genuine multicolor Cohabitation symbol only; the title beneath reads Cohabitation CoBox. */
 .cbx-route .cbx-toplogo{width:38px;height:38px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
 .cbx-route .fx-app-switch summary.fx-brand{gap:5px;padding:4px 6px}
 
-/* The Cohabi dropdown is a cream panel even on the dark Cobox header: its group headings (Marketplace,
+/* The Cohabitation dropdown is a cream panel even on the dark Cobox header: its group headings (Marketplace,
    Commons, Explore) and links keep the menu's dark ink. The header rule above whitened every summary,
    which made those headings nearly invisible (Geoffrey, 2026-11-13). */
 .cbx-route .fx-top .fx-app-menu summary,
 .cbx-route .fx-top .fx-app-menu a,
 .cbx-route .fx-top .fx-app-menu button { color: var(--ink, #1f1a2b) !important; }
 
-/* Mail-only rail (Geoffrey, 2026-11-13): Compose, folders, then My contacts and Email groups. Cohabi's other
-   places live in the COHABI menu and the bottom bar, so nothing here pulls you out of your mail. */
+/* Mail-only rail (Geoffrey, 2026-11-13): Compose, folders, then My contacts and Email groups. Cohabitation's other
+   places live in the COHABITATION menu and the bottom bar, so nothing here pulls you out of your mail. */
 .cbx-route .cbx-write { margin-top: 2px; }
 .cbx-contact { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: #e0e5f3; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .cbx-contact:hover { background: rgba(255,255,255,.08); }

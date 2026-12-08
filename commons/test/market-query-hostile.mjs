@@ -75,9 +75,9 @@ test('hostile market queries answer safely signed out and signed in', { timeout:
       console.log(`${mode} ${label}: status=${res.status} titles=${titles.length} title=${JSON.stringify(title)} rawScript=${rawScript} visibleJunk=${JSON.stringify(visibleJunk.slice(0, 3))} bytes=${html.length}`);
       if (res.status >= 500) problems.push(`${mode} ${label}: ${res.status} is a 5xx`);
       if (titles.length !== 1) problems.push(`${mode} ${label}: expected exactly one <title>, got ${titles.length}`);
-      // Measured on this base: category pages are "Cohabi Market"; a query adds "Market · ".
+      // Measured on this base: category pages are "Cohabitation Market"; a query adds "Market · ".
       // Also accept the job's "… · Cohabitation" brand form, but never a missing, doubled or mangled title.
-      else if (!(title.endsWith(' · Cohabitation') || title === 'Cohabi Market' || title === 'Market · Cohabitation Market')) problems.push(`${mode} ${label}: unexpected title ${JSON.stringify(title)}`);
+      else if (!(title.endsWith(' · Cohabitation') || title === 'Cohabitation Market' || title === 'Market · Cohabitation Market')) problems.push(`${mode} ${label}: unexpected title ${JSON.stringify(title)}`);
       if (rawScript) problems.push(`${mode} ${label}: raw <script>alert(1) was echoed`);
       if (visibleJunk.length) problems.push(`${mode} ${label}: visible ${[...new Set(visibleJunk)].join(', ')}`);
     }

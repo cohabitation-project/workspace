@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { freePort } from './lib/port.mjs';
 import * as store from '../lib/store.mjs';
 
-test('GET /mcp as HTML has a Cohabi title', { timeout: 60000 }, async t => {
+test('GET /mcp as HTML has a Cohabitation title', { timeout: 60000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-page-title-'));
   store.init(data);
   const port = await freePort();

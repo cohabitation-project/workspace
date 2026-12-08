@@ -26,7 +26,7 @@ export const KINDS = {
   reactions: { label: 'Reactions to your posts', on: false },
   journal: { label: 'Journal reminders, at the time you set', on: true },
   newmembers: { label: 'New people joining (stewards)', on: true, steward: true },
-  shares: { label: 'Posts waiting to go out on Cohabi\'s social channels (stewards)', on: true, steward: true },
+  shares: { label: 'Posts waiting to go out on Cohabitation\'s social channels (stewards)', on: true, steward: true },
 };
 const prefsFile = () => path.join(DIR, 'prefs.json'); const sentFile = () => path.join(DIR, 'sent.json');
 const saveJson = (f, v) => { const t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(v), { mode: 0o600 }); fs.renameSync(t, f); };
@@ -137,7 +137,7 @@ export async function notify(memberId, { title, body = '', url = '/', tag = null
   // the member's own choices: a kind they turned off, or quiet hours, means no ping (the bell on the site still has it)
   if (kind && prefsOf(memberId).kinds[kind] === false) return { sent: 0, skipped: 'turned off' };
   if (kind && isQuiet(memberId)) return { sent: 0, skipped: 'quiet hours' };
-  const payload = JSON.stringify({ title: String(title || 'Cohabi').slice(0, 80), body: String(body).slice(0, 160), url: String(url || '/'), tag });
+  const payload = JSON.stringify({ title: String(title || 'Cohabitation').slice(0, 80), body: String(body).slice(0, 160), url: String(url || '/'), tag });
   let sent = 0; const dead = new Set();
   await Promise.all(list.map(async (s) => {
     try {

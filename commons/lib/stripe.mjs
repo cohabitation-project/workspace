@@ -1,4 +1,4 @@
-// stripe.mjs — the small Stripe client the Cohabi Market uses (2026-11-15, Geoffrey: "get the Stripe set up").
+// stripe.mjs — the small Stripe client the Cohabitation Market uses (2026-11-15, Geoffrey: "get the Stripe set up").
 // No SDK: Stripe's REST API takes form-encoded bodies, and four calls are all the market needs (connected account,
 // onboarding link, account status, hosted checkout). Card details never touch this server: buyers pay on Stripe's
 // own checkout page, and makers onboard on Stripe's own pages.

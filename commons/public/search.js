@@ -1,4 +1,4 @@
-// Search Cohabi (Geoffrey, 2026-12-01: "for now, search just Cohabi"; Ash's two-tab plan, Cohabi tab first).
+// Search Cohabitation (Geoffrey, 2026-12-01: "for now, search just Cohabitation"; Ash's two-tab plan, Cohabitation tab first).
 // Runs in the browser over the Commons' own PUBLIC endpoints: no new server route, nothing private.
 // Every value is set with textContent, never innerHTML.
 (() => {

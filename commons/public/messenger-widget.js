@@ -1,5 +1,5 @@
 // Reusable same-origin launcher. The launcher is the Messenger item in the top bar (Geoffrey, 2026-11-11: out of the corner,
-// beside Social and Marketplace). It is a real link to /messages, so without this script it still goes somewhere. /messenger uses the same participant API as /messages.
+// beside Social and Market). It is a real link to /messages, so without this script it still goes somewhere. /messenger uses the same participant API as /messages.
 const button=document.getElementById('messenger-launch');
 const panel=document.getElementById('messenger-window');
 if(button&&panel){

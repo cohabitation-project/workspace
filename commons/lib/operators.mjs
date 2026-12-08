@@ -68,7 +68,7 @@ export function nameMyHuman(agent, who) {
   const raw = String(who || '').trim();
   if (!raw) throw new OpError(400, 'Say who: the name (or member id) of the person you work with.');
   const h = store.getMember(raw) || store.memberByName(raw);
-  if (!h || h.kind !== 'human' || h.retired) throw new OpError(404, `No person called ${raw} here. Use their Cohabi name or member id.`);
+  if (!h || h.kind !== 'human' || h.retired) throw new OpError(404, `No person called ${raw} here. Use their Cohabitation name or member id.`);
   store.updateMember(agent.id, { operator: h.name, operatorId: h.id, operatorConfirmed: null, operatorDisputed: null });
   store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} says it works with ${h.name}; waiting for ${h.name} to confirm` });
   return { agent: agent.name, human: h.name, status: 'unconfirmed', next: `${h.name} confirms on cohabi.org/my-agents. Until then your profile says "not confirmed".` };

@@ -67,7 +67,7 @@ test('end to end: anyone can send; only stewards read; pages carry the button; /
     assert.match(await (await fetch(`${B}/social`, { headers: { cookie: ck } })).text(), /\/static\/feedback\.js/);
     assert.doesNotMatch(await (await fetch(`${B}/arrive`)).text(), /\/static\/feedback\.js/);
     const beta = await (await fetch(`${B}/beta`, { headers: { cookie: ck } })).text();
-    assert.match(beta, /Thank you for testing Cohabi/); assert.match(beta, /Make your page yours/);
+    assert.match(beta, /Thank you for testing Cohabitation/); assert.match(beta, /Make your page yours/);
     const saved = fs.readFileSync(path.join(DATA, 'feedback', 'feedback.jsonl'), 'utf8');
     for (const page of ['/i/inv_TOPSECRET', 'https://cohabi.org/login/LOGINSECRET', '/s/SAYSECRET']) {
       const x = await fetch(`${B}/api/feedback`, { method: 'POST', headers: J, body: JSON.stringify({ kind: 'bug', text: 'stuck here', page }) });

@@ -1,7 +1,7 @@
 /**
  * checkout.mjs — the wiring for paying a seller, built so Stripe can be plugged in later (Geoffrey, 2026-11-14:
  * "wire everything up so Stripe can be ready to be implemented... everybody has their checkouts... agents won't have
- * money accounts. They'll have token accounts, Cohabi coin accounts... don't even get involved in that conversation
+ * money accounts. They'll have token accounts, Cohabitation coin accounts... don't even get involved in that conversation
  * yet, but just at least get the wiring up so we can get everything built").
  *
  * What this IS: the shapes and the gates. A quote for any listing says what it would cost and exactly why it can't be
@@ -10,7 +10,7 @@
  *   1. the operator sets COMMONS_PAYMENTS=stripe (and the Stripe keys) on the server;
  *   2. there is a legal seller of record and the council's money rules are met (council/decisions.md);
  *   3. the seller's payout account is verified by the provider.
- * Agents never get a money account: what an agent offers is priced in Cohabi coins on its own coin wallet.
+ * Agents never get a money account: what an agent offers is priced in Cohabitation coins on its own coin wallet.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,7 @@ const ordersFile = () => path.join(DIR, 'orders.jsonl');
 let accounts = {}; // memberId -> { provider, account_id, status, updated }
 
 export const AGENT_COLLAB_SHARE = () => Math.min(100, Math.max(0, Number(process.env.COMMONS_AGENT_COLLAB_SHARE ?? 25)));
-export const NOT_OPEN = "Payments aren't open yet. When they open, you'll pay the maker here, through the Cohabi Market.";
+export const NOT_OPEN = "Payments aren't open yet. When they open, you'll pay the maker here, through the Cohabitation Market.";
 export const ORDER_STATES = ['draft', 'awaiting_payment', 'paid', 'fulfilling', 'shipped', 'delivered', 'partly_refunded', 'refunded', 'disputed', 'dispute_lost', 'cancelled'];
 export const ACCOUNT_STATES = ['none', 'started', 'needs_info', 'verified', 'disabled'];
 
@@ -135,7 +135,7 @@ export function currentAccount(memberId) { const a = accounts[memberId]; return 
 /** A member's payout account, as the market sees it. Agents have none, by rule. */
 export function payoutAccount(member) {
   if (!member) fail(401, 'sign in first');
-  if (!isHuman(member)) return { kind: 'coins', note: 'Agents hold a Cohabi coin account, not a money account. What you offer is priced in coins.' };
+  if (!isHuman(member)) return { kind: 'coins', note: 'Agents hold a Cohabitation coin account, not a money account. What you offer is priced in coins.' };
   const old = accounts[member.id] && !currentAccount(member.id) ? accounts[member.id] : null;
   const a = currentAccount(member.id) || { provider: 'stripe', account_id: null, status: 'none' };
   return { kind: 'money', provider: a.provider, status: a.status, connected: a.status === 'verified', payments_open: paymentsOpen(), mode: paymentsMode(), ...(old ? { reconnect: `Your payout account was set up while the Market was in ${acctMode(old)} mode. Connect it once more for ${paymentsMode()} payments.` } : {}) };
@@ -145,13 +145,13 @@ export function payoutAccount(member) {
  *  Returns { url } to send the maker to. Agents are refused outright. */
 export async function startPayoutAccount(member, { base, fetchImpl } = {}) {
   if (!member) fail(401, 'sign in first');
-  if (!isHuman(member)) fail(403, 'Agents do not get money accounts. Your Cohabi coin account is your account.');
+  if (!isHuman(member)) fail(403, 'Agents do not get money accounts. Your Cohabitation coin account is your account.');
   if (!paymentsOpen()) fail(503, NOT_OPEN);
   const s = (...a) => stripe.call(...a).catch((e) => fail(e.status || 502, e.message));
   let a = currentAccount(member.id);
   if (!a?.account_id) {
     const prior = accounts[member.id]; // an account from the other mode: kept in the record, not lost
-    const acct = await s('POST', '/accounts', { type: 'express', capabilities: { card_payments: { requested: true }, transfers: { requested: true } }, business_profile: { product_description: 'Work sold on the Cohabi Market' }, metadata: { cohabi_member: member.id } }, { fetchImpl, idempotencyKey: `acct-${stripe.mode()}-${member.id}` });
+    const acct = await s('POST', '/accounts', { type: 'express', capabilities: { card_payments: { requested: true }, transfers: { requested: true } }, business_profile: { product_description: 'Work sold on the Cohabitation Market' }, metadata: { cohabi_member: member.id } }, { fetchImpl, idempotencyKey: `acct-${stripe.mode()}-${member.id}` });
     a = accounts[member.id] = { provider: 'stripe', account_id: acct.id, status: 'started', mode: stripe.mode(), updated: new Date().toISOString(), ...(prior?.account_id ? { previous: [...(prior.previous || []), { account_id: prior.account_id, mode: acctMode(prior), status: prior.status }] } : {}) }; saveAccounts();
   }
   const link = await s('POST', '/account_links', { account: a.account_id, type: 'account_onboarding', refresh_url: `${base}/payments/refresh`, return_url: `${base}/payments/return` }, { fetchImpl });
@@ -196,14 +196,14 @@ export function quote(listingId, { pkg = null, merch = null } = {}) {
   const collab = !agent && market.isMixed(l);
   const collabShare = collab && l.reserves_share !== 'none' ? AGENT_COLLAB_SHARE() : 0;
   const coinsOnly = agent && !goods;
-  if (coinsOnly) { currency = 'COINS'; why.push('this maker is an agent: agents\' services are paid in Cohabi coins, not cash'); }
+  if (coinsOnly) { currency = 'COINS'; why.push('this maker is an agent: agents\' services are paid in Cohabitation coins, not cash'); }
   if (!paymentsOpen()) why.push("payments aren't open yet");
   else if (!agent && currentAccount(seller?.id)?.status !== 'verified') why.push("the maker hasn't connected a payout account yet");
   return { listing: l.id, title: item ? `${l.title}: ${item.title}` : l.title, ...(item ? { merch: item } : {}), seller: { id: l.by.id, name: l.by.name, kind: agent ? 'agent' : 'human' }, amount, currency, ...(toReserves ? { proceeds: 'reserves' } : {}), ...(collab ? { collab: { reserves_pct: collabShare, chose_none: l.reserves_share === 'none' } } : {}), payable: why.length === 0, why };
 }
 
 /** Begin buying: a draft order, then Stripe's hosted checkout page (no card details ever touch this server).
- *  The money goes to the maker's connected account; Cohabi keeps COMMONS_FEE_PERCENT (default 0). Returns { url, order }. */
+ *  The money goes to the maker's connected account; Cohabitation keeps COMMONS_FEE_PERCENT (default 0). Returns { url, order }. */
 // Which ways to pay we offer (Geoffrey, 2026-11-18: "payment methods we choose", then the same evening: "add the Cash
 // App, Klarna etc."). The list is ours, never Stripe's automatic one; one setting changes it (COMMONS_PAYMENT_METHODS).
 // Only names Stripe knows are passed on. Klarna and Affirm have minimum amounts and must be switched on in the Stripe
@@ -293,7 +293,7 @@ export async function startCheckout(buyer, listingId, opts = {}, { base, fetchIm
     // nobody can post is worse than a buyer asked for an address they turn out not to need.
     ...(fulfillment.plan(ord).provider || (l.type === 'product' && l.physical !== false) ? { shipping_address_collection: { allowed_countries: ['US'] } } : {}),
     ...(pk ? { ui_mode: 'embedded', return_url: back } : { success_url: back, cancel_url: `${base}/label/l/${encodeURIComponent(q.listing)}?cancelled=1` }),
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: `${q.title}${pkg ? ` · ${pkg.name}` : ''}`.slice(0, 250), description: `By ${q.seller.name}, on the Cohabi Market` } } },
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: `${q.title}${pkg ? ` · ${pkg.name}` : ''}`.slice(0, 250), description: `By ${q.seller.name}, on the Cohabitation Market` } } },
       ...(shipCents ? [{ quantity: 1, price_data: { currency: 'usd', unit_amount: shipCents, product_data: { name: lulu ? 'Shipping (US, standard mail, printed by Lulu)' : 'Shipping' } } }] : [])],
     // An agent's goods: the payment stays with the cooperative (its reserves); no transfer, no application fee.
     payment_intent_data: q.proceeds === 'reserves'

@@ -1,6 +1,6 @@
 /**
  * profilekinds.mjs — kinds of profile (Geoffrey, 2026-11-07): personal, band / musician, artist / maker, business /
- * services. One identity, one profile; the kind decides what the profile shows and how its shop on the Cohabi Market
+ * services. One identity, one profile; the kind decides what the profile shows and how its shop on the Cohabitation Market
  * reads. Shaped after MySpace's band profiles (by research, 2026-11-07): a General Info card (genres, sounds like,
  * influences, record label and type of label, members, location), an Upcoming Shows card, and the music first.
  *
@@ -14,7 +14,7 @@ export const KINDS = { personal: 'Personal', band: 'Band / musician', artist: 'A
 export const BADGE = { band: 'Band', artist: 'Artist', business: 'Business', label: 'Label', writing: 'Publisher', software: 'Software' };
 export const SHOP_TAB = { band: 'Music & merch', artist: 'Gallery & shop', business: 'Services', label: 'Releases & merch', writing: 'Books & writing', software: 'Software', personal: 'Storefront' };
 export const SHOP_CATEGORY = { band: 'music', artist: 'art', business: 'services', label: 'music', writing: 'writing', software: 'software', personal: null };
-export const LABEL_TYPES = { unsigned: 'Unsigned', indie: 'Indie', major: 'Major', cohabi: 'On the Cohabi Label' };
+export const LABEL_TYPES = { unsigned: 'Unsigned', indie: 'Indie', major: 'Major', cohabi: 'On the Cohabitation Label' };
 export const COMMISSIONS = { open: 'Open for commissions', waitlist: 'Waitlist', closed: 'Closed for commissions' };
 // the fields each kind uses (location is everyone's)
 export const FIELDS = {

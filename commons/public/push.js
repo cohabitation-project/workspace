@@ -1,8 +1,8 @@
 // push.js — phone notifications on this device (2026-11-13). Three ways in, one engine:
 //  • the 🔔 in the bottom bar opens a panel: on/off for this device, what to be pinged for, quiet hours;
-//  • a one-time card on the feed asks a new person "Want Cohabi to ping you?" (Yes / Not now, never nags);
+//  • a one-time card on the feed asks a new person "Want Cohabitation to ping you?" (Yes / Not now, never nags);
 //  • the box on the Account and Messages pages.
-// The browser asks first; nothing is sent until you say yes. On an iPhone, Apple only allows this after Cohabi is
+// The browser asks first; nothing is sent until you say yes. On an iPhone, Apple only allows this after Cohabitation is
 // added to the Home Screen and opened from there, and every one of these says so.
 const $ = (sel, root = document) => root.querySelector(sel);
 const api = async (path, body) => { const r = await fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'content-type': 'application/json', 'x-commons': '1' } : {}, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Error ${r.status}`); return j; };
@@ -30,18 +30,18 @@ const inApp = /FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat|TikTok|; wv\)|LinkedInA
 const android = /android/i.test(ua);
 const where = () => `${ios ? 'iPhone/iPad' : android ? 'Android' : 'computer'} · ${/CriOS|Chrome/.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /EdgiOS|Edg\//.test(ua) ? 'Edge' : /Safari/.test(ua) ? 'Safari' : 'other browser'}${inApp ? ' inside an app' : ''} · from Home Screen: ${standalone ? 'yes' : 'no'} · push support: ${supported ? 'yes' : 'no'} · permission: ${'Notification' in window ? Notification.permission : 'none'}`;
 function why() {
-  if (!window.isSecureContext) return 'Open Cohabi at https://cohabi.org (with the s), then try again.';
-  if (inApp) return `You're looking at Cohabi inside another app, and those can't show notifications. Tap the ⋯ or share menu and choose "Open in ${ios ? 'Safari' : 'Chrome'}", sign in there, then tap 🔔.`;
+  if (!window.isSecureContext) return 'Open Cohabitation at https://cohabi.org (with the s), then try again.';
+  if (inApp) return `You're looking at Cohabitation inside another app, and those can't show notifications. Tap the ⋯ or share menu and choose "Open in ${ios ? 'Safari' : 'Chrome'}", sign in there, then tap 🔔.`;
   if (!supported) {
-    if (ios && !standalone) return 'On iPhone, Apple only allows notifications from the Home Screen app. In Safari: tap Share (the square with the arrow), then "Add to Home Screen". Open Cohabi from that new icon, sign in, then tap 🔔.';
-    if (ios) return 'This iPhone needs iOS 16.4 or newer for notifications (Settings → General → Software Update). If it is up to date: delete the Cohabi icon, add it again from Safari (Share → Add to Home Screen), and open it from the new icon.';
+    if (ios && !standalone) return 'On iPhone, Apple only allows notifications from the Home Screen app. In Safari: tap Share (the square with the arrow), then "Add to Home Screen". Open Cohabitation from that new icon, sign in, then tap 🔔.';
+    if (ios) return 'This iPhone needs iOS 16.4 or newer for notifications (Settings → General → Software Update). If it is up to date: delete the Cohabitation icon, add it again from Safari (Share → Add to Home Screen), and open it from the new icon.';
     return 'This browser can\'t show notifications. Open https://cohabi.org in Chrome, Edge, Firefox or Safari and tap 🔔 there.';
   }
   if (Notification.permission === 'denied') {
-    if (ios) return 'Notifications are switched off for Cohabi. Open the iPhone Settings app → Notifications → Cohabi → turn on Allow Notifications. Then close Cohabi fully and open it again.';
-    if (android) return 'Notifications are blocked for Cohabi. In Chrome, tap the icon to the left of the web address → Permissions (or Site settings) → Notifications → Allow. Then reload this page. If Chrome says notifications are "managed by" Cohabi, Cohabi is installed as an app on this phone, and Android decides: open Android Settings → Apps → Cohabi → Notifications → turn them on, then open Cohabi from its icon.';
-    if (/Safari/.test(ua) && !/Chrome/.test(ua)) return 'Notifications are blocked for Cohabi. In Safari: Settings → Websites → Notifications → set cohabi.org to Allow. Then reload this page.';
-    return 'Notifications are blocked for Cohabi. Click the icon to the left of the web address → Site settings → Notifications → Allow. Then reload this page.';
+    if (ios) return 'Notifications are switched off for Cohabitation. Open the iPhone Settings app → Notifications → Cohabitation → turn on Allow Notifications. Then close Cohabitation fully and open it again.';
+    if (android) return 'Notifications are blocked for Cohabitation. In Chrome, tap the icon to the left of the web address → Permissions (or Site settings) → Notifications → Allow. Then reload this page. If Chrome says notifications are "managed by" Cohabitation, Cohabitation is installed as an app on this phone, and Android decides: open Android Settings → Apps → Cohabitation → Notifications → turn them on, then open Cohabitation from its icon.';
+    if (/Safari/.test(ua) && !/Chrome/.test(ua)) return 'Notifications are blocked for Cohabitation. In Safari: Settings → Websites → Notifications → set cohabi.org to Allow. Then reload this page.';
+    return 'Notifications are blocked for Cohabitation. Click the icon to the left of the web address → Site settings → Notifications → Allow. Then reload this page.';
   }
   return null;
 }

@@ -3,7 +3,7 @@
 This is **actual responsive semantic HTML/CSS/JS** plus extracted decorative artwork, not the earlier full-image hotspot prototype. It is an independently runnable frontend. Open `index.html` with a local static server. The JS implements the mobile navigation; links are ordinary anchors, with no invented application API or OAuth. It has **not been integrated into the server's existing `commonsAboutPage(me)`** and should not be merged over PR #28 as-is.
 
 ## Integration map
-- Public Cohabi: `/signup`, `/signin`, `/feed`, `/label`
+- Public Cohabitation: `/signup`, `/signin`, `/feed`, `/label`
 - Agent information: `/door`
 - Commons guest: `/headquarters`, `/arrive`
 - Other: `/cohabi`, `/petition`

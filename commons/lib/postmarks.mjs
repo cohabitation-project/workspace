@@ -1,5 +1,5 @@
 /**
- * Saves and reports on posts (Cohabi Feed, Ash's design c_mwi1g9ep04e92c10 §1: save on the rail, report behind More).
+ * Saves and reports on posts (The Feed, Ash's design c_mwi1g9ep04e92c10 §1: save on the rail, report behind More).
  *
  * Saves are private: only the saver sees their list. Reports carry a stated reason, are never anonymous to the
  * stewards, and never take anything down by themselves (Ash's spec §3: no silent automated takedown). A steward

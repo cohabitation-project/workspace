@@ -25,7 +25,7 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
   assert.ok(cut < commons, 'both sit between Cobox and the Commons');
 });
 
-test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
+test('Cohabitation Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
   const html = menuItems(member);
   const start = html.indexOf('<summary>🏠 Social');
   const end = html.indexOf('</details>', start);
@@ -34,7 +34,7 @@ test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups,
   assert.deepEqual(hrefs, [
     '/social',
     '/feed',
-    '/news', // added by e4b42a8 (2026-11-29, Cohabi News in the COHABI menu)
+    '/news', // added by e4b42a8 (2026-11-29, Cohabitation News in the COHABITATION menu)
     `/m/${member.id}`,
     '/my-agents',
     '/social?tab=friends',

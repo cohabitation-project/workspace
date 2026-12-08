@@ -1,4 +1,4 @@
-// age-13.mjs — Cohabi is for people 13 and older (Geoffrey, 2026-11-21: kids may use the social site and market for
+// age-13.mjs — Cohabitation is for people 13 and older (Geoffrey, 2026-11-21: kids may use the social site and market for
 // free; voting membership in the cooperative will be 18+ with ID). Every human sign-up form asks, and the terms say so.
 import test from 'node:test';
 import assert from 'node:assert/strict';

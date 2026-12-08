@@ -8,7 +8,7 @@
 //     'market-ask'    for the listing's owner, when the asker is someone else;
 //     'market-answer' for the parent question's author, when a reply names their question (reply_to).
 //     Your own words never notify you: `if (a.by.id === memberId) continue`.
-//   commons/lib/inboxes.mjs:28-34 turns those into the Marketplace section of a member's inbox, with a
+//   commons/lib/inboxes.mjs:28-34 turns those into the Market section of a member's inbox, with a
 //     title ("<asker> asked about “<listing>”") and an href back to the listing; a listing that belongs
 //     to one of your pages is filed under that page, anything else under "you".
 //   commons/server.mjs:1528 GET /api/me/inboxes is that inbox as JSON for the signed-in member; 401 signed out.

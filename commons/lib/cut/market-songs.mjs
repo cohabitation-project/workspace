@@ -1,7 +1,7 @@
-// Cohabi Market songs in videos (Geoffrey, 2026-12-07: "definitely that the artists can turn it on, add music to Cohabi
+// Cohabitation Market songs in videos (Geoffrey, 2026-12-07: "definitely that the artists can turn it on, add music to Cohabitation
 // feed"). A label release's songs show in the editors' song list ONLY when the release says `"in_videos": true` in
 // label/releases.json. Off by default: nobody's song goes under somebody else's video until its artist says yes.
-// Every song carries a credit line ("Music: <song> by <artist>, from Cohabi Market") that goes on the finished video.
+// Every song carries a credit line ("Music: <song> by <artist>, from Cohabitation Market") that goes on the finished video.
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { releases as allReleases } from "../music.mjs";
@@ -21,9 +21,9 @@ export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {})
 		(r.files || []).forEach((f, i) => {
 			if (!f?.path || !AUDIO.test(f.path) || String(f.path).includes("..")) return;
 			const title = String(f.label || path.basename(f.path)).slice(0, 120);
-			const artist = String(r.artist || "a Cohabi artist").slice(0, 120);
+			const artist = String(r.artist || "a Cohabitation artist").slice(0, 120);
 			const p = path.join(root, "label", f.path);
-			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabi Market`, path: p, url: `/label/files/${f.path}`,
+			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabitation Market`, path: p, url: `/label/files/${f.path}`,
 				cover: r.art ? `/label/files/${r.art}` : null, seconds: lengthOf(p) });
 		});
 	}

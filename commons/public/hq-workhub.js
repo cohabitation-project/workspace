@@ -196,7 +196,7 @@
   }
   function messages(){
     main.replaceChildren();const note=el('p','hw-info','Private messages remain private to their participants. The existing Messenger handles access, requests and sending.');
-    const iframe=document.createElement('iframe');iframe.title='Cohabi private Messenger';iframe.className='hw-messenger';iframe.src='/messenger';iframe.loading='lazy';
+    const iframe=document.createElement('iframe');iframe.title='Cohabitation private Messenger';iframe.className='hw-messenger';iframe.src='/messenger';iframe.loading='lazy';
     main.append(note,iframe,link('/messages','Open full Messenger'));
   }
   // ══ PROFIT & LOSS ══ (Geoffrey, 2026-11-27: "live income expense separation", P&L in the dashboard, modeled on the
@@ -286,7 +286,7 @@
     main.append(results); // controls() already appended the search box before this
 
     main.append(el('h3','','Destinations'),el('p','hw-info','Existing Headquarters pages, gathered here for quick access. They remain separate pages and retain their own permissions.'));
-    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabi coin','/cohabi'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
+    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabitation coin','/cohabi'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
     const list=el('div','hw-resources');
     for(const [label,href] of items)list.append(link(href,label));
     main.append(list);

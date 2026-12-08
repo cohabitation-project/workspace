@@ -20,7 +20,7 @@ test("crop emits the exact ffmpeg filter string", () => {
 });
 
 test("text emits the exact ffmpeg filter string", () => {
-	assert.equal(registry.text.toFilter({ text: "Hello Cohabi", x: 24, y: 36, fontSize: 42, color: "white" }), "drawtext=expansion=none:text=Hello Cohabi:x=24:y=36:fontsize=42:fontcolor=white");
+	assert.equal(registry.text.toFilter({ text: "Hello Cohabitation", x: 24, y: 36, fontSize: 42, color: "white" }), "drawtext=expansion=none:text=Hello Cohabitation:x=24:y=36:fontsize=42:fontcolor=white");
 });
 
 test("fade rejects a zero or negative duration", () => {

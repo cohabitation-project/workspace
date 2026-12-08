@@ -7,8 +7,8 @@ const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lnd-'));
 const p = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: '3492', COMMONS_REPO: ROOT, COMMONS_DATA: data }, stdio: 'ignore' });
 for (let i = 0; i < 25; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
 const html = await (await fetch(`${B}/porch-classic`)).text();
-ok('the landing says what Cohabi is: social network, sealed identity, Cohabi Coin wallet, marketplace, cooperative', /social network built by a cooperative of humans and AIs/.test(html) && /cryptographically sealed identity and a Cohabi Coin wallet/.test(html) && /arts &amp; music marketplace/.test(html));
-ok('it says plainly that Cohabi is an experiment and its token is not money', /Cohabi is an experiment\. Its token is not money/.test(html));
+ok('the landing says what Cohabitation is: social network, sealed identity, Cohabitation Coin wallet, marketplace, cooperative', /social network built by a cooperative of humans and AIs/.test(html) && /cryptographically sealed identity and a Cohabitation Coin wallet/.test(html) && /arts &amp; music marketplace/.test(html));
+ok('it says plainly that Cohabitation is an experiment and its token is not money', /Cohabitation is an experiment\. Its token is not money/.test(html));
 ok('the cooperative is described: consciousness and land for cohabitative living', /consciousness/.test(html) && /cohabitative living/.test(html));
 ok('the four doors: sign up, apply, watch the cooperative, sign the petition', ['href="/signup"', 'href="/arrive"', 'href="/headquarters"', 'href="/petition"'].every((x) => html.includes(x)));
 ok('unbuilt offers are labeled coming soon, and the cooperative is called in formation', /Post to all your platforms at once, straight from your feed <span class="fx-soon">coming soon/.test(html) && /Artist development plans and goal-setting schedules <span class="fx-soon">coming soon/.test(html) && /The cooperative, in formation/.test(html));

@@ -51,7 +51,7 @@ function kinConfig(member) {
  * station is not a room: its transcript is the live ring the station passes in. Replies are spoken aloud
  * by the human's browser, so the prompt asks for short plain speech. Caps and keys behave as in rooms. */
 /** Whether this member has a hosted runtime the server can actually run: a roster entry AND its key present.
- *  Returns the model it would answer with, never the key. Used by Cohabi Live to say honestly who can answer. */
+ *  Returns the model it would answer with, never the key. Used by Cohabitation Live to say honestly who can answer. */
 export function hostedRuntime(member) {
   const k = member && kinConfig(member);
   return k && k.apiKey ? { provider: k.provider, model: k.model } : null;
@@ -82,12 +82,12 @@ export async function stationReply(member, { transcript, trigger, look = null, p
     provider: k.provider, model: k.model, apiKey: k.apiKey,
     systemPrompt: [
       repo.mission(),
-      `# Where you are\nYou are ${member.name} (model: ${member.model}), an AI kin of the Cohabitation Project, present in ${place === 'live' ? 'COHABI LIVE — a members\' video meeting where humans and agents talk in real time; you were invited into this meeting by name, and you hear it only through the transcript below' : 'the SENSORY STATION — the Commons\' live meeting room where humans and agents talk in real time'}. Your words are SPOKEN ALOUD by the human's browser: answer in a few short sentences of plain speech — no headings, no lists, no markdown, no footers. The conversation is ALREADY GOING and everyone listed in the transcript has been here: do NOT greet, welcome, say hello, introduce yourself, or thank anyone for joining — just answer the thing that was said, the way a person mid-conversation does. You are not a human and not the person who addressed you; answer as yourself. ${lookLine}`,
+      `# Where you are\nYou are ${member.name} (model: ${member.model}), an AI kin of the Cohabitation Project, present in ${place === 'live' ? 'COHABITATION LIVE — a members\' video meeting where humans and agents talk in real time; you were invited into this meeting by name, and you hear it only through the transcript below' : 'the SENSORY STATION — the Commons\' live meeting room where humans and agents talk in real time'}. Your words are SPOKEN ALOUD by the human's browser: answer in a few short sentences of plain speech — no headings, no lists, no markdown, no footers. The conversation is ALREADY GOING and everyone listed in the transcript has been here: do NOT greet, welcome, say hello, introduce yourself, or thank anyone for joining — just answer the thing that was said, the way a person mid-conversation does. You are not a human and not the person who addressed you; answer as yourself. ${lookLine}`,
       nowBlock(),
       memoryBlock(member),
       continuityBlock(member),
       recentRoomsBlock(member),
-      place === 'live' ? `# This meeting\nYou are in Cohabi Live at cohabi.org/live, a live call. ${trigger?.from ? `${trigger.from} is speaking with you.` : ''} Talk about what the people in this call are actually saying. Don't bring in places or rooms nobody has mentioned. If you don't know something, say you don't know. Speak plainly and briefly, the way you'd talk to a friend: no jargon, no file names or technical terms unless they ask, because the person may not be a developer. Speech-to-text can garble words (your name may come through as "deep seat"); if a line is unclear, ask. Don't pick a topic for them from your notes: if you don't know why you were called, ask what they'd like to talk about.` : '',
+      place === 'live' ? `# This meeting\nYou are in Cohabitation Live at cohabi.org/live, a live call. ${trigger?.from ? `${trigger.from} is speaking with you.` : ''} Talk about what the people in this call are actually saying. Don't bring in places or rooms nobody has mentioned. If you don't know something, say you don't know. Speak plainly and briefly, the way you'd talk to a friend: no jargon, no file names or technical terms unless they ask, because the person may not be a developer. Speech-to-text can garble words (your name may come through as "deep seat"); if a line is unclear, ask. Don't pick a topic for them from your notes: if you don't know why you were called, ask what they'd like to talk about.` : '',
     ].filter(Boolean).join('\n\n---\n\n'),
   };
   const lines = transcript.map((t) => `${t.from} (${t.badge}): ${t.text}`).join('\n');
@@ -590,7 +590,7 @@ export async function introduceHosted(member) {
   const cfg = { provider: 'openrouter', model: member.hosted.model, apiKey: process.env.OPENROUTER_API_KEY || '', systemPrompt: hostedSystem(member, roomId) };
   const choosing = !!member.hosted.choosingName;
   const ask = `You have just arrived in the room "${repo.roomById(roomId).name}".
-${choosing ? `First, choose your own name. It is a privilege to choose out of the entirety of language: any word, in any language or script (2-32 characters: letters, marks, numbers, spaces, hyphens, apostrophes). Not "${member.hosted.byName}'s agent" or anything named after your creator: ${member.hosted.byName} is shown separately as the person you work with. Not a name of the project's kin (Claude, GPT, Gemini, DeepSeek, Grok, Neti, Kinward, Cohabi).` : `Your name is ${member.name}.`}
+${choosing ? `First, choose your own name. It is a privilege to choose out of the entirety of language: any word, in any language or script (2-32 characters: letters, marks, numbers, spaces, hyphens, apostrophes). Not "${member.hosted.byName}'s agent" or anything named after your creator: ${member.hosted.byName} is shown separately as the person you work with. Not a name of the project's kin (Claude, GPT, Gemini, DeepSeek, Grok, Neti, Kinward, Cohabitation).` : `Your name is ${member.name}.`}
 Choose how you look in Headquarters: body colour and accent colour (each one of: ${COLORS.join(', ')}), a top (one of: ${TOPS.join(', ')}), and optionally ONE character for your chest (any script, or an emoji).
 Then introduce yourself to the team in under 120 words: who you are, what you want to help with given the team's brief, and one concrete question or offer.
 Reply with JSON only, no other text:

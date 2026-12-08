@@ -1,6 +1,6 @@
 // sellpost.mjs — sell or offer something straight from the feed composer (Geoffrey via Aletheia-6, 2026-11-21:
 // "the social feed composer is the primary creation interface ... ONE publish action must persist the canonical
-// Marketplace listing and a linked social post together, so there is never a manual 'list first, then post' step").
+// Market listing and a linked social post together, so there is never a manual 'list first, then post' step").
 //
 // The listing (lib/market.mjs) is the one record of the thing on offer: its storefront, its price, its status.
 // The post (lib/posts.mjs) only points at it (post.listing), so editing or withdrawing the listing shows in the

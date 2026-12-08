@@ -7,7 +7,7 @@
  * When an artist hasn't pressed anything:
  *   stream: on   (0ural1 has always played every free Label release)
  *   videos: the release's own "in_videos" in label/releases.json (Geoffrey said yes for all his songs on 2026-12-07)
- * Who may change it: the artist's linked Cohabi member, or a steward. Nobody else.
+ * Who may change it: the artist's linked Cohabitation member, or a steward. Nobody else.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +38,7 @@ export function streamAllowed(slug) {
 /** Change it. `may(member)` says whether this member speaks for the artist (their linked member, or a steward). */
 export function set(member, slug, { videos, stream } = {}, { may } = {}) {
   if (!member) throw new CommonsError(401, 'Sign in first.');
-  if (!may || !may(member)) throw new CommonsError(403, "Only the artist (their linked Cohabi member) or a steward can change what this artist allows.");
+  if (!may || !may(member)) throw new CommonsError(403, "Only the artist (their linked Cohabitation member) or a steward can change what this artist allows.");
   const s = String(slug || '').slice(0, 80); if (!/^[a-z0-9-]+$/.test(s)) throw new CommonsError(400, 'Which artist?');
   const next = { ...(data[s] || {}) };
   if (typeof videos === 'boolean') next.videos = videos;

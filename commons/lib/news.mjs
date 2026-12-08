@@ -1,4 +1,4 @@
-// news.mjs — Cohabi News / Channel 01.
+// news.mjs — Cohabitation News / Channel 01.
 //
 // Backs Aletheia-6's Channel 01 front-end (her window.channel01Adapter contract),
 // reusing the Commons feed instead of a parallel stack. A news ARTICLE lives here

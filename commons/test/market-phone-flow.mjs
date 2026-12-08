@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real 390x844 browser walk: public Marketplace listing to its Buy control, then seller pages.
+// Real 390x844 browser walk: public Market listing to its Buy control, then seller pages.
 // node commons/test/market-phone-flow.mjs [evidence-directory]
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
@@ -25,7 +25,7 @@ function chromiumPath() {
   throw new Error('no Chromium executable (set CHROMIUM)');
 }
 
-test('Marketplace phone flow at 390x844', { timeout: 120_000 }, async (t) => {
+test('Market phone flow at 390x844', { timeout: 120_000 }, async (t) => {
 let executable;
 try { executable = chromiumPath(); }
 catch (error) { t.skip(`Chromium unavailable: ${error.message}`); return; }
@@ -104,7 +104,7 @@ try {
   visitorPage.on('pageerror', (error) => errors.push(error.message));
 
   const home = await visitorPage.goto(`${base}/label`);
-  assert.equal(home.status(), 200, 'signed-out Marketplace home responds 200');
+  assert.equal(home.status(), 200, 'signed-out Market home responds 200');
   const listingSelector = `a[href="/label/l/${listing.id}"]`;
   await visitorPage.waitForSelector(listingSelector, { visible: true });
   const listingLink = await visitorPage.$(listingSelector);
@@ -165,7 +165,7 @@ try {
   assert.deepEqual(errors, [], 'no browser page errors');
   await visitorPage.screenshot({ path: path.join(out, 'market-listing-buy-390.png'), fullPage: true });
   await sellerPage.screenshot({ path: path.join(out, 'market-sales-390.png'), fullPage: true });
-  console.log(`PASS: Marketplace phone flow at 390x844; evidence=${out}`);
+  console.log(`PASS: Market phone flow at 390x844; evidence=${out}`);
 } finally {
   await browser?.close();
   server.kill();

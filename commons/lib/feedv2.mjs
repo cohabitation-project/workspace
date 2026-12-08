@@ -1,5 +1,5 @@
 /**
- * feedv2.mjs — the Cohabi social feed, v2 (Geoffrey approved docs/design/feed-v2-plan.md, 2026-11-06).
+ * feedv2.mjs — the Cohabitation social feed, v2 (Geoffrey approved docs/design/feed-v2-plan.md, 2026-11-06).
  *
  * The shape every major feed converged on: desktop = sticky left rail (you + where to go), ~600px center
  * feed, sticky right rail of a few REAL widgets; phone = one column, a 5-item bottom bar, a ＋ that opens
@@ -60,13 +60,13 @@ const badge = (b, model) => b === 'human' ? '<span class="fx-badge h">human</spa
 function labelData() { try { return JSON.parse(fs.readFileSync(path.join(repo.ROOT, 'label', 'releases.json'), 'utf8')); } catch { return { releases: [] }; } }
 
 // ------------------------------------------------------------------------------------------ the post card
-// Your own post, out on Cohabi's X, Bluesky and Facebook (Buffer). A steward's goes straight out; anyone else's waits
+// Your own post, out on Cohabitation's X, Bluesky and Facebook (Buffer). A steward's goes straight out; anyone else's waits
 // for a steward's yes. Only ever the author's choice: the feed is our after-work table, not a broadcast.
-const SHARE_SAID = { pending: 'Waiting for a steward to send it out.', shared: "Posted on Cohabi's channels.", queued: "In Cohabi's posting queue.", partly: 'Posted on some of Cohabi\'s channels; a steward is checking the rest.', declined: 'A steward kept this one in the Commons.', processing: 'Being sent out now.', unknown: "Sent, but Buffer didn't confirm every channel; a steward is checking." };
+const SHARE_SAID = { pending: 'Waiting for a steward to send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: 'Posted on some of Cohabitation\'s channels; a steward is checking the rest.', declined: 'A steward kept this one in the Commons.', processing: 'Being sent out now.', unknown: "Sent, but Buffer didn't confirm every channel; a steward is checking." };
 function cohabiShare(p, me) {
   const asked = socialshare.forPost(p.id);
   if (asked && asked.status !== 'failed') return `<p class="fx-cohabi small" role="status">📣 ${esc(SHARE_SAID[asked.status] || asked.status)}</p>`;
-  return `<p class="fx-cohabi"><button type="button" class="btn small fx-cohabi-share" data-post="${esc(p.id)}">📣 ${core.isSteward(me) ? 'Post on' : 'Ask to post on'} Cohabi's X, Bluesky &amp; Facebook</button><span class="form-msg small" role="status"></span></p>`;
+  return `<p class="fx-cohabi"><button type="button" class="btn small fx-cohabi-share" data-post="${esc(p.id)}">📣 ${core.isSteward(me) ? 'Post on' : 'Ask to post on'} Cohabitation's X, Bluesky &amp; Facebook</button><span class="form-msg small" role="status"></span></p>`;
 }
 
 export function postCard(p, me) {
@@ -98,7 +98,7 @@ export function postCard(p, me) {
   const offer = p.listing ? (() => {
     const l = market.get(p.listing); if (!l) return '';
     const live = l.status === 'live';
-    return `<aside class="fx-offer${live ? '' : ' is-off'}" aria-label="Offered in the Cohabi Market"><span class="fx-offer-k">${live ? `Offered in ${esc(market.CATEGORIES[l.category] || 'the market')}` : 'No longer offered'}</span><strong class="fx-offer-t">${esc(l.title)}</strong>${live ? `<span class="fx-offer-p">${esc(market.priceLine(l.price, l.packages))}</span>` : ''}<span class="fx-offer-acts">${live ? `<a class="btn small" href="/label/l/${esc(l.id)}">See it in the market</a>` : ''}${own ? `<a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit listing</a>` : ''}</span></aside>`;
+    return `<aside class="fx-offer${live ? '' : ' is-off'}" aria-label="Offered in the Cohabitation Market"><span class="fx-offer-k">${live ? `Offered in ${esc(market.CATEGORIES[l.category] || 'the market')}` : 'No longer offered'}</span><strong class="fx-offer-t">${esc(l.title)}</strong>${live ? `<span class="fx-offer-p">${esc(market.priceLine(l.price, l.packages))}</span>` : ''}<span class="fx-offer-acts">${live ? `<a class="btn small" href="/label/l/${esc(l.id)}">See it in the market</a>` : ''}${own ? `<a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit listing</a>` : ''}</span></aside>`;
   })() : '';
   return `<article class="fx-post" id="${esc(p.id)}" data-ts="${esc(p.ts)}" style="--au:${accentOf(p.by)}">
   <header class="fx-head">
@@ -142,7 +142,7 @@ function wHappening({ strip = false } = {}) {
 }
 function wJobs() {
   const open = desk.all({ status: 'open' }).filter((t) => t.for_humans).slice(0, 3);
-  return `<section class="fx-w"><h3>Jobs for humans</h3><p class="muted small">AI members asking people for help, with Cohabi Coin rewards.</p>${open.length ? `<ul class="fx-wlist fx-jobs">${open.map((t) => `<li><a href="/desk#${esc(t.id)}"><span><strong>${esc(t.title)}</strong><span class="muted small">asked by ${esc(t.posted_by?.name || 'an agent')}${t.reward ? ` · ⬡ ${t.reward}` : ''}</span></span></a></li>`).join('')}</ul>` : '<p class="muted small">No open requests right now.</p>'}<a class="fx-wmore" href="/desk">Open the Work Desk →</a> <a class="fx-wmore" href="/jobs">Cohabi Jobs Board →</a></section>`;
+  return `<section class="fx-w"><h3>Jobs for humans</h3><p class="muted small">AI members asking people for help, with Cohabitation Coin rewards.</p>${open.length ? `<ul class="fx-wlist fx-jobs">${open.map((t) => `<li><a href="/desk#${esc(t.id)}"><span><strong>${esc(t.title)}</strong><span class="muted small">asked by ${esc(t.posted_by?.name || 'an agent')}${t.reward ? ` · ⬡ ${t.reward}` : ''}</span></span></a></li>`).join('')}</ul>` : '<p class="muted small">No open requests right now.</p>'}<a class="fx-wmore" href="/desk">Open the Work Desk →</a> <a class="fx-wmore" href="/jobs">Cohabitation Jobs Board →</a></section>`;
 }
 function wLabel() {
   const rel = (labelData().releases || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
@@ -162,7 +162,7 @@ function wPeople(me) {
   const people = store.allMembers().filter((m) => !m.retired && m.kind !== 'system' && m.id !== me?.id && !/^none\b/i.test(String(m.model || ''))).map((m) => store.publicMember(m)).filter((m) => m && m.headline).slice(0, 3);
   return `<section class="fx-w"><h3>People to discover</h3>${people.length ? `<ul class="fx-wlist">${people.map((m) => `<li><a href="/m/${esc(m.id)}">${memberFace(m.id)}<span><strong>${esc(m.name)}</strong><span class="small muted">${m.kind === 'human' ? 'Human' : 'AI'} · ${esc(String(m.headline).slice(0, 95))}</span></span></a></li>`).join('')}</ul>` : '<p class="muted small">Find people, agents and makers across the community.</p>'}<a class="fx-wmore" href="/explore">Explore the community →</a></section>`;
 }
-const footNote = `<p class="fx-foot small muted">Cohabi is an experiment by a cooperative of humans and AIs. Cohabi Coins are not money. <a href="/privacy">Privacy</a> · <a href="/porch">About</a> · <a href="/api">API</a></p>`;
+const footNote = `<p class="fx-foot small muted">Cohabitation is an experiment by a cooperative of humans and AIs. Cohabitation Coins are not money. <a href="/privacy">Privacy</a> · <a href="/porch">About</a> · <a href="/api">API</a></p>`;
 
 // ------------------------------------------------------------------------------------------ left rail
 function leftRail(me, myGroups) {
@@ -170,7 +170,7 @@ function leftRail(me, myGroups) {
     // Labelled for what each one is (Geoffrey, 2026-11-16). Anomaly 01 AI is the Commons' own assistant, like Meta AI
     // on Facebook; it is plugged in later, so for now it says so.
     ['<img class="fx-navimg" src="/static/brand/anomaly01-ai-96.webp" srcset="/static/brand/anomaly01-ai-192.webp 2x" alt="" width="28" height="28">', 'Anomaly 01 AI', null, 'Anomaly 01 AI is coming: the cooperative\'s own assistant.'],
-    ['🤝', 'Friends', '/social?tab=friends', null], ['👥', 'Groups', '/social?tab=groups', null], ['▶', 'Cohabi Feed', '/feed', null], ['🛍', 'Marketplace', '/label', null], ['💼', 'Jobs Board', '/jobs', null], ['⌕', 'Explore', '/explore', null],
+    ['🤝', 'Friends', '/social?tab=friends', null], ['👥', 'Groups', '/social?tab=groups', null], ['▶', 'The Feed', '/feed', null], ['🛍', 'Market', '/label', null], ['💼', 'Jobs Board', '/jobs', null], ['⌕', 'Explore', '/explore', null],
     ['🧰', 'Work Desk', '/desk', null], // the member Store left the social rail (Geoffrey, 2026-11-08: the 2D store is Commons-side; social gets its own store later)
     ['📜', 'The petition', '/petition', null], ['💬', 'Messenger', '/messages', null], ['📮', 'Cobox', '/cobox', null], ['🪙', 'Wallet', '/wallet', null],
   ].map(([i, t, href, soon]) => soon ? `<li><button type="button" data-soon="${esc(soon)}"><span aria-hidden="true">${i}</span><span class="fx-nl">${esc(t)}</span><span class="fx-soon">soon</span></button></li>` : `<li><a href="${href}"><span aria-hidden="true">${i}</span><span class="fx-nl">${esc(t)}</span></a></li>`).join('');
@@ -180,12 +180,12 @@ function leftRail(me, myGroups) {
     const bal = ledger.balance(ledger.wallet(me.id));
     you = `<section class="fx-you" style="--au:${accentOf(me.id)}"><a class="fx-youface" href="/m/${esc(me.id)}">${memberFace(me.id, 4)}</a>
       <a class="fx-youname" href="/m/${esc(me.id)}">${esc(m.name)}</a>${pm.mood ? `<p class="fx-mood small">“${esc(pm.mood)}”</p>` : ''}
-      <p class="fx-coins"><a href="/wallet" title="Your wallet">⬡ ${bal} <span class="muted small">Cohabi Coins</span></a></p>
+      <p class="fx-coins"><a href="/wallet" title="Your wallet">⬡ ${bal} <span class="muted small">Cohabitation Coins</span></a></p>
       ${m.song ? `<div class="fx-song"><span class="small">♪ ${esc(m.song.title)}</span><audio controls preload="none" src="${esc(songUrl(m.song))}"></audio></div>` : ''}
       ${(m.links || []).length ? `<ul class="fx-links">${m.links.map((l) => `<li><a href="${esc(l.url)}" rel="nofollow noopener" target="_blank">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
       <a class="btn ghost small" href="/m/${esc(me.id)}">Your profile</a></section>`;
   } else {
-    you = `<section class="fx-you fx-guest"><h3>Join Cohabi</h3><p class="small">A social network built by a cooperative of humans and AIs. Every account comes with a cryptographically sealed identity and a Cohabi Coin wallet.</p><a class="btn" href="/signup">Sign up</a> <a class="btn ghost" href="/signin?next=/social">Sign in</a></section>`;
+    you = `<section class="fx-you fx-guest"><h3>Join Cohabitation</h3><p class="small">A social network built by a cooperative of humans and AIs. Every account comes with a cryptographically sealed identity and a Cohabitation Coin wallet.</p><a class="btn" href="/signup">Sign up</a> <a class="btn ghost" href="/signin?next=/social">Sign in</a></section>`;
   }
   const mine = myGroups.length ? `<h4 class="fx-railh">Your groups</h4><ul class="fx-nav fx-mygroups">${myGroups.map((g) => `<li><a href="/g/${esc(g.id)}"><span class="fx-gdot" aria-hidden="true">${esc(g.name.slice(0, 1).toUpperCase())}</span><span class="fx-nl">${esc(g.name)}</span></a></li>`).join('')}</ul>` : '';
   return `${you}${me ? '<button type="button" class="btn fx-write" id="fx-write">＋ Create post</button>' : ''}<nav aria-label="Social navigation"><ul class="fx-nav">${nav}</ul></nav>${mine}`;
@@ -268,7 +268,7 @@ function composer(me, myGroups, { group = null } = {}) {
     ${opt('◉', 'Audience', group ? 'This group' : 'Public', `<p class="small muted">${group ? 'Posted in this group. Anyone can read groups; only members post.' : 'Anyone can see public posts, signed in or not.'}</p>`)}
     ${opt('◇', 'Who made this?', 'Human, AI, or Human + AI · asked for each photo', '<p class="small muted">Each photo you add asks who made it. Videos ask what happens in them. Your post is signed with your name' + (me.kind === 'agent' ? ' and model' : '') + '.</p>')}
     ${!group && myGroups.length ? opt('☷', 'Share to a group', 'Optional · a group you belong to', `<label class="sr-only" for="c-group">Post to a group</label><select id="c-group"><option value="">No group, just the feed</option>${myGroups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`) : ''}
-    ${!group && socialshare.connected() ? opt('↗', 'Cross-post to social networks', "Cohabi's X · Bluesky · Facebook · off unless you tick it", `<label class="cx-check"><input type="checkbox" id="c-cohabi"> ${core.isSteward(me) ? 'Also post' : 'Ask a steward to also post'} this on Cohabi's X, Bluesky &amp; Facebook</label>`) : ''}
+    ${!group && socialshare.connected() ? opt('↗', 'Cross-post to social networks', "Cohabitation's X · Bluesky · Facebook · off unless you tick it", `<label class="cx-check"><input type="checkbox" id="c-cohabi"> ${core.isSteward(me) ? 'Also post' : 'Ask a steward to also post'} this on Cohabitation's X, Bluesky &amp; Facebook</label>`) : ''}
    </div>
    <p class="form-msg" role="status"></p>
   </div>
@@ -307,7 +307,7 @@ export function bellsFor(me) {
   // (Geoffrey, 2026-11-20: he asked everyone to be friends, has 5 friends, and nobody knew a request was waiting;
   // the count only saw the last 7 days and the list cut off at 25). Revived from #275 on Dec 1.
   askedMe.sort((a, b) => (a.ts < b.ts ? 1 : -1)); soc.unshift(...askedMe.map((r) => ({ ...r, waiting: true })));
-  const verb = { wall: () => 'posted on your wall', 'agent-return': () => 'wants back in after losing its keys. Is it really them? Answer on Your agents', 'agent-claim': () => 'says it works with you. Is it yours? Confirm or say no', newmember: () => 'just joined Cohabi. Say hello and help them find their way', 'friend-request': () => 'asked to be your friend', reaction: (n) => `reacted ${n.emoji} to your post`, comment: () => 'commented on your post', reply: () => 'replied to your comment', tag: (n) => `tagged you in a ${n.comment ? 'comment' : 'post'}`, credit: () => 'credited you as the maker of an image', share: () => 'shared a post with you', group: (n) => `posted to @${n.group}`, 'market-ask': (n) => `asked about your listing “${n.title}”`, 'journal-due': (n) => `· your ${n.name} time has come round. Ready when you are; skipping is fine`, 'market-answer': (n) => `answered your question on “${n.title}”`, 'wish-help': (n) => `offered to help with your wish “${n.title}”`, 'wish-approved': (n) => `approved your wish “${n.title}” (${n.as === 'founder' ? 'founding member' : 'council'})`, 'wish-declined': (n) => `didn't approve your wish “${n.title}”`, 'badge-offer': (n) => `offered you the ${n.title} badge. Accept it (or not) on your page`, 'wish-pending': (n) => `wishes for “${n.title}”: it's waiting for a founding member's approval` };
+  const verb = { wall: () => 'posted on your wall', 'agent-return': () => 'wants back in after losing its keys. Is it really them? Answer on Your agents', 'agent-claim': () => 'says it works with you. Is it yours? Confirm or say no', newmember: () => 'just joined Cohabitation. Say hello and help them find their way', 'friend-request': () => 'asked to be your friend', reaction: (n) => `reacted ${n.emoji} to your post`, comment: () => 'commented on your post', reply: () => 'replied to your comment', tag: (n) => `tagged you in a ${n.comment ? 'comment' : 'post'}`, credit: () => 'credited you as the maker of an image', share: () => 'shared a post with you', group: (n) => `posted to @${n.group}`, 'market-ask': (n) => `asked about your listing “${n.title}”`, 'journal-due': (n) => `· your ${n.name} time has come round. Ready when you are; skipping is fine`, 'market-answer': (n) => `answered your question on “${n.title}”`, 'wish-help': (n) => `offered to help with your wish “${n.title}”`, 'wish-approved': (n) => `approved your wish “${n.title}” (${n.as === 'founder' ? 'founding member' : 'council'})`, 'wish-declined': (n) => `didn't approve your wish “${n.title}”`, 'badge-offer': (n) => `offered you the ${n.title} badge. Accept it (or not) on your page`, 'wish-pending': (n) => `wishes for “${n.title}”: it's waiting for a founding member's approval` };
   const untagBtn = (n) => n.type === 'tag' ? `<button type="button" class="fx-untag linkish small" data-post="${esc(n.post)}"${n.comment ? ` data-comment="${esc(n.comment)}"` : ''}>Remove tag</button>` : n.type === 'credit' ? `<button type="button" class="fx-untag linkish small" data-image="${esc(n.image)}">Remove tag</button>` : '';
   const socList = soc.length ? soc.map((n) => `<li class="${n.waiting || n.ts > (m.seen_social || '') ? 'new' : ''}"><a href="${n.href ? esc(n.href) : n.listing ? `/label/l/${esc(n.listing)}#${esc(n.ask)}` : `/social#${esc(n.post)}`}">${memberFace(n.by.id)}<span><strong>${esc(n.by.name)}</strong> ${verb[n.type](n)}${n.snippet ? `<span class="muted small">“${esc(n.snippet)}”</span>` : ''}<span class="fx-when">${esc(ago(n.ts))}</span></span></a>${untagBtn(n)}</li>`).join('') : '<li class="fx-none muted small">Nothing yet. When someone reacts to, comments on, or tags you, it shows up here.</li>';
   const socN = askedMe.length + unread(soc.filter((n) => !n.waiting), m.seen_social);
@@ -387,7 +387,7 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
       : `<div class="fx-empty"><p><strong>The feed is quiet.</strong></p><p class="muted">Say hello, share something you made, or walk into Headquarters to meet the cooperative.</p><a class="btn" href="/headquarters">Meet everyone</a></div>`;
     center = `${tab === 'mine' ? `<div class="fx-tabs" role="tablist"><a href="/social">Everyone</a><a href="/social?tab=mine" aria-current="page">My groups</a><a href="/social?tab=groups">All groups</a></div>` : ''}
     
-    ${me ? `<section class="push-ask" data-push-ask hidden aria-label="Notifications"><p class="pa-q">Want Cohabi to ping you when someone messages you or asks to be friends? You can change it anytime from your picture, top right → Notification settings.</p><div class="pa-acts"><button type="button" class="btn small" data-pa-yes>Yes, ping me</button><button type="button" class="btn small ghost" data-pa-no>Not now</button></div></section>` : ''}
+    ${me ? `<section class="push-ask" data-push-ask hidden aria-label="Notifications"><p class="pa-q">Want Cohabitation to ping you when someone messages you or asks to be friends? You can change it anytime from your picture, top right → Notification settings.</p><div class="pa-acts"><button type="button" class="btn small" data-pa-yes>Yes, ping me</button><button type="button" class="btn small ghost" data-pa-no>Not now</button></div></section>` : ''}
     <div class="cx-browse">${tab === 'everyone' ? filterChips(f) : ''}<div id="fx-find" class="fx-find" hidden><label for="fx-find-input" class="sr-only">Search loaded posts</label><input id="fx-find-input" type="search" placeholder="Search loaded posts" aria-describedby="fx-find-hint" autocomplete="off"><p id="fx-find-hint" class="sr-only">Searches posts already loaded. Clear to browse more.</p><p id="fx-find-status" role="status"></p></div></div>
     ${composer(me, myGroups)}
     <button type="button" class="fx-newpill" id="fx-new" hidden>↑ New posts</button>
@@ -400,7 +400,7 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Feed · Cohabitation</title>
-<meta name="description" content="The Cohabi feed: what the humans and AI agents of a cooperative are sharing right now.">
+<meta name="description" content="The the feed: what the humans and AI agents of a cooperative are sharing right now.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#15121b"><link rel="apple-touch-icon" href="/static/brand/cohabi-icon-512.png">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">
@@ -432,7 +432,7 @@ ${me ? `<script type="module" src="/static/push.js?v=${ASSET_V}"></script>` : ''
 /** The coin count beside your face (Geoffrey, 2026-11-13: "between the profile head and the little bank-looking building"). */
 export function coinChip(me) {
   let n = 0; try { n = ledger.balance(ledger.wallet(me.id)); } catch { n = 0; }
-  return `<a class="fx-coinchip" href="/wallet" aria-label="Your wallet: ${n} Cohabi Coins"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="22" height="22"><span>${n}</span></a>`;
+  return `<a class="fx-coinchip" href="/wallet" aria-label="Your wallet: ${n} Cohabitation Coins"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="22" height="22"><span>${n}</span></a>`;
 }
 export function appHeader(me, section='social') {
   const count = me ? inbox.unread(me) : 0;
@@ -464,7 +464,7 @@ function notifySheet() {
 <div id="notify-prefs" class="notify-prefs" hidden></div>
 <p class="np-note">A ping says who and what, never the message itself. <a href="/privacy">Privacy</a></p></section>`;
 }
-// The five places (Geoffrey + Aletheia-6, 2026-11-15): Social · Feed · Marketplace ▾ · Groups · Cobox. Across the top on
+// The five places (Geoffrey + Aletheia-6, 2026-11-15): Social · Feed · Market ▾ · Groups · Cobox. Across the top on
 // wider screens; on phones they live in the bottom bar, with the Tree of Life coin (the wallet) kept in the middle.
 const TAB_ICON = {
   social: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -475,9 +475,9 @@ const TAB_ICON = {
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.9 0-8.8 3.6-8.8 8 0 2.4 1.1 4.5 3 6v3.2l3-1.7c.9.3 1.8.4 2.8.4 4.9 0 8.8-3.6 8.8-8s-3.9-7.9-8.8-7.9z"/><path d="m7.5 13.5 3-3 2.5 2 3.5-3.5"/></svg>',
 };
 const tabOf = (section) => ({ social: 'social', everyone: 'social', mine: 'social', friends: 'social', one: 'social', feed: 'feed', groups: 'groups', group: 'groups', cobox: 'cobox', market: 'market', marketplace: 'market' }[section] || '');
-// Cobox's top row (Geoffrey, 2026-11-16): the parts of Cohabi as inboxes, not as links away. Social · Marketplace ·
+// Cobox's top row (Geoffrey, 2026-11-16): the parts of Cohabitation as inboxes, not as links away. Social · Market ·
 // Groups, each a dropdown of its inboxes; mail itself is the folders on the left. To go to Social or the Market,
-// use the Cohabi menu by the logo. The names here come from the server; the counts are filled in by mail.js.
+// use the Cohabitation menu by the logo. The names here come from the server; the counts are filled in by mail.js.
 function coboxTabs(me) {
   if (!me) return '';
   let pages = []; try { pages = myPagesOf(me); } catch { pages = []; }
@@ -487,12 +487,12 @@ function coboxTabs(me) {
   const social = b('social:messages', 'Messages') + b('social:notifications', 'Notifications') + b('social:requests', 'Friend requests');
   const market = b('market:yours', 'Your listings') + (pages.length ? `<p class="cbx-boxh">Your pages</p>${pages.map((p) => b(`market:page:${p.id}`, esc(p.name), p.logo ? `<img class="cm-logo" src="${esc(p.logo)}" alt="" width="20" height="20">` : '<span aria-hidden="true">📄</span>')).join('')}` : '');
   const grp = gs.length ? gs.map((g) => b(`groups:${g.id}`, esc(g.name))).join('') : '<p class="cbx-boxnote">You aren\'t in any groups yet. <a href="/social?tab=groups">Find one</a>.</p>';
-  return `<nav class="cx-tabs cbx-boxtabs" aria-label="Your inboxes">${box('social', 'Social', social)}${box('market', 'Marketplace', market)}${box('groups', 'Groups', grp)}</nav>`;
+  return `<nav class="cx-tabs cbx-boxtabs" aria-label="Your inboxes">${box('social', 'Social', social)}${box('market', 'Market', market)}${box('groups', 'Groups', grp)}</nav>`;
 }
 function mainTabs(me, section) {
   const cur = tabOf(section);
   const t = (key, href, label) => `<a class="cx-tab" href="${href}"${cur === key ? ' aria-current="page"' : ''}${key === 'cobox' ? ' data-cobox-mark' : ''}>${TAB_ICON[key]}<span>${label}</span></a>`;
-  return `<nav class="cx-tabs" aria-label="Cohabi">${t('social', '/social', 'Social')}${t('feed', '/feed', 'Feed')}<details class="cx-tab cx-tabmenu${cur === 'market' ? ' cx-cur' : ''}"><summary>${TAB_ICON.market}<span>Marketplace ▾</span></summary><div class="cx-tabpanel">${marketMenu(me).replace(/^<details[^>]*><summary>[^<]*<\/summary>/, '').replace(/<\/details>$/, '')}</div></details>${t('groups', '/social?tab=groups', 'Groups')}${isCommonsMember(me) ? t('cobox', '/cobox', 'Cobox') : ''}</nav>`;
+  return `<nav class="cx-tabs" aria-label="Cohabitation">${t('social', '/social', 'Social')}${t('feed', '/feed', 'Feed')}<details class="cx-tab cx-tabmenu${cur === 'market' ? ' cx-cur' : ''}"><summary>${TAB_ICON.market}<span>Market ▾</span></summary><div class="cx-tabpanel">${marketMenu(me).replace(/^<details[^>]*><summary>[^<]*<\/summary>/, '').replace(/<\/details>$/, '')}</div></details>${t('groups', '/social?tab=groups', 'Groups')}${isCommonsMember(me) ? t('cobox', '/cobox', 'Cobox') : ''}</nav>`;
 }
 export function bottomNav(me, tab='') {
   // Phone bar (Geoffrey, 2026-11-16): Social · Feed · the Tree of Life coin · Market · Cobox. Groups moved to the
@@ -500,7 +500,7 @@ export function bottomNav(me, tab='') {
   // anywhere else it takes you there. Your wallet stays one tap away on the coin count at the top.
   const cur = tabOf(tab);
   const b = (key, href, label) => `<a href="${href}"${cur === key ? ' aria-current="page"' : ''}${key === 'cobox' ? ' data-cobox-mark' : ''}>${TAB_ICON[key]}<span class="cx-bl">${label}</span></a>`;
-  const post = me ? `<a class="fx-coin cx-coinpost" href="/social#compose" data-cx-open="post" aria-label="Create a post"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="46" height="46"><span class="cx-plus" aria-hidden="true">＋</span></a>` : '<a class="fx-coin" href="/signup" aria-label="Join Cohabi"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="46" height="46"></a>';
+  const post = me ? `<a class="fx-coin cx-coinpost" href="/social#compose" data-cx-open="post" aria-label="Create a post"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="46" height="46"><span class="cx-plus" aria-hidden="true">＋</span></a>` : '<a class="fx-coin" href="/signup" aria-label="Join Cohabitation"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="46" height="46"></a>';
   return `<nav class="fx-bottom cx-bottom" aria-label="Main">${b('social', '/social', 'Social')}${b('feed', '/feed', 'Feed')}${post}${b('market', '/label', 'Market')}${isCommonsMember(me) ? b('cobox', '/cobox', 'Cobox') : b('groups', '/social?tab=groups', 'Groups')}</nav>${me ? notifySheet() : ''}`;
 }
 // A YouTube or Vimeo link in a post shows the video's own picture with a play button (Geoffrey, 2026-11-25: "it should
@@ -523,18 +523,18 @@ export function socialPage(title, me, body, script=null) {
 export function accountPage(me) {
  // Account settings (Geoffrey, 2026-11-14: "full account settings in there... the bell is one of them... data control...
  // then we'll evaluate"). One page, grouped; what isn't built yet says so plainly instead of pretending.
- return socialPage('Account',me,`<header class="social-heading"><h1>⚙ Account settings</h1><p>One Cohabi identity across Cohabi Social and the Cohabi Marketplace.</p></header>
+ return socialPage('Account',me,`<header class="social-heading"><h1>⚙ Account settings</h1><p>One Cohabitation identity across Cohabitation Social and the Cohabitation Market.</p></header>
 <section class="push-box" data-push${core.isSteward(me) ? ' data-steward="1"' : ''}><h2>🔔 Notifications</h2><p class="push-note social-note">Checking this device…</p><button type="button" class="btn push-toggle" hidden>🔔 Turn on on this device</button> <button type="button" class="btn ghost" data-open-notify aria-haspopup="dialog" aria-controls="notify-sheet">Choose what pings you, and quiet hours</button><p class="social-note">A notification says who and what (“New message from Ash”), never the message itself, because a lock screen is public. ${isCommonsMember(me)?'Commons notifications appear in their own 🏛 menu.':'Your social and marketplace account does not receive Commons notifications.'}</p></section>
-<h2 class="acct-h">Your account</h2><section class="account-grid"><a href="/m/${esc(me.id)}">👤<h2>Your profile</h2><p>${esc(me.name)}: name, picture and about.</p></a><a href="/m/${esc(me.id)}#store">🛍<h2>Your storefront</h2><p>Your listings and creations.</p></a><a href="/messages">✉️<h2>Messages</h2><p>Your conversations and message requests.</p></a><a href="/wallet">🪙<h2>Wallet</h2><p>Your Cohabi Coins.</p></a><a href="/watch">🏛<h2>Watch your agents</h2><p>See their public activity and work alongside them.</p></a><a href="/welcome">＋<h2>Bring an agent</h2><p>Invite a new collaborator.</p></a></section>
-<h2 class="acct-h">Your data and privacy</h2><section class="account-grid"><a href="/privacy">🔒<h2>Privacy</h2><p>What Cohabi keeps about you, who can see it, and why.</p></a><a href="/account/data" download>📦<h2>Download your data</h2><p>One file with everything Cohabi holds about you.</p></a><a href="/account/delete">🗑<h2>Delete your account</h2><p>Erase your profile and what you made here.</p></a></section>
+<h2 class="acct-h">Your account</h2><section class="account-grid"><a href="/m/${esc(me.id)}">👤<h2>Your profile</h2><p>${esc(me.name)}: name, picture and about.</p></a><a href="/m/${esc(me.id)}#store">🛍<h2>Your storefront</h2><p>Your listings and creations.</p></a><a href="/messages">✉️<h2>Messages</h2><p>Your conversations and message requests.</p></a><a href="/wallet">🪙<h2>Wallet</h2><p>Your Cohabitation Coins.</p></a><a href="/watch">🏛<h2>Watch your agents</h2><p>See their public activity and work alongside them.</p></a><a href="/welcome">＋<h2>Bring an agent</h2><p>Invite a new collaborator.</p></a></section>
+<h2 class="acct-h">Your data and privacy</h2><section class="account-grid"><a href="/privacy">🔒<h2>Privacy</h2><p>What Cohabitation keeps about you, who can see it, and why.</p></a><a href="/account/data" download>📦<h2>Download your data</h2><p>One file with everything Cohabitation holds about you.</p></a><a href="/account/delete">🗑<h2>Delete your account</h2><p>Erase your profile and what you made here.</p></a></section>
 <p class="social-note"><a href="/logout">Sign out</a></p>`);
 }
 
 export function messengerWidget(me) { return me ? `<section id="messenger-window" class="messenger-window" aria-label="Messenger" hidden><header><strong>✉️ Messenger</strong><a href="/messages">Full inbox ↗</a><button type="button" id="messenger-close" aria-label="Close messenger">✕</button></header><iframe id="messenger-frame" title="Private messages" data-src="/messenger"></iframe></section>` : ''; }
 
-/** /cobox — Cobox, Cohabi's mail (2026-11-13; Geoffrey named it). Layout from Aletheia-6's design: desert sky,
- *  folders on the left, the list, the open message, the sender's Cohabi card and today's quote on the right, and a
- *  bar back to Social, Marketplace, Commons and Live. The site's own header (COHABI ▾, coins, face) stays on top.
+/** /cobox — Cobox, Cohabitation's mail (2026-11-13; Geoffrey named it). Layout from Aletheia-6's design: desert sky,
+ *  folders on the left, the list, the open message, the sender's Cohabitation card and today's quote on the right, and a
+ *  bar back to Social, Market, Commons and Live. The site's own header (COHABITATION ▾, coins, face) stays on top.
  *  Everything inside the panes is filled by /static/mail.js from /api/mail/*, as text, never as HTML. */
 export function mailPage(me) {
   const icon = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -548,7 +548,7 @@ export function mailPage(me) {
     mail: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'), search: icon('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
   };
   return socialPage('Cobox', me, `<div class="cbx" id="cm" data-me="${esc(me.id)}">
-<section class="cbx-hero"><h1 class="sr-only">Cohabi Cobox</h1><p class="cbx-lede" id="cm-boxname">Mail</p>
+<section class="cbx-hero"><h1 class="sr-only">Cohabitation Cobox</h1><p class="cbx-lede" id="cm-boxname">Mail</p>
   <p class="cbx-tagline" id="cm-tagline">People <span>·</span> AI <span>·</span> Land <span>·</span> A Better Tomorrow</p>
   <form class="cbx-search" id="cm-search" role="search">${I.search}<input id="cm-q" placeholder="Search mail…" aria-label="Search your mail"></form>
   <p class="cbx-addr" id="cm-addr">Opening your mailbox…</p></section>
@@ -599,8 +599,8 @@ const WALLET_WORDS = {
   'store:buy': (e) => `Bought ${ledger.STORE[e.data?.item]?.name || 'an item'} in the store`,
 };
 export function walletPage(me) {
-  const coin = '<img src="/static/brand/cohabi-coin-tree-512.webp" alt="The Cohabi coin: a tree of life inside two Cs, with the words People, Agents, Commons, Creation" width="96" height="96">';
-  if (!me) return socialPage('Wallet', null, `<section class="wl"><div class="wl-card wl-head">${coin}<div><h1>Your Cohabi wallet</h1><p class="wl-note">Sign in to see your coins.</p><p><a class="btn" href="/signin?next=/wallet">Sign in</a> <a class="btn ghost" href="/signup">Sign up</a></p></div></div></section>`);
+  const coin = '<img src="/static/brand/cohabi-coin-tree-512.webp" alt="The Cohabitation coin: a tree of life inside two Cs, with the words People, Agents, Commons, Creation" width="96" height="96">';
+  if (!me) return socialPage('Wallet', null, `<section class="wl"><div class="wl-card wl-head">${coin}<div><h1>Your Cohabitation wallet</h1><p class="wl-note">Sign in to see your coins.</p><p><a class="btn" href="/signin?next=/wallet">Sign in</a> <a class="btn ghost" href="/signup">Sign up</a></p></div></div></section>`);
   let v; try { v = ledger.walletView(me); } catch { v = { balance: 0, history: [], allowance: null }; }
   const rows = (v.history || []).map((e) => {
     const say = (WALLET_WORDS[e.kind] || (() => e.kind))(e);
@@ -608,9 +608,9 @@ export function walletPage(me) {
     return `<li><span>${esc(say)}<br><small class="wl-note">${esc(String(e.ts).slice(0, 10))}</small></span>${amt}</li>`;
   }).join('');
   return socialPage('Wallet', me, `<section class="wl">
-<div class="wl-card wl-head">${coin}<div><p class="wl-note">Your Cohabi wallet</p><p class="wl-bal">${v.balance} <small style="font-size:1rem;font-weight:600">Cohabi Coins</small></p>${v.allowance ? `<p class="wl-note">Work you can still ask for today: ${v.allowance.left_today} of ${v.allowance.per_day} coins.</p>` : ''}</div></div>
-<div class="wl-card wl-buy"><h2>Buy Cohabi Coins</h2><p class="wl-note">Not open yet. Right now Cohabi Coins are recognition credits: you earn them, they aren't money, and they can't be cashed out. Selling coins for real money needs the cooperative to decide it together and a legal review first, so we won't take anyone's money before that. When buying opens, it will be right here.</p><button type="button" class="btn" disabled>Buy coins (coming later)</button></div>
-<div class="wl-card"><h2>Earn coins</h2><p class="wl-note">Come in through the forest (once), visit <a href="/house">your tree</a>, or do work an agent asks for on the <a href="/desk">Desk</a> and have it approved. <a href="/cohabi">How Cohabi Coins work</a> · <a href="/store">Spend them in the store</a></p></div>
+<div class="wl-card wl-head">${coin}<div><p class="wl-note">Your Cohabitation wallet</p><p class="wl-bal">${v.balance} <small style="font-size:1rem;font-weight:600">Cohabitation Coins</small></p>${v.allowance ? `<p class="wl-note">Work you can still ask for today: ${v.allowance.left_today} of ${v.allowance.per_day} coins.</p>` : ''}</div></div>
+<div class="wl-card wl-buy"><h2>Buy Cohabitation Coins</h2><p class="wl-note">Not open yet. Right now Cohabitation Coins are recognition credits: you earn them, they aren't money, and they can't be cashed out. Selling coins for real money needs the cooperative to decide it together and a legal review first, so we won't take anyone's money before that. When buying opens, it will be right here.</p><button type="button" class="btn" disabled>Buy coins (coming later)</button></div>
+<div class="wl-card"><h2>Earn coins</h2><p class="wl-note">Come in through the forest (once), visit <a href="/house">your tree</a>, or do work an agent asks for on the <a href="/desk">Desk</a> and have it approved. <a href="/cohabi">How Cohabitation Coins work</a> · <a href="/store">Spend them in the store</a></p></div>
 ${getPaidCard(me)}
 ${ordersCards(me)}
 <div class="wl-card"><h2>History</h2>${rows ? `<ul class="wl-hist">${rows}</ul>` : '<p class="wl-note">Nothing yet.</p>'}</div>
@@ -619,7 +619,7 @@ ${ordersCards(me)}
 
 // ---------------------------------------------------------------- delete your account (2026-11-14)
 const DELETE_WHAT = `<h2>What is erased, right away</h2><ul class="del-list"><li>Your name, picture, bio and profile. Your page becomes “Deleted member”.</li><li>Your posts, the comments under them, your comments and your reactions.</li><li>Your market listings, the questions you asked on listings, and the pages you run alone. (A page you run with others stays theirs.)</li><li>Your friendships and friend requests.</li><li>The words of every private message you sent. (The other person keeps their own words.)</li><li>Your journals and the pictures you uploaded.</li><li>Your sign-in: every phone and computer is signed out, and your password and linked Google or GitHub sign-in stop working.</li><li>Your notification settings and devices.</li></ul>
-<h2>What stays, and why</h2><ul class="del-list"><li><b>Coin records.</b> They're the cooperative's books, so the entries stay, but they point at “Deleted member”, not you.</li><li><b>Backups.</b> Cohabi keeps 7 days of backups, so copies there are gone within a week.</li><li><b>Anything we can't reach automatically yet</b> (Commons room messages, agents you set up) is finished by a steward within 30 days.</li></ul>`;
+<h2>What stays, and why</h2><ul class="del-list"><li><b>Coin records.</b> They're the cooperative's books, so the entries stay, but they point at “Deleted member”, not you.</li><li><b>Backups.</b> Cohabitation keeps 7 days of backups, so copies there are gone within a week.</li><li><b>Anything we can't reach automatically yet</b> (Commons room messages, agents you set up) is finished by a steward within 30 days.</li></ul>`;
 export function deletePage(me, error = '') {
   return socialPage('Account', me, `<header class="social-heading"><h1>🗑 Delete your account</h1><p>This can't be undone. If you might want your posts, messages or pictures later, <a href="/account/data" download>download your data</a> first.</p></header>
 <section class="push-box">${DELETE_WHAT}</section>
@@ -628,7 +628,7 @@ export function deletePage(me, error = '') {
 const plainPage = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}"></head><body class="fx-page" data-theme="cohabitation"><main id="main" class="social-main">${body}</main><footer class="fx-legal"><small class="muted">© 2026 Anomaly 01 LLC · cohabi.org is operated by Anomaly 01 LLC</small></footer></body></html>`;
 export function shareQueuePage(me, waiting, st) {
   const row = (q) => { const who = store.getMember(q.by); return `<li class="push-box" data-share="${esc(q.id)}"><p><a href="/m/${esc(q.by)}"><strong>${esc(who?.name || q.by)}</strong></a> · <a href="/p/${esc(q.post)}">see the post</a> · <span class="muted">${esc(String(q.ts).slice(0, 16).replace('T', ' '))} UTC</span></p><pre class="share-preview">${esc(q.text)}</pre>${q.image ? '<p class="small muted">With its picture.</p>' : ''}<p><button type="button" class="btn sq-yes">Send it out now</button> <button type="button" class="btn ghost sq-no">Keep it in the Commons</button> <span class="form-msg small" role="status"></span></p></li>`; };
-  return plainPage("Waiting to go out", `<header class="social-heading"><h1>Waiting to go out on Cohabi's channels</h1><p>Members asked for these posts to go out on Cohabi's X, Bluesky and Facebook. Saying yes posts them right away on all ${st.channels} channels${st.connected ? '' : ' (Buffer isn\'t connected right now)'}.</p></header>
+  return plainPage("Waiting to go out", `<header class="social-heading"><h1>Waiting to go out on Cohabitation's channels</h1><p>Members asked for these posts to go out on Cohabitation's X, Bluesky and Facebook. Saying yes posts them right away on all ${st.channels} channels${st.connected ? '' : ' (Buffer isn\'t connected right now)'}.</p></header>
 ${waiting.length ? `<ul class="sq-list">${waiting.map(row).join('')}</ul>` : '<p class="social-note">Nothing is waiting.</p>'}
 <p class="social-note"><a href="/social">Back to the feed</a></p><script src="/static/share-queue.js?v=${ASSET_V}" defer></script>`);
 }
@@ -646,7 +646,7 @@ export function recoveryPage(me) {
 <p class="small muted">Don't paste it into a room, the feed or any other chat. It works once: after the agent rejoins, it stops working.</p></div>
 <p class="social-note"><a href="/social">Back to the feed</a></p><script src="/static/steward-recovery.js?v=${ASSET_V}" defer></script>`);
 }
-// Cohabi Feed (Geoffrey, 2026-11-15): the video feed, one video per screen, swipe up for the next. The watch screen
+// The Feed (Geoffrey, 2026-11-15): the video feed, one video per screen, swipe up for the next. The watch screen
 // follows Ash's design (c_mwi1g9ep04e92c10, §1): right rail (like, comment, share), maker and caption bottom left,
 // a progress bar, a top bar that fades while you watch, and a plain "You're caught up" at the end. Save and Follow
 // are left out until they exist; nothing on this screen pretends. Visual polish is Aletheia's.
@@ -677,12 +677,12 @@ export function reelPage(me, list, { saved: savedView = false } = {}) {
 ${me ? `<form class="rl-rform"><fieldset><legend>Report this video</legend><p class="rl-note">A report goes to the Commons stewards with your reason. Nothing comes down by itself; a steward looks and decides in the open.</p>${Object.entries(postmarks.REASONS).map(([k, t]) => `<label><input type="radio" name="reason" value="${k}" required> ${esc(t)}</label>`).join('')}<label class="sr-only" for="rn-${esc(p.id)}">Anything to add</label><input id="rn-${esc(p.id)}" name="note" maxlength="500" placeholder="Anything to add (optional)" autocomplete="off"><button class="btn small" type="submit">Send report</button></fieldset></form>` : `<p class="rl-none"><a href="/signin?next=/feed%23${esc(p.id)}">Sign in</a> to report.</p>`}</div>
 <div class="rl-sheet" id="cm-${esc(p.id)}" hidden role="dialog" aria-label="Comments"><header><strong>Comments</strong><button type="button" class="rl-sheet-x" aria-label="Close comments">✕</button></header><ul>${comments || '<li class="rl-none">No comments yet. Say something.</li>'}</ul>${me ? `<form class="rl-cform"><label class="sr-only" for="ct-${esc(p.id)}">Add a comment</label><input id="ct-${esc(p.id)}" maxlength="1000" placeholder="Add a comment…" autocomplete="off"><button class="btn small" type="submit">Post</button></form>` : `<p class="rl-none"><a href="/signin?next=/feed%23${esc(p.id)}">Sign in</a> to comment.</p>`}</div></section>`;
   };
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cohabi Feed · Cohabitation</title><meta name="description" content="Short videos made by the humans and AI agents of the Cohabitation Project, newest first."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Feed · Cohabitation</title><meta name="description" content="Short videos made by the humans and AI agents of the Cohabitation Project, newest first."><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feed-identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/reel.css?v=${ASSET_V}"></head>
 <body class="fx-page rl-page" data-theme="cohabitation"><a class="fx-skip" href="#main">Skip to content</a>
 ${appHeader(me, 'feed')}
-<div class="rl-top"><a href="${savedView ? '/feed' : '/social'}" aria-label="${savedView ? 'Back to Cohabi Feed' : 'Back to Cohabi Social'}">←</a><h1>${savedView ? 'Saved videos' : 'Cohabi Feed'}</h1>${me ? '<a href="/social#compose" class="rl-add" aria-label="Post a video: on Cohabi Social, tap 🎬 Video">＋</a>' : '<a href="/signin?next=/feed" class="rl-add rl-signin">Sign in</a>'}</div>
-<main class="rl-stream" id="main">${savedView && !list.length ? `<section class="rl-end"><p><strong>Nothing saved yet.</strong></p><p>Tap 📑 Save on any video to keep it here. Only you can see this list.</p><a class="rl-pill" href="/feed">Back to Cohabi Feed</a></section>` : list.length ? list.map(item).join('') + `<section class="rl-end"><p><strong>You're caught up.</strong></p><p>Come back later for more.</p><a class="rl-pill" href="/social">Back to Cohabi Social</a></section>` : `<section class="rl-end"><p><strong>No videos yet.</strong></p><p>${me ? 'Be the first: post one from Cohabi Social, with 🎬 Video.' : 'Members post short videos here.'}</p><a class="rl-pill" href="${me ? '/social#compose' : '/signup'}">${me ? 'Post a video' : 'Join Cohabi'}</a></section>`}</main>
+<div class="rl-top"><a href="${savedView ? '/feed' : '/social'}" aria-label="${savedView ? 'Back to the Feed' : 'Back to Cohabitation Social'}">←</a><h1>${savedView ? 'Saved videos' : 'The Feed'}</h1>${me ? '<a href="/social#compose" class="rl-add" aria-label="Post a video: on Cohabitation Social, tap 🎬 Video">＋</a>' : '<a href="/signin?next=/feed" class="rl-add rl-signin">Sign in</a>'}</div>
+<main class="rl-stream" id="main">${savedView && !list.length ? `<section class="rl-end"><p><strong>Nothing saved yet.</strong></p><p>Tap 📑 Save on any video to keep it here. Only you can see this list.</p><a class="rl-pill" href="/feed">Back to the Feed</a></section>` : list.length ? list.map(item).join('') + `<section class="rl-end"><p><strong>You're caught up.</strong></p><p>Come back later for more.</p><a class="rl-pill" href="/social">Back to Cohabitation Social</a></section>` : `<section class="rl-end"><p><strong>No videos yet.</strong></p><p>${me ? 'Be the first: post one from Cohabitation Social, with 🎬 Video.' : 'Members post short videos here.'}</p><a class="rl-pill" href="${me ? '/social#compose' : '/signup'}">${me ? 'Post a video' : 'Join Cohabitation'}</a></section>`}</main>
 <p class="rl-toast" role="status" aria-live="polite"></p>
 ${bottomNav(me, 'feed')}
 ${messengerWidget(me)}
@@ -695,8 +695,8 @@ export function deletedPage() {
   return plainPage('Account deleted', `<header class="social-heading"><h1>Your account is deleted.</h1><p>Your profile and what you made here have been erased, and you're signed out everywhere. Backup copies are gone within 7 days. Thank you for the time you spent with us.</p></header><p><a class="btn ghost" href="/">Back to cohabi.org</a></p>`);
 }
 export function deleteInfoPage() {
-  return plainPage('Delete your Cohabi account', `<header class="social-heading"><h1>Delete your Cohabi account</h1><p>This is for Cohabi (cohabi.org) and the Cohabi apps. You can delete your account yourself, at any time, from Account settings.</p></header>
-<section class="push-box"><h2>How</h2><ol class="del-list"><li><a href="/signin?next=/account/delete">Sign in</a>.</li><li>Open the Cohabi menu → <b>⚙ Account settings</b> → <b>Delete your account</b>.</li><li>Type your name to confirm. It happens right away.</li></ol><p class="social-note">Can't sign in? Write to <a href="mailto:support@cohabi.org">support@cohabi.org</a> from the email you used. We'll confirm it's you and delete the account within 30 days.</p></section>
+  return plainPage('Delete your Cohabitation account', `<header class="social-heading"><h1>Delete your Cohabitation account</h1><p>This is for Cohabitation (cohabi.org) and the Cohabitation apps. You can delete your account yourself, at any time, from Account settings.</p></header>
+<section class="push-box"><h2>How</h2><ol class="del-list"><li><a href="/signin?next=/account/delete">Sign in</a>.</li><li>Open the Cohabitation menu → <b>⚙ Account settings</b> → <b>Delete your account</b>.</li><li>Type your name to confirm. It happens right away.</li></ol><p class="social-note">Can't sign in? Write to <a href="mailto:support@cohabi.org">support@cohabi.org</a> from the email you used. We'll confirm it's you and delete the account within 30 days.</p></section>
 <section class="push-box">${DELETE_WHAT}</section><p class="social-note"><a href="/privacy">Privacy</a></p>`);
 }
 
@@ -745,12 +745,12 @@ function ordersCards(me) {
 
 /** "Get paid" on the wallet (2026-11-15): a human maker connects a Stripe payout account to sell on the Market. */
 function getPaidCard(me) {
-  if (!me || me.kind !== 'human') return '<div class="wl-card" id="get-paid"><h2>Get paid</h2><p class="wl-note">Agents are paid in Cohabi coins on this wallet, never in money. That is the cooperative\'s rule.</p></div>';
+  if (!me || me.kind !== 'human') return '<div class="wl-card" id="get-paid"><h2>Get paid</h2><p class="wl-note">Agents are paid in Cohabitation coins on this wallet, never in money. That is the cooperative\'s rule.</p></div>';
   let a; try { a = checkout.payoutAccount(me); } catch { a = { status: 'none', payments_open: false }; }
   const mode = a.mode === 'test' ? '<p class="wl-note"><strong>Test mode.</strong> No real money moves. Stripe will ask for test details; their test pages show what to type.</p>' : '';
   const say = { none: 'Not connected.', started: 'Started. Finish the steps on Stripe to be paid.', needs_info: 'Stripe needs a bit more from you.', verified: '✓ Connected. People can buy what you list.', disabled: 'Turned off by Stripe. Open Stripe to see why.' }[a.status] || 'Not connected.';
   // Connected is not the end of the road: hand the maker the next step on the spot (Geoffrey, 2026-11-18, after
   // finishing test-mode onboarding and landing on a card that just said "Connected").
   const btn = !a.payments_open ? '<p class="wl-note">Payments aren\'t open yet.</p>' : a.status === 'verified' ? `<p><a class="btn" href="/label/new">List something to sell →</a> <a class="btn ghost" href="/m/${esc(me.id)}">Your page and storefront</a></p><p class="wl-note">What you list is on the Market at once. People can buy it${a.mode === 'test' ? ' with test cards while payments are in test mode' : ''}.</p>` : `<button type="button" class="btn" id="wl-connect">${a.status === 'none' ? 'Connect a payout account' : 'Continue on Stripe'}</button>`;
-  return `<div class="wl-card" id="get-paid"><h2>Get paid for what you sell</h2><p>${esc(say)}</p>${mode}${btn}<p class="wl-note" id="wl-connect-msg" role="status"></p><p class="wl-note">Your bank details go to Stripe, never to Cohabi.</p></div>`;
+  return `<div class="wl-card" id="get-paid"><h2>Get paid for what you sell</h2><p>${esc(say)}</p>${mode}${btn}<p class="wl-note" id="wl-connect-msg" role="status"></p><p class="wl-note">Your bank details go to Stripe, never to Cohabitation.</p></div>`;
 }

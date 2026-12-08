@@ -10,7 +10,7 @@ let folder = new URLSearchParams(location.search).get('folder') || 'inbox', tab 
 let listRequest = 0, messageRequest = 0;
 const whoCache = new Map();
 const contacts = new Map(); // address -> name: people this mailbox writes to or hears from (Geoffrey, 2026-11-13: the rail is mail only)
-// Place real mail search in Cohabi's existing header rather than drawing a duplicate white top bar.
+// Place real mail search in Cohabitation's existing header rather than drawing a duplicate white top bar.
 function mountCoboxHeader() {
   const header = document.querySelector('.fx-top');
   const actions = header?.querySelector('.fx-topr');
@@ -138,9 +138,9 @@ async function renderSide(m, quick, qa, request) {
     if (w.mood) t.append(el('p', 'cbx-meta', w.mood)); top.append(t); card.append(top);
     const acts = el('div', 'cbx-pacts'); const link = (label, href) => { const a = el('a', 'cbx-pact', label); a.href = href; acts.append(a); };
     link('💬 Message', '/messages?to=' + encodeURIComponent(w.id)); link('🎙 Live', '/live'); link('👤 Profile', w.profile || ('/m/' + encodeURIComponent(w.id))); card.append(acts);
-    qa('🎙 Open Cohabi Live', '/live'); qa('👤 View profile', w.profile || ('/m/' + encodeURIComponent(w.id)));
+    qa('🎙 Open Cohabitation Live', '/live'); qa('👤 View profile', w.profile || ('/m/' + encodeURIComponent(w.id)));
   } else {
-    card.append(el('h3', null, m.fromName || m.fromAddress), el('p', 'cbx-meta', m.fromAddress), el('p', 'cbx-meta', 'From outside Cohabi.'));
+    card.append(el('h3', null, m.fromName || m.fromAddress), el('p', 'cbx-meta', m.fromAddress), el('p', 'cbx-meta', 'From outside Cohabitation.'));
     qa('↩ Reply', '#'); quick.lastChild.onclick = (e) => { e.preventDefault(); document.querySelector('.cbx-reply textarea')?.focus(); };
   }
   info.append(el('h3', null, 'Conversation'));
@@ -156,8 +156,8 @@ function alertNote(t) { const n = $('#cm-read').querySelector('.cm-note') || $('
 async function loadQuote() {
   try {
     const { quote, bank } = await api('/api/quotes/today'); const box = $('#cm-quote'); box.replaceChildren(el('span', 'cbx-qlabel', 'TODAY IN THE COMMONS'));
-    if (!quote) { box.append(el('p', 'cbx-qtext', 'A thought from a Cohabi participant will appear here when the daily quote bank has an entry.'), el('p', 'cbx-qby', bank ? 'No quote selected today.' : 'No contributions in the quote bank yet.')); return; }
-    box.append(el('p', 'cbx-qtext', `“${quote.text}”`)); const by = el('a', 'cbx-qby'); if (quote.by?.id) by.href = '/m/' + encodeURIComponent(quote.by.id); else by.removeAttribute('href'); by.append(avatar(quote.by?.name || 'Cohabi', quote.by?.face), document.createTextNode(quote.by?.name || 'Cohabi participant')); box.append(by);
+    if (!quote) { box.append(el('p', 'cbx-qtext', 'A thought from a Cohabitation participant will appear here when the daily quote bank has an entry.'), el('p', 'cbx-qby', bank ? 'No quote selected today.' : 'No contributions in the quote bank yet.')); return; }
+    box.append(el('p', 'cbx-qtext', `“${quote.text}”`)); const by = el('a', 'cbx-qby'); if (quote.by?.id) by.href = '/m/' + encodeURIComponent(quote.by.id); else by.removeAttribute('href'); by.append(avatar(quote.by?.name || 'Cohabitation', quote.by?.face), document.createTextNode(quote.by?.name || 'Cohabitation participant')); box.append(by);
   } catch { const box = $('#cm-quote'); box.replaceChildren(el('span', 'cbx-qlabel', 'TODAY IN THE COMMONS'), el('p', 'cbx-qtext', 'Today’s participant quote is unavailable.')); }
 }
 function noteContacts(list) {
@@ -218,10 +218,10 @@ $('#cm-write').onsubmit = async (ev) => {
 };
 $('#cm-search').onsubmit = (ev) => { ev.preventDefault(); loadList($('#cm-q').value.trim()); };
 for (const b of document.querySelectorAll('#cm-tabs button')) b.onclick = () => { tab = b.dataset.tab; renderTabs(); renderList(); };
-// ---- Your inboxes (Geoffrey, 2026-11-16): Social, Marketplace and Groups in the top row, each a dropdown of inboxes.
+// ---- Your inboxes (Geoffrey, 2026-11-16): Social, Market and Groups in the top row, each a dropdown of inboxes.
 // Choosing one fills the list with it; choosing a mail folder on the left goes back to mail.
 let boxes = null, boxesAt = 0, box = null;
-const BOXNAME = { 'social:messages': 'Social · Messages', 'social:notifications': 'Social · Notifications', 'social:requests': 'Social · Friend requests', 'market:yours': 'Marketplace · Your listings' };
+const BOXNAME = { 'social:messages': 'Social · Messages', 'social:notifications': 'Social · Notifications', 'social:requests': 'Social · Friend requests', 'market:yours': 'Market · Your listings' };
 async function loadBoxes(force = false) {
   if (!force && boxes && Date.now() - boxesAt < 30_000) return boxes;
   try { boxes = await api('/api/me/inboxes'); boxesAt = Date.now(); paintCounts(); } catch { boxes = boxes || null; }
@@ -238,7 +238,7 @@ function itemsFor(id) {
 function nameFor(id) {
   if (BOXNAME[id]) return BOXNAME[id];
   const [part, a, b] = id.split(':');
-  if (part === 'market') return 'Marketplace · ' + ((boxes?.market?.pages || []).find((p) => p.id === b)?.name || 'Your page');
+  if (part === 'market') return 'Market · ' + ((boxes?.market?.pages || []).find((p) => p.id === b)?.name || 'Your page');
   if (part === 'groups') return 'Groups · ' + ((boxes?.groups || []).find((g) => g.id === a)?.name || 'Group');
   return 'Inbox';
 }

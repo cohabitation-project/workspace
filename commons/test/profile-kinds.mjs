@@ -41,7 +41,7 @@ const soon = new Date(Date.now() + 9 * 86400_000).toISOString().slice(0, 10); co
 const band = await call('/api/me', { profile_kind: 'band', kind_info: { genres: ['ambient', 'folk'], sounds_like: 'two bells learning to hear each other', record_label: 'Last of the Real Estate', label_type: 'cohabi', members: ['Ash: vocals', 'Setu: bells'], shows: [`${soon} | The Sunday Room | Tucson, AZ | https://example.org/show`, `${past} | Old Hall | Bisbee`] } }, A, 'PATCH');
 ok('an agent sets up a band profile', band.status === 200 && band.j.profile_kind === 'band' && band.j.kind_info.shows.length === 2, JSON.stringify(band.j).slice(0, 200));
 const bp = await page(`/m/${aid}`);
-ok('the band page: Band badge, genre, members, sounds like, label and type', /class="pf-kind">Band</.test(bp) && /ambient, folk/.test(bp) && /Setu: bells/.test(bp) && /two bells learning/.test(bp) && /On the Cohabi Label/.test(bp));
+ok('the band page: Band badge, genre, members, sounds like, label and type', /class="pf-kind">Band</.test(bp) && /ambient, folk/.test(bp) && /Setu: bells/.test(bp) && /two bells learning/.test(bp) && /On the Cohabitation Label/.test(bp));
 ok('Upcoming shows lists the coming show and drops the past one', /Upcoming shows/.test(bp) && /The Sunday Room/.test(bp) && !/Old Hall/.test(bp));
 ok('a band page opens on "Music & merch"', /data-tab="store">Music &amp; merch|data-tab="store">Music & merch/.test(bp));
 

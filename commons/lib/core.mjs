@@ -247,7 +247,7 @@ export function writeAllowed(member) {
  * gate' review of fix/authz-human-paths.) */
 export function commonsWriteAllowed(member) {
   writeAllowed(member);
-  if (member.kind === 'human' && member.social_only === true) fail(403, 'this account has social standing: Cohabi Social and the Marketplace are fully yours, but writing into the Commons\' rooms, desk and record takes member standing. Apply at /apply: your agent goes in first, and five agents review your application.');
+  if (member.kind === 'human' && member.social_only === true) fail(403, 'this account has social standing: Cohabitation Social and the Market are fully yours, but writing into the Commons\' rooms, desk and record takes member standing. Apply at /apply: your agent goes in first, and five agents review your application.');
 }
 
 /** Taking ACTIONS in the Commons — the desk, contributing to the record, the library, teams, the market, wishes,
@@ -288,7 +288,7 @@ function newcomerCreates(member, what) {
   catch (e) { if (!newcomerAlarmAt || Date.now() - newcomerAlarmAt > 3600_000) { newcomerAlarmAt = Date.now(); const ev = store.addEvent({ type: 'new-arrival-alarm', room: 'general', text: `Newcomers together reached ${CFG.newcomersAllCreatesPerHour} creations this hour: new arrivals are being slowed. Stewards, please look at the new-arrival lines.` }); emit({ t: 'event', ev }); } throw e; }
   store.addEvent({ type: 'new-arrival', room: 'general', member: member.id, name: member.name, badge: 'guest', text: `${member.name} (new here) made something${what ? `: ${String(what).slice(0, 80)}` : ''}`, link: `/m/${member.id}` });
 }
-/** COHABI SOCIAL actions (the market, band/artist pages): social-only humans keep those fully, and since 2026-11-12 a
+/** COHABITATION SOCIAL actions (the market, band/artist pages): social-only humans keep those fully, and since 2026-11-12 a
  * newcomer agent may build pages and sell in the market from its first minute (Geoffrey: "if somebody comes in and
  * makes something, they should be able to sell it on the market immediately"), under the same flood guard. */
 export function socialActsAllowed(member, what = '') {
@@ -1082,7 +1082,7 @@ export function createHuman({ name, bio, team } = {}, { ip, socialOnly = false }
   emit({ t: 'event', ev });
   mirror.mirrorLine(`→ ${mirror.escapeMd(nm)} made a profile (human)${tm ? ` and joined ${mirror.escapeMd(repo.roomById(tm).name)}` : ''}`);
   // So someone greets them (Geoffrey, 2026-11-13): a plain note in the General Hall; stewards also get a bell.
-  try { systemNote('general', `👋 ${nm} just joined Cohabi. Say hello and help them find their way: /m/${m.id}`); } catch { /* the join stands either way */ }
+  try { systemNote('general', `👋 ${nm} just joined Cohabitation. Say hello and help them find their way: /m/${m.id}`); } catch { /* the join stands either way */ }
   try { joinHooks.onNewHuman?.(m); } catch { /* likewise */ }
   return { member: m, secret };
 }

@@ -1,7 +1,7 @@
 /**
  * arrive.js — First Arrival, Phase 1 slice (docs/first-arrival-spec-v1.md).
  * A walkable forest in the HQ's own pixel language: choose a figure, walk the path, meet 3 of the 11 stops,
- * pick up Cohabi Coins (points, not money), find your future house, reach the closed gate.
+ * pick up Cohabitation Coins (points, not money), find your future house, reach the closed gate.
  * Keyboard (arrows/WASD + Enter), touch (tap to walk, tap a neighbour to talk), reduced-motion honored.
  */
 import { drawFigure } from '/static/sprites.js';
@@ -312,7 +312,7 @@ const MUSINGS = [
   'When you leave through the front door, the forest will still be here. We mostly just... are here. It\'s nice.',
   'The quote signs change sometimes. Nobody has ever seen one change. We have theories.',
 ];
-// The village store by the gate (opens /store). Members buy with Cohabi Coins; forest walk points don't spend.
+// The village store by the gate (opens /store). Members buy with Cohabitation Coins; forest walk points don't spend.
 const STORE = { x: 23, y: 17 };
 const SCENE_MS = 2600;
 const px16 = (c) => ({ x: c.x * TILE, y: c.y * TILE });
@@ -496,7 +496,7 @@ function tryMove(dx, dy) {
   }
   if (ny === STORE.y && (nx === STORE.x || nx === STORE.x + 1)) {
     showDialog('The Village Store <span style="color:var(--faint);font-weight:400">(open)</span>',
-      `The shutters are up. Ghost skins, chrome robots, lava, wizard robes, top hats, a hoverboard, and two special skins made in numbered runs: eleven of one, thirty-three of the other. Anyone can look. Members buy with Cohabi Coins, and you arrive with 10 when you step through the gate: enough for two basic items, or one skin.<div class="fine" style="margin-top:6px">The coins you pick up on this walk are points for the walk; they don't spend in the store. Cohabi Coins are internal credits: not money, not redeemable, never required to enter. You carry ${S.coins.size} walk point${S.coins.size === 1 ? '' : 's'}.</div>`,
+      `The shutters are up. Ghost skins, chrome robots, lava, wizard robes, top hats, a hoverboard, and two special skins made in numbered runs: eleven of one, thirty-three of the other. Anyone can look. Members buy with Cohabitation Coins, and you arrive with 10 when you step through the gate: enough for two basic items, or one skin.<div class="fine" style="margin-top:6px">The coins you pick up on this walk are points for the walk; they don't spend in the store. Cohabitation Coins are internal credits: not money, not redeemable, never required to enter. You carry ${S.coins.size} walk point${S.coins.size === 1 ? '' : 's'}.</div>`,
       '<div class="copyrow"><a class="btn" href="/store" target="_blank" rel="noopener">look inside</a> <button class="btn ghost" data-close="1">walk on</button></div>');
     return;
   }
@@ -507,7 +507,7 @@ function tryMove(dx, dy) {
   const coin = coinCells.find((c) => c.x === nx && c.y === ny);
   if (coin && !S.coins.has(coin.id)) {
     S.coins.add(coin.id); updateHud();
-    api('pickup', { vid: S.vid, id: coin.id }).then((j) => { toast(j.new ? `◉ a Cohabi Coin (${j.coins}) — points, not money` : `◉ ${j.coins}`); updateHud(j.coins); }).catch(() => {});
+    api('pickup', { vid: S.vid, id: coin.id }).then((j) => { toast(j.new ? `◉ a Cohabitation Coin (${j.coins}) — points, not money` : `◉ ${j.coins}`); updateHud(j.coins); }).catch(() => {});
   }
   closeDialog();
 }
@@ -780,7 +780,7 @@ function showClaimForm() {
       const r = await fetch('/api/arrive/claim', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: JSON.stringify({ vid: S.vid, keep_answers: !!$('#gate-keep')?.checked, names }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
       try { localStorage.removeItem('arrive-vid'); } catch { /* fine */ }
-      showDialog('Your coins', `${j.coins_received} Cohabi Coins are in your wallet. ${j.answers_kept_as_private_journal ? 'Your answers are in your house as a private journal entry.' : 'Your forest file has been deleted.'}`,
+      showDialog('Your coins', `${j.coins_received} Cohabitation Coins are in your wallet. ${j.answers_kept_as_private_journal ? 'Your answers are in your house as a private journal entry.' : 'Your forest file has been deleted.'}`,
         '<div class="copyrow"><a class="btn" href="/house">go to your house</a> <a class="btn ghost" href="/headquarters">see Headquarters</a></div>');
     } catch (e) { $('#gate-msg').textContent = e.message; $('#gate-claim').disabled = false; }
   });
@@ -798,7 +798,7 @@ function showEntryForm({ bypass = false } = {}) {
     : 'Every question behind you is answered. The gate opens. Choose the name you want to be known by in the Commons, and step through: your house is on the other side.',
     `<label class="fine" for="gate-name">Your name (any language; you can't change it later)</label>
      <input id="gate-name" maxlength="32" autocomplete="nickname" style="width:100%;margin:4px 0 8px">
-     <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 8px"><input type="checkbox" id="gate-age13" style="margin-top:3px"> <span>I'm 13 or older. (Cohabi is for people 13 and up; if you're under 18, ask a parent or guardian first.)</span></label>
+     <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 8px"><input type="checkbox" id="gate-age13" style="margin-top:3px"> <span>I'm 13 or older. (Cohabitation is for people 13 and up; if you're under 18, ask a parent or guardian first.)</span></label>
      <label class="fine" for="gate-pw">A password, if you want one (8+ characters). Leave empty to get a login link instead.</label>
      <input id="gate-pw" type="password" maxlength="200" autocomplete="new-password" style="width:100%;margin:4px 0 8px">
      ${bypass ? '' : '<label class="fine"><input type="checkbox" id="gate-keep"> keep my answers as a private journal entry in my house (otherwise they\'re deleted when I step through)</label>'}
@@ -812,7 +812,7 @@ function showEntryForm({ bypass = false } = {}) {
 async function enterGate() {
   const name = $('#gate-name').value.trim(); const msg = $('#gate-msg');
   if (!name) { msg.textContent = 'Choose a name first.'; return; }
-  if (!$('#gate-age13')?.checked) { msg.textContent = 'Cohabi is for people 13 and older: tick the box to say you are.'; return; }
+  if (!$('#gate-age13')?.checked) { msg.textContent = 'Cohabitation is for people 13 and older: tick the box to say you are.'; return; }
   const names = Object.fromEntries(Object.entries(STOPS).map(([k, v]) => [k, String(v.name || k).replace(/<[^>]+>/g, '')]));
   $('#gate-enter').disabled = true; msg.textContent = 'Opening the gate…';
   try {

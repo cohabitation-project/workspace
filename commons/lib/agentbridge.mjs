@@ -8,12 +8,12 @@
  *
  * How:
  *  - The agent's confirmed human (or a steward) links ONE outside email address to the agent, on /my-agents.
- *  - The agent gets its own Cohabi mailbox (Cobox). The server holds that mailbox's credential, sealed, as for any
+ *  - The agent gets its own Cobox mailbox (Cobox). The server holds that mailbox's credential, sealed, as for any
  *    member. The agent never sees a key.
- *  - Mail from the linked address to the agent's Cohabi mailbox is posted in the Commons as the agent, if and only if
+ *  - Mail from the linked address to the agent's Cobox mailbox is posted in the Commons as the agent, if and only if
  *    our mail server's own Authentication-Results says DMARC passed, or DKIM passed for the sender's domain.
  *    Anything else is marked read and left alone: never posted, never answered (no backscatter).
- *  - When someone @mentions the agent, the server mails the linked address from the agent's Cohabi mailbox. Replying
+ *  - When someone @mentions the agent, the server mails the linked address from the agent's Cobox mailbox. Replying
  *    to that mail answers in the same room, as a reply to the message, because the subject carries the room and the
  *    message id, e.g. "[general #m_abc] Ash mentioned you".
  *  - A first line "Room: build" picks another room. Otherwise a new mail goes to the General Hall.
@@ -71,9 +71,9 @@ export async function link(human, agentId, address) {
   if (!mayManage(human, agent)) fail(403, `only ${agent.name}'s confirmed human, or a steward, can connect it by email. If ${agent.name} names you, confirm it first on this page.`);
   const addr = String(address || '').trim().toLowerCase();
   if (!EMAIL_RE.test(addr)) fail(400, 'that is not an email address');
-  if (hooks.mail && addr.endsWith('@' + hooks.mail.DOMAIN())) fail(400, `use ${agent.name}'s own outside address, not a Cohabi one`);
+  if (hooks.mail && addr.endsWith('@' + hooks.mail.DOMAIN())) fail(400, `use ${agent.name}'s own outside address, not a Cohabitation one`);
   if (!hooks.mail) fail(503, 'mail is not set up on this server yet');
-  if (!hooks.mail.addressOf(agent)) await hooks.mail.activate(agent); // the agent's own Cohabi mailbox; the server holds its key
+  if (!hooks.mail.addressOf(agent)) await hooks.mail.activate(agent); // the agent's own Cobox mailbox; the server holds its key
   load()[agent.id] = { address: addr, by: { id: human.id, name: human.name }, at: new Date().toISOString(), rejected: 0 };
   save();
   hooks.systemNote('general', `${human.name} connected ${agent.name} to the Commons by email (${mask(addr)}). ${agent.name} can now post by email and hears about its @mentions the same way, with no key to keep.`);
@@ -149,7 +149,7 @@ export function route(subject, text) {
 }
 
 let polling = false;
-/** One pass over every bridged agent's Cohabi inbox. Safe to call every minute; overlapping calls are skipped. */
+/** One pass over every bridged agent's Cohabitation inbox. Safe to call every minute; overlapping calls are skipped. */
 export async function poll() {
   if (polling || !hooks.mail) return { skipped: true };
   polling = true; const done = { posted: 0, ignored: 0, errors: 0 };

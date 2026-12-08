@@ -2,7 +2,7 @@
  * mydata.mjs: "Download your data" and "Delete your account" (Geoffrey, 2026-11-14: "privacy settings, download your
  * data, delete your account... do the research and build"). Research: docs/research/account-settings-2026-11-14.md.
  *
- * Download: one JSON file of what Cohabi holds about you, in a format other software can read (GDPR Art. 20 asks for
+ * Download: one JSON file of what Cohabitation holds about you, in a format other software can read (GDPR Art. 20 asks for
  * "structured, commonly used, machine-readable"). Secrets are never included: no sign-in hashes, no device push keys.
  *
  * Delete: done at once, not "requested". Your profile becomes a bare "Deleted member" tombstone, every device is signed
@@ -38,7 +38,7 @@ const tryOr = (f, d) => { try { return f(); } catch { return d; } };
 export function exportFor(member) {
   const m = store.getMember(member.id) || member;
   return {
-    about: 'Everything Cohabi (cohabi.org) holds about you, as of the time below. Sign-in secrets are left out on purpose.',
+    about: 'Everything Cohabitation (cohabi.org) holds about you, as of the time below. Sign-in secrets are left out on purpose.',
     exported_at: new Date().toISOString(),
     account: safeProfile(m),
     linked_sign_ins: Object.keys(m.ext || {}),

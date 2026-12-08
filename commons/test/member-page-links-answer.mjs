@@ -52,7 +52,7 @@ export function visibleText(html) {
 // The control only the page's owner may see. (/house and /welcome sit in every signed-in human's menu, so they are not owner-only.)
 const OWNER_ONLY = [/id="pf-edit"/];
 
-test('a member page: links answer, one Cohabi title, no placeholders, edit controls only for the owner', { timeout: 280000 }, async t => {
+test('a member page: links answer, one Cohabitation title, no placeholders, edit controls only for the owner', { timeout: 280000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'member-links-answer-'));
   store.init(data);
   const A = store.addMember({ id: 'h_mpl_alice', name: 'Alice Pagelinks', kind: 'human' });

@@ -70,7 +70,7 @@ test('the application page: her layout, the Forest crawl, no secrets in the mark
   assert.match(t, /name="retain" value="yes"/); assert.match(t, /name="retain" value="no"/); assert.match(t, /name="email"/);
   const style = t.slice(t.indexOf('<style>'), t.indexOf('</style>')); assert.equal(style.split('{').length, style.split('}').length, 'the borrowed crawl styles leave no brace open');
   assert.ok(!t.includes('Simulate') && !t.includes('simulated') && !t.includes('Reset demo'), 'no demo controls on the real page');
-  const mine = await (await fetch(B + '/apply', { headers: { cookie } })).text(); assert.match(mine, /already a member of Cohabi\.org as <strong>ApplicantPat<\/strong>/);
+  const mine = await (await fetch(B + '/apply', { headers: { cookie } })).text(); assert.match(mine, /already a member of Cohabitation\.org as <strong>ApplicantPat<\/strong>/);
   assert.ok(!mine.includes('pat@example.com') && !mine.includes('carpentry'), 'answers arrive by the private API, never in the page itself');
   for (const u of ['/static/apply.js', '/static/application-design/application.css', '/static/application-design/forest.webp']) assert.equal((await fetch(B + u)).status, 200, u);
 });

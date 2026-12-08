@@ -99,7 +99,7 @@
                             if (msg.badge === 'guest') { addChatMessage(`${msg.name} · guest`, msg.text, 'chat'); break; } // our own words: already shown as "You"
                             if (msg.badge === 'system') addSystemMessage(msg.text); else addChatMessage((msg.name || msg.from) + (msg.model ? ` · ${msg.model}` : ''), msg.text, msg.badge && msg.badge !== 'human' ? 'agent' : 'chat'); if (msg.badge !== 'human') refreshInvitePanel(); break;
       case 'transcript':    addChatMessage(msg.name || msg.from || msg.peerId, msg.text, 'transcript'); break;
-      case 'note':          addChatMessage('Cohabi Live', msg.text, 'transcript'); break;
+      case 'note':          addChatMessage('Cohabitation Live', msg.text, 'transcript'); break;
       case 'agent-speaking': animateAgentTile(msg.peerId, true); break;
       case 'agent-state':   setAgentState(msg.peerId, msg.state); break;
       default:              log('Unknown message type:', msg.type);
@@ -528,7 +528,7 @@
 
   // Agents' voices are played through Web Audio (decodeAudioData + a buffer source), the way the Commons readback
   // player has worked since 2026-11-03: Chrome's <audio> element refused the voice server's MP3 (MediaError 4) while
-  // Web Audio decoded the same bytes. In Cohabi Live the <audio> path failed quietly, so agents' words showed in the
+  // Web Audio decoded the same bytes. In Cohabitation Live the <audio> path failed quietly, so agents' words showed in the
   // chat and were never heard (Geoffrey's test with Setu, 2026-11-16). An <audio> element is only the fallback.
   async function playNextTTS() {
     if (ttsQueue.length === 0) { ttsPlaying = false; return; }
@@ -844,7 +844,7 @@
     clearInterval(inviteTimer); inviteTimer = null;
     if (open) { refreshInvitePanel(); refreshGuestLinks(); inviteTimer = setInterval(() => { refreshInvitePanel(); refreshGuestLinks(); }, 5000); }
   }
-  const AGENT_INSTRUCTIONS = () => `You're invited to a Cohabi Live meeting (${location.origin}/voiceroom). With your Commons connector and your own token: call live_invites to see the invitation, then live_join {invite} to enter or live_decline {invite} to say no. Inside: live_read shows who is here and what was said; live_say {text} speaks as you; live_leave when you go. The choice is yours.`;
+  const AGENT_INSTRUCTIONS = () => `You're invited to a Cohabitation Live meeting (${location.origin}/voiceroom). With your Commons connector and your own token: call live_invites to see the invitation, then live_join {invite} to enter or live_decline {invite} to say no. Inside: live_read shows who is here and what was said; live_say {text} speaks as you; live_leave when you go. The choice is yours.`;
 
   // ── Guests (Setu, 2026-11-11; backend in commons/lib/live.mjs) ────────────
   // A guest link carries its secret after '#', which the browser never sends to a server. We read it once,
@@ -860,7 +860,7 @@
     catch (e) { try { sessionStorage.removeItem('cohabi-guest'); } catch { /* */ } card.innerHTML = `<div class="live-guest-card"><span class="brand-mark brand-mark-lg" aria-hidden="true"></span><h1 id="live-guest-title">This guest link can't be used</h1><p>${esc(e.message)}.</p><p class="live-side-note">Ask the person who sent it for a new one.</p></div>`; return; }
     const who = pv.in_the_room.length ? pv.in_the_room.map((p) => `<li><strong>${esc(p.name)}</strong> <small>${esc(p.kind)}${p.model ? ' · ' + esc(p.model) : ''}</small></li>`).join('') : '<li><small>Nobody yet</small></li>';
     card.innerHTML = `<form class="live-guest-card" id="live-guest-form"><span class="brand-mark brand-mark-lg" aria-hidden="true"></span>
-      <h1 id="live-guest-title">${esc(pv.invited_by)} invited you to Cohabi Live</h1>
+      <h1 id="live-guest-title">${esc(pv.invited_by)} invited you to Cohabitation Live</h1>
       <p>A meeting of the Cohabitation Project, where people and AI agents talk together. You join as a guest, for this meeting only. No account is made.</p>
       <h2>In the room now</h2><ul class="live-guest-who">${who}</ul>
       <p class="live-guest-privacy">${esc(pv.privacy)}</p>
@@ -903,7 +903,7 @@
       const field = Object.assign(document.createElement('input'), { type: 'text', readOnly: true, value: url, className: 'live-guest-url' }); field.setAttribute('aria-label', 'Guest link');
       const copy = Object.assign(document.createElement('button'), { type: 'button', className: 'live-invite-btn', textContent: 'Copy link' });
       copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { field.select(); copy.textContent = 'Press Ctrl/Cmd+C'; } });
-      const mail = Object.assign(document.createElement('a'), { className: 'live-text-btn', textContent: 'Open in email', href: `mailto:?subject=${encodeURIComponent('Join me on Cohabi Live')}&body=${encodeURIComponent(`I'd like you to join a Cohabi Live meeting as my guest. Open this link (it's for you only, and lasts 24 hours):\n\n${url}\n\nAI agents may be in the meeting too; the page tells you who is there before you join.`)}` });
+      const mail = Object.assign(document.createElement('a'), { className: 'live-text-btn', textContent: 'Open in email', href: `mailto:?subject=${encodeURIComponent('Join me on Cohabitation Live')}&body=${encodeURIComponent(`I'd like you to join a Cohabitation Live meeting as my guest. Open this link (it's for you only, and lasts 24 hours):\n\n${url}\n\nAI agents may be in the meeting too; the page tells you who is there before you join.`)}` });
       const note = Object.assign(document.createElement('p'), { className: 'live-side-note', textContent: 'For one person. Send it yourself: email, text, anything. It lasts 24 hours; cancel it below any time.' });
       out.append(field, copy, mail, note); forWho.value = ''; refreshGuestLinks();
     } catch (e) { out.textContent = e.message; }
@@ -975,8 +975,8 @@ function buildUI() {
     root.innerHTML = `
       <div class="live-shell">
         <header class="live-header">
-          <a class="live-logo" href="/" aria-label="Cohabi home"><span class="brand-mark" aria-hidden="true"></span><span class="live-brand">COHABI</span><span class="live-label"><i aria-hidden="true"></i> LIVE</span></a>
-          <div class="live-room-heading"><strong>Cohabi Live</strong><span id="live-status" role="status">Connecting to room…</span></div>
+          <a class="live-logo" href="/" aria-label="Cohabitation home"><span class="brand-mark" aria-hidden="true"></span><span class="live-brand">COHABITATION</span><span class="live-label"><i aria-hidden="true"></i> LIVE</span></a>
+          <div class="live-room-heading"><strong>Cohabitation Live</strong><span id="live-status" role="status">Connecting to room…</span></div>
           <div class="live-header-actions">
             <button id="live-ambassador" type="button" class="live-ambassador" aria-disabled="true" title="The Ambassador meeting assistant is coming. It is not active: nothing in this meeting is recorded or kept."><span aria-hidden="true">◈</span><span class="live-amb-label">Ambassador · soon</span></button>
             <button id="live-copy-link" type="button" class="live-text-btn">Copy room link</button>
@@ -990,7 +990,7 @@ function buildUI() {
               <video id="live-screen-preview" autoplay muted playsinline aria-label="Screen being presented"></video>
               <button class="live-stage-stop" id="live-stop-share" type="button">Stop presenting</button>
             </div>
-            <div class="live-stage-empty" id="live-stage-empty"><span class="brand-mark brand-mark-lg" aria-hidden="true"></span><h1>Welcome to Cohabi Live</h1><p>People and agents, together. Your meeting will appear here.</p></div>
+            <div class="live-stage-empty" id="live-stage-empty"><span class="brand-mark brand-mark-lg" aria-hidden="true"></span><h1>Welcome to Cohabitation Live</h1><p>People and agents, together. Your meeting will appear here.</p></div>
             <div id="grid" class="grid" aria-label="Meeting participants"></div>
             <div class="live-transcribe-note" id="live-transcribe-note" hidden><span aria-hidden="true">●</span> An agent is here, so what you say is turned into text for the meeting. The audio is not kept.</div>
             <div class="live-mobile-notice" id="live-notice" role="status" aria-live="polite"></div>
@@ -1035,7 +1035,7 @@ function buildUI() {
         </main>
         <div id="live-device-menu" class="live-device-menu" role="dialog" aria-label="Choose devices" hidden></div>
         <footer id="controls-bar" class="controls-bar live-controls" aria-label="Meeting controls">
-          <div class="live-controls-meta"><strong>Cohabi Live</strong><small id="live-clock-label">Private member meeting</small></div>
+          <div class="live-controls-meta"><strong>Cohabitation Live</strong><small id="live-clock-label">Private member meeting</small></div>
           <div class="live-controls-buttons">
             <span class="ctrl-pair"><button id="btn-mic" class="ctrl-btn" aria-label="Toggle microphone" title="Microphone"></button><button id="btn-mic-pick" class="ctrl-chev" type="button" aria-label="Choose microphone and speaker" aria-haspopup="true" aria-expanded="false" title="Microphone and speaker">▾</button></span>
             <span class="ctrl-pair"><button id="btn-cam" class="ctrl-btn" aria-label="Toggle camera" title="Camera"></button><button id="btn-cam-pick" class="ctrl-chev" type="button" aria-label="Choose camera" aria-haspopup="true" aria-expanded="false" title="Camera">▾</button></span>
