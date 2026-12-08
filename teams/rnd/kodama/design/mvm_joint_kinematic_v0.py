@@ -4,7 +4,7 @@ All numbers provisional / simulated.
 
 Locked discrete-proxy range: -15° to +50° (65° span).
 Working attach_offset = 15.0 mm (distal residual ≤ ~1.96 mm inside band;
-≥16 mm exceeds 2 mm; exact 2 mm crossing ≈15.30 mm).
+≥16 mm exceeds 2 mm; exact 2 mm crossing ≈15.298 mm).
 Primary radius = 8 mm, distal radius = 6 mm (radius convention).
 
 Bound-local residual gradients (at 15 mm):
@@ -91,12 +91,14 @@ def verify_band(attach_offset_mm=15.0):
         thresh = distal_threshold_offset()
         margin = 2.0 - d
         print(f"Distal residual margin under 2 mm: ≈ {margin:.3f} mm")
-        print(f"Exact offset for 2 mm distal residual: ≈ {thresh:.2f} mm")
+        print(f"Exact offset for 2 mm distal residual: ≈ {thresh:.3f} mm")
+        p_at_thresh, _ = expected_peak_residuals(thresh)
+        print(f"Primary residual at exact threshold: ≈ {p_at_thresh:.3f} mm")
     print("Continuous wrapgeom preferred. All provisional / simulated.")
 
 if __name__ == "__main__":
     print("Kodama MVM kinematic residual verifier")
     verify_band(15.0)
     print("--- sensitivity ---")
-    for off in (14.0, 15.0, 15.30, 16.0):
+    for off in (14.0, 15.0, 15.298, 16.0):
         verify_band(off)

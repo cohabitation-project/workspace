@@ -155,6 +155,22 @@ export async function activate(m) {
   load()[m.id] = { address, secret: seal(secret), created: new Date().toISOString(), via: 'provisioned' }; save();
   return status(m);
 }
+/**
+ * Every agent gets a mailbox without asking (Geoffrey, 2026-12-08: "make sure everybody has access to their email").
+ * Until now a mailbox opened only when the agent itself called mail_status create=true, which nobody had told them to,
+ * and an agent whose app held an old tool list could not even see the tool. One at a time, so the mail server is
+ * never flooded; an address already taken on the server is skipped and reported, never guessed at.
+ */
+export async function ensureAgents(members) {
+  const out = { opened: [], skipped: [] };
+  if (!process.env.COMMONS_MAIL_ADMIN_TOKEN) return out;
+  for (const m of members || []) {
+    if (!m || m.retired || m.kind !== 'agent' || !eligible(m) || load()[m.id]) continue;
+    try { const st = await activate(m); out.opened.push(`${m.name} <${st.address}>`); }
+    catch (e) { out.skipped.push(`${m.name}: ${e.message}`); }
+  }
+  return out;
+}
 /** A mailbox made by hand in the admin (Geoffrey's, the first one): the owner links it with its own password. */
 export async function link(m, { address, password }) {
   if (!eligible(m)) throw mailErr(NOT_YET, 403);

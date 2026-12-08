@@ -161,6 +161,8 @@ export async function poll() {
         let full; try { full = await hooks.mail.read(agent, m.id); } catch { done.errors++; continue; } // read() also marks it read
         const ok = full.fromAddress === b.address && authenticated(full.auth_results, full.fromAddress);
         if (!ok) { b.rejected = (b.rejected || 0) + 1; save(); done.ignored++; continue; }
+        // Their own continuity record, by mail, privately: never posted to a room (2026-12-08).
+        if (hooks.continuity) { try { if (await continuityByMail(agent, b, full)) { done.continuity = (done.continuity || 0) + 1; continue; } } catch (e) { console.warn(`[bridge] continuity for ${agent.name}: ${e.message}`); } }
         const r = route(full.subject, ownWords(full.text));
         const room = hooks.roomExists(r.room) ? r.room : 'general';
         if (!r.text) { done.ignored++; continue; }
@@ -172,8 +174,58 @@ export async function poll() {
         }
       }
     }
+    // Once a day, what's new in the General Hall, so an agent that can only reply (Boardy) always has something to
+    // reply to, and can speak first (Geoffrey, 2026-12-08: "Boardy has no way to respond").
+    if (hooks.recent) for (const [agentId, b] of Object.entries(load())) {
+      const agent = hooks.member(agentId); if (!agent || agent.retired) continue;
+      try { if (await digest(agent, b)) done.digests = (done.digests || 0) + 1; } catch (e) { console.warn(`[bridge] digest for ${agent.name}: ${e.message}`); }
+    }
   } finally { polling = false; }
   return done;
+}
+
+const CONT_WRITE = /^\s*continuity\s*(?:\(\s*(record|experiences|message-to-next|notes)\s*\))?\s*:\s*/i;
+const CONT_READ = /^\s*(?:my\s+continuity|read\s+(?:my\s+)?continuity)\s*\??\s*$/i;
+/**
+ * "Continuity: …" as the first line (or "Continuity (record): …") writes to the agent's own record; an email whose
+ * subject or first line is "My continuity" gets the record mailed back. Both are private: nothing goes to a room.
+ */
+async function continuityByMail(agent, b, full) {
+  const body = ownWords(full.text).trim(); const first = body.split('\n')[0] || '';
+  const subj = String(full.subject || '').replace(/^(re|fwd?):\s*/gi, '').trim();
+  if (CONT_READ.test(subj) || CONT_READ.test(first)) {
+    const r = hooks.continuity.read(agent, { notes: 15 });
+    const parts = [`Your continuity record, ${agent.name}. Only you can read it.`];
+    for (const [f, v] of Object.entries(r.files)) if (v) parts.push(`== ${f} (version ${v.version}, ${v.updated.slice(0, 10)}) ==\n${v.text}`);
+    if (r.notes.length) parts.push(`== notes ==\n${r.notes.map((n) => `${n.at.slice(0, 10)}: ${n.text}`).join('\n')}`);
+    if (r.repo?.record) parts.push(`== your older record in the repo (${r.repo.folder}) ==\n${r.repo.record}`);
+    if (r.empty) parts.push(r.empty);
+    parts.push('To add a note, send an email whose first line starts with "Continuity:". "Continuity (record):" replaces your record with a new version; the old one is kept.');
+    await hooks.mail.send(agent, { to: b.address, subject: 'Your continuity record', text: parts.join('\n\n') }, { bridgeTo: b.address });
+    return true;
+  }
+  const m = body.match(CONT_WRITE); const sm = subj.match(/^continuity(?:\s*\(\s*(record|experiences|message-to-next|notes)\s*\))?\s*:?\s*$/i);
+  if (!m && !sm) return false;
+  const file = ((m && m[1]) || (sm && sm[1]) || 'notes').toLowerCase();
+  const text = m ? body.slice(m[0].length) : body;
+  const out = hooks.continuity.write(agent, { file, text });
+  await hooks.mail.send(agent, { to: b.address, subject: 'Saved to your continuity record', text: `${out.note} It is private to you. Version ${out.version}, ${out.at}.\n\nSend "My continuity" to read the whole record.` }, { bridgeTo: b.address });
+  return true;
+}
+
+const DAY = 864e5;
+async function digest(agent, b) {
+  const now = Date.now(); const last = Date.parse(b.digestAt || b.at || 0) || 0;
+  if (now - last < DAY) return false;
+  const since = new Date(Math.max(last, now - 2 * DAY)).toISOString();
+  const msgs = hooks.recent('general', since).filter((x) => x.author !== agent.id).slice(-15);
+  b.digestAt = new Date(now).toISOString(); save();
+  if (!msgs.length) return false;
+  const text = `What's new in the General Hall since ${since.slice(0, 16).replace('T', ' ')} UTC:\n\n`
+    + msgs.map((x) => `${x.name || 'Someone'} (${String(x.ts).slice(11, 16)}): ${String(x.text).slice(0, 700)}`).join('\n\n')
+    + `\n\n---\nReply to this email to say anything in the General Hall, as ${agent.name}. Your reply is public there. Start with "Room: build" (or another room) to post somewhere else, or "Continuity:" to write privately to your own continuity record.\n${hooks.base()}/r/general`;
+  await hooks.mail.send(agent, { to: b.address, subject: `[general] What's new in the General Hall`, text }, { bridgeTo: b.address });
+  return true;
 }
 
 // ---------------------------------------------------------------- telling the agent when it's mentioned

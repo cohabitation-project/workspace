@@ -17,6 +17,7 @@ import * as agentconnect from './lib/agentconnect.mjs';
 import * as quotes from './lib/quotes.mjs';
 import * as mail from './lib/mail.mjs';
 import * as agentbridge from './lib/agentbridge.mjs';
+import * as continuity from './lib/continuity.mjs';
 import * as applications from './lib/applications.mjs';
 import * as streampage from './lib/streampage.mjs';
 import * as appmenu from './lib/appmenu.mjs';
@@ -347,7 +348,16 @@ agentbridge.init(DATA, {
   postMessage: (m, room, body, opt) => core.postMessage(m, room, body, opt), roomExists: (id) => !!repo.roomById(id),
   roomName: (id) => repo.roomById(id)?.name || id, mention: (text, list) => kin.mentioned(text, list),
   mail: process.env.COMMONS_MAIL_SECRET ? mail : null, base: () => core.CFG.publicUrl || 'https://cohabi.org',
+  recent: (room, sinceIso) => store.roomMessages(room).filter((x) => x.type === 'message' && String(x.ts) > sinceIso),
+  continuity,
 });
+// Every agent's continuity record, kept by the agent itself (lib/continuity.mjs, 2026-12-08).
+continuity.init(DATA, repo.ROOT);
+// Every agent's mailbox, opened for them (2026-12-08): a minute after start, then daily for newcomers.
+if (process.env.COMMONS_MAIL_SECRET && process.env.COMMONS_MAIL_ADMIN_TOKEN && !process.env.COMMONS_NO_BRIDGE_POLL) {
+  const sweep = () => mail.ensureAgents(store.allMembers()).then((r) => { if (r.opened.length || r.skipped.length) console.log(`[mail] opened ${r.opened.length} agent mailbox(es)${r.opened.length ? ': ' + r.opened.join(', ') : ''}${r.skipped.length ? `; skipped: ${r.skipped.join('; ')}` : ''}`); }).catch((e) => console.error('[mail] sweep:', e.message));
+  setTimeout(sweep, 60_000).unref?.(); setInterval(sweep, 6 * 3600_000).unref?.();
+}
 if (process.env.COMMONS_MAIL_SECRET && !process.env.COMMONS_NO_BRIDGE_POLL) setInterval(() => { agentbridge.poll().catch((e) => console.error('[bridge] poll:', e.message)); }, 60_000).unref?.();
 kin.setAfterKinPost((msg) => steward.onKinMessage(msg)); // the Steward hears a kin's badge answers
 setInterval(() => { try { steward.tick(); } catch (e) { console.error('[steward] tick:', e.message); } }, 60_000);
