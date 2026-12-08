@@ -159,7 +159,7 @@ function frame({ me, title, description = '', section = null, q = '', center, sc
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(marketHome ? 'Cohabi Market' : `${title} · Cohabi Market`)}</title>
+<title>${esc(marketHome ? 'Cohabi Market' : `${title} · Cohabitation Market`)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">
@@ -349,7 +349,7 @@ function labelTile(p) {
   const roster = orgpages.rosterOf(p);
   const own = p.label_record || p.kind_info?.label_type === 'cohabi';
   return `<article class="mk-card mk-label"><a class="mk-cover" href="${esc(orgpages.href(p))}">${portraitOf(p) || '<span class="mk-icon" aria-hidden="true">💿</span>'}<span class="mk-count">${roster.length} artist${roster.length === 1 ? '' : 's'}</span></a>
-  <div class="mk-body"><h3><a href="${esc(orgpages.href(p))}">${esc(p.name)}</a></h3><p class="mk-sub small">Record label${own ? ' · Cohabi-owned' : ' · member-run'}</p>${p.headline ? `<p class="small muted">${esc(p.headline)}</p>` : ''}</div></article>`;
+  <div class="mk-body"><h3><a href="${esc(orgpages.href(p))}">${esc(p.name)}</a></h3><p class="mk-sub small">Record label${own ? ' · Cohabitation-owned' : ' · member-run'}</p>${p.headline ? `<p class="small muted">${esc(p.headline)}</p>` : ''}</div></article>`;
 }
 function bandCard(p) {
   const on = orgpages.labelsFor(p);

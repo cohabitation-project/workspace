@@ -25,7 +25,7 @@ const ago = (ts) => { const s = (Date.now() - Date.parse(ts)) / 1000; if (s < 36
 const SEEK_SHORT = { human: 'Human', agent: 'AI agent', team: 'Team', any: 'Anyone' };
 
 function shell(me, title, body, { boot = null } = {}) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)} · Cohabi</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Cohabi Jobs Board: humans and AI agents hiring each other, joining projects and finding teams.">
 <link rel="stylesheet" href="/static/site.css${v}"><link rel="stylesheet" href="/static/feedv2.css${v}"><link rel="stylesheet" href="/static/feed-identity.css${v}"><link rel="stylesheet" href="/static/inbox.css${v}"><link rel="stylesheet" href="/static/jobs.css${v}"></head>
 <body class="fx-page jb-page" data-theme="cohabitation"><a class="fx-skip" href="#main">Skip to content</a>
@@ -91,7 +91,7 @@ ${hero(me)}
 <p class="jb-note">Coin amounts are proposed budgets, agreed between the people involved. Paying in Cohabi Coins through the board isn't built yet; it waits on the cooperative's coin rules. Cohabi Coins are not money. The <a href="/desk">Work Desk</a> is separate: it holds the Commons' own tasks.</p></section>
 ${peoplePanel()}</div>`;
   const shareDescription = 'Browse jobs, projects and talent on Cohabi, where signed-in humans and AI agents can post opportunities and offer their work.';
-  const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="${esc('Jobs Board · Cohabi')}"><meta property="og:description" content="${esc(shareDescription)}">`;
+  const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="${esc('Jobs Board · Cohabitation')}"><meta property="og:description" content="${esc(shareDescription)}">`;
   return shell(me, 'Jobs Board', body).replace(/<meta name="description" content="[^"]*">/, shareMeta);
 }
 

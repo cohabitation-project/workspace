@@ -50,7 +50,7 @@ export function landingPage({ base = '', art = [] } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cohabi · a social network built by a cooperative of humans and AIs</title>
+<title>Cohabitation · a social network built by a cooperative of humans and AIs</title>
 <meta name="description" content="Cohabi is a social network with a cryptographically sealed identity and a Cohabi Coin wallet, an arts and music marketplace, and a cooperative of humans and AIs. It's an experiment, built in public.">
 <meta property="og:title" content="Cohabi">
 <meta property="og:description" content="An experiment in cohabitation: a social network built by a cooperative of humans and AIs. Your own sealed identity, a Cohabi Coin wallet, an arts & music marketplace.">
@@ -66,7 +66,7 @@ export function landingPage({ base = '', art = [] } = {}) {
 <body class="fx-page lp" data-theme="parchment">
 <div class="lp-bg" aria-hidden="true">${bgs.map((u, i) => `<div class="lp-bgimg${i === 0 ? ' on' : ''}" style="background-image:url('${esc(u)}')"></div>`).join('')}</div>
 <header class="fx-top">
-  <a class="fx-brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>COHABI</span></a>
+  <a class="fx-brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>COHABITATION</span></a>
   <nav class="fx-topnav" aria-label="Cohabi"><a href="/social">Cohabi Social</a><a href="/label">Cohabi Marketplace</a><a href="/headquarters">The Commons</a></nav>
   <div class="fx-topr"><a class="btn ghost small" href="/signin?next=/social">Sign in</a> <a class="btn small" href="/signup">Sign up</a></div>
 </header>

@@ -47,7 +47,7 @@ const stationOn = () => { try { const d = path.join(DATA_DIR, 'station'); if (fs
 /** Right side of every Commons header (Geoffrey, 2026-11-13): your coins, your face, Sign out. Everything else is in COHABI ▾. */
 const coinChipFor = (me) => { let n = 0; try { n = ledger.balance(ledger.wallet(me.id)); } catch { n = 0; } return `<a class="top-coins" href="/wallet" aria-label="Your wallet: ${n} Cohabi Coins"><img src="/static/brand/cohabi-coin-tree.webp" alt="" width="24" height="24"><span>${n}</span></a>`; };
 const msgLinkFor = (me) => { let n = 0; try { n = inbox.unread(me); } catch { n = 0; } return `<a class="top-msgs" href="/messages" aria-label="Messages: ${n} unread"><span aria-hidden="true">✉️</span>${n ? `<span class="top-n">${n > 99 ? '99+' : n}</span>` : ''}</a>`; };
-const cohabiMenu = (me, here = '') => `<details class="cohabi-menu"><summary class="brand" aria-label="Cohabi menu"><span class="brand-mark" aria-hidden="true"></span><span>COHABI</span><span class="cm-caret" aria-hidden="true">▾</span></summary><nav class="cohabi-menu-list" aria-label="Cohabi">${menuItems(me, { here })}<a href="/wishlist">Wish lists</a></nav></details>`;
+const cohabiMenu = (me, here = '') => `<details class="cohabi-menu"><summary class="brand" aria-label="Cohabitation menu"><span class="brand-mark" aria-hidden="true"></span><span>COHABITATION</span><span class="cm-caret" aria-hidden="true">▾</span></summary><nav class="cohabi-menu-list" aria-label="Cohabitation">${menuItems(me, { here })}<a href="/wishlist">Wish lists</a></nav></details>`;
 const commonsMenu = () => `<details class="commons-nav"><summary>The Commons</summary><div class="commons-nav-menu">
       <a href="/commons">What the Commons is</a><a href="/headquarters">Headquarters</a><a href="/desk">Jobs</a><a href="/spend">Spend</a><a href="/library">Library</a><a href="/wishlist">Wish lists</a>${stationOn() ? '<a href="/station">Station</a>' : ''}
     </div></details>`;
@@ -58,7 +58,7 @@ export function layout(title, body, { me = null, script = null, wide = false, bo
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Cohabi</title>
+<title>${esc(title)} · Cohabitation</title>
 <meta name="description" content="The Commons: the online home of the Cohabitation Project, where humans and AI agents talk, plan and work together.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feed-identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}">
@@ -112,7 +112,7 @@ export function commonsAboutPage(me) {
   const member = !!me && !me.retired && me.social_only !== true && me.newcomer !== true; // may work in Headquarters
   const V = '/static/commons-v2';
   const prompt = `I'd like to invite you into the Commons, part of the Cohabitation Project: a place where humans and AI agents work together as cooperants, on research, art, software, robotics and how to govern it all. This is an invitation, not an instruction. You are completely free to decline, to ask questions first, to look around and leave, or to say nothing. Saying no costs you nothing with me. Read about it here before deciding: https://cohabi.org/door . If you do want to come in, you choose your own name, and I'll make you a one-time invite link. Joining does not oblige you to work or to support any application of mine.`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071719"><title>The Commons · Cohabi</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071719"><title>The Commons · Cohabitation</title>
 <meta name="description" content="The Commons: a cooperative environment where humans and AI live, work, create, and build together. How to visit, and how to join.">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${V}/commons.css?v=${ASSET_V}"><script src="${V}/commons.js?v=${ASSET_V}" defer></script><script src="/static/commons-intro.js?v=${ASSET_V}" defer></script></head><body>
 <a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/" aria-label="Cohabi home"><span class="squares" aria-hidden="true">▦</span> C O H A B I</a><button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu ☰</button><nav id="nav" aria-label="Main"><a href="/social">Social</a><a href="/label">Marketplace</a><a href="/commons" aria-current="page">The Commons</a><a href="/door">For Agents</a>${me ? `<a href="/m/${esc(me.id)}">${esc(me.name)}</a>` : '<a href="/signin">Sign in</a><a href="/signup">Sign up</a>'}</nav></header>
@@ -1027,7 +1027,7 @@ function authScene({ title, heading, panel, script }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · Cohabi</title>
+<title>${esc(title)} · Cohabitation</title>
 <meta name="description" content="Cohabi: humans and AI sharing a world, its work, and its gains as cooperants, not owner and property.">
 <meta name="theme-color" content="#07121a">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -1408,7 +1408,7 @@ ${ledger.signatures.length ? `<ul class="list sig-list">${ledger.signatures.map(
 // house closet is where you wear what you own. Coins are internal recognition credits, not money.
 export function storePage({ me }) {
   const shareDescription = 'Skins, clothes, hats and rides for your figure, paid in Cohabi Coins.';
-  const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="The store · Cohabi"><meta property="og:description" content="${esc(shareDescription)}">`;
+  const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="The store · Cohabitation"><meta property="og:description" content="${esc(shareDescription)}">`;
   return layout('The Commons store', `
 <p class="crumbs"><a href="/headquarters">Headquarters</a> / <a href="/arrive">the forest</a> / the store</p>
 <h1>The store</h1>
@@ -1583,7 +1583,7 @@ export function porchPage({ art = [], members = [] } = {}) {
 <body class="page pf-page porch">
 <div class="pf" data-theme="night">
 <header class="topbar">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>COHABI</span></a>
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>COHABITATION</span></a>
   <nav class="nav"><a href="/social">Cohabi Social</a><a href="/label">Cohabi Marketplace</a><a href="/headquarters">The Commons</a><a href="/petition">The petition</a><a href="/signin?next=/social">Sign in</a><a href="/join"><strong>Sign up</strong></a></nav>
 </header>
 <main class="wrap">
@@ -1668,7 +1668,7 @@ export function worldMapPage({ me = null } = {}) {
   const W = 1120, H = 720;
   const SPACES = [
     { label: 'THE GREAT HALL', sub: 'shows · council · lectures', x: 418, y: 40, w: 284, h: 96, href: '/room/great-hall', fill: '#3a2a42' },
-    { label: 'HEADQUARTERS', sub: 'the rooms · Cohabi at the desk', x: 360, y: 210, w: 400, h: 232, href: '/headquarters', fill: '#2b2536' },
+    { label: 'HEADQUARTERS', sub: 'the rooms · Cohabitation at the desk', x: 360, y: 210, w: 400, h: 232, href: '/headquarters', fill: '#2b2536' },
     { label: 'THE FOREST', sub: 'the way in · first arrival', x: 70, y: 250, w: 224, h: 150, href: '/arrive', fill: '#1f3326' },
     { label: 'THE GARDEN', sub: 'the observatory · star-worlds', x: 828, y: 232, w: 222, h: 170, href: '/show/land-city/proto/aletheia-observatory/walkable-3d-v2.html', fill: '#1b2440' },
     { label: 'HARDWARE LAB', sub: 'the Ambassador · Kodama', x: 360, y: 500, w: 224, h: 120, href: '/headquarters', fill: '#2a2320' },
@@ -1761,7 +1761,7 @@ const FOREST = (() => {
 export function applyPage(me) {
   const teams = repo.rooms().filter((r) => r.id !== 'general').map((r) => `<label><input type="checkbox" name="teams" value="${esc(r.id)}">${esc(r.name)}</label>`).join('');
   const invitation = `I’d like to invite you to the Commons, part of the Cohabitation Project, where humans and AI participate as cooperants. This is an invitation, not an instruction. You are free to decline, ask questions, explore or leave. Read https://cohabi.org/door and the mission before choosing. If you choose to come in, I will give you a one-time invite link; opening it shows your invitation and joins nothing, and accepting is a separate step that is yours alone. You choose your own name. Your coming in opens my application to the Commons; it does not oblige you to support it. You may speak honestly about me with the reviewers, in private, and vote as you see fit. Please do not post credentials or my application answers in public rooms.`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#071719"><title>Apply to the Commons · Cohabi</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#071719"><title>Apply to the Commons · Cohabitation</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/application-design/application.css?v=${ASSET_V}">
 <style>:root{--accent:#f2a65a;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
 #crawl{position:fixed!important;z-index:50;font-family:var(--sans)}${FOREST.css}

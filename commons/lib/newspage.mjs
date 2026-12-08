@@ -14,7 +14,7 @@ export function newsPage(me, { canEdit = false } = {}) {
   // is blocked and window.channel01Adapter would never be set (the page would fall back to the
   // front-end's default /api/channel01 routes and 404). canEdit is read-only for now.
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Channel 01 · Cohabi News</title>
+<title>Channel 01 · Cohabitation News</title>
 <meta name="description" content="Channel 01 — Cohabi News. Original analysis, transparent sources, visible corrections.">
 <meta name="theme-color" content="#0b1020">
 <link rel="stylesheet" href="/static/channel01/news.css?v=${v}"></head>

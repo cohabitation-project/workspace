@@ -94,7 +94,7 @@ test('dynamic profile, listing, room, orders and sales pages have metadata and r
 
     const listingPage = await load(`/label/l/${encodeURIComponent(listing.id)}`);
     assert.match(listingPage, /<h1>Metadata Sample Listing<\/h1>/, 'listing page renders the seeded listing title');
-    assert.match(listingPage, /Metadata Sample Listing · Cohabi/i, 'listing document title is specific to the seeded listing');
+    assert.match(listingPage, /Metadata Sample Listing · Cohabitation/i, 'listing document title is specific to the seeded listing');
 
     const room = await load('/room/general');
     assert.match(room, /<h1>General Hall<\/h1>/, 'room page renders the selected room name');

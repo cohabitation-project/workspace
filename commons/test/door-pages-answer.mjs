@@ -68,7 +68,7 @@ test('door pages answer signed out and signed in', { timeout: 120000 }, async t 
       assert.equal(response.status, 200, `${who} ${route}: ${chain}`);
       const found = titles(html);
       assert.equal(found.length, 1, `${who} ${route}: one title, got ${JSON.stringify(found)}`);
-      assert.ok(found[0].trim().endsWith('· Cohabi'), `${who} ${route}: title was ${JSON.stringify(found[0])}`);
+      assert.ok(found[0].trim().endsWith('· Cohabitation'), `${who} ${route}: title was ${JSON.stringify(found[0])}`);
       assert.doesNotMatch(visible(html), /\b(?:undefined|NaN)\b|\[object Object\]/, `${who} ${route}: visible junk`);
       if (signedIn && route === '/signup') {
         assert.doesNotMatch(html, /<form\b/i, 'signed-in /signup offers no fresh sign-up form');

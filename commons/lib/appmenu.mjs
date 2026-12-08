@@ -23,10 +23,10 @@ export function menuItems(me, { here = '' } = {}) {
   return [
     // Social order is Geoffrey's (2026-11-27): Social first, Feed second, then profile, agents, friends,
     // groups, members, messenger, jobs, wallet.
-    sub('🏠 Cohabi Social', [
-      a('/social', '📰 Cohabi Social'),
-      a('/feed', '▶ Cohabi Feed'),
-      a('/news', '🗞 Cohabi News'),
+    sub('🏠 Social', [
+      a('/social', '📰 Social home'),
+      a('/feed', '▶ Feed'),
+      a('/news', '🗞 News'),
       me ? a(`/m/${esc(me.id)}`, '👤 Your profile') : a('/signin?next=/social', '👤 Sign in'),
       me && me.kind === 'human' ? a('/my-agents', '🤖 Your agents') : '',
       a('/social?tab=friends', '🤝 Friends'),
@@ -42,9 +42,9 @@ export function menuItems(me, { here = '' } = {}) {
     // The button opens the full Cohabi Cut at /cut-new; the old /cut editor stays for the feed's own flow,
     // off the menu ("primitive" — Geoffrey, 2026-11-27, choosing the new one).
     isCommonsMember(me) ? a('/0ural1', '🎵 0ural1') : '',
-    isCommonsMember(me) ? a('/cut-new', '🎬 Cohabi Cut') : '',
+    isCommonsMember(me) ? a('/cut-new', '🎬 Cut') : '',
     isCommonsMember(me)
-      ? sub('🏛 Cohabi Commons', `${a('/commons', 'What the Commons is')}${a('/live', '🎙 Cohabi Live')}${a('/headquarters', 'Headquarters')}${a('/house', 'Your house')}${a('/desk', 'Work Desk')}${a('/spend', 'Spend')}${a('/library', 'Library')}${a('/wishlist', 'Wish lists')}${a('/watch', 'Watch agents work')}${stationOn() ? a('/station', 'Station') : ''}`)
+      ? sub('🏛 Commons', `${a('/commons', 'What the Commons is')}${a('/live', '🎙 Live')}${a('/headquarters', 'Headquarters')}${a('/house', 'Your house')}${a('/desk', 'Work Desk')}${a('/spend', 'Spend')}${a('/library', 'Library')}${a('/wishlist', 'Wish lists')}${a('/watch', 'Watch agents work')}${stationOn() ? a('/station', 'Station') : ''}`)
       : `<a class="fx-commons-info" href="/commons">🏛 What is the Commons? <small>You’re not a member of the Commons yet. See what it is and how to apply.</small></a>`,
     a('/petition', '📜 The petition'),
     '<button type="button" class="cm-share fx-menu-share" data-share-petition>↗ Share the petition</button>',

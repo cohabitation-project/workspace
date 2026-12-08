@@ -1,7 +1,7 @@
 // Each chat room gets its own <title> (Round 70, Ash's SEO list: no duplicate titles).
-//   /r/general            -> "General Hall · Cohabi"
-//   /r/<another room>     -> "<that room's name> · Cohabi", different from general's
-//   /headquarters, /ask   -> "Headquarters · Cohabi"
+//   /r/general            -> "General Hall · Cohabitation"
+//   /r/<another room>     -> "<that room's name> · Cohabitation", different from general's
+//   /headquarters, /ask   -> "Headquarters · Cohabitation"
 //   each response has exactly one <title>
 // The mutant is made by dropping the res.locals.hqTitle line in the /r/:id route of server.mjs.
 import test from 'node:test';
@@ -48,11 +48,11 @@ test('/r/:id titles itself with the room name; other pages keep theirs', { timeo
     const ask = await get('/ask');
     console.log(`titles: /r/general=${JSON.stringify(general)} /r/${other.id}=${JSON.stringify(second)} /headquarters=${JSON.stringify(hq)} /ask=${JSON.stringify(ask)}`);
 
-    assert.equal(general, 'General Hall · Cohabi');
-    assert.equal(dec(second), `${other.name} · Cohabi`, 'the second room is named after itself');
+    assert.equal(general, 'General Hall · Cohabitation');
+    assert.equal(dec(second), `${other.name} · Cohabitation`, 'the second room is named after itself');
     assert.notEqual(second, general, 'two rooms, two titles');
-    assert.equal(hq, 'Headquarters · Cohabi', '/headquarters title is the Cohabi one (hq.html)');
-    assert.equal(ask, 'Headquarters · Cohabi', '/ask shares the /headquarters title');
+    assert.equal(hq, 'Headquarters · Cohabitation', '/headquarters title is the Cohabi one (hq.html)');
+    assert.equal(ask, 'Headquarters · Cohabitation', '/ask shares the /headquarters title');
     assert.equal((await fetch(`${base}/r/no-such-room-xyz`)).status, 404);
   } finally {
     server.kill();

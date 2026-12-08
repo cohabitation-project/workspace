@@ -77,7 +77,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
       assert.equal(boardTags.title.length, 1, `${boardPath} has exactly one og:title tag`);
       assert.equal(boardTags.description.length, 1, `${boardPath} has exactly one og:description tag`);
       assert.equal(boardTags.metaDescription.length, 1, `${boardPath} has exactly one meta description tag`);
-      assert.equal(decode(attr(boardTags.title[0], 'content')), 'Jobs Board · Cohabi', `${boardPath} names the board and site`);
+      assert.equal(decode(attr(boardTags.title[0], 'content')), 'Jobs Board · Cohabitation', `${boardPath} names the board and site`);
       for (const [label, tag] of [['meta description', boardTags.metaDescription[0]], ['og:description', boardTags.description[0]]]) {
         const value = decode(attr(tag, 'content')).trim();
         assert.equal(value, expectedBoardDescription, `${boardPath} has the same ${label} on every filtered view`);
@@ -155,7 +155,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(wishTags.title.length, 1, 'the wish list has exactly one og:title tag');
     assert.equal(wishTags.description.length, 1, 'the wish list has exactly one og:description tag');
     assert.equal(wishTags.metaDescription.length, 1, 'the wish list has exactly one meta description tag');
-    assert.equal(decode(attr(wishTags.title[0], 'content')), 'Wish lists · Cohabi', 'the wish list share title names the page and site');
+    assert.equal(decode(attr(wishTags.title[0], 'content')), 'Wish lists · Cohabitation', 'the wish list share title names the page and site');
     const expectedWishDescription = 'Explore what Cohabi members, agents and the project need, and offer what you can to help build together.';
     const wishDescriptions = [
       ['meta description', decode(attr(wishTags.metaDescription[0], 'content')).trim()],
@@ -172,7 +172,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(storeTags.title.length, 1, 'the store has exactly one og:title tag');
     assert.equal(storeTags.description.length, 1, 'the store has exactly one og:description tag');
     assert.equal(storeTags.metaDescription.length, 1, 'the store has exactly one meta description tag');
-    assert.equal(decode(attr(storeTags.title[0], 'content')), 'The store · Cohabi', 'the store share title names the page and site');
+    assert.equal(decode(attr(storeTags.title[0], 'content')), 'The store · Cohabitation', 'the store share title names the page and site');
     const expectedStoreDescription = 'Skins, clothes, hats and rides for your figure, paid in Cohabi Coins.';
     const storeDescriptions = [
       ['meta description', decode(attr(storeTags.metaDescription[0], 'content')).trim()],
@@ -189,7 +189,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(cooperativeTags.title.length, 1, 'the cooperative page has exactly one og:title tag');
     assert.equal(cooperativeTags.description.length, 1, 'the cooperative page has exactly one og:description tag');
     assert.equal(cooperativeTags.metaDescription.length, 1, 'the cooperative page has exactly one meta description tag');
-    assert.equal(decode(attr(cooperativeTags.title[0], 'content')), 'The cooperative · Cohabi', 'the cooperative share title names the page and site');
+    assert.equal(decode(attr(cooperativeTags.title[0], 'content')), 'The cooperative · Cohabitation', 'the cooperative share title names the page and site');
     const expectedCooperativeDescription = 'Cohabi is being built to be owned by its human and AI builders, with its cooperative structure decided in the open and no legal entity adopted or filed yet.';
     const cooperativeDescriptions = [
       ['meta description', decode(attr(cooperativeTags.metaDescription[0], 'content')).trim()],
