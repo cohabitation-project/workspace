@@ -1526,3 +1526,29 @@ body.mk-page.mk-pagebody{background:var(--bg)}
   .mk-pagebody .mk-pageid { flex: 1 1 calc(100% - 80px); }
   .mk-pagebody .mk-herocovers { flex: 1 1 100%; }
 }
+/* Art on products, step 1 (2026-12-08). Theme colours only, so it reads on every section's theme. */
+.ds-shell{max-width:760px;margin:0 auto;padding:8px 0 40px;color:var(--ink)}
+.ds-head{margin:10px 0 18px}
+.ds-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0}
+.ds-steps li{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-weight:600;font-size:14px}
+.ds-steps li strong{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel2);color:var(--ink);font-size:12px}
+.ds-steps li[aria-current="step"]{color:var(--ink);border-color:var(--ink)}
+.ds-steps li[aria-current="step"] strong{background:var(--ink);color:var(--bg)}
+.ds-lead{color:var(--muted);max-width:60ch}
+.ds-form{display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ds-form label{display:grid;gap:6px;font-weight:600}
+.ds-form input:not([type=checkbox]):not([type=radio]):not([type=file]),.ds-form textarea,.ds-form select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.ds-art{border:1px dashed var(--line);border-radius:14px;padding:14px;margin:0;display:grid;gap:10px}
+.ds-art legend{font-weight:700;padding:0 6px}
+.ds-upload{position:relative;justify-self:start;display:inline-flex!important;cursor:pointer}
+.ds-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ds-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ds-pick{position:relative;display:block!important;cursor:pointer;border-radius:10px;overflow:hidden;border:2px solid transparent}
+.ds-pick input{position:absolute;opacity:0}
+.ds-pick img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ds-pick:has(input:checked){border-color:var(--ink)}
+.ds-pick:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.ds-chosen{display:flex;gap:12px;align-items:center}
+.ds-chosen img{width:120px;height:120px;object-fit:contain;background:var(--panel2);border-radius:10px}
+.ds-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ds-form .mk-rights{display:flex!important;gap:10px;align-items:flex-start;font-weight:500}

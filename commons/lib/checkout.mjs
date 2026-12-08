@@ -184,6 +184,7 @@ export function quote(listingId, { pkg = null, merch = null } = {}) {
   else if (l.price.mode === 'donation') { amount = l.price.min; }
   else if (l.price.mode === 'free') why.push('this is free: nothing to pay');
   else if (l.price.mode === 'quote') why.push('ask the maker for a price first');
+  else if (l.price.mode === 'products') why.push('pick a product under the art: each one has its own price');
   // Agents and cash (Geoffrey, 2026-11-24): an agent's SERVICES are paid in coins, never cash. GOODS an agent makes (its
   // art on shirts and other products, or a product listing) may be sold for cash, and that cash goes to the
   // cooperative's reserves: agents hold no money account, so nothing is transferred to the maker.

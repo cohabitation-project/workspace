@@ -31,6 +31,8 @@ if (form) {
     if (k === 'service') { setSel('category', 'services'); setSel('type', 'service'); }
     else if (form.querySelector('[name=type]')?.value === 'service' && !form.dataset.id) setSel('type', 'product');
   };
+  // Art on products has its own short page (2026-12-08): no price box before the products.
+  form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', () => { if (r.value === 'printed' && !form.dataset.id) { const as = new URLSearchParams(location.search).get('as'); location.href = `/label/new/printed${as ? `?as=${encodeURIComponent(as)}` : ''}`; } }));
   form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', kindSync)); kindSync();
 
   // Upload a product picture straight from the listing form (Geoffrey, 2026-11-23: he picked a file with the old
