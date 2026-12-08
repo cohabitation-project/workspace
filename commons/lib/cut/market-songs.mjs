@@ -3,6 +3,7 @@
 // label/releases.json. Off by default: nobody's song goes under somebody else's video until its artist says yes.
 // Every song carries a credit line ("Music: <song> by <artist>, from Cohabi Market") that goes on the finished video.
 import path from "node:path";
+import { execFile } from "node:child_process";
 import { releases as allReleases } from "../music.mjs";
 import * as repo from "../repo.mjs";
 import { videosAllowed } from "../labelperms.mjs";
@@ -21,7 +22,9 @@ export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {})
 			if (!f?.path || !AUDIO.test(f.path) || String(f.path).includes("..")) return;
 			const title = String(f.label || path.basename(f.path)).slice(0, 120);
 			const artist = String(r.artist || "a Cohabi artist").slice(0, 120);
-			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabi Market`, path: path.join(root, "label", f.path), url: `/label/files/${f.path}` });
+			const p = path.join(root, "label", f.path);
+			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabi Market`, path: p, url: `/label/files/${f.path}`,
+				cover: r.art ? `/label/files/${r.art}` : null, seconds: lengthOf(p) });
 		});
 	}
 	return out;
@@ -30,4 +33,18 @@ export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {})
 /** The shape makeCutDeps wants for labelTracks: get(id) -> { path } | null. */
 export function marketSongTracks(opts) {
 	return { get(id) { const s = marketSongs(opts).find((x) => x.id === id); return s ? { path: s.path } : null; } };
+}
+
+// Song lengths for the song list ("how long it is", 2026-12-07). ffprobe once per file, in the background; until it
+// answers, the length is null and the page reads it from the song itself when previewed.
+const LENGTHS = new Map(); const ASKED = new Set();
+export function lengthOf(file) {
+	if (LENGTHS.has(file)) return LENGTHS.get(file);
+	if (!ASKED.has(file) && ASKED.size < 2000) {
+		ASKED.add(file);
+		execFile(process.env.FFPROBE || "ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { timeout: 15000 }, (err, out) => {
+			const s = Number(String(out || "").trim()); if (!err && Number.isFinite(s) && s > 0) LENGTHS.set(file, Math.round(s));
+		});
+	}
+	return null;
 }

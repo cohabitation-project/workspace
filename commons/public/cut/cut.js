@@ -5,7 +5,7 @@ const DRAFT_PREFIX = 'cohabi-cut-draft:';
 const DEFAULT_VOLUME = 0.7;
 const Y_BY_POSITION = Object.freeze({ top: -540, middle: 0, bottom: 540 });
 
-export function buildEdit({ trimStart, trimEnd, textBody = '', textPosition = 'middle', musicId = '', musicVolume = DEFAULT_VOLUME, coverSec, fit = 'fit' }) {
+export function buildEdit({ trimStart, trimEnd, textBody = '', textPosition = 'middle', musicId = '', musicVolume = DEFAULT_VOLUME, musicStart = 0, coverSec, fit = 'fit' }) {
   const edit = { trimStart: Number(trimStart), trimEnd: Number(trimEnd) };
   if (fit !== 'fit' && fit !== 'fill') throw new RangeError('Choose Fit or Fill for the frame.');
   if (fit === 'fill') edit.fit = 'fill';
@@ -16,7 +16,7 @@ export function buildEdit({ trimStart, trimEnd, textBody = '', textPosition = 'm
     if (!Object.hasOwn(Y_BY_POSITION, textPosition)) throw new RangeError('Choose top, middle, or bottom for text.');
     edit.text = { body, y: Y_BY_POSITION[textPosition] };
   }
-  if (musicId) edit.music = { id: String(musicId), volume: Number(musicVolume) };
+  if (musicId) edit.music = { id: String(musicId), volume: Number(musicVolume), ...(Number(musicStart) > 0 ? { startSec: Math.round(Number(musicStart) * 10) / 10 } : {}) };
   edit.coverSec = Number(coverSec);
   return edit;
 }
@@ -132,6 +132,7 @@ function trackLabel(track) {
 // Song credits by id (free songs and Cohabi Market songs carry one); the credit goes on the finished video.
 export const musicCredits = new Map();
 export const musicUrls = new Map(); // song id -> a playable address, for hearing the edit before Export
+export const musicTracks = new Map(); // song id -> { id, title, artist, cover, seconds, source, credit, url } for the Add sound sheet
 const SHELVES = [['yours', 'Your songs'], ['free', 'Free songs you added'], ['market', 'From Cohabi Market']];
 async function loadMusic(select, wrapper, selectedId = '') {
   try {
@@ -149,6 +150,7 @@ async function loadMusic(select, wrapper, selectedId = '') {
       option.textContent = trackLabel(track);
       if (typeof track.credit === 'string' && track.credit) musicCredits.set(track.id, track.credit);
       if (typeof track.url === 'string' && /^\/(audio|label\/files)\//.test(track.url)) musicUrls.set(track.id, track.url);
+      musicTracks.set(track.id, track);
       const shelf = SHELVES.some(([k]) => k === track.source) ? track.source : 'yours';
       if (!groups[shelf]) { groups[shelf] = document.createElement('optgroup'); groups[shelf].label = SHELVES.find(([k]) => k === shelf)[1]; }
       groups[shelf].append(option);
@@ -279,6 +281,7 @@ export function initCutEditor(root = document) {
     if (['fit', 'fill'].includes(draft.fit) && frame.value !== undefined) frame.value = draft.fit;
     if (typeof draft.musicId === 'string') music.value = draft.musicId;
     if (Number.isFinite(draft.musicVolume)) volume.value = String(draft.musicVolume);
+    if (Number.isFinite(draft.musicStart) && byId('music-start')) byId('music-start').value = String(draft.musicStart);
     if (Number.isFinite(draft.coverSec)) cover.value = String(draft.coverSec);
   }
 
@@ -288,7 +291,7 @@ export function initCutEditor(root = document) {
     const values = {
       trimStart: clampTime(start.value), trimEnd: clampTime(end.value),
       textBody: text.value, textPosition: position.value, musicId: music.value,
-      musicVolume: Number(volume.value), coverSec: clampTime(cover.value), fit: frame.value === 'fill' ? 'fill' : 'fit',
+      musicVolume: Number(volume.value), musicStart: Number(byId('music-start')?.value) || 0, coverSec: clampTime(cover.value), fit: frame.value === 'fill' ? 'fill' : 'fit',
     };
     safeWrite(draftKey, values);
     // The numbers beside the trim sliders follow the sliders (they read 0 and 30 whatever the clip, before 2026-12-07).
@@ -310,8 +313,11 @@ export function initCutEditor(root = document) {
       li.setAttribute('aria-current', String(i === sel));
       const pick = mk('button', { type: 'button', className: 'clip-pick' });
       pick.setAttribute('aria-label', `Clip ${i + 1}: show and trim it`);
-      const img = c.poster ? mk('img', { alt: '', loading: 'lazy', src: c.poster }) : mk('span', { className: 'clip-noimg' });
-      if (img.tagName === 'IMG') img.addEventListener('error', () => { img.replaceWith(mk('span', { className: 'clip-noimg' })); });
+      // The clip's own frame (a muted video at 0.5 s): posters only exist once a video is converted, and phones showed
+      // a broken-picture icon for the rest (Geoffrey, 2026-12-07).
+      const img = mk('video', { className: 'clip-thumb', muted: true, playsInline: true, preload: 'metadata', src: `${c.url}#t=0.5` });
+      img.setAttribute('muted', ''); img.setAttribute('playsinline', ''); img.setAttribute('aria-hidden', 'true');
+      if (c.poster) img.poster = c.poster;
       const len = Number.isFinite(c.trimEnd) && Number.isFinite(c.trimStart) ? ` · ${mmss(c.trimEnd - c.trimStart)}` : '';
       pick.append(img, mk('span', { className: 'clip-label', textContent: `${i + 1}${len}${c.credit ? ' · stock' : ''}` }));
       pick.addEventListener('click', () => selectClip(i));
@@ -438,24 +444,34 @@ export function initCutEditor(root = document) {
     if (playing) { const c = clips[sel]; if (c && Number.isFinite(c.trimEnd) && video.currentTime >= c.trimEnd - 0.05) playClip(sel + 1); return; }
     if (Number(cover.value) !== video.currentTime) cover.value = String(video.currentTime);
   });
-  // ▶ Play it through (Geoffrey, 2026-12-07: "It's not playing through when you're editing it, so you can't really see how
-  // this flow is going to go"). Plays every clip's trimmed part in order with the chosen song under it; the cover is untouched.
+  // ▶ Play it through (Geoffrey, 2026-12-07: "It's not playing through when you're editing it"; then "it doesn't do
+  // anything when you hit it"). Phones only let a video start from a tap, so the first play() happens inside the tap and
+  // each next clip is started on the same (now unlocked) video. Every clip's trimmed part plays in order, the song under it.
   let playing = false;
   const playAllButton = byId('play-all');
+  const playStatus = byId('play-status');
   const songPlayer = typeof globalThis.Audio === 'function' ? new Audio() : null;
-  function stopPlaying() {
+  if (songPlayer) songPlayer.preload = 'auto';
+  const sayPlaying = (t) => { if (!playStatus) return; playStatus.textContent = t; playStatus.hidden = !t; };
+  function stopPlaying(note = '') {
     playing = false;
     try { video.pause(); } catch { /* nothing playing */ }
     if (songPlayer) songPlayer.pause();
     if (playAllButton) { playAllButton.textContent = '▶ Play it through'; playAllButton.setAttribute('aria-pressed', 'false'); }
+    sayPlaying(''); if (note) showToast(note);
   }
   function playClip(i) {
     if (!playing) return;
-    if (i >= clips.length) { stopPlaying(); showToast('That is your whole video.'); return; }
-    const go = () => { const c = clips[sel]; video.currentTime = Number(c.trimStart) || 0; video.play().catch(() => stopPlaying()); };
-    if (i === sel && duration) { go(); return; }
-    video.addEventListener('loadedmetadata', go, { once: true });
-    selectClip(i);
+    if (i >= clips.length) { stopPlaying('That is your whole video.'); return; }
+    if (i !== sel || !duration) {
+      video.addEventListener('loadedmetadata', () => { try { video.currentTime = Number(clips[sel]?.trimStart) || 0; } catch { /* seek when it can */ } }, { once: true });
+      selectClip(i);
+    } else {
+      try { video.currentTime = Number(clips[sel].trimStart) || 0; } catch { /* seek when it can */ }
+    }
+    sayPlaying(clips.length > 1 ? `▶ Clip ${i + 1} of ${clips.length}` : '▶ Playing');
+    const p = video.play();
+    if (p && typeof p.catch === 'function') p.catch((err) => { if (playing && err?.name !== 'AbortError') stopPlaying('The phone stopped the preview. Tap ▶ Play it through again.'); });
   }
   video.addEventListener('ended', () => { if (playing) playClip(sel + 1); });
   playAllButton?.addEventListener('click', () => {
@@ -463,9 +479,16 @@ export function initCutEditor(root = document) {
     if (!clips.length) { showToast('Add a clip first.'); return; }
     saveDraft();
     playing = true;
+    try { video.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* old browsers */ }
     playAllButton.textContent = '■ Stop'; playAllButton.setAttribute('aria-pressed', 'true');
+    video.muted = false;
     const songUrl = musicUrls.get(music.value);
-    if (songPlayer && songUrl) { songPlayer.src = songUrl; songPlayer.currentTime = 0; songPlayer.volume = Math.min(1, Math.max(0, Number(volume.value) || 0.5)); songPlayer.play().catch(() => {}); }
+    if (songPlayer && songUrl) {
+      if (!songPlayer.src.endsWith(songUrl)) songPlayer.src = songUrl;
+      try { songPlayer.currentTime = Number(byId('music-start')?.value) || 0; } catch { /* set when loaded */ }
+      songPlayer.volume = Math.min(1, Math.max(0, Number(volume.value) || 0.5));
+      songPlayer.play().catch(() => {});
+    }
     playClip(0);
   });
   start.addEventListener('input', () => syncRange(start));
@@ -632,6 +655,88 @@ export function initCutEditor(root = document) {
     } catch { mineStatus.textContent = 'Could not load your videos. Check your connection and try again.'; }
   });
 
+  // The text on the preview, where Export will burn it in (2026-12-07: "the text doesn't work").
+  const textPreview = byId('text-preview');
+  const showText = () => { if (!textPreview) return; const t = text.value.trim(); textPreview.textContent = t; textPreview.hidden = !t; textPreview.dataset.pos = ['top', 'middle', 'bottom'].includes(position.value) ? position.value : 'middle'; };
+  text.addEventListener('input', showText); position.addEventListener('change', showText); position.addEventListener('input', showText); showText();
+
+  // ♪ Add sound: a full-screen picker the way Reels, TikTok and CapCut do it (Geoffrey, 2026-12-07): search, tabs,
+  // each song with its cover, title, artist and length, ▶ to hear it, Use to put it under the video; then "which part".
+  const soundOpen = byId('sound-open'), soundSheet = byId('sound-sheet'), soundClose = byId('sound-close');
+  const soundSearch = byId('sound-search'), soundList = byId('sound-list'), soundEmpty = byId('sound-empty'), soundTabs = byId('sound-tabs');
+  const soundChosen = byId('sound-chosen'), soundPart = byId('sound-part'), musicStart = byId('music-start'), musicStartOut = byId('music-start-out');
+  const listen = typeof globalThis.Audio === 'function' ? new Audio() : null;
+  let shelf = 'market', listening = '';
+  const len = (s) => (Number.isFinite(s) && s > 0 ? mmss(s) : '');
+  const art = (t) => { if (!canDraw()) return null; if (t.cover) { const i = document.createElement('img'); i.alt = ''; i.loading = 'lazy'; i.src = t.cover; return i; } const n = document.createElement('span'); n.className = 'sound-noart'; n.textContent = '♪'; n.setAttribute('aria-hidden', 'true'); return n; };
+  function stopListening() { if (listen) listen.pause(); listening = ''; soundList?.querySelectorAll?.('.sound-play').forEach((b) => { b.textContent = '▶'; b.setAttribute('aria-label', `Listen to ${b.dataset.title}`); }); }
+  function renderChosen() {
+    const t = musicTracks.get(music.value);
+    if (!soundChosen || !canDraw()) return;
+    soundChosen.replaceChildren(); soundChosen.hidden = !t; if (soundPart) soundPart.hidden = !t;
+    if (soundOpen) soundOpen.textContent = t ? '♪ Change sound' : '♪ Add sound';
+    if (!t) return;
+    const info = document.createElement('div');
+    const b = document.createElement('strong'); b.textContent = t.title; const a = document.createElement('span'); a.textContent = [t.artist, len(t.seconds)].filter(Boolean).join(' · ');
+    info.append(b, a);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove the song');
+    x.addEventListener('click', () => { music.value = ''; if (musicStart) musicStart.value = '0'; saveDraft(); renderChosen(); });
+    soundChosen.append(art(t), info, x);
+    if (musicStart) { const max = Math.max(0, (Number(t.seconds) || 0) - 5); musicStart.max = String(max); musicStart.disabled = !max; if (Number(musicStart.value) > max) musicStart.value = String(max); }
+    if (musicStartOut) musicStartOut.textContent = mmss(Number(musicStart?.value) || 0);
+  }
+  function renderSounds() {
+    if (!soundList || !canDraw()) return;
+    const q = (soundSearch?.value || '').trim().toLowerCase();
+    const all = [...musicTracks.values()];
+    const list = all.filter((t) => (shelf === 'market' ? t.source === 'market' : shelf === 'yours' ? t.source === 'yours' : t.source === 'free'))
+      .filter((t) => !q || `${t.title} ${t.artist || ''} ${t.release || ''}`.toLowerCase().includes(q));
+    soundList.replaceChildren();
+    for (const t of list) {
+      const li = document.createElement('li'); li.className = 'sound-row';
+      const info = document.createElement('div');
+      const b = document.createElement('strong'); b.textContent = t.title;
+      const m = document.createElement('span'); m.className = 'sound-meta'; m.textContent = [t.artist, len(t.seconds)].filter(Boolean).join(' · ');
+      info.append(b, m);
+      const play = document.createElement('button'); play.type = 'button'; play.className = 'sound-play'; play.dataset.title = t.title;
+      play.textContent = listening === t.id ? '❚❚' : '▶'; play.setAttribute('aria-label', `${listening === t.id ? 'Stop' : 'Listen to'} ${t.title}`);
+      play.addEventListener('click', () => {
+        if (!listen || !musicUrls.get(t.id)) return;
+        if (listening === t.id) { stopListening(); return; }
+        stopListening(); listening = t.id; listen.src = musicUrls.get(t.id); listen.currentTime = 0;
+        listen.onloadedmetadata = () => { if (!t.seconds && Number.isFinite(listen.duration)) { t.seconds = Math.round(listen.duration); m.textContent = [t.artist, len(t.seconds)].filter(Boolean).join(' · '); } };
+        listen.play().catch(() => stopListening());
+        play.textContent = '❚❚'; play.setAttribute('aria-label', `Stop ${t.title}`);
+      });
+      const use = document.createElement('button'); use.type = 'button'; use.className = 'sound-use';
+      const on = music.value === t.id; use.textContent = on ? '✓ Using' : 'Use'; use.setAttribute('aria-pressed', String(on));
+      use.addEventListener('click', () => {
+        stopListening(); music.value = t.id; if (musicStart) musicStart.value = '0'; saveDraft(); renderChosen();
+        soundSheet.hidden = true; soundOpen?.focus(); showToast(`Song added: ${t.title}${t.artist ? ` by ${t.artist}` : ''}. Tap ▶ Play it through to hear it with your video.`);
+      });
+      li.append(art(t), info, play, use); soundList.append(li);
+    }
+    if (soundEmpty) {
+      soundEmpty.hidden = list.length > 0;
+      soundEmpty.textContent = shelf === 'yours' ? 'No songs of your own yet. Upload audio to Cohabi and it shows here.'
+        : shelf === 'free' ? (byId('song-open') && !byId('song-open').hidden ? 'Free songs you add show here. Use "Find a free song" to search.' : 'Free songs are coming soon.')
+        : q ? 'No Cohabi songs match that.' : 'No Cohabi artist songs yet.';
+    }
+  }
+  soundOpen?.addEventListener('click', () => { soundSheet.hidden = false; renderSounds(); soundSearch?.focus(); loadMusic(music, musicWrap, music.value).then(() => renderSounds()); /* lengths arrive after the first look */ });
+  soundClose?.addEventListener('click', () => { stopListening(); soundSheet.hidden = true; soundOpen?.focus(); });
+  soundSearch?.addEventListener('input', renderSounds);
+  soundTabs?.addEventListener('click', (e) => { const b = e.target.closest?.('[data-shelf]'); if (!b) return; shelf = b.dataset.shelf; soundTabs.querySelectorAll('[data-shelf]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); renderSounds(); });
+  musicStart?.addEventListener('input', () => {
+    if (musicStartOut) musicStartOut.textContent = mmss(Number(musicStart.value) || 0);
+    saveDraft();
+    // Hear that part for a few seconds while choosing.
+    const u = musicUrls.get(music.value); if (!listen || !u || playing) return;
+    if (!listen.src.endsWith(u)) listen.src = u;
+    try { listen.currentTime = Number(musicStart.value) || 0; } catch { /* when loaded */ }
+    listen.play().catch(() => {}); clearTimeout(listen._stop); listen._stop = setTimeout(() => listen.pause(), 4000);
+  });
+
   // Free songs (Freesound, CC0 or CC BY only): search, listen, add. An added song joins "Free songs you added" and is chosen.
   const songOpen = byId('song-open');
   const songSheet = byId('song-sheet');
@@ -670,7 +775,7 @@ export function initCutEditor(root = document) {
             const a = await ir.json().catch(() => ({}));
             if (!ir.ok || typeof a.id !== 'string') { songStatus.textContent = a.error || `Could not add that song (${ir.status}).`; return; }
             await loadMusic(music, musicWrap);
-            music.value = a.id; saveDraft();
+            music.value = a.id; saveDraft(); renderChosen();
             songSheet.hidden = true;
             showToast(`Song added: ${a.title}. Its credit goes on your video.`);
           } catch { songStatus.textContent = 'Could not add that song. Check your connection.'; } finally { add.disabled = false; }
@@ -690,6 +795,7 @@ export function initCutEditor(root = document) {
       musicNote.textContent = free ? 'Your songs, songs Cohabi artists allow in videos, or find a free one.' : 'Your songs and songs Cohabi artists allow in videos. Free song search is coming once its key is on the server.';
     }
     saveDraft();
+    renderChosen();
   });
   saveDraft();
 }

@@ -1050,8 +1050,8 @@ app.post('/api/cut/render', wrap(async (req, res) => { const r = await handleCut
 // The editor's music list: the signed-in member's OWN uploads, newest first, no file path. actor() returns null when signed out, so this route says 401 itself.
 app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to choose music');
   // Yours (your uploads, and free songs you've added, which carry their credit), then Cohabi Market songs whose artist allowed them in videos.
-  const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', url: `/audio/${a.id}`, ...(a.credit ? { credit: a.credit } : {}) }));
-  const market = marketSongs().map((m) => ({ id: m.id, title: `${m.title} · ${m.artist}`, source: 'market', credit: m.credit, url: m.url }));
+  const mine = audio.list({ by: me.id, limit: 60 }).map((a) => ({ id: a.id, title: a.title, source: a.credit ? 'free' : 'yours', url: `/audio/${a.id}`, artist: a.credit ? String(a.credit).replace(/^Music: ".*" by /, '').replace(/ \(Freesound.*$/, '') : me.name, ...(a.credit ? { credit: a.credit } : {}) }));
+  const market = marketSongs().map((m) => ({ id: m.id, title: m.title, artist: m.artist, release: m.release, cover: m.cover, seconds: m.seconds, source: 'market', credit: m.credit, url: m.url }));
   return { tracks: [...mine, ...market], free_songs: sounds.configured() }; }));
 // Free songs for videos (2026-12-07): Freesound, CC0 or CC BY only; importing copies the song into your audio with its credit.
 app.get('/api/cut/sounds', wrap(async (req) => sounds.search(houseWriter(req), req.query.q)));
@@ -1062,7 +1062,8 @@ app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req
 // The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
 // Cohabi Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
 // The old /cut routes stay until Caddy hands /cut to Cohabi Cut, so nothing breaks in between.
-app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
+// no-cache (2026-12-07): the page and its script must change together after a deploy, or a phone mixes old and new for 5 minutes.
+app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
 app.use('/cut-renders', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', maxAge: '5m' }));
 app.use('/cut', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));
