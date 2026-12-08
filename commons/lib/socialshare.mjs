@@ -19,6 +19,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import * as store from './store.mjs';
 import * as posts from './posts.mjs';
+import * as videos from './videos.mjs';
 import { CommonsError, isSteward } from './core.mjs';
 
 const fail = (s, m) => { throw new CommonsError(s, m); };
@@ -45,8 +46,13 @@ export function request(member, postId, base) {
   const p = posts.get(postId); if (!p) fail(404, 'no such post');
   if (p.by !== member.id) fail(403, 'only the author can ask to share their post');
   if (queue.some((q) => q.post === p.id && !['declined', 'failed'].includes(q.status))) fail(409, 'already shared, or already asked');
-  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabi ${base}/m/${member.id}`;
-  const q = { id: 'sh_' + crypto.randomBytes(6).toString('hex'), post: p.id, by: member.id, text, image: imgUrl((p.images || [])[0], base), status: 'pending', ts: new Date().toISOString() };
+  // The link goes to the post itself (Geoffrey, 2026-12-08: "the link is to my profile not to the video or content I'm
+  // posting"), and the post's own video or pictures go with it, so people see the work where it's shared.
+  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabi ${base}/p/${p.id}`;
+  const v = p.video ? videos.get(p.video) : null;
+  const video = v && v.ready && !v.failed ? base + v.url : null;
+  const pics = video ? [] : (p.images || []).slice(0, 4).map((im) => imgUrl(im, base)).filter(Boolean);
+  const q = { id: 'sh_' + crypto.randomBytes(6).toString('hex'), post: p.id, by: member.id, text, image: pics[0] || null, ...(pics.length > 1 ? { images: pics } : {}), ...(video ? { video } : {}), status: 'pending', ts: new Date().toISOString() };
   queue.push(q); save(); return q;
 }
 export const pending = (member) => { if (!isSteward(member)) fail(403, 'stewards only'); return queue.filter((q) => q.status === 'pending'); };
@@ -89,7 +95,7 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
     // a { url }. The Beta-era { images: [{ url }] } shape this module launched with was retired by Buffer's assets
     // migration, which made every image share fail with a schema error on every channel (receipt sh_eb7025c0ba45,
     // 2026-11-28, Geoffrey's member-voice piece).
-    const input = { text: q.text, channelId: ch, schedulingType: 'automatic', mode: mode(), ...(q.image ? { assets: [{ image: { url: q.image } }] } : {}) };
+    const input = { text: q.text, channelId: ch, schedulingType: 'automatic', mode: mode(), ...(q.video ? { assets: [{ video: { url: q.video } }] } : (q.images || (q.image ? [q.image] : [])).length ? { assets: (q.images || [q.image]).map((url) => ({ image: { url } })) } : {}) };
     let rec;
     try {
       let a = await sendOnce(input);
