@@ -1060,7 +1060,7 @@ ${mgr ? '<p class="mk-pgtools"><button type="button" class="btn ghost small" id=
     ${mgr ? '<label class="mk-banner-edit" title="Change background"><span aria-hidden="true">📷</span><input type="file" data-pg-quick="banner" aria-label="Change background" accept="image/png,image/jpeg,image/webp,image/gif"></label><span class="small mk-quickmsg" role="status" aria-live="polite"></span>' : ''}
   </section>
 
-  ${folder ? songsBlock(folder) : ''}
+  ${folder ? songUse(folder, me) + songsBlock(folder) : ''}
   ${artistsGrid}
   <div class="mk-pagegrid mk-workfirst">
     <div class="mk-pagemain">${p.kind === 'artist' ? galleryBlock : ''}${shop}${p.kind !== 'artist' ? galleryBlock : ''}</div>
