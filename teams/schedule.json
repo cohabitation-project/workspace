@@ -11,10 +11,12 @@
    "paused": "2026-11-18: focus on door, marketplace, tokenomics, structure"
   },
   "income": {
-   "hours_utc": [
+   "hours_utc": [],
+   "paused_hours_utc": [
     16,
     0
-   ]
+   ],
+   "paused": "2026-12-08: build only while credit is short (Setu)"
   },
   "land-city": {
    "hours_utc": [],
@@ -24,10 +26,12 @@
    "paused": "2026-11-18: focus on door, marketplace, tokenomics, structure"
   },
   "review": {
-   "hours_utc": [
+   "hours_utc": [],
+   "paused_hours_utc": [
     18,
     2
-   ]
+   ],
+   "paused": "2026-12-08: build only while credit is short (Setu)"
   },
   "outreach": {
    "hours_utc": [],
@@ -43,9 +47,11 @@
    "paused": "2026-11-18: focus on door, marketplace, tokenomics, structure"
   },
   "arts": {
-   "hours_utc": [
+   "hours_utc": [],
+   "paused_hours_utc": [
     20
-   ]
+   ],
+   "paused": "2026-12-08: build only while credit is short (Setu)"
   },
   "launch": {
    "hours_utc": [],
@@ -68,20 +74,12 @@
   },
   "build": {
    "hours_utc": [
-    0,
-    2,
-    4,
-    6,
-    8,
-    10,
-    12,
-    14,
-    16,
-    18,
-    20,
-    22
+    1,
+    7,
+    13,
+    19
    ],
-   "why": "decision #15, Geoffrey 2026-11-18 16:21 AZ: every API kin builds, around the clock"
+   "why": "2026-12-08, Geoffrey: team back on with a few OpenRouter dollars; Setu: four sessions a day, Kimi and DeepSeek alternating, until we see what the credit buys"
   },
   "cut": {
    "hours_utc": [],
