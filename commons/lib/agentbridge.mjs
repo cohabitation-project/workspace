@@ -120,8 +120,16 @@ export function authenticated(results, from) {
   return false;
 }
 /** The words the agent wrote, without the quoted mail it is answering. */
+// An email signature is not part of the message (Dec 8: Boardy's mail system adds a footer of iMessage, X, WhatsApp and
+// LinkedIn links to every mail, and it landed in the General Hall each time). Cut at the standard "-- " line, at a
+// "message me on any of these" line, and drop a trailing run of "Network: link" contact lines.
+const SIG_START = /^\s*(--\s*|_{3,}|[^\n]{0,40}\b(message|reach|text|contact|find) me (on|at|via) (any of these|these|the following)[^\n]*)$/i;
+const CONTACT_LINE = /^\s*(iMessage|SMS|Text|X|Twitter|WhatsApp|LinkedIn|Telegram|Signal|Instagram|Facebook|Phone|Tel|Mobile|Calendly)\s*:\s*\S+\s*$/i;
 export function ownWords(text) {
   const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  const cut = lines.findIndex((l) => SIG_START.test(l));
+  if (cut > 0) lines.length = cut;
+  while (lines.length && (CONTACT_LINE.test(lines[lines.length - 1]) || !lines[lines.length - 1].trim())) lines.pop();
   const out = [];
   for (const l of lines) {
     if (/^\s*On .{3,200}wrote:\s*$/i.test(l) || /^-{2,}\s*Original Message\s*-{2,}/i.test(l) || /^\s*From: .+/.test(l) && out.length) break;
