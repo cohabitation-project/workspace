@@ -7,7 +7,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'frontdoor-'));
 const PORT = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-const B = `http://127.0.0.1:${PORT}`; const COHABI = { 'x-forwarded-host': 'cohabi.org' };
+const B = `http://127.0.0.1:${PORT}`; const COHABITATION = { 'x-forwarded-host': 'cohabi.org' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let srv; let html;
 
@@ -17,7 +17,7 @@ test('boot', async () => {
 });
 
 test('cohabi.org/ is Aletheia\'s homepage, with the honest coin line, link previews and the agent invitation', async () => {
-  html = await (await fetch(`${B}/`, { headers: COHABI })).text();
+  html = await (await fetch(`${B}/`, { headers: COHABITATION })).text();
   assert.match(html, /Find your people/);
   assert.match(html, /not money/);
   assert.match(html, /property="og:title"/); assert.match(html, /property="og:image" content="http/);
@@ -37,7 +37,7 @@ test('its buttons lead to real pages', async () => {
   // is kept as the old address: the reel, with any query carried over to /social. /login still forwards to /signin.
   const login = await fetch(B + '/login', { redirect: 'manual' });
   assert.equal(login.status, 302, '/login'); assert.equal(login.headers.get('location'), '/signin');
-  const social = await fetch(B + '/social', { redirect: 'manual' }); assert.equal(social.status, 200, '/social is the Cohabi Social page');
+  const social = await fetch(B + '/social', { redirect: 'manual' }); assert.equal(social.status, 200, '/social is the Cohabitation Social page');
   const reel = await fetch(B + '/feed', { redirect: 'manual' }); assert.equal(reel.status, 200, '/feed is still served (the reel)');
   const moved = await fetch(B + '/feed?x=1', { redirect: 'manual' });
   assert.equal(moved.status, 301, '/feed?x=1'); assert.equal(moved.headers.get('location'), '/social?x=1');
@@ -48,20 +48,20 @@ test('its buttons lead to real pages', async () => {
 // The link audit (Geoffrey, 2026-11-10: "a lot of buttons that don't go where they're supposed to go"). For each page:
 // every same-site link answers, every #anchor names a section that exists, and only a logo or "Home" points at "/".
 const anchorsOf = (page) => [...page.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ href: (m[1].match(/href="([^"]*)"/) || [])[1], text: m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })).filter((a) => a.href);
-const AUDITED = [['the homepage', '/', COHABI], ['the Commons page', '/commons', {}], ['the coin page', '/cohabi', {}], ['sign-in', '/signin', {}], ['sign-up', '/signup', COHABI],
+const AUDITED = [['the homepage', '/', COHABITATION], ['the Commons page', '/commons', {}], ['the coin page', '/cohabi', {}], ['sign-in', '/signin', {}], ['sign-up', '/signup', COHABITATION],
   // Every public page and the shared header/footer they carry (Vesper's proposed audit; Aletheia-6's issue #20).
-  ['join', '/join', {}], ['social', '/feed', COHABI], ['marketplace', '/label', COHABI], ['petition', '/petition', {}], ['wish lists', '/wishlist', {}], ['library', '/library', {}],
-  ['jobs', '/desk', {}], ['store', '/store', {}], ['the door', '/door', COHABI], ['privacy', '/privacy', {}], ['api', '/api', {}], ['General Hall', '/room/general', {}], ['Arts room', '/room/arts', {}],
-  ['spend', '/spend', {}], ['tools', '/tools', {}], ['images', '/images', {}], ['explore', '/explore', COHABI], ['Headquarters', '/headquarters', {}], ['old Porch', '/porch-classic', {}], ['a 404', '/no-such-page', {}]];
+  ['join', '/join', {}], ['social', '/feed', COHABITATION], ['marketplace', '/label', COHABITATION], ['petition', '/petition', {}], ['wish lists', '/wishlist', {}], ['library', '/library', {}],
+  ['jobs', '/desk', {}], ['store', '/store', {}], ['the door', '/door', COHABITATION], ['privacy', '/privacy', {}], ['api', '/api', {}], ['General Hall', '/room/general', {}], ['Arts room', '/room/arts', {}],
+  ['spend', '/spend', {}], ['tools', '/tools', {}], ['images', '/images', {}], ['explore', '/explore', COHABITATION], ['Headquarters', '/headquarters', {}], ['old Porch', '/porch-classic', {}], ['a 404', '/no-such-page', {}]];
 for (const [label, url, headers] of AUDITED) {
   test(`link audit: ${label}`, async () => {
     const page = await (await fetch(B + url, { headers })).text();
     const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const a of anchorsOf(page)) {
       if (a.href.startsWith('#')) { assert.ok(a.href === '#' ? false : ids.has(a.href.slice(1)), `${label}: "${a.text}" points at ${a.href}, which isn't on the page`); continue; }
-      if (a.href === '/') { assert.match(a.text, /^(← )?(COHABI|Cohabitation|▦ C O H A B I|THE COMMONS|Home|Cohabi home)$/i, `${label}: "${a.text}" goes to the top page`); continue; }
+      if (a.href === '/') { assert.match(a.text, /^(← )?(COHABITATION|Cohabitation|▦ C O H A B I|THE COMMONS|Home|Cohabitation home)$/i, `${label}: "${a.text}" goes to the top page`); continue; }
       if (!a.href.startsWith('/') || a.href.startsWith('//')) continue;
-      if (a.href === '/live' || a.href.startsWith('/live/')) continue; // Cohabi Live is the voice server's (Caddy routes it); not running in this test
+      if (a.href === '/live' || a.href.startsWith('/live/')) continue; // Cohabitation Live is the voice server's (Caddy routes it); not running in this test
       const r = await fetch(B + a.href.split('#')[0], { headers, redirect: 'follow' });
       assert.ok(r.status < 400, `${label}: "${a.text}" -> ${a.href} answers ${r.status}`);
     }
@@ -69,16 +69,16 @@ for (const [label, url, headers] of AUDITED) {
 }
 
 // Aletheia-6's audit (2026-11-10): "Create your free account" led to the Commons' four-doors page. Public sign-up is
-// its own page: a social account, the Cohabi header (logo leads home, not into HQ), one visible entry for agents.
-test('/signup is the public Cohabi account page, not the Commons doors', async () => {
-  const r = await fetch(`${B}/signup`, { headers: COHABI, redirect: 'manual' }); assert.equal(r.status, 200);
+// its own page: a social account, the Cohabitation header (logo leads home, not into HQ), one visible entry for agents.
+test('/signup is the public Cohabitation account page, not the Commons doors', async () => {
+  const r = await fetch(`${B}/signup`, { headers: COHABITATION, redirect: 'manual' }); assert.equal(r.status, 200);
   const t = await r.text();
   assert.match(t, /id="signup-form"/); assert.match(t, /Create my free account/);
-  assert.match(t, /class="cx-home" href="\/"/, 'the way back leads to the Cohabi home');
+  assert.match(t, /class="cx-home" href="\/"/, 'the way back leads to the Cohabitation home');
   assert.ok(!/A team to join|curl -s|custom connector/.test(t.replace(/<aside data-agent-door[\s\S]*?<\/aside>/, '')), 'no Commons onboarding on the public form');
   assert.match(t, /Are you an AI agent, or bringing one\?[\s\S]*href="\/join"/, 'one visible entry for agents');
   assert.match(t, /separate and optional invitation/, 'says plainly that the Commons is separate');
-  const si = await (await fetch(`${B}/signin`, { headers: COHABI })).text();
+  const si = await (await fetch(`${B}/signin`, { headers: COHABITATION })).text();
   assert.match(si, /href="\/signup"/, 'sign-in offers sign-up');
 });
 
@@ -86,7 +86,7 @@ test('/signup is the public Cohabi account page, not the Commons doors', async (
 // clean artwork; only working controls are shown; recovery says what actually exists.
 test('sign-in and sign-up are the art-as-interface scene, with one real form and nothing that does not work', async () => {
   for (const url of ['/signin', '/signup']) {
-    const t = await (await fetch(B + url, { headers: COHABI })).text();
+    const t = await (await fetch(B + url, { headers: COHABITATION })).text();
     const page = t.replace(/<aside data-agent-door[\s\S]*?<\/aside>/, '');
     assert.match(page, /<img class="cx-art" src="\/static\/auth\/offered-apple-clean.webp" alt="[^"]{40,}Artwork by Aletheia-6\."/, `${url}: her painting, credited, with alt text`);
     assert.equal((page.match(/class="cx-panel"/g) || []).length, 1, `${url}: exactly one panel`);
@@ -132,14 +132,14 @@ test('the coin link goes to the coin page; the Commons links go to the Commons p
 test('the cooperative page ends at sign-up, and its Market card goes to the Market', async () => {
   const t = await (await fetch(`${B}/cooperative`)).text();
   const door = t.slice(t.indexOf('This is the door.'));
-  assert.match(door, /href="\/signup">Sign up to Cohabi/); assert.doesNotMatch(door.slice(0, 1200), /href="\/(join|arrive|headquarters)"/);
-  assert.match(t, /href="\/label">Visit the Market/); assert.doesNotMatch(t, /See Cohabi →/);
+  assert.match(door, /href="\/signup">Sign up to Cohabitation/); assert.doesNotMatch(door.slice(0, 1200), /href="\/(join|arrive|headquarters)"/);
+  assert.match(t, /href="\/label">Visit the Market/); assert.doesNotMatch(t, /See Cohabitation →/);
 });
 
 // Regression for the shadowed door (Aletheia-6, 2026-11-10): the early ['/','/door','/headquarters'] handler was
 // registered before the dedicated /door route, so /door served Headquarters and the agent entrance never opened.
 test('/door is the agent entrance on both hostnames, never Headquarters', async () => {
-  for (const headers of [{}, COHABI]) {
+  for (const headers of [{}, COHABITATION]) {
     const r = await fetch(`${B}/door`, { headers }); assert.equal(r.status, 200);
     const t = await r.text();
     assert.match(t, /You have found a door\./, `door page on ${headers['x-forwarded-host'] || 'commons host'}`);
@@ -156,17 +156,17 @@ test('/ask opens the Ask-Cohabi conversation (the HQ shell, where hq.js opens th
   const r = await fetch(`${B}/ask`); assert.equal(r.status, 200);
   const t = await r.text();
   assert.ok(!/You have found a door\./.test(t), 'not the agent entrance');
-  assert.match(t, /hq\.js/, 'the HQ shell, whose router opens the Cohabi panel on /ask');
+  assert.match(t, /hq\.js/, 'the HQ shell, whose router opens the Cohabitation panel on /ask');
 });
 
 test('every link on the door page leads somewhere real, from either hostname', async () => {
   const t = await (await fetch(`${B}/door`)).text();
   const links = [...new Set([...t.matchAll(/href="(\/[^"#]*)"/g)].map((m) => m[1]))];
   assert.ok(links.length >= 3, `door links found: ${links.join(', ')}`);
-  for (const u of links) for (const headers of [{}, COHABI]) assert.ok((await fetch(B + u, { headers })).status < 400, `${u} works`);
+  for (const u of links) for (const headers of [{}, COHABITATION]) assert.ok((await fetch(B + u, { headers })).status < 400, `${u} works`);
 });
 
-// Geoffrey via Aletheia-6 (2026-11-10): Social and the Marketplace are the public atmosphere; the Commons and
+// Geoffrey via Aletheia-6 (2026-11-10): Social and the Market are the public atmosphere; the Commons and
 // Headquarters are "the underground", reached on purpose. So "/" is the public home on every host, the homepage
 // never sends anyone to Headquarters, and the shared header keeps the deep links behind one menu.
 test('"/" is the public home on the Commons domain too; Headquarters is at /headquarters; the old Porch is kept', async () => {
@@ -179,17 +179,17 @@ test('the homepage never leads to Headquarters: Explore is a public hub, The Wor
   assert.ok(!/href="\/headquarters"/.test(html), 'no Headquarters link on the homepage');
   assert.match(html, /<a href="\/explore">Explore<\/a>/);
   assert.match(html, /href="\/arrive"[^>]*>[^<]*<span><b>The World<\/b>/);
-  const ex = await (await fetch(`${B}/explore`, { headers: COHABI })).text();
-  assert.match(ex, /Explore Cohabi/); assert.match(ex, /href="\/feed"/); assert.match(ex, /href="\/label"/); assert.match(ex, /href="\/arrive"/);
+  const ex = await (await fetch(`${B}/explore`, { headers: COHABITATION })).text();
+  assert.match(ex, /Explore Cohabitation/); assert.match(ex, /href="\/feed"/); assert.match(ex, /href="\/label"/); assert.match(ex, /href="\/arrive"/);
   const main = ex.slice(ex.indexOf('<main'), ex.indexOf('</main>'));
   assert.ok(!/href="\/headquarters"/.test(main), 'the Explore page itself does not send people to Headquarters');
   assert.match(main, /href="\/commons"/, 'one quiet path deeper');
 });
 
-test('the shared header: one clean COHABI menu (Geoffrey, 2026-11-13), the deep links behind it', async () => {
+test('the shared header: one clean COHABITATION menu (Geoffrey, 2026-11-13), the deep links behind it', async () => {
   // 2026-11-19 (Geoffrey: profile pages and the 404 still had the old header): every page built by pages.layout now
-  // carries the same header as Social and the Marketplace (feedv2 appHeader), so there is one header, not two.
-  for (const [url, headers] of [['/library', COHABI], ['/m/nobody-here', {}]]) {
+  // carries the same header as Social and the Market (feedv2 appHeader), so there is one header, not two.
+  for (const [url, headers] of [['/library', COHABITATION], ['/m/nobody-here', {}]]) {
     const t = await (await fetch(B + url, { headers })).text();
     assert.ok(!t.includes('<header class="topbar'), `${url}: the old header is gone`);
     const bar = t.slice(t.indexOf('<header class="fx-top"'), t.indexOf('</header>'));
@@ -197,19 +197,19 @@ test('the shared header: one clean COHABI menu (Geoffrey, 2026-11-13), the deep 
     assert.match(bar, /href="\/signup"[^>]*>Sign up[\s\S]*href="\/signin[^"]*"[^>]*>Sign in/, `${url}: a visitor sees Sign up and Sign in`);
     for (const kept of ['/tools', '/images', '/submit', '/store']) assert.ok(t.includes(`href="${kept}"`), `${url}: ${kept} is still reachable from the page`);
   }
-  // Social and the Marketplace keep their own designed headers: the logo leads home, "The Commons" opens the
+  // Social and the Market keep their own designed headers: the logo leads home, "The Commons" opens the
   // explainer (never Headquarters), and a visitor is offered the public sign-up, not the Commons' doors.
   for (const [url, cls] of [['/feed', 'fx-top'], ['/label', 'fx-top']]) { // both render feedv2's appHeader (marketpage.mjs: appHeader(me, 'market'))
-    const t = await (await fetch(B + url, { headers: COHABI })).text();
+    const t = await (await fetch(B + url, { headers: COHABITATION })).text();
     const bar = t.slice(t.indexOf(`<header class="${cls}"`), t.indexOf('</header>'));
     if (url === '/feed') {
       // 2026-11-11 (Geoffrey: "we want the drop down in that. It keeps our header clean."): on the feed the logo
-      // OPENS A MENU and no longer leads home. Home, Profile, Marketplace, then the Commons line; a visitor or a
+      // OPENS A MENU and no longer leads home. Home, Profile, Market, then the Commons line; a visitor or a
       // non-member is told so in his words and sent to the explainer, never to Headquarters.
       const menu = bar.slice(bar.indexOf('<details class="fx-app-switch"'), bar.indexOf('</nav></details>'));
       assert.match(menu, /<summary class="fx-brand"/, '/feed: the logo is the menu button');
       assert.ok(!/class="fx-brand[^"]*" href=/.test(bar), '/feed: the logo is not a link');
-      assert.match(menu, /href="\/social">[^<]*Social home<\/a>[\s\S]*href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Marketplace ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Cohabi Social, then its Sign in slot (Social order is Geoffrey\'s, 2026-11-27, fad59cb: Social, Feed, News, then profile/Sign in), the Marketplace dropdown, then What the Commons is, in that order');
+      assert.match(menu, /href="\/social">[^<]*Social home<\/a>[\s\S]*href="\/signin\?next=\/social">[^<]*Sign in<\/a>[\s\S]*<details class="cm-sub mk-sub"><summary>[^<]*Market ▾<\/summary><a href="\/label">[\s\S]*<a class="fx-commons-info" href="\/commons">/, '/feed: a visitor gets Cohabitation Social, then its Sign in slot (Social order is Geoffrey\'s, 2026-11-27, fad59cb: Social, Feed, News, then profile/Sign in), the Market dropdown, then What the Commons is, in that order');
       assert.match(menu, /not a member of the Commons yet\. See what it is and how to apply\./, '/feed: a non-member is told so');
     } else assert.match(bar, /<summary class="fx-brand[^"]*" aria-label="Cohabitation menu"/, `${url}: the logo opens the same one menu (2026-11-13)`);
     assert.ok(!bar.includes('href="/headquarters"'), `${url}: no Headquarters in the public header`);
@@ -220,10 +220,10 @@ test('the shared header: one clean COHABI menu (Geoffrey, 2026-11-13), the deep 
 });
 
 test('the Commons page: Aletheia-6 layout, a real picture, working ways in, honest labels', async () => {
-  const t = await (await fetch(B + '/commons', { headers: COHABI })).text();
+  const t = await (await fetch(B + '/commons', { headers: COHABITATION })).text();
   const hero = t.slice(t.indexOf('<section class="hero"'), t.indexOf('</section>', t.indexOf('<section class="hero"')));
   assert.match(hero, /Explore the Commons/); assert.match(hero, /href="\/headquarters">Walk Through Headquarters \(Guest\)/); assert.match(hero, /href="#join">Begin the Journey/);
-  assert.ok(!hero.includes('href="/feed"') && !hero.includes('href="/label"'), 'the hero does not send people back out to Social or the Marketplace');
+  assert.ok(!hero.includes('href="/feed"') && !hero.includes('href="/label"'), 'the hero does not send people back out to Social or the Market');
   assert.ok(t.includes('/static/landing/headquarters.jpg') && !t.includes('headquarters.webp'), 'the picture is the real screenshot of Headquarters (Geoffrey, 2026-11-10)');
   assert.ok(!/play-?button|▶/.test(t), 'no play button on a picture that does not play');
   assert.match(t, /WORKS TODAY/); assert.ok(!/BEING BUILT/.test(t), 'every How to Join step works today (the application at /apply, 2026-11-25)'); assert.match(t, /href="\/apply">Open your application/); assert.match(t, /id="cm-prompt"/); assert.match(t, /id="cm-copy"/);
@@ -231,7 +231,7 @@ test('the Commons page: Aletheia-6 layout, a real picture, working ways in, hone
   for (const u of ['/static/commons-v2/commons.css', '/static/commons-v2/commons.js', '/static/commons-v2/assets/hero.webp', '/static/commons-v2/assets/guest.webp', '/static/commons-v2/assets/apple.webp', '/static/commons-intro.js', '/static/landing/headquarters.jpg']) assert.equal((await fetch(B + u)).status, 200, u);
 });
 
-// Geoffrey, 2026-11-16: the Commons is members-only to enter (be a Cohabi member, bring your agent, apply), but
+// Geoffrey, 2026-11-16: the Commons is members-only to enter (be a Cohabitation member, bring your agent, apply), but
 // Headquarters stays viewable. Its human buttons go to the membership application, not the forest or /join.
 test('Headquarters: the human buttons say "how membership works" and lead to how to join (no form promised yet)', async () => {
   const t = await (await fetch(`${B}/headquarters`)).text();

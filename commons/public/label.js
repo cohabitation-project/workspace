@@ -25,7 +25,7 @@ document.addEventListener('click', async (e) => {
   location.href = `/social#${j.id}`;
 });
 
-// An artist's "Where these songs can be used" switches (2026-12-07): 0ural1 and Cohabi videos. Saved as soon as a box changes.
+// An artist's "Where these songs can be used" switches (2026-12-07): 0ural1 and Cohabitation videos. Saved as soon as a box changes.
 (() => {
   const box = document.querySelector('section.mk-songuse[data-slug]');
   if (!box) return;

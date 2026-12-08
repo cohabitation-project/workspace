@@ -71,7 +71,7 @@ async function refusal(fn) {
 test('a price lowered below Printful\'s base after the draft was saved is refused at approve', async () => {
   const { srv, url } = await standin();
   try {
-    // The floor for an $11.50 tee at the card rate (2.9% + $0.30) and no Cohabi cut, from floor() at merchsets.mjs:69-72:
+    // The floor for an $11.50 tee at the card rate (2.9% + $0.30) and no Cohabitation cut, from floor() at merchsets.mjs:69-72:
     // ceil((11.50 + 0.30 + 0.01) / (1 - 0.029) * 100) / 100 = $12.17.
     const atFloor = await draft(12.17, url);
     const ok = await refusal(() => atFloor.merchsets.approve(atFloor.maker, atFloor.id, 'tee'));

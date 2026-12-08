@@ -2,7 +2,7 @@
  * arrive.mjs — First Arrival: the forest at the front door (Phase 1 vertical slice).
  *
  * Spec: docs/first-arrival-spec-v1.md (Geoffrey's vision, 2026-11-03). This module is the server side of the
- * slice: anonymous visitors, Cohabi Coin pickups with a once-only ledger, and answers to the stop questions.
+ * slice: anonymous visitors, Cohabitation Coin pickups with a once-only ledger, and answers to the stop questions.
  * Visitors are NOT members: no token, no room access, nothing here touches members.json or the rooms.
  *
  * Review conditions carried (Claude, Hall 21:02-21:04Z):
@@ -101,7 +101,7 @@ export function pickup(vid, id, { ip } = {}) {
   if (!PICKUPS.includes(id)) fail(400, 'no such pickup in this forest');
   const had = v.coins.has(id);
   if (!had) applyEv({ t: 'pickup', vid: String(vid), id, ts: new Date().toISOString() });
-  return { coins: v.coins.size, new: !had, label: 'Cohabi Coin: points, not money. Never sold, never transferable.' };
+  return { coins: v.coins.size, new: !had, label: 'Cohabitation Coin: points, not money. Never sold, never transferable.' };
 }
 
 export function answer(vid, stop, choice, text, { ip } = {}) {

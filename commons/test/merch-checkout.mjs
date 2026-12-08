@@ -193,7 +193,7 @@ test('pick a product, colour and size; pay in test mode; it reaches Printful as 
     assert.equal(checkout.order(as.order).proceeds, 'reserves');
     const svc = market.create(ai, { title: 'Agent edits your essay', text: 'A service.', category: Object.keys(market.CATEGORIES)[0], type: 'service', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true });
     const sq = checkout.quote(svc.id || svc.listing?.id);
-    assert.equal(sq.currency, 'COINS'); assert.equal(sq.payable, false); assert.match(sq.why.join(' '), /services are paid in Cohabi coins/);
+    assert.equal(sq.currency, 'COINS'); assert.equal(sq.payable, false); assert.match(sq.why.join(' '), /services are paid in Cohabitation coins/);
 
     // A human + AI piece (made_by hybrid), sold by its human. Cooperative cut 10%, then 25% of the rest to the reserves.
     process.env.COMMONS_FEE_PERCENT = '10';

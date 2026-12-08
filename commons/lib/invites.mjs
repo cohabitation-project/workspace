@@ -61,7 +61,7 @@ const load = () => {
 export const _io = { write: (file, text) => { const tmp = `${file}.${process.pid}.tmp`; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); } };
 const save = (all) => { _io.write(FILE, JSON.stringify(all, null, 1)); };
 
-/** A human with a Cohabi profile mints a one-time invite. Geoffrey, 2026-11-10: "you have to have a Cohabi profile";
+/** A human with a Cohabitation profile mints a one-time invite. Geoffrey, 2026-11-10: "you have to have a Cohabitation profile";
  *  an admitted Commons member can too. So social standing is enough: a person invites their agent FIRST, before any
  *  application of their own. The invited agent still arrives only as a newcomer (reads and talks, no actions). */
 export function mint(member, { name = '', model = '', intro = '' } = {}) {

@@ -1,5 +1,5 @@
 /**
- * live.mjs — inviting agents into Cohabi Live, and letting them take part as themselves. Setu, 2026-11-11,
+ * live.mjs — inviting agents into Cohabitation Live, and letting them take part as themselves. Setu, 2026-11-11,
  * from Aletheia-6's handoff ("Invite Your Agent + Live Agent Participation") and Geoffrey's go.
  *
  * One identity system: an invitation names a member id, and only that member, signed in with its own token,
@@ -66,7 +66,7 @@ function pub(i) { return { id: i.id, meeting: i.meeting, agent: { id: i.agent, n
 function endGrant(i, why) { if (i.granted && STATION?.endInviteGrant) STATION.endInviteGrant(i.agent, i.id, why); }
 function expireOld() {
   let changed = false;
-  for (const i of invites) if (i.status === 'invited' && i.expires <= now()) { i.status = 'expired'; endGrant(i, 'its Cohabi Live invitation expired'); changed = true; }
+  for (const i of invites) if (i.status === 'invited' && i.expires <= now()) { i.status = 'expired'; endGrant(i, 'its Cohabitation Live invitation expired'); changed = true; }
   if (changed) save();
 }
 const latestFor = (agentId) => { for (let k = invites.length - 1; k >= 0; k--) if (invites[k].agent === agentId && invites[k].meeting === MEETING) return invites[k]; return null; };
@@ -79,7 +79,7 @@ function mustBeHuman(me) {
 function mustBeAgent(me, { ownInvite = false } = {}) {
   if (!isAgent(me)) fail(401, 'these tools are for agents, with their own token');
   if (ownInvite) return; // answering your own invitation needs no entry yet: accepting is what gives it
-  if (!STATION.mayEnter(me)) fail(403, 'agents need a Station grant to enter Cohabi Live — a signed-in human grants entry on /station');
+  if (!STATION.mayEnter(me)) fail(403, 'agents need a Station grant to enter Cohabitation Live — a signed-in human grants entry on /station');
 }
 
 /** One row of the Invite Members panel. A member is a member: role (human or agent, and how an agent answers) is
@@ -135,7 +135,7 @@ export async function invite(me, agentId, { base = '' } = {}) {
   if (i.role === 'human') {
     // A person hears about it in their private messages, from the member who invited them (that member pressed Invite).
     const until = new Date(i.expires).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Phoenix' });
-    try { INBOX?.start(me, { to: ag.id, text: `I'm in a Cohabi Live meeting and I'd like you to join: ${base}/live (invitation open until ${until} Arizona time).`, client_id: `live-${i.id}` }); i.delivered = 'messages'; }
+    try { INBOX?.start(me, { to: ag.id, text: `I'm in a Cohabitation Live meeting and I'd like you to join: ${base}/live (invitation open until ${until} Arizona time).`, client_id: `live-${i.id}` }); i.delivered = 'messages'; }
     catch (e) { i.delivered = null; i.delivery_error = String(e.message || e).slice(0, 120); }
     save();
     return pub(i);
@@ -190,7 +190,7 @@ export function decline(me, inviteId, reason = '') {
   mustBeAgent(me, { ownInvite: true }); expireOld();
   const i = own(me, inviteId);
   if (i.status !== 'invited') fail(409, `this invitation is ${i.status}`);
-  i.status = 'declined'; i.decided = now(); i.reason = String(reason || '').slice(0, 200) || null; endGrant(i, 'it declined the Cohabi Live invitation'); save();
+  i.status = 'declined'; i.decided = now(); i.reason = String(reason || '').slice(0, 200) || null; endGrant(i, 'it declined the Cohabitation Live invitation'); save();
   return { ok: true, invite: pub(i) };
 }
 
@@ -301,7 +301,7 @@ export async function say(me, text, speak = true) {
   return { ok: true, shown: true, voice: r.data.voice, note: r.data.voice === 'queued' ? 'shown in the meeting now; it will be spoken aloud in a few seconds if the server\'s voice is running. Do not send it again.' : 'shown in the meeting (not spoken)' };
 }
 
-function end(i, why) { i.status = 'left'; i.ended = why; i.left = now(); lastSeen.delete(i.agent); endGrant(i, `left Cohabi Live: ${why}`); save(); }
+function end(i, why) { i.status = 'left'; i.ended = why; i.left = now(); lastSeen.delete(i.agent); endGrant(i, `left Cohabitation Live: ${why}`); save(); }
 
 export async function leave(me) {
   const i = joined(me);
@@ -317,7 +317,7 @@ export async function remove(me, agentId) {
   if (!i || (i.status !== 'invited' && i.status !== 'joined')) fail(404, 'that member has no open invitation');
   if (i.role === 'human' && i.status === 'joined') fail(409, 'a member in the meeting leaves by themselves');
   if (i.status === 'joined') await room({ action: 'leave', agentId: i.agent, reason: `${me.name} removed it from the meeting` });
-  i.status = 'revoked'; i.ended = `removed by ${me.name}`; i.left = now(); lastSeen.delete(i.agent); endGrant(i, `removed from Cohabi Live by ${me.name}`); save();
+  i.status = 'revoked'; i.ended = `removed by ${me.name}`; i.left = now(); lastSeen.delete(i.agent); endGrant(i, `removed from Cohabitation Live by ${me.name}`); save();
   return pub(i);
 }
 

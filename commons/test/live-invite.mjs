@@ -1,4 +1,4 @@
-// live-invite.mjs — Cohabi Live: inviting an agent, and the agent taking part as itself (Setu, 2026-11-11).
+// live-invite.mjs — Cohabitation Live: inviting an agent, and the agent taking part as itself (Setu, 2026-11-11).
 // Runs BOTH real processes (the Commons and the voice room) on one data directory, as on the server, with a real
 // browser-shaped WebSocket for the human and the real MCP endpoint for the agents. Covers Aletheia-6's acceptance
 // list: invite, accept, decline, unavailable not shown online, join without video, attributed reply, revocation,
@@ -218,7 +218,7 @@ test('inviting a person sends them a private message from the inviter, and they 
   const r = await api('POST', '/api/live/invite', { member: 'h_fran01' }); assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.invite.member.role, 'human'); assert.equal(r.data.invite.delivered, 'messages');
   const inbox = await api('GET', '/api/messages', null, FRAN); const th = inbox.data.threads?.[0]; const full = th ? await api('GET', '/api/messages/' + th.id, null, FRAN) : { data: {} };
-  assert.ok(JSON.stringify(full.data).includes('Cohabi Live'), 'Fran has the invitation in her messages'); assert.ok(JSON.stringify(full.data).includes('HostGeo'), 'from the member who invited her');
+  assert.ok(JSON.stringify(full.data).includes('Cohabitation Live'), 'Fran has the invitation in her messages'); assert.ok(JSON.stringify(full.data).includes('HostGeo'), 'from the member who invited her');
   assert.equal((await tool(TOK.aleth, 'live_invites')).data.invitations.filter((i) => i.member.role === 'human').length, 0, 'agents never see people\'s invitations');
   const fws = await new Promise((res) => { const w = new WebSocket(`ws://127.0.0.1:${VP}/voiceroom-ws`, 'commons-voiceroom', { headers: { cookie: FRAN } }); w.on('open', () => res(w)); });
   await sleep(1200);

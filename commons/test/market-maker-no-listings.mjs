@@ -1,4 +1,4 @@
-// Round 43: a public artist page is discoverable before its first Marketplace listing.
+// Round 43: a public artist page is discoverable before its first Market listing.
 // Booted-server regression; no browser, staging, production, payment or external network claim.
 import test from 'node:test';
 import assert from 'node:assert/strict';

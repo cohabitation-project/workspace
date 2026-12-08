@@ -12,7 +12,7 @@ import * as auth from '../lib/auth.mjs';
 import * as store from '../lib/store.mjs';
 
 // Served by another process, not by the isolated test server. Exact paths only, so a new broken link cannot hide here.
-//  /cut-new: Caddy sends it to the full Cohabi Cut (ops/caddy/Caddyfile.template:37).
+//  /cut-new: Caddy sends it to the full Cohabitation Cut (ops/caddy/Caddyfile.template:37).
 //  /live:    this server answers 302 to /voiceroom, which Caddy sends to the separate voice-room process (Caddyfile.template:24-42).
 // COMMUNITY_LINKS_MUTANT_NOSKIP=1 empties the set: both must come back red.
 const SERVED_ELSEWHERE = new Set(process.env.COMMUNITY_LINKS_MUTANT_NOSKIP === '1' ? [] : ['/cut-new', '/live']);
@@ -49,7 +49,7 @@ export function visibleText(html) {
     .replace(/&nbsp;/g, ' ');
 }
 
-test('the community pages: links answer, one Cohabi title, no leaked placeholders', { timeout: 280000 }, async t => {
+test('the community pages: links answer, one Cohabitation title, no leaked placeholders', { timeout: 280000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'community-links-answer-'));
   store.init(data);
   const viewer = store.addMember({ id: 'h_community_links_viewer', name: 'Community Links Viewer', kind: 'human' });

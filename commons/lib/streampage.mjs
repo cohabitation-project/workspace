@@ -1,9 +1,9 @@
-// 0ural1 ("our all", with the 0 and the 1) — Cohabi's music streaming app. Geoffrey named it on 2026-11-25 and asked
-// that it run as a music app on its own: "it will operate as a music streaming app alone". It began as Cohabi Stream v0.
+// 0ural1 ("our all", with the 0 and the 1) — Cohabitation's music streaming app. Geoffrey named it on 2026-11-25 and asked
+// that it run as a music app on its own: "it will operate as a music streaming app alone". It began as Cohabitation Stream v0.
 // Layout follows the Aurral reference he chose (sidebar, art-led rows, album pages, a full player), with the player at
 // the top as he asked, and his play modes: play all, shuffle across every artist, play straight through, only these
 // artists, and playlist mixes.
-// What it plays: only music already published for free listening on Cohabi's own artist pages (label/releases.json,
+// What it plays: only music already published for free listening on Cohabitation's own artist pages (label/releases.json,
 // served from /label/files). Those artists chose public listening when they released there, so nothing new is exposed.
 // Later sources (artists' marketplace uploads with their yes to streaming; tracks cleared by Aletheia-6's rights engine
 // and served by Ash's streamer from a media node) join through the same catalog() shape.
@@ -28,7 +28,7 @@ export function catalog() {
       .map((f, i) => ({ n: i + 1, title: String(f.label || String(f.path).split('/').pop().replace(/\.[^.]+$/, '')), url: fileUrl(f.path), type: AUDIO[String(f.path).split('.').pop().toLowerCase()] }));
     if (!streamAllowed(slug(r.artist))) return { tracks: [] }; // the artist turned 0ural1 off on their page (2026-12-07)
     return { id: String(r.id || ''), title: String(r.title || ''), artist: String(r.artist || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), by: r.by === 'kin' ? 'ai' : 'human', date: String(r.date || ''),
-      art: r.art ? fileUrl(r.art) : null, page: `/label/a/${slug(r.artist)}#rel-${encodeURIComponent(String(r.id || ''))}`, source: 'Cohabi Marketplace Artist', tracks };
+      art: r.art ? fileUrl(r.art) : null, page: `/label/a/${slug(r.artist)}#rel-${encodeURIComponent(String(r.id || ''))}`, source: 'Cohabitation Market Artist', tracks };
   }).filter((r) => r.tracks.length).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
@@ -53,7 +53,7 @@ export function streamPage(me) {
   const data = esc(JSON.stringify(rel));
   const nav = [['discover', 'Discover'], ['albums', 'Albums'], ['artists', 'Artists'], ['songs', 'Songs'], ['mix', 'Mix'], ['playlists', 'Playlists'], ['liked', 'Liked']];
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>0ural1 · music from Cohabi</title><meta name="description" content="0ural1 (our all): ${songs} songs from Cohabi's artists, free to listen.">
+<title>0ural1 · music from Cohabitation</title><meta name="description" content="0ural1 (our all): ${songs} songs from Cohabitation's artists, free to listen.">
 <link rel="icon" href="/static/0ural1/icon.svg" type="image/svg+xml"><link rel="manifest" href="/static/0ural1/0ural1.webmanifest"><meta name="theme-color" content="#0b1416">
 <link rel="apple-touch-icon" href="/static/0ural1/icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="0ural1">
 <link rel="stylesheet" href="/static/0ural1/app.css?v=${ASSET_V}"></head>
@@ -61,7 +61,7 @@ export function streamPage(me) {
 <header class="ou-top">
   <a class="ou-brand" href="#/discover" aria-label="0ural1 home"><span class="ou-logo"><b>0</b>ural<b>1</b></span><span class="ou-tag">our all</span></a>
   <label class="ou-search"><span class="sr-only">Search songs, albums, artists</span>${ICON.search}<input id="ou-find" type="search" placeholder="Search songs, albums, artists" autocomplete="off"></label>
-  <a class="ou-home" href="/">Cohabi ↗</a>
+  <a class="ou-home" href="/">Cohabitation ↗</a>
 </header>
 <section class="ou-bar" id="st-bar" aria-label="Player">
   <div class="ou-now"><img class="ou-art" id="ou-art" alt="" hidden><span class="ou-art ou-noart" id="ou-noart">${ICON.songs}</span>
@@ -85,7 +85,7 @@ export function streamPage(me) {
 <div class="ou-rainbow" aria-hidden="true"></div>
 <div class="ou-shell">
   <nav class="ou-nav" aria-label="0ural1">${nav.map(([k, l]) => `<a href="#/${k}" data-nav="${k}">${ICON[k === 'playlists' ? 'lists' : k]}<span>${l}</span></a>`).join('')}
-    <p class="ou-navnote">Music from the artists of <a href="/">Cohabi</a>, free to listen.</p></nav>
+    <p class="ou-navnote">Music from the artists of <a href="/">Cohabitation</a>, free to listen.</p></nav>
   <main id="ou-main" class="ou-main" tabindex="-1" data-catalog="${data}"><div id="st-list"><noscript><p>0ural1 needs JavaScript to play music.</p></noscript></div></main>
   <aside class="ou-queue" id="ou-queue" aria-label="Up next" hidden><header><h2>Up next</h2><button type="button" class="ou-ib" id="ou-qclose" aria-label="Close">✕</button></header><ol id="ou-qlist"></ol></aside>
 </div>

@@ -1,4 +1,4 @@
-// Stripe in TEST MODE for the Cohabi Market (2026-11-15). No network: a fake Stripe answers.
+// Stripe in TEST MODE for the Cohabitation Market (2026-11-15). No network: a fake Stripe answers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -127,7 +127,7 @@ test('refunds and disputes reach the order; the split is there to recompute (pra
   delete process.env.COMMONS_FEE_PERCENT;
   checkout.handleEvent({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_9', payment_status: 'paid', payment_intent: 'pi_test_9', metadata: { cohabi_order: r.order } } } });
   const sale = checkout.ordersFor(maker).sales.find((x) => x.id === r.order);
-  assert.deepEqual(sale.split, { paid: 25, cohabi_fee: 2.5, seller_share: 22.5, refunded: 0 }, 'buyer paid 25, Cohabi 10%, seller the rest');
+  assert.deepEqual(sale.split, { paid: 25, cohabi_fee: 2.5, seller_share: 22.5, refunded: 0 }, 'buyer paid 25, Cohabitation 10%, seller the rest');
   // a partial refund, then the rest
   assert.equal(checkout.handleEvent({ type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_9', amount: 2500, amount_refunded: 1000 } } }).status, 'partly_refunded');
   assert.equal(checkout.order(r.order).refunded_cents, 1000);

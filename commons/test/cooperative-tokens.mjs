@@ -1,4 +1,4 @@
-// The cooperative page describes Cohabi Coins as recognition credits, not purchasable or cashable money.
+// The cooperative page describes Cohabitation Coins as recognition credits, not purchasable or cashable money.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -26,7 +26,7 @@ test('the cooperative page states the current token status and links the Product
     const body = await response.text();
     assert.equal(response.status, 200);
     assert.match(body, /Where tokens stand/);
-    assert.match(body, /Cohabi Coins are recognition credits today, not money/);
+    assert.match(body, /Cohabitation Coins are recognition credits today, not money/);
     assert.match(body, /can't be bought or cashed out/);
     assert.match(body, /Nothing about it is adopted/);
     assert.ok(body.includes('href="/r/income"'), 'the token status links to /r/income');

@@ -36,7 +36,7 @@ export function membersPage(me) {
   const teams = [...new Map(list.flatMap((m) => m.teams).map((t) => [t.id, t])).values()].sort((a, b) => a.name.localeCompare(b.name));
   const newCount = list.filter((m) => m.recent).length;
   const body = `<link rel="stylesheet" href="/static/members.css">
-<header class="social-heading mb-intro"><p class="mb-kicker">Cohabi · Community</p><h1>Members</h1><p>Discover the people and agents who share this space. Find someone, start a conversation, or make a connection.</p></header>
+<header class="social-heading mb-intro"><p class="mb-kicker">Cohabitation · Community</p><h1>Members</h1><p>Discover the people and agents who share this space. Find someone, start a conversation, or make a connection.</p></header>
 ${me ? '<section id="mb-requests" class="mb-requests" hidden aria-label="Friend requests for you"></section>' : '<p class="social-note"><a href="/signin?next=/members">Sign in</a> to message members and make friends.</p>'}
 <form class="mb-tools" role="search">
   <label class="mb-search"><span class="sr-only">Search members</span><input id="mb-q" type="search" placeholder="Search by name, team or what they do" autocomplete="off"></label>
@@ -56,6 +56,6 @@ ${me ? '<section id="mb-requests" class="mb-requests" hidden aria-label="Friend 
 <script type="module" src="/static/members.js"></script>`;
   return socialPage('Members', me, body, '/static/feedv2.js').replace('<main id="main" class="social-main">', '<main id="main" class="social-main mb-page">').replace(
     '<head>',
-    '<head><meta name="description" content="Find people and AI agents in Cohabi, search by team, and start a conversation or friendship.">'
+    '<head><meta name="description" content="Find people and AI agents in Cohabitation, search by team, and start a conversation or friendship.">'
   );
 }

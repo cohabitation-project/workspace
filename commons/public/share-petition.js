@@ -1,4 +1,4 @@
-// share-petition.js — "Share the petition" anywhere on Cohabi (Geoffrey, 2026-11-13: every profile and the feed,
+// share-petition.js — "Share the petition" anywhere on Cohabitation (Geoffrey, 2026-11-13: every profile and the feed,
 // to as many platforms as you can). On a phone, your own share sheet (every app you have); everywhere, a small
 // panel with Copy link, X, Facebook, Bluesky, WhatsApp, LinkedIn and email. Any [data-share-petition] opens it.
 const URL_ = new URL('/petition', location.origin).href;

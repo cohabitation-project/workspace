@@ -61,11 +61,11 @@ test('logout GET confirms, cross-origin POST refuses, same-origin POST revokes',
   const html = await get.text();
   t.diagnostic(`GET /logout -> ${get.status}; session after=${await me(viewerCookie)}`);
   assert.equal(get.status, 200, 'GET serves a confirmation page instead of signing out');
-  assert.match(html, /Sign out of Cohabi\?/);
-  assert.match(html, /<title>Sign out · Cohabitation<\/title>/, 'shared layout supplies the Cohabi document title');
+  assert.match(html, /Sign out of Cohabitation\?/);
+  assert.match(html, /<title>Sign out · Cohabitation<\/title>/, 'shared layout supplies the Cohabitation document title');
   assert.match(html, /<link rel="stylesheet" href="\/static\/site\.css\?v=/, 'shared layout supplies the site stylesheet');
-  assert.match(html, /<summary class="fx-brand" aria-label="Cohabitation menu">/, 'shared layout supplies the Cohabi brand menu');
-  assert.match(html, /<span>Cohabitation<\/span>/, 'shared layout supplies the visible Cohabi brand text');
+  assert.match(html, /<summary class="fx-brand" aria-label="Cohabitation menu">/, 'shared layout supplies the Cohabitation brand menu');
+  assert.match(html, /<span>Cohabitation<\/span>/, 'shared layout supplies the visible Cohabitation brand text');
   assert.match(html, /<form\s+method="post"\s+action="\/logout">/i);
   assert.match(html, /<button\s+type="submit">Sign out<\/button>/i);
   assert.match(html, /<a href="\/">Stay signed in<\/a>/, 'signed-in GET offers a way to stay signed in');

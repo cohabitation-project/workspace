@@ -3,7 +3,7 @@
 // six-point bar, Income m_mwtpc8631geb4a0b). Booted server against a stand-in Printful. Asserts:
 //   - each product is a DRAFT, hidden from buyers, until the maker has the real photo and approves it
 //   - the maker picks colours; buyers get those colours and every size, priced per size (upcharge passed through)
-//   - the money: card fee 2.9% + $0.30, Cohabi cut from COMMONS_FEE_PERCENT, earnings; a price that pays nothing refused
+//   - the money: card fee 2.9% + $0.30, Cohabitation cut from COMMONS_FEE_PERCENT, earnings; a price that pays nothing refused
 //   - moving the art takes an approved product back to draft (its photo no longer matches)
 //   - only the maker can do any of it; the art stays ONE listing
 //   - the art as uploaded may be a WebP, which Printful refuses: the set's photo is made from a PNG copy (second test,

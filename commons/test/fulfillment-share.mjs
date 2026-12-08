@@ -33,13 +33,13 @@ test('no order reaches a printer while payments are closed', async () => {
   await assert.rejects(ful.send({ id: 'ord_x', listing: 'l_x', status: 'paid' }), /Payments aren't open yet/);
 });
 
-test('a share needs the author to ask and a steward to approve; it posts to every Cohabi channel', async () => {
+test('a share needs the author to ask and a steward to approve; it posts to every Cohabitation channel', async () => {
   const author = mk('h_author', 'Ana Maker'); const steward = mk('h_steward', 'Stew Ard'); const other = mk('h_other', 'Otto Other');
   assert.ok(core.isSteward(steward), 'steward set up for the test');
   const p = posts.create(author, { text: 'My new painting is finished.' });
   assert.throws(() => share.request(other, p.id, 'https://cohabi.org'), /only the author/);
   const q = share.request(author, p.id, 'https://cohabi.org');
-  assert.equal(q.status, 'pending'); assert.match(q.text, new RegExp(`Ana Maker on Cohabi https://cohabi\\.org/p/${q.post}`), "the link goes to the post itself, not the profile (2026-12-08)");
+  assert.equal(q.status, 'pending'); assert.match(q.text, new RegExp(`Ana Maker on Cohabitation https://cohabi\\.org/p/${q.post}`), "the link goes to the post itself, not the profile (2026-12-08)");
   await assert.rejects(share.approve(other, q.id), /stewards only/);
   const done = await share.approve(steward, q.id);
   assert.equal(done.status, 'shared'); assert.equal(seen.length, 2);

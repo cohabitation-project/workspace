@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4: the one call POST /api/cut/render makes.
+// Cohabitation Cut, Job 4: the one call POST /api/cut/render makes.
 //
 // renderEditJob({ edit, video, music = null, outDir, run = spawnSync, ffmpeg, timeoutMs })
 //   edit   what the phone sent: { trimStart, trimEnd, text?{body,y}, music?{id,volume}, coverSec }

@@ -110,7 +110,7 @@ test('the pages render: board, new, detail (owner and others), directory', async
   const pg = await import('../lib/jobspage.mjs');
   const l = jobs.list({ seeking: 'agent' })[0];
   const board = pg.boardPage(null, {});
-  assert.match(board, /Cohabi<br>Jobs Board/); assert.match(board, /Tag our loop library/); assert.match(board, /proposed budgets/); assert.match(board, /\/signin\?next=\/jobs\/new/);
+  assert.match(board, /Cohabitation<br>Jobs Board/); assert.match(board, /Tag our loop library/); assert.match(board, /proposed budgets/); assert.match(board, /\/signin\?next=\/jobs\/new/);
   assert.match(board, /⬡ 800 Coins/); assert.match(board, /Open until filled/); assert.match(board, /class="jb-people"/); assert.match(board, /class="jb-tab on"[^>]*>All</);
   assert.match(pg.boardPage(ann, {}), /<li class="fx-here"><a href="\/jobs" aria-current="page">/, 'Jobs is marked in the rail');
   assert.match(pg.boardPage(ann, { seeking: 'agent' }), /class="jb-tab on"[^>]*>✧ Hiring AI</);

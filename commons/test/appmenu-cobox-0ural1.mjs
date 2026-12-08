@@ -4,7 +4,7 @@ import { menuItems } from '../lib/appmenu.mjs';
 
 const member = { id: 'menu-member', kind: 'human' };
 
-test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after it (Geoffrey, 2026-11-27)', () => {
+test('Cobox holds only mail; 0ural1 and Cohabitation Cut are their own buttons after it (Geoffrey, 2026-11-27)', () => {
   const html = menuItems(member);
   const start = html.indexOf('<summary>📮 Cobox');
   assert.notEqual(start, -1, 'the member sees Cobox');
@@ -19,13 +19,13 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
   const cut = after.indexOf('<a href="/cut-new">🎬 Cut</a>');
   const commons = after.indexOf('🏛');
   assert.notEqual(ural, -1, '0ural1 is its own button');
-  assert.notEqual(cut, -1, 'Cohabi Cut is its own button, pointing at the full /cut-new');
+  assert.notEqual(cut, -1, 'Cohabitation Cut is its own button, pointing at the full /cut-new');
   assert.equal(after.includes('<a href="/cut">'), false, 'the old /cut editor is off the menu');
   assert.ok(ural < cut, '0ural1 before Cut');
   assert.ok(cut < commons, 'both sit between Cobox and the Commons');
 });
 
-test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
+test('Cohabitation Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
   const html = menuItems(member);
   const start = html.indexOf('<summary>🏠 Social');
   const end = html.indexOf('</details>', start);
@@ -34,7 +34,7 @@ test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups,
   assert.deepEqual(hrefs, [
     '/social',
     '/feed',
-    '/news', // added by e4b42a8 (2026-11-29, Cohabi News in the COHABI menu)
+    '/news', // added by e4b42a8 (2026-11-29, Cohabitation News in the COHABITATION menu)
     `/m/${member.id}`,
     '/my-agents',
     '/social?tab=friends',

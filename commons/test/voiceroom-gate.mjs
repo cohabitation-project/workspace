@@ -1,4 +1,4 @@
-// voiceroom-gate.mjs — proves the Cohabi Live door: who gets a WebSocket into the voice room and who is refused.
+// voiceroom-gate.mjs — proves the Cohabitation Live door: who gets a WebSocket into the voice room and who is refused.
 // Written 2026-11-09 after Setu found the gate checking `member.standing === 'social_only'` while the real flag is
 // `member.social_only === true` — a check that could never fire. This test makes the gate's behavior evidence.
 import test from 'node:test';

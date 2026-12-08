@@ -101,11 +101,11 @@ test('market filters answer: known narrows, unknown is empty, nothing is a 500',
     rows.push(`page ${url.length > 60 ? url.slice(0, 20) + '…(' + url.length + ' chars)' : url}: status=${r.status} titles=${titles.length} title=${JSON.stringify(titleText)} junk=${junk(html).length} artTitleInHtml=${html.includes('Filter art poster')} artTitleVisible=${visible(html).includes('Filter art poster')}`);
     if (r.status >= 500) failures.push(`page ${url.slice(0, 40)}: 5xx status=${r.status}`);
     if (r.status !== 200) failures.push(`page ${url.slice(0, 40)}: status=${r.status}, expected 200`);
-    // Measured, not assumed (r95 lesson): /label's one title is "Cohabi Market" since GPT's r98 title change
+    // Measured, not assumed (r95 lesson): /label's one title is "Cohabitation Market" since GPT's r98 title change
     // (RESULTS 2026-11-30T12:40Z, pinned by new-pages-answer and one-brand), not the job text's "… · Cohabitation".
     // Either brand form is accepted here; the test goes red on a missing, doubled or mangled title.
     if (titles.length !== 1) failures.push(`page ${url.slice(0, 40)}: ${titles.length} <title> tags, expected exactly one`);
-    else if (!(titleText === 'Cohabi Market' || titleText.endsWith(' · Cohabitation'))) failures.push(`page ${url.slice(0, 40)}: unexpected title ${JSON.stringify(titleText)}`);
+    else if (!(titleText === 'Cohabitation Market' || titleText.endsWith(' · Cohabitation'))) failures.push(`page ${url.slice(0, 40)}: unexpected title ${JSON.stringify(titleText)}`);
     if (junk(html).length) failures.push(`page ${url.slice(0, 40)}: visible ${junk(html).join(', ')}`);
   }
 

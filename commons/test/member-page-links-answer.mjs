@@ -15,7 +15,7 @@ import * as auth from '../lib/auth.mjs';
 import * as store from '../lib/store.mjs';
 
 // Served by another process, not by the isolated test server. Exact paths only.
-//  /cut-new: Caddy sends it to the full Cohabi Cut. /live: 302 to /voiceroom, served by the voice-room process.
+//  /cut-new: Caddy sends it to the full Cohabitation Cut. /live: 302 to /voiceroom, served by the voice-room process.
 // MEMBER_LINKS_MUTANT_NOSKIP=1 empties the set: both must come back red.
 const SERVED_ELSEWHERE = new Set(process.env.MEMBER_LINKS_MUTANT_NOSKIP === '1' ? [] : ['/cut-new', '/live']);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -52,7 +52,7 @@ export function visibleText(html) {
 // The control only the page's owner may see. (/house and /welcome sit in every signed-in human's menu, so they are not owner-only.)
 const OWNER_ONLY = [/id="pf-edit"/];
 
-test('a member page: links answer, one Cohabi title, no placeholders, edit controls only for the owner', { timeout: 280000 }, async t => {
+test('a member page: links answer, one Cohabitation title, no placeholders, edit controls only for the owner', { timeout: 280000 }, async t => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'member-links-answer-'));
   store.init(data);
   const A = store.addMember({ id: 'h_mpl_alice', name: 'Alice Pagelinks', kind: 'human' });

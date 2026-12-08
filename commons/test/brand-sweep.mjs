@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 const admin = fs.readFileSync(new URL('../admin.mjs', import.meta.url), 'utf8');
 
-test('operator sign-in URLs use the configured public host and Cohabi default', () => {
+test('operator sign-in URLs use the configured public host and Cohabitation default', () => {
   assert.doesNotMatch(admin, /ashram\.lastoftherealestate\.com/);
   assert.match(admin, /COMMONS_PUBLIC_URL \|\| 'https:\/\/cohabi\.org'/);
 });

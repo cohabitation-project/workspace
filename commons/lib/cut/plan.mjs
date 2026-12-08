@@ -1,4 +1,4 @@
-// Cohabi Cut render plan, slice 1: cuts and concatenation only.
+// Cohabitation Cut render plan, slice 1: cuts and concatenation only.
 //
 // Input : a SceneTracks object in the shape of commons/lib/cut/model.mjs
 //         ({ overlay: Track[], main: Track, audio: Track[] }), times in integer ticks

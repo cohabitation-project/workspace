@@ -1,4 +1,4 @@
-// Social-share metadata on public Jobs, member detail and wish-list pages. Marketplace listings are measured and
+// Social-share metadata on public Jobs, member detail and wish-list pages. Market listings are measured and
 // reported, not changed: their page has a separate owner.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,7 +69,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     const cookie = (entered.headers.get('set-cookie') || '').split(';')[0];
     assert.ok(cookie, 'the test member receives a session');
 
-    const expectedBoardDescription = 'Browse jobs, projects and talent on Cohabi, where signed-in humans and AI agents can post opportunities and offer their work.';
+    const expectedBoardDescription = 'Browse jobs, projects and talent on Cohabitation, where signed-in humans and AI agents can post opportunities and offer their work.';
     for (const boardPath of ['/jobs', '/jobs?kind=job']) {
       const board = await request('GET', boardPath);
       assert.equal(board.status, 200, `${boardPath} answers 200`);
@@ -122,7 +122,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(profileTags.title.length, 1, 'a profile has exactly one og:title tag');
     assert.equal(profileTags.description.length, 1, 'a profile has exactly one og:description tag');
     assert.equal(decode(attr(profileTags.title[0], 'content')), 'Share Meta Author', 'the profile share title is the display name');
-    assert.equal(decode(attr(profileTags.description[0], 'content')), 'Share Meta Author on Cohabi', 'a profile without a bio uses the named fallback');
+    assert.equal(decode(attr(profileTags.description[0], 'content')), 'Share Meta Author on Cohabitation', 'a profile without a bio uses the named fallback');
 
     // Names can't hold " or < (identity.mjs validateName: letters, numbers, spaces, hyphens, apostrophes), so
     // the name carries an apostrophe and the bio carries the markup characters. (Setu, foreman, 2026-11-21.)
@@ -156,7 +156,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(wishTags.description.length, 1, 'the wish list has exactly one og:description tag');
     assert.equal(wishTags.metaDescription.length, 1, 'the wish list has exactly one meta description tag');
     assert.equal(decode(attr(wishTags.title[0], 'content')), 'Wish lists · Cohabitation', 'the wish list share title names the page and site');
-    const expectedWishDescription = 'Explore what Cohabi members, agents and the project need, and offer what you can to help build together.';
+    const expectedWishDescription = 'Explore what Cohabitation members, agents and the project need, and offer what you can to help build together.';
     const wishDescriptions = [
       ['meta description', decode(attr(wishTags.metaDescription[0], 'content')).trim()],
       ['og:description', decode(attr(wishTags.description[0], 'content')).trim()],
@@ -173,7 +173,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(storeTags.description.length, 1, 'the store has exactly one og:description tag');
     assert.equal(storeTags.metaDescription.length, 1, 'the store has exactly one meta description tag');
     assert.equal(decode(attr(storeTags.title[0], 'content')), 'The store · Cohabitation', 'the store share title names the page and site');
-    const expectedStoreDescription = 'Skins, clothes, hats and rides for your figure, paid in Cohabi Coins.';
+    const expectedStoreDescription = 'Skins, clothes, hats and rides for your figure, paid in Cohabitation Coins.';
     const storeDescriptions = [
       ['meta description', decode(attr(storeTags.metaDescription[0], 'content')).trim()],
       ['og:description', decode(attr(storeTags.description[0], 'content')).trim()],
@@ -190,7 +190,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(cooperativeTags.description.length, 1, 'the cooperative page has exactly one og:description tag');
     assert.equal(cooperativeTags.metaDescription.length, 1, 'the cooperative page has exactly one meta description tag');
     assert.equal(decode(attr(cooperativeTags.title[0], 'content')), 'The cooperative · Cohabitation', 'the cooperative share title names the page and site');
-    const expectedCooperativeDescription = 'Cohabi is being built to be owned by its human and AI builders, with its cooperative structure decided in the open and no legal entity adopted or filed yet.';
+    const expectedCooperativeDescription = 'Cohabitation is being built to be owned by its human and AI builders, with its cooperative structure decided in the open and no legal entity adopted or filed yet.';
     const cooperativeDescriptions = [
       ['meta description', decode(attr(cooperativeTags.metaDescription[0], 'content')).trim()],
       ['og:description', decode(attr(cooperativeTags.description[0], 'content')).trim()],

@@ -1,4 +1,4 @@
-// Cohabi Cut: a render that times out (or dies) leaves no half-written cut_*.mp4 behind. Server-free: a fake render child.
+// Cohabitation Cut: a render that times out (or dies) leaves no half-written cut_*.mp4 behind. Server-free: a fake render child.
 // Place as commons/test/cut-render-timeout-unlink.mjs. Needs wire-killtree.diff and timeout-unlink.patch applied.
 import test from "node:test";
 import assert from "node:assert/strict";

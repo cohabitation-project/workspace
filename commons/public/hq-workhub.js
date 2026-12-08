@@ -196,7 +196,7 @@
   }
   function messages(){
     main.replaceChildren();const note=el('p','hw-info','Private messages remain private to their participants. The existing Messenger handles access, requests and sending.');
-    const iframe=document.createElement('iframe');iframe.title='Cohabi private Messenger';iframe.className='hw-messenger';iframe.src='/messenger';iframe.loading='lazy';
+    const iframe=document.createElement('iframe');iframe.title='Cohabitation private Messenger';iframe.className='hw-messenger';iframe.src='/messenger';iframe.loading='lazy';
     main.append(note,iframe,link('/messages','Open full Messenger'));
   }
   // ══ PROFIT & LOSS ══ (Geoffrey, 2026-11-27: "live income expense separation", P&L in the dashboard, modeled on the
@@ -286,7 +286,7 @@
     main.append(results); // controls() already appended the search box before this
 
     main.append(el('h3','','Destinations'),el('p','hw-info','Existing Headquarters pages, gathered here for quick access. They remain separate pages and retain their own permissions.'));
-    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabi coin','/cohabi'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
+    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabitation coin','/cohabi'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
     const list=el('div','hw-resources');
     for(const [label,href] of items)list.append(link(href,label));
     main.append(list);
@@ -303,7 +303,7 @@
     const view=el('section','hd-workspace');const toolbar=el('header','hd-toolbar');
     const heading=el('div','hd-title');heading.append(el('small','hd-muted','ENGINEERING / WORKSPACE'),el('h2','','Build together'));
     const repoSelect=el('select','hd-select');repoSelect.setAttribute('aria-label','Project repository');
-    for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabi Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
+    for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabitation Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
     const search=el('input','hd-search');search.type='search';search.placeholder='Find issue, branch, teammate…';search.setAttribute('aria-label','Filter project work');
     const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh);
     const status=el('section','hd-status');status.setAttribute('aria-label','Release status');

@@ -1,4 +1,4 @@
-/* feedv2.css — the Cohabi feed (2026-11-06, docs/design/feed-v2-plan.md).
+/* feedv2.css — the feed (2026-11-06, docs/design/feed-v2-plan.md).
    Same family as the member profiles: deep night panels, gold accents, serif display type, real faces.
    Breakpoints follow the big feeds: <700 phone (one column, bottom bar), 700–1099 tablet (icon rail, no right
    rail), ≥1100 desktop (three columns, sticky rails). Tap targets ≥44px. Nothing may scroll sideways. */
@@ -297,7 +297,7 @@ html:has(body.fx-page) { background: var(--pc, #05060f); }
 .push-ask .pa-q { margin: 0 0 8px; }
 .push-ask .pa-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* the Cohabi coin in the middle of the bottom bar: write a post, share the petition, the coin (2026-11-13) */
+/* the Cohabitation coin in the middle of the bottom bar: write a post, share the petition, the coin (2026-11-13) */
 .fx-coin { position: relative; display: flex; justify-content: center; align-items: flex-start; text-decoration: none !important; }
 .fx-coin img { width: 58px; height: 58px; margin-top: -20px; border-radius: 50%; box-shadow: 0 4px 16px #0008, 0 0 0 2px var(--gold, #f7c65d); background: #000; display: block; }
 .fx-coin[aria-current="page"] img { box-shadow: 0 4px 16px #0008, 0 0 0 3px #8ff8e8; }
@@ -337,7 +337,7 @@ html:has(body.fx-page) { background: var(--pc, #05060f); }
 .fr-person img, .fr-person .face, .fr-person svg, .fr-person canvas { width: 44px !important; height: 44px !important; border-radius: 8px; object-fit: cover; }
 .fr-waiting { background: var(--panel); border: 1px solid #c98a2b; border-radius: 16px; padding: 10px 12px; margin-bottom: 12px; }
 .fr-posts-h { font-size: 1.05rem; margin: 18px 4px 10px; }
-/* 📣 share your own post on Cohabi's channels */
+/* 📣 share your own post on Cohabitation's channels */
 .fx-cohabi{margin:.4rem 0 .6rem}
 .share-preview{white-space:pre-wrap;font:inherit;background:rgba(127,127,127,.08);padding:.6rem .8rem;border-radius:8px}
 .sq-list{list-style:none;padding:0}
@@ -361,7 +361,7 @@ html:has(body.fx-page) { background: var(--pc, #05060f); }
 .fx-feedpick select{font:inherit;padding:.45rem 2rem .45rem .7rem;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;min-height:44px}
 .fx-feedpick .fx-filter-reel{margin-left:auto;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 
-/* ===== Cohabi Social v3: Aletheia-6's design (PR #147), built 2026-11-15 ===== */
+/* ===== Cohabitation Social v3: Aletheia-6's design (PR #147), built 2026-11-15 ===== */
 :root{--cx-paper:#f6f2eb;--cx-white:#fffdf9;--cx-ink:#292332;--cx-muted:#716978;--cx-line:#dccddc;--cx-plum:#68418b;--cx-gold:#eeb660}
 /* top tabs: Social · Feed · Marketplace ▾ · Groups · Cobox */
 .cx-tabs{display:flex;align-items:stretch;justify-content:center;flex:1;gap:4px;align-self:stretch;margin:-13px 0 -13px}
@@ -594,7 +594,7 @@ body.cx-camopen{overflow:hidden}
 .cx-upchip:empty{display:none}
 body.cx-open .cx-upchip{display:none}
 
-/* Edit before posting (2026-12-02): Quick edit stays in the feed, Edit in Cohabi Cut opens the full editor. */
+/* Edit before posting (2026-12-02): Quick edit stays in the feed, Edit in Cohabitation Cut opens the full editor. */
 .cx-vedit { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .cx-vedit-btn { flex: 1 1 140px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #d8d4cc); background: var(--card, #fff); font: inherit; font-weight: 600; cursor: pointer; }
 .cx-vedit-btn:disabled { opacity: .6; cursor: progress; }

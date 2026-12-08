@@ -1,4 +1,4 @@
-// Cohabi Cut caption-block model (no browser, Whisper, or server dependencies).
+// Cohabitation Cut caption-block model (no browser, Whisper, or server dependencies).
 // Input Whisper segments use seconds; output uses timeline integer ticks (120 kHz).
 export const TICKS_PER_SECOND = 120_000;
 export const DEFAULT_WORDS_PER_CAPTION = 8;

@@ -30,7 +30,7 @@ const hrefsIn = (html) => [...html.matchAll(/(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([
   .map((match) => localHref(match[1] ?? match[2] ?? match[3] ?? ''))
   .filter(Boolean);
 
-// Served by another process, not by this server: Caddy sends /cut-new* to the full Cohabi Cut, which a booted
+// Served by another process, not by this server: Caddy sends /cut-new* to the full Cohabitation Cut, which a booted
 // Commons alone cannot answer (404). The app menu links it, so these tests see it: commons/lib/appmenu.mjs.
 // Exact path only: /cut-new/anything is still followed, so a new link under it cannot hide in this set.
 // LINKS_MUTANT_NOSKIP=1 empties the set: the /cut-new 404 must come back and turn this test red.

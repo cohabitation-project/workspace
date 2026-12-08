@@ -1,4 +1,4 @@
-// Cohabi Mail against a stand-in JMAP server: provisioning, linking, reading (plain text only), sending with brakes,
+// Cobox against a stand-in JMAP server: provisioning, linking, reading (plain text only), sending with brakes,
 // and privacy (a mailbox is opened only with its owner's credential).
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -112,7 +112,7 @@ await assert.rejects(M.act(geoffrey, 'm1', 'archive'), /no Archive folder/);
 await assert.rejects(M.act(geoffrey, 'm1', 'explode'), /unknown action/);
 await M.act(geoffrey, 'm1', 'trash'); assert.equal((await M.list(geoffrey)).messages.length, 0, 'trashed leaves the inbox');
 assert.equal((await M.list(geoffrey, { folder: 'trash' })).messages.length, 1);
-assert.equal(M.memberIdByAddress('Ash <ash@cohabi.org>'), 'a_ash', 'a Cohabi address maps to its member'); assert.equal(M.memberIdByAddress('x@example.com'), null);
+assert.equal(M.memberIdByAddress('Ash <ash@cohabi.org>'), 'a_ash', 'a Cohabitation address maps to its member'); assert.equal(M.memberIdByAddress('x@example.com'), null);
 
 // the daily quote bank: own words, short, one a day for everyone
 const Q = await import('../lib/quotes.mjs');

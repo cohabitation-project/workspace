@@ -24,7 +24,7 @@ window.CohabiHomepage = {
       const card = document.createElement('a'); card.className = 'sample-item listing';
       const url = String(item.url || ''); card.href = url.startsWith('/') && !url.startsWith('//') ? url : '/marketplace';
       const title = document.createElement('b'); title.textContent = String(item.title || 'Untitled');
-      const type = document.createElement('small'); type.textContent = String(item.category || 'Marketplace');
+      const type = document.createElement('small'); type.textContent = String(item.category || 'Market');
       const icon = document.createElement('div'); icon.className = 'listing-icon'; icon.textContent = '✧';
       card.append(icon, title, type); root.append(card);
     }

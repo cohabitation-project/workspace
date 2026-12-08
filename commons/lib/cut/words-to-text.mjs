@@ -1,4 +1,4 @@
-// Cohabi Cut Job 3 follow-up: convert OpenCut-style Words TextTrack elements
+// Cohabitation Cut Job 3 follow-up: convert OpenCut-style Words TextTrack elements
 // into timing-bearing text-effect descriptors.
 //
 // The returned shape is [{ id: "text", params }], one per text element. Times

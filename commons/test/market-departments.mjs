@@ -92,7 +92,7 @@ test('department pages render and every referenced Commons image loads for guest
     observations.push({ audience: 'guest', url: '/label?cat=nonsense', status: unknown.status, images: imagePaths(unknownHtml) });
     console.log('Department page → image observations:', JSON.stringify(observations));
     assert.equal(unknown.status, 200, 'unknown category falls back to the market home');
-    assert.match(unknownHtml, /Cohabi Market|Cohabi Marketplace/i, 'unknown category renders the market home, not an error');
+    assert.match(unknownHtml, /Cohabitation Market|Cohabitation Market/i, 'unknown category renders the market home, not an error');
   } finally {
     srv.kill();
     fs.rmSync(D, { recursive: true, force: true });

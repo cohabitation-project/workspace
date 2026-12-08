@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4: the handler POST /api/cut/render calls.
+// Cohabitation Cut, Job 4: the handler POST /api/cut/render calls.
 //
 // handleCutRender({ member, body, deps }) -> Promise<{ status, json }>
 //

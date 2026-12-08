@@ -73,13 +73,13 @@ if (form) {
     v.addEventListener('error', done, { once: true });
   });
   // Edit before posting (Geoffrey, 2026-12-02): the feed is where you film, edit and post. "Quick edit" opens the
-  // feed's own little editor; "Edit in Cohabi Cut" opens the full editor. Either way the video is saved to the member's
+  // feed's own little editor; "Edit in Cohabitation Cut" opens the full editor. Either way the video is saved to the member's
   // videos first (it would be at post time anyway), and both editors come back here with ?cut=<id> ready to post.
   const QUICK_EDIT = '/feed/edit/';
   const FULL_EDIT = '/cut-new/projects';
-  // The composer's own "Open Cohabi Cut" (2026-12-07): a button, because Cut is its own app (Caddy /cut-new* -> :3330).
+  // The composer's own "Open Cohabitation Cut" (2026-12-07): a button, because Cut is its own app (Caddy /cut-new* -> :3330).
   document.querySelector('[data-cx-cut]')?.addEventListener('click', () => { location.href = FULL_EDIT; });
-  // Quick cut on its own (Geoffrey, 2026-12-07: two buttons on the phone, Quick cut and Cohabi Cut): start empty, add clips there.
+  // Quick cut on its own (Geoffrey, 2026-12-07: two buttons on the phone, Quick cut and Cohabitation Cut): start empty, add clips there.
   document.querySelector('[data-cx-quick]')?.addEventListener('click', () => { location.href = QUICK_EDIT; });
   function editButtons(f) {
     if (!vbox) return;
@@ -93,7 +93,7 @@ if (form) {
           location.href = `${where}?${where === QUICK_EDIT ? 'videoId' : 'video'}=${encodeURIComponent(id)}`;
         } catch (err) { msg.textContent = `Could not open the editor: ${err.message}`; row.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }
       }); return b; };
-    row.append(mk('✂ Quick edit', QUICK_EDIT), mk('🎬 Edit in Cohabi Cut', FULL_EDIT));
+    row.append(mk('✂ Quick edit', QUICK_EDIT), mk('🎬 Edit in Cohabitation Cut', FULL_EDIT));
     vbox.append(row);
   }
   const sendVideo = (f, alt) => new Promise((ok, no) => {
@@ -159,7 +159,7 @@ if (form) {
       const r = await fetch('/api/posts', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ text, images: ids, kind: $('#c-kind').value, ...(vid ? { video: vid } : {}), ...($('#c-topic')?.value ? { topic: $('#c-topic').value } : {}), ...(group ? { group } : {}), ...(release ? { release } : {}) }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) { say(j.error || `could not post (${r.status})`); openSheet(); return; }
       closeSheet(); say('Posted ✓'); // the moment it's in, the post screen closes — either way
-      if (!group && $('#c-cohabi')?.checked) { // 📣 also out on Cohabi's X, Bluesky & Facebook (lib/socialshare.mjs)
+      if (!group && $('#c-cohabi')?.checked) { // 📣 also out on Cohabitation's X, Bluesky & Facebook (lib/socialshare.mjs)
         say('posted · sending to X, Bluesky and Facebook…');
         const sr = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: j.id }) }).catch(() => null);
         const sj = sr ? await sr.json().catch(() => ({})) : {};

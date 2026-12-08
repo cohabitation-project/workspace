@@ -1,4 +1,4 @@
-/* market.css — the Cohabi Market (2026-11-07). One bar across the top, the search under it, then the work, tight on a
+/* market.css — the Cohabitation Market (2026-11-07). One bar across the top, the search under it, then the work, tight on a
    desktop. The home wears cohabi.org's cream; each section wears its own look (data-mk). Nothing scrolls sideways. */
 
 /* ---- themes: the home (cream, like the cohabi.org front door) and one per section */
@@ -274,7 +274,7 @@
   .mk-blockscene:nth-child(1) { margin-left: 22%; }
 }
 
-/* ---- how Cohabi works: the cooperative and its tiers (designs marked as designs) */
+/* ---- how Cohabitation works: the cooperative and its tiers (designs marked as designs) */
 .mk-coop { margin: 30px 0 10px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .mk-coop .lp-kicker { color: var(--gold); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 700; margin: 0; }
 .mk-coop h2 { font: 400 26px/1.15 Georgia, serif; margin: 4px 0 8px; }
@@ -388,7 +388,7 @@
 .mk-blocks > .mk-block { aspect-ratio: auto; width: 100%; min-width: 0; box-sizing: border-box; height: clamp(230px, 21vw, 290px); min-height: 0; }
 @media (max-width: 899px) { .mk-blocks > .mk-block { height: clamp(190px, 46vw, 260px); } }
 
-/* The one COHABI menu (2026-11-13): same items and look as the feed's; copied here so the Market page doesn't load the feed's whole theme. */
+/* The one COHABITATION menu (2026-11-13): same items and look as the feed's; copied here so the Market page doesn't load the feed's whole theme. */
 .mk-top { --ink: #2a2230; }
 .mk-top .fx-app-switch { position:relative; flex-shrink:0; }
 .mk-top .fx-app-switch>summary { cursor:pointer; list-style:none; padding:6px 0; }
@@ -728,7 +728,7 @@ a.mv-card:hover{box-shadow:0 6px 18px #35263a14}
 .mk-page { --fx-link: var(--gold); }
 
 
-/* MAIN COHABI MARKET HOME — cinematic, scoped to /label only.
+/* MAIN COHABITATION MARKET HOME — cinematic, scoped to /label only.
    Nov 19 2026. No category, payments or listing logic changes. */
 .mk-page[data-mk=home]:has(.mk-market-home){
   --bg:#111520;--panel:#252533;--panel2:#2b293a;--line:#69536a;
@@ -981,7 +981,7 @@ a.mv-card:hover{box-shadow:0 6px 18px #35263a14}
  .mk-page[data-mk=home]:has(.mk-market-home) .mh-tile-art,
  .mk-page[data-mk=home]:has(.mk-market-home) .mh-action{transition:none}
 }
-/* ---- Technology & Creation (Cohabi Maker Garden) ----
+/* ---- Technology & Creation (Cohabitation Maker Garden) ----
    Approved art direction, Nov 19. Scope strictly to the software category.
    Preserve server-side filters, app listings, category tags, and links. */
 .mk-page[data-mk=software]:has(.sw) {

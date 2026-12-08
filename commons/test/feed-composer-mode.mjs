@@ -26,7 +26,7 @@ test('the shipped composer exposes explicit modes and keeps the posting form on 
   assert.match(identity, /composer\.dataset\.mode = mode/);
   assert.match(feed, /const sellMode = \(\) => form\.dataset\.mode === 'sell';/);
   for (const source of [feed, identity, feedv2]) {
-    assert.doesNotMatch(source, /window\.COHABI\.composerMode\s*=\s*['"]sell['"]/, 'no document-level handler forces Sell');
+    assert.doesNotMatch(source, /window\.COHABITATION\.composerMode\s*=\s*['"]sell['"]/, 'no document-level handler forces Sell');
   }
 });
 
@@ -71,7 +71,7 @@ function legacyCollisionHarness() {
     getElementById: (id) => byId[id] || null,
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
   };
-  const window = { COHABI: {} };
+  const window = { COHABITATION: {} };
   const context = vm.createContext({ document, window, location: { hash: '' }, console });
   // Execute the real current mode controller, stopping before unrelated upload/camera/preview setup.
   // Function bodies may mention later declarations (stopCam/startCam); none of those paths is called here.
@@ -101,7 +101,7 @@ test('Post, Music and Link stay in their own modes; only Sell makes feed.js sell
     h.click(button);
     assert.equal(h.composer.dataset.mode, mode, `${mode} is not overwritten by a global Sell handoff`);
     assert.equal(h.sellMode(), mode === 'sell', `feed.js Sell predicate for ${mode}`);
-    assert.equal(h.window.COHABI.composerMode, undefined, 'the current controller does not use the old global');
+    assert.equal(h.window.COHABITATION.composerMode, undefined, 'the current controller does not use the old global');
     assert.equal(h.post.textContent, mode === 'sell' ? 'Publish →' : 'Post →');
     for (const candidate of h.modes) {
       assert.equal(candidate.attributes['aria-pressed'], String(candidate === button), `${mode}: aria-pressed follows the choice`);

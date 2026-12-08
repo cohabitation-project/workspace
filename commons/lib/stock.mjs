@@ -54,7 +54,7 @@ export async function search(member, q, { vertical = false } = {}) {
     c = { at: now, hits: (j.hits || []).map(shape).filter((h) => h.file && (h.seconds == null || h.seconds <= videos.MAX_SECONDS)) };
     cache.set(key, c); for (const h of c.hits) byId.set(h.id, h);
   }
-  return { query, source: 'Pixabay', note: 'Free stock footage from Pixabay. Each clip is copied into Cohabi with its maker credited.', hits: c.hits.map(pub) };
+  return { query, source: 'Pixabay', note: 'Free stock footage from Pixabay. Each clip is copied into Cohabitation with its maker credited.', hits: c.hits.map(pub) };
 }
 
 const allowedHost = (u) => /(^|\.)pixabay\.com$/i.test(u.hostname) || (env('COMMONS_TEST_ASSETS') === '1' && u.hostname === '127.0.0.1');

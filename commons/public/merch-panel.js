@@ -162,9 +162,9 @@ function editor(p) {
       el('div', { class: 'earn' }, el('span', { text: 'You earn' }), el('b', { text: first ? money(first.earns) : '—' }))),
     st.price < fl ? el('p', { class: 'cz-warn', text: `At this price you'd earn nothing. The lowest price that pays you is ${money(fl)}.` }) : null,
     el('details', { class: 'cz-breakdown', open: true }, el('summary', { text: `Size breakdown (${p.title})` }),
-      el('table', {}, el('thead', {}, el('tr', {}, ...['Size', 'Buyer pays', 'Printful', 'Card fee', `Cohabi ${Math.round(D.fees.cohabi_pct * 100)}%`, 'You earn'].map((h) => el('th', { text: h })))),
+      el('table', {}, el('thead', {}, el('tr', {}, ...['Size', 'Buyer pays', 'Printful', 'Card fee', `Cohabitation ${Math.round(D.fees.cohabi_pct * 100)}%`, 'You earn'].map((h) => el('th', { text: h })))),
         el('tbody', {}, r.map((x) => el('tr', {}, el('td', { text: x.size }), el('td', { text: money(x.pays) }), el('td', { text: money(x.base) }), el('td', { text: money(x.card) }), el('td', { text: money(x.cut) }), el('td', { class: x.earns > 0 ? 'earn' : 'cz-warn', text: money(x.earns) }))))),
-      el('p', { class: 'cz-muted', text: 'Bigger sizes cost more to print; that difference is added to the buyer\'s price, so you earn about the same on every size. The card fee (2.9% + 30¢) is shown on your side until Cohabi decides who carries it.' }))));
+      el('p', { class: 'cz-muted', text: 'Bigger sizes cost more to print; that difference is added to the buyer\'s price, so you earn about the same on every size. The card fee (2.9% + 30¢) is shown on your side until Cohabitation decides who carries it.' }))));
   // ---- actions: one dominant Approve; Save and Make photo secondary; Remove tucked under
   const cur = p.current; const cv = cur?.options.find((o) => o.name === st.view);
   const msg = el('p', { class: 'cz-msg', role: 'status', text: note });

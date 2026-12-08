@@ -59,7 +59,7 @@ test('export is complete and leaks no secrets; delete erases from the files and 
 test('the public deletion page explains how, without signing in', async () => {
   await up();
   const r = await fetch(B + '/delete-account'); assert.equal(r.status, 200);
-  const h = await r.text(); assert.match(h, /Delete your Cohabi account/); assert.match(h, /support@cohabi\.org/);
+  const h = await r.text(); assert.match(h, /Delete your Cohabitation account/); assert.match(h, /support@cohabi\.org/);
 });
 
 test('accounts deleted before the fix get their listings and pages erased at the next start', async () => {

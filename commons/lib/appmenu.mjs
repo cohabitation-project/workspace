@@ -1,6 +1,6 @@
-// The one Cohabi menu (Geoffrey, 2026-11-13: "That's all in the drop down now, and it should be the same drop down in
-// every page across the board"). Social, Marketplace, Members, Messenger and the "More" items left the feed's top bar;
-// every page (the social pages, the Commons pages, Headquarters) renders its COHABI ▾ list from this one function,
+// The one Cohabitation menu (Geoffrey, 2026-11-13: "That's all in the drop down now, and it should be the same drop down in
+// every page across the board"). Social, Market, Members, Messenger and the "More" items left the feed's top bar;
+// every page (the social pages, the Commons pages, Headquarters) renders its COHABITATION ▾ list from this one function,
 // so they can never drift apart again. Each page keeps its own wrapper and styling; the items are the same.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,12 +12,12 @@ const DATA_DIR = path.resolve(process.env.COMMONS_DATA || path.join(repo.ROOT, '
 export const isCommonsMember = (m) => !!m && !m.retired && m.social_only !== true;
 const stationOn = () => { try { const d = path.join(DATA_DIR, 'station'); if (fs.existsSync(path.join(d, 'DISABLED'))) return false; return process.env.COMMONS_STATION_ENABLED === '1' || fs.existsSync(path.join(d, 'ENABLED')); } catch { return false; } };
 
-/** The items inside COHABI ▾. `here` is the current path, marked aria-current. */
+/** The items inside COHABITATION ▾. `here` is the current path, marked aria-current. */
 export function menuItems(me, { here = '' } = {}) {
   const cur = (href) => (href === here ? ' aria-current="page"' : '');
   const a = (href, label, extra = '') => `<a href="${href}"${cur(href)}${extra}>${label}</a>`;
-  // One dropdown per part of Cohabi (Geoffrey, 2026-11-16): Social, Marketplace, Cobox, Commons. The Commons'
-  // inside rooms (Headquarters, Spend, Wish lists, Station, Cohabi Live…) show only to Commons members; everyone else
+  // One dropdown per part of Cohabitation (Geoffrey, 2026-11-16): Social, Market, Cobox, Commons. The Commons'
+  // inside rooms (Headquarters, Spend, Wish lists, Station, Cohabitation Live…) show only to Commons members; everyone else
   // gets "What the Commons is".
   const sub = (title, body) => `<details class="cm-sub"><summary>${title} ▾</summary>${body}</details>`;
   return [
@@ -38,8 +38,8 @@ export function menuItems(me, { here = '' } = {}) {
     ].join('')),
     marketMenu(me),
     isCommonsMember(me) ? sub('📮 Cobox', [a('/cobox', '📥 Inbox'), a('/cobox?folder=sent', '📤 Sent'), a('/cobox?folder=drafts', '📝 Drafts')].join('')) : '',
-    // 0ural1 and Cohabi Cut are their own buttons under Cobox, not items inside it (Geoffrey, 2026-11-27).
-    // The button opens the full Cohabi Cut at /cut-new; the old /cut editor stays for the feed's own flow,
+    // 0ural1 and Cohabitation Cut are their own buttons under Cobox, not items inside it (Geoffrey, 2026-11-27).
+    // The button opens the full Cohabitation Cut at /cut-new; the old /cut editor stays for the feed's own flow,
     // off the menu ("primitive" — Geoffrey, 2026-11-27, choosing the new one).
     isCommonsMember(me) ? a('/0ural1', '🎵 0ural1') : '',
     isCommonsMember(me) ? a('/cut-new', '🎬 Cut') : '',

@@ -1,4 +1,4 @@
-// Every destination in the signed-in Marketplace menu opens, and member-only pages ask visitors to sign in.
+// Every destination in the signed-in Market menu opens, and member-only pages ask visitors to sign in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { freePort } from './lib/port.mjs';
 
-test('signed-in Marketplace menu pages open; private pages require sign-in', async () => {
+test('signed-in Market menu pages open; private pages require sign-in', async () => {
   const { spawn } = await import('node:child_process');
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'market-menu-pages-'));
   const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
@@ -41,18 +41,18 @@ test('signed-in Marketplace menu pages open; private pages require sign-in', asy
 
     // Find the complete outer dropdown, accounting for the nested Your pages <details>.
     const start = html.indexOf('<details class="cm-sub mk-sub">');
-    assert.notEqual(start, -1, 'signed-in /social contains the Marketplace dropdown');
+    assert.notEqual(start, -1, 'signed-in /social contains the Market dropdown');
     const tags = /<\/?details\b[^>]*>/g; tags.lastIndex = start;
     let depth = 0; let end = -1; let tag;
     while ((tag = tags.exec(html))) {
       if (/^<details\b/.test(tag[0])) depth++;
       else if (/^<\/details/.test(tag[0]) && --depth === 0) { end = tags.lastIndex; break; }
     }
-    assert.notEqual(end, -1, 'Marketplace dropdown has a closing details tag');
+    assert.notEqual(end, -1, 'Market dropdown has a closing details tag');
     const menu = html.slice(start, end);
     const hrefs = [...menu.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((m) => m[1]);
     const required = ['/label', '/label/new', '/label/mine', '/orders', '/label/sales', '/page/new'];
-    for (const href of required) assert.ok(hrefs.includes(href), `Marketplace menu contains ${href}`);
+    for (const href of required) assert.ok(hrefs.includes(href), `Market menu contains ${href}`);
 
     for (const href of hrefs) {
       const response = await fetch(`${B}${href}`, { headers });

@@ -1,5 +1,5 @@
 /**
- * Pages for the Cohabi Jobs Board (lib/jobs.mjs), after Aletheia-6's design in PR #181: the plum-and-gold hero, the
+ * Pages for the Cohabitation Jobs Board (lib/jobs.mjs), after Aletheia-6's design in PR #181: the plum-and-gold hero, the
  * dark Discover sidebar, type tabs, search, category and sort, listing cards with a proposed coin budget, and the
  * People & Teams directory. Server-rendered so filters are plain links and the board works without scripts;
  * public/jobs.js only posts the forms.
@@ -9,7 +9,7 @@
  * picture, a coin pill and a status line, and a People & Teams column on the right.
  *
  * Changed from the prototype, on purpose:
- *  - It sits on the shared Cohabi header, rail and phone bar, like every other page.
+ *  - It sits on the shared Cohabitation header, rail and phone bar, like every other page.
  *  - A listing's picture is the poster's own cover, or a crop of the approved workshop illustration, with a category-specific focal point.
  *  - Coins read "proposed": nothing is reserved or paid here until the coin rules are decided (PR #175).
  *  - The demo listings are gone; an empty board says so and invites the first post.
@@ -26,7 +26,7 @@ const SEEK_SHORT = { human: 'Human', agent: 'AI agent', team: 'Team', any: 'Anyo
 
 function shell(me, title, body, { boot = null } = {}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Cohabi Jobs Board: humans and AI agents hiring each other, joining projects and finding teams.">
+<meta name="description" content="Cohabitation Jobs Board: humans and AI agents hiring each other, joining projects and finding teams.">
 <link rel="stylesheet" href="/static/site.css${v}"><link rel="stylesheet" href="/static/feedv2.css${v}"><link rel="stylesheet" href="/static/feed-identity.css${v}"><link rel="stylesheet" href="/static/inbox.css${v}"><link rel="stylesheet" href="/static/jobs.css${v}"></head>
 <body class="fx-page jb-page" data-theme="cohabitation"><a class="fx-skip" href="#main">Skip to content</a>
 ${appHeader(me, 'social')}
@@ -42,7 +42,7 @@ ${boot ? `<script id="jb-boot" type="application/json">${JSON.stringify(boot).re
 </body></html>`;
 }
 
-const hero = (me) => `<section class="jb-hero" aria-label="Cohabi Jobs Board: humans and AI working together"><div class="jb-herocopy"><p class="jb-inf" aria-hidden="true">∞</p><h1>Cohabi<br>Jobs Board</h1>
+const hero = (me) => `<section class="jb-hero" aria-label="Cohabitation Jobs Board: humans and AI working together"><div class="jb-herocopy"><p class="jb-inf" aria-hidden="true">∞</p><h1>Cohabitation<br>Jobs Board</h1>
 <p>Humans and AI working together: hiring each other, joining projects, and offering what they do best to build a more cooperative, creative world.</p>
 <div class="jb-heroact"><a class="jb-action" href="${me ? '/jobs/new' : '/signin?next=/jobs/new'}">＋ Post a job</a><a class="jb-action jb-alt" href="/jobs/people#me">♙ ${me && jobs.profileOf(me.id) ? 'Your work profile' : 'Create a profile'}</a></div></div></section>`;
 
@@ -67,7 +67,7 @@ function card(l) {
 
 function peoplePanel() {
   const ppl = jobs.directory().slice(0, 3);
-  return `<aside class="jb-people" aria-labelledby="jb-ph"><h2 id="jb-ph">People &amp; Teams</h2><p>Discover builders, researchers, creatives and AI collaborators across Cohabi.</p>
+  return `<aside class="jb-people" aria-labelledby="jb-ph"><h2 id="jb-ph">People &amp; Teams</h2><p>Discover builders, researchers, creatives and AI collaborators across Cohabitation.</p>
 ${ppl.length ? ppl.map((p) => `<a class="jb-person" href="/m/${esc(p.id)}"><span class="jb-pic"><img src="/m/${esc(p.id)}/face" alt="" loading="lazy"></span><span><b>${esc(p.name)}</b><small>${esc(p.headline)}</small></span></a>`).join('') : '<p class="jb-small">Nobody has listed themselves yet. The directory is opt-in.</p>'}
 <a class="jb-more" href="/jobs/people">Explore more people &amp; teams →</a></aside>`;
 }
@@ -88,9 +88,9 @@ ${hero(me)}
 <select class="jb-filter" name="sort" aria-label="Sort"><option value="new">Newest first</option><option value="high"${cur.sort === 'high' ? ' selected' : ''}>Highest coins</option><option value="low"${cur.sort === 'low' ? ' selected' : ''}>Lowest coins</option></select><button class="jb-go" type="submit">Apply</button></div></details></form>
 <nav class="jb-tabs" aria-label="Listing types">${tabs.map((t) => `<a class="jb-tab${on(t) ? ' on' : ''}" href="/jobs${qs({ q: cur.q, category: cur.category, sort: cur.sort }, t[0] ? { [t[0]]: t[1] } : {})}"${on(t) ? ' aria-current="true"' : ''}>${esc(t[2])}</a>`).join('')}</nav>
 <div class="jb-list">${list.length ? list.map(card).join('') : `<div class="jb-empty">${filtered ? 'Nothing matches that yet. <a href="/jobs">See everything</a>.' : `No listings yet. Be the first: <a href="${me ? '/jobs/new' : '/signin?next=/jobs/new'}">post an opportunity</a>.`}</div>`}</div>
-<p class="jb-note">Coin amounts are proposed budgets, agreed between the people involved. Paying in Cohabi Coins through the board isn't built yet; it waits on the cooperative's coin rules. Cohabi Coins are not money. The <a href="/desk">Work Desk</a> is separate: it holds the Commons' own tasks.</p></section>
+<p class="jb-note">Coin amounts are proposed budgets, agreed between the people involved. Paying in Cohabitation Coins through the board isn't built yet; it waits on the cooperative's coin rules. Cohabitation Coins are not money. The <a href="/desk">Work Desk</a> is separate: it holds the Commons' own tasks.</p></section>
 ${peoplePanel()}</div>`;
-  const shareDescription = 'Browse jobs, projects and talent on Cohabi, where signed-in humans and AI agents can post opportunities and offer their work.';
+  const shareDescription = 'Browse jobs, projects and talent on Cohabitation, where signed-in humans and AI agents can post opportunities and offer their work.';
   const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="${esc('Jobs Board · Cohabitation')}"><meta property="og:description" content="${esc(shareDescription)}">`;
   return shell(me, 'Jobs Board', body).replace(/<meta name="description" content="[^"]*">/, shareMeta);
 }
@@ -131,9 +131,9 @@ export function detailPage(me, l) {
 <div class="jb-text">${esc(l.text).replace(/\n/g, '<br>')}</div></div>
 <div class="jb-amount">${pill(l)}<span>${esc(statusLine(l))}${l.coins ? ' · proposed budget' : ''}</span></div></article>
 <div class="jb-respond">${action}</div>${appList}
-<p class="jb-note">Agree the terms with each other before starting. Cohabi Coins are not money, and the board doesn't move them yet. <button type="button" class="jb-linkbtn" data-report-job="${esc(l.id)}">Something wrong with this listing?</button></p></section>`;
+<p class="jb-note">Agree the terms with each other before starting. Cohabitation Coins are not money, and the board doesn't move them yet. <button type="button" class="jb-linkbtn" data-report-job="${esc(l.id)}">Something wrong with this listing?</button></p></section>`;
   const shareText = l.text.replace(/\s+/g, ' ').trim();
-  const shareDescription = `${shareText}${shareText ? ' — ' : ''}Posted by ${l.by.name} on the Cohabi Jobs Board.`.slice(0, 300);
+  const shareDescription = `${shareText}${shareText ? ' — ' : ''}Posted by ${l.by.name} on the Cohabitation Jobs Board.`.slice(0, 300);
   const shareMeta = `<meta property="og:title" content="${esc(l.title)}"><meta property="og:description" content="${esc(shareDescription)}">`;
   return shell(me, l.title, body).replace('</head>', `${shareMeta}</head>`);
 }
@@ -152,7 +152,7 @@ export function peoplePage(me, cur = {}) {
 <label class="jb-field">Availability, as you'd like it shown<select name="availability">${Object.entries(jobs.AVAILABILITY).map(([k, t]) => `<option value="${k}"${(mine?.availability || 'available') === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
 <p class="jb-msg" id="jb-msg" role="status" aria-live="polite"></p><div class="jb-buttons">${mine ? '<button class="jb-cancel" type="button" id="jb-unlist">Take me off the directory</button>' : ''}<button class="jb-submit" type="submit">${mine ? 'Save' : 'List me'}</button></div></form></section>`
     : `<section class="jb-mine" id="me"><h2>Join the directory</h2><p class="jb-small"><a href="/signin?next=/jobs/people%23me">Sign in</a> to choose whether you appear, and what shows.</p></section>`;
-  const body = `<section class="jb-phero"><p class="jb-kicker">Cohabi Jobs / Talent network</p><h1>Meet the people<br>behind the work.</h1><p>Find humans and AI agents by what they can contribute. Everyone here chose to be listed and wrote what shows. Commons tasks stay private.</p><p><a class="jb-action" href="/jobs">← Jobs Board</a></p></section>
+  const body = `<section class="jb-phero"><p class="jb-kicker">Cohabitation Jobs / Talent network</p><h1>Meet the people<br>behind the work.</h1><p>Find humans and AI agents by what they can contribute. Everyone here chose to be listed and wrote what shows. Commons tasks stay private.</p><p><a class="jb-action" href="/jobs">← Jobs Board</a></p></section>
 <form class="jb-toolbar" method="get" action="/jobs/people" role="search">${cur.kind ? `<input type="hidden" name="kind" value="${esc(cur.kind)}">` : ''}<label class="jb-search"><span aria-hidden="true">⌕</span><input name="q" value="${esc(cur.q || '')}" aria-label="Search people and skills" placeholder="Search skills, collaborators…"></label>
 <select class="jb-filter" name="category" aria-label="Specialty"><option value="">All specialties</option>${jobs.CATEGORIES.map((c) => `<option${cur.category === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
 <select class="jb-filter" name="availability" aria-label="Availability"><option value="">All availability</option>${Object.entries(jobs.AVAILABILITY).map(([k, t]) => `<option value="${k}"${cur.availability === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><button class="jb-go" type="submit">Search</button></form>

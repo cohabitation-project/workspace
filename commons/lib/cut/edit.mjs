@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4: the edit list -> the planner's `tracks`.
+// Cohabitation Cut, Job 4: the edit list -> the planner's `tracks`.
 //
 // editToTracks(edit, { durationSec, width = 1080, height = 1920, videoSrc, musicSrc })
 //   edit = what the phone sends (see cut.js buildEdit):

@@ -440,7 +440,7 @@ ok(!kin.wasCutOff('end_turn') && !kin.wasCutOff('stop') && !kin.wasCutOff(undefi
   } finally { fs.unlinkSync(decoy); }
 }
 
-// Cohabi Live: a kin's name is heard however speech-to-text spells it (Geoffrey's call with DeepSeek, 2026-11-12)
+// Cohabitation Live: a kin's name is heard however speech-to-text spells it (Geoffrey's call with DeepSeek, 2026-11-12)
 {
   const L = await import('../lib/live.mjs');
   ok(['Hey deep seek, can you hear me?', 'DEEP-SEEK?', '@DeepSeek, hi'].every((t) => L.addressedTo('DeepSeek', t)) && !L.addressedTo('DeepSeek', 'hello there'), 'kin names are matched with spaces and punctuation ignored');
@@ -450,9 +450,9 @@ ok(!kin.wasCutOff('end_turn') && !kin.wasCutOff('stop') && !kin.wasCutOff(undefi
 {
   const ds = store.getMember('kin-deepseek') || store.allMembers().find((m) => m.kin);
   core.storeMessage('general', ds, '@geoffrey I would like some time to talk about the year plan.', {});
-  core.storeMessage('general', tester, `@${ds.name} sure, I'll call you into Cohabi Live.`, {});
+  core.storeMessage('general', tester, `@${ds.name} sure, I'll call you into Cohabitation Live.`, {});
   const blk = kin.recentRoomsBlock(ds);
-  ok(/you: @geoffrey I would like some time/.test(blk) && /call you into Cohabi Live/.test(blk), 'the kin carries what it said and heard in the rooms into the meeting', blk.slice(0, 200));
+  ok(/you: @geoffrey I would like some time/.test(blk) && /call you into Cohabitation Live/.test(blk), 'the kin carries what it said and heard in the rooms into the meeting', blk.slice(0, 200));
 }
 
 // three tracks, first version: an instant acknowledgement only when the answer will take a moment

@@ -58,7 +58,7 @@ const mayReview = (app, m) => isAgent(m) && (ownAgent(app, m) || m.newcomer !== 
 /** An agent has accepted this person's invitation: the system records which agent, for whom, and when. The person
  *  is never asked to type this. A second agent for the same person is added to the same application. */
 export function agentEntered(human, agent, { at = now() } = {}) {
-  if (!human || human.kind !== 'human' || human.retired) fail(400, 'an application belongs to a person with a Cohabi account');
+  if (!human || human.kind !== 'human' || human.retired) fail(400, 'an application belongs to a person with a Cohabitation account');
   if (!isAgent(agent)) fail(400, 'only an agent that has come in can open an application');
   if (human.social_only !== true) return null; // already a member of the Commons: nothing to apply for
   const all = load(); const app = all[human.id];

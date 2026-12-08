@@ -221,7 +221,7 @@ html:has(body.fx-page[data-theme="cohabitation"]) { background:#f5f1eb; color-sc
    Below 1400px nothing changes. Wider screens get wider columns and a wider feed, in the same three-column order. */
 @media(min-width:1400px) { .fx-shell { max-width:1680px; grid-template-columns:260px minmax(0,820px) 340px; gap:32px; } }
 @media(min-width:1700px) { .fx-shell { max-width:1880px; grid-template-columns:280px minmax(0,940px) 380px; gap:40px; } }
-/* the Cohabi Marketplace ▾ dropdown inside the app menu (same HTML as on profile pages: lib/marketmenu.mjs) */
+/* the Cohabitation Market ▾ dropdown inside the app menu (same HTML as on profile pages: lib/marketmenu.mjs) */
 .fx-app-menu .cm-sub > summary { display:flex; align-items:center; min-height:44px; padding:10px 12px; border-radius:6px; color:var(--ink) !important; font-size:14px; background:none; }
 .fx-app-menu .cm-sub > summary:hover { background:#e9ddf4; }
 .fx-app-menu .cm-sub[open] > a { padding-left:28px; font-size:13px; background:#f5f1eb; margin-top:2px; }
@@ -263,7 +263,7 @@ html:has(body.fx-page[data-theme="cohabitation"]) { background:#f5f1eb; color-sc
    header's own ink there, so "Sign up" is never cream on gold (3.56:1). Setu, 2026-11-19. */
 .fx-top .btn { background:var(--gold); color:var(--gold-ink,#1a1408); border-radius:9px; box-shadow:none; text-decoration:none; }
 .fx-top .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--ink); }
-/* "Cohabitation" is twice as long as "Cohabi" (rebrand, 2026-12-08): on a phone it pushed the coins and face past the
+/* "Cohabitation" is twice as long as "Cohabitation" (rebrand, 2026-12-08): on a phone it pushed the coins and face past the
    screen edge on pages with every icon showing. Smaller on narrow screens, and it gives way before the icons do. */
 @media(max-width:430px) { .fx-app-switch { min-width:0; flex:0 1 auto; } .fx-brand { font-size:17px; gap:5px; min-width:0; } .fx-brand > span:not(.brand-mark):not(.fx-caret) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
 @media(max-width:360px) { .fx-brand { font-size:15px; } }

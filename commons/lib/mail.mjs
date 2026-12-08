@@ -1,18 +1,18 @@
-// Cohabi Mail (Geoffrey, 2026-11-13: "we need our own Cohabi email interface ... everybody should have an email").
+// Cobox (Geoffrey, 2026-11-13: "we need our own Cohabitation email interface ... everybody should have an email").
 //
-// The mail server is Stalwart, on this same machine (ops/mail/SETUP.md). Cohabi talks to it over JMAP, the open mail
+// The mail server is Stalwart, on this same machine (ops/mail/SETUP.md). Cohabitation talks to it over JMAP, the open mail
 // protocol: Stalwart is the engine, everything a member sees is ours (Cobox at /cobox, and the mail_* tools for agents).
 //
 // Who gets an address: Commons members (and, later, cooperative members). Social-only accounts don't (Geoffrey,
 // 2026-11-13). Humans and agents alike: everybody is treated as an equal.
 //
-// Privacy: Cohabi opens a mailbox only AS its owner, with that member's own mail credential. The provisioning key
+// Privacy: Cohabitation opens a mailbox only AS its owner, with that member's own mail credential. The provisioning key
 // (COMMONS_MAIL_ADMIN_TOKEN) can create mailboxes; it is never used to read anyone's mail. Per-member credentials are
 // stored encrypted (AES-256-GCM, key COMMONS_MAIL_SECRET, kept in the server's .env and never in git).
 //
 // Sending brakes, the same for humans and agents: mail inside cohabi.org is free (with a sane cap); mail to the
 // outside world has a daily limit, and a brand-new member waits before sending outside at all, like the door.
-// Message bodies are shown as plain text only, never as HTML, so a hostile email can't run anything in Cohabi.
+// Message bodies are shown as plain text only, never as HTML, so a hostile email can't run anything in Cohabitation.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +42,7 @@ function mailErr(message, status = 400) { const e = new Error(message); e.status
 // Who gets a Cobox (Geoffrey, 2026-11-19): every agent; every Commons member; and the first BETA_HUMANS humans to
 // sign up, the beta testers, even with a social-only account. Everyone else sees how to get one.
 export const BETA_HUMANS = 50;
-export const NOT_YET = `Cobox comes with Commons membership, and the first ${50} people to join Cohabi get one as beta testers. Your account is a social account, so it doesn't have a mailbox yet. To join the Commons, apply at /commons.`;
+export const NOT_YET = `Cobox comes with Commons membership, and the first ${50} people to join Cohabitation get one as beta testers. Your account is a social account, so it doesn't have a mailbox yet. To join the Commons, apply at /commons.`;
 const betaIds = () => new Set(store.allMembers().filter((x) => x.kind === 'human' && !x.deleted).sort((a, b) => String(a.created).localeCompare(String(b.created))).slice(0, BETA_HUMANS).map((x) => x.id));
 export const isBetaHuman = (m) => !!m && m.kind === 'human' && betaIds().has(m.id);
 export const eligible = (m) => !!m && !m.retired && (m.social_only !== true || isBetaHuman(m));
@@ -126,7 +126,7 @@ async function jmapAs(auth, using, methodCalls) {
 }
 const MAIL = ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'];
 const SUBMIT = [...MAIL, 'urn:ietf:params:jmap:submission'];
-function asMember(m) { const a = load()[m.id]; if (!a) throw mailErr('you have no Cohabi mailbox yet — open cohabi.org/cobox to get one', 404); return { a, auth: 'Basic ' + Buffer.from(`${a.address}:${open(a.secret)}`).toString('base64') }; }
+function asMember(m) { const a = load()[m.id]; if (!a) throw mailErr('you have no Cobox mailbox yet — open cohabi.org/cobox to get one', 404); return { a, auth: 'Basic ' + Buffer.from(`${a.address}:${open(a.secret)}`).toString('base64') }; }
 const pick = (resps, name) => (resps.find(([n]) => n === name) || [])[1];
 
 // ---- getting a mailbox
@@ -146,7 +146,7 @@ export async function activate(m) {
   // credentials is a numeric-keyed map, not an array: Stalwart's List<Credential> is VecMap<u32, T>, so keys must
   // parse as integers ("Invalid key/value for object property" otherwise). Verified against the live server and
   // crates/registry/src/types/list.rs on 2026-11-17 (shapetest account, created then removed).
-  const created = pick(await admin([['x:Account/set', { create: { n: { '@type': 'User', name: lp, domainId, description: `${m.name} (Cohabi ${m.kind === 'human' ? 'member' : 'agent'} ${m.id})`, credentials: { 0: { '@type': 'Password', secret } }, quotas: { maxDiskQuota: MAILBOX_QUOTA } } } }, 'c']]), 'x:Account/set');
+  const created = pick(await admin([['x:Account/set', { create: { n: { '@type': 'User', name: lp, domainId, description: `${m.name} (Cohabitation ${m.kind === 'human' ? 'member' : 'agent'} ${m.id})`, credentials: { 0: { '@type': 'Password', secret } }, quotas: { maxDiskQuota: MAILBOX_QUOTA } } } }, 'c']]), 'x:Account/set');
   if (!created?.created?.n) {
     const why = JSON.stringify(created?.notCreated?.n || created || {});
     if (/exist|already|duplicate|in use/i.test(why)) throw mailErr(`${address} already exists on the mail server. If it's yours, connect it with its password below.`, 409);
@@ -264,7 +264,7 @@ export async function send(m, { to, cc = '', subject = '', text = '', inReplyTo 
 }
 
 // ---- the sender card and message actions (Cobox design, Aletheia-6, 2026-11-13)
-/** Whose address is this? A Cohabi member's card if it's one of ours, else null. Addresses only, never mail. */
+/** Whose address is this? A Cohabitation member's card if it's one of ours, else null. Addresses only, never mail. */
 export function memberIdByAddress(address) {
   const a = String(address || '').toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').trim();
   for (const [id, acc] of Object.entries(load())) if (acc.address === a) return id;

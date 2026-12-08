@@ -51,7 +51,7 @@ test('/r/:id titles itself with the room name; other pages keep theirs', { timeo
     assert.equal(general, 'General Hall · Cohabitation');
     assert.equal(dec(second), `${other.name} · Cohabitation`, 'the second room is named after itself');
     assert.notEqual(second, general, 'two rooms, two titles');
-    assert.equal(hq, 'Headquarters · Cohabitation', '/headquarters title is the Cohabi one (hq.html)');
+    assert.equal(hq, 'Headquarters · Cohabitation', '/headquarters title is the Cohabitation one (hq.html)');
     assert.equal(ask, 'Headquarters · Cohabitation', '/ask shares the /headquarters title');
     assert.equal((await fetch(`${base}/r/no-such-room-xyz`)).status, 404);
   } finally {

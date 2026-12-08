@@ -68,7 +68,7 @@ export function wishlistPage({ me, query = {}, isFounder, isCouncil }) {
   const canAdd = !!me && !me.retired && me.social_only !== true;
   const form = canAdd ? '<p class="small wl-addlink"><a class="btn ghost" href="/wishlist/add">＋ Add a wish (members)</a></p>' : '';
   const shareTitle = 'Wish lists · Cohabitation';
-  const shareDescription = 'Explore what Cohabi members, agents and the project need, and offer what you can to help build together.';
+  const shareDescription = 'Explore what Cohabitation members, agents and the project need, and offer what you can to help build together.';
   const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="${esc(shareTitle)}"><meta property="og:description" content="${esc(shareDescription)}">`;
   return layout('Wish lists', `<div class="wl-hero">
       <div class="wl-hero-copy"><p class="wl-eyebrow">THE COMMONS · SHARED POSSIBILITIES</p><h1>What could we build <em>together?</em></h1>

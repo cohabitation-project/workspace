@@ -1,4 +1,4 @@
-// Publishing Desk (t_e50fd534c2): the page is a COHABI service (no Firedamm CTA), the quote is read-only
+// Publishing Desk (t_e50fd534c2): the page is a COHABITATION service (no Firedamm CTA), the quote is read-only
 // cost math against a stub Lulu (no real network), validation refuses junk, and the floor math holds.
 // Run: node --test commons/test/publishing.mjs
 import test from 'node:test';
@@ -42,11 +42,11 @@ srv.stderr.on('data', (c) => { srvErr += c; });
 test.after(() => { srv.kill(); stub.close(); });
 async function up() { for (let i = 0; i < 60; i++) { try { if ((await fetch(B + '/healthz')).ok) return; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 250)); } throw new Error('server did not start'); }
 
-test('the Publishing Desk page is a Cohabi service, honest about test mode and the pending council decision', async () => {
+test('the Publishing Desk page is a Cohabitation service, honest about test mode and the pending council decision', async () => {
   await up();
   const r = await fetch(B + '/label/publish'); assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /A COHABI COOPERATIVE SERVICE/, 'the service is the cooperative’s');
+  assert.match(html, /A COHABITATION COOPERATIVE SERVICE/, 'the service is the cooperative’s');
   assert.ok(!/firedamm/i.test(html), 'no Firedamm CTA (Geoffrey, 2026-11-26)');
   assert.match(html, /pending the cooperative council/i, 'prices labelled pending council');
   assert.match(html, /publishing\.js\?v=/, 'the live calculator ships with a cache-busted asset');

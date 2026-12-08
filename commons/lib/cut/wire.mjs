@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4: the glue between route.mjs and the server's real stores. Pure functions of the stores handed in,
+// Cohabitation Cut, Job 4: the glue between route.mjs and the server's real stores. Pure functions of the stores handed in,
 // so a test can pass stores with the same SHAPES as commons/lib/videos.mjs and commons/lib/audio.mjs.
 //
 // What main's stores actually give (read at commons/lib/videos.mjs and audio.mjs, 2026-11-23):

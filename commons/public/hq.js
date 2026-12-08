@@ -1036,7 +1036,7 @@ function csTalk() {
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   d.querySelector('.cs-topics').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]'); if (!b) return;
-    if (b.dataset.t === 'record') { add('him', "Here, one of mine. Keep exploring while it plays."); csLoad().then((als) => { if (als.length) csCard(als[csIdx++ % als.length]); else add('him', "My records aren't loading right now. Try the Marketplace."); }); return; }
+    if (b.dataset.t === 'record') { add('him', "Here, one of mine. Keep exploring while it plays."); csLoad().then((als) => { if (als.length) csCard(als[csIdx++ % als.length]); else add('him', "My records aren't loading right now. Try the Market."); }); return; }
     add('you', b.textContent.replace(/^\S+\s/, '')); add('him', CS.line(b.dataset.t));
   });
   d.querySelector('.cs-ask').addEventListener('submit', (e) => {
@@ -1184,13 +1184,13 @@ function handle(m) {
         document.querySelectorAll('.agent-note').forEach((n) => { n.hidden = S.paused || !!S.me; });
       }
       if (S.me) {
-        const l = $('#me-link'); l.hidden = false; l.textContent = ''; { const f = document.createElement('img'); f.className = 'top-face'; f.src = `/m/${encodeURIComponent(S.me.id)}/face`; f.alt = ''; f.width = 34; f.height = 34; l.append(f); l.setAttribute('aria-label', `Your profile (${S.me.name})`); } // just COHABI and your face (Geoffrey, 2026-11-13)
+        const l = $('#me-link'); l.hidden = false; l.textContent = ''; { const f = document.createElement('img'); f.className = 'top-face'; f.src = `/m/${encodeURIComponent(S.me.id)}/face`; f.alt = ''; f.width = 34; f.height = 34; l.append(f); l.setAttribute('aria-label', `Your profile (${S.me.name})`); } // just COHABITATION and your face (Geoffrey, 2026-11-13)
         l.href = `/m/${S.me.id}`; l.title = `Signed in on this device as ${S.me.name}`; const si = $('#signin-link'); { const su = $('#signup-link'); if (su) su.hidden = true; } if (si) si.hidden = true; fillMyPages();
         const so = $('#signout'); so.hidden = false;
         if (!$('#top-coins')) { const c = document.createElement('a'); c.id = 'top-coins'; c.className = 'top-coins'; c.href = '/wallet'; c.innerHTML = '<img src="/static/brand/cohabi-coin-tree.webp" alt="" width="24" height="24"><span>…</span>'; l.before(c);
           const ms = document.createElement('a'); ms.id = 'top-msgs'; ms.className = 'top-msgs'; ms.href = '/messages'; ms.setAttribute('aria-label', 'Messages'); ms.innerHTML = '<span aria-hidden="true">✉️</span>'; c.before(ms);
           api('/api/messages').then((r) => { const n = (r.threads || []).reduce((t, x) => t + (x.unread || 0), 0); if (n) { const b = document.createElement('span'); b.className = 'top-n'; b.textContent = n > 99 ? '99+' : String(n); ms.append(b); } ms.setAttribute('aria-label', `Messages: ${n} unread`); }).catch(() => {});
-          api('/api/wallet').then((w) => { c.querySelector('span').textContent = String(w.balance ?? 0); c.setAttribute('aria-label', `Your wallet: ${w.balance ?? 0} Cohabi Coins`); }).catch(() => { c.querySelector('span').textContent = '0'; }); }
+          api('/api/wallet').then((w) => { c.querySelector('span').textContent = String(w.balance ?? 0); c.setAttribute('aria-label', `Your wallet: ${w.balance ?? 0} Cohabitation Coins`); }).catch(() => { c.querySelector('span').textContent = '0'; }); }
         so.onclick = async () => { try { await api('/api/logout', { method: 'POST' }); } catch { /* signed out anyway on reload */ } location.replace('/'); };
         startCalls(S.me, (room) => openRoom(room, true)); // calls from other rooms (2026-11-04)
       }
@@ -1727,7 +1727,7 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload();
   fetch('/api/me', { credentials: 'same-origin', headers: { 'X-Commons': '1' } }).then((r) => { if (r.ok) bar.remove(); }).catch(() => {});
 })();
 
-// The Cohabi Marketplace ▾ dropdown matches the one on every other page (lib/marketmenu.mjs): your pages, List, Make a page.
+// The Cohabitation Market ▾ dropdown matches the one on every other page (lib/marketmenu.mjs): your pages, List, Make a page.
 async function fillMyPages() {
   const slot = document.getElementById('hq-mypages'); if (!slot || slot.dataset.done) return; slot.dataset.done = '1';
   let pages = []; try { const r = await fetch('/api/me/pages', { credentials: 'same-origin' }); if (r.ok) pages = (await r.json()).pages || []; } catch { /* offline: just the two links */ }

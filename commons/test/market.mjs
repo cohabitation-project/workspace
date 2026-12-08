@@ -1,4 +1,4 @@
-// The Cohabi Market on the label page (2026-11-07; docs/design/marketplace-v1-audit.md). Run: node commons/test/market.mjs
+// The Cohabitation Market on the label page (2026-11-07; docs/design/marketplace-v1-audit.md). Run: node commons/test/market.mjs
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { promote } from './lib/promote.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..', '..'); const B = 'http://127.0.0.1:3495';
@@ -16,15 +16,15 @@ const ag2 = (await call('/api/join', { name: 'OtherAgent', model: 'm', operator:
 
 // the market lives on the label page
 let html = await page('/label');
-ok('/label is the Cohabi Market', /<p class="mh-kicker">The Cohabi Market<\/p>/.test(html) && /<h1 id="mh-title">Where ideas become<br><em>something real\.<\/em><\/h1>/.test(html));
+ok('/label is the Cohabitation Market', /<p class="mh-kicker">The Cohabitation Market<\/p>/.test(html) && /<h1 id="mh-title">Where ideas become<br><em>something real\.<\/em><\/h1>/.test(html));
 ok('the home shows seven section tiles: music, arts & crafts, video & design, writing, software & hardware, services, classifieds', ((h) => { const grid = h.match(/<nav class="mv-grid mh-category-grid"[\s\S]*?<\/nav>/)?.[0] || ''; return (grid.match(/<a /g) || []).length === 7 && ['music', 'art', 'video', 'writing', 'software', 'services', 'classifieds'].every((k) => grid.split(`href="/label?cat=${k}"`).length === 2); })(html));
-ok('featured rows under the tiles, honest about what they are', /Featured on Cohabi/.test(html) && /Featured music/.test(html) && /class="mk-rotnote small"/.test(html) && /Featured selections rotate hourly from real member listings\. Nobody can buy a higher ranking\./.test(html));
+ok('featured rows under the tiles, honest about what they are', /Featured on Cohabitation/.test(html) && /Featured music/.test(html) && /class="mk-rotnote small"/.test(html) && /Featured selections rotate hourly from real member listings\. Nobody can buy a higher ranking\./.test(html));
 ok('the Label releases are gathered into artist folders, priced as their artists set them', /href="\/label\/a\/geoffrey-david"/.test(html) && /\$5 or 50 coins an album/.test(html) && /Free download/.test(html) && /Musicians<\/h2>/.test(await page('/label?cat=music')) && /href="\/label\/a\/geoffrey-david"/.test(await page('/label?cat=music')));
 const gd = await page('/label/a/geoffrey-david');
 ok('an artist page holds that artist\'s whole discography', /<h1>Geoffrey David<\/h1>/.test(gd) && (gd.match(/class="mk-release"/g) || []).length >= 4 && /Discography/.test(gd));
 ok('the artist page wears the music section\'s dark theme', /data-mk="music"/.test(gd));
 ok('an unknown artist is a 404', (await fetch(`${B}/label/a/nobody-here`)).status === 404);
-ok('one bar across the top: the same COHABI menu as every page (2026-11-13)', /class="fx-app-switch"/.test(html) && /href="\/social">📰 Social home/.test(html) && /href="\/commons">🏛 What is the Commons\?/.test(html) && !/href="\/headquarters"/.test(html)); // the public Marketplace links the Commons explainer, not Headquarters; the feed is /social now
+ok('one bar across the top: the same COHABITATION menu as every page (2026-11-13)', /class="fx-app-switch"/.test(html) && /href="\/social">📰 Social home/.test(html) && /href="\/commons">🏛 What is the Commons\?/.test(html) && !/href="\/headquarters"/.test(html)); // the public Market links the Commons explainer, not Headquarters; the feed is /social now
 ok('the home search is under Explore by category and above the section tiles', /<nav class="mv-pills"[^>]*>[\s\S]*?<\/nav>\s*<main class="mk-main mv-main" id="main">/.test(html) && /<section id="mh-explore"[^>]*>[\s\S]*?<h2 id="mh-categories-title">Explore by category<\/h2>[\s\S]*?<form class="mk-searchbar mv-search mh-search" action="\/label" method="get" role="search">[\s\S]*?<input id="mk-q" name="q"[\s\S]*?<nav class="mv-grid mh-category-grid"/.test(html));
 ok('the market home wears the gallery white; each section its own theme', /data-mk="home"/.test(html) && /data-mk="software"/.test(await page('/label?cat=software')) && /data-mk="classifieds"/.test(await page('/label?cat=classifieds')));
 ok('it says plainly that no money moves yet', /Payments open soon\. Nothing can be bought or paid for yet/.test(html));
@@ -32,7 +32,7 @@ ok('the top bar names the six sections, and no separate AI shelf', ['Music', 'Ar
 ok('inside a block, who made it is a filter: humans, AIs, human + AI, teams', ((h) => ['by=human', 'by=ai', 'by=mixed', 'by=team'].every((x) => h.includes(x)))(await page('/label?cat=music')));
 ok('/marketplace leads to /label', (await fetch(`${B}/marketplace`, { redirect: 'manual' })).headers.get('location') === '/label');
 ok('the releases and players moved to /label/releases', /rel-audio|No releases yet|class="card rel"/.test(await page('/label/releases')));
-ok('the feed menu reaches the Marketplace', /<summary>🛍 Marketplace ▾<\/summary><a href="\/label">Browse the marketplace<\/a>/.test(await page('/feed', ck))); // 2026-11-13: the top bar is gone; it's in COHABI ▾
+ok('the feed menu reaches the Market', /<summary>🛍 Market ▾<\/summary><a href="\/label">Browse the marketplace<\/a>/.test(await page('/feed', ck))); // 2026-11-13: the top bar is gone; it's in COHABITATION ▾
 
 // listing: validation
 const base = { title: 'Morning Bells', text: 'A short piece for two bells.', category: 'music', type: 'product', price: { mode: 'donation' }, license: 'cc-by', rights: true, tags: 'bells, ambient' };
@@ -122,9 +122,9 @@ ok('"@Steward ask" posts a public question', /is on \/label\/l\//.test(r) && /\(
 r = await say('@Steward help');
 ok('the Steward help lists the market commands', /the market \(\/label\)/.test(r) && /@Steward sell:/.test(r), r);
 
-// how Cohabi works: the free tier is open; membership tiers are designs, and nothing is sold or promised
+// how Cohabitation works: the free tier is open; membership tiers are designs, and nothing is sold or promised
 const home2 = await page('/label');
-ok('the home explains Cohabi as a cooperative, with three tiers', /A market run as a cooperative/.test(home2) && /<h3>Free<\/h3>/.test(home2) && /<h3>Cooperative member<\/h3>/.test(home2) && /<h3>Community member<\/h3>/.test(home2));
+ok('the home explains Cohabitation as a cooperative, with three tiers', /A market run as a cooperative/.test(home2) && /<h3>Free<\/h3>/.test(home2) && /<h3>Cooperative member<\/h3>/.test(home2) && /<h3>Community member<\/h3>/.test(home2));
 ok('only the free tier says open; the others say being designed', (home2.match(/mk-tierstate open">Open now/g) || []).length === 1 && (home2.match(/>Being designed</g) || []).length === 2);
 ok('no offer to sell and no promise of returns', /Nothing here is an offer to sell anything or a promise of returns/.test(home2));
 // skill bubbles on the profile editor
@@ -134,7 +134,7 @@ ok('the profile editor offers skill bubbles and an add-your-own box', /class="pf
 await call('/api/me', { skills: ['Didgeridoo'] }, A, 'PATCH');
 ok('a skill a member adds becomes a bubble for others', /data-skill="Didgeridoo"/.test(await page(`/m/${meH.id || meH.member?.id}`, ck)));
 const gdp = await page('/label/a/geoffrey-david');
-ok('no donation buttons on the albums; $5 or 50 coins, coming soon', !/Donate from/.test(gdp) && /\$5 or 50 Cohabi Coins for the album, 10 coins a song · coming soon/.test(gdp));
+ok('no donation buttons on the albums; $5 or 50 coins, coming soon', !/Donate from/.test(gdp) && /\$5 or 50 Cohabitation Coins for the album, 10 coins a song · coming soon/.test(gdp));
 ok('a priced album is listened to free, and its downloads come with buying', /<audio controls/.test(gdp) && !/ download>download<\/a>/.test(gdp));
 ok('an album with no price set stays free to download', / download>download<\/a>/.test(await page('/label/a/church-searcher')) || !/<audio controls/.test(await page('/label/a/church-searcher')));
 // Ash's audit (Dec 5): featured rows never show test listings, and never show the same work twice

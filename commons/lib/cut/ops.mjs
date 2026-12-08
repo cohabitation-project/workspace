@@ -1,4 +1,4 @@
-// Cohabi Cut timeline port, part 3: split, ripple, snapping.
+// Cohabitation Cut timeline port, part 3: split, ripple, snapping.
 // Split and ripple are ported from OpenCut classic (MIT) at
 // cf5e79e919144200294fb9fed22a222592a0aeea:
 //   src/commands/timeline/element/split-elements.ts, src/ripple/{apply,diff,shift}.ts.

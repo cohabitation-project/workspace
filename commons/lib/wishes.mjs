@@ -62,7 +62,7 @@ export function visible(w, viewer) {
 function checkLink(raw) {
   const s = clip(raw, 500); if (!s) return null;
   const m = s.match(/^\/label\/l\/(l_[a-z0-9]+)$/i);
-  if (m) { const l = hooks.listing(m[1]); if (!l) fail(400, 'link: no such market listing'); return { href: s, host: 'the Cohabi Market', title: l.title }; }
+  if (m) { const l = hooks.listing(m[1]); if (!l) fail(400, 'link: no such market listing'); return { href: s, host: 'the Cohabitation Market', title: l.title }; }
   let u; try { u = new URL(s); } catch { fail(400, 'link: a full https:// address, or a market listing like /label/l/l_…'); }
   if (u.protocol !== 'https:') fail(400, 'link: https only');
   return { href: u.href, host: u.hostname.replace(/^www\./, '') };

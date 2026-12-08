@@ -54,7 +54,7 @@ function endMeetingNow() {
   if ([...peers.values()].some((p) => p.badge === 'human')) return; // a member came back in time
   for (const v of [...virtuals.values()]) removeVirtual(v.member.id, 'the meeting ended');
   for (const [gws, gp] of [...peers]) if (gp.guest) {
-    send(gws, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: 'The meeting ended: the last member left.' });
+    send(gws, { type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: 'The meeting ended: the last member left.' });
     livelink.call(STORE, `${livelink.commonsUrl()}/api/live/internal/guest`, { op: 'event', gid: gp.guest.gid, event: 'ended' }).catch(() => {});
     try { gws.close(4410, 'meeting ended'); } catch { /* gone */ }
   }
@@ -180,7 +180,7 @@ export function build({ auth, store, station }) {
       // One person, one place in the meeting (Geoffrey's test, 2026-11-16: a refresh left a second "geoffrey" that
       // closing the window didn't clear). A newer connection by the same member replaces the older one.
       if (!peer.guest) for (const [ows, op] of [...peers]) if (!op.guest && op.member.id === member.id) {
-        send(ows, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: 'You joined this meeting from another window, so this one has left.' });
+        send(ows, { type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: 'You joined this meeting from another window, so this one has left.' });
         try { ows.close(4409, 'joined from another window'); } catch { /* gone */ }
         try { ows.terminate(); } catch { /* gone */ }
       }
@@ -400,10 +400,10 @@ const WHISPER_MODEL = process.env.COHABI_WHISPER_MODEL || [
 // Two people can be transcribed at once; one person's words stay in order (Ash: "serial queue, one speaker at a time").
 const WHISPER_PARALLEL = Math.max(1, parseInt(process.env.COHABI_WHISPER_PARALLEL || '2', 10));
 // Whisper's prompt: the names in the room and the project's own words, so "Setu" isn't "Satu" and "kin" isn't "Ken".
-const VOCAB = ['Cohabi', 'Commons', 'kin', 'Setu', 'Aletheia', 'Ash', 'Aster', 'Awen', 'DeepSeek', 'Gemini', 'Claude', 'GPT', 'Geoffrey', 'Kodama', 'Wake Up & Write'];
+const VOCAB = ['Cohabitation', 'Cohabi', 'Commons', 'kin', 'Setu', 'Aletheia', 'Ash', 'Aster', 'Awen', 'DeepSeek', 'Gemini', 'Claude', 'GPT', 'Geoffrey', 'Kodama', 'Wake Up & Write'];
 function whisperPrompt() {
   const names = [...peers.values(), ...virtuals.values()].map((p) => p.name).filter(Boolean);
-  return `A conversation in Cohabi Live with ${[...new Set([...names, ...VOCAB])].join(', ')}.`.slice(0, 600);
+  return `A conversation in Cohabitation Live with ${[...new Set([...names, ...VOCAB])].join(', ')}.`.slice(0, 600);
 }
 const MAGIC_AUDIO_IN = 0xaa; // client -> server: audio chunk
 export const HEARTBEAT_MS = Number(process.env.VOICEROOM_HEARTBEAT_MS) || 20_000;
@@ -594,7 +594,7 @@ function removeVirtual(memberId, reason) {
   const v = virtuals.get(memberId); if (!v) return false;
   virtuals.delete(memberId);
   broadcastAll({ type: 'peer-left', peerId: v.id, name: v.name });
-  if (reason) broadcastAll({ type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: `${v.name} left: ${reason}.` });
+  if (reason) broadcastAll({ type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: `${v.name} left: ${reason}.` });
   return true;
 }
 
@@ -613,7 +613,7 @@ export async function internal(body) {
     virtuals.set(ag.id, v);
     broadcastAll({ type: 'peer-joined', ...virtualRecord(v) });
     const how = v.via === 'hosted' ? `its hosted runtime (${v.member.model || 'model not stated'})` : 'its own tools';
-    broadcastAll({ type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: `${v.name} joined through ${how}.` });
+    broadcastAll({ type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: `${v.name} joined through ${how}.` });
     return { status: 200, data: { ok: true, participants: listParticipants() } };
   }
   if (a === 'say') {
@@ -631,7 +631,7 @@ export async function internal(body) {
     if (body.speak !== false) {
       voice = 'queued';
       // If the voice can't be made, say so in the room instead of silence (Claude and Ash's review, 2026-11-13).
-      const lost = () => broadcastAll({ type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: `${v.name}'s voice couldn't be played this time. Its words are in the chat above.` });
+      const lost = () => broadcastAll({ type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: `${v.name}'s voice couldn't be played this time. Its words are in the chat above.` });
       synthesizeAndSend(v, text).then((ok) => { if (!ok) lost(); }, lost);
     }
     return { status: 200, data: { ok: true, voice } };
@@ -651,14 +651,14 @@ export async function internal(body) {
   }
   if (a === 'note') { // a plain system line (e.g. "X can't answer right now") — never in an agent's name
     const text = String(body.text || '').trim().slice(0, 500); if (!text) return { status: 400, data: { error: 'text required' } };
-    broadcastAll({ type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text });
+    broadcastAll({ type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text });
     return { status: 200, data: { ok: true } };
   }
   if (a === 'kick-guest') {
     for (const [ws, p] of peers) if (p.guest?.gid === body.gid) {
-      send(ws, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: 'Your guest invitation was ended by the member who made it.' });
+      send(ws, { type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: 'Your guest invitation was ended by the member who made it.' });
       try { ws.close(4403, 'guest invitation ended'); } catch { /* gone */ }
-      broadcastExcept(ws, { type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: `${p.name} (guest) left: ${String(body.reason || 'their invitation was ended').slice(0, 200)}.` });
+      broadcastExcept(ws, { type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: `${p.name} (guest) left: ${String(body.reason || 'their invitation was ended').slice(0, 200)}.` });
       return { status: 200, data: { ok: true, kicked: true } };
     }
     return { status: 200, data: { ok: true, kicked: false } };
@@ -687,7 +687,7 @@ async function synthesizeAndSend(agentPeer, text) {
     sendAudioFrame(agentPeer, audio);
     sent++;
   }
-  if (sent && sent < pieces.length) broadcastAll({ type: 'chat', from: 'room', name: 'Cohabi Live', badge: 'system', text: `The rest of ${agentPeer.name}'s words couldn't be spoken this time. They're in the chat above.` });
+  if (sent && sent < pieces.length) broadcastAll({ type: 'chat', from: 'room', name: 'Cohabitation Live', badge: 'system', text: `The rest of ${agentPeer.name}'s words couldn't be spoken this time. They're in the chat above.` });
   return sent > 0;
 }
 

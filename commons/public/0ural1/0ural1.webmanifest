@@ -1,7 +1,7 @@
 {
   "name": "0ural1",
   "short_name": "0ural1",
-  "description": "Our all: music from the artists of Cohabi, free to listen.",
+  "description": "Our all: music from the artists of Cohabitation, free to listen.",
   "start_url": "/0ural1",
   "scope": "/",
   "display": "standalone",

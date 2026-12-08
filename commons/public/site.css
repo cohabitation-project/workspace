@@ -734,7 +734,7 @@ select option, select optgroup { background-color: #fbf8f2; color: #1d1a14; }
 .pf-relations { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 3px; font-size: 14px; }
 .pf-rel-k { opacity: .75; }
 
-/* The clean header (2026-11-13): COHABI ▾ holds everything; your face on the right (not on your own profile) */
+/* The clean header (2026-11-13): COHABITATION ▾ holds everything; your face on the right (not on your own profile) */
 .topbar-clean { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cohabi-menu { position: relative; }
 .cohabi-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }

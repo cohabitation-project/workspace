@@ -1,4 +1,4 @@
-// Cohabi Cut Job 3 follow-up: wrap long Words captions so they stay inside the frame.
+// Cohabitation Cut Job 3 follow-up: wrap long Words captions so they stay inside the frame.
 // ffmpeg drawtext never wraps: on 2026-11-21 an 8-word caption's bright pixels reached x=534 of 540.
 // This module splits a caption into lines BEFORE ffmpeg, one drawtext per line, so the registry stays
 // the only drawtext serializer and never has to accept a line break inside a value.

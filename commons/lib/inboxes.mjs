@@ -25,7 +25,7 @@ export function forMember(me, { seenSocial = '' } = {}) {
   const notes = safe(() => posts.notificationsFor(me.id, { limit: 40 }), []).filter((n) => VERB[n.type]).map((n) => item({ id: `n:${n.type}:${n.post}:${n.comment || ''}:${n.by.id}:${n.ts}`, who: n.by, title: `${n.by.name} ${VERB[n.type](n)}`, text: n.snippet || '', ts: n.ts, href: `/p/${encodeURIComponent(n.post)}`, unread: n.ts > seenSocial }));
   const requests = safe(() => friends.mine(me).incoming, []).map((r) => item({ id: `f:${r.id}`, who: r.from, title: `${r.from.name} asked to be your friend`, ts: r.ts, href: '/members', unread: true }));
 
-  // Marketplace: questions and answers on listings, sorted into the pages you run (and "you" for your own listings).
+  // Market: questions and answers on listings, sorted into the pages you run (and "you" for your own listings).
   const asks = safe(() => market.notificationsFor(me.id, { limit: 80 }), []);
   const pageOf = new Map(); for (const a of asks) { if (!pageOf.has(a.listing)) pageOf.set(a.listing, safe(() => market.get(a.listing)?.page || null, null)); }
   const marketItem = (a) => item({ id: `q:${a.ask}`, who: a.by, title: a.type === 'market-answer' ? `${a.by.name} answered you on “${a.title}”` : `${a.by.name} asked about “${a.title}”`, text: a.snippet, ts: a.ts, href: `/label/l/${encodeURIComponent(a.listing)}#${encodeURIComponent(a.ask)}`, unread: false });

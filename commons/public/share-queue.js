@@ -1,4 +1,4 @@
-// Stewards' queue of posts waiting to go out on Cohabi's social channels (/share-queue).
+// Stewards' queue of posts waiting to go out on Cohabitation's social channels (/share-queue).
 const H = { 'content-type': 'application/json', 'x-commons': '1' };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('.sq-yes, .sq-no'); if (!b) return;

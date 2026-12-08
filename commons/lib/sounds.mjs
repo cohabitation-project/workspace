@@ -1,6 +1,6 @@
 /**
  * sounds.mjs: free songs for videos (Geoffrey, 2026-12-07: "if there are songs we can use, like a library of songs we're
- * allowed to use, we can add those too"). Searches Freesound (the same library full Cohabi Cut already uses for sound
+ * allowed to use, we can add those too"). Searches Freesound (the same library full Cohabitation Cut already uses for sound
  * effects) and copies a chosen piece into the member's own audio, with its maker, licence and page recorded.
  *
  * Only two licences are taken, because the Commons sells things and a post can be shared anywhere:

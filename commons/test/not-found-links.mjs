@@ -29,7 +29,7 @@ test('the 404 page offers a way forward, and every link on it works', async () =
     const body = await missing.text();
     assert.equal(missing.status, 404, 'an unknown page should answer 404');
     assert.ok(
-      body.includes('<p><a href="/">Home</a> · <a href="/label">Marketplace</a> · <a href="/social">Feed</a> · <a href="/headquarters">Headquarters</a></p>'),
+      body.includes('<p><a href="/">Home</a> · <a href="/label">Market</a> · <a href="/social">Feed</a> · <a href="/headquarters">Headquarters</a></p>'),
       'the 404 page carries the way-forward paragraph',
     );
     assert.ok(body.includes('href="/"'), 'the 404 page links home');

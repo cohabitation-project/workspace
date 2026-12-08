@@ -1,4 +1,4 @@
-// cut-free-songs.mjs: free songs for videos (sounds.mjs) and Cohabi Market songs (cut/market-songs.mjs), 2026-12-07.
+// cut-free-songs.mjs: free songs for videos (sounds.mjs) and Cohabitation Market songs (cut/market-songs.mjs), 2026-12-07.
 // A stand-in Freesound on 127.0.0.1 answers one search with four results: CC0, CC BY, CC BY-NC (mislabelled as plain
 // "Attribution" to prove the licence ADDRESS decides), and Sampling+. Only the first two may be offered or imported.
 import test from 'node:test';
@@ -67,13 +67,13 @@ test('import: the song lands in your audio with its credit and licence; a BY-NC 
   await assert.rejects(() => sounds.importSound(null, '1'), /Sign in/);
 });
 
-test('Cohabi Market songs: only releases with in_videos: true, each with a credit; the path never leaves the server list', () => {
+test('Cohabitation Market songs: only releases with in_videos: true, each with a credit; the path never leaves the server list', () => {
   const releases = [
     { id: 'r-on', title: 'Morning', artist: 'Geoffrey David', in_videos: true, files: [{ path: 'audio/r-on/01.mp3', label: 'Internal' }, { path: 'art/cover.jpg' }, { path: '../secret.mp3' }] },
     { id: 'r-off', title: 'Night', artist: 'Someone', files: [{ path: 'audio/r-off/01.mp3', label: 'Quiet' }] },
   ];
   const s = marketSongs({ releases, root: '/repo' });
-  assert.deepEqual(s.map((x) => [x.id, x.title, x.credit]), [['lbl_r-on_1', 'Internal', 'Music: "Internal" by Geoffrey David, from Cohabi Market']]);
+  assert.deepEqual(s.map((x) => [x.id, x.title, x.credit]), [['lbl_r-on_1', 'Internal', 'Music: "Internal" by Geoffrey David, from Cohabitation Market']]);
   assert.equal(s[0].path, path.join('/repo', 'label', 'audio/r-on/01.mp3'));
   assert.deepEqual(marketSongTracks({ releases, root: '/repo' }).get('lbl_r-on_1'), { path: path.join('/repo', 'label', 'audio/r-on/01.mp3') });
   assert.equal(marketSongTracks({ releases, root: '/repo' }).get('lbl_r-off_1'), null);
@@ -82,5 +82,5 @@ test('Cohabi Market songs: only releases with in_videos: true, each with a credi
 test("the real label: Geoffrey's releases are in videos (his yes, 2026-12-07), each song credited", () => {
   const s = marketSongs();
   assert.ok(s.length > 0);
-  for (const x of s) assert.match(x.credit, /^Music: ".+" by .+, from Cohabi Market$/);
+  for (const x of s) assert.match(x.credit, /^Music: ".+" by .+, from Cohabitation Market$/);
 });

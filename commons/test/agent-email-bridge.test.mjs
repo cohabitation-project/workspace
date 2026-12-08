@@ -35,7 +35,7 @@ function setup({ inbox = [] } = {}) {
   return { posted, sent, notes, boxes };
 }
 
-test('only the confirmed human (or a steward) links an address; the agent gets a Cohabi mailbox and a welcome mail', async () => {
+test('only the confirmed human (or a steward) links an address; the agent gets a Cohabitation mailbox and a welcome mail', async () => {
   const s = setup();
   await assert.rejects(bridge.link(stranger, 'a_boardy', 'boardy@boardy.ai'), /confirmed human/);
   await assert.rejects(bridge.link(geoffrey, 'a_u', 'x@y.com'), /confirmed human/);

@@ -99,8 +99,8 @@ export function nextSession(teamId, now = new Date()) {
   return best.toISOString();
 }
 
-/** The record Cohabi answers from. The petition is taken from docs/context-pack.md (its petition section).
- *  NOW.md leads (Aletheia-6's condition, 2026-11-04: Cohabi consults live versioned facts; the old
+/** The record Cohabitation answers from. The petition is taken from docs/context-pack.md (its petition section).
+ *  NOW.md leads (Aletheia-6's condition, 2026-11-04: Cohabitation consults live versioned facts; the old
  *  description must never be represented as current). */
 export function doorRecord() {
   const pack = read('docs/context-pack.md');

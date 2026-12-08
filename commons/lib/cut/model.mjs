@@ -1,4 +1,4 @@
-// Cohabi Cut timeline port, part 2: model, factories, scenes, update pipeline, trim.
+// Cohabitation Cut timeline port, part 2: model, factories, scenes, update pipeline, trim.
 // Source: OpenCut classic (MIT) at cf5e79e919144200294fb9fed22a222592a0aeea, apps/web/src/timeline/.
 // Track types in classic: "video" | "text" | "audio" | "graphic" | "effect"
 // (Ash's step-0 note said media|text|audio|overlay; the code says otherwise).

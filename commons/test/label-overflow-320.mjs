@@ -1,4 +1,4 @@
-// /label (the Marketplace's music page) must not create horizontal document overflow on a 320 px phone viewport (Claude, round 79).
+// /label (the Market's music page) must not create horizontal document overflow on a 320 px phone viewport (Claude, round 79).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

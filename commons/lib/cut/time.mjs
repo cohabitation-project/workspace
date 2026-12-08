@@ -1,4 +1,4 @@
-// Cohabi Cut timeline port, part 1: integer media time + scale + retime math.
+// Cohabitation Cut timeline port, part 1: integer media time + scale + retime math.
 // Ported from OpenCut classic (MIT), pinned commit cf5e79e919144200294fb9fed22a222592a0aeea.
 // Reimplements the WASM MediaTime layer in plain JS. No React, no DOM.
 

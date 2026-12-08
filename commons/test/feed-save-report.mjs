@@ -1,4 +1,4 @@
-// Cohabi Feed: save, report, and the watch screen's new buttons (Ash's design c_mwi1g9ep04e92c10 §1, 2026-11-16).
+// The Feed: save, report, and the watch screen's new buttons (Ash's design c_mwi1g9ep04e92c10 §1, 2026-11-16).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';

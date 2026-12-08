@@ -1,5 +1,5 @@
-// 0ural1, Cohabi's music app (began as Cohabi Stream v0, 2026-11-25): a public page that plays only music its artists
-// already share on Cohabi's artist pages, with the player at the top, its own install manifest, and no inline script.
+// 0ural1, Cohabitation's music app (began as Cohabitation Stream v0, 2026-11-25): a public page that plays only music its artists
+// already share on Cohabitation's artist pages, with the player at the top, its own install manifest, and no inline script.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -10,7 +10,7 @@ import { catalog } from '../lib/streampage.mjs';
 test('the catalog is the label\'s published tracks, each with a playable address and its source', () => {
   const c = catalog();
   assert.ok(c.length > 0, 'the label has releases');
-  for (const r of c) { assert.equal(r.source, 'Cohabi Marketplace Artist'); for (const t of r.tracks) { assert.match(t.url, /^\/label\/files\//); assert.match(t.type, /^audio\//); } }
+  for (const r of c) { assert.equal(r.source, 'Cohabitation Market Artist'); for (const t of r.tracks) { assert.match(t.url, /^\/label\/files\//); assert.match(t.type, /^audio\//); } }
 });
 
 test('/0ural1 (and the old /stream) answer signed out, the player comes first, and a track plays as audio', async () => {

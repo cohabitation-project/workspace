@@ -4,7 +4,7 @@
 */
 body.fx-page.coop-page{--gold:#ffc15a;background:#101a2b;color:#f8f3eb;margin:0;overflow-x:clip;font:14px/1.42 Arial,Helvetica,sans-serif;color-scheme:dark}
 .co-page a{color:inherit}
-/* The shared Cohabi header and bottom bar, in this page's night colours. Their menus and panels keep the site's light
+/* The shared Cohabitation header and bottom bar, in this page's night colours. Their menus and panels keep the site's light
    panels so text stays readable (the Cobox dropdown lesson, 2026-11-14). */
 .coop-page .fx-top,.coop-page .fx-bottom{--bg:#0b1323;--ink:#f8f3eb;--muted:#cfc8d2;--soft:#ffffff14;--line:#ffffff24;color:#f8f3eb}
 .coop-page .fx-app-menu,.coop-page .notify-sheet{--ink:#1f1a2b;--muted:#5b5466;--line:#ddd3e6;color:#1f1a2b}

@@ -1,4 +1,4 @@
-/* 0ural1 — Cohabi's music app. Dark room, teal light, warm parchment text, the Cohabi spectrum line under the player.
+/* 0ural1 — Cohabitation's music app. Dark room, teal light, warm parchment text, the Cohabitation spectrum line under the player.
    Layout after the Aurral reference Geoffrey chose: player on top, sidebar on desktop, tabs on a phone. */
 :root{--bg:#0b1416;--bg2:#111e21;--card:#16272b;--card2:#1c3237;--line:#ffffff14;--tx:#f4efe2;--mut:#b9b2a3;--dim:#857f73;--ac:#2bb8a6;--ac2:#7fdccf;--warm:#f2a65a;--r:14px;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}body.ou{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip}
@@ -7,7 +7,7 @@ a{color:inherit}button{font:inherit;color:inherit}img{display:block}
 .ou-skip{position:absolute;left:-999px}.ou-skip:focus{left:8px;top:8px;z-index:99;background:var(--ac);color:#062626;padding:8px 12px;border-radius:8px}
 :focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 
-/* top: brand, search, back to Cohabi */
+/* top: brand, search, back to Cohabitation */
 .ou-top{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#081012}
 .ou-brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;flex:none}
 .ou-logo{font-weight:800;font-size:24px;letter-spacing:-.02em}.ou-logo b{color:var(--ac);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}

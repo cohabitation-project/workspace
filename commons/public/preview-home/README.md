@@ -1,4 +1,4 @@
-# Cohabi social-first homepage — implementation handoff
+# Cohabitation social-first homepage — implementation handoff
 
 This is a working responsive static homepage prototype, **not deployed** and **not integrated with the production API**. It uses cropped concept art derived from the two approved mockups, with real HTML text, responsive CSS, and safe JavaScript rendering hooks. The visual result approximates the mockup but is not a pixel-identical recreation of the original painted composite.
 
@@ -20,7 +20,7 @@ From this directory run `python3 -m http.server 8080`, then visit `http://localh
 
 Implemented: desktop/mobile responsive page, functional menu, real navigable anchors, page sections, semantic text, skip link, focus states, reduced motion support, live-data render hooks, no fake listings/posts, original concept-based artwork crops.
 
-Not implemented: login/signup backend, live feeds, marketplace commerce, wallet, coin accounting, actual governance, application workflow, persistent world, or production deployment. Those must remain with existing Cohabi services and be separately validated.
+Not implemented: login/signup backend, live feeds, marketplace commerce, wallet, coin accounting, actual governance, application workflow, persistent world, or production deployment. Those must remain with existing Cohabitation services and be separately validated.
 
 ## Ownership copy
 
