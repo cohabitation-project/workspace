@@ -57,9 +57,11 @@ test('/api/merch/listings: no file a browser runs posts to it', () => {
   for (const file of walk('commons/public')) {
     const src = fs.readFileSync(file, 'utf8');
     // Stronger than the job asks: the client surface touches no /api/merch/* endpoint at all.
-    // The three image routes are rendered into markup by commons/lib/merchsets.mjs, not fetched from here.
+    // The three image routes (art, template, product-image) are pictures, not calls: a page may show one (2026-12-07,
+    // #418 shows the cover crop /api/merch/art/<listing>/<turn>?cover=…). Anything else under /api/merch is refused.
     for (const line of codeLines(src)) {
-      if (line.includes('/api/merch')) offenders.push(`${relOf(file)}: ${line.trim().slice(0, 120)}`);
+      const rest = line.replace(/\/api\/merch\/(art|template|product-image)\//g, '');
+      if (rest.includes('/api/merch')) offenders.push(`${relOf(file)}: ${line.trim().slice(0, 120)}`);
     }
   }
   assert.deepEqual(offenders, [], `commons/public must not call /api/merch/* (found ${offenders.length})`);
