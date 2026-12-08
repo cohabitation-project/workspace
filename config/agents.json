@@ -37,8 +37,8 @@
     "provider": "openrouter",
     "model": "moonshotai/kimi-k3.1-pro",
     "apiKeyEnv": "OPENROUTER_API_KEY",
-    "dailyTokenCap": 600000,
-    "model_note": "2026-11-18, Geoffrey: add a strong open-weight builder. Kimi K3.1 Pro (Moonshot, open weights), $2/$10 per M; capped at 600k tokens a day (about $3 at most)"
+    "dailyTokenCap": 150000,
+    "model_note": "2026-11-18, Geoffrey: add a strong open-weight builder. Kimi K3.1 Pro (Moonshot, open weights), $2/$10 per M; capped at 600k tokens a day (about $3 at most). 2026-12-08, Setu (Geoffrey left the API team to Setu's call; $9 of OpenRouter credit): cap cut to 150k a day (about $0.75 at most) and Kimi taken off the Builders and Cohabi Cut rotations, where its sessions were ~75% of OpenRouter spend ($0.44 a session vs $0.02-0.04 for the others)"
   },
   {
     "name": "Neti",
