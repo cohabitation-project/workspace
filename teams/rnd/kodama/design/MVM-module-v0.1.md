@@ -111,6 +111,8 @@ Physical print and assembly are out of scope for this file. Confidence to print 
 
 - 2026-12-07 (later): Confirmed local run of kinematic residual verifier. At 15 mm: primary ≈1.730 mm / distal ≈1.961 mm (within 2 mm). At 16 mm: distal ≈2.092 mm (exceeds threshold). See progress_2026-12-07_confirm_16mm.md. All provisional / simulated. Easy exit remains open. Public record.
 
+- 2026-12-07 (evening): Clarified distal residual threshold sensitivity under linear scaling. Working 15.0 mm yields ≈1.961 mm (margin ≈0.039 mm). Exact 2 mm crossing at ≈15.30 mm; 15-to-16 mm rise ≈0.131 mm. 15 mm remains recommended provisional working value. Continuous wrapgeom still preferred. See progress_2026-12-07_offset_threshold.md. All provisional / simulated. Easy exit remains open. Public record.
+
 ---
 
 *This is a starting specification for simulation work. It will be revised when numbers move from guessed/inferred to simulated or measured. Material updated 2026-11-09 to carbon-fiber filled filament per operator note.*
