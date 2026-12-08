@@ -15,6 +15,10 @@ const send = async (url, method = 'GET', body) => {
 };
 const money = (n) => `$${Number(n).toFixed(2)}`;
 let D = null; let sel = null; let st = null; let poll = null; let dirty = false; let note = ''; let advanced = false;
+const mockupSeen = new Map(); let refreshing = false;
+const mockupKey = (product, option) => JSON.stringify([product,option]);
+function trackMockups(){for(const p of D?.products || []) for(const o of p.current?.options || []) {const key=mockupKey(p.product,o.name);if(o.making){if(!mockupSeen.has(key))mockupSeen.set(key,Date.now());}else mockupSeen.delete(key);}}
+function tickMockupClock(){for(const node of app.querySelectorAll('[data-mockup-since]')) {const seconds=Math.max(0,Math.floor((Date.now()-Number(node.dataset.mockupSince))/1000));node.textContent='Observed wait: '+Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';}}
 
 // ------------------------------------------------------------------ the same rules the server enforces
 const isColors = (p) => p.kind === 'colors';
@@ -126,6 +130,7 @@ function pick(key, force) {
   render();
 }
 function render() {
+  trackMockups();
   const p = D.products.find((x) => x.product === sel);
   const live = D.products.filter((q) => q.current?.status === 'approved').length;
   const header = el('header', { class: 'cz-head' },
@@ -191,7 +196,7 @@ function editor(p) {
     if (hung) { const a = (st.rot * Math.PI) / 180; [dx, dy] = [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
     st.x = drag.fw > 1 ? Math.min(1, Math.max(0, drag.sx + dx / drag.fw)) : 0.5; st.y = drag.fh > 1 ? Math.min(1, Math.max(0, drag.sy + dy / drag.fh)) : 0.5; dirty = true; place(); });
   art.addEventListener('pointerup', () => { drag = null; });
-  centre.append(el('div', { class: 'cz-stagewrap' }, stageWrap, el('p', { class: 'cz-cap', text: isColors(p) ? `Design preview · ${p.title} · ${st.view} · ${p.placement} print area` : `Design preview · ${p.title} · ${st.view}${hung ? ' · hangs landscape' : ''}` })), hint);
+  centre.append(el('div', { class: 'cz-stagewrap' }, stageWrap, el('p', { class: 'cz-cap', text: isColors(p) ? `Design preview · ${p.title} · ${st.view} · ${p.print_areas?.[p.placement]?.label || (/all.over|sublimat/i.test(p.title) && /shirt|tee/i.test(p.title) && p.placement === 'default' ? 'Front' : p.placement)} print area` : `Design preview · ${p.title} · ${st.view}${hung ? ' · hangs landscape' : ''}` })), hint);
   // ---- art placement card
   const slider = (label, key, min = 0, max = 100) => { const r = el('input', { type: 'range', min: String(min), max: String(max), 'aria-label': label }); const n = el('input', { type: 'number', min: String(min), max: String(max), 'aria-label': `${label} exact` });
     r.disabled = n.disabled = st.cover && key === 'scale';
@@ -264,9 +269,10 @@ function editor(p) {
   const photo = el('div', { class: 'cz-card cz-photo' }, el('h3', { text: `Printful mockup · ${p.title} · ${st.view}` }));
   if (dirty) photo.append(el('p', { class: 'cz-muted', text: 'Save your changes, then generate a Printful mockup to inspect the supported print placement before approval.' }));
   else if (cv?.photo) photo.append(el('a', { href: cv.photo, target: '_blank', rel: 'noopener' }, el('img', { src: cv.photo, alt: `Printful mockup: ${p.title}, ${st.view}` })), el('p', { class: 'cz-muted', text: 'Review this generated Printful mockup against your intended design before approving.' }));
-  else if (cv?.making) photo.append(el('p', { class: 'cz-muted', text: `Printful is making it… about 30 seconds per photo. It appears here.` }));
+  else if (cv?.making) photo.append(el('p', { class: 'cz-muted', text: 'Printful is making it. This can take 1–3 minutes. You can leave; it will be here when you come back.' }), el('p', {class:'cz-muted', 'data-mockup-since':String(mockupSeen.get(mockupKey(p.product,st.view)) || Date.now()), text:'Checking progress…'}));
   else if (cv?.error) photo.append(el('p', { class: 'cz-warn', text: `The photo didn't come through: ${cv.error}. Try again.` }));
   else photo.append(el('p', { class: 'cz-muted', text: 'No mockup yet. Select your design, save the draft, and generate a Printful mockup before approving.' }));
+  if (dirty && cv?.making) photo.append(el('p',{class:'cz-muted',text:'A mockup for your saved design is still being made. Your unsaved edits are separate.'}),el('p',{class:'cz-muted','data-mockup-since':String(mockupSeen.get(mockupKey(p.product,st.view)) || Date.now()),text:'Checking progress…'}));
   side.append(photo);
   if (cur) side.append(el('details', { class: 'cz-more' }, el('summary', { text: 'More' }), act('Remove this product from my listing', 'danger', async () => { await send(`/api/market/listings/${LID}/merch/${sel}`, 'DELETE'); p.current = null; say('Removed.'); render(); })));
   place();
@@ -280,8 +286,10 @@ async function refresh() {
 function startPoll() {
   clearInterval(poll);
   poll = setInterval(async () => {
-    if (dirty || !D?.products.some((p) => p.current?.options.some((o) => o.making))) return;
-    try { await refresh(); render(); } catch { /* try again next time */ }
+    if (refreshing || !D?.products.some((p) => p.current?.options.some((o) => o.making))) return;
+    refreshing = true;
+    try { await refresh(); trackMockups(); if (!dirty) render(); else { for(const n of app.querySelectorAll('[data-mockup-since]')) { const p=D.products.find(x=>x.product===sel); if(!p?.current?.options.find(o=>o.name===st.view)?.making) {n.removeAttribute('data-mockup-since');n.textContent='Saved mockup job finished. Save or discard your edits to review its result.';} } } } catch { /* try again next time */ } finally { refreshing = false; }
   }, 5000);
+  setInterval(tickMockupClock, 1000);
 }
 if (app && LID) { load().then(startPoll); window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } }); }
