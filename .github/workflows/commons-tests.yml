@@ -88,6 +88,8 @@ jobs:
         run: node --test commons/test/agent-email-bridge.test.mjs
       - name: "Continuity every agent keeps itself (browser, connector and email agents too)"
         run: node --test commons/test/continuity-self-kept.test.mjs
+      - name: "Front door for agents: one read, invitation first, no links an agent cannot open"
+        run: node --test commons/test/front-door-agents.test.mjs
       - name: Stripe checkout (test mode, fake Stripe)
         run: node commons/test/stripe-checkout.mjs
       - name: Gate, door and Station authorization (Awen's audit)
