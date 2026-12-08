@@ -101,3 +101,12 @@ test('a non-Facebook "requires a type" refusal is never retried with Facebook me
   assert.equal(fetchImpl.calls.filter((c) => c.channelId === 'ch_x').length, 1, 'no retry for another network');
   assert.ok(!fetchImpl.calls.some((c) => c.metadata?.facebook), 'no call carried Facebook metadata');
 });
+
+test('the share links to the post itself and carries up to four of its pictures (2026-12-08)', async () => {
+  const more = [1, 2, 3, 4, 5].map((i) => images.upload(steward, { data: png().toString('base64'), alt: `square ${i}` }).id);
+  const p = posts.create(steward, { text: 'Five pictures.', images: more.slice(0, 4) });
+  const q = share.request(steward, p.id, 'https://cohabi.org');
+  assert.match(q.text, new RegExp(`https://cohabi\\.org/p/${p.id}$`), 'the post, not the profile');
+  assert.doesNotMatch(q.text, /\/m\//);
+  assert.deepEqual(q.images, more.slice(0, 4).map((id) => 'https://cohabi.org/images/' + id));
+});
