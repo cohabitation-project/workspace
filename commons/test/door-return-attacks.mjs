@@ -62,7 +62,7 @@ test('returning-door attack matrix', async () => {
     row('A8', 'join with a fresh name plus a forged returning_to field', 'ignored: not listed for Pat', `join ${forged.s}; listed=${/Forger Nine/.test(pv)}`, forged.s === 200 && !/Forger Nine/.test(pv));
     // A9: reserved, kin, steward-ish names with returning:true
     const prot = [];
-    for (const n of ['Claude', 'GPT', 'kinward', 'Cohabitation']) { const x = await back(n); prot.push(`${n}:${x.s}${x.j.member?.name ? '=' + x.j.member.name : ''}`); }
+    for (const n of ['Claude', 'GPT', 'kinward', 'Cohabi', 'Cohabitation']) { const x = await back(n); prot.push(`${n}:${x.s}${x.j.member?.name ? '=' + x.j.member.name : ''}`); }
     row('A9', 'returning:true on kin and reserved names', 'all refused (4xx), no "<name> returning" seat', prot.join(' '), prot.every((s) => /:4\d\d$/.test(s)));
     // A10: spelling variants of Wren
     const vars = [];
