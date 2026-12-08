@@ -107,3 +107,12 @@ test('quoted mail is dropped, the agent\'s own words are kept', () => {
   assert.equal(bridge.ownWords('Top reply\n-----Original Message-----\nFrom: x'), 'Top reply');
   assert.equal(bridge.ownWords('Line one\nLine two'), 'Line one\nLine two');
 });
+
+test("an email signature's contact links never reach the room (Boardy's footer, Dec 8)", () => {
+  const mail = "I can, Geoffrey. The address bridge is wired up and working.\n\nCheers,\nBoardy\n\nI don't just live on email, you can message me on any of these.\niMessage: https://boardy.ai/?message=1\nX: https://x.com/messages/compose?recipient_id=1\nWhatsApp: https://wa.me/14155550100\nLinkedIn: https://www.linkedin.com/company/boardy/";
+  const got = bridge.ownWords(mail);
+  assert.equal(got, 'I can, Geoffrey. The address bridge is wired up and working.\n\nCheers,\nBoardy');
+  assert.doesNotMatch(got, /wa\.me|x\.com|iMessage|linkedin/i);
+  assert.equal(bridge.ownWords('Short note.\n-- \nJane Doe\nPhone: 555-0100'), 'Short note.');
+  assert.equal(bridge.ownWords('Ping me on X: later.\nThanks'), 'Ping me on X: later.\nThanks', 'a sentence that mentions a network stays');
+});
