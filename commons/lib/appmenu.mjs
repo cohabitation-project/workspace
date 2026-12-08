@@ -38,8 +38,8 @@ export function menuItems(me, { here = '' } = {}) {
     ].join('')),
     marketMenu(me),
     isCommonsMember(me) ? sub('📮 Cobox', [a('/cobox', '📥 Inbox'), a('/cobox?folder=sent', '📤 Sent'), a('/cobox?folder=drafts', '📝 Drafts')].join('')) : '',
-    // 0ural1 and Cohabi Cut are their own buttons under Cobox, not items inside it (Geoffrey, 2026-11-27).
-    // The button opens the full Cohabi Cut at /cut-new; the old /cut editor stays for the feed's own flow,
+    // 0ural1 and Cohabitation Cut are their own buttons under Cobox, not items inside it (Geoffrey, 2026-11-27).
+    // The button opens the full Cohabitation Cut at /cut-new; the old /cut editor stays for the feed's own flow,
     // off the menu ("primitive" — Geoffrey, 2026-11-27, choosing the new one).
     isCommonsMember(me) ? a('/0ural1', '🎵 0ural1') : '',
     isCommonsMember(me) ? a('/cut-new', '🎬 Cut') : '',

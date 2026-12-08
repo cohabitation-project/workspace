@@ -19,7 +19,7 @@ const KNOWN_BROKEN = {
     + 'The header link and the /live route both live outside the Jobs board (commons/lib/feedv2.mjs, commons/server.mjs, '
     + 'Tier 1), so this is a report here and for Setu, not a fix in jobspage.mjs.',
 };
-// Served by another process, not by this server: Caddy sends /cut-new* to the full Cohabi Cut (pm2 cohabi-cut, :3330;
+// Served by another process, not by this server: Caddy sends /cut-new* to the full Cohabitation Cut (pm2 cohabi-cut, :3330;
 // ops/caddy/Caddyfile.template:37). The app menu links it since fad59cbb, so a booted Commons alone answers 404.
 const SERVED_ELSEWHERE = new Set(['/cut-new']);
 

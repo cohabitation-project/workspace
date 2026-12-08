@@ -1,5 +1,5 @@
 // label-song-use.test.mjs: an artist's own switches (2026-12-07): "allow these songs to be used on 0ural1 stream and in our
-// Cohabi Cut videos". Defaults, who may change them, and that both the video song list and 0ural1 follow them.
+// Cohabitation Cut videos". Defaults, who may change them, and that both the video song list and 0ural1 follow them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

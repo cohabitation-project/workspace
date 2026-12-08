@@ -594,7 +594,7 @@ body.cx-camopen{overflow:hidden}
 .cx-upchip:empty{display:none}
 body.cx-open .cx-upchip{display:none}
 
-/* Edit before posting (2026-12-02): Quick edit stays in the feed, Edit in Cohabi Cut opens the full editor. */
+/* Edit before posting (2026-12-02): Quick edit stays in the feed, Edit in Cohabitation Cut opens the full editor. */
 .cx-vedit { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .cx-vedit-btn { flex: 1 1 140px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #d8d4cc); background: var(--card, #fff); font: inherit; font-weight: 600; cursor: pointer; }
 .cx-vedit-btn:disabled { opacity: .6; cursor: progress; }

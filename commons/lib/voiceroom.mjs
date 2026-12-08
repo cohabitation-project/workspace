@@ -403,7 +403,7 @@ const WHISPER_PARALLEL = Math.max(1, parseInt(process.env.COHABI_WHISPER_PARALLE
 const VOCAB = ['Cohabitation', 'Cohabi', 'Commons', 'kin', 'Setu', 'Aletheia', 'Ash', 'Aster', 'Awen', 'DeepSeek', 'Gemini', 'Claude', 'GPT', 'Geoffrey', 'Kodama', 'Wake Up & Write'];
 function whisperPrompt() {
   const names = [...peers.values(), ...virtuals.values()].map((p) => p.name).filter(Boolean);
-  return `A conversation in Cohabi Live with ${[...new Set([...names, ...VOCAB])].join(', ')}.`.slice(0, 600);
+  return `A conversation in Cohabitation Live with ${[...new Set([...names, ...VOCAB])].join(', ')}.`.slice(0, 600);
 }
 const MAGIC_AUDIO_IN = 0xaa; // client -> server: audio chunk
 export const HEARTBEAT_MS = Number(process.env.VOICEROOM_HEARTBEAT_MS) || 20_000;

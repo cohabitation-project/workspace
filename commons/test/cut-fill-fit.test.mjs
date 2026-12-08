@@ -1,4 +1,4 @@
-// Cohabi Cut: Fit / Fill (Geoffrey, 2026-11-25: the feed should feel like TikTok; a wide video was coming out with
+// Cohabitation Cut: Fit / Fill (Geoffrey, 2026-11-25: the feed should feel like TikTok; a wide video was coming out with
 // black bars because there was no "fill the frame" choice).
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -673,7 +673,7 @@ function songUse(a, me) {
   return `<section class="mk-songuse" aria-labelledby="songuse-h" data-slug="${esc(a.slug)}">
     <h2 id="songuse-h">Where these songs can be used</h2>
     ${box('stream', stream, 'Play on 0ural1', "Cohabitation's music stream.")}
-    ${box('videos', videos, 'Allow in Cohabitation videos', "Members can put these songs under their Quick edit and Cohabi Cut videos. Your name is credited on every video.")}
+    ${box('videos', videos, 'Allow in Cohabitation videos', "Members can put these songs under their Quick edit and Cohabitation Cut videos. Your name is credited on every video.")}
     <p class="small muted" role="status" data-songuse-status></p>
   </section>`;
 }

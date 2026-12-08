@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4 round 10: the booted-server proof for POST /api/cut/render.
+// Cohabitation Cut, Job 4 round 10: the booted-server proof for POST /api/cut/render.
 //
 // Boots the REAL commons/server.mjs in a child process, with route-wire.md's four-place hunk applied to a TEMP COPY of
 // server.mjs (main's file is never touched), then talks to it over HTTP: sign two members up, upload a video as the first,

@@ -303,7 +303,7 @@
     const view=el('section','hd-workspace');const toolbar=el('header','hd-toolbar');
     const heading=el('div','hd-title');heading.append(el('small','hd-muted','ENGINEERING / WORKSPACE'),el('h2','','Build together'));
     const repoSelect=el('select','hd-select');repoSelect.setAttribute('aria-label','Project repository');
-    for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabi Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
+    for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabitation Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
     const search=el('input','hd-search');search.type='search';search.placeholder='Find issue, branch, teammate…';search.setAttribute('aria-label','Filter project work');
     const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh);
     const status=el('section','hd-status');status.setAttribute('aria-label','Release status');

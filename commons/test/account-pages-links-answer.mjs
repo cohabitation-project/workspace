@@ -15,7 +15,7 @@ import * as auth from '../lib/auth.mjs';
 import * as store from '../lib/store.mjs';
 
 // Served by another process, not by the isolated test server. Exact paths only.
-//  /cut-new: Caddy sends it to the full Cohabi Cut. /live: 302 to /voiceroom, served by the voice-room process.
+//  /cut-new: Caddy sends it to the full Cohabitation Cut. /live: 302 to /voiceroom, served by the voice-room process.
 // MEMBER_LINKS_MUTANT_NOSKIP=1 empties the set: both must come back red.
 const SERVED_ELSEWHERE = new Set(process.env.MEMBER_LINKS_MUTANT_NOSKIP === '1' ? [] : ['/cut-new', '/live']);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

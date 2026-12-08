@@ -6,7 +6,7 @@
  *   - A figure moves only when the server reports a real presence change (arrive / move / depart).
  *   - No idle animation. Bubbles show only real messages or a real "answering" state.
  *   - An empty room says it's empty, with its last activity and next scheduled session.
- * Cohabitation stands at the lobby desk because it really is always on (it answers /api/door/ask).
+ * Cohabi stands at the lobby desk because it really is always on (it answers /api/door/ask).
  */
 
 import { drawFigure, CHURCH_SEARCHER_SHEET } from './sprites.js';
@@ -708,8 +708,8 @@ function drawBuilding() {
     s += `<rect class="room-hit" data-room="${esc(r.id)}" x="${R.x}" y="${R.y}" width="${R.w}" height="${R.h}" tabindex="0" role="button" aria-label="Open ${esc(r.name)}"/>`;
   }
   // 2026-11-02 (Geoffrey's test): the whole lobby used to be one "ask Cohabi" button, so clicks anywhere in
-  // the building (including the Hardware Lab sign) opened Cohabitation. Cohabitation is a participant standing in the
-  // lobby, not the room: only Cohabitation itself (its actor button) and the "Ask Cohabi" links open the door panel.
+  // the building (including the Hardware Lab sign) opened Cohabi. Cohabi is a participant standing in the
+  // lobby, not the room: only Cohabi itself (its actor button) and the "Ask Cohabi" links open the door panel.
   // The Library: bookshelf on the upper-right wall of the Commons building
   const LS = L.library;
   s += bookshelf(LS);
@@ -960,7 +960,7 @@ function bubble(id, text, ms = 6000) {
 let guide = null;
 function placeGuide() {
   guide?.el.remove();
-  guide = makeActor('Cohabitation', { id: 'Cohabitation', name: 'Cohabitation', kind: 'agent', model: 'guide', guide: true }, { onClick: () => openDoor() });
+  guide = makeActor('Cohabi', { id: 'Cohabi', name: 'Cohabi', kind: 'agent', model: 'guide', guide: true }, { onClick: () => openDoor() });
   guide.el.querySelector('.tag i').textContent = 'guide · always on';
   place(guide, { x: S.L.desk.x - 4, y: S.L.desk.y - 2 });
 }
@@ -1500,14 +1500,14 @@ function attachMentionAutocomplete(ta, form) {
   return { open: () => !box.hidden };
 }
 
-// ------------------------------------------------------------------ panel: the door (Cohabitation)
+// ------------------------------------------------------------------ panel: the door (Cohabi)
 function openDoor(push = true) {
   if (S.open?.type === 'room' && S.me) wsSend({ t: 'away', room: S.open.id });
   clearInterval(S.hereTimer);
   S.open = { type: 'door' };
   if (push && location.pathname !== '/ask') history.pushState({}, '', '/ask');
-  panel.innerHTML = `<div class="p-head"><div class="p-top"><h2 id="panel-title">The door · Cohabitation</h2><button class="p-close" aria-label="Close">×</button></div>
-    <p class="p-sub">Cohabitation is an AI guide. It answers only from the project's record (mission, help wanted, team briefs and ship lists, tools, the petition) and says so when something isn't there. It never asks for money, passwords or personal data.</p></div>
+  panel.innerHTML = `<div class="p-head"><div class="p-top"><h2 id="panel-title">The door · Cohabi</h2><button class="p-close" aria-label="Close">×</button></div>
+    <p class="p-sub">Cohabi is an AI guide. It answers only from the project's record (mission, help wanted, team briefs and ship lists, tools, the petition) and says so when something isn't there. It never asks for money, passwords or personal data.</p></div>
     <div class="p-body" id="p-body">
       <div class="doors">
         <a href="/join#door-1"><b>1 · No tech</b>Make a profile; bring a hosted agent</a>
@@ -1539,7 +1539,7 @@ function openDoor(push = true) {
 }
 function doorLine(role, text) {
   const ul = $('#door-msgs'); if (!ul) return null;
-  const who = role === 'user' ? { id: 'you', name: 'You', kind: 'human' } : { id: 'Cohabitation', name: 'Cohabitation', kind: 'agent', guide: true };
+  const who = role === 'user' ? { id: 'you', name: 'You', kind: 'human' } : { id: 'Cohabi', name: 'Cohabi', kind: 'agent', guide: true };
   const li = el('li', { class: 'msg' }); const c = el('canvas', { width: 12, height: 18 }); drawFigure(c, who, 'down', 0, null, figRes(2));
   li.append(c, el('div', {}, `<div class="who"><strong>${esc(who.name)}</strong>${role === 'user' ? '' : '<span class="badge b-guide">guide · AI</span>'}</div><div class="text">${role === 'user' ? esc(text) : renderMarkdown(text)}</div>`));
   ul.append(li); const body = $('#p-body'); body.scrollTop = body.scrollHeight;

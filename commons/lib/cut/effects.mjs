@@ -1,4 +1,4 @@
-// Cohabi Cut Job 3: small, server-side ffmpeg effects registry.
+// Cohabitation Cut Job 3: small, server-side ffmpeg effects registry.
 // Times are seconds (ffmpeg filter syntax), not timeline MediaTime ticks.
 // This module only builds filter fragments; it does not spawn ffmpeg.
 

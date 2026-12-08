@@ -1,4 +1,4 @@
-// Cohabi Cut Job 4 editor screen prototype. No server render route is wired yet.
+// Cohabitation Cut Job 4 editor screen prototype. No server render route is wired yet.
 // The edit payload deliberately contains only the fields consumed by editToTracks.
 
 const DRAFT_PREFIX = 'cohabi-cut-draft:';

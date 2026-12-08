@@ -1051,7 +1051,7 @@ app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
 app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const v = await stock.importClip(me, req.params.id); res.status(201); return v; }));
-// Your own videos, newest first (Cohabi Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.
+// Your own videos, newest first (Cohabitation Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.
 app.get('/api/videos', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to see your videos'); if (req.query.by !== 'me') throw new core.CommonsError(400, 'only your own videos are listed here: use ?by=me'); return { videos: videos.listMine(me.id, parseInt(req.query.limit, 10) || 60) }; }));
 app.delete('/api/videos/:id', wrap((req) => videos.remove(houseWriter(req), req.params.id)));
 // Cohabitation Market songs an artist allowed in videos are public music for the render (2026-12-07); everything else stays the member's own.
@@ -1070,8 +1070,8 @@ app.post('/api/cut/sounds/:id/import', wrap(async (req, res) => { const me = hou
 app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(f.type); res.sendFile(f.file); });
 app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.sendFile(f); });
 // The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
-// Cohabi Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
-// The old /cut routes stay until Caddy hands /cut to Cohabi Cut, so nothing breaks in between.
+// Cohabitation Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
+// The old /cut routes stay until Caddy hands /cut to Cohabitation Cut, so nothing breaks in between.
 // no-cache (2026-12-07): the page and its script must change together after a deploy, or a phone mixes old and new for 5 minutes.
 app.use('/feed/edit', express.static(path.join(PUBLIC, 'cut'), { index: 'cut.html', dotfiles: 'deny', setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
 app.use('/cut-renders', express.static(CUT_OUT, { index: false, dotfiles: 'deny', maxAge: '5m' }));

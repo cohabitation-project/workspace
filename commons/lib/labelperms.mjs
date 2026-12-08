@@ -1,6 +1,6 @@
 /**
  * labelperms.mjs: what each Label artist allows (Geoffrey, 2026-12-07: "there should just be a button on each artist page,
- * allow these songs to be used on 0ural1 stream and in our videos, in our Cohabi Cut videos").
+ * allow these songs to be used on 0ural1 stream and in our videos, in our Cohabitation Cut videos").
  *
  *   { "<artist slug>": { videos: bool, stream: bool, by: member id, at: iso } }   in <data>/label/permissions.json
  *

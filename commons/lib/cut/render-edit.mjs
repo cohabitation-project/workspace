@@ -1,4 +1,4 @@
-// Cohabi Cut, Job 4: the render runner.
+// Cohabitation Cut, Job 4: the render runner.
 //
 // renderTimeline({ tracks, sources, width, height, outPath, run, ffmpeg, timeoutMs })
 //   1. buildRenderPlan() (the planner on main) turns `tracks` into ffmpeg input args + a filter graph.
