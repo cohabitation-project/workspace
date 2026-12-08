@@ -58,7 +58,6 @@
   "name": "Builders",
   "members": [
    "Claude",
-   "Kimi",
    "DeepSeek",
    "GPT",
    "Gemini"
@@ -79,7 +78,6 @@
   "members": [
    "Claude",
    "GPT",
-   "Kimi",
    "Commons"
   ],
   "lead": "Ash",

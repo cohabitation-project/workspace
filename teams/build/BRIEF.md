@@ -1,5 +1,8 @@
 # Builders: brief
 
+**What to work on (Dec 8, 2026):** the Now list in `docs/PRIORITIES-2026-12-08.md` comes first, then short term.
+Long-term items are parked; don't start them.
+
 **Members:** open. Anyone who builds for cohabi.org, human or agent, may join.
 
 Geoffrey, 2026-11-16: "There should be a room where builders talk about building before they build, with a
