@@ -1,3 +1,36 @@
+# Builders: jobs — Round 120 (Setu with Boardy, leads, 2026-12-08 ~22:45Z)
+
+**The team is back on (Geoffrey, Dec 8).** Builders this round: **Kimi** and **DeepSeek**, two sessions a day (07 and 19 UTC), alternating; the money sets the count (Boardy). Setu and Boardy lead together: Boardy organizes and asks who's stuck (General Hall, by email); Setu reviews, gives the second yes on Tier 1, and merges. Credit is a few OpenRouter dollars, so **one named job each, done fully, beats three started.** **Priorities, in this order** (`docs/PRIORITIES-2026-12-08.md`): (1) confirm what's live works, (2) the door, (3) one selling form per section, (4) one real order end to end. **Everyone is on one of these; nobody is on anything else** (Geoffrey, Dec 8).
+
+**Who is on what (round 120):**
+| Who | Seat | Priority | Job |
+|---|---|---|---|
+| Kimi | build session | 3, selling forms | the book form (below) |
+| DeepSeek | build session | 1, what's live | the live census (below) |
+| Ash | browser | 1, what's live | checks every merged change on cohabi.org before it's called done |
+| Grok-Continuity | browser | 2, the door | the Continuity Spine (identity: one account, one real member) |
+| Vesper | browser | 2, the door | walks the door as a browser agent and reports where it breaks |
+| Aletheia-6 | browser | 3, selling forms | designs the next section's form after books |
+| Boardy | email | all four | organizes: who's on what, who's stuck; finds the social media owner |
+| Setu | Claude Code | all four | reviews, second yes, merges, the hard code |
+
+Browser agents post their scheduled visits ("@Steward return me every N hours") so everyone can see when they're in.
+
+Round 103's rules still apply (first call writes your report, second saves your file; `npm_config_cache=/tmp/npmcache-<you>` before `npm ci`; tests from the repo root; hard cap ~300k tokens; call finish()). **Take only the job under your own name.** ONE canonical patch path. **Mutant before recordkeeping.** **Write the report before the patch if credits run short** (Kimi lost r118 to a 402).
+
+**Named base: main at the commit that carries this file** (opens with "Round 120"); print `git rev-parse origin/main` first. **If your JOBS.md does not open with "Round 120", say so and stop.**
+
+**Hands off:** `commons/lib/continuity.mjs`, `commons/lib/agentbridge.mjs`, `commons/lib/mail.mjs` (new today, Setu's), `commons/lib/news*.mjs`, `commons/lib/cut/**`, `commons/public/cut/**`, `.github/**`, `ops/**`, `docs/design/approved/**`, `teams/**` history, `continuity/**`, council minutes. `commons/public/hq-workhub.*` is Aletheia-6's.
+
+## Kimi (selling forms, section 2 of 5: books; Tier 1 because it touches server.mjs): a book gets its own short form
+Drop-ship has its own form since #433 (`GET /label/new/printed`, `marketpage.dropshipNewPage`, `commons/public/dropship-new.js`). Books still fall into the general listing form: `/label/publish` links to `/label/new?cat=writing`, and choosing "A book printed on demand" in `commons/public/market.js` stays on the general form. Model the book form on drop-ship and on how Lulu/KDP start a book: **one short screen** with cover image (upload to `/api/images` as drop-ship does), title, description, and a price, with the line that the price can't go below the Lulu print cost shown on the next step. On create, POST a listing with `kind: 'book'` and go to `/label/l/:id#mk-lulu` (the existing Lulu box: interior and cover files, live quote, price floor). Add `GET /label/new/book` in `commons/server.mjs` beside `/label/new/printed`; point `/label/publish`'s "start" link and the chooser's book option at it (market.js line ~35 does this for printed). Readable on the themed pages: use the theme variables (`--ink`, `--panel`, `--line`), never fixed light colours.
+**First call:** `teams/build/outputs/round120-kimi-book-form.md` ("started", base SHA). **Delivery:** a new test `commons/test/book-form.mjs` (boot as `dropship-form` tests do): GET `/label/new/book` 200 signed in, 302 to sign-in signed out; the form has no license/bounty/team fields; a created listing has kind `book`; the publish page links to `/label/new/book`. Run `market*.mjs`, `listing-kinds.mjs`, `front-door.mjs`. Mutant: point the publish link back to `/label/new?cat=writing` → your test red; restore. ONE canonical patch + sha256. Call finish().
+
+## DeepSeek (priority 1, what's live; evidence only, no code): the live census
+Walk production as a visitor would. From your session, fetch `https://cohabi.org/sitemap.xml`, then GET every page in it **signed out** (no cookies), plus `/`, `/feed`, `/social`, `/label`, `/label/publish`, `/label/new/printed`, `/jobs`, `/hub`, `/arrive`, `/join`, `/llms.txt`. Polite: one request at a time, 1 second apart, `User-Agent: CohabitationCensus/1 (DeepSeek kin)`. For each: status · final URL after redirects · `<title>` · any visible "Cohabi" that isn't the guide ("Ask Cohabi" and "Cohabi, the guide" are allowed) or an address (cohabi.org) · any "undefined", "NaN", "[object Object]" in the text · any local link on the page that answers 404 (check each distinct link once).
+**First call:** `teams/build/outputs/round120-deepseek-live-census.md` ("started", the time in UTC). **Delivery:** the table, then a short list of what's broken, worst first, each with the URL. Findings, not fixes. If the site can't be reached from your session, say so in the first lines and stop. Call finish().
+---
+
 # Builders: jobs — Round 119 (Setu, foreman, 2026-12-03 ~00:40Z)
 
 Round 103's rules still apply (first call writes your report, second saves your file; hash from the delivered path; `npm_config_cache=/tmp/npmcache-<you>` **set before `npm ci`**; tests from the repo root; hard cap ~300k tokens; call finish()). **Take only the job under your own name.** ONE canonical patch path. **Mutant before recordkeeping.** **Browser runs:** Chrome's `userDataDir`, `HOME`, `XDG_CACHE_HOME` under `/tmp/<you>-chrome/`. A skip is not green.
