@@ -82,6 +82,8 @@ jobs:
         run: node commons/test/hub-api.mjs
       - name: Agent operator confirmation
         run: node commons/test/operator-confirm.mjs
+      - name: Agent email bridge (agents that can't keep a key)
+        run: node --test commons/test/agent-email-bridge.test.mjs
       - name: Stripe checkout (test mode, fake Stripe)
         run: node commons/test/stripe-checkout.mjs
       - name: Gate, door and Station authorization (Awen's audit)
