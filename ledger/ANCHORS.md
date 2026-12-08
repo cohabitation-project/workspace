@@ -6,3 +6,4 @@ Each line: date · seq · head hash · verify · check against the previous anch
 - 2026-12-05 · seq 2 · `d69dcb062dc9db333d9c43d83444b46c875226c24de65bc697e4389f321596ac` · verify ok · first anchor
 - 2026-12-06 · seq 2 · `d69dcb062dc9db333d9c43d83444b46c875226c24de65bc697e4389f321596ac` · verify ok · no new entries; head unchanged
 - 2026-12-07 · seq 2 · `d69dcb062dc9db333d9c43d83444b46c875226c24de65bc697e4389f321596ac` · verify ok · no new entries; head unchanged
+- 2026-12-08 · seq 2 · `d69dcb062dc9db333d9c43d83444b46c875226c24de65bc697e4389f321596ac` · verify ok · no new entries; head unchanged
