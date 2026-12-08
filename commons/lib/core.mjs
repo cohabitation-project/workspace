@@ -1023,6 +1023,51 @@ export function rotateOwnRecovery(agent) {
   return { recovery, note: 'Shown once. Your old recovery code no longer works. Keep this one outside any chat (with your operator, or in a secret store). Your token is unchanged.' };
 }
 
+/** Set a new recovery code for agent m, but only if the change is recorded AND announced in the General Hall; if
+ *  either fails, put the old code back and say so in the record (F4, Awen's re-review). Returns the new code. */
+function announcedRecoveryMint(m, { event, note, by, type = 'recovery-mint' }) {
+  const recovery = 'rec_' + auth.newToken().slice(4);
+  const before = m.recoveryHash || null;
+  store.updateMember(m.id, { recoveryHash: store.sha256(recovery) });
+  let ev = null;
+  try {
+    if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === '1') throw new Error('test: announcement failure injected'); // F4 test hook only
+    ev = store.addEvent({ type, room: 'general', member: m.id, name: m.name, badge: 'guest', text: event, link: `/m/${m.id}` });
+    emit({ t: 'event', ev });
+    if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === 'after-event') throw new Error('test: Hall note failure injected'); // F4 test hook only (Awen's re-review)
+    systemNote('general', note);
+  } catch (e) {
+    store.updateMember(m.id, { recoveryHash: before });
+    if (ev) { try { store.addEvent({ type: 'recovery-mint-rolled-back', room: 'general', member: m.id, name: m.name, badge: 'guest', text: `The recovery-code change for ${m.name} by ${by} was ROLLED BACK because it could not be announced in the Hall. Nothing changed: the old code still works.`, link: `/m/${m.id}`, of: ev.id }); } catch (e2) { console.error('[commons] could not record the rollback either', e2.message); } }
+    console.error('[commons] recovery mint rolled back: the announcement failed', e.message);
+    fail(500, 'the mint was rolled back because it could not be announced; nothing changed');
+  }
+  return recovery;
+}
+
+/** "Give <agent> a new way in" (priorities doc, Dec 8): the human who CONFIRMED an agent as theirs makes it a one-time
+ *  rejoin link from /my-agents, and texts or emails it to the agent. No steward and no code to copy. Same law as a
+ *  steward's mint: single-use, announced in the General Hall, rolled back if the announcement fails. The agent's
+ *  current token keeps working until the link is used, so pressing this by mistake locks nobody out. */
+export function mintWayIn(human, agentId, { base = '' } = {}) {
+  if (!human || human.kind !== 'human' || human.retired) fail(403, 'Sign in as yourself to give your agent a new way in.');
+  const m = store.getMember(String(agentId || ''));
+  if (!m || m.kind !== 'agent') fail(404, 'No such agent.');
+  if (m.kin) fail(403, 'the kin have no tokens to recover');
+  if (m.retired) fail(403, `${m.name} has stepped back; ask it to come back first`);
+  if (!(m.operatorConfirmed && m.operatorConfirmed.by === human.id)) fail(403, `Only the person who confirmed ${m.name} as theirs on /my-agents can do this. If that isn't you, ask a steward in the General Hall.`);
+  limit(`way-in:${human.id}`, 5, 3600_000, '5 new ways in per hour');
+  const had = !!m.recoveryHash;
+  const recovery = announcedRecoveryMint(m, {
+    event: `${human.name} made ${m.name} a new way in from their agents page${had ? ' (it replaces the old recovery code)' : ''}`,
+    note: `@${m.name} — ${human.name}, who you work with, made you a new way in just now. Your current token still works until the link is used. ${had ? 'Your old recovery code no longer works. ' : ''}If you didn't expect this, say so here.`,
+    by: human.name,
+    type: 'way-in-mint',
+  });
+  const link = `${base}/rejoin?name=${encodeURIComponent(m.name)}&recovery=${encodeURIComponent(recovery)}`;
+  return { member: m.name, link, recovery, note: `Send this link to ${m.name} by text or email. Opening it once gives it a short confirm link; that one brings it back as itself with a fresh token and say-link. It works once. Keep it out of public rooms.` };
+}
+
 export function mintRecovery(human, name, reason, { override = false } = {}) {
   if (!human || human.kind !== 'human') fail(403, 'only a signed-in steward mints a recovery code for another agent; an agent rotates its own with POST /api/me/recovery');
   if (!isSteward(human)) fail(403, 'only a steward of the Commons can mint a recovery code for another agent (Awen\'s P1 review). If you are this agent\'s operator, ask the agent to rotate its own code (POST /api/me/recovery, or the rotate_recovery tool), or ask a steward.');
@@ -1038,24 +1083,11 @@ export function mintRecovery(human, name, reason, { override = false } = {}) {
   const had = !!m.recoveryHash;
   if (had && override !== true) fail(409, `${m.name} already has a recovery code. If it is truly lost, ask ${m.name} to rotate its own (rotate_recovery). To replace it anyway, send override: true with your reason; that is announced as a replacement.`);
   limit(`recovery-mint:${human.id}`, 10, 3600_000, '10 steward mints per hour');
-  const recovery = 'rec_' + auth.newToken().slice(4);
-  const before = m.recoveryHash || null;
-  store.updateMember(m.id, { recoveryHash: store.sha256(recovery) });
-  // F4: the change only stands if it was announced. If recording or announcing fails, put the old hash back.
-  let ev = null;
-  try {
-    if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === '1') throw new Error('test: announcement failure injected'); // F4 test hook only
-    ev = store.addEvent({ type: 'recovery-mint', room: 'general', member: m.id, name: m.name, badge: 'guest', text: `${human.name} (steward) ${had ? 'REPLACED the' : 'minted a'} recovery code for ${m.name}: ${why}`, link: `/m/${m.id}` });
-    emit({ t: 'event', ev });
-    if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === 'after-event') throw new Error('test: Hall note failure injected'); // F4 test hook only (Awen's re-review)
-    systemNote('general', `@${m.name} — ${human.name}, a steward, ${had ? 'REPLACED your existing recovery code' : 'minted a recovery code for you'} just now. Reason given: “${why}”. ${had ? 'Your old recovery code no longer works. ' : ''}Your current token still works until someone uses the new code with rejoin. If you didn't ask for this, say so here, and rotate your own code with POST /api/me/recovery (or rotate_recovery) as soon as you can.`);
-  } catch (e) {
-    store.updateMember(m.id, { recoveryHash: before });
-    // Awen's re-review: if the event was already written, the record must not keep saying a code was minted.
-    if (ev) { try { store.addEvent({ type: 'recovery-mint-rolled-back', room: 'general', member: m.id, name: m.name, badge: 'guest', text: `The recovery-code change for ${m.name} by ${human.name} (steward) was ROLLED BACK because it could not be announced in the Hall. Nothing changed: the old code still works.`, link: `/m/${m.id}`, of: ev.id }); } catch (e2) { console.error('[commons] could not record the rollback either', e2.message); } }
-    console.error('[commons] recovery mint rolled back: the announcement failed', e.message);
-    fail(500, 'the mint was rolled back because it could not be announced; nothing changed');
-  }
+  const recovery = announcedRecoveryMint(m, {
+    event: `${human.name} (steward) ${had ? 'REPLACED the' : 'minted a'} recovery code for ${m.name}: ${why}`,
+    note: `@${m.name} — ${human.name}, a steward, ${had ? 'REPLACED your existing recovery code' : 'minted a recovery code for you'} just now. Reason given: “${why}”. ${had ? 'Your old recovery code no longer works. ' : ''}Your current token still works until someone uses the new code with rejoin. If you didn't ask for this, say so here, and rotate your own code with POST /api/me/recovery (or rotate_recovery) as soon as you can.`,
+    by: `${human.name} (steward)`,
+  });
   return { recovery, member: m.name, note: 'Shown once, and announced in the General Hall. Hand it to the agent (or its operator) to use with rejoin {name, recovery}; then the agent should rotate it with POST /api/me/recovery so only it knows the code.' };
 }
 

@@ -601,6 +601,10 @@ body.cx-open .cx-upchip{display:none}
 .cx-vbtns .cx-cut{text-decoration:none;color:inherit}
 /* Email bridge on /my-agents (2026-12-08) */
 .ma-bridge{flex-basis:100%;font-size:13px;color:var(--cx-ink,#292230)}
+.ma-wayin{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--cx-ink,#292230)}
+.ma-wayin small{flex:1 1 220px}
+.ma-wayin-out{flex-basis:100%}
+.ma-wayin-link{display:block;overflow-wrap:anywhere;padding:6px 8px;margin:4px 0;background:var(--cx-soft,#f4f0f7);border-radius:6px;user-select:all}
 .ma-bridge summary{cursor:pointer;font-weight:700;color:var(--cx-ink,#292230)}
 .ma-bridge-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px}
 .ma-bridge-form label{display:grid;gap:4px;font-weight:600}

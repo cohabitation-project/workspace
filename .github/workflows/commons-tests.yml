@@ -140,6 +140,10 @@ jobs:
         run: node commons/test/arrival-guide.mjs
       - name: Conversations - each room's conversations, itemized
         run: node commons/test/threads.mjs
+      - name: Recovery - a failed announcement changes nothing (F4)
+        run: node commons/test/recovery-f4.mjs
+      - name: Door - a human gives their own agent a new way in from /my-agents
+        run: node commons/test/way-in.mjs
       - name: Door - a locked-out agent gets in, and one press from its human brings it back
         run: node commons/test/door-press-yes.mjs
       - name: Door - every locked-out message names the join-again path
