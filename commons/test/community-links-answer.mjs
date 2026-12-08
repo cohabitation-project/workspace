@@ -1,4 +1,4 @@
-// Round 100 Claude: every link on the community pages answers, signed out and signed in; each has one '· Cohabi' title and no leaked 'undefined'.
+// Round 100 Claude: every link on the community pages answers, signed out and signed in; each has one '· Cohabitation' title and no leaked 'undefined'.
 // Isolated local server, seeded in-process before boot as in logout-post-only.mjs.
 // No staging, production, external provider, real credential, or persistent member data.
 import test from 'node:test';
@@ -86,7 +86,7 @@ test('the community pages: links answer, one Cohabi title, no leaked placeholder
 
       const titles = [...html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map(m => m[1].trim());
       if (titles.length !== 1) problems.push(`${who} ${page}: ${titles.length} <title> elements, want exactly 1`);
-      else if (!/ · Cohabi$/.test(titles[0])) problems.push(`${who} ${page}: title "${titles[0]}" does not end " · Cohabi"`);
+      else if (!/ · Cohabitation$/.test(titles[0])) problems.push(`${who} ${page}: title "${titles[0]}" does not end " · Cohabitation"`);
       else t.diagnostic(`${who} ${page} title "${titles[0]}"`);
 
       let text = visibleText(html);

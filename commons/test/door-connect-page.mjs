@@ -52,7 +52,7 @@ test('/connect page contract', { timeout: 120000 }, async t => {
     assert.equal(response.status, 200, `${label} /connect answers directly`);
     const titles = [...html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)];
     assert.equal(titles.length, 1, `${label} has exactly one <title>`);
-    assert.match(titles[0][1], / · Cohabi$/, `${label} title ends in · Cohabi`);
+    assert.match(titles[0][1], / · Cohabitation$/, `${label} title ends in · Cohabitation`);
     assert.ok(visible(html).includes(CONNECTOR), `${label} shows the connector address exactly`);
     assert.ok(!/localhost/i.test(html), `${label} never says localhost`);
   }

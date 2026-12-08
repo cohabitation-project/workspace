@@ -16,7 +16,7 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
   // Their own buttons, top level, after the Cobox submenu and before the Commons submenu.
   const after = html.slice(end);
   const ural = after.indexOf('<a href="/0ural1">🎵 0ural1</a>');
-  const cut = after.indexOf('<a href="/cut-new">🎬 Cohabi Cut</a>');
+  const cut = after.indexOf('<a href="/cut-new">🎬 Cut</a>');
   const commons = after.indexOf('🏛');
   assert.notEqual(ural, -1, '0ural1 is its own button');
   assert.notEqual(cut, -1, 'Cohabi Cut is its own button, pointing at the full /cut-new');
@@ -27,7 +27,7 @@ test('Cobox holds only mail; 0ural1 and Cohabi Cut are their own buttons after i
 
 test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups, members, messenger, jobs, wallet', () => {
   const html = menuItems(member);
-  const start = html.indexOf('<summary>🏠 Cohabi Social');
+  const start = html.indexOf('<summary>🏠 Social');
   const end = html.indexOf('</details>', start);
   const social = html.slice(start, end);
   const hrefs = [...social.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
@@ -48,7 +48,7 @@ test('Cohabi Social order: Social, Feed, News, profile, agents, friends, groups,
 
 test('signed-out Social starts with Social, Feed, News, then the sign-in profile slot', () => {
   const html = menuItems(null);
-  const start = html.indexOf('<summary>🏠 Cohabi Social');
+  const start = html.indexOf('<summary>🏠 Social');
   const end = html.indexOf('</details>', start);
   const hrefs = [...html.slice(start, end).matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(hrefs.slice(0, 4), ['/social', '/feed', '/news', '/signin?next=/social']);

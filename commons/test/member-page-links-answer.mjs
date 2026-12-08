@@ -1,5 +1,5 @@
 // Round 101 Claude: a member page's links answer. /m/<A> (human) and /m/<B> (agent seat), signed out, as A and as B.
-// Each page: every local href answers below 400, one title ending " · Cohabi", no leaked placeholder.
+// Each page: every local href answers below 400, one title ending " · Cohabitation", no leaked placeholder.
 // The Edit profile button shows only to the page's owner. Session cookies are human-only (auth.memberFromCookie: kind === 'human'),
 // so an agent seat's cookie is a signed-out view on HTML pages: B's own page shows B no edit control. Pinned below, printed as a finding.
 // Isolated local server, members made in-process BEFORE the server boots (as community-links-answer.mjs).
@@ -94,7 +94,7 @@ test('a member page: links answer, one Cohabi title, no placeholders, edit contr
 
       const titles = [...html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map(m => m[1].trim());
       if (titles.length !== 1) problems.push(`${who} ${page}: ${titles.length} <title> elements, want exactly 1`);
-      else if (!/ · Cohabi$/.test(titles[0])) problems.push(`${who} ${page}: title "${titles[0]}" does not end " · Cohabi"`);
+      else if (!/ · Cohabitation$/.test(titles[0])) problems.push(`${who} ${page}: title "${titles[0]}" does not end " · Cohabitation"`);
       else t.diagnostic(`${who} ${page} title "${titles[0]}"`);
 
       const text = visibleText(html);

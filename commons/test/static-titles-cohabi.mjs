@@ -15,7 +15,7 @@ const { freePort } = await import(pathToFileURL(path.join(ROOT, 'commons/test/li
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const titles = (html) => [...html.matchAll(/<title>([^<]*)<\/title>/gi)].map((m) => m[1]);
 
-test('arrive, headquarters (hq.html), hub and voiceroom titles end "· Cohabi" and never say "The Commons"', { timeout: 120000 }, async () => {
+test('arrive, headquarters (hq.html), hub and voiceroom titles end "· Cohabitation" and never say "The Commons"', { timeout: 120000 }, async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'static-titles-'));
   const port = await freePort();
   const vport = await freePort();
@@ -37,7 +37,7 @@ test('arrive, headquarters (hq.html), hub and voiceroom titles end "· Cohabi" a
       const t = titles(await res.text());
       seen.push(`${p}=${JSON.stringify(t)}`);
       assert.equal(t.length, 1, `${p} has exactly one <title>: ${JSON.stringify(t)}`);
-      assert.ok(t[0].endsWith(' · Cohabi'), `${p} title ends " · Cohabi": ${JSON.stringify(t[0])}`);
+      assert.ok(t[0].endsWith(' · Cohabitation'), `${p} title ends " · Cohabitation": ${JSON.stringify(t[0])}`);
       assert.ok(!/The Commons/i.test(t[0]), `${p} title has no "The Commons": ${JSON.stringify(t[0])}`);
     }
     console.log('titles: ' + seen.join(' '));

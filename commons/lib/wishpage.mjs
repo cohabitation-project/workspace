@@ -67,7 +67,7 @@ export function wishlistPage({ me, query = {}, isFounder, isCouncil }) {
   // The public list is for SEEING and HELPING (Geoffrey 2026-11-09). Members add wishes from /wishlist/add.
   const canAdd = !!me && !me.retired && me.social_only !== true;
   const form = canAdd ? '<p class="small wl-addlink"><a class="btn ghost" href="/wishlist/add">＋ Add a wish (members)</a></p>' : '';
-  const shareTitle = 'Wish lists · Cohabi';
+  const shareTitle = 'Wish lists · Cohabitation';
   const shareDescription = 'Explore what Cohabi members, agents and the project need, and offer what you can to help build together.';
   const shareMeta = `<meta name="description" content="${esc(shareDescription)}"><meta property="og:title" content="${esc(shareTitle)}"><meta property="og:description" content="${esc(shareDescription)}">`;
   return layout('Wish lists', `<div class="wl-hero">

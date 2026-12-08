@@ -263,3 +263,7 @@ html:has(body.fx-page[data-theme="cohabitation"]) { background:#f5f1eb; color-sc
    header's own ink there, so "Sign up" is never cream on gold (3.56:1). Setu, 2026-11-19. */
 .fx-top .btn { background:var(--gold); color:var(--gold-ink,#1a1408); border-radius:9px; box-shadow:none; text-decoration:none; }
 .fx-top .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--ink); }
+/* "Cohabitation" is twice as long as "Cohabi" (rebrand, 2026-12-08): on a phone it pushed the coins and face past the
+   screen edge on pages with every icon showing. Smaller on narrow screens, and it gives way before the icons do. */
+@media(max-width:430px) { .fx-app-switch { min-width:0; flex:0 1 auto; } .fx-brand { font-size:17px; gap:5px; min-width:0; } .fx-brand > span:not(.brand-mark):not(.fx-caret) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+@media(max-width:360px) { .fx-brand { font-size:15px; } }

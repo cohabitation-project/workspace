@@ -30,5 +30,5 @@ test('GET /mcp as HTML has a Cohabi title', { timeout: 60000 }, async t => {
   const response = await fetch(`${base}/mcp`, { headers: { Accept: 'text/html' } });
   const html = await response.text();
   assert.equal(response.status, 200);
-  assert.match(html, /<title>This is an MCP server · Cohabi<\/title>/);
+  assert.match(html, /<title>This is an MCP server · Cohabitation<\/title>/);
 });
