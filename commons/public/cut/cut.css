@@ -63,7 +63,7 @@ button:disabled { opacity: .65; cursor: wait; }
 .music-note { margin: 6px 0 0; color: #c4c3ca; font-size: .85rem; }
 #selected-clip-credit { color: #c4c3ca; font-size: .85rem; }
 .stock-sheet {
-  position: fixed; inset: auto 0 0; z-index: 5; max-height: min(82vh, 760px); overflow-y: auto;
+  position: fixed; inset: auto 0 0; z-index: 60; max-height: min(82vh, 760px); overflow-y: auto;
   width: min(100%, 520px); margin-inline: auto; padding: 16px;
   border: 1px solid #62616d; border-radius: 18px 18px 0 0; background: #17181d;
   box-shadow: 0 -12px 38px #0009;
@@ -122,3 +122,34 @@ button:disabled { opacity: .65; cursor: wait; }
 #song-open[hidden] { display: none; }
 #play-all[aria-pressed="true"] { background: #bcaaff; color: #120f1c; }
 .open-full-cut { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #5a5a63; border-radius: 10px; color: #f3f2f7; text-decoration: none; font-weight: 600; }
+/* Text shown on the preview the way Export burns it in (2026-12-07: "the text doesn't work"). */
+.preview-panel { position: relative; }
+.text-preview { position: absolute; left: 6%; right: 6%; margin: 0; text-align: center; color: #fff; font-weight: 800; font-size: clamp(1rem, 5vw, 1.6rem); line-height: 1.15; text-shadow: 0 2px 6px #000, 0 0 2px #000; pointer-events: none; overflow-wrap: anywhere; }
+.text-preview[data-pos="top"] { top: 8%; }
+.text-preview[data-pos="middle"] { top: 50%; transform: translateY(-50%); }
+.text-preview[data-pos="bottom"] { bottom: 16%; }
+.play-status { position: absolute; left: 8px; bottom: 8px; margin: 0; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .85rem; pointer-events: none; }
+.clip-chip video.clip-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: #050506; pointer-events: none; }
+/* Add sound: a full-screen picker like Reels, TikTok and CapCut (cover, title, artist, length, listen, Use). */
+.sound-open { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 700; }
+.sound-chosen { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid #5a5a63; border-radius: 12px; margin-bottom: 8px; }
+.sound-chosen img, .sound-chosen .sound-noart, .sound-row img, .sound-row .sound-noart { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: #2a2833; display: grid; place-items: center; font-size: 1.4rem; }
+.sound-chosen strong, .sound-row strong { display: block; font-size: .98rem; }
+.sound-chosen span, .sound-row .sound-meta { color: #c4c3ca; font-size: .85rem; }
+.sound-part { margin: 6px 0 4px; }
+.sound-part input { width: 100%; }
+.sound-sheet { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); background: #101015; color: #f3f2f7; overflow: hidden; }
+.sound-sheet[hidden] { display: none; }
+.sound-head { display: flex; align-items: center; justify-content: space-between; }
+.sound-head h2 { margin: 0; font-size: 1.2rem; }
+.sound-search { width: 100%; min-height: 46px; border-radius: 12px; padding: 0 14px; font-size: 1rem; }
+.sound-tabs { display: flex; gap: 6px; overflow-x: auto; }
+.sound-tabs button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; }
+.sound-tabs button[aria-selected="true"] { background: #bcaaff; color: #120f1c; border-color: #bcaaff; }
+.sound-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.sound-row { display: grid; grid-template-columns: 52px 1fr 44px auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #25242c; }
+.sound-row .sound-play { width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 1rem; }
+.sound-row .sound-use { min-height: 40px; padding: 0 14px; border-radius: 999px; font-weight: 700; }
+.sound-row .sound-use[aria-pressed="true"] { background: #bcaaff; color: #120f1c; }
+.sound-empty { color: #c4c3ca; }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; padding: 0 !important; margin: -1px !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }

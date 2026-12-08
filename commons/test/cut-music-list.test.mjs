@@ -69,9 +69,9 @@ test("GET /api/cut/music: 401 signed out; own uploads only, newest first, no pat
 		// Since 2026-12-07 the list also carries Cohabi Market songs artists allow in videos (all of Geoffrey's); "own" is the rest.
 		const own = (j) => j.tracks.filter((t) => t.source !== "market");
 		const market = la.json.tracks.filter((t) => t.source === "market");
-		for (const t of market) { assert.deepEqual(Object.keys(t).sort(), ["credit", "id", "source", "title", "url"]); assert.match(t.url, /^\/label\/files\//); assert.match(t.credit, /from Cohabi Market$/); assert.equal(t.url.includes(D) || t.url.includes("/home/"), false); }
+		for (const t of market) { assert.deepEqual(Object.keys(t).sort(), ["artist", "cover", "credit", "id", "release", "seconds", "source", "title", "url"]); assert.ok(t.cover === null || /^\/label\/files\//.test(t.cover)); assert.match(t.url, /^\/label\/files\//); assert.match(t.credit, /from Cohabi Market$/); assert.equal(t.url.includes(D) || t.url.includes("/home/"), false); }
 		assert.deepEqual(own(la.json).map((t) => t.id), [a2.id, a1.id]);
-		for (const t of own(la.json)) { assert.deepEqual(Object.keys(t).sort(), ["id", "source", "title", "url"]); assert.equal(t.url, `/audio/${t.id}`, "the public play address, never a file path (for Play it through, 2026-12-07)"); }
+		for (const t of own(la.json)) { assert.deepEqual(Object.keys(t).sort(), ["artist", "id", "source", "title", "url"]); assert.equal(t.url, `/audio/${t.id}`, "the public play address, never a file path (for Play it through, 2026-12-07)"); }
 		assert.deepEqual(own(la.json).map((t) => [t.title, t.source]), [["Alice second", "yours"], ["Alice first", "yours"]]);
 		assert.equal(la.text.includes(b1.id), false, "Bob's track is not in Alice's list");
 		const ownText = JSON.stringify(own(la.json));

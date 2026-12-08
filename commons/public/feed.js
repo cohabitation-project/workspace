@@ -79,6 +79,8 @@ if (form) {
   const FULL_EDIT = '/cut-new/projects';
   // The composer's own "Open Cohabi Cut" (2026-12-07): a button, because Cut is its own app (Caddy /cut-new* -> :3330).
   document.querySelector('[data-cx-cut]')?.addEventListener('click', () => { location.href = FULL_EDIT; });
+  // Quick cut on its own (Geoffrey, 2026-12-07: two buttons on the phone, Quick cut and Cohabi Cut): start empty, add clips there.
+  document.querySelector('[data-cx-quick]')?.addEventListener('click', () => { location.href = QUICK_EDIT; });
   function editButtons(f) {
     if (!vbox) return;
     const row = document.createElement('div'); row.className = 'cx-vedit';

@@ -172,6 +172,9 @@ export function editToTracks(edit, { durationSec, width = 1080, height = 1920, v
 		if (typeof m.id !== "string" || m.id.length === 0) throw makerRefusal(TypeError, "music.id must be a non-empty string");
 		const volume = finite("music.volume", m.volume);
 		if (volume < 0 || volume > 1) throw makerRefusal(RangeError, `music.volume must be from 0 to 1, got ${volume}`);
+		// Which part of the song plays (2026-12-07, like Reels and TikTok's "choose the part"): seconds into the song. Optional.
+		const startSec = m.startSec === undefined ? 0 : finite("music.startSec", m.startSec);
+		if (startSec < 0 || startSec > 3600) throw makerRefusal(RangeError, `music.startSec must be from 0 to 3600 seconds, got ${startSec}`);
 		tracks.audio.push({
 			id: "music",
 			type: "audio",
@@ -180,7 +183,7 @@ export function editToTracks(edit, { durationSec, width = 1080, height = 1920, v
 				type: "audio",
 				startTime: 0,
 				duration: durationTicks,
-				trimStart: 0,
+				trimStart: ticks(startSec),
 				params: { src: musicSrc ?? `music-${m.id}`, volume },
 			}],
 		});

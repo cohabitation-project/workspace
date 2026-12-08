@@ -12,13 +12,15 @@
   <main class="editor" aria-labelledby="page-title">
     <header class="topbar">
       <a class="back" href="/social#compose" aria-label="Back to your post">Back</a>
-      <h1 id="page-title">Quick edit</h1>
+      <h1 id="page-title">Quick cut</h1>
       <button id="export-feed" class="primary" type="button">Export to Feed</button>
     </header>
     <p id="export-status" class="export-status" role="status" aria-live="polite" hidden></p>
 
     <section class="preview-panel" aria-label="Video preview">
       <video id="cut-preview" controls playsinline preload="metadata" aria-label="Video preview" data-video-id=""></video>
+      <p id="text-preview" class="text-preview" data-pos="middle" aria-hidden="true" hidden></p>
+      <p id="play-status" class="play-status" role="status" aria-live="polite" hidden></p>
     </section>
     <section class="clip-picker" aria-label="Your clips">
       <h2 class="clips-title">Clips <span class="clips-hint">play in this order, one after another</span></h2>
@@ -73,6 +75,22 @@
       <div id="song-results" class="stock-results" aria-label="Free songs"></div>
     </section>
 
+    <section id="sound-sheet" class="sound-sheet" role="dialog" aria-labelledby="sound-title" aria-modal="true" hidden>
+      <header class="sound-head">
+        <h2 id="sound-title">Add sound</h2>
+        <button id="sound-close" type="button">Done</button>
+      </header>
+      <label for="sound-search" class="sr-only">Search songs or artists</label>
+      <input id="sound-search" class="sound-search" type="search" placeholder="Search songs or artists" autocomplete="off">
+      <div id="sound-tabs" class="sound-tabs" role="tablist" aria-label="Where the songs come from">
+        <button type="button" role="tab" data-shelf="market" aria-selected="true">Cohabi artists</button>
+        <button type="button" role="tab" data-shelf="yours" aria-selected="false">Your songs</button>
+        <button type="button" role="tab" data-shelf="free" aria-selected="false">Free songs</button>
+      </div>
+      <ul id="sound-list" class="sound-list" aria-label="Songs"></ul>
+      <p id="sound-empty" class="sound-empty" hidden></p>
+    </section>
+
     <section class="tools" aria-label="Edit your video">
       <fieldset class="tool-group">
         <legend>Trim <span id="trim-which"></span></legend>
@@ -104,8 +122,14 @@
 
       <fieldset class="tool-group" id="music-wrap">
         <legend>Music</legend>
-        <label for="music-track">Choose your music</label>
-        <select id="music-track" name="musicId">
+        <div id="sound-chosen" class="sound-chosen" hidden></div>
+        <button id="sound-open" class="sound-open" type="button" aria-haspopup="dialog" aria-controls="sound-sheet">♪ Add sound</button>
+        <div id="sound-part" class="sound-part" hidden>
+          <label for="music-start">Which part of the song <output id="music-start-out">0:00</output></label>
+          <input id="music-start" name="musicStart" type="range" min="0" max="0" step="0.5" value="0">
+        </div>
+        <label for="music-track" class="sr-only">Choose your music</label>
+        <select id="music-track" name="musicId" class="sr-only" tabindex="-1">
           <option value="">No music</option>
         </select>
         <p id="music-note" class="music-note">Songs you've uploaded to Cohabi show here.</p>
