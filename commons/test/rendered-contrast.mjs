@@ -42,8 +42,11 @@ test('the header is readable on every section and page theme, and dark-section l
     for (const category of ['software', 'video']) listings.push((await call('market_create', { title: `A ${category} listing`, text: 'Words people need to read.', category, type: 'service', price: { mode: 'quote' }, license: 'service', rights: true, page: biz.page, tags: ['app'] })).url);
     br = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
     const pg = await br.newPage(); await pg.setViewport({ width: 1280, height: 900 });
+    // Signed in as the owner of the themed pages, so the owner's own controls (Edit page, picture buttons, section pills) are
+    // measured too: Geoffrey met dark-on-dark pills and a pale panel on his band page (2026-12-08).
+    await pg.setCookie(...cookie.split('; ').map((c) => { const i = c.indexOf('='); return { name: c.slice(0, i), value: c.slice(i + 1), url: B }; }));
     const problems = [];
-    for (const [u, scope] of [...sections.map((u) => [u, '.fx-top']), ...themed.map((u) => [u, '.fx-top']), ['/social', '.fx-top'], ['/members', '.fx-top'], ['/library', '.fx-top'], ['/m/nobody-here', '.fx-top'], ['/wallet', '.fx-top'], ...listings.map((u) => [u, 'main'])]) {
+    for (const [u, scope] of [...sections.map((u) => [u, '.fx-top']), ...themed.map((u) => [u, '.fx-top']), ...themed.map((u) => [u, 'main']), ['/social', '.fx-top'], ['/members', '.fx-top'], ['/library', '.fx-top'], ['/m/nobody-here', '.fx-top'], ['/wallet', '.fx-top'], ...listings.map((u) => [u, 'main'])]) {
       await pg.goto(B + u, { waitUntil: 'networkidle0' });
       const bad = await pg.evaluate((scope) => {
         const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
