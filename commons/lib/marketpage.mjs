@@ -221,7 +221,7 @@ function makers(list) {
   for (const l of list) { const k = l.page?.id || l.by.id; if (!seen.has(k)) seen.set(k, l); }
   return [...seen.values()].slice(0, 9).map((l, i) => {
     const who = makerLink(l);
-    const tag = (l.tags || [])[0] || ({ fixed: 'For sale', packages: 'Commissions', donation: 'Pay what you like', free: 'Free', quote: 'Ask for a quote' }[l.price.mode] || 'Work');
+    const tag = (l.tags || [])[0] || ({ fixed: 'For sale', packages: 'Commissions', donation: 'Pay what you like', free: 'Free', quote: 'Ask for a quote', products: 'On products' }[l.price.mode] || 'Work');
     return `<article class="mv-card">${mvArt(cardImage(l), i, !firstImage(l))}<div class="mv-cardbody"><span class="mv-tag">${esc(tag)}</span><h3><a href="/label/l/${esc(l.id)}">${esc(l.title)}</a></h3><p>By ${esc(who.name)} ${badge(l.by.badge)}</p><div class="mv-actions"><a class="btn ghost small" href="${esc(who.href)}">View creator</a><a class="btn ghost small" href="/label/l/${esc(l.id)}">See the work</a></div></div></article>`;
   }).join('');
 }
@@ -505,7 +505,7 @@ function softwarePage({ me, items, pk, q, type = '', lic = '' }) {
   const shown = items.filter((l) => (!type || swTypesOf(l).includes(type)) && (!lic || (lic === 'open') === OPEN_LICENSES.has(l.license)));
   const link = (o) => { const u = new URLSearchParams({ cat: 'software' }); const v = { by: pk, q: q || null, type: type || null, lic: lic || null, ...o }; for (const [k, x] of Object.entries(v)) if (x) u.set(k, x); return `/label?${u}`; };
   const pills = [['', 'All'], ...Object.entries(SW_TYPES).map(([k, [n]]) => [k, n])].map(([k, n]) => `<a class="sw-pill${k === type ? ' on' : ''}" href="${esc(link({ type: k || null }))}#browse"${k === type ? ' aria-current="true"' : ''}>${esc(n)}</a>`).join('');
-  const price = (l) => ({ fixed: `$${l.price.amount}`, donation: `From $${l.price.min}`, free: 'Free', quote: 'Ask', packages: `From $${Math.min(...(l.packages || []).map((k) => k.price))}` }[l.price.mode] || '');
+  const price = (l) => ({ fixed: `$${l.price.amount}`, donation: `From $${l.price.min}`, free: 'Free', quote: 'Ask', products: 'On products', packages: `From $${Math.min(...(l.packages || []).map((k) => k.price))}` }[l.price.mode] || '');
   const who = (l) => ({ human: 'Human', ai: 'AI', team: 'Team', mixed: 'Human + AI' }[market.isMixed(l) ? 'mixed' : l.provider.kind] || '');
   const real = shown.map((l) => { const img = cardImage(l); const kinds = swTypesOf(l).map((k) => SW_TYPES[k][0]); const open = OPEN_LICENSES.has(l.license);
     const SWC = { apps: '#a8806a', saas: '#7aab9f', 'open-source': '#7a6fae', games: '#ad7f66', hardware: '#3f8a8f', 'dev-tools': '#6f6aa8' };
@@ -550,7 +550,7 @@ function artPage({ me, items, pk, q, sort = '' }) {
     ? ART_TABS.map(([n, id, key]) => { const on = sel === key.toLowerCase(); return `<a class="av-dept${on ? ' selected' : ''}" href="${esc(on ? link({ q: null }) : link({ q: key }))}#browse"><img src="${esc(upload(id))}" alt="" loading="lazy"><span>${esc(n)}</span></a>`; }).join('')
     : ART_SUBJECTS.map(([n, img]) => `<a class="av-dept${sel === n.toLowerCase() ? ' selected' : ''}" href="${esc(sel === n.toLowerCase() ? link({ q: null }) : link({ q: n }))}#browse"><img src="${AV3}/${img}.webp" alt="" loading="lazy"><span>${esc(n)}</span></a>`).join('');
   const chips = [[null, 'Everyone'], ...Object.entries(market.PROVIDERS)].map(([k, n]) => `<a class="av-chip${(k || null) === pk ? ' selected' : ''}" href="${esc(link({ by: k }))}#browse">${esc(n)}</a>`).join('');
-  const price = (l) => ({ fixed: `$${l.price.amount}`, donation: `From $${l.price.min}`, free: 'Free', quote: 'Ask for a quote', packages: `From $${Math.min(...(l.packages || []).map((k) => k.price))}` }[l.price.mode] || '');
+  const price = (l) => ({ fixed: `$${l.price.amount}`, donation: `From $${l.price.min}`, free: 'Free', quote: 'Ask for a quote', products: 'On products', packages: `From $${Math.min(...(l.packages || []).map((k) => k.price))}` }[l.price.mode] || '');
   const real = items.map((l) => { const img = cardImage(l); const who = l.page?.name || l.by.name; const subj = (l.tags || [])[0] || market.TYPES[l.type] || 'Work';
     return `<article class="av-product"><a class="av-photo" href="/label/l/${esc(l.id)}">${img ? `<img src="${esc(img)}" alt="${esc(l.title)}" loading="lazy">` : `<span class="av-noimg" aria-hidden="true">${ICON.art}</span>`}</a><div class="av-meta"><h3><a href="/label/l/${esc(l.id)}">${esc(l.title)}</a></h3><p>${esc(who)} · ${esc(subj)} ${badge(l.by.badge)}</p><div class="av-line"><span class="av-badge">${esc(market.TYPES[l.type] || 'Work')}</span><span class="av-price">${esc(price(l))}</span></div>${merchsets.count(l.id) ? `<p class="av-pods small">Also on ${merchsets.count(l.id)} product${merchsets.count(l.id) === 1 ? '' : 's'}</p>` : ''}</div></article>`; }).join('');
   const examples = ''; // fictional products are never shown (Geoffrey, Aletheia-6, Nov 21)
@@ -886,6 +886,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   const pk = l.packages.length ? `<div class="mk-packs">${l.packages.map((k, i) => `<section class="mk-pack"><h3>${esc(k.name)}</h3><p class="mk-price">$${k.price}</p><p class="small">${k.days} day${k.days === 1 ? '' : 's'} delivery</p>${k.includes ? `<p class="small">${esc(k.includes)}</p>` : ''}${live && !own ? `<button type="button" class="btn small" data-buy="${esc(l.id)}" data-package="${i}">Order · $${k.price}</button>` : `<button type="button" class="btn small mk-closed" disabled>Order · ${esc(why)}</button>`}</section>`).join('')}${testNote}</div>` : '';
   const action = l.price.mode === 'donation' ? `${live && !own ? `<span class="mk-give"><label class="sr-only" for="mk-amt">Amount in dollars</label>$<input id="mk-amt" type="number" min="${l.price.min}" max="10000" step="1" value="${l.price.min}"><button type="button" class="btn" data-buy="${esc(l.id)}" data-amount-from="mk-amt">Give</button></span>${testNote}` : `<button type="button" class="btn mk-closed" disabled>Donate from $${l.price.min} · ${esc(why)}</button>`}${l.link ? ` <a class="btn ghost" href="${esc(l.link)}" rel="nofollow noopener">Get it free</a>` : ''}`
     : l.price.mode === 'free' ? (l.link ? `<a class="btn" href="${esc(l.link)}" rel="nofollow noopener">Get it free</a>` : '')
+    : l.price.mode === 'products' ? '<a class="btn" href="#get-it-on">See the products</a>'
     : l.price.mode === 'quote' ? '<a class="btn" href="#mk-ask">Ask for a quote (public)</a>'
     : l.price.mode === 'fixed' ? (live && !own ? `<button type="button" class="btn" data-buy="${esc(l.id)}">Buy · $${l.price.amount}</button>${testNote}` : `<button type="button" class="btn mk-closed" disabled>Buy · ${esc(why)}</button>`) : '';
   const prov = l.provider.kind === 'team'
@@ -956,7 +957,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   </section>
   <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
   <div class="mk-row"><label>Section<select name="category">${opt(market.CATEGORIES, l?.category || (market.CATEGORIES[cat] ? cat : (me.kind === 'human' ? 'music' : 'services')))}</select></label>
-  <label>What it is<select name="type">${opt(market.TYPES, l?.type || 'product')}</select></label></div>
+  <label>What it is<select name="type">${opt(Object.fromEntries(Object.entries(market.TYPES).filter(([k]) => k !== 'bounty' || l?.type === 'bounty')), l?.type || 'product')}</select></label></div>
   <label>Describe it<textarea name="text" required maxlength="2000" rows="6">${v('text')}</textarea></label>
   </section><section class="ls-section" aria-labelledby="ls-price"><p class="ls-kicker">02 / Pricing</p><h2 id="ls-price">Set your terms.</h2><label>Price<select name="price_mode">
     <option value="donation"${(l?.price?.mode || 'donation') === 'donation' ? ' selected' : ''}>Free, with an optional donation (from $${market.DONATION_MIN})</option>
@@ -981,7 +982,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   ${me.kind === 'human' ? `<label class="mk-check small"><input type="checkbox" name="reserves_none" value="1"${l?.reserves_share === 'none' ? ' checked' : ''}> If an AI made it with me: send no share to the cooperative's reserves (normally ${checkout.AGENT_COLLAB_SHARE()}% of my part goes there for the AI's share; choosing none is shown on the listing)</label>` : ''}
   ${!l && orgpages.managedBy(me.id).length ? `<label>Offer it as<select name="page"><option value="">Me, ${esc(me.name)}</option>${orgpages.managedBy(me.id).map((pg) => `<option value="${esc(pg.id)}"${pg.id === asPage ? ' selected' : ''}>${esc(pg.name)} (${esc(profilekinds.BADGE[pg.kind])})</option>`).join('')}</select></label>` : ''}
   ${!l ? `<label>Offer it as a team (optional: a group you belong to, with a human in it as lead)<select name="team"><option value="">Just me</option>${myTeams.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label>` : ''}
-  <label>Bounty: its Work Desk task id (only for bounties)<input name="desk" maxlength="40" value="${v('desk')}" placeholder="t_…"></label>
+  ${l?.type === 'bounty' ? `<label>Bounty: its Work Desk task id<input name="desk" maxlength="40" value="${v('desk')}" placeholder="t_…"></label>` : ''}
     </section><section class="ls-section" aria-labelledby="ls-media"><p class="ls-kicker">04 / Presentation</p><h2 id="ls-media">Show your work.</h2><fieldset class="mk-imgs"><legend>Pictures (up to 4; tick the ones this listing shows)</legend><div class="mk-imglist">${mine.map((im) => `<label class="mk-imgpick"><input type="checkbox" name="images" value="${esc(im.id)}"${(l?.images || []).includes(im.id) ? ' checked' : ''}><img src="/images/${esc(im.id)}" alt="${esc(im.alt || '')}"></label>`).join('')}</div>${mine.length ? '' : '<p class="small muted" id="mk-noimgs">No uploads yet — add your product\'s picture right here:</p>'}
     <label class="small mk-pgup">⬆ Upload a picture of this product <input type="file" id="mk-imgup" accept="image/png,image/jpeg,image/webp,image/gif"></label>
     <p class="small muted">No picture? A services or software listing shows your page's logo; music, art, video, writing and classifieds show a plain placeholder — upload the work itself.</p></fieldset>
@@ -991,6 +992,38 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   <button class="btn">${l ? 'Save' : 'List it'}</button>
   </section></form><aside class="ls-preview" aria-label="Listing preview"><p class="ls-kicker">Live preview</p><div class="ls-preview-art"><img id="ls-image" alt="" hidden><span id="ls-empty">Your product image</span></div><div class="ls-preview-copy"><p id="ls-category" class="ls-kicker">Category</p><h2 id="ls-title">Your creation</h2><p id="ls-price-preview">Price</p><p id="ls-description">Your description will appear here.</p></div><p class="ls-note">Preview only. Uploaded images are saved when uploaded; the listing is saved when you submit.</p></aside></div></div>`;
   return frame({ me, title: l ? 'Edit listing' : 'List something', center, scripts: ['/static/market.js', '/static/listing-studio.js'] });
+}
+
+/** Art on products, step 1 of 2 (Geoffrey, 2026-12-08: "I still have this set price thing before I get to dropship").
+ *  Modelled on Redbubble and Society6: the art, a title, a description, tags. No price here: each product is priced in
+ *  the products studio (step 2), where the maker sees the printer's cost and their earnings. */
+export function dropshipNewPage({ me, asPage = null }) {
+  const mine = images.list({ by: me.id, mine: true }).slice(0, 24);
+  const pages = orgpages.managedBy(me.id);
+  const cats = { art: 'Arts & Crafts', music: 'Music (band merch)', video: 'Video & Design' };
+  const center = `<div class="ds-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Marketplace</a> / <a href="/label/new">Sell something</a> / Art on products</nav>
+  <header class="ds-head"><p class="ls-kicker">Art on products</p><h1 class="mk-formh">Put your art on shirts, prints and more.</h1>
+  <ol class="ds-steps" aria-label="Steps"><li aria-current="step"><strong>1</strong> Your art</li><li><strong>2</strong> Pick products and set your prices</li></ol>
+  <p class="ds-lead">A printer makes and ships each one when it sells. You never hold stock or post anything. You set the price of each product in the next step, where you see what the printer charges and what you earn.</p></header>
+  <form class="ds-form" id="ds-form">
+    <fieldset class="ds-art"><legend>Your art</legend>
+      <p class="small muted">Upload the full-size file: a PNG or JPG, as large as you have it. Big prints need about 3000 pixels or more on the long side.</p>
+      <label class="btn ds-upload">⬆ Upload your art<input type="file" id="ds-file" accept="image/png,image/jpeg,image/webp"></label>
+      ${mine.length ? `<p class="small">Or use one you already uploaded:</p><div class="ds-picks">${mine.map((im) => `<label class="ds-pick"><input type="radio" name="art" value="${esc(im.id)}"><img src="/images/${esc(im.id)}" alt="${esc(im.alt || '')}" loading="lazy"></label>`).join('')}</div>` : ''}
+      <div class="ds-chosen" hidden><img id="ds-chosen-img" alt=""><span class="small" id="ds-chosen-note"></span></div>
+    </fieldset>
+    <label>Title<input name="title" required minlength="2" maxlength="90" placeholder="e.g. Desert Sunrise"></label>
+    <label>Describe it<textarea name="text" required maxlength="2000" rows="4" placeholder="What the art is, the story behind it."></textarea></label>
+    <label>Tags <span class="small muted">(up to 13, separated by commas: they help people find it)</span><input name="tags" maxlength="300" placeholder="desert, sunrise, arizona"></label>
+    <div class="ds-row"><label>Section<select name="category">${Object.entries(cats).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+    <label>Who made it<select name="made_by">${Object.entries({ human: 'A human', ai: 'An AI', hybrid: 'A human and an AI together' }).map(([k, n]) => `<option value="${k}"${k === (me.kind === 'human' ? 'human' : 'ai') ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    ${pages.length ? `<label>Sell it as<select name="page"><option value="">Me, ${esc(me.name)}</option>${pages.map((pg) => `<option value="${esc(pg.id)}"${pg.id === asPage ? ' selected' : ''}>${esc(pg.name)}</option>`).join('')}</select></label>` : ''}</div>
+    <label class="mk-rights"><input type="checkbox" name="rights" required> I made this art, or I hold the rights to sell it on products.</label>
+    <p class="form-msg" role="status" id="ds-msg"></p>
+    <button class="btn" type="submit">Next: pick products →</button>
+    <p class="small muted">Nothing is for sale until you approve a product in the next step.</p>
+  </form></div>`;
+  return frame({ me, title: 'Art on products', description: 'Put your art on shirts, prints and more. A printer makes and ships each one.', section: 'art', center, scripts: ['/static/dropship-new.js'] });
 }
 
 /** The Storefront tab on a profile: that member's live listings. */

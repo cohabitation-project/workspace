@@ -64,6 +64,19 @@ test('each kind asks for what it needs, refuses what it does not, and says what 
     assert.equal(printed.body.category, 'art', 'printed art defaults to the art section');
     assert.equal(printed.body.physical, true); assert.equal(printed.body.shipping, undefined, 'no maker shipping on drop-ship');
     assert.match(printed.body.next[0], new RegExp(`/label/l/${printed.body.id}/products`), 'next: pick the products');
+    // Drop-ship asks no price (Geoffrey, 2026-12-08): each product is priced in the products studio.
+    const bare = { title: 'Desert sunrise', text: 'Sunrise over the hills.', kind: 'printed', images: [img.id], rights: true };
+    const noPrice = await create(bare);
+    assert.equal(noPrice.status, 201, JSON.stringify(noPrice.body));
+    assert.deepEqual(noPrice.body.price, { mode: 'products' }, 'a drop-ship listing is priced per product');
+    assert.equal(noPrice.body.license, 'all-rights'); assert.equal(noPrice.body.type, 'product');
+    const forced = await create({ ...bare, price: { mode: 'fixed', amount: 20 } });
+    assert.deepEqual(forced.body.price, { mode: 'products' }, 'a listing price is never set on drop-ship');
+    await refused('per-product price on a made thing', { ...base, category: 'art', kind: 'made', shipping: { mode: 'included' }, price: { mode: 'products' } }, /only for art printed on products/);
+    const q = await (await send('GET', `/api/market/listings/${noPrice.body.id}/checkout`)).json();
+    assert.ok(q.why.some((w) => /pick a product/.test(w)), `the listing itself can't be bought, only a product: ${JSON.stringify(q.why)}`);
+    const lp = await (await send('GET', `/label/l/${noPrice.body.id}`, null, cookie)).text();
+    assert.match(lp, /Priced per product/); assert.match(lp, /href="#get-it-on">See the products/);
 
     // digital: a link to the file, never shipping.
     await refused('digital, no link', { ...base, category: 'music', kind: 'digital' }, /link/);
@@ -103,6 +116,14 @@ test('each kind asks for what it needs, refuses what it does not, and says what 
     const page = await (await send('GET', '/label/new', null, cookie)).text();
     assert.match(page, /What are you selling\?/);
     for (const k of ['made', 'printed', 'digital', 'book', 'service']) assert.match(page, new RegExp(`name="kind" value="${k}"`), `the form offers ${k}`);
+    assert.doesNotMatch(page, /name="desk"/, 'the bounty field is the Desk\'s, not on the public form');
+    assert.doesNotMatch(page, /<option value="bounty"/, 'bounty is not offered as a type on the public form');
+    // Art on products has its own short page: art, title, description, tags. No price box.
+    const ds = await send('GET', '/label/new/printed', null, cookie);
+    assert.equal(ds.status, 200); const dsPage = await ds.text();
+    assert.match(dsPage, /Put your art on shirts, prints and more/); assert.match(dsPage, /Pick products and set your prices/);
+    assert.doesNotMatch(dsPage, /price_mode|Asking price|name="license"|name="desk"/, 'no price, license or bounty fields before the products');
+    assert.equal((await send('GET', '/label/new/printed')).status, 303, 'signed out goes to sign-in');
   } finally {
     srv.kill();
   }

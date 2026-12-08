@@ -1983,6 +1983,10 @@ app.get('/api/publishing/quote', wrap(async (req) => {
   return { ...q, floor_usd: q.print_usd != null && q.shipping_usd != null ? fulfillment.bookPriceFloor(q.print_usd, q.shipping_usd, q.fulfillment_usd ?? 0.75) : null, proposed_cut_pct: 10, pending_council: true,
     note: 'A live quote — costs only; no print job is created. The co-op share used in floors is PROPOSED; final prices are pending the council’s decision (teams/income/lulu-pricing-2026-11-27.md).' };
 }));
+app.get('/label/new/printed', (req, res) => {
+  const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new/printed');
+  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.dropshipNewPage({ me, asPage: String(req.query.as || '') || null }));
+});
 app.get('/label/new', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new');
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));

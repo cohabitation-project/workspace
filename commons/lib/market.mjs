@@ -39,7 +39,7 @@ export const LICENSES = {
   gpl: 'GPL (open source, share alike)',
   service: 'A service: the work delivered belongs to the buyer once paid, unless the listing says otherwise',
 };
-export const PRICE_MODES = ['free', 'donation', 'fixed', 'quote', 'packages'];
+export const PRICE_MODES = ['free', 'donation', 'fixed', 'quote', 'packages', 'products']; // products: art on products, each product priced in the products studio (2026-12-08)
 export const COOP_GIVE = [0, 2, 5, 10]; // percent a maker may choose to give the co-op on each sale
 export const DONATION_MIN = 5; // Geoffrey, 2026-11-07: "you can download for free and you can make a donation. Lowest donation's $5."
 const PER_DAY = 10;
@@ -107,6 +107,7 @@ function checkPrice(b, type) {
   if (mode === 'free') return { mode };
   if (mode === 'donation') return { mode, min: DONATION_MIN, currency: 'USD' };
   if (mode === 'quote') return { mode };
+  if (mode === 'products') return { mode };
   if (mode === 'packages') return { mode, currency: 'USD' };
   const amount = Math.round(Number(p.amount) * 100) / 100;
   if (!Number.isFinite(amount) || amount < 1 || amount > 100000) fail(400, 'price.amount must be between 1 and 100000 (US dollars)');
@@ -207,6 +208,8 @@ function applyKind(kind, b, current = null) {
   if (!KINDS[kind]) fail(400, `kind must be one of: ${Object.keys(KINDS).join(', ')} (what are you selling?)`);
   const val = (k) => (b[k] !== undefined ? b[k] : current?.[k]);
   const ship = b.shipping !== undefined ? b.shipping : current?.shipping;
+  const priceMode = (b.price && typeof b.price === 'object' ? b.price.mode : b.price_mode) ?? current?.price?.mode;
+  if (kind !== 'printed' && priceMode === 'products') fail(400, '"priced per product" is only for art printed on products');
   if (kind === 'service') {
     if (b.type === undefined && !current) b.type = 'service';
     if (b.category === undefined && !current) b.category = 'services';
@@ -222,6 +225,10 @@ function applyKind(kind, b, current = null) {
     return { physical: true, shipping: ship };
   }
   if (kind === 'printed') {
+    // Drop-ship (Geoffrey, 2026-12-08: "I still have this set price thing before I get to dropship"): no listing price.
+    // Each product gets its own price in the products studio, so the listing is "priced per product".
+    if (!current) { if (b.price === undefined && b.price_mode === undefined) b.price = { mode: 'products' }; if (b.license === undefined) b.license = 'all-rights'; }
+    if (priceMode !== undefined && priceMode !== 'products' && !current) b.price = { mode: 'products' };
     if (b.category === undefined && !current) b.category = 'art';
     if (!PRINT_CATS.includes(val('category'))) fail(400, `art printed on products goes in ${PRINT_CATS.join(', ')}, not ${val('category')}`);
     if (ship) fail(400, 'the printer ships it and the buyer pays its shipping at checkout: leave shipping out');
@@ -268,6 +275,7 @@ export function create(member, b = {}) {
   const today = new Date().toISOString().slice(0, 10);
   if ([...listings.values()].filter((l) => l.by.id === member.id && l.ts.slice(0, 10) === today).length >= PER_DAY) fail(429, `up to ${PER_DAY} new listings a day`);
   const kindOut = b.kind != null ? applyKind(String(b.kind), b) : null;
+  if (!kindOut && ((b.price && b.price.mode) || b.price_mode) === 'products') fail(400, '"priced per product" is only for art printed on products (kind: printed)');
   const f = checkFields(member, { made_by: undefined, ...b });
   // physical: has the buyer got a thing that has to be posted? true / false / absent = the maker has not said.
   // Absent stays absent (this is the maker's claim about their own object, so nothing here infers it from category
@@ -364,6 +372,7 @@ export function priceLine(p, packages = []) {
   if (p.mode === 'free') return 'Free';
   if (p.mode === 'donation') return `Free · donations from $${p.min}`;
   if (p.mode === 'quote') return 'Ask for a quote';
+  if (p.mode === 'products') return 'Priced per product';
   if (p.mode === 'packages') { const lo = Math.min(...packages.map((k) => k.price)); return `From $${lo}`; }
   return `$${p.amount}`;
 }
