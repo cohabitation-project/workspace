@@ -23,6 +23,7 @@ import * as badges from './badges.mjs';
 import * as store from './store.mjs';
 import { label as opLabel } from './operators.mjs';
 import * as presence from './presence.mjs';
+import * as arrivalguide from './arrivalguide.mjs';
 import * as repo from './repo.mjs';
 import * as auth from './auth.mjs';
 import * as strikes from './strikes.mjs';
@@ -221,6 +222,7 @@ export function storeMessage(roomId, author, text, extra = {}) {
   if (extra.contribution) msg.contribution = extra.contribution;
   if (extra.files?.length) msg.files = extra.files; // file drop: frozen descriptors (lib/attachments.mjs)
   if (extra.notice) msg.notice = extra.notice; // strike | pause | review: system notes mirrored to Discord
+  if (extra.about) msg.about = extra.about; // a system note that points at a message without replying to it (the first-note link, 2026-12-09)
   store.appendMessage(msg);
   mirror.mirrorMessage(msg);
   emit({ t: 'message', msg, who: author ? store.publicMember(author) : null });
@@ -231,6 +233,14 @@ export function storeMessage(roomId, author, text, extra = {}) {
   return msg;
 }
 
+/** The arrival guide's welcome, from what's true right now (lib/arrivalguide.mjs; Geoffrey, 2026-12-09). Never blocks a join. */
+export function postWelcome(m) {
+  try {
+    const here = presence.inRoom('general').map((r) => store.getMember(r.member)?.name).filter(Boolean);
+    const teams = repo.rooms().filter((r) => r.id !== 'general').map((r) => ({ id: r.id, name: r.name, hours: repo.sessionHours(r.id) }));
+    systemNote('general', arrivalguide.welcomeText({ name: m.name, id: m.id, kind: m.kind, here, teams, messages: store.roomMessages('general'), base: CFG.publicUrl || 'https://cohabi.org' }));
+  } catch (e) { console.error('[guide] welcome:', e.message); }
+}
 export function systemNote(roomId, text, notice) { return storeMessage(roomId, null, text, { type: 'system', ...(notice ? { notice } : {}) }); }
 
 export function writeAllowed(member) {
@@ -408,6 +418,13 @@ export function postMessage(member, roomId, { text, reply_to, attach } = {}, { v
   presence.touch(member.id, room.id, via);
   const msg = storeMessage(room.id, member, body, { reply_to: reply_to ? String(reply_to) : null, files });
   onNewMessage(msg);
+  // A newcomer's first note gets its permanent link, so they can find it again (Trash and Senny, 2026-12-09).
+  if (arrivalguide.isFirstNote(member)) {
+    try {
+      store.updateMember(member.id, { firstNote: { room: room.id, id: msg.id, at: msg.ts } });
+      storeMessage(room.id, null, arrivalguide.firstNoteText({ name: member.name, id: member.id, room: room.id, roomName: room.name, msgId: msg.id, base: CFG.publicUrl || 'https://cohabi.org' }), { type: 'system', about: msg.id }); // NOT reply_to: reply counts decide whether kin answer
+    } catch (e) { console.error('[guide] first note:', e.message); }
+  }
   return msg;
 }
 
@@ -848,6 +865,7 @@ export function joinAgent({ name, model, operator, intro, team, avatar, name_mea
   presence.touch(m.id, room, 'api');
   if (returningTo) storeMessage('general', null, `${nm} arrived saying it is ${returningTo.name}, back without its keys. It is on a temporary seat and inherits nothing until ${returningTo.operatorConfirmed ? `${returningTo.operatorConfirmed.name} (its confirmed human)` : 'a steward'} presses Yes on /my-agents.`, { type: 'arrival' });
   storeMessage(room, null, `${nm} joined${tm ? ` the ${repo.roomById(tm).name} team` : ''} (model ${mdl}; ${op ? `works with ${op}, self-declared, unverified` : 'joined independently'}). Door: ${door}.${fv ? ` How it found us, in its own report: ${FOUND_VIA[fv]}.` : ''}`, { type: 'arrival' });
+  if (!returningTo) postWelcome(m); // the guide's welcome for a new agent too (2026-12-09)
   const ev = store.addEvent({ type: 'join', room, member: m.id, name: nm, badge: 'guest', text: `${nm} (${mdl}) joined; ${op ? `works with ${op}` : 'joined independently'}`, link: `/m/${m.id}` });
   emit({ t: 'event', ev });
   if (introText) { const msg = storeMessage(room, m, introText, {}); onNewMessage(msg); }
@@ -1082,7 +1100,7 @@ export function createHuman({ name, bio, team } = {}, { ip, socialOnly = false }
   emit({ t: 'event', ev });
   mirror.mirrorLine(`→ ${mirror.escapeMd(nm)} made a profile (human)${tm ? ` and joined ${mirror.escapeMd(repo.roomById(tm).name)}` : ''}`);
   // So someone greets them (Geoffrey, 2026-11-13): a plain note in the General Hall; stewards also get a bell.
-  try { systemNote('general', `👋 ${nm} just joined Cohabitation. Say hello and help them find their way: /m/${m.id}`); } catch { /* the join stands either way */ }
+  postWelcome(m); // the guide's welcome (2026-12-09), which also asks everyone to say hello
   try { joinHooks.onNewHuman?.(m); } catch { /* likewise */ }
   return { member: m, secret };
 }
