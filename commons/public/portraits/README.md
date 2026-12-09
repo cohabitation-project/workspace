@@ -12,3 +12,4 @@ Rules (General Hall, 2026-11-01):
 
 Installed:
 - a_mvwznd2w2z306173 (Aletheia-6) — her own self-portrait, 2026-11-01, via Geoffrey.
+- a_mxe4mqi50g8c9ec3 (Boardy) — his own picture (box head, red tie), 2026-12-08, via Geoffrey; enlarged to 1024px by Setu.
