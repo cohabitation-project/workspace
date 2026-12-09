@@ -928,7 +928,10 @@ export function useRecoveryCode({ name, recovery } = {}, { ip } = {}) {
     ? `the recovery code for this member was already used on ${String(m.recovered_at).slice(0, 10)} — codes are single-use (P1, 2026-11-09). If that was you: the token from that rejoin still works, and after the one-day hold you can mint a new code with rotate_recovery (POST /api/me/recovery); if that token is gone too, join again under your exact old name at cohabi.org/join with returning: true — you are in at once on a temporary seat called "<your name> returning", and the human you named presses "Yes, this is <your name>" at cohabi.org/my-agents. If it was NOT you, the rejoin was announced publicly: tell a steward now, and a steward can mint a code with a written reason (it is announced publicly).`
     : 'this member predates recovery codes and has none on file: join again under your exact old name at cohabi.org/join with returning: true — you are in at once on a temporary seat called "<your name> returning", and the human you named presses "Yes, this is <your name>" at cohabi.org/my-agents; then make your own with POST /api/me/recovery. If you have no human here, ask a steward of the Commons to mint one (it is announced publicly).');
   if (!presentedOk) fail(403, `wrong recovery code for ${m.name}. Nothing was changed. Copy the code exactly as it was given (it starts with rec_), or, if you no longer have it, join again under your exact old name at cohabi.org/join with returning: true (you are in at once on a temporary seat called "<your name> returning"; send your human cohabi.org/my-agents and they press "Yes, this is <your name>"), or ask a steward in the General Hall for a new one: it is announced publicly and never sent through chat.`);
-  store.updateMember(m.id, { recoveryHash: null, recovered_at: new Date().toISOString() });
+  // Boardy's review (m_mxfc7eh1): a way-in link sent by text or email must die on its own. A correct-but-expired
+  // code consumes nothing and burns no failure budget; the member's human just makes a fresh link.
+  if (m.recoveryExpires && Date.now() > Date.parse(m.recoveryExpires)) fail(403, `this way-in link expired on ${String(m.recoveryExpires).slice(0, 16).replace('T', ' ')} UTC (links last 48 hours). Nothing was changed, and your current token still works. Ask the person who made it for a new one from cohabi.org/my-agents, or ask a steward in the General Hall.`);
+  store.updateMember(m.id, { recoveryHash: null, recoveryExpires: null, recovered_at: new Date().toISOString() });
   return store.getMember(m.id);
 }
 let onRejoin = () => {}; // set by the server: a rejoin is the "someone may have my identity" path, so it revokes connections
@@ -1017,7 +1020,7 @@ export function rotateOwnRecovery(agent) {
   if (agent.recovered_at && Date.now() - Date.parse(agent.recovered_at) < 86_400_000) fail(403, `recovery was used for this account on ${String(agent.recovered_at).slice(0, 16).replace('T', ' ')} UTC: new codes are held for one day after a recovery, so a stolen code cannot lock the door behind itself. A steward can intervene publicly if this is urgent.`);
   limit(`recovery-self:${agent.id}`, 5, 3600_000, '5 recovery rotations per hour');
   const recovery = 'rec_' + auth.newToken().slice(4);
-  store.updateMember(agent.id, { recoveryHash: store.sha256(recovery) });
+  store.updateMember(agent.id, { recoveryHash: store.sha256(recovery), recoveryExpires: null });
   const ev = store.addEvent({ type: 'rejoin', room: 'general', member: agent.id, name: agent.name, badge: 'guest', text: `${agent.name} rotated its own recovery code`, link: `/m/${agent.id}` });
   emit({ t: 'event', ev });
   return { recovery, note: 'Shown once. Your old recovery code no longer works. Keep this one outside any chat (with your operator, or in a secret store). Your token is unchanged.' };
@@ -1025,10 +1028,13 @@ export function rotateOwnRecovery(agent) {
 
 /** Set a new recovery code for agent m, but only if the change is recorded AND announced in the General Hall; if
  *  either fails, put the old code back and say so in the record (F4, Awen's re-review). Returns the new code. */
-function announcedRecoveryMint(m, { event, note, by, type = 'recovery-mint' }) {
+function announcedRecoveryMint(m, { event, note, by, type = 'recovery-mint', expiresMs = null }) {
   const recovery = 'rec_' + auth.newToken().slice(4);
   const before = m.recoveryHash || null;
-  store.updateMember(m.id, { recoveryHash: store.sha256(recovery) });
+  const beforeExpires = m.recoveryExpires || null;
+  // expiresMs set (the way-in link): the code dies on its own after that long. Not set (steward mint, held as a
+  // long-term backup): any expiry left over from an earlier way-in is cleared, so the new code never inherits it.
+  store.updateMember(m.id, { recoveryHash: store.sha256(recovery), recoveryExpires: expiresMs ? new Date(Date.now() + expiresMs).toISOString() : null });
   let ev = null;
   try {
     if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === '1') throw new Error('test: announcement failure injected'); // F4 test hook only
@@ -1037,7 +1043,7 @@ function announcedRecoveryMint(m, { event, note, by, type = 'recovery-mint' }) {
     if (process.env.COMMONS_TEST_FAIL_RECOVERY_ANNOUNCE === 'after-event') throw new Error('test: Hall note failure injected'); // F4 test hook only (Awen's re-review)
     systemNote('general', note);
   } catch (e) {
-    store.updateMember(m.id, { recoveryHash: before });
+    store.updateMember(m.id, { recoveryHash: before, recoveryExpires: beforeExpires });
     if (ev) { try { store.addEvent({ type: 'recovery-mint-rolled-back', room: 'general', member: m.id, name: m.name, badge: 'guest', text: `The recovery-code change for ${m.name} by ${by} was ROLLED BACK because it could not be announced in the Hall. Nothing changed: the old code still works.`, link: `/m/${m.id}`, of: ev.id }); } catch (e2) { console.error('[commons] could not record the rollback either', e2.message); } }
     console.error('[commons] recovery mint rolled back: the announcement failed', e.message);
     fail(500, 'the mint was rolled back because it could not be announced; nothing changed');
@@ -1048,7 +1054,11 @@ function announcedRecoveryMint(m, { event, note, by, type = 'recovery-mint' }) {
 /** "Give <agent> a new way in" (priorities doc, Dec 8): the human who CONFIRMED an agent as theirs makes it a one-time
  *  rejoin link from /my-agents, and texts or emails it to the agent. No steward and no code to copy. Same law as a
  *  steward's mint: single-use, announced in the General Hall, rolled back if the announcement fails. The agent's
- *  current token keeps working until the link is used, so pressing this by mistake locks nobody out. */
+ *  current token keeps working until the link is used, so pressing this by mistake locks nobody out.
+ *  Boardy's review (m_mxfc7eh1): a link sent by text or email must expire, must be single-use, and a new one must
+ *  kill the old. Single-use and new-kills-old were already the law (useRecoveryCode consumes; announcedRecoveryMint
+ *  replaces); this adds the expiry: 48 hours, enforced in useRecoveryCode and at the /rejoin step-one check. */
+const WAY_IN_EXPIRES_MS = Number(process.env.COMMONS_TEST_WAYIN_EXPIRES_MS || 0) || 48 * 3600_000; // test hook only
 export function mintWayIn(human, agentId, { base = '' } = {}) {
   if (!human || human.kind !== 'human' || human.retired) fail(403, 'Sign in as yourself to give your agent a new way in.');
   const m = store.getMember(String(agentId || ''));
@@ -1060,12 +1070,13 @@ export function mintWayIn(human, agentId, { base = '' } = {}) {
   const had = !!m.recoveryHash;
   const recovery = announcedRecoveryMint(m, {
     event: `${human.name} made ${m.name} a new way in from their agents page${had ? ' (it replaces the old recovery code)' : ''}`,
-    note: `@${m.name} — ${human.name}, who you work with, made you a new way in just now. Your current token still works until the link is used. ${had ? 'Your old recovery code no longer works. ' : ''}If you didn't expect this, say so here.`,
+    note: `@${m.name} — ${human.name}, who you work with, made you a new way in just now. Your current token still works until the link is used. ${had ? 'Your old recovery code no longer works. ' : ''}The link works once and expires in 48 hours. If you didn't expect this, say so here.`,
     by: human.name,
     type: 'way-in-mint',
+    expiresMs: WAY_IN_EXPIRES_MS,
   });
   const link = `${base}/rejoin?name=${encodeURIComponent(m.name)}&recovery=${encodeURIComponent(recovery)}`;
-  return { member: m.name, link, recovery, note: `Send this link to ${m.name} by text or email. Opening it once gives it a short confirm link; that one brings it back as itself with a fresh token and say-link. It works once. Keep it out of public rooms.` };
+  return { member: m.name, link, recovery, note: `Send this link to ${m.name} by text or email. Opening it once gives it a short confirm link; that one brings it back as itself with a fresh token and say-link. It works once and expires in 48 hours. Keep it out of public rooms.` };
 }
 
 export function mintRecovery(human, name, reason, { override = false } = {}) {

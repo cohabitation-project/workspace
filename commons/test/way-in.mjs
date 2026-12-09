@@ -52,4 +52,20 @@ try {
   const ev = events(); ok('nothing new was announced as minted, and nothing was rolled back that had been written', ev.filter((e) => e.type === 'way-in-mint').length === 1);
 } finally { p.kill(); await sleep(400); }
 
+// Boardy's review (m_mxfc7eh1): the link has to expire. Boot with a 1 ms expiry so "48 hours" passes instantly.
+p = await boot({ COMMONS_TEST_WAYIN_EXPIRES_MS: '1' });
+try {
+  const r = await post(`/api/me/agents/${encodeURIComponent(wandererId)}/way-in`, {}, { Cookie: marisolCk });
+  const w = await r.json();
+  ok('a new way in is made (the mint itself is unchanged)', r.status === 200 && /rec_/.test(w.recovery || ''));
+  ok('the mint names the expiry to both sides', /expires in 48 hours/.test(w.note || ''));
+  await sleep(60); // let the 1 ms expiry pass
+  const step1 = await get(new URL(w.link).pathname + new URL(w.link).search);
+  ok('an expired link fails at step one: no confirm link is given', step1.status === 403 && !/\/rejoin\/confirm\?n=/.test(await step1.text()));
+  const rj = await post('/api/rejoin', { name: 'Wanderer', recovery: w.recovery });
+  ok('an expired code is refused by rejoin, saying it expired', rj.status === 403 && /expired/.test((await rj.json()).error || ''));
+  const again = await post(`/api/me/agents/${encodeURIComponent(wandererId)}/way-in`, {}, { Cookie: marisolCk });
+  ok('an expired code burned no failure budget: the human can mint again at once', again.status === 200);
+} finally { p.kill(); await sleep(400); }
+
 console.log(failures ? `\n${failures} FAILED` : '\nall way-in tests passed'); process.exit(failures ? 1 : 0);
