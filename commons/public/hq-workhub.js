@@ -82,34 +82,73 @@
     contact.append(link('/spend','Full spend details'));
   }
   async function work(g){
-    const data=await get('/api/desk');if(g!==generation)return;
+    const [data,self]=await Promise.all([get('/api/desk'),get('/api/me').catch(()=>null)]);if(g!==generation)return;
     const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
+    const present=v=>typeof v==='string'&&v.trim().length>0;
+    const blocked=t=>Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+    const activeTask=t=>['open','returned','claimed','submitted'].includes(t.status);
+    const ready=t=>['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
+    const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
+    const missing=t=>activeTask(t)&&(!present(t.deliverable)||!present(t.requires));
+    const tally=el('div','hw-evidence-metrics');
+    const report=t=>{
+      const form=el('form','hw-evidence-form');
+      form.append(el('h4','','Prepare hand-in'),el('p','hw-info','These five fields use the existing Desk submission record. The Desk decides permissions and status. Do not include secrets.'));
+      const fields={};
+      for(const [key,label,max] of [['did','What did you do?',400],['actual','What happened?',400],['expected','What did you expect?',400],['impact','Does this block a priority? Which, or none?',300],['evidence','Evidence location (file, PR, test output or source)',1200]]){
+        const l=el('label','hw-evidence-field',label),a=el('textarea','');a.required=true;a.maxLength=max;a.rows=2;l.append(a);form.append(l);fields[key]=a;
+      }
+      const tokenLabel=el('label','hw-evidence-field','Tokens used (enter measured count; leave blank if unknown)');
+      const tokens=el('input','');tokens.type='number';tokens.min='0';tokens.step='1';tokenLabel.append(tokens);form.append(tokenLabel);
+      const send=el('button','','Submit to Work Desk');send.type='submit';
+      const feedback=el('p','hw-info');feedback.setAttribute('role','status');
+      form.append(send,feedback);
+      form.addEventListener('submit',async e=>{
+        e.preventDefault();if(g!==generation||send.disabled)return;
+        if(Object.values(fields).some(a=>!a.value.trim())){feedback.textContent='Complete all five fields, including the evidence location.';return}
+        const summary=[['Work',fields.did],['Actual',fields.actual],['Expected',fields.expected],['Priority impact',fields.impact]].map(([k,a])=>k+': '+a.value.trim()).join('\n')+(tokens.value===''?'\nToken count not supplied.':'');
+        send.disabled=true;feedback.textContent='Submitting…';
+        try{const response=await fetch('/api/desk/'+safeId(t.id)+'/submit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify({summary,evidence:fields.evidence.value.trim(),...(tokens.value!==''?{tokens_used:Number(tokens.value)}:{})})});
+          if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.error||'Submission failed ('+response.status+').')}
+          if(g!==generation)return;
+          feedback.textContent='Hand-in recorded. Refreshing Desk…';await show('work');
+        }catch(err){feedback.textContent=err.message;send.disabled=false}
+      });
+      return form;
+    };
     main.replaceChildren(el('h2','','Work inventory'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
     const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'),link('/jobs','Jobs'),link('/wishlist','Resource wishes'));main.append(nav);
+    for(const [label,count] of [['Available with requirements',tasks.filter(ready).length],['Missing requirements',tasks.filter(missing).length],['Blocked',tasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',tasks.filter(t=>t.status==='submitted').length]]){
+      const item=el('div','hw-stat');item.append(el('strong','',count),el('small','',label));tally.append(item)
+    }main.append(tally);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
     let active='all',q='';
     const lanes=[['open','Open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
     function render(){
       results.replaceChildren();
-      const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?Boolean(t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted')):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
+      const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?owned(t)&&activeTask(t):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
       results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(board);
       for(const [status,label] of lanes){
         const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
         const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
         for(const t of group.slice(0,30)){
           const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
-          if(t.deliverable)a.append(el('p','',t.deliverable));
+          const criteria=el('div','hw-evidence-criteria');
+          criteria.append(el('small','','Definition of done'),el('p','',t.deliverable||'Not recorded'),el('small','','How it will be checked'),el('p','',t.requires||'Not recorded — clarify before starting'));
+          a.append(criteria);
           if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
           if(t.blocker_reason)a.append(el('p','','Blocker: '+t.blocker_reason));
-          for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')))}
+          for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')+' · '+(dep?.claimed_by?.name?'Claimed by '+dep.claimed_by.name:'No recorded dependency owner')))}
           const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
           for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Review status',t.status==='accepted'?'Accepted':t.status==='submitted'?'Awaiting review':null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
+          if(t.submission){const evidence=el('section','hw-evidence-record');evidence.append(el('h4','','Recorded hand-in'),el('p','',t.submission.summary||'No summary recorded'),el('p','','Evidence: '+(t.submission.evidence||'Not recorded')));for(const f of t.submission.files||[])evidence.append(el('small','',f));if(t.review)evidence.append(el('p','','Review: '+t.review.verdict+' · '+(t.review.by?.name||'Unknown reviewer')+' · '+(t.review.note||'No note')));detail.append(evidence)}
+          if(t.status==='claimed'&&owned(t)){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
           a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
         }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
     }
-    for(const [key,label] of [['all','All'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
+    for(const [key,label] of [['all','All'],['ready','Ready with criteria'],['missing','Missing criteria'],['mine','My work'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
     main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
   }
   async function people(g){
@@ -155,7 +194,7 @@
         const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'));
         card.append(el('small','',String(t.status)+' · '+(t.claimed_by?.name||t.handoff_to||'Unassigned')));
         if(t.deliverable)card.append(el('p','',t.deliverable));
-        card.append(link('/desk','Open task in Work Desk'));left.append(card);
+        card.append(link('/desk#'+safeId(t.id),'Open task in Work Desk'));left.append(card);
       }
       if(!active.length)left.append(el('p','hw-info','No active jobs recorded in the Work Desk.'));
       const present=Array.isArray(room.present)?room.present:[];
