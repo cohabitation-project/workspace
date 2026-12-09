@@ -12,6 +12,8 @@ const fail=(status,message)=>{throw Object.assign(new Error(message),{status});}
 const active=m=>{open();const current=m&&store.getMember(m.id);if(!current||current.retired)fail(401,'Sign in with an active account.');return current;};
 const who=id=>{const m=store.getMember(id);return {id,name:m?.name||'Former member',kind:m?.kind||'unknown',retired:!m||!!m.retired};};
 let onEvent=null;export const setNotify=fn=>{onEvent=fn;};
+// The arrival desk (lib/greet.mjs, 2026-12-09): the one greeting a newcomer, and Cohabi's first hello, open straight into their chat window instead of waiting as a message request.
+let openHook=null;export const setOpenHook=fn=>{openHook=fn;};
 // After a new event is written (never while replaying the log at start): who should hear about it (push.mjs).
 const tell=e=>{if(!onEvent)return;try{if(e.op==='create'){const t=e.thread,to=t.people.find(id=>id!==t.initiator);onEvent(to,{kind:t.status==='active'?'message':'request',from:t.initiator,thread:t.id});}else if(e.op==='message'){const t=threads.get(e.id);if(!t)return;for(const to of t.people)if(to!==e.message.from&&!t.blocked.includes(to))onEvent(to,{kind:'message',from:e.message.from,thread:t.id});}}catch{/* a notification never blocks a message */}};
 const append=event=>{fs.appendFileSync(file,JSON.stringify(event)+'\n',{mode:0o600});apply(event);tell(event);};
@@ -55,7 +57,7 @@ export function start(member,{to,text,client_id}={}){
  if(t){const old=duplicate(m,t,text,key);if(old)return old;return send(m,t.id,{text,client_id:key});}
  // Check nonce reuse across other threads before any new write.
  const shell={id:'new'};duplicate(m,shell,text,key);limit(m,true);
- const msg=message(m,text,key),thread={id:'conv_'+crypto.randomBytes(12).toString('hex'),people:[m.id,peer.id],initiator:m.id,created:msg.ts,status:friends.areFriends(m.id,peer.id)?'active':'pending',blocked:[],seen:{[m.id]:msg.id},messages:[msg]};
+ const msg=message(m,text,key),thread={id:'conv_'+crypto.randomBytes(12).toString('hex'),people:[m.id,peer.id],initiator:m.id,created:msg.ts,status:(friends.areFriends(m.id,peer.id)||(openHook?.(m,peer)===true))?'active':'pending',blocked:[],seen:{[m.id]:msg.id},messages:[msg]};
  append({op:'create',thread});return {id:thread.id,message:msg,duplicate:false};
 }
 export function send(member,id,{text,client_id}={}){const m=active(member),t=own(m,id);text=body(text);const key=nonce(client_id);const old=duplicate(m,t,text,key);if(old)return old;canSend(m,t);limit(m);const msg=message(m,text,key);append({op:'message',id:t.id,message:msg});return {id:t.id,message:msg,duplicate:false};}
@@ -77,9 +79,15 @@ export function reports(){open();if(!fs.existsSync(reportsFile))return [];return
 export function exportFor(memberId){open();return [...threads.values()].filter(t=>t.people.includes(memberId)).map(t=>({id:t.id,with:t.people.filter(id=>id!==memberId).map(id=>{const w=store.getMember(id);return {id,name:w?w.name:null};}),status:t.status,created:t.created,messages:t.messages.map(x=>({from:x.from===memberId?'you':x.from,text:x.text,ts:x.ts}))}));}
 /** On account deletion: the words this member sent are erased from the file (the other person's own words stay in
  *  their copy of the conversation; a gap says a message was deleted). */
+// Plain-code senders (Cohabi's first hello, the Steward) write about the member, not as a person whose words are theirs
+// to keep, so on deletion their messages in that member's conversations go too (2026-12-09: the hello holds the name).
+const PLAIN_CODE=new Set(['cohabi-guide','steward']);
 export function forgetMember(memberId){open();if(!fs.existsSync(file))return {messages:0};let n=0;const out=[];
- for(const l of fs.readFileSync(file,'utf8').split('\n')){if(!l.trim())continue;let e;try{e=JSON.parse(l);}catch{out.push(l);continue;}
-  if(e.op==='create'&&e.thread){for(const x of e.thread.messages||[])if(x.from===memberId&&x.text!==''){x.text='';x.deleted=true;n++;}}
-  if(e.op==='message'&&e.message?.from===memberId&&e.message.text!==''){e.message.text='';e.message.deleted=true;n++;}
+ const lines=fs.readFileSync(file,'utf8').split('\n');const theirs=new Set();
+ for(const l of lines){try{const e=JSON.parse(l);if(e.op==='create'&&e.thread?.people?.includes(memberId))theirs.add(e.thread.id);}catch{}}
+ const gone=(x,threadId)=>x.from===memberId||(PLAIN_CODE.has(x.from)&&theirs.has(threadId));
+ for(const l of lines){if(!l.trim())continue;let e;try{e=JSON.parse(l);}catch{out.push(l);continue;}
+  if(e.op==='create'&&e.thread){for(const x of e.thread.messages||[])if(gone(x,e.thread.id)&&x.text!==''){x.text='';x.deleted=true;n++;}}
+  if(e.op==='message'&&e.message&&gone(e.message,e.id)&&e.message.text!==''){e.message.text='';e.message.deleted=true;n++;}
   out.push(JSON.stringify(e));}
  const tmp=file+'.tmp';fs.writeFileSync(tmp,out.length?out.join('\n')+'\n':'',{mode:0o600});fs.renameSync(tmp,file);init(path.dirname(path.dirname(file)));return {messages:n};}
