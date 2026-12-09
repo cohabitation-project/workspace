@@ -36,6 +36,8 @@ jobs:
         run: node commons/test/unit.mjs
       - name: Cohabi Mail
         run: node commons/test/mail.mjs
+      - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
+        run: node --test commons/test/socialshare-receipts-and-agents.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
       - name: Cohabi Cut editor and render route (placed 2026-11-24; ffmpeg cases skip without ffmpeg)
