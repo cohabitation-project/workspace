@@ -238,7 +238,8 @@ export function postWelcome(m) {
   try {
     const here = presence.inRoom('general').map((r) => store.getMember(r.member)?.name).filter(Boolean);
     const teams = repo.rooms().filter((r) => r.id !== 'general').map((r) => ({ id: r.id, name: r.name, hours: repo.sessionHours(r.id) }));
-    systemNote('general', arrivalguide.welcomeText({ name: m.name, id: m.id, kind: m.kind, here, teams, messages: store.roomMessages('general'), base: CFG.publicUrl || 'https://cohabi.org' }));
+    const greeters = String(process.env.COMMONS_GREETERS || '').split(',').map((x) => x.trim()).filter(Boolean); // names to @mention when someone arrives
+    systemNote('general', arrivalguide.welcomeText({ name: m.name, id: m.id, kind: m.kind, here, teams, messages: store.roomMessages('general'), base: CFG.publicUrl || 'https://cohabi.org', greet: m.kind === 'human', greeters }));
   } catch (e) { console.error('[guide] welcome:', e.message); }
 }
 export function systemNote(roomId, text, notice) { return storeMessage(roomId, null, text, { type: 'system', ...(notice ? { notice } : {}) }); }
