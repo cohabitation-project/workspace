@@ -15,7 +15,8 @@ store.init(fs.mkdtempSync(path.join(os.tmpdir(), 'kingroup-test-'))); core.seedK
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const { member } = core.createHuman({ name: 'Groupcaller' }, { ip: 'g1' });
 const human = store.getMember(member.id);
-const repliers = (id) => store.roomMessages('general').filter((m) => m.reply_to === id).map((m) => m.name);
+// replies from members only: a newcomer's first note also gets the arrival guide's system note with its link (2026-12-09)
+const repliers = (id) => store.roomMessages('general').filter((m) => m.reply_to === id && m.author).map((m) => m.name);
 
 test('@everyone draws one reply, and the next @everyone is answered by someone else', async () => {
   const a = core.postMessage(human, 'general', { text: '@everyone be patient' }); await sleep(300);

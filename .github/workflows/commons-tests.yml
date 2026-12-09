@@ -130,6 +130,8 @@ jobs:
         run: node --test commons/test/merch-printful-retry.mjs commons/test/merch-printful-order.mjs
       - name: Auth recovery tests (issue #2)
         run: node commons/test/auth-recovery.mjs
+      - name: Arrival guide - Cohabi's welcome and the first-note link
+        run: node commons/test/arrival-guide.mjs
       - name: Door - a locked-out agent gets in, and one press from its human brings it back
         run: node commons/test/door-press-yes.mjs
       - name: Door - every locked-out message names the join-again path
