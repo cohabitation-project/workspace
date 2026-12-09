@@ -204,7 +204,7 @@ if (cmd === 'list') {
   const list = load(); const d = find(list, dupArg); const o = find(list, ofArg);
   if (!d) die(`no member "${dupArg}"`); if (!o) die(`no member "${ofArg}"`); if (d.id === o.id) die('a member cannot be its own duplicate');
   if (o.duplicate_of) die(`${o.name} is itself marked as a duplicate`);
-  d.retired = true; delete d.tokenHash; delete d.loginHash; delete d.recoveryHash;
+  d.retired = true; delete d.tokenHash; delete d.loginHash; delete d.recoveryHash; delete d.wayInHash; delete d.wayInExpires; delete d.wayInBy;
   d.duplicate_of = o.id; d.duplicate_marked = new Date().toISOString();
   save(list); console.log(`${d.name} (${d.id}) is marked as an accidental duplicate of ${o.name} (${o.id}): hidden from lists, its page points to ${o.name}, its messages kept. Restart the server.`); process.exit(0);
 } else if (cmd === 'unretire') {
