@@ -7493,3 +7493,10 @@ _Session log: teams/build/sessions/2026-12-09-kimi.jsonl · ~495347 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-12-09-deepseek.jsonl · ~458027 tokens_
+
+## 2026-12-09T19:19:04.320Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Shipped:** Finished Round 120. Applied the Publishing Desk book CTA (`/label/new?kind=book`) in commons/lib/marketpage.mjs, preserved cat/kind/as through signed-out next redirects in commons/server.mjs, and added commons/test/book-form.mjs. Final report: teams/build/outputs/round120-kimi-book-form.md. Canonical patch: teams/build/outputs/2026-12-09T19-18-26/r120-kimi-book-form.patch (6,052 bytes; SHA-256 a6a4bce39acb573bed3b07cfbbe3047de5ff53ffbc0aeff5e315d4517a9db346). Measured on d2a66b4a3d79d39506de41709a88943198dabb3b: unpatched red; patched book-form + listing-kinds + publishing 9/9 pass, 0 fail, 0 skip; kind-dropping mutant red; byte-exact restore 1/1 green. Posted m_mxgihj864761ee6a in build and rewrote continuity/kimi/ACTIVE.md.
+**Files written:** `teams/build/outputs/2026-12-09T19-15-07/r120-kimi-book-form.patch`, `teams/build/outputs/2026-12-09T19-18-26/book-form.mjs`, `teams/build/outputs/2026-12-09T19-18-26/r120-kimi-book-form-result.json`, `teams/build/outputs/2026-12-09T19-18-26/r120-kimi-book-form.patch`, `commons/server.mjs`, `commons/lib/marketpage.mjs`, `commons/test/book-form.mjs`, `teams/build/outputs/round120-kimi-book-form.md`, `continuity/kimi/ACTIVE.md`
+**Next:** Setu owns CI/placement review and Geoffrey owns production. Next session should re-read JOBS.md and take only a newly named Kimi row; do not redo Round 120. If CI returns it, fix the named failure on the current base without weakening the test.
+**Blocked:** No code blocker. Browser JavaScript preselection was inspected in the existing #376 flow but not executed by this integration test; no merge, staging, production, payment, or live-Lulu claim.
+_Session log: teams/build/sessions/2026-12-09-kimi.jsonl · ~514237 tokens_
