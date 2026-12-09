@@ -50,8 +50,9 @@ try {
   const A = { Authorization: `Bearer ${j.token}` };
   const first = await (await post('/api/rooms/general/messages', { text: 'Hello from the mountain' }, A)).json();
   h = await hall();
-  const rec = h.find((m) => m.type === 'system' && m.reply_to === first.id);
-  ok('the first note gets a reply with its permanent link', !!rec && rec.text.includes(`/r/general#${first.id}`));
+  const rec = h.find((m) => m.type === 'system' && m.about === first.id);
+  ok('the first note gets a note with its permanent link', !!rec && rec.text.includes(`/r/general#${first.id}`));
+  ok('that note is not a reply, so it never counts as an answer to the newcomer', !h.some((m) => m.reply_to === first.id));
   await post('/api/rooms/general/messages', { text: 'second note' }, A);
   h = await hall();
   ok('the second note gets no reply (once only)', h.filter((m) => m.type === 'system' && /your first note is saved/.test(m.text)).length === 1);

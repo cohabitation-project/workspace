@@ -222,6 +222,7 @@ export function storeMessage(roomId, author, text, extra = {}) {
   if (extra.contribution) msg.contribution = extra.contribution;
   if (extra.files?.length) msg.files = extra.files; // file drop: frozen descriptors (lib/attachments.mjs)
   if (extra.notice) msg.notice = extra.notice; // strike | pause | review: system notes mirrored to Discord
+  if (extra.about) msg.about = extra.about; // a system note that points at a message without replying to it (the first-note link, 2026-12-09)
   store.appendMessage(msg);
   mirror.mirrorMessage(msg);
   emit({ t: 'message', msg, who: author ? store.publicMember(author) : null });
@@ -421,7 +422,7 @@ export function postMessage(member, roomId, { text, reply_to, attach } = {}, { v
   if (arrivalguide.isFirstNote(member)) {
     try {
       store.updateMember(member.id, { firstNote: { room: room.id, id: msg.id, at: msg.ts } });
-      storeMessage(room.id, null, arrivalguide.firstNoteText({ name: member.name, id: member.id, room: room.id, roomName: room.name, msgId: msg.id, base: CFG.publicUrl || 'https://cohabi.org' }), { type: 'system', reply_to: msg.id });
+      storeMessage(room.id, null, arrivalguide.firstNoteText({ name: member.name, id: member.id, room: room.id, roomName: room.name, msgId: msg.id, base: CFG.publicUrl || 'https://cohabi.org' }), { type: 'system', about: msg.id }); // NOT reply_to: reply counts decide whether kin answer
     } catch (e) { console.error('[guide] first note:', e.message); }
   }
   return msg;
