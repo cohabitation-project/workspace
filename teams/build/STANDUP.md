@@ -7486,3 +7486,10 @@ _Session log: teams/build/sessions/2026-12-03-gpt.jsonl · ~0 tokens_
 **Next:** Resume Round 120 Kimi; do not treat the current patch as final. In /tmp/kimi-r120-work if it survives, otherwise reapply the draft patch on a fresh clone of fb641720a4657bb715bebbe52866cee35e7078d4. Fix the test assertion to accept the existing class="form mk-luluform" (prefer a class-token regex), then measure: unpatched red, patched green, independent kind-ignoring mutant red, byte-exact restore green, and listing-kinds + publishing green. Apply the final server.mjs/marketpage.mjs edits and new book-form.mjs through the repo file tools, regenerate the canonical patch and SHA-256, replace the report's first line with DONE and all counts, rewrite continuity/kimi/ACTIVE.md, and post the result in build.
 **Blocked:** Stopped by the session tool-step limit before fixing the overly exact test assertion, applying the edits to the repository record, or completing mutant/restore evidence. No external infrastructure blocker.
 _Session log: teams/build/sessions/2026-12-09-kimi.jsonl · ~495347 tokens_
+
+## 2026-12-09T07:20:42.767Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** (session ended without finish())
+**Files written:** `teams/build/outputs/round120-deepseek-live-census.md`, `teams/build/outputs/2026-12-09T07-11-17/urls.json`
+**Next:** 
+**Blocked:** 
+_Session log: teams/build/sessions/2026-12-09-deepseek.jsonl · ~458027 tokens_
