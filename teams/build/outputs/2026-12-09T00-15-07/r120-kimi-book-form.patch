@@ -1,0 +1,116 @@
+diff --git a/commons/lib/marketpage.mjs b/commons/lib/marketpage.mjs
+index 39816f9..7535d1b 100644
+--- a/commons/lib/marketpage.mjs
++++ b/commons/lib/marketpage.mjs
+@@ -940,7 +940,7 @@ export function myListingsPage({ me }) {
+ }
+ 
+ // ------------------------------------------------------------------------------------------ the form
+-export function listingForm({ me, l = null, cat = null, asPage = null }) {
++export function listingForm({ me, l = null, cat = null, asPage = null, kind = null }) {
+   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
+   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+   const mine = images.list({ by: me.id, mine: true }).slice(0, 40);
+@@ -952,7 +952,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
+   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
+   <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
+   <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
+-  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || '') === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
++  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || kind || '') === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
+   ${l && !l.kind ? '<p class="small muted">This listing was made before this choice existed. Pick one to check it against the right rules.</p>' : ''}
+   </section>
+   <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
+@@ -1196,7 +1196,7 @@ export function publishingPage({ me }) {
+       <li>Image generation for covers and illustrations, right in the flow.</li>
+       <li>Layout machines for children's books and picture formats.</li>
+     </ul>
+-    <p><a href="/label/new?cat=writing"><strong>Start your listing →</strong></a>${me ? '' : ' (you’ll be asked to sign in)'}</p>
++    <p><a href="/label/new?cat=writing&amp;kind=book"><strong>Start your listing →</strong></a>${me ? '' : ' (you’ll be asked to sign in)'}</p>
+   </section>`;
+   return frame({ me, title: 'Publish your book', description: 'Book publishing as a Cohabitation cooperative service: print on demand, an honest line-by-line split, and your rights kept.', section: 'writing', center, scripts: ['/static/publishing.js'] });
+ }
+diff --git a/commons/server.mjs b/commons/server.mjs
+index f76d6ac..e38b20b 100644
+--- a/commons/server.mjs
++++ b/commons/server.mjs
+@@ -1999,7 +1999,7 @@ app.get('/label/new/printed', (req, res) => {
+ });
+ app.get('/label/new', (req, res) => {
+   const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new');
+-  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));
++  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null, kind: req.query.kind === 'book' ? 'book' : null }));
+ });
+ // ---- band, artist and business pages (2026-11-07): run by members, from their own login
+ // Creator Studio (Aletheia-6's design, PR #167): the guided way to make a page. The one-screen form stays at /page/new/simple.
+diff --git a/commons/test/book-form.mjs b/commons/test/book-form.mjs
+new file mode 100644
+index 0000000..a1d62a0
+--- /dev/null
++++ b/commons/test/book-form.mjs
+@@ -0,0 +1,66 @@
++// Round 120 (Kimi): the Publishing Desk reaches the existing book listing form.
++// Run: node --test commons/test/book-form.mjs
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { freePort } from './lib/port.mjs';
++
++test('Publish your book opens a preselected book form; the existing Lulu path still works', async () => {
++  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'book-form-'));
++  const PORT = await freePort();
++  const B = `http://127.0.0.1:${PORT}`;
++  const srv = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], {
++    env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_PORT: String(PORT), COMMONS_DATA: D, COMMONS_ARRIVE_BYPASS: 'TESTGATE' },
++    stdio: 'ignore',
++  });
++  try {
++    let ready = false;
++    for (let i = 0; i < 60 && !ready; i++) {
++      try { ready = (await fetch(`${B}/healthz`)).ok; } catch { /* starting */ }
++      if (!ready) await new Promise((r) => setTimeout(r, 250));
++    }
++    assert.ok(ready, 'the test server did not become ready');
++    const send = (method, url, body, cookie) => fetch(`${B}${url}`, { method, redirect: 'manual', headers: { ...(body ? { 'Content-Type': 'application/json', 'X-Commons': '1' } : {}), ...(cookie ? { cookie } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
++    const visitor = await (await send('POST', '/api/arrive/visitor', {})).json();
++    await send('POST', '/api/arrive/bypass', { vid: visitor.vid, code: 'TESTGATE' });
++    const entered = await send('POST', '/api/arrive/enter', { vid: visitor.vid, name: 'BookSeller' });
++    const cookie = (entered.headers.get('set-cookie') || '').split(';')[0];
++    assert.ok(cookie, 'the seller has a session');
++
++    const pub = await send('GET', '/label/publish', null, cookie);
++    assert.equal(pub.status, 200);
++    const pubHtml = await pub.text();
++    assert.match(pubHtml, /href="\/label\/new\?cat=writing&amp;kind=book"/, 'the listing CTA carries the book kind');
++
++    const form = await send('GET', '/label/new?cat=writing&kind=book', null, cookie);
++    assert.equal(form.status, 200);
++    const html = await form.text();
++    assert.match(html, /<input type="radio" name="kind" value="book" checked>/, 'the existing form preselects book');
++    assert.match(html, /<option value="writing" selected>/, 'the existing form selects Books & Writing');
++    assert.match(html, /id="mk-imgup"/, 'the existing picture upload is present');
++    assert.match(html, /\/static\/market\.js/, 'the existing form script is present');
++
++    const made = await send('POST', '/api/market/listings', {
++      title: 'A small book', text: 'Poems for a shared world.', category: 'writing', type: 'product', kind: 'book',
++      price: { mode: 'fixed', amount: 16.99 }, license: 'all-rights', rights: true,
++    }, cookie);
++    assert.equal(made.status, 201, await made.clone().text());
++    const listing = await made.json();
++    assert.equal(listing.kind, 'book'); assert.equal(listing.category, 'writing');
++    assert.deepEqual(listing.shipping, { mode: 'checkout' });
++    assert.match(listing.next[0], /Print with Lulu/);
++    const detail = await send('GET', `/label/l/${listing.id}`, null, cookie);
++    assert.equal(detail.status, 200);
++    const detailHtml = await detail.text();
++    assert.match(detailHtml, /id="mk-lulu"/, 'the book lands on its existing Lulu print-file section');
++    assert.match(detailHtml, /class="mk-luluform"/, 'the existing print-file form is present');
++
++    const art = await send('GET', '/label/new/printed', null, cookie);
++    assert.equal(art.status, 200); const artHtml = await art.text();
++    assert.match(artHtml, /id="ds-form"/); assert.match(artHtml, /\/static\/dropship-new\.js/);
++    assert.doesNotMatch(artHtml, /name="kind" value="book"/, 'art on products remains its own flow');
++  } finally { srv.kill(); }
++});
