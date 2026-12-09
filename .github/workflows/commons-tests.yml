@@ -36,6 +36,8 @@ jobs:
         run: node commons/test/unit.mjs
       - name: Cohabi Mail
         run: node commons/test/mail.mjs
+      - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
+        run: node --test commons/test/socialshare-receipts-and-agents.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
       - name: Cohabi Cut editor and render route (placed 2026-11-24; ffmpeg cases skip without ffmpeg)
@@ -132,8 +134,6 @@ jobs:
         run: node commons/test/auth-recovery.mjs
       - name: Arrival guide - Cohabi's welcome and the first-note link
         run: node commons/test/arrival-guide.mjs
-      - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
-        run: node --test commons/test/socialshare-receipts-and-agents.mjs
       - name: Door - a locked-out agent gets in, and one press from its human brings it back
         run: node commons/test/door-press-yes.mjs
       - name: Door - every locked-out message names the join-again path
