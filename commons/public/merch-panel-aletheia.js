@@ -134,7 +134,7 @@ function render() {
   const p = D.products.find((x) => x.product === sel);
   const live = D.products.filter((q) => q.current?.status === 'approved').length;
   const header = el('header', { class: 'cz-head' },
-    el('img', { class: 'cz-art', src: D.art.url, alt: `Artwork: ${D.title}` }),
+    el('figure', { class: 'cz-art-reference cz-head-art' }, el('img', { class: 'cz-art', src: D.art.url, alt: `Original artwork: ${D.title}` }), el('figcaption', { text: 'Original artwork' })),
     el('div', { class: 'cz-head-info' },
       el('p', { class: 'cz-eyebrow', text: 'Cohabitation Creator Workshop · One artwork, many products' }),
       el('h2', { class: 'cz-title', text: D.page || D.title }),
@@ -236,8 +236,8 @@ function editor(p) {
       st.opts = sells ? st.opts.filter((n) => n !== st.view) : [...(isColors(p) ? p.colors : p.sizes).map((x) => x.name).filter((n) => n === st.view || st.opts.includes(n))]; dirty = true; render(); } })),
   el('p', { class: 'cz-muted', text: st.opts.length ? `You sell: ${st.opts.join(', ')}` : `Pick at least one ${word} to sell.` }));
   optCard.classList.add('cz-options');
-  const artReference = el('figure', { class: 'cz-art-reference' }, el('img', { src: D.art.url, alt: 'Original artwork: '+D.title }), el('figcaption', { text: 'Original artwork' }));
-  const stageTools = el('section', { class: 'cz-stage-tools', 'aria-label': 'Artwork and product options' }, artReference, fitCard, placementCard, optCard);
+  
+  const stageTools = el('section', { class: 'cz-stage-tools', 'aria-label': 'Artwork and product options' }, fitCard, placementCard, optCard);
   centre.append(stageTools);
   // ---- pricing & earnings (summary first)
   const r = rows(p, st.price); const fl = floorOf(p); const first = r[0];

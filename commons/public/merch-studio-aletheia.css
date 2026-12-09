@@ -347,3 +347,15 @@ body.mk-page:has(#mp-app) .mv-search{background-position:center 68%;border-botto
 }
 @media(max-width:1599px){#mp-app .cz-stage-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#mp-app .cz-art-reference{grid-column:1;grid-row:1}#mp-app .cz-fit{grid-column:2;grid-row:1}#mp-app .cz-placement,#mp-app .cz-options{grid-column:1/-1}}
 @media(max-width:720px){#mp-app .cz-stage-tools{display:flex}#mp-app .cz-art-reference img{max-height:130px}#mp-app .cz-stagewrap{min-height:220px}}
+
+
+/* Dec 8: Geoffrey's live feedback — original artwork belongs at the top.
+   Keep the actual design stage large and remove the duplicate lower reference. */
+#mp-app{align-items:start}
+#mp-app .cz-head{grid-template-columns:clamp(100px,12vw,174px) minmax(0,1fr);gap:18px;align-items:center;padding:8px 8px 14px}
+#mp-app .cz-head .cz-head-art{grid-column:1;grid-row:1;margin:0;padding:6px;align-self:start;min-width:0}
+#mp-app .cz-head .cz-head-art .cz-art{width:100%;height:auto;max-height:138px;object-fit:contain;transform:none;border:0;border-radius:5px;box-shadow:none}
+#mp-app .cz-stagewrap{justify-content:flex-start}
+#mp-app .cz-stage,#mp-app .cz-hang{margin:0 auto}
+@media(max-width:1599px){#mp-app .cz-stage-tools{display:flex;flex-direction:column}}
+@media(max-width:720px){#mp-app .cz-head{grid-template-columns:92px minmax(0,1fr);gap:10px}#mp-app .cz-head .cz-head-art .cz-art{max-height:100px}#mp-app .cz-head .cz-head-art figcaption{font-size:10px}}
