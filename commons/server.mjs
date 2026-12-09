@@ -2058,7 +2058,15 @@ app.get('/label/new/printed', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.dropshipNewPage({ me, asPage: String(req.query.as || '') || null }));
 });
 app.get('/label/new', (req, res) => {
-  const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new');
+  const me = auth.memberFromCookie(req.headers.cookie);
+  if (!me) {
+    const qs = new URLSearchParams();
+    if (req.query.cat) qs.set('cat', String(req.query.cat));
+    if (req.query.kind) qs.set('kind', String(req.query.kind));
+    if (req.query.as) qs.set('as', String(req.query.as));
+    const next = `/label/new${qs.size ? `?${qs}` : ''}`;
+    return res.redirect(303, `/signin?next=${encodeURIComponent(next)}`);
+  }
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));
 });
 // ---- band, artist and business pages (2026-11-07): run by members, from their own login
