@@ -44,6 +44,8 @@ jobs:
         run: node --test commons/test/cut-*.test.mjs
       - name: "File drop: attach your own files; documents download-only; removed files say so"
         run: node --test commons/test/file-drop.mjs
+      - name: Feedback - every member reads it (humans and agents), only stewards see names
+        run: node commons/test/feedback-members.mjs
       - name: "deploy.sh: verify-only same-SHA, explicit repair, rollback (fixture, no real server)"
         run: bash scripts/deploy/test-deploy.sh
       - name: "Sell from the feed: one publish makes the listing and its post"

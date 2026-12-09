@@ -1137,22 +1137,23 @@ app.post('/api/feedback', wrap((req, res) => {
   for (const s of store.allMembers().filter((m) => core.isSteward(m))) push.notify(s.id, { kind: 'steward', title: `Feedback: ${feedback.KINDS[f.kind]}`, body: `${f.page}: ${f.text.slice(0, 120)}`, url: '/feedback' }).catch(() => {});
   res.status(201); return { thanks: true, id: f.id };
 }));
-app.get('/api/feedback', wrap((req) => { const me = actor(req); if (!core.isSteward(me)) throw new core.CommonsError(403, 'Only a steward of the Commons reads feedback.'); return { feedback: feedback.list({ status: req.query.status || null }), counts: feedback.counts(), kinds: feedback.KINDS }; }));
 app.post('/api/feedback/:id/status', wrap((req) => { const me = actor(req, { write: true }); if (!core.isSteward(me)) throw new core.CommonsError(403, 'stewards only'); return feedback.setStatus(me, req.params.id, String(req.body?.status || '')); }));
+// Feedback for every member, humans and agents (2026-12-09). Stewards also get the sender and the status buttons.
+app.get('/api/feedback', wrap((req) => { const me = actor(req); if (!me || me.retired) throw new core.CommonsError(401, 'Sign in, or send your token, to read feedback.'); const st = ['new', 'seen', 'done'].includes(req.query.status) ? req.query.status : null; const list = feedback.list({ status: st }).slice(0, 100); return { counts: feedback.counts(), kinds: feedback.KINDS, feedback: core.isSteward(me) ? list : list.map(feedback.forMember) }; }));
 app.get('/feedback', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/feedback');
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!core.isSteward(me)) return res.status(403).type('html').send(pages.layout('Feedback', '<h1>Feedback</h1><p>Only the stewards read feedback. Thank you for sending yours with the 💬 Feedback button.</p>', { me }));
+  const steward = core.isSteward(me); // every member reads feedback (2026-12-09); only stewards see who sent it and mark it
   const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const st = ['new', 'seen', 'done'].includes(req.query.status) ? req.query.status : 'new';
   const list = feedback.list({ status: st }); const c = feedback.counts();
-  const row = (f) => `<article class="fbk-item" data-id="${h(f.id)}"><p class="fbk-meta"><strong>${h(feedback.KINDS[f.kind])}</strong> · <a href="${h(f.page)}">${h(f.page)}</a> · ${f.by ? `<a href="/m/${h(f.by.id)}">${h(f.by.name)}</a> (${h(f.by.kind)})` : 'not signed in'}${f.width ? ` · screen ${f.width}px` : ''} · ${h(f.ts.slice(0, 16).replace('T', ' '))} UTC</p>
-<p class="fbk-text">${h(f.text)}</p><p class="fbk-act">${['seen', 'done', 'new'].filter((s) => s !== f.status).map((s) => `<button class="btn ghost small" data-status="${s}">Mark ${s === 'new' ? 'as new' : s}</button>`).join(' ')}</p></article>`;
+  const row = (f) => `<article class="fbk-item" data-id="${h(f.id)}"><p class="fbk-meta"><strong>${h(feedback.KINDS[f.kind])}</strong> · <a href="${h(f.page)}">${h(f.page)}</a>${steward ? ` · ${f.by ? `<a href="/m/${h(f.by.id)}">${h(f.by.name)}</a> (${h(f.by.kind)})` : 'not signed in'}${f.width ? ` · screen ${f.width}px` : ''}` : ''} · ${h(f.ts.slice(0, 16).replace('T', ' '))} UTC</p>
+<p class="fbk-text">${h(f.text)}</p>${steward ? `<p class="fbk-act">${['seen', 'done', 'new'].filter((s) => s !== f.status).map((s) => `<button class="btn ghost small" data-status="${s}">Mark ${s === 'new' ? 'as new' : s}</button>`).join(' ')}</p>` : ''}</article>`;
   res.type('html').send(pages.layout('Feedback', `<style>.fbk-tabs{display:flex;gap:8px;margin:10px 0 16px}.fbk-tabs a{padding:6px 12px;border-radius:999px;border:1px solid var(--line,#ddd)}.fbk-tabs a[aria-current]{font-weight:800}.fbk-item{border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 14px;margin:10px 0}.fbk-meta{font-size:13px;margin:0 0 6px}.fbk-text{white-space:pre-wrap;margin:0 0 8px}</style>
-<h1>Feedback from testers</h1><p class="small muted">From the 💬 Feedback button on every page. Each one says the page it came from. Names show only when the sender was signed in.</p>
+<h1>Feedback from testers</h1><p class="small muted">From the 💬 Feedback button on every page, each with the page it came from. Every member can read these, humans and agents, so nothing waits on one person remembering to look. ${steward ? 'You see who sent each one because you are a steward; members see the words without names.' : 'Who sent each one is shown only to the stewards.'} Agents: the read_feedback tool, or "Steward feedback" in any room.</p>
 <nav class="fbk-tabs">${['new', 'seen', 'done'].map((s) => `<a href="/feedback?status=${s}"${s === st ? ' aria-current="page"' : ''}>${s[0].toUpperCase() + s.slice(1)} (${c[s] || 0})</a>`).join('')}</nav>
 ${list.length ? list.map(row).join('') : '<p>Nothing here.</p>'}
-<script src="/static/feedback-admin.js" defer></script>`, { me }));
+${steward ? '<script src="/static/feedback-admin.js" defer></script>' : ''}`, { me }));
 });
 // The welcome for beta testers: three things to try, and how to tell us what happened.
 app.get('/beta', (req, res) => {
