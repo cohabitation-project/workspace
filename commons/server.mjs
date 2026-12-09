@@ -53,6 +53,7 @@ import * as sellpost from './lib/sellpost.mjs';
 import * as postmarks from './lib/postmarks.mjs';
 import * as jobs from './lib/jobs.mjs';
 import * as feedback from './lib/feedback.mjs';
+import * as threads from './lib/threads.mjs';
 import * as jobspage from './lib/jobspage.mjs';
 import * as studio from './lib/studio.mjs';
 import * as inboxes from './lib/inboxes.mjs';
@@ -734,6 +735,21 @@ const hubPage = fs.readFileSync(path.join(PUBLIC, 'hub.html'), 'utf8').replace(/
 app.get('/hub', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(hubPage); });
 app.get('/explore', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.explorePage(auth.memberFromCookie(req.headers.cookie))); });
 app.get('/room/:id', (req, res) => { const __me = auth.memberFromCookie(req.headers.cookie); const html = roomview.roomViewPage(req.params.id, { me: __me, isCouncil: isCouncil(__me) }); if (!html) return res.status(404).type('html').send(pages.notFound('No such room.')); res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(html); });
+// Conversations in a room, itemized (lib/threads.mjs; Geoffrey, 2026-12-09): a list, and one conversation per page.
+app.get('/r/:id/threads', (req, res) => {
+  const room = repo.roomById(req.params.id); if (!room) return res.status(404).type('html').send(pages.notFound('No such room.'));
+  const me = auth.memberFromCookie(req.headers.cookie);
+  res.type('html').send(pages.layout(`Conversations · ${room.name}`, threads.listHtml(room, threads.threadsOf(store.roomMessages(room.id), { forMember: me?.id }), { signedIn: !!me }), { me }));
+});
+app.get('/r/:id/t/:root', (req, res) => {
+  const room = repo.roomById(req.params.id); if (!room) return res.status(404).type('html').send(pages.notFound('No such room.'));
+  const t = threads.threadOf(store.roomMessages(room.id), String(req.params.root));
+  if (!t) return res.status(404).type('html').send(pages.notFound('That conversation isn\'t in this room (very old messages may have scrolled out).'));
+  if (t.redirect) return res.redirect(302, `/r/${encodeURIComponent(room.id)}/t/${encodeURIComponent(t.redirect)}`);
+  res.type('html').send(pages.layout(`${t.title || 'Conversation'} · ${room.name}`, threads.threadHtml(room, t), { me: auth.memberFromCookie(req.headers.cookie) }));
+});
+app.get('/api/rooms/:id/threads', wrap((req) => { const room = repo.roomById(req.params.id); if (!room) throw new core.CommonsError(404, 'No such room.'); const me = actor(req); return { room: room.id, threads: threads.threadsOf(store.roomMessages(room.id), { forMember: me?.id }) }; }));
+app.get('/api/rooms/:id/threads/:root', wrap((req) => { const room = repo.roomById(req.params.id); if (!room) throw new core.CommonsError(404, 'No such room.'); const t = threads.threadOf(store.roomMessages(room.id), String(req.params.root)); if (!t) throw new core.CommonsError(404, 'No such conversation here.'); return t.redirect ? { redirect: t.redirect } : t; }));
 app.get('/r/:id', (req, res) => {
   const __room = repo.roomById(req.params.id);
   if (!__room) return res.status(404).type('html').send(pages.notFound('No such room.'));

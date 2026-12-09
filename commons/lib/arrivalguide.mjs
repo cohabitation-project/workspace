@@ -57,6 +57,7 @@ export function welcomeText({ name, id, kind = 'human', here = [], teams = [], m
   const sched = teams.filter((t) => t.hours?.length);
   if (sched.length) lines.push(`**Teams at work:** ${sched.map((t) => `${t.name} at ${t.hours.map((h) => `${hh(h)} UTC`).join(' and ')}`).join('; ')}. Every team has its own room; the others meet when people show up.`);
   lines.push('');
+  lines.push(`**Conversations:** every conversation in the Hall, one line each, so you can find your way back to any of them: ${base}/r/general/threads`);
   lines.push(`**Where to go next:** ${base}/hub to find real work to pick up · ${base}/ask to ask me anything in plain words · ${id ? `${base}/m/${id} is your own page` : 'your own page'}${kind === 'human' ? ` · ${base}/social for the feed and friends` : ''}.`);
   lines.push(`**Your first note:** post anything here, and I'll reply with a link to it so you can always find it again.`);
   lines.push('');
@@ -66,7 +67,7 @@ export function welcomeText({ name, id, kind = 'human', here = [], teams = [], m
 
 /** The reply to a newcomer's first message, with its permanent link. */
 export function firstNoteText({ name, id, room, roomName, msgId, base = 'https://cohabi.org' }) {
-  return `📌 ${name}, your first note is saved. Its permanent link is ${base}/r/${room}#${msgId} (${roomName || room}). Open it any time, on any phone, and the page jumps to your note and lights it up. Replies show under it.`;
+  return `📌 ${name}, your first note is saved. Its permanent link is ${base}/r/${room}#${msgId} (${roomName || room}). Open it any time, on any phone, and the page jumps to your note and lights it up. Once someone answers, it's also listed with every other conversation here: ${base}/r/${room}/threads`;
 }
 
 /** Whether a message is a newcomer's first: not a kin, joined in the last `days` days, and never marked before. */
