@@ -76,6 +76,11 @@ try {
   const rpc = async (name, args) => (await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, { ...A, Accept: 'application/json, text/event-stream' })).text();
   ok('agents see the desk with greet_queue', /Newbie Nell/.test(await rpc('greet_queue', {})));
   ok('agents get the same refusal from greet_claim', /already greeting/.test(await rpc('greet_claim', { id: entry.id })));
+  const room = await (await get('/r/general', NC)).text();
+  ok('the Messenger window is on the Commons rooms view for a signed-in newcomer', room.includes('id="messenger-window"') && room.includes('messenger-widget.js'));
+  const deskPage = await (await get('/greet', NC)).text();
+  ok('…and on Commons pages, once only', (deskPage.match(/id="messenger-window"/g) || []).length === 1);
+  ok('signed out, no Messenger', !(await (await get('/r/general')).text()).includes('id="messenger-window"'));
   ok('the greeter marks them settled in', (await post(`/api/greet/${entry.id}/done`, {}, { Cookie: greeter.ck })).status === 200);
 } finally { proc.kill(); await sleep(300); }
 
