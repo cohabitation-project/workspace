@@ -31,6 +31,7 @@ ok('the welcome points to the Hall, the hub, Ask Cohabi and their own page', /\/
 ok('alone at night: it says quiet, not empty', /quiet, not empty/.test(g.welcomeText({ name: 'Trash', id: 'h_t', here: [], messages: [], now })));
 const f = g.firstNoteText({ name: 'Trash', id: 'h_t', room: 'general', roomName: 'General Hall', msgId: 'm_1' });
 ok('the first-note reply carries the permanent link', f.includes('https://cohabi.org/r/general#m_1'));
+ok('the welcome and the first-note note both point to the conversations list', /\/r\/general\/threads/.test(t) && f.includes('/r/general/threads'));
 ok('kin never get a first-note reply; old members neither', !g.isFirstNote({ kin: true, created: new Date(now).toISOString() }, { now }) && !g.isFirstNote({ created: '2026-10-01T00:00:00Z' }, { now }));
 
 // ---- a real server
