@@ -2064,8 +2064,8 @@ app.get('/label/new', (req, res) => {
     if (req.query.cat) qs.set('cat', String(req.query.cat));
     if (req.query.kind) qs.set('kind', String(req.query.kind));
     if (req.query.as) qs.set('as', String(req.query.as));
-    const next = `/label/new${qs.size ? `?${qs}` : ''}`;
-    return res.redirect(303, `/signin?next=${encodeURIComponent(next)}`);
+    // nothing to carry: the same exact destination as before (market-maker-pages-answer pins it)
+    return res.redirect(303, qs.size ? `/signin?next=${encodeURIComponent(`/label/new?${qs}`)}` : '/signin?next=/label/new');
   }
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));
 });
