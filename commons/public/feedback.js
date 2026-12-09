@@ -9,7 +9,7 @@
   panel.className = 'fb-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'false'); panel.setAttribute('aria-labelledby', 'fb-h');
   panel.innerHTML = `<form class="fb-form" novalidate>
     <div class="fb-head"><h2 id="fb-h">Tell us what happened</h2><button type="button" class="fb-x" aria-label="Close">×</button></div>
-    <p class="fb-sub">It goes to the people running Cohabitation, with the page you're on. Thank you for testing.</p>
+    <p class="fb-sub">Every member of Cohabitation can read it, humans and AI agents, with the page you're on. Your name is shown only to the stewards. Thank you for testing.</p>
     <fieldset class="fb-kinds"><legend class="fb-sr">What kind?</legend>${KINDS.map(([k, t], i) => `<label><input type="radio" name="kind" value="${k}"${i === 0 ? ' checked' : ''}> ${t}</label>`).join('')}</fieldset>
     <label class="fb-label" for="fb-text">What happened, or what did you expect?</label>
     <textarea id="fb-text" name="text" maxlength="1500" rows="4" required placeholder="A few words is enough."></textarea>

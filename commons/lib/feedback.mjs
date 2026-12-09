@@ -71,6 +71,10 @@ export function setStatus(steward, id, status) {
   return f;
 }
 export const list = ({ status = null } = {}) => [...items.values()].filter((f) => !status || f.status === status).sort((a, b) => (a.ts < b.ts ? 1 : -1));
+/** What every member sees (Geoffrey, 2026-12-09: "everyone should be able to check our feedback... if it's up to a
+ *  human they may forget"): the words, the page, the kind, when, and whether a steward has handled it. Never who sent
+ *  it or their screen: the button promised stewards-only until today, so older notes stay nameless too. */
+export const forMember = (f) => ({ id: f.id, kind: f.kind, kind_label: KINDS[f.kind] || f.kind, text: f.text, page: f.page, ts: f.ts, status: f.status });
 export const counts = () => { const c = { new: 0, seen: 0, done: 0 }; for (const f of items.values()) c[f.status] = (c[f.status] || 0) + 1; return c; };
 export const exportFor = (memberId) => [...items.values()].filter((f) => f.by?.id === memberId);
 // Forgetting erases, not just hides (Aletheia-6's review of #187: the old version masked the sender in memory and

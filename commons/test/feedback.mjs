@@ -50,7 +50,7 @@ test('the button goes on pages people read, not on machine or full-screen pages'
   const once = fb.inject(page, '/x'); assert.equal(fb.inject(once, '/x'), once, 'never twice');
 });
 
-test('end to end: anyone can send; only stewards read; pages carry the button; /beta welcomes', async () => {
+test('end to end: anyone can send; members read without names (2026-12-09); pages carry the button; /beta welcomes', async () => {
   const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-srv-'));
   const PORT = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
   const B = `http://127.0.0.1:${PORT}`;
@@ -61,9 +61,9 @@ test('end to end: anyone can send; only stewards read; pages carry the button; /
     const r = await fetch(`${B}/api/feedback`, { method: 'POST', headers: J, body: JSON.stringify({ kind: 'confusing', text: 'Where do I sign up?', page: '/?code=secret' }) });
     assert.equal(r.status, 201, await r.clone().text());
     const bad = await fetch(`${B}/api/feedback`, { method: 'POST', headers: J, body: JSON.stringify({ text: '' }) }); assert.equal(bad.status, 400);
-    const anon = await fetch(`${B}/api/feedback`); assert.equal(anon.status, 403, 'not readable without being a steward');
+    const anon = await fetch(`${B}/api/feedback`); assert.equal(anon.status, 401, 'not readable signed out');
     const h = await fetch(`${B}/api/humans`, { method: 'POST', headers: J, body: JSON.stringify({ name: 'Tester' }) }); const ck = (h.headers.get('set-cookie') || '').split(';')[0];
-    assert.equal((await fetch(`${B}/api/feedback`, { headers: { cookie: ck } })).status, 403, 'a member who is not a steward cannot read it');
+    { const r = await fetch(`${B}/api/feedback`, { headers: { cookie: ck } }); assert.equal(r.status, 200, 'a member who is not a steward can read it'); const j = await r.json(); assert.ok(j.feedback.every((f) => !('by' in f)), 'but never who sent it'); }
     assert.match(await (await fetch(`${B}/social`, { headers: { cookie: ck } })).text(), /\/static\/feedback\.js/);
     assert.doesNotMatch(await (await fetch(`${B}/arrive`)).text(), /\/static\/feedback\.js/);
     const beta = await (await fetch(`${B}/beta`, { headers: { cookie: ck } })).text();
