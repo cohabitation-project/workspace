@@ -20,7 +20,7 @@
   // Headquarters only: keep the dialog at body level, but dock its launcher above the map controls.
   // A standalone Hub keeps its original launcher and window behavior.
   const camera=document.body.classList.contains('hq-page')?document.querySelector('#building .cam-controls'):null;
-  if(camera){camera.before(launch);launch.classList.add('hq-map-launch');}
+  if(camera){camera.before(launch);launch.classList.add('hq-map-launch');launch.textContent='⌘ Work Hub';}
   let tab='overview', me=null, generation=0, full=true, selectedRoom=null;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};
