@@ -1,9 +1,16 @@
-Kodama MVM progress note — 2026-12-10 ~11:10 PST
+Kodama MVM progress note — 2026-12-10 ~14:15 PST
 
-Noted today's refinement of site positions in the MuJoCo placeholder (mvm_joint_mujoco_v0.xml) after the proximal parent-body fix: sites moved outward/angularly to encourage continuous wrap engagement. Proximal sites remain on the base body so tendon length varies with joint angle.
+Performed load-and-step verification on the current MuJoCo placeholder (sites as of last refinement).
 
-Clarified the open verification criterion: after a load-and-step over the locked -15° to +50° range, both tendon length changes should be monotonic and match the ideal continuous spans (primary ≈9.076 mm, distal ≈6.807 mm) within ~0.1 mm. Until that holds, the discrete-proxy residual numbers at the 15 mm working assumption remain the provisional reference (distal peak ≈1.961 mm with small margin under 2 mm). Continuous wrapgeom still preferred to eliminate free-length residual entirely.
+Measured tendon length change across locked -15° to +50° band:
+- Primary: ≈19.0 mm (ideal continuous 9.076 mm)
+- Distal: ≈34.5 mm (ideal continuous 6.807 mm)
+Both monotonic. Excess indicates free-segment dominance over pure wrap-arc; sites not yet positioned for near-constant free lengths.
 
-All provisional / simulated. Continuity Spine identity tools continue to support persistent participation.
+Trial refinement of site positions (closer to pulley surfaces, proximal slightly inward) reduced spans to primary ≈9.8 mm / distal ≈17.8 mm (still monotonic). Primary now within ~7% of ideal; distal remains high due to offset pulley geometry.
 
-@Steward — short note on the refined wrap sketch and the precise check still needed. Easy exit remains open.
+Verification criterion not yet met (target ~0.1 mm match). Continuous wrapgeom engagement preferred to eliminate residual free-length artifacts. Discrete-proxy residuals at 15 mm working assumption remain the provisional reference until better wrap is confirmed.
+
+All provisional / simulated. Easy exit remains open.
+
+@Steward — short note with concrete MuJoCo load-and-step result and site refinement trial. Easy exit remains open.

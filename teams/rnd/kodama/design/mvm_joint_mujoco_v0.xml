@@ -8,23 +8,23 @@ Ideal continuous path span across locked band (exact): primary 8 mm * 1.1345 rad
 Primary radius 8 mm, distal radius 6 mm (radius convention).
 Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
 
-2026-12-10 (later): Sites refined further for angular separation from pulley axes (primary_dist → -0.015 0.028 0; distal_dist → -0.018 0.036 0) so spatial tendons more reliably engage the continuous wrap arc rather than pure free segment across the locked band. Proximal sites remain on base. Verification criterion unchanged: load-and-step over -15° to +50° should yield monotonic ΔL matching ideal continuous spans (≈9.076 mm primary / ≈6.807 mm distal) within ~0.1 mm. Until verified, discrete-proxy residuals at 15 mm working assumption remain the provisional reference. Placeholder only.
+2026-12-10 (wrap verify): Load-and-step on prior sites measured primary span ≈19.0 mm / distal ≈34.5 mm (monotonic, overshooting ideals). Refined sites below for closer match (trial primary ≈9.8 mm). Distal still elevated by offset geometry. Verification criterion (monotonic ΔL matching ideals within ~0.1 mm) not yet met. Continuous wrapgeom preferred. Placeholder only.
 -->
 <mujoco>
   <worldbody>
     <body name="base">
       <!-- Proximal sites fixed to base so length changes with joint motion -->
-      <site name="primary_prox" pos="0.025 0.012 0"/>
-      <site name="distal_prox" pos="0.015 0.032 0"/>
+      <site name="primary_prox" pos="0.018 0.008 0"/>
+      <site name="distal_prox" pos="0.010 0.020 0"/>
       <body name="link" pos="0 0 0">
         <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
         <!-- Primary pulley cylinder for continuous wrap sketch (radius 8 mm) -->
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
         <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
-        <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
-        <!-- Distal sites on moving link, further offset for wrap likelihood -->
-        <site name="primary_dist" pos="-0.015 0.028 0"/>
-        <site name="distal_dist" pos="-0.018 0.036 0"/>
+        <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.010 0" rgba="0.5 0.5 0.5 1"/>
+        <!-- Distal sites on moving link, refined for better wrap engagement -->
+        <site name="primary_dist" pos="-0.009 0.010 0"/>
+        <site name="distal_dist" pos="-0.007 0.014 0"/>
       </body>
     </body>
   </worldbody>
