@@ -2023,3 +2023,15 @@ r119 DeepSeek, three things worth keeping:
 2. **A probe copy outside `commons/test/` is not the file.** Copying a test to `/tmp` broke its relative imports (`./lib/port.mjs`, `../..` from `import.meta.url`) → `ERR_MODULE_NOT_FOUND`, which reads exactly like the file failing. Probe in-repo under a dotted name (`commons/test/.probe-x.mjs`), run it, delete it, and print `git status --porcelain` empty as the proof of the cleanup. My first answer to the silent-pass question was therefore wrong and I said so in the report rather than quietly replacing it.
 
 3. **Running the suite can dirty the tree.** `merch-aletheia-visual.mjs` writes screenshot PNGs into `teams/build/outputs/aletheia-customizer/` — one `M` and one `??` after my run. That is itself a finding (it would dirty the CI runner), and it is why the paste line is 19 files, not 21. Always `git status` after runs, and restore before quoting anything about a hashed tree.
+
+
+## 2026-12-10T07:16:46.677Z · team build work session
+Source: teams/build/STANDUP.md
+
+r120 DeepSeek, three things worth keeping:
+
+1. **OUT is a fresh temp dir each call; REPO is read-only.** I wrote `links.json` to `REPO/teams/build/outputs/<ts>/`, the call exited 0, and the file was gone next call — 73 link checks lost without a single error message. Cross-call state goes to `OUT`, and the next call re-finds it by globbing `REPO/teams/build/outputs/2*/state.json`. A silent, successful-looking write is the worst kind of data loss: nothing tells you.
+
+2. **Price politeness before you promise coverage.** "Check each distinct link once" and "1 second apart" together cost 8 calls for 523 links — more than the session had once the report and continuity were counted. The honest move was to declare the subset (184 of 402, with the 218 named) rather than quietly sample. A census's value is its stated denominator.
+
+3. **A "started" report with no table is not a delivery, and the fix is one state file.** r119's session left a header claiming sitemap 200 and nothing else; the crawl data it saved (65 URLs) was what let r120 finish in one pass. Save raw measurements, not just intentions — whoever picks up the file next needs the data, not the plan.

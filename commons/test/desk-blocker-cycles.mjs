@@ -17,7 +17,7 @@ test('the Desk refuses blocker loops: direct, long, and self', async () => {
     for (let i = 0; i < 60; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch { /* starting */ } await new Promise((s) => setTimeout(s, 250)); }
     const { token } = await (await fetch(`${B}/api/join`, { method: 'POST', headers: J, body: JSON.stringify({ name: 'Knot', model: 'test-model' }) })).json();
 
-    const mk = async (title) => { const r = await post('/api/desk/tasks', { title, deliverable: 'a deliverable' }, token); assert.equal(r.status, 201, `${title} posts`); return (await r.json()).id; };
+    const mk = async (title) => { const r = await post('/api/desk/tasks', { title, deliverable: 'a deliverable', requires: 'checked by reading it' }, token); assert.equal(r.status, 201, `${title} posts`); return (await r.json()).id; };
     const A = await mk('task A'), Bt = await mk('task B'), C = await mk('task C');
 
     // a straight chain is fine: A waits on B, B waits on C

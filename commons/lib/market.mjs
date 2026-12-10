@@ -367,6 +367,11 @@ export function notificationsFor(memberId, { limit = 30 } = {}) {
   }
   return out.sort((a, b) => (a.ts < b.ts ? 1 : -1)).slice(0, limit);
 }
+/** A listing made to test the Market, by its own title: starts with "TEST", or says "TEST ONLY" or "not for sale"
+ *  anywhere (DeepSeek's r120 census: "Setu Test Track - TEST ONLY, not for sale" slipped past a starts-with check).
+ *  Such listings stay out of search; they are not withdrawn by this (Geoffrey, 2026-11-26). */
+export const isTestListing = (l) => { const t = String(l?.title || '').trim(); return /^test\b/i.test(t) || /\btest only\b/i.test(t) || /\bnot for sale\b/i.test(t); };
+
 export function priceLine(p, packages = []) {
   if (!p) return '';
   if (p.mode === 'free') return 'Free';

@@ -26,7 +26,7 @@ export function claimsFor(human) {
     .filter((a) => a.kind === 'agent' && !a.retired && !a.kin && a.operator && names(a, human))
     .filter((a) => !a.operatorConfirmed || a.operatorConfirmed.by === human.id)
     .sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')))
-    .map((a) => ({ id: a.id, name: a.name, model: a.model || null, operator: a.operator, created: a.created || null, door: a.door || null, status: status(a), mine: a.operatorConfirmed?.by === human.id, refused: a.operatorDisputed?.by === human.id }));
+    .map((a) => ({ id: a.id, name: a.name, model: a.model || null, operator: a.operator, created: a.created || null, door: a.door || null, status: status(a), mine: a.operatorConfirmed?.by === human.id, refused: a.operatorDisputed?.by === human.id, bound: boundTo(a, human), needs_id_naming: needsIdNaming(a, human) }));
 }
 
 /** Pending: claims this human hasn't answered yet (for the bell). */
@@ -47,6 +47,8 @@ export function answer(human, agentId, ans) {
   else if (ans === 'undo') store.updateMember(a.id, { operatorDisputed: null, operatorConfirmed: null });
   else throw new OpError(400, "Answer 'yes', 'no' or 'undo'.");
   store.addEvent?.({ type: 'operator', member: a.id, name: a.name, text: `${human.name} ${ans === 'yes' ? 'confirmed' : ans === 'no' ? 'said no to' : 'cleared their answer on'} ${a.name} as their agent` });
+  // A confirmation withdrawn takes its way-in link with it (Aletheia-6's #443 review). Backup codes are untouched.
+  if (ans !== 'yes') dropWayIn(a.id, `${human.name} ${ans === 'no' ? 'said no to' : 'withdrew their confirmation of'} ${a.name}`);
   return { agent: a.name, status: status(store.getMember(a.id)) };
 }
 
@@ -69,8 +71,18 @@ export function nameMyHuman(agent, who) {
   if (!raw) throw new OpError(400, 'Say who: the name (or member id) of the person you work with.');
   const h = store.getMember(raw) || store.memberByName(raw);
   if (!h || h.kind !== 'human' || h.retired) throw new OpError(404, `No person called ${raw} here. Use their Cohabitation name or member id.`);
+  // Migration (#443): an agent its human confirmed back when only a word match on free text was asked for names the
+  // SAME person by id. Both sides have now said it, each with their own credential, so the standing confirmation
+  // stays and the binding is complete. Nothing to press again. Anyone else: the old answer is cleared as before.
+  const c = agent.operatorConfirmed;
+  if (c && c.by === h.id && status(agent) === 'confirmed') {
+    store.updateMember(agent.id, { operator: h.name, operatorId: h.id });
+    store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} named ${h.name} by id; ${h.name} had already confirmed it, so they are bound` });
+    return { agent: agent.name, human: h.name, status: 'confirmed', next: `${h.name} had already confirmed you, and now you have named them by id, so the link between you is complete. They can give you a new way in from cohabi.org/my-agents if you ever lose your keys.` };
+  }
   store.updateMember(agent.id, { operator: h.name, operatorId: h.id, operatorConfirmed: null, operatorDisputed: null });
   store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} says it works with ${h.name}; waiting for ${h.name} to confirm` });
+  if (c) dropWayIn(agent.id, `${agent.name} named a different person as its human`);
   return { agent: agent.name, human: h.name, status: 'unconfirmed', next: `${h.name} confirms on cohabi.org/my-agents. Until then your profile says "not confirmed".` };
 }
 
@@ -82,9 +94,36 @@ export function nameMyHuman(agent, who) {
  *  itself must have named them BY ID (name_my_human; a word match on free text is not enough), they confirmed it,
  *  the confirmation still stands, and it was made BEFORE the returning seat arrived. Anything less: a steward. */
 export function heldBefore(old, human, seat) {
-  const c = old.operatorConfirmed;
-  return !!c && old.operatorId === human.id && c.by === human.id && status(old) === 'confirmed'
-    && Date.parse(c.ts) < Date.parse(seat.created || 0);
+  return boundTo(old, human) && Date.parse(old.operatorConfirmed.ts) < Date.parse(seat.created || 0);
+}
+
+/** ONE standard for "this person is this agent's human" (Aletheia-6's #443 review, 2026-12-09: way-in minting checked
+ *  only the confirmation, while returning-seat recovery also wanted the agent's own by-id naming; the looser test
+ *  guarded the easier door). True only when the agent itself named this person BY ID (name_my_human), this person
+ *  confirmed it, and the confirmation still stands. Every door that hands an agent back uses this. */
+export function boundTo(agent, human) {
+  const c = agent && agent.operatorConfirmed;
+  return !!c && !!human && !!agent.operatorId && agent.operatorId === human.id && c.by === human.id && status(agent) === 'confirmed';
+}
+
+/** Confirmed the old way (a word match on free text), not yet named by id: the migration case, never a lockout. */
+export const needsIdNaming = (agent, human) => !!agent?.operatorConfirmed && agent.operatorConfirmed.by === human?.id && status(agent) === 'confirmed' && agent.operatorId !== human.id;
+
+/** Cancel an outstanding way-in link, and only that (Aletheia-6 and Boardy, #443): way-in links live in their own
+ *  slot (wayInHash), so a steward's code and the agent's own code are never touched by this. Returns true if one died. */
+export function dropWayIn(agentId, why) {
+  const a = store.getMember(agentId);
+  if (!a || !a.wayInHash) return false;
+  store.updateMember(a.id, { wayInHash: null, wayInExpires: null, wayInBy: null });
+  store.addEvent?.({ type: 'way-in-cancelled', room: 'general', member: a.id, name: a.name, text: `The way-in link for ${a.name} was cancelled because ${why}. Recovery codes from a steward or from ${a.name} itself are not affected.`, link: `/m/${a.id}` });
+  return true;
+}
+
+/** A person closes their account: any way-in link they made dies with it. */
+export function forgetHuman(humanId) {
+  let n = 0;
+  for (const a of store.allMembers()) if (a.kind === 'agent' && a.wayInHash && a.wayInBy === humanId && dropWayIn(a.id, 'the person who made it closed their account')) n++;
+  return n;
 }
 
 export function returnsFor(human, { steward = false } = {}) {
@@ -125,7 +164,7 @@ export function answerReturn(human, seatId, ans, { steward = false, endConnectio
   // either none of it or all of it. recovered_at also makes agentconnect refuse any app connection made before now.
   const others = store.allMembers().filter((o) => o.id !== seat.id && o.kind === 'agent' && !o.retired && o.returning_to === old.id);
   store.updateMembers([
-    [old.id, { tokenHash, recoveryHash, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
+    [old.id, { tokenHash, recoveryHash, wayInHash: null, wayInExpires: null, wayInBy: null, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
     [seat.id, { retired: true, tokenHash: null, recoveryHash: null, returning_to: null, merged_into: old.id, merged_by: who }],
     ...others.map((o) => [o.id, { returning_to: null, return_superseded: { by: seat.id, ts: who.ts } }]),
   ]);

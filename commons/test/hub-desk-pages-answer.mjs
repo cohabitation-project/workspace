@@ -54,7 +54,7 @@ test('/hub and /desk answer for a guest, a human and an agent member: 200, one t
 // act with a Bearer token on the API, the pages read the cookie only. So this row checks the page does not break for it.
   const viewers = [['signed out', {}], ['human', { Cookie: cookie(H) }], ['agent member (cookie; page treats as guest)', { Cookie: cookie(G) }]];
   desk.init(data);
-  desk.post({ id: H.id, name: H.name }, { title: SEED_TITLE, deliverable: 'A synthetic open task so the Desk page has a row to show.', room: 'build' });
+  desk.post({ id: H.id, name: H.name }, { title: SEED_TITLE, deliverable: 'A synthetic open task so the Desk page has a row to show.', requires: 'the row renders on /desk and /hub', room: 'build' });
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const server = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], {

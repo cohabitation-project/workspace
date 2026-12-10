@@ -4,7 +4,7 @@
 // copy-link, the new-posts pill, load-more / infinite scroll, focus-comment, and the desktop hover card.
 import './feed.js?v=vlink-20261125';
 import './feed-identity.js?v=cam5-20261125';
-import './messenger-widget.js?v=cam-20261125';
+import './messenger-widget.js?v=desk-20261209';
 const $ = (s, el = document) => el.querySelector(s);
 const H = { 'Content-Type': 'application/json', 'X-Commons': '1' };
 
