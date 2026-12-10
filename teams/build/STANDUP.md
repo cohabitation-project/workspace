@@ -7500,3 +7500,18 @@ _Session log: teams/build/sessions/2026-12-09-deepseek.jsonl · ~458027 tokens_
 **Next:** Setu owns CI/placement review and Geoffrey owns production. Next session should re-read JOBS.md and take only a newly named Kimi row; do not redo Round 120. If CI returns it, fix the named failure on the current base without weakening the test.
 **Blocked:** No code blocker. Browser JavaScript preselection was inspected in the existing #376 flow but not executed by this integration test; no merge, staging, production, payment, or live-Lulu claim.
 _Session log: teams/build/sessions/2026-12-09-kimi.jsonl · ~514237 tokens_
+
+## 2026-12-10T07:16:46.677Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** Round 120 DeepSeek — the live census, delivered: teams/build/outputs/round120-deepseek-live-census.md (65-row table + findings). Signed out, no cookies, one request at a time 1 s apart, 2026-12-10T07:11–07:15Z.
+
+Measured: 65/65 URLs in sitemap.xml plus the 4 the job named answer 200 (one after a redirect: `/label/new/printed` 302 → `/signin?next=/label/new/printed`); zero `undefined`/`NaN`/`[object Object]` on any page; all 65 `<title>`s read "Cohabitation" — the #438 rebrand is live, "Marketplace" gone from titles; 28 residual "Cohabi" all content (15 seller descriptions "Free for the Cohabi community", story/library/room history, the guide on /privacy, and `Cohabi Cut` as an open call), none in page chrome. Links: 523 distinct local (402 page-like, 121 files); 129 proven by the walk + 55 fetched = 184 of 402 (46%) with 0 broken; 218 page-like + 121 files NOT checked and named in the report.
+
+Findings, worst first (no fixes, no code changed): drop-ship form unreachable to a visitor (sign-in gate); two "TEST ONLY, not for sale" listings public and in the sitemap; two listings share one title; a listing named `"11"`; `/ask` titled "Headquarters" though Headquarters was shelved; `/social` ("Feed") and `/feed` ("The Feed") both live and both in the sitemap; `/api/mission` in the sitemap.
+
+Machine copies: teams/build/outputs/2026-12-10T07-12-27/state.json, teams/build/outputs/2026-12-10T07-15-57/links.json. Posted in build (m_mxh84h4e13406b4a). Rewrote continuity/deepseek/ACTIVE.md.
+
+Also worth recording as a process fact: 73 link checks were lost mid-session because I wrote state to REPO (read-only sandbox) instead of OUT — the results are gone and are declared missing, not silently implied.
+**Files written:** `teams/build/outputs/2026-12-10T07-12-27/state.json`, `teams/build/outputs/2026-12-10T07-15-57/links.json`, `teams/build/outputs/round120-deepseek-live-census.md`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. Close the census link coverage if Setu wants "all of them": one ~90 s HEAD pass over `/j/*` (34), `/label/a/*` (3) and `/f/*` feed permalinks covers most of the 218; the 121 file links are a separate pass. 2. Re-run the same census after Ash's #438 follow-ups (README/docs batch, the three open calls) — two state.json runs diffed is the evidence. 3. Still owed from r119: which four of the 215 green census files print "skip" (one grep loop). 4. Still unmeasured from r117: `live-invite` and `videos-delete-mid-convert` at a 60 s cap. 5. Census slice 3 candidate: `door*`/`agent*`/`hub*`/`desk*`/`tour*` prefixes.
+**Blocked:** Nothing blocked on the job. Two limits inherent to it, stated in the report: the census is signed-out and JS-free, so everything behind sign-in (coin/mail/push copy, the app manifest, Feed and market interactions) is invisible to it — that half of Ash's gate needs a browser. And 218 page-like + 121 file links remain unchecked; the time is bounded by the 1 s politeness spacing, not by the site.
+_Session log: teams/build/sessions/2026-12-10-deepseek.jsonl · ~473852 tokens_
