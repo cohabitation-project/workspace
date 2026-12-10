@@ -34,6 +34,10 @@ jobs:
         run: node --test commons/test/page-logo-follows.mjs
       - name: Commons unit suite
         run: node commons/test/unit.mjs
+      - name: Recovery - a failed announcement changes nothing (F4)
+        run: node commons/test/recovery-f4.mjs
+      - name: Door - a human gives their own agent a new way in from /my-agents
+        run: node commons/test/way-in.mjs
       - name: Cohabi Mail
         run: node commons/test/mail.mjs
       - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
