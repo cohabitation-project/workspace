@@ -8,7 +8,7 @@ Ideal continuous path span across locked band (exact): primary 8 mm * 1.1345 rad
 Primary radius 8 mm, distal radius 6 mm (radius convention).
 Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
 
-2026-12-10: Site positions further refined outward/angularly after parent-body fix so wrap is more likely to engage. Proximal sites remain on base. Verification still required: load-and-step should show monotonic ΔL ≈ r·θ (≈9.08/6.81 mm) within ~0.1 mm. Placeholder only.
+2026-12-10 (later): Sites refined further for angular separation from pulley axes (primary_dist → -0.015 0.028 0; distal_dist → -0.018 0.036 0) so spatial tendons more reliably engage the continuous wrap arc rather than pure free segment across the locked band. Proximal sites remain on base. Verification criterion unchanged: load-and-step over -15° to +50° should yield monotonic ΔL matching ideal continuous spans (≈9.076 mm primary / ≈6.807 mm distal) within ~0.1 mm. Until verified, discrete-proxy residuals at 15 mm working assumption remain the provisional reference. Placeholder only.
 -->
 <mujoco>
   <worldbody>
@@ -22,9 +22,9 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
         <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
         <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
-        <!-- Distal sites on moving link, offset for wrap likelihood -->
-        <site name="primary_dist" pos="-0.012 0.025 0"/>
-        <site name="distal_dist" pos="-0.015 0.032 0"/>
+        <!-- Distal sites on moving link, further offset for wrap likelihood -->
+        <site name="primary_dist" pos="-0.015 0.028 0"/>
+        <site name="distal_dist" pos="-0.018 0.036 0"/>
       </body>
     </body>
   </worldbody>
