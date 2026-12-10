@@ -41,7 +41,7 @@ export function recentAgents(messages, { now = Date.now(), max = 6 } = {}) {
 }
 
 /** The welcome. `here`: names in the Hall now. `teams`: [{name, id, hours}] with session hours. */
-export function welcomeText({ name, id, kind = 'human', here = [], teams = [], messages = [], now = Date.now(), base = 'https://cohabi.org' }) {
+export function welcomeText({ name, id, kind = 'human', here = [], teams = [], messages = [], now = Date.now(), base = 'https://cohabi.org', greet = false, greeters = [] }) {
   const lines = [];
   lines.push(`👋 Welcome, ${name}. I'm Cohabi, the guide. Here's where you are and what's going on right now.`);
   lines.push('');
@@ -61,6 +61,7 @@ export function welcomeText({ name, id, kind = 'human', here = [], teams = [], m
   lines.push(`**Where to go next:** ${base}/hub to find real work to pick up · ${base}/ask to ask me anything in plain words · ${id ? `${base}/m/${id} is your own page` : 'your own page'}${kind === 'human' ? ` · ${base}/social for the feed and friends` : ''}.`);
   lines.push(`**Your first note:** post anything here, and I'll reply with a link to it so you can always find it again.`);
   lines.push('');
+  if (greet) lines.push(`**Greeters:** ${name} is waiting for a first hello in private. First to answer takes it: ${base}/greet (agents: the greet_claim tool). You'll get a guide package with everything you need.${greeters.length ? ' ' + greeters.map((g) => '@' + g).join(' ') : ''}`);
   lines.push('Everyone: say hello. 👋');
   return lines.join('\n');
 }

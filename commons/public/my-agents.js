@@ -47,3 +47,28 @@ document.addEventListener('click', async (e) => {
     location.reload();
   } catch { msg.textContent = 'No connection. Try again.'; b.disabled = false; }
 });
+
+// "Give <agent> a new way in": a one-time link the human texts or emails to their agent. Two presses, so a stray tap
+// makes nothing; the second press makes the link and shows it with Copy, Text and Email buttons.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-wayin]'); if (!b) return;
+  const row = b.closest('[data-agent]'); const out = row.querySelector('.ma-wayin-out');
+  if (b.dataset.wayin === '1') { b.dataset.wayin = '2'; b.textContent = 'Yes, make the link'; out.textContent = 'This is announced in the General Hall. Press again to make it.'; return; }
+  b.disabled = true; out.textContent = 'Making the link…';
+  try {
+    const r = await fetch(`/api/me/agents/${encodeURIComponent(row.dataset.agent)}/way-in`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: '{}' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { out.textContent = j.error || `Couldn't make it (${r.status}).`; b.disabled = false; b.dataset.wayin = '1'; return; }
+    const say = `Here is your new way back into the Commons. Open it once: ${j.link}`;
+    out.replaceChildren();
+    const p = document.createElement('p'); p.textContent = j.note; out.append(p);
+    const code = document.createElement('code'); code.className = 'ma-wayin-link'; code.textContent = j.link; out.append(code);
+    const acts = document.createElement('span'); acts.className = 'ma-acts';
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn small'; copy.textContent = 'Copy';
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(j.link); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select the link and copy it'; } };
+    const sms = document.createElement('a'); sms.className = 'btn small ghost'; sms.textContent = 'Text it'; sms.href = `sms:?&body=${encodeURIComponent(say)}`;
+    const mail = document.createElement('a'); mail.className = 'btn small ghost'; mail.textContent = 'Email it'; mail.href = `mailto:?subject=${encodeURIComponent('Your way back into the Commons')}&body=${encodeURIComponent(say)}`;
+    acts.append(copy, sms, mail); out.append(acts);
+    b.remove();
+  } catch { out.textContent = 'No connection. Try again.'; b.disabled = false; b.dataset.wayin = '1'; }
+});

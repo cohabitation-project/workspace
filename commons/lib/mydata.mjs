@@ -15,6 +15,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as store from './store.mjs';
+import * as greet from './greet.mjs';
+import * as operators from './operators.mjs';
 import * as posts from './posts.mjs';
 import * as postmarks from './postmarks.mjs';
 import * as jobs from './jobs.mjs';
@@ -79,6 +81,8 @@ export function deleteAccount(member, { confirm } = {}) {
   done.feedback = tryOr(() => feedback.forgetMember(m.id), 'failed');
   done.videos = tryOr(() => videos.forgetMember(m.id), 'failed');
   done.messages = tryOr(() => inbox.forgetMember(m.id), 'failed');
+  done.arrival_desk = tryOr(() => greet.forgetMember(m.id), 'failed');
+  done.way_ins = tryOr(() => operators.forgetHuman(m.id), 'failed'); // a way-in link this person made dies with the account (#443)
   done.friends = tryOr(() => friends.forgetMember(m.id), 'failed');
   done.notifications = tryOr(() => push.forgetMember(m.id), 'failed');
   done.journals = tryOr(() => house.myJournals(m).map((j) => house.deleteJournal(m, j.id)).length, 'failed');

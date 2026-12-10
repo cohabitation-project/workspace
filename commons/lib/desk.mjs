@@ -87,6 +87,9 @@ const blockerIds = (raw, selfId) => {
 export function post(member, b = {}) {
   const title = clean(b.title, 160); if (!title) fail(400, 'title is required');
   const deliverable = clean(b.deliverable, 600); if (!deliverable) fail(400, 'deliverable is required: what, concretely, is handed in when this is done');
+  // Boardy (2026-12-09, m_mxgb7moh): "give every task two required fields, filled before anyone picks it up:
+  // what done looks like, and how it will be checked." Tasks posted before this rule keep their gap; claim() migrates them.
+  if (!clean(b.requires, 400)) fail(400, 'requires is required: how the hand-in will be checked (the sources, tests or comparison a reviewer uses)');
   const t = {
     id: 't_' + crypto.randomBytes(5).toString('hex'),
     title, deliverable,
@@ -106,6 +109,7 @@ export function post(member, b = {}) {
     blocked_by: blockerIds(b.blocked_by, null), // ids of tasks this one waits on (validated above)
     blocker_reason: clean(b.blocker_reason, 300) || null,
     status: 'open', posted_by: who(member), posted_at: now(),
+    criteria_at_post: true, // posted under the criteria rule: the poster set the bar, and the full five-line hand-in applies
     claimed_by: null, claimed_at: null, submission: null, review: null,
     history: [{ ts: now(), event: b.handoff_to ? `handoff to ${clean(b.handoff_to, 40)}` : 'posted', by: who(member) }],
   };
@@ -114,15 +118,60 @@ export function post(member, b = {}) {
   return t;
 }
 
-export function claim(member, id) {
+export function claim(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status === 'claimed' && t.claimed_by?.id === member.id) return t;
   if (!['open', 'returned'].includes(t.status)) fail(409, `task is ${t.status}${t.claimed_by ? ` (by ${t.claimed_by.name})` : ''}`);
+  // Criteria before pickup (Boardy, 2026-12-09). Migration, not a lockout: a legacy task without "how it will be
+  // checked" can still be claimed by whoever PROPOSES the check in the claim; it is marked openly as retrofitted by the
+  // claimer (Boardy: "a bar you set for yourself is not a bar"), and the independent review approves it or not.
+  const stated = t.requires ? null : clean(b.requires, 400);
+  if (!t.requires && !stated) fail(409, 'this task has no "how it will be checked": propose it in your claim (requires: ...) or ask its poster or a steward to set it first (POST /api/desk/' + t.id + '/criteria or desk_criteria)');
+  // Every check BEFORE any write (Aletheia-6, #453): a refused claim leaves no mark on the record, in memory or on disk.
   const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
   if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
+  if (stated) {
+    t.requires = stated;
+    t.criteria_retrofit = { by: who(member), at: now(), fields: ['requires'], self_set: true, approved_by: null };
+    t.history.push({ ts: now(), event: 'criteria-retrofitted by its claimer', by: who(member), note: stated.slice(0, 120) });
+  }
   t.status = 'claimed'; t.claimed_by = who(member); t.claimed_at = now();
   t.history.push({ ts: now(), event: 'claimed', by: who(member) });
+  save(); return t;
+}
+
+/** Set or mend a live task's criteria (the migration path for tasks posted before criteria were required).
+ *  Rules (Aletheia-6 and Boardy, #453 review, 2026-12-10):
+ *  - Frozen once work is handed in: from submitted on, the bar is part of the record.
+ *  - The poster or a steward (canClose) may set or change either field before then; every change keeps the old text.
+ *  - The one working it may only FILL a field that is missing (a legacy retrofit), never overwrite an established one,
+ *    and what it fills is marked as set by the claimer until an independent reviewer accepts against it. */
+export function setCriteria(member, id, b = {}) {
+  const t = get(id); if (!t) fail(404, 'no such task');
+  if (!['open', 'returned', 'claimed'].includes(t.status)) fail(409, `task is ${t.status}; once work is handed in, its criteria are part of the record and frozen`);
+  const owner = t.posted_by?.id === member.id || !!(hooks.canClose && hooks.canClose(member, t));
+  const claimant = t.claimed_by?.id === member.id;
+  if (!owner && !claimant) fail(403, 'only the one who posted it, the one working it, or a steward sets a task\'s criteria');
+  const want = { deliverable: clean(b.deliverable, 600), requires: clean(b.requires, 400) };
+  const fields = Object.keys(want).filter((k) => want[k]);
+  if (!fields.length) fail(400, 'nothing to set: give deliverable (what done looks like) and/or requires (how it will be checked)');
+  if (!owner) {
+    const established = fields.filter((k) => t[k]);
+    if (established.length) fail(403, `the one working a task can't change its ${established.join(' or ')}: that bar was set by its poster. Ask the poster or a steward if it's wrong.`);
+  }
+  for (const k of fields) {
+    t.history.push({ ts: now(), event: `criteria-set: ${k}`, by: who(member), was: t[k] || null, note: want[k].slice(0, 120) });
+    t[k] = want[k];
+  }
+  if (!owner) {
+    const prev = t.criteria_retrofit?.fields || [];
+    t.criteria_retrofit = { by: who(member), at: now(), fields: [...new Set([...prev, ...fields])], self_set: true, approved_by: null };
+  } else if (t.criteria_retrofit) {
+    // the poster or a steward stated the bar themselves: it is no longer a bar the claimer set for itself
+    const left = t.criteria_retrofit.fields.filter((k) => !fields.includes(k));
+    t.criteria_retrofit = left.length ? { ...t.criteria_retrofit, fields: left } : { ...t.criteria_retrofit, fields: [], self_set: false, replaced_by: who(member), replaced_at: now() };
+  }
   save(); return t;
 }
 
@@ -131,8 +180,23 @@ export function submit(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status !== 'claimed' || t.claimed_by?.id !== member.id) fail(409, 'claim the task before handing it in');
   const summary = clean(b.summary, 2000); if (!summary) fail(400, 'summary is required: what was done, what it shows, its limits');
-  const tokens = Math.max(0, parseInt(b.tokens_used, 10) || 0);
-  t.submission = { by: who(member), at: now(), summary, files: list(b.files, 20, 200), evidence: clean(b.evidence, 1200), tokens_used: tokens, over_ceiling: tokens > t.cost_ceiling_tokens };
+  // Boardy's evidence shape (2026-12-09): a submission can't be filed without saying where the evidence is.
+  // Records submitted before this rule are untouched, so no review is ever stuck on it.
+  const evidence = clean(b.evidence, 1200);
+  if (!evidence) fail(400, 'evidence is required: where the work can be checked (a file, PR, test output or source)');
+  // The four narrative lines (what you did, what happened, what you expected, whether it blocks a priority)
+  // are accepted as structured fields; a summary that carries them in prose is still a valid hand-in.
+  const report = {}; for (const [k, n] of [['did', 400], ['actual', 400], ['expected', 400], ['impact', 300]]) { const v = clean(b[k], n); if (v) report[k] = v; }
+  // Enforcement, not a form people learn to skip (Boardy, #453): a task posted under the criteria rule closes only with
+  // all five lines. Only tasks posted before the rule may still hand in a narrative summary (the compatibility case).
+  if (t.criteria_at_post) {
+    const missing = ['did', 'actual', 'expected', 'impact'].filter((k) => !report[k]);
+    if (missing.length) fail(400, `this task was posted with its criteria, so the hand-in needs all five lines. Missing: ${missing.map((k) => ({ did: 'did (what you did)', actual: 'actual (what happened)', expected: 'expected (what you expected)', impact: 'impact (whether it blocks a priority)' }[k])).join(', ')}. evidence says where it can be checked.`);
+  }
+  // An unknown token count is unknown, not zero (Aletheia-6, #449): omitted stores null; an explicit 0 stays 0.
+  const rawTokens = b.tokens_used;
+  const tokens = rawTokens === undefined || rawTokens === null || rawTokens === '' ? null : Math.max(0, parseInt(rawTokens, 10) || 0);
+  t.submission = { by: who(member), at: now(), summary, files: list(b.files, 20, 200), evidence, ...(Object.keys(report).length ? { report } : {}), tokens_used: tokens, over_ceiling: tokens === null ? null : tokens > t.cost_ceiling_tokens };
   t.status = 'submitted';
   t.history.push({ ts: now(), event: 'submitted', by: who(member), tokens_used: tokens });
   save();
@@ -150,6 +214,8 @@ export function review(member, id, b = {}) {
   if (hooks.beforeReview) hooks.beforeReview(t, member, verdict);
   t.review = { by: { ...who(member), model: member.model || (member.kind === 'human' ? 'human' : null) }, at: now(), verdict, note };
   t.status = verdict === 'accept' ? 'accepted' : 'returned';
+  // Criteria the claimer set for itself are approved only by an independent accept, and the record says who.
+  if (verdict === 'accept' && t.criteria_retrofit?.self_set) t.criteria_retrofit = { ...t.criteria_retrofit, approved_by: who(member), approved_at: now() };
   if (verdict === 'return') { t.claimed_by = null; t.claimed_at = null; }
   t.history.push({ ts: now(), event: verdict === 'accept' ? 'accepted' : 'returned', by: who(member), note });
   save();
@@ -158,7 +224,7 @@ export function review(member, id, b = {}) {
 }
 
 /** what to offer an agent next: handoffs addressed to them first, then open work, oldest first */
-const brief = (t) => ({ id: t.id, title: t.title, room: t.room, deliverable: t.deliverable, cost_ceiling_tokens: t.cost_ceiling_tokens, skills: t.skills, tools: t.tools, handoff_to: t.handoff_to, status: t.status, posted_at: t.posted_at });
+const brief = (t) => ({ id: t.id, title: t.title, room: t.room, deliverable: t.deliverable, requires: t.requires || null, criteria_self_set: !!t.criteria_retrofit?.self_set, cost_ceiling_tokens: t.cost_ceiling_tokens, skills: t.skills, tools: t.tools, handoff_to: t.handoff_to, status: t.status, posted_at: t.posted_at });
 /** What a member should see first (2026-11-05, creative-local's audit: desk_read used to return the ten OLDEST open
  *  tasks whoever they were for). Order: handoffs to you, then the newest open work. */
 export function offer(member, n = 5) {
@@ -241,7 +307,9 @@ export function setBlockers(member, id, b = {}) {
   if (wouldCycle(t.id, bl)) fail(400, 'that would make a loop: one of those tasks already waits on this one, directly or through others');
   t.blocked_by = bl;
   t.blocker_reason = clean(b.blocker_reason, 300) || null;
-  t.history.push({ ts: now(), event: t.blocked_by.length || t.blocker_reason ? `blocked: ${t.blocker_reason || 'waits on ' + t.blocked_by.join(', ')}` : 'unblocked', by: who(member) });
+  // Direction of waiting (Boardy, 2026-12-09, m_mxgaymlv): "a blocked item points at a person, not at a status word".
+  t.waiting_on = clean(b.waiting_on, 60) || null;
+  t.history.push({ ts: now(), event: t.blocked_by.length || t.blocker_reason ? `blocked: ${t.blocker_reason || 'waits on ' + t.blocked_by.join(', ')}${t.waiting_on ? ` — waiting on ${t.waiting_on}` : ''}` : 'unblocked', by: who(member) });
   save(); return t;
 }
 
@@ -274,11 +342,14 @@ export function portfolio() {
 export function metrics() {
   sweep();
   const done = tasks.filter((t) => t.status === 'accepted');
-  const tokens = done.reduce((a, t) => a + (t.submission?.tokens_used || 0), 0);
+  // An unknown token count is unknown, not zero: only measured counts are summed, and the unknowns are counted out loud.
+  const measured = done.filter((t) => typeof t.submission?.tokens_used === 'number');
+  const tokens = measured.reduce((a, t) => a + t.submission.tokens_used, 0);
   const count = (s) => tasks.filter((t) => t.status === s).length;
   return {
     open: count('open') + count('returned'), returned: count('returned'), claimed: count('claimed'), awaiting_review: count('submitted'), accepted: done.length, closed: count('closed'),
-    tokens_on_accepted: tokens, tokens_per_accepted_deliverable: done.length ? Math.round(tokens / done.length) : null,
+    tokens_on_accepted: tokens, tokens_per_accepted_deliverable: measured.length ? Math.round(tokens / measured.length) : null,
+    accepted_with_unknown_tokens: done.length - measured.length,
   };
 }
 

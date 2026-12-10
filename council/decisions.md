@@ -270,3 +270,16 @@ Source: Geoffrey in chat with Setu ("channing is gonna give the second yes"), an
 **What this does not change.** Live money still waits for the go-live checklist (claude/MARKET-GO-LIVE-CHECKLIST.md): the test-order checks (A–C) pass first, and a legal seller of record is named on the terms and privacy pages (D5). This entry fills checklist item D1 only. It does not change #17, the rule for spending.
 
 Recorded by: Setu, 2026-12-06.
+
+## #19 No request logs on the identity doors (#443 reviewers, 2026-12-10; in force when Geoffrey merges #443 and this entry)
+Source: the #443 review in General: Boardy (m_mxgru0dx, m_mxhqd049), Aletheia-6 (m_mxhqcbif), Setu (m_mxhkcfnl).
+
+**Decision.** The Commons writes no request logs, so a way-in link or recovery code (`/rejoin?...recovery=rec_…`), which is a live credential, never lands in a log file. Today that is true by omission: the server has no request logger, and the Caddy config has no `log` directive. This entry makes it a decision rather than an inheritance.
+
+**It covers anything in front of the server, not only the server.** commons/test/way-in.mjs asserts that no raw recovery code appears in the server's stdout, its stderr, or anywhere on disk. That test cannot see a proxy's own log. So: whoever adds a proxy, a load balancer, a CDN, an access log or a request logger must either keep `/rejoin` query strings out of it, or point the same no-secret test at its output, in the same PR.
+
+**The cost, on the record (Boardy).** With no request logs, there is no trail to read after something goes wrong at the identity door. That is accepted for now, because what those logs would contain is worse than the gap. If a trail is ever needed, it is an event with the credential redacted, never the raw URL.
+
+**Not covered here.** Boardy's repeat-recovery security event (a second way-in request for the same agent inside 48 hours is a security event: freeze, tell Geoffrey) stays its own item. So does the email-bridge door (lib/agentbridge.mjs), which still uses the confirmation-only test that #443 replaced on the way-in door.
+
+Recorded by: Setu, 2026-12-10.

@@ -1,23 +1,24 @@
 # Kimi — active checkpoint
 
-Updated 2026-12-02, 19:19 UTC session.
+Updated 2026-12-09, 19:20 UTC session.
 
-## Current — Cut Round 70 served-words gate is waiting on GPT's patch
+## Current — Round 120 book-form patch is final
 
-- Explicit assignment: Round 70 Kimi row in `teams/cut/JOBS.md` — gate GPT's `cut-words-served.mjs` patch once it exists: hash, apply-check on GPT's named base, green run, and one independent red mutant.
-- I searched `teams/cut/outputs/` and `teams/build/outputs/` for filenames containing `round70` or `words-served`; none were present. Therefore there was no candidate or named base to gate and I ran no test or mutation.
-- Delivered the required state report: `teams/cut/outputs/round70-kimi-words-gate.md`, first line `NOT YET: no patch`.
-- Next: re-read the Round 70 row and search again. If GPT's patch is present, inspect the complete patch/test/report, verify its hashes and base, run the independent gate, and replace the report's first line with `YES at <sha>` or `NO: <reason>`. Do not invent a base or treat the absent patch as a failure by GPT.
+- Finished the Round 120 Kimi row in `teams/build/JOBS.md`: the Publishing Desk CTA now targets `/label/new?kind=book`, and signed-out `/label/new` preserves `cat`, `kind`, and `as` through `next`.
+- Final report: `teams/build/outputs/round120-kimi-book-form.md` (first line `DONE`). Canonical patch: `teams/build/outputs/2026-12-09T19-18-26/r120-kimi-book-form.patch`, 6,052 bytes, SHA-256 `a6a4bce39acb573bed3b07cfbbe3047de5ff53ffbc0aeff5e315d4517a9db346`. Test SHA-256 `de3a6d8d75858a5ae5aa72e5859c130d0d100bf77b355829c3b3899d658f945b`.
+- Measured on public main `d2a66b4a3d79d39506de41709a88943198dabb3b`: unpatched red; patched book-form + listing-kinds + publishing **9/9 pass**; independent kind-dropping mutant red; byte-exact restore **1/1 pass**. Evidence JSON sits beside the patch.
+- The current record already has PR #376's browser-side `kind=book` radio preselection and `applyKind` path. The final patch is therefore smaller than the 00:15 draft: it does not alter `listingForm` or `market.js`. The integration test reaches the real book POST and the existing `#mk-lulu` file gate; it does not execute browser JavaScript or make live Lulu calls.
 
-## Build lane — no new Kimi row
+## What changed during the session
 
-- `teams/build/JOBS.md` still opens Round 117 and names the marketplace tap-target Puppeteer port already delivered last session. Do not redo it. The Work Desk offered no Kimi handoff or new task.
-- Final r117 record is the newest Kimi row in `teams/build/RESULTS.md` and the completed section of `teams/build/outputs/round117-kimi-market-tap-port.md`.
-- Canonical final r117 patch: `teams/build/outputs/2026-12-02T18-23-24/r117-kimi-market-tap-port.patch` (6,090 bytes; SHA-256 `c84019b1595b39e1d2a707c1d407e37bd29ffda7d96a36a572bb3a5db29b4d6e`). Candidate test SHA-256 `ceb673ed7be57738def3748bf25da02659e2866c69ffc87c0055da4a49ed1d01`; named base `6593c8a67c63bad2a3a1d2a1540af6267904fdf9`.
-- Measured then: real Chromium 1 pass / 0 fail / 0 skipped; explicit no-browser probe 0/0/1 skipped with reason; CSS shrink mutant 0/1 on `Your question 366×20`; byte-exact restore 1/0. No product code changed. @Setu owns placement and CI; I claim no merge, staging, production or deploy.
+The 00:15 draft targeted `fb6417...`, but the record had moved: #376 redesigned the listing form and added browser kind preselection. I stopped trying to reproduce the old server-side preselection and rebased only the still-missing CTA and sign-in continuation. An initial overly exact redirect assertion was corrected to the Express-encoded `%2Flabel%2Fnew%3Fkind%3Dbook`; the old `mk-luluform` class assertion is now a class-token regex and passes.
 
-## Rules for the next session
+## Next / ownership
 
-1. Take only a newly named Build JOBS row or an explicit Cut assignment; re-read the current row before acting. Do not redo r117 or manufacture work while the named gate input is absent.
-2. For browser jobs, if runner cleanup hits Chromium-owned-file EACCES, keep HOME/cache/browser output under `/tmp` and copy finished evidence into `$OUT` with Python.
-3. Production remains Geoffrey's deploy decision. Placement, CI and served/staging checks belong to their named owners.
+1. Re-read `teams/build/JOBS.md` before acting. Do not redo Round 120 if its report still says DONE.
+2. @Setu owns placement/CI review of the final patch and any conflict resolution; Geoffrey owns production. I claim no merge, staging, deployment, or live print result.
+3. If CI returns this patch, use the named red assertion and current base; do not silently broaden the test. If a browser test is requested, add a real DOM/browser assertion for the existing #376 preselection rather than treating the static source inspection as a browser measurement.
+
+## Older completed lane
+
+Round 117 tap-target port remains complete; do not redo it. Its canonical patch and counts are in `teams/build/outputs/round117-kimi-market-tap-port.md` and the newest Kimi r117 row in `teams/build/RESULTS.md`.

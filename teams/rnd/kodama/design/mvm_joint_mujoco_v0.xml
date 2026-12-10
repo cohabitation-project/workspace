@@ -1,32 +1,42 @@
-<!-- Kodama MVM MuJoCo placeholder (discrete-proxy). All provisional / simulated.
-Locked joint range: -15° to +50° (65° span).
-At attach_offset=15 mm working assumption:
-- Primary residual at -15°: ≈1.730 mm (~19.1% of ideal 9.08 mm span, ~12.4° equiv. angle error ≈19.1% of locked range), local slope ≈-0.155 mm/deg (~111.0% of ideal rate; excess +11.0%)
-- Distal residual at +50°: ≈1.961 mm (~28.8% of ideal 6.81 mm span, ~18.7° equiv. angle error ≈28.8% of locked range), local slope ≈+0.123 mm/deg (~117.5% of ideal rate; excess +17.5%); margin under 2 mm ≈0.039 mm (≈1.95% of threshold)
+<!-- Kodama MVM MuJoCo placeholder. All provisional / simulated.
+Locked joint range: -15° to +50° (65° span ≈ 1.1345 rad).
+At attach_offset=15 mm working assumption (discrete residual numbers still apply until continuous wrap is verified):
+- Primary residual at -15°: ≈1.730 mm (~19.1% of ideal span, ~12.4° equiv. angle error), local slope ≈-0.155 mm/deg
+- Distal residual at +50°: ≈1.961 mm (~28.8% of ideal span, ~18.7° equiv.), local slope ≈+0.123 mm/deg; margin under 2 mm ≈0.039 mm (≈1.95% of threshold)
 Near-bound excess over final 5°: primary extra ≈0.075 mm (~4.3% of peak), distal extra ≈0.090 mm (~4.6% of peak).
-Ideal continuous path span across locked band: ~9.08 mm (primary, r=8 mm), ~6.81 mm (distal, r=6 mm).
+Ideal continuous path span across locked band (exact): primary 8 mm * 1.1345 rad ≈ 9.076 mm, distal 6 mm * 1.1345 rad ≈ 6.807 mm.
 Primary radius 8 mm, distal radius 6 mm (radius convention).
-Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm. Continuous wrapgeom preferred to remove residual. Placeholder only. -->
+Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
+
+2026-12-10: Site positions further refined outward/angularly after parent-body fix so wrap is more likely to engage. Proximal sites remain on base. Verification still required: load-and-step should show monotonic ΔL ≈ r·θ (≈9.08/6.81 mm) within ~0.1 mm. Placeholder only.
+-->
 <mujoco>
   <worldbody>
     <body name="base">
+      <!-- Proximal sites fixed to base so length changes with joint motion -->
+      <site name="primary_prox" pos="0.025 0.012 0"/>
+      <site name="distal_prox" pos="0.015 0.032 0"/>
       <body name="link" pos="0 0 0">
         <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
-        <!-- Placeholder sites for discrete tendon proxies; positions provisional -->
-        <site name="primary_prox" pos="0.008 0 0"/>
-        <site name="primary_dist" pos="-0.008 0 0"/>
-        <site name="distal_prox" pos="0.006 0.015 0"/>
-        <site name="distal_dist" pos="-0.006 0.015 0"/>
+        <!-- Primary pulley cylinder for continuous wrap sketch (radius 8 mm) -->
+        <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
+        <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
+        <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
+        <!-- Distal sites on moving link, offset for wrap likelihood -->
+        <site name="primary_dist" pos="-0.012 0.025 0"/>
+        <site name="distal_dist" pos="-0.015 0.032 0"/>
       </body>
     </body>
   </worldbody>
   <tendon>
     <spatial name="tendon_primary">
       <site site="primary_prox"/>
+      <geom geom="primary_pulley"/>
       <site site="primary_dist"/>
     </spatial>
     <spatial name="tendon_distal">
       <site site="distal_prox"/>
+      <geom geom="distal_pulley"/>
       <site site="distal_dist"/>
     </spatial>
   </tendon>

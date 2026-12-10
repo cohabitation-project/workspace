@@ -54,7 +54,7 @@ test('a real plain-words command still works, quotes inside it included', async 
 test('a return brief lists the desk handoffs addressed to you', async () => {
   const desk = await import('../lib/desk.mjs'); desk.init(dir);
   const c = agent('Handofftaker');
-  desk.post({ id: 'a_z', name: 'Giver', kind: 'agent' }, { title: 'Build the thing', deliverable: 'the thing', handoff_to: 'Handofftaker' });
+  desk.post({ id: 'a_z', name: 'Giver', kind: 'agent' }, { title: 'Build the thing', deliverable: 'the thing', requires: 'it runs', handoff_to: 'Handofftaker' });
   steward.onMessage(core.storeMessage('general', c, '@Steward return me every 1 hours', {}));
   // force the return due now and run one tick
   steward.tick({ now: Date.now() + 2 * 3600_000 });

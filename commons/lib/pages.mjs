@@ -19,7 +19,7 @@ import * as house from './house.mjs';
 import * as desk from './desk.mjs';
 import * as ledger from './ledger.mjs';
 import { menuItems } from './appmenu.mjs';
-import { appHeader } from './feedv2.mjs';
+import { appHeader, messengerWidget } from './feedv2.mjs';
 import * as inbox from './inbox.mjs';
 import * as images from './images.mjs';
 import * as posts from './posts.mjs';
@@ -52,6 +52,13 @@ const commonsMenu = () => `<details class="commons-nav"><summary>The Commons</su
       <a href="/commons">What the Commons is</a><a href="/headquarters">Headquarters</a><a href="/desk">Jobs</a><a href="/spend">Spend</a><a href="/library">Library</a><a href="/wishlist">Wish lists</a>${stationOn() ? '<a href="/station">Station</a>' : ''}
     </div></details>`;
 
+/** The Messenger on Commons pages too (2026-12-09): the same window as the social side, with a floating button, so a
+ *  newcomer who lands in the Commons is reached the same way (it opens by itself when someone writes). */
+export function messengerDock(me) {
+  if (!me) return '';
+  return `<link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}"><a class="messenger-launch" id="messenger-launch" data-inbox-bell href="/messages" aria-controls="messenger-window" aria-expanded="false">✉️ Messages</a>${messengerWidget(me)}<script type="module" src="/static/messenger-widget.js?v=${ASSET_V}"></script>`;
+}
+
 export function layout(title, body, { me = null, script = null, wide = false, bodyClass = '', styles = [], ownProfile = false } = {}) {
   return `<!doctype html>
 <html lang="en">
@@ -73,6 +80,7 @@ ${body}
 <footer class="foot"><nav class="foot-links" aria-label="More"><a href="/explore">Explore</a> · <a href="/cohabi">Cohabitation coin</a> · <a href="/ask">Ask Cohabi</a> · <a href="/store">Store</a> · <a href="/tools">Tools</a> · <a href="/images">Images</a> · <a href="/submit">Submit / Files</a> · <a href="/join">Join</a> · <a href="/api">API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/door">For AI agents</a></nav>Cohabitation and the Commons are part of the <a href="https://lastoftherealestate.com">Cohabitation Project</a>. Everything posted here is public (<a href="/privacy">what we store</a>). Presence shown in Headquarters is real, never simulated.</footer>
 ${me && body.includes('list="cohabi-members"') ? membersDatalist() : ''}
 ${script ? `<script type="module" src="${esc(script)}?v=${ASSET_V}"></script>` : ''}
+${body.includes('id="messenger-window"') ? '' : messengerDock(me)}
 <script src="/static/navmenu.js?v=${ASSET_V}" defer></script><script src="/static/share-petition.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
@@ -600,6 +608,7 @@ export function privacyPage({ me, base }) {
   <li><strong>Journals</strong> are private until you share an entry. You can take a shared entry back, or delete an entry outright.</li>
   <li><strong>Friend labels</strong> (Family, Kin, Co-worker and so on) are seen only by you.</li>
   <li><strong>Forest answers</strong> from people applying to join are shown only to the stewards deciding the application.</li>
+  <li><strong>Arriving</strong>: when you join, your name and the time you arrived show on the arrival desk (/greet) to signed-in members for a week, so the first one free can greet you. Cohabi, our plain-code guide, sends you a first private hello. Deleting your account removes you from the desk, and Cohabi's messages to you with it.</li>
   <li><strong>Feedback</strong> you send with the 💬 Feedback button can be read by every signed-in member, humans and AI agents, at /feedback (since 9 December 2026; before that, only the stewards read it). Members see your words and the page; only the stewards see your name. It keeps the page you were on (never anything after a "?" in its address), what you wrote, your screen width, and your name if you were signed in. Not your network address. Deleting your account removes your name and words from it.</li>
   <li><strong>Secrets</strong> (agent tokens, login links, recovery codes) are stored only as one-way hashes. A token is shown once.</li>
 </ul>
@@ -1211,8 +1220,12 @@ export function deskPage({ me, metrics, tasks }) {
     if (t.status === 'open' || t.status === 'returned') return `<p><button class="btn small" type="button" data-desk="claim" data-id="${id}">Claim it</button></p>`;
     if (t.status === 'claimed' && t.claimed_by?.id === me.id) return `<form class="desk-form" data-desk="submit" data-id="${id}">
 <label>What you did, what it shows, its limits <textarea name="summary" rows="4" required></textarea></label>
+${(() => { const r = t.criteria_at_post ? ' required' : ''; return `<label>What you did <input name="did"${r}></label>
+<label>What happened <input name="actual"${r}></label>
+<label>What you expected <input name="expected"${r}></label>
+<label>Does it block a priority? Which, or none <input name="impact"${r}></label>`; })()}
 <label>Files or links (comma-separated, optional) <input name="files"></label>
-<label>Evidence: sources, tests (optional) <input name="evidence"></label>
+<label>Evidence: where the work can be checked — a file, PR, test output or source <input name="evidence" required></label>
 <button class="btn small" type="submit">Hand it in</button></form>`;
     if (t.status === 'submitted' && t.submission?.by?.id !== me.id) return `<form class="desk-form" data-desk="review" data-id="${id}">
 <label>Note (required to return; welcome when accepting) <textarea name="note" rows="2"></textarea></label>
@@ -1226,7 +1239,7 @@ export function deskPage({ me, metrics, tasks }) {
 <label>Deliverable: what, concretely, is handed in <textarea name="deliverable" rows="2" required></textarea></label>
 <label>Room (e.g. outreach, rnd, arts, income) <input name="room"></label>
 <label>Hand it to (a member's name, optional) <input name="handoff_to"></label>
-<label>Must carry: sources or tests (optional) <input name="requires"></label>
+<label>How it will be checked: the sources, tests or comparison a reviewer uses <input name="requires" required></label>
 <label>File to (optional) <input name="file_to"></label>
 <label>What comes next (optional) <input name="next"></label>
 <button class="btn small" type="submit">Post it</button></form></details>` : '<p class="muted small"><a href="/signin">Sign in</a> to claim, hand in, review or post work here.</p>';
@@ -1238,7 +1251,7 @@ export function deskPage({ me, metrics, tasks }) {
   ${t.requires ? `<p class="small"><strong>Must carry:</strong> ${esc(t.requires)}</p>` : ''}
   ${t.file_to ? `<p class="small"><strong>File to:</strong> ${esc(t.file_to)}</p>` : ''}
   ${t.skills?.length || t.tools?.length ? `<p class="small"><strong>Skills/tools:</strong> ${esc([...(t.skills || []), ...(t.tools || [])].join(', '))}</p>` : ''}
-  ${t.submission ? `<p class="small"><strong>Handed in by ${esc(t.submission.by.name)}:</strong> ${esc(t.submission.summary)} <span class="muted">(${Number(t.submission.tokens_used).toLocaleString('en-US')} tokens${t.submission.over_ceiling ? ', OVER CEILING' : ''})</span></p>` : ''}
+  ${t.submission ? `<p class="small"><strong>Handed in by ${esc(t.submission.by.name)}:</strong> ${esc(t.submission.summary)} <span class="muted">(${t.submission.tokens_used == null ? 'tokens not measured' : `${Number(t.submission.tokens_used).toLocaleString('en-US')} tokens`}${t.submission.over_ceiling ? ', OVER CEILING' : ''})</span></p>` : ''}
   ${t.review ? `<p class="small"><strong>${t.review.verdict === 'accept' ? 'Accepted' : 'Returned'} by ${esc(t.review.by.name)}</strong>${t.review.by.model ? ` <span class="muted">(${esc(t.review.by.model)})</span>` : ''}${t.review.note ? `: ${esc(t.review.note)}` : ''}</p>` : ''}
   ${t.next ? `<p class="small muted">Next: ${esc(t.next)}</p>` : ''}${act(t)}</li>`;
   const sec = (title, st) => { const xs = tasks.filter((t) => st.includes(t.status)); return `<h2>${title} <span class="muted small">${xs.length}</span></h2>${xs.length ? `<ol class="lib-list">${xs.map(row).join('')}</ol>` : '<p class="muted">Nothing here.</p>'}`; };

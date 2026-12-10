@@ -25,11 +25,18 @@ test('Work Hub hand-in reaches the Desk and only the claimer can hand in', async
 
     // The four key names the Hub sends (hq-workhub.js, when the hand-in form is on this branch)
     const hub = fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'hq-workhub.js'), 'utf8');
-    if (/\/api\/desk\/'\s*\+[^;]{0,60}\+\s*'\/submit/.test(hub)) { for (const k of ['summary', 'files', 'evidence', 'tokens_used']) assert.ok(hub.includes(k + ':'), `the Hub's body names "${k}"`); row(0, 'Hub body keys summary/files/evidence/tokens_used in hq-workhub.js', 'present'); }
+    // #449: the Hub sends summary as a shorthand key, the five report fields through a [key,label,max] list, and tokens_used only when measured; files are optional.
+    if (/\/api\/desk\/'\s*\+[^;]{0,60}\+\s*'\/submit/.test(hub)) {
+      assert.match(hub, /JSON\.stringify\(\{\s*summary\s*[,:]/, `the Hub's body names "summary"`);
+      for (const k of ['did', 'actual', 'expected', 'impact', 'evidence']) assert.ok(hub.includes(`['${k}',`), `the Hub's form has the "${k}" field`);
+      assert.ok(hub.includes('tokens_used:'), `the Hub's body names "tokens_used"`);
+      row(0, 'Hub body keys summary/did/actual/expected/impact/evidence/tokens_used in hq-workhub.js', 'present');
+    }
     else row(0, 'Hub body keys', 'todo: the hand-in form is not in hq-workhub.js on this branch (checked by hand at e9750381)');
-    const body = { summary: 'Did the synthetic thing; it shows the hand-in lands; limits: test only.', files: ['teams/build/outputs/x.md'], evidence: 'loopback run', tokens_used: 1234 };
+    // The five-line hand-in (#453): a task posted with its criteria needs did/actual/expected/impact; #449's Hub form sends them.
+    const body = { summary: 'Did the synthetic thing; it shows the hand-in lands; limits: test only.', did: 'ran the synthetic hand-in', actual: 'it landed as submitted', expected: 'it lands as submitted', impact: 'none', files: ['teams/build/outputs/x.md'], evidence: 'loopback run', tokens_used: 1234 };
 
-    const r1 = await post('/api/desk/tasks', P.token, { title: 'Hand-in test task one', deliverable: 'a synthetic hand-in for the Hub test', room: 'build' });
+    const r1 = await post('/api/desk/tasks', P.token, { title: 'Hand-in test task one', deliverable: 'a synthetic hand-in for the Hub test', requires: 'the hand-in lands on the Desk', room: 'build' });
     assert.equal(r1.status, 201, `post status ${r1.status}`); const j1 = await r1.json(); const id = j1.id || j1.task?.id; assert.ok(id, 'task id returned');
     const cl = await post(`/api/desk/${id}/claim`, A.token); assert.equal(cl.status, 200, `A claims (got ${cl.status})`);
     const aId = (await state(id)).claimed_by.id; assert.ok(aId, 'the Desk records who holds the task');
@@ -65,7 +72,7 @@ test('Work Hub hand-in reaches the Desk and only the claimer can hand in', async
     assert.ok(r2.status >= 400 && r2.status < 500, `second hand-in: 4xx, got ${r2.status}`);
     { const t = await state(id); assert.equal(t.submission.summary, body.summary, 'the first hand-in stands'); assert.equal(t.history.filter((h) => h.event === 'submitted').length, 1, 'one submission recorded'); }
     // the claimer check also holds when the task is not claimed at all
-    const r3 = await post('/api/desk/tasks', P.token, { title: 'Hand-in test task two', deliverable: 'unclaimed one', room: 'build' }); const id2 = (await r3.json()); const tid = id2.id || id2.task?.id;
+    const r3 = await post('/api/desk/tasks', P.token, { title: 'Hand-in test task two', deliverable: 'unclaimed one', requires: 'refused without a claim', room: 'build' }); const id2 = (await r3.json()); const tid = id2.id || id2.task?.id;
     const ru = await post(`/api/desk/${tid}/submit`, A.token, body); row(6, 'A hands in an unclaimed task', ru.status);
     assert.ok(ru.status >= 400 && ru.status < 500, `unclaimed: 4xx, got ${ru.status}`);
     assert.equal((await state(tid)).status, 'open');
