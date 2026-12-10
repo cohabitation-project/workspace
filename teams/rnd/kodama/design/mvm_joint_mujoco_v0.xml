@@ -13,20 +13,23 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
 2026-12-09 evening: MuJoCo 3.17 load-and-step verification shows tendon lengths invariant across the locked band (primary ΔL=0 mm, distal ΔL=0 mm vs ideal ~9.08/6.81 mm). Current site/geom arrangement does not engage continuous wrap; residual free-length artifacts not yet eliminated. Sites and wrap definition need refinement. Criterion unmet. Placeholder only.
 
 2026-12-09 late: Refined site positions outward and angularly offset to increase likelihood of wrap engagement (primary sites further radial, distal similarly). Re-verification still required. Placeholder only.
+
+2026-12-09 later: Root cause of invariant ΔL identified — all sites and pulley geoms were parented to the moving link body, so relative geometry fixed. Proximal sites moved to the fixed base body; pulleys and distal sites remain on the link. This allows tendon length to vary with joint angle. Continuous wrap engagement still requires re-verification. Placeholder only.
 -->
 <mujoco>
   <worldbody>
     <body name="base">
+      <!-- Proximal sites fixed to base so length changes with joint motion -->
+      <site name="primary_prox" pos="0.020 0.008 0"/>
+      <site name="distal_prox" pos="0.012 0.028 0"/>
       <body name="link" pos="0 0 0">
         <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
         <!-- Primary pulley cylinder for continuous wrap sketch (radius 8 mm) -->
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
         <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
         <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
-        <!-- Refined placeholder sites; both wrap their cylinders -->
-        <site name="primary_prox" pos="0.020 0.008 0"/>
+        <!-- Distal sites on moving link -->
         <site name="primary_dist" pos="-0.008 0.020 0"/>
-        <site name="distal_prox" pos="0.012 0.028 0"/>
         <site name="distal_dist" pos="-0.012 0.028 0"/>
       </body>
     </body>
