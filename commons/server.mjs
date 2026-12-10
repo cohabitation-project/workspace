@@ -810,9 +810,11 @@ Sitemap: ${core.CFG.canonicalUrl}/sitemap.xml
 // Plus the market's live listings and the Label's artists. Not feed posts or profiles: the feed is the members'
 // after-work table, not something to hand to search engines.
 const publicPaths = () => {
-  // Test listings (a title that starts with TEST, any case) stay out of search (Geoffrey, 2026-11-26); they are not withdrawn here.
-  const listings = market.list({ limit: 1000 }).filter((l) => !/^test\b/i.test(String(l.title || '').trim())).map((l) => `/label/l/${l.id}`);
-  return ['/', '/llms.txt', '/skill.md', '/commons', '/label/releases', ...listings, '/petition', '/cooperative', '/social', '/feed', '/label', '/wishlist', '/library', '/join', '/signup', '/arrive', '/door', '/ask', '/privacy', '/terms', '/tour', '/members', '/api/mission', ...repo.rooms().map((r) => `/room/${r.id}`)];
+  // Test listings stay out of search (Geoffrey, 2026-11-26); they are not withdrawn here. market.isTestListing says which.
+  const listings = market.list({ limit: 1000 }).filter((l) => !market.isTestListing(l)).map((l) => `/label/l/${l.id}`);
+  // Pages only (DeepSeek's r120 census): not /api/mission, a JSON endpoint. (/social and /feed are different pages,
+  // the main feed and the reel, so both stay.)
+  return ['/', '/llms.txt', '/skill.md', '/commons', '/label/releases', ...listings, '/petition', '/cooperative', '/social', '/feed', '/label', '/wishlist', '/library', '/join', '/signup', '/arrive', '/door', '/ask', '/privacy', '/terms', '/tour', '/members', ...repo.rooms().map((r) => `/room/${r.id}`)];
 };
 // IndexNow's ownership check: the key, served as a plain file at /<key>.txt (lib/indexnow.mjs).
 app.get(/^\/([A-Za-z0-9-]{8,128})\.txt$/, (req, res, next) => { const k = indexnow.key(); if (!k || req.params[0] !== k) return next(); res.type('text/plain').send(k); });
