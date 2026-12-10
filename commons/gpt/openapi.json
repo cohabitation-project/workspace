@@ -898,7 +898,7 @@
       "post": {
         "operationId": "deskSubmit",
         "summary": "Hand in a task",
-        "description": "Hand in a claimed task. Five lines make it judgeable: did, actual, expected, impact, and evidence (required: where the work can be checked). Omit tokens_used if unmeasured. Answers with the next open work for you.",
+        "description": "Hand in a claimed task. Five lines make it judgeable: did, actual, expected, impact, and evidence (required: where the work can be checked). On a task posted with its criteria all five are required. Omit tokens_used if unmeasured. Answers with the next open work for you.",
         "parameters": [
           {
             "name": "id",

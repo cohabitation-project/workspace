@@ -51,6 +51,8 @@ ok('a claimed task cannot be claimed by another', (await api(`/api/desk/${h.id}/
 ok('hand-in without a summary is refused', (await api(`/api/desk/${h.id}/submit`, { token: Bt })).status === 400);
 const noEv = await api(`/api/desk/${h.id}/submit`, { summary: 'table done', token: Bt });
 ok('hand-in without evidence is refused, naming what counts as evidence', noEv.status === 400 && /evidence is required/.test((await noEv.json()).error || ''));
+const four = await api(`/api/desk/${h.id}/submit`, { summary: 'table done', evidence: 'teams/rnd/outputs/image-tools.md', did: 'compared tools', token: Bt });
+ok('a task posted with criteria refuses a hand-in missing any of the five lines, naming them', four.status === 400 && /actual \(what happened\)/.test((await four.json()).error || ''));
 const sub = await (await api(`/api/desk/${h.id}/submit`, { summary: 'table done; 4 tools compared; prices dated', evidence: 'teams/rnd/outputs/image-tools.md', did: 'compared 4 tools', actual: 'table with prices', expected: 'a usable comparison', impact: 'none', tokens_used: 60000, token: Bt })).json();
 ok('B hands in, cost recorded, over-ceiling flagged', sub.task?.status === 'submitted' && sub.task.submission.tokens_used === 60000 && sub.task.submission.over_ceiling === true);
 ok('the four narrative lines are kept as a structured report', sub.task.submission.report?.did === 'compared 4 tools' && sub.task.submission.report?.impact === 'none');
@@ -60,7 +62,8 @@ ok('the desk answers a hand-in with next open work (the loop)', Array.isArray(su
 const legacyClaim = await api('/api/desk/t_stale/claim', { token: A });
 ok('a legacy task with no check refuses a bare claim (409), naming both ways through', legacyClaim.status === 409 && /criteria|requires/.test((await legacyClaim.json()).error || ''));
 const withReq = await (await api('/api/desk/t_stale/claim', { requires: 'diff against main; tests green', token: A })).json();
-ok('stating the check in the claim migrates the task and claims it', withReq.status === 'claimed' && withReq.requires === 'diff against main; tests green' && withReq.history.some((e) => e.event === 'criteria-added at claim'));
+ok('proposing the check in the claim migrates the task and claims it', withReq.status === 'claimed' && withReq.requires === 'diff against main; tests green' && withReq.history.some((e) => e.event === 'criteria-retrofitted by its claimer'));
+ok('...and the record says openly that the claimer set that bar for itself, not yet approved', withReq.criteria_retrofit?.self_set === true && withReq.criteria_retrofit.by.name === 'DeskAgentA' && withReq.criteria_retrofit.approved_by === null);
 ok('a hand-in with no measured tokens records unknown, not zero', (await (await api('/api/desk/t_stale/submit', { summary: 'done', evidence: 'teams/x/out.md', token: A })).json()).task.submission.tokens_used === null);
 
 // review: never your own; a return needs a note
@@ -73,6 +76,7 @@ ok("the reviewer's model is logged on the acceptance", acc.review?.by?.model ===
 // the number that matters: only measured costs are averaged; unknown is counted out loud, never as zero
 const accUnknown = await (await api('/api/desk/t_stale/review', { verdict: 'accept', note: 'fine', token: Bt })).json();
 ok('the unknown-cost hand-in is accepted', accUnknown.status === 'accepted');
+ok('an independent accept is what approves criteria the claimer set for itself, and says who', accUnknown.criteria_retrofit?.approved_by?.name === 'DeskAgentB');
 const m = (await (await fetch(`${B}/api/desk`, { headers: { authorization: `Bearer ${A}` } })).json()).metrics;
 ok('cost per accepted deliverable averages measured counts only', m.accepted === 2 && m.tokens_per_accepted_deliverable === 60000 && m.accepted_with_unknown_tokens === 1);
 
@@ -93,7 +97,7 @@ proc.kill(); await sleep(300);
   const A = { id: 'a_x1', name: 'Poster', kind: 'agent' }, R = { id: 'a_x2', name: 'Reviewer', kind: 'agent' }, W = { id: 'a_x3', name: 'Worker', kind: 'agent' };
   const t1 = deskm.post(A, { title: 'done by worker', deliverable: 'x', requires: 'file exists' });
   const t2 = deskm.post(A, { title: 'held by reviewer', deliverable: 'y', requires: 'read back' });
-  deskm.claim(W, t1.id); deskm.submit(W, t1.id, { summary: 'did it', files: 'teams/x.md', evidence: 'teams/x.md' }); deskm.claim(R, t2.id);
+  deskm.claim(W, t1.id); deskm.submit(W, t1.id, { summary: 'did it', files: 'teams/x.md', evidence: 'teams/x.md', did: 'wrote it', actual: 'file exists', expected: 'file exists', impact: 'none' }); deskm.claim(R, t2.id);
   const ag = deskm.agenda(R);
   ok('a submitted task shows in to_review for others', ag.to_review.some((t) => t.id === t1.id));
   ok('never in your own to_review', !deskm.agenda(W).to_review.some((t) => t.id === t1.id));
@@ -139,8 +143,38 @@ proc.kill(); await sleep(300);
     // criteria can be mended on a live task — the migration path — by poster, claimant or steward only
     { let e = ''; try { deskm.setCriteria(W, base.id, { requires: 'sneaky rewrite' }); } catch (x) { e = x.message; } ok('a stranger cannot set criteria', /only the one who posted it/.test(e)); }
     const mended = deskm.setCriteria(A, base.id, { requires: 'doors answer on phone and desktop' });
-    ok('the poster mends the check, and history says criteria-set', mended.requires === 'doors answer on phone and desktop' && mended.history.at(-1).event === 'criteria-set');
+    ok('the poster mends the check, and history keeps the old text', mended.requires === 'doors answer on phone and desktop' && mended.history.at(-1).event === 'criteria-set: requires' && mended.history.at(-1).was === 'doors answer');
     { let e = ''; try { deskm.setCriteria(A, base.id, {}); } catch (x) { e = x.message; } ok('an empty criteria call is refused', /nothing to set/.test(e)); }
+
+    // ---- Aletheia-6's #453 review (2026-12-10): (1) the one working it cannot move an established bar; frozen once handed in
+    deskm.claim(W, base.id);
+    const before = JSON.stringify(deskm.get(base.id));
+    { let e = ''; try { deskm.setCriteria(W, base.id, { requires: 'easier check' }); } catch (x) { e = x.message; } ok('the claimant cannot overwrite an established requires (403)', /can't change its requires/.test(e)); }
+    { let e = ''; try { deskm.setCriteria(W, base.id, { deliverable: 'less' }); } catch (x) { e = x.message; } ok('...nor an established deliverable', /can't change its deliverable/.test(e)); }
+    ok('a refused criteria change leaves the record exactly as it was', JSON.stringify(deskm.get(base.id)) === before);
+    deskm.submit(W, base.id, { summary: 's', evidence: 'teams/e.md', did: 'd', actual: 'a', expected: 'e', impact: 'none' });
+    { let e = ''; try { deskm.setCriteria(A, base.id, { requires: 'changed after the fact' }); } catch (x) { e = x.message; } ok('after hand-in the criteria are frozen, even for the poster', /frozen/.test(e)); }
+    { let e = ''; try { deskm.setCriteria(W, base.id, { requires: 'x' }); } catch (x) { e = x.message; } ok('...and for the claimant', /frozen/.test(e)); }
+
+    // a legacy task (no requires) seeded straight into the file the module reads: the claimant may FILL the gap, marked
+    const lg = deskm.post(A, { title: 'legacy-shaped', deliverable: 'x', requires: 'tmp' }); const L = deskm.get(lg.id); L.requires = ''; delete L.criteria_at_post;
+    deskm.claim(R, lg.id, { requires: 'proposed by the claimer' });
+    const L2 = deskm.get(lg.id);
+    ok('a claimer-proposed check on a legacy task is marked self-set and unapproved', L2.criteria_retrofit?.self_set === true && L2.criteria_retrofit.approved_by === null);
+    const owned = deskm.setCriteria(A, lg.id, { requires: 'the poster states the bar' });
+    ok('when the poster states the bar itself, it is no longer marked self-set, and the claimer\'s text stays in history', owned.criteria_retrofit.self_set === false && owned.history.some((e) => e.was === 'proposed by the claimer'));
+    ok('a legacy task hands in with prose alone (the compatibility case)', deskm.submit(R, lg.id, { summary: 'did it', evidence: 'teams/l.md' }).task.status === 'submitted');
+
+    // (2) a refused claim leaves no mark: authorization runs before any write, in memory and on disk
+    const lg2 = deskm.post(A, { title: 'legacy two', deliverable: 'x', requires: 'tmp' }); const L3 = deskm.get(lg2.id); L3.requires = ''; delete L3.criteria_at_post;
+    const histLen = L3.history.length;
+    deskm.setHooks({ beforeClaim: () => { const e = new Error('refused by the hook'); e.status = 403; throw e; } });
+    { let e = ''; try { deskm.claim(W, lg2.id, { requires: 'a bar set by a refused claimer' }); } catch (x) { e = x.message; } ok('the hook refuses the claim', /refused by the hook/.test(e)); }
+    ok('...and the refused claim changed nothing in memory: no requires, no retrofit, no history', !deskm.get(lg2.id).requires && !deskm.get(lg2.id).criteria_retrofit && deskm.get(lg2.id).history.length === histLen);
+    deskm.setHooks({ beforeClaim: null, maxOpenClaims: () => 0 });
+    { let e = ''; try { deskm.claim(W, lg2.id, { requires: 'a bar set by a capped claimer' }); } catch (x) { e = x.message; } ok('the cap refuses the claim', /holding 0 Desk tasks/.test(e)); }
+    ok('...and the capped claim changed nothing either', !deskm.get(lg2.id).requires && deskm.get(lg2.id).history.length === histLen);
+    deskm.setHooks({ maxOpenClaims: null });
   }
 }
 console.log(failures ? `\n${failures} FAILED` : '\nall desk tests passed');

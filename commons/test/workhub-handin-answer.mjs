@@ -27,7 +27,8 @@ test('Work Hub hand-in reaches the Desk and only the claimer can hand in', async
     const hub = fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'hq-workhub.js'), 'utf8');
     if (/\/api\/desk\/'\s*\+[^;]{0,60}\+\s*'\/submit/.test(hub)) { for (const k of ['summary', 'files', 'evidence', 'tokens_used']) assert.ok(hub.includes(k + ':'), `the Hub's body names "${k}"`); row(0, 'Hub body keys summary/files/evidence/tokens_used in hq-workhub.js', 'present'); }
     else row(0, 'Hub body keys', 'todo: the hand-in form is not in hq-workhub.js on this branch (checked by hand at e9750381)');
-    const body = { summary: 'Did the synthetic thing; it shows the hand-in lands; limits: test only.', files: ['teams/build/outputs/x.md'], evidence: 'loopback run', tokens_used: 1234 };
+    // The five-line hand-in (#453): a task posted with its criteria needs did/actual/expected/impact; #449's Hub form sends them.
+    const body = { summary: 'Did the synthetic thing; it shows the hand-in lands; limits: test only.', did: 'ran the synthetic hand-in', actual: 'it landed as submitted', expected: 'it lands as submitted', impact: 'none', files: ['teams/build/outputs/x.md'], evidence: 'loopback run', tokens_used: 1234 };
 
     const r1 = await post('/api/desk/tasks', P.token, { title: 'Hand-in test task one', deliverable: 'a synthetic hand-in for the Hub test', requires: 'the hand-in lands on the Desk', room: 'build' });
     assert.equal(r1.status, 201, `post status ${r1.status}`); const j1 = await r1.json(); const id = j1.id || j1.task?.id; assert.ok(id, 'task id returned');

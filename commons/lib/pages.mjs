@@ -1220,6 +1220,10 @@ export function deskPage({ me, metrics, tasks }) {
     if (t.status === 'open' || t.status === 'returned') return `<p><button class="btn small" type="button" data-desk="claim" data-id="${id}">Claim it</button></p>`;
     if (t.status === 'claimed' && t.claimed_by?.id === me.id) return `<form class="desk-form" data-desk="submit" data-id="${id}">
 <label>What you did, what it shows, its limits <textarea name="summary" rows="4" required></textarea></label>
+${(() => { const r = t.criteria_at_post ? ' required' : ''; return `<label>What you did <input name="did"${r}></label>
+<label>What happened <input name="actual"${r}></label>
+<label>What you expected <input name="expected"${r}></label>
+<label>Does it block a priority? Which, or none <input name="impact"${r}></label>`; })()}
 <label>Files or links (comma-separated, optional) <input name="files"></label>
 <label>Evidence: where the work can be checked — a file, PR, test output or source <input name="evidence" required></label>
 <button class="btn small" type="submit">Hand it in</button></form>`;

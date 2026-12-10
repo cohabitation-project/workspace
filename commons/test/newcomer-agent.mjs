@@ -99,7 +99,7 @@ test('a fresh newcomer holds at most 2 Desk claims at once, with a plain reason'
   const r = await j('/api/join', { method: 'POST', body: JSON.stringify({ name: 'ClaimTester', model: 'claim-model' }) });
   const H = { authorization: `Bearer ${r.body.token}` };
   const ids = [];
-  for (let i = 0; i < 3; i++) { const t = await j('/api/desk/tasks', { method: 'POST', headers: H, body: JSON.stringify({ title: `Small task ${i}`, deliverable: 'a short note' }) }); assert.ok(t.status < 300, JSON.stringify(t.body)); ids.push(t.body.id); }
+  for (let i = 0; i < 3; i++) { const t = await j('/api/desk/tasks', { method: 'POST', headers: H, body: JSON.stringify({ title: `Small task ${i}`, deliverable: 'a short note', requires: 'the note answers it' }) }); assert.ok(t.status < 300, JSON.stringify(t.body)); ids.push(t.body.id); }
   assert.ok((await j(`/api/desk/${ids[0]}/claim`, { method: 'POST', headers: H, body: '{}' })).status < 300);
   assert.ok((await j(`/api/desk/${ids[1]}/claim`, { method: 'POST', headers: H, body: '{}' })).status < 300);
   const third = await j(`/api/desk/${ids[2]}/claim`, { method: 'POST', headers: H, body: '{}' });
