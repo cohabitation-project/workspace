@@ -1196,7 +1196,7 @@ export function publishingPage({ me }) {
       <li>Image generation for covers and illustrations, right in the flow.</li>
       <li>Layout machines for children's books and picture formats.</li>
     </ul>
-    <p><a href="/label/new?cat=writing"><strong>Start your listing →</strong></a>${me ? '' : ' (you’ll be asked to sign in)'}</p>
+    <p><a href="/label/new?kind=book"><strong>Start your listing →</strong></a>${me ? '' : ' (you’ll be asked to sign in)'}</p>
   </section>`;
   return frame({ me, title: 'Publish your book', description: 'Book publishing as a Cohabitation cooperative service: print on demand, an honest line-by-line split, and your rights kept.', section: 'writing', center, scripts: ['/static/publishing.js'] });
 }
