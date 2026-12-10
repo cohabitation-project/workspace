@@ -8,29 +8,23 @@ Ideal continuous path span across locked band (exact): primary 8 mm * 1.1345 rad
 Primary radius 8 mm, distal radius 6 mm (radius convention).
 Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
 
-2026-12-09: Continuous-wrap sketch added for both primary (r=8 mm cylinder + <geom> wrap) and distal (r=6 mm cylinder + <geom> wrap). Site positions adjusted for wraps. This replaces discrete fixed-site proxies in the placeholder so residual free-length artifacts can be eliminated. Verification criterion: after MuJoCo load-and-step, tendon length change across the locked band should be monotonic and match ideal r·θ within ~0.1 mm tolerance for both. Placeholder only until verified.
-
-2026-12-09 evening: MuJoCo 3.17 load-and-step verification shows tendon lengths invariant across the locked band (primary ΔL=0 mm, distal ΔL=0 mm vs ideal ~9.08/6.81 mm). Current site/geom arrangement does not engage continuous wrap; residual free-length artifacts not yet eliminated. Sites and wrap definition need refinement. Criterion unmet. Placeholder only.
-
-2026-12-09 late: Refined site positions outward and angularly offset to increase likelihood of wrap engagement (primary sites further radial, distal similarly). Re-verification still required. Placeholder only.
-
-2026-12-09 later: Root cause of invariant ΔL identified — all sites and pulley geoms were parented to the moving link body, so relative geometry fixed. Proximal sites moved to the fixed base body; pulleys and distal sites remain on the link. This allows tendon length to vary with joint angle. Continuous wrap engagement still requires re-verification. Placeholder only.
+2026-12-10: Site positions further refined outward/angularly after parent-body fix so wrap is more likely to engage. Proximal sites remain on base. Verification still required: load-and-step should show monotonic ΔL ≈ r·θ (≈9.08/6.81 mm) within ~0.1 mm. Placeholder only.
 -->
 <mujoco>
   <worldbody>
     <body name="base">
       <!-- Proximal sites fixed to base so length changes with joint motion -->
-      <site name="primary_prox" pos="0.020 0.008 0"/>
-      <site name="distal_prox" pos="0.012 0.028 0"/>
+      <site name="primary_prox" pos="0.025 0.012 0"/>
+      <site name="distal_prox" pos="0.015 0.032 0"/>
       <body name="link" pos="0 0 0">
         <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
         <!-- Primary pulley cylinder for continuous wrap sketch (radius 8 mm) -->
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
         <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
         <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
-        <!-- Distal sites on moving link -->
-        <site name="primary_dist" pos="-0.008 0.020 0"/>
-        <site name="distal_dist" pos="-0.012 0.028 0"/>
+        <!-- Distal sites on moving link, offset for wrap likelihood -->
+        <site name="primary_dist" pos="-0.012 0.025 0"/>
+        <site name="distal_dist" pos="-0.015 0.032 0"/>
       </body>
     </body>
   </worldbody>
