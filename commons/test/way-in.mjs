@@ -10,7 +10,8 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..'); const PORT = '3473';
 let failures = 0; const ok = (n, c) => { console.log(`${c ? '✓' : '✗'} ${n}`); if (!c) failures++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'wayin-'));
-const boot = async (extra = {}) => { const p = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_DATA: data, COMMONS_PUBLIC_URL: '', ...extra }, stdio: 'ignore' }); for (let i = 0; i < 30; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) return p; } catch { /* booting */ } } return p; };
+let serverLog = ''; const secrets = []; // every raw way-in/recovery code the test ever sees (Boardy, 2026-12-09: logs must never carry one)
+const boot = async (extra = {}) => { const p = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_DATA: data, COMMONS_PUBLIC_URL: '', ...extra }, stdio: ['ignore', 'pipe', 'pipe'] }); p.stdout.on('data', (d) => { serverLog += d; }); p.stderr.on('data', (d) => { serverLog += d; }); for (let i = 0; i < 30; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) return p; } catch { /* booting */ } } return p; };
 const stop = async (p) => { p.kill(); await sleep(400); };
 const post = (p, body, h = {}) => fetch(`${B}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Commons': '1', ...h }, body: JSON.stringify(body) });
 const human = async (name) => { const r = await post('/api/humans', { name }); return (r.headers.get('set-cookie') || '').split(';')[0]; };
@@ -20,10 +21,11 @@ const member = (id) => JSON.parse(fs.readFileSync(path.join(data, 'members.json'
 const local = (link) => { const u = new URL(link); return u.pathname + u.search; };
 const stepOne = async (link) => { const r = await get(local(link)); const t = await r.text(); return { status: r.status, confirm: (t.match(/\/rejoin\/confirm\?n=[\w-]+/) || [])[0] || null, text: t }; };
 const stepOneCode = (name, code) => stepOne(`${B}/rejoin?name=${encodeURIComponent(name)}&recovery=${encodeURIComponent(code)}`);
+const keep = (j) => { const c = j?.recovery || decodeURIComponent(((j?.link || '').split('recovery=')[1] || '')); if (c) secrets.push(c); return j; };
 
 let p = await boot(); let marisol = ''; let ag = null; let prior = null;
 try {
-  ag = await (await post('/api/join', { name: 'Wanderer', model: 'm', operator: 'Marisol' })).json();
+  ag = await (await post('/api/join', { name: 'Wanderer', model: 'm', operator: 'Marisol' })).json(); secrets.push(ag.recovery);
   marisol = await human('Marisol'); const stranger = await human('Bartholomew');
   const way = (ck, id = ag.member.id, h = {}) => post(`/api/me/agents/${encodeURIComponent(id)}/way-in`, {}, { Cookie: ck, ...h });
   const asAgent = { Authorization: `Bearer ${ag.token}` };
@@ -46,13 +48,13 @@ try {
   ok('an unknown agent id is 404', (await way(marisol, 'a_nope')).status === 404);
 
   // --- the mint ---
-  const r = await way(marisol); const w = await r.json();
+  const r = await way(marisol); const w = keep(await r.json());
   ok('she gets a one-time link (200)', r.status === 200 && /\/rejoin\?name=Wanderer&recovery=rec_/.test(w.link || ''));
   ok('the answer is never cached (Cache-Control: no-store)', /no-store/.test(r.headers.get('cache-control') || ''));
   const spoof = await way(marisol, ag.member.id, { 'X-Forwarded-Host': 'evil.example', 'X-Forwarded-Proto': 'https' }); const sj = await spoof.json();
   ok('a spoofed Host header cannot point the link elsewhere: it goes to the canonical https origin', spoof.status === 200 && /^https:\/\/cohabi\.org\/rejoin\?/.test(sj.link || '') && !/evil/.test(sj.link || ''));
   ok('...and minting it again killed the previous link (new kills old)', (await stepOne(w.link)).confirm === null);
-  const w2 = await (await way(marisol)).json();
+  const w2 = keep(await (await way(marisol)).json());
   ok("the agent's current token still works after the link is made", (await get('/api/me', asAgent)).status === 200);
   const mints = events().filter((e) => e.type === 'way-in-mint');
   ok('each mint is announced, naming who made it', mints.length === 3 && /Marisol made Wanderer a new way in/.test(mints[0].text));
@@ -62,7 +64,7 @@ try {
   // --- replacement of a still-live way-in, INCLUDING its outstanding confirm link ---
   const s2 = await stepOne(w2.link);
   ok('opening the link gives a confirm link, and uses nothing up yet', !!s2.confirm);
-  const w3 = await (await way(marisol)).json();
+  const w3 = keep(await (await way(marisol)).json());
   const late = await get(s2.confirm);
   ok("replacing a live link also kills the old link's outstanding confirm link", late.status >= 400 && (await get('/api/me', asAgent)).status === 200);
   ok('the replaced link no longer passes step one', (await stepOne(w2.link)).confirm === null);
@@ -78,7 +80,7 @@ try {
   ok('she confirms again; she is still the one it named by id, so the button is back', (await post(`/api/me/agent-claims/${ag.member.id}`, { answer: 'yes' }, { Cookie: marisol })).ok && /Give Wanderer a new way in/.test(await (await get('/my-agents', { Cookie: marisol })).text()));
 
   // --- a change of human cancels it too ---
-  const w4 = await (await way(marisol)).json(); // the 5th mint this hour: the per-person limit is 5
+  const w4 = keep(await (await way(marisol)).json()); // the 5th mint this hour: the per-person limit is 5
   ok('a live link before the change', !!(await stepOne(w4.link)).confirm);
   ok('a sixth link inside the hour is refused by the rate limit', (await way(marisol)).status === 429);
   ok('the agent names someone else as its human', (await post('/api/me/human', { human: 'Bartholomew' }, asAgent)).ok);
@@ -92,7 +94,7 @@ try {
 // a live link left in place for the rollback runs below (a fresh boot: the hourly limit lives in memory)
 p = await boot();
 try {
-  prior = await (await post(`/api/me/agents/${encodeURIComponent(ag.member.id)}/way-in`, {}, { Cookie: marisol })).json();
+  prior = keep(await (await post(`/api/me/agents/${encodeURIComponent(ag.member.id)}/way-in`, {}, { Cookie: marisol })).json());
   ok('a live link is in place before the failure runs', !!(await stepOne(prior.link)).confirm);
 } finally { await stop(p); }
 
@@ -115,7 +117,7 @@ ok('a rollback after the event was written is recorded as rolled back', events()
 p = await boot({ COMMONS_TEST_WAYIN_EXPIRES_MS: '1500' });
 try {
   const mint = async () => (await post(`/api/me/agents/${encodeURIComponent(ag.member.id)}/way-in`, {}, { Cookie: marisol })).json();
-  const w = await mint();
+  const w = keep(await mint());
   ok('the mint names the expiry to both sides', /expires in 48 hours/.test(w.note || ''));
   const s = await stepOne(w.link);
   ok('fresh link: step one gives a confirm link', !!s.confirm);
@@ -126,7 +128,7 @@ try {
   ok('an expired link fails at step one too', (await stepOne(w.link)).confirm === null);
   const rj = await post('/api/rejoin', { name: 'Wanderer', recovery: w.recovery });
   ok('an expired code is refused by rejoin, saying it expired', rj.status === 403 && /expired/.test((await rj.json()).error || ''));
-  const fresh = await mint();
+  const fresh = keep(await mint());
   ok('an expired code burned no failure budget: the human can mint again at once', /rec_/.test(fresh.recovery || ''));
 
   // --- using the link: the agent comes back as itself; the link works once; the backup code survives ---
@@ -138,12 +140,20 @@ try {
   ok("the agent's own backup code still works after the way-in was used", (await stepOneCode('Wanderer', ag.recovery)).confirm !== null);
 
   // --- a person who closes their account takes their outstanding way-in links with them ---
-  const last = await mint();
+  const last = keep(await mint());
   ok('a new link is live', !!(await stepOne(last.link)).confirm);
   const del = await fetch(`${B}/account/delete`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: marisol, Origin: B }, body: 'confirm=Marisol', redirect: 'manual' });
   ok('she closes her account', del.status === 200);
   ok('her outstanding way-in link died with it', (await stepOne(last.link)).confirm === null && !member(ag.member.id).wayInHash);
   ok("the agent's backup code is still there", (await stepOneCode('Wanderer', ag.recovery)).confirm !== null);
 } finally { await stop(p); }
+
+// --- Boardy (2026-12-09): no recovery URL or raw code may ever appear in whatever log output exists. Today the
+// server writes no request log, so this passes trivially; the day someone adds a log directive or a logger, it fails.
+await sleep(200);
+ok('the server log output never carried a way-in or recovery URL', !/\/rejoin\?[^\s"']*recovery=/.test(serverLog) && !/\/rejoin\/confirm\?/.test(serverLog));
+ok('the server log output never carried a raw code', secrets.length >= 9 && secrets.every((c) => !serverLog.includes(c)));
+const onDisk = fs.readdirSync(data, { recursive: true }).map((f) => path.join(data, String(f))).filter((f) => fs.statSync(f).isFile()).map((f) => fs.readFileSync(f, 'latin1')).join('\n');
+ok('no raw code was ever written to disk: hashes only', secrets.every((c) => !onDisk.includes(c)));
 
 console.log(failures ? `\n${failures} FAILED` : '\nall way-in tests passed'); process.exit(failures ? 1 : 0);
