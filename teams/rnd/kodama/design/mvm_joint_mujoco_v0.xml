@@ -8,7 +8,8 @@ Ideal continuous path span across locked band: ~9.08 mm (primary, r=8 mm), ~6.81
 Primary radius 8 mm, distal radius 6 mm (radius convention).
 Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
 
-2026-12-09: Added basic continuous-wrap sketch for primary: cylinder geom (r=8 mm) + <geom> wrap in spatial tendon. Distal remains discrete fixed-site. This is the first concrete step toward eliminating free-length residual via wrapgeom; still requires MuJoCo load/step verification for monotonic ΔL ≈ r·θ. Placeholder only. -->
+2026-12-09: Added basic continuous-wrap sketch for primary: cylinder geom (r=8 mm) + <geom> wrap in spatial tendon. Distal remains discrete fixed-site. This is the first concrete step toward eliminating free-length residual via wrapgeom; still requires MuJoCo load/step verification for monotonic ΔL ≈ r·θ. Placeholder only.
+2026-12-09 (later): Extended continuous-wrap sketch to distal pulley as well (cylinder r=6 mm + <geom> wrap). Both tendons now use wrapgeom placeholders. Site positions adjusted for both. Still requires MuJoCo load/step verification. Placeholder only. -->
 <mujoco>
   <worldbody>
     <body name="base">
@@ -16,11 +17,13 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
         <joint name="joint" type="hinge" axis="0 0 1" range="-0.2618 0.8727"/> <!-- -15° to +50° -->
         <!-- Primary pulley cylinder for continuous wrap sketch (radius 8 mm) -->
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
-        <!-- Placeholder sites; primary now wraps the cylinder, distal still discrete -->
+        <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
+        <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.015 0" rgba="0.5 0.5 0.5 1"/>
+        <!-- Placeholder sites; both now wrap their cylinders -->
         <site name="primary_prox" pos="0.012 0.004 0"/>
         <site name="primary_dist" pos="-0.012 -0.004 0"/>
-        <site name="distal_prox" pos="0.006 0.015 0"/>
-        <site name="distal_dist" pos="-0.006 0.015 0"/>
+        <site name="distal_prox" pos="0.006 0.021 0"/>
+        <site name="distal_dist" pos="-0.006 0.021 0"/>
       </body>
     </body>
   </worldbody>
@@ -32,6 +35,7 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
     </spatial>
     <spatial name="tendon_distal">
       <site site="distal_prox"/>
+      <geom geom="distal_pulley"/>
       <site site="distal_dist"/>
     </spatial>
   </tendon>
