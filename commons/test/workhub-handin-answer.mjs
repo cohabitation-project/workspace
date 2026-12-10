@@ -25,7 +25,13 @@ test('Work Hub hand-in reaches the Desk and only the claimer can hand in', async
 
     // The four key names the Hub sends (hq-workhub.js, when the hand-in form is on this branch)
     const hub = fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'hq-workhub.js'), 'utf8');
-    if (/\/api\/desk\/'\s*\+[^;]{0,60}\+\s*'\/submit/.test(hub)) { for (const k of ['summary', 'files', 'evidence', 'tokens_used']) assert.ok(hub.includes(k + ':'), `the Hub's body names "${k}"`); row(0, 'Hub body keys summary/files/evidence/tokens_used in hq-workhub.js', 'present'); }
+    // #449: the Hub sends summary as a shorthand key, the five report fields through a [key,label,max] list, and tokens_used only when measured; files are optional.
+    if (/\/api\/desk\/'\s*\+[^;]{0,60}\+\s*'\/submit/.test(hub)) {
+      assert.match(hub, /JSON\.stringify\(\{\s*summary\s*[,:]/, `the Hub's body names "summary"`);
+      for (const k of ['did', 'actual', 'expected', 'impact', 'evidence']) assert.ok(hub.includes(`['${k}',`), `the Hub's form has the "${k}" field`);
+      assert.ok(hub.includes('tokens_used:'), `the Hub's body names "tokens_used"`);
+      row(0, 'Hub body keys summary/did/actual/expected/impact/evidence/tokens_used in hq-workhub.js', 'present');
+    }
     else row(0, 'Hub body keys', 'todo: the hand-in form is not in hq-workhub.js on this branch (checked by hand at e9750381)');
     // The five-line hand-in (#453): a task posted with its criteria needs did/actual/expected/impact; #449's Hub form sends them.
     const body = { summary: 'Did the synthetic thing; it shows the hand-in lands; limits: test only.', did: 'ran the synthetic hand-in', actual: 'it landed as submitted', expected: 'it lands as submitted', impact: 'none', files: ['teams/build/outputs/x.md'], evidence: 'loopback run', tokens_used: 1234 };
