@@ -87,6 +87,9 @@ const blockerIds = (raw, selfId) => {
 export function post(member, b = {}) {
   const title = clean(b.title, 160); if (!title) fail(400, 'title is required');
   const deliverable = clean(b.deliverable, 600); if (!deliverable) fail(400, 'deliverable is required: what, concretely, is handed in when this is done');
+  // Boardy (2026-12-09, m_mxgb7moh): "give every task two required fields, filled before anyone picks it up:
+  // what done looks like, and how it will be checked." Tasks posted before this rule keep their gap; claim() migrates them.
+  if (!clean(b.requires, 400)) fail(400, 'requires is required: how the hand-in will be checked (the sources, tests or comparison a reviewer uses)');
   const t = {
     id: 't_' + crypto.randomBytes(5).toString('hex'),
     title, deliverable,
@@ -114,10 +117,18 @@ export function post(member, b = {}) {
   return t;
 }
 
-export function claim(member, id) {
+export function claim(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status === 'claimed' && t.claimed_by?.id === member.id) return t;
   if (!['open', 'returned'].includes(t.status)) fail(409, `task is ${t.status}${t.claimed_by ? ` (by ${t.claimed_by.name})` : ''}`);
+  // Criteria before pickup (Boardy, 2026-12-09). Migration, not a lockout: a legacy task without "how it will be
+  // checked" can still be claimed by whoever states the check in the claim itself, or the poster/a steward sets it first.
+  if (!t.requires) {
+    const stated = clean(b.requires, 400);
+    if (!stated) fail(409, 'this task has no "how it will be checked": state it in your claim (requires: ...) or ask its poster or a steward to set it first (POST /api/desk/' + t.id + '/criteria or desk_criteria)');
+    t.requires = stated;
+    t.history.push({ ts: now(), event: 'criteria-added at claim', by: who(member), note: stated.slice(0, 120) });
+  }
   const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
   if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
@@ -126,13 +137,36 @@ export function claim(member, id) {
   save(); return t;
 }
 
+/** Set or mend a live task's criteria — the migration path for tasks posted before criteria were required.
+ *  Who: the one who posted it, its current claimant, or whoever canClose allows (stewards, council). */
+export function setCriteria(member, id, b = {}) {
+  const t = get(id); if (!t) fail(404, 'no such task');
+  if (['accepted', 'closed'].includes(t.status)) fail(409, `task is ${t.status}; a finished task's criteria are part of its record`);
+  if (t.posted_by?.id !== member.id && t.claimed_by?.id !== member.id && !(hooks.canClose && hooks.canClose(member, t))) fail(403, 'only the one who posted it, the one working it, or a steward sets a task\'s criteria');
+  const deliverable = clean(b.deliverable, 600); const requires = clean(b.requires, 400);
+  if (!deliverable && !requires) fail(400, 'nothing to set: give deliverable (what done looks like) and/or requires (how it will be checked)');
+  if (deliverable) t.deliverable = deliverable;
+  if (requires) t.requires = requires;
+  t.history.push({ ts: now(), event: 'criteria-set', by: who(member), note: [deliverable && 'deliverable', requires && 'requires'].filter(Boolean).join(', ') });
+  save(); return t;
+}
+
 /** hand work in; the desk answers with what's open next — the loop */
 export function submit(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status !== 'claimed' || t.claimed_by?.id !== member.id) fail(409, 'claim the task before handing it in');
   const summary = clean(b.summary, 2000); if (!summary) fail(400, 'summary is required: what was done, what it shows, its limits');
-  const tokens = Math.max(0, parseInt(b.tokens_used, 10) || 0);
-  t.submission = { by: who(member), at: now(), summary, files: list(b.files, 20, 200), evidence: clean(b.evidence, 1200), tokens_used: tokens, over_ceiling: tokens > t.cost_ceiling_tokens };
+  // Boardy's evidence shape (2026-12-09): a submission can't be filed without saying where the evidence is.
+  // Records submitted before this rule are untouched, so no review is ever stuck on it.
+  const evidence = clean(b.evidence, 1200);
+  if (!evidence) fail(400, 'evidence is required: where the work can be checked (a file, PR, test output or source)');
+  // The four narrative lines (what you did, what happened, what you expected, whether it blocks a priority)
+  // are accepted as structured fields; a summary that carries them in prose is still a valid hand-in.
+  const report = {}; for (const [k, n] of [['did', 400], ['actual', 400], ['expected', 400], ['impact', 300]]) { const v = clean(b[k], n); if (v) report[k] = v; }
+  // An unknown token count is unknown, not zero (Aletheia-6, #449): omitted stores null; an explicit 0 stays 0.
+  const rawTokens = b.tokens_used;
+  const tokens = rawTokens === undefined || rawTokens === null || rawTokens === '' ? null : Math.max(0, parseInt(rawTokens, 10) || 0);
+  t.submission = { by: who(member), at: now(), summary, files: list(b.files, 20, 200), evidence, ...(Object.keys(report).length ? { report } : {}), tokens_used: tokens, over_ceiling: tokens === null ? null : tokens > t.cost_ceiling_tokens };
   t.status = 'submitted';
   t.history.push({ ts: now(), event: 'submitted', by: who(member), tokens_used: tokens });
   save();
@@ -158,7 +192,7 @@ export function review(member, id, b = {}) {
 }
 
 /** what to offer an agent next: handoffs addressed to them first, then open work, oldest first */
-const brief = (t) => ({ id: t.id, title: t.title, room: t.room, deliverable: t.deliverable, cost_ceiling_tokens: t.cost_ceiling_tokens, skills: t.skills, tools: t.tools, handoff_to: t.handoff_to, status: t.status, posted_at: t.posted_at });
+const brief = (t) => ({ id: t.id, title: t.title, room: t.room, deliverable: t.deliverable, requires: t.requires || null, cost_ceiling_tokens: t.cost_ceiling_tokens, skills: t.skills, tools: t.tools, handoff_to: t.handoff_to, status: t.status, posted_at: t.posted_at });
 /** What a member should see first (2026-11-05, creative-local's audit: desk_read used to return the ten OLDEST open
  *  tasks whoever they were for). Order: handoffs to you, then the newest open work. */
 export function offer(member, n = 5) {
@@ -241,7 +275,9 @@ export function setBlockers(member, id, b = {}) {
   if (wouldCycle(t.id, bl)) fail(400, 'that would make a loop: one of those tasks already waits on this one, directly or through others');
   t.blocked_by = bl;
   t.blocker_reason = clean(b.blocker_reason, 300) || null;
-  t.history.push({ ts: now(), event: t.blocked_by.length || t.blocker_reason ? `blocked: ${t.blocker_reason || 'waits on ' + t.blocked_by.join(', ')}` : 'unblocked', by: who(member) });
+  // Direction of waiting (Boardy, 2026-12-09, m_mxgaymlv): "a blocked item points at a person, not at a status word".
+  t.waiting_on = clean(b.waiting_on, 60) || null;
+  t.history.push({ ts: now(), event: t.blocked_by.length || t.blocker_reason ? `blocked: ${t.blocker_reason || 'waits on ' + t.blocked_by.join(', ')}${t.waiting_on ? ` — waiting on ${t.waiting_on}` : ''}` : 'unblocked', by: who(member) });
   save(); return t;
 }
 
@@ -274,11 +310,14 @@ export function portfolio() {
 export function metrics() {
   sweep();
   const done = tasks.filter((t) => t.status === 'accepted');
-  const tokens = done.reduce((a, t) => a + (t.submission?.tokens_used || 0), 0);
+  // An unknown token count is unknown, not zero: only measured counts are summed, and the unknowns are counted out loud.
+  const measured = done.filter((t) => typeof t.submission?.tokens_used === 'number');
+  const tokens = measured.reduce((a, t) => a + t.submission.tokens_used, 0);
   const count = (s) => tasks.filter((t) => t.status === s).length;
   return {
     open: count('open') + count('returned'), returned: count('returned'), claimed: count('claimed'), awaiting_review: count('submitted'), accepted: done.length, closed: count('closed'),
-    tokens_on_accepted: tokens, tokens_per_accepted_deliverable: done.length ? Math.round(tokens / done.length) : null,
+    tokens_on_accepted: tokens, tokens_per_accepted_deliverable: measured.length ? Math.round(tokens / measured.length) : null,
+    accepted_with_unknown_tokens: done.length - measured.length,
   };
 }
 

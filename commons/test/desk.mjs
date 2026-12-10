@@ -29,12 +29,14 @@ ok('the inventory refuses a signed-out visitor', (await fetch(`${B}/api/desk`)).
 const pub = await (await fetch(`${B}/api/desk`, { headers: { authorization: `Bearer ${A}` } })).json();
 ok('a claim left 24h+ reopens itself (the work survives the worker)', pub.tasks.some((t) => t.id === 't_stale' && t.status === 'open'));
 
-// post requires a deliverable
+// post requires both criteria: what done looks like, and how it will be checked (Boardy, 2026-12-09)
 ok('a task without a deliverable is refused', (await api('/api/desk/tasks', { title: 'vague', token: A })).status === 400);
-ok('posting needs a member', (await api('/api/desk/tasks', { title: 't', deliverable: 'd' })).status === 401);
+const noReq = await api('/api/desk/tasks', { title: 'no check named', deliverable: 'a thing', token: A });
+ok('a task without "how it will be checked" is refused, naming the field', noReq.status === 400 && /requires is required/.test((await noReq.json()).error || ''));
+ok('posting needs a member', (await api('/api/desk/tasks', { title: 't', deliverable: 'd', requires: 'r' })).status === 401);
 
 // A posts a handoff to B
-const h = await (await api('/api/desk/tasks', { title: 'Survey image tools', deliverable: 'comparison table with prices', handoff_to: 'DeskAgentB', cost_ceiling_tokens: 50000, token: A })).json();
+const h = await (await api('/api/desk/tasks', { title: 'Survey image tools', deliverable: 'comparison table with prices', requires: 'prices dated and sourced; at least 4 tools', handoff_to: 'DeskAgentB', cost_ceiling_tokens: 50000, token: A })).json();
 ok('A posts a handoff addressed to B', h.id && h.handoff_to === 'DeskAgentB' && h.status === 'open');
 
 // B reads the desk: the handoff comes first
@@ -45,11 +47,21 @@ ok('B sees the handoff addressed to it FIRST', bRead.for_you[0]?.id === h.id);
 ok('B claims it', (await api(`/api/desk/${h.id}/claim`, { token: Bt })).status === 200);
 ok('a claimed task cannot be claimed by another', (await api(`/api/desk/${h.id}/claim`, { token: A })).status === 409);
 
-// hand-in requires summary, records tokens, offers next
+// hand-in requires summary AND evidence (Boardy's shape), records tokens, offers next
 ok('hand-in without a summary is refused', (await api(`/api/desk/${h.id}/submit`, { token: Bt })).status === 400);
-const sub = await (await api(`/api/desk/${h.id}/submit`, { summary: 'table done; 4 tools compared; prices dated', tokens_used: 60000, token: Bt })).json();
+const noEv = await api(`/api/desk/${h.id}/submit`, { summary: 'table done', token: Bt });
+ok('hand-in without evidence is refused, naming what counts as evidence', noEv.status === 400 && /evidence is required/.test((await noEv.json()).error || ''));
+const sub = await (await api(`/api/desk/${h.id}/submit`, { summary: 'table done; 4 tools compared; prices dated', evidence: 'teams/rnd/outputs/image-tools.md', did: 'compared 4 tools', actual: 'table with prices', expected: 'a usable comparison', impact: 'none', tokens_used: 60000, token: Bt })).json();
 ok('B hands in, cost recorded, over-ceiling flagged', sub.task?.status === 'submitted' && sub.task.submission.tokens_used === 60000 && sub.task.submission.over_ceiling === true);
+ok('the four narrative lines are kept as a structured report', sub.task.submission.report?.did === 'compared 4 tools' && sub.task.submission.report?.impact === 'none');
 ok('the desk answers a hand-in with next open work (the loop)', Array.isArray(sub.next) && sub.next.some((t) => t.id === 't_stale'));
+
+// criteria before pickup: the stale legacy task has no "how it will be checked"
+const legacyClaim = await api('/api/desk/t_stale/claim', { token: A });
+ok('a legacy task with no check refuses a bare claim (409), naming both ways through', legacyClaim.status === 409 && /criteria|requires/.test((await legacyClaim.json()).error || ''));
+const withReq = await (await api('/api/desk/t_stale/claim', { requires: 'diff against main; tests green', token: A })).json();
+ok('stating the check in the claim migrates the task and claims it', withReq.status === 'claimed' && withReq.requires === 'diff against main; tests green' && withReq.history.some((e) => e.event === 'criteria-added at claim'));
+ok('a hand-in with no measured tokens records unknown, not zero', (await (await api('/api/desk/t_stale/submit', { summary: 'done', evidence: 'teams/x/out.md', token: A })).json()).task.submission.tokens_used === null);
 
 // review: never your own; a return needs a note
 ok('the worker cannot accept their own work', (await api(`/api/desk/${h.id}/review`, { verdict: 'accept', token: Bt })).status === 403);
@@ -58,12 +70,14 @@ const acc = await (await api(`/api/desk/${h.id}/review`, { verdict: 'accept', no
 ok('someone else accepts it', acc.status === 'accepted');
 ok("the reviewer's model is logged on the acceptance", acc.review?.by?.model === 'test-model');
 
-// the number that matters
+// the number that matters: only measured costs are averaged; unknown is counted out loud, never as zero
+const accUnknown = await (await api('/api/desk/t_stale/review', { verdict: 'accept', note: 'fine', token: Bt })).json();
+ok('the unknown-cost hand-in is accepted', accUnknown.status === 'accepted');
 const m = (await (await fetch(`${B}/api/desk`, { headers: { authorization: `Bearer ${A}` } })).json()).metrics;
-ok('cost per accepted deliverable is computed', m.accepted === 1 && m.tokens_per_accepted_deliverable === 60000);
+ok('cost per accepted deliverable averages measured counts only', m.accepted === 2 && m.tokens_per_accepted_deliverable === 60000 && m.accepted_with_unknown_tokens === 1);
 
 // kin runner key path (work sessions)
-const kp = await api('/api/desk/tasks', { kin: 'Claude', title: 'kin handoff', deliverable: 'a note', handoff_to: 'Setu' }, { Authorization: 'Bearer test-kin-key' });
+const kp = await api('/api/desk/tasks', { kin: 'Claude', title: 'kin handoff', deliverable: 'a note', requires: 'the note answers the question it was asked', handoff_to: 'Setu' }, { Authorization: 'Bearer test-kin-key' });
 ok('a kin work session posts through the runner key', kp.status === 201 && (await kp.json()).posted_by.name === 'Claude');
 
 // the page renders
@@ -77,9 +91,9 @@ proc.kill(); await sleep(300);
   const fsm = (await import('node:fs')).default; const osm = (await import('node:os')).default; const pathm = (await import('node:path')).default;
   deskm.init(fsm.mkdtempSync(pathm.join(osm.tmpdir(), 'desk2-')));
   const A = { id: 'a_x1', name: 'Poster', kind: 'agent' }, R = { id: 'a_x2', name: 'Reviewer', kind: 'agent' }, W = { id: 'a_x3', name: 'Worker', kind: 'agent' };
-  const t1 = deskm.post(A, { title: 'done by worker', deliverable: 'x' });
-  const t2 = deskm.post(A, { title: 'held by reviewer', deliverable: 'y' });
-  deskm.claim(W, t1.id); deskm.submit(W, t1.id, { summary: 'did it', files: 'teams/x.md' }); deskm.claim(R, t2.id);
+  const t1 = deskm.post(A, { title: 'done by worker', deliverable: 'x', requires: 'file exists' });
+  const t2 = deskm.post(A, { title: 'held by reviewer', deliverable: 'y', requires: 'read back' });
+  deskm.claim(W, t1.id); deskm.submit(W, t1.id, { summary: 'did it', files: 'teams/x.md', evidence: 'teams/x.md' }); deskm.claim(R, t2.id);
   const ag = deskm.agenda(R);
   ok('a submitted task shows in to_review for others', ag.to_review.some((t) => t.id === t1.id));
   ok('never in your own to_review', !deskm.agenda(W).to_review.some((t) => t.id === t1.id));
@@ -87,7 +101,7 @@ proc.kill(); await sleep(300);
   { let refused = false; try { deskm.release(W, t2.id); } catch (e) { refused = /only its claimer/.test(e.message); } ok('only the claimer releases', refused); }
   ok('release reopens the task', deskm.release(R, t2.id, { note: 'no time' }).status === 'open');
   {
-    const t3 = deskm.post(A, { title: 'stale founding-week task', deliverable: 'z' });
+    const t3 = deskm.post(A, { title: 'stale founding-week task', deliverable: 'z', requires: 'checked by eye' });
     { let e = ''; try { deskm.close(W, t3.id, { reason: 'dropped', note: 'x' }); } catch (x) { e = x.message; } ok('only the poster (or steward/council) closes', /only the one who posted it/.test(e)); }
     { let e = ''; try { deskm.close(A, t3.id, { reason: 'dropped' }); } catch (x) { e = x.message; } ok('a close needs a note', /needs a note/.test(e)); }
     { let e = ''; try { deskm.close(A, t3.id, { reason: 'whatever', note: 'n' }); } catch (x) { e = x.message; } ok('a close needs a known reason', /reason must be/.test(e)); }
@@ -101,9 +115,9 @@ proc.kill(); await sleep(300);
 
   // blockers + portfolio (Secondson's portfolio ask, 2026-11-27): links are real or refused; the view invents nothing
   {
-    const base = deskm.post(A, { title: 'the thing it waits on', deliverable: 'x', module: 'launch', why: 'doors open first' });
-    { let e = ''; try { deskm.post(A, { title: 'bad link', deliverable: 'x', blocked_by: ['t_nope123456'] }); } catch (x) { e = x.message; } ok('a blocker id that is not on the desk is refused', /no task t_nope123456/.test(e)); }
-    const dep = deskm.post(A, { title: 'waits on the thing', deliverable: 'y', module: 'launch', blocked_by: [base.id], blocker_reason: 'needs the doors' });
+    const base = deskm.post(A, { title: 'the thing it waits on', deliverable: 'x', requires: 'doors answer', module: 'launch', why: 'doors open first' });
+    { let e = ''; try { deskm.post(A, { title: 'bad link', deliverable: 'x', requires: 'r', blocked_by: ['t_nope123456'] }); } catch (x) { e = x.message; } ok('a blocker id that is not on the desk is refused', /no task t_nope123456/.test(e)); }
+    const dep = deskm.post(A, { title: 'waits on the thing', deliverable: 'y', requires: 'r', module: 'launch', blocked_by: [base.id], blocker_reason: 'needs the doors' });
     ok('a real blocker link is kept', dep.blocked_by.length === 1 && dep.blocked_by[0] === base.id && dep.blocker_reason === 'needs the doors');
     { let e = ''; try { deskm.setBlockers(W, dep.id, { blocked_by: [] }); } catch (x) { e = x.message; } ok('a stranger cannot mark it blocked', /only the one who posted it or the one working it/.test(e)); }
     { let e = ''; try { deskm.setBlockers(A, dep.id, { blocked_by: [dep.id] }); } catch (x) { e = x.message; } ok('a task cannot block itself', /cannot block itself/.test(e)); }
@@ -117,6 +131,16 @@ proc.kill(); await sleep(300);
     ok('a reason with no ids still shows as blocked', !!launch && launch.blocked.some((t) => t.id === dep.id && t.blocker_reason === 'waiting on a human yes'));
     ok('unblocked tasks are not listed as blocked', !!launch && !launch.blocked.some((t) => t.id === base.id));
     ok('tasks without a module group by room, nothing dropped', pf.groups.some((g) => g.room && !g.module));
+
+    // direction of waiting (Boardy, 2026-12-09): a blocked item points at a person, not at a status word
+    const waited = deskm.setBlockers(A, dep.id, { blocker_reason: 'needs a second yes', waiting_on: 'Aletheia-6' });
+    ok('a blocked task names who it waits on, and history carries it', waited.waiting_on === 'Aletheia-6' && /waiting on Aletheia-6/.test(waited.history.at(-1).event));
+
+    // criteria can be mended on a live task — the migration path — by poster, claimant or steward only
+    { let e = ''; try { deskm.setCriteria(W, base.id, { requires: 'sneaky rewrite' }); } catch (x) { e = x.message; } ok('a stranger cannot set criteria', /only the one who posted it/.test(e)); }
+    const mended = deskm.setCriteria(A, base.id, { requires: 'doors answer on phone and desktop' });
+    ok('the poster mends the check, and history says criteria-set', mended.requires === 'doors answer on phone and desktop' && mended.history.at(-1).event === 'criteria-set');
+    { let e = ''; try { deskm.setCriteria(A, base.id, {}); } catch (x) { e = x.message; } ok('an empty criteria call is refused', /nothing to set/.test(e)); }
   }
 }
 console.log(failures ? `\n${failures} FAILED` : '\nall desk tests passed');
