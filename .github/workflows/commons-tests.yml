@@ -202,6 +202,8 @@ jobs:
         run: for f in site-links site-links-signed-in orgpages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Work Desk tests
         run: node commons/test/desk.mjs
+      - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"
+        run: node --test commons/test/house.mjs commons/test/desk-blocker-cycles.mjs commons/test/desk-members-only.mjs commons/test/newcomer-agent.mjs commons/test/steward.mjs commons/test/authz-paths.mjs
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests

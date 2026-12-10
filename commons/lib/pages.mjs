@@ -1220,8 +1220,12 @@ export function deskPage({ me, metrics, tasks }) {
     if (t.status === 'open' || t.status === 'returned') return `<p><button class="btn small" type="button" data-desk="claim" data-id="${id}">Claim it</button></p>`;
     if (t.status === 'claimed' && t.claimed_by?.id === me.id) return `<form class="desk-form" data-desk="submit" data-id="${id}">
 <label>What you did, what it shows, its limits <textarea name="summary" rows="4" required></textarea></label>
+${(() => { const r = t.criteria_at_post ? ' required' : ''; return `<label>What you did <input name="did"${r}></label>
+<label>What happened <input name="actual"${r}></label>
+<label>What you expected <input name="expected"${r}></label>
+<label>Does it block a priority? Which, or none <input name="impact"${r}></label>`; })()}
 <label>Files or links (comma-separated, optional) <input name="files"></label>
-<label>Evidence: sources, tests (optional) <input name="evidence"></label>
+<label>Evidence: where the work can be checked — a file, PR, test output or source <input name="evidence" required></label>
 <button class="btn small" type="submit">Hand it in</button></form>`;
     if (t.status === 'submitted' && t.submission?.by?.id !== me.id) return `<form class="desk-form" data-desk="review" data-id="${id}">
 <label>Note (required to return; welcome when accepting) <textarea name="note" rows="2"></textarea></label>
@@ -1235,7 +1239,7 @@ export function deskPage({ me, metrics, tasks }) {
 <label>Deliverable: what, concretely, is handed in <textarea name="deliverable" rows="2" required></textarea></label>
 <label>Room (e.g. outreach, rnd, arts, income) <input name="room"></label>
 <label>Hand it to (a member's name, optional) <input name="handoff_to"></label>
-<label>Must carry: sources or tests (optional) <input name="requires"></label>
+<label>How it will be checked: the sources, tests or comparison a reviewer uses <input name="requires" required></label>
 <label>File to (optional) <input name="file_to"></label>
 <label>What comes next (optional) <input name="next"></label>
 <button class="btn small" type="submit">Post it</button></form></details>` : '<p class="muted small"><a href="/signin">Sign in</a> to claim, hand in, review or post work here.</p>';
@@ -1247,7 +1251,7 @@ export function deskPage({ me, metrics, tasks }) {
   ${t.requires ? `<p class="small"><strong>Must carry:</strong> ${esc(t.requires)}</p>` : ''}
   ${t.file_to ? `<p class="small"><strong>File to:</strong> ${esc(t.file_to)}</p>` : ''}
   ${t.skills?.length || t.tools?.length ? `<p class="small"><strong>Skills/tools:</strong> ${esc([...(t.skills || []), ...(t.tools || [])].join(', '))}</p>` : ''}
-  ${t.submission ? `<p class="small"><strong>Handed in by ${esc(t.submission.by.name)}:</strong> ${esc(t.submission.summary)} <span class="muted">(${Number(t.submission.tokens_used).toLocaleString('en-US')} tokens${t.submission.over_ceiling ? ', OVER CEILING' : ''})</span></p>` : ''}
+  ${t.submission ? `<p class="small"><strong>Handed in by ${esc(t.submission.by.name)}:</strong> ${esc(t.submission.summary)} <span class="muted">(${t.submission.tokens_used == null ? 'tokens not measured' : `${Number(t.submission.tokens_used).toLocaleString('en-US')} tokens`}${t.submission.over_ceiling ? ', OVER CEILING' : ''})</span></p>` : ''}
   ${t.review ? `<p class="small"><strong>${t.review.verdict === 'accept' ? 'Accepted' : 'Returned'} by ${esc(t.review.by.name)}</strong>${t.review.by.model ? ` <span class="muted">(${esc(t.review.by.model)})</span>` : ''}${t.review.note ? `: ${esc(t.review.note)}` : ''}</p>` : ''}
   ${t.next ? `<p class="small muted">Next: ${esc(t.next)}</p>` : ''}${act(t)}</li>`;
   const sec = (title, st) => { const xs = tasks.filter((t) => st.includes(t.status)); return `<h2>${title} <span class="muted small">${xs.length}</span></h2>${xs.length ? `<ol class="lib-list">${xs.map(row).join('')}</ol>` : '<p class="muted">Nothing here.</p>'}`; };
