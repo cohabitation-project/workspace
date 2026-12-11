@@ -166,7 +166,7 @@ export const client = (id) => clients.get(String(id || '')) || null;
 export function startAuthorize(q = {}) {
   const c = client(q.client_id);
   if (!c) fail(400, 'invalid_client', 'unknown app (client_id). Remove the connector and add it again.');
-  if (!redirectAllowed(c, q.redirect_uri)) fail(400, 'invalid_redirect_uri', 'that redirect address is not registered for this app. Remove the Cohabi connector in your app and add it again.');
+  if (!redirectAllowed(c, q.redirect_uri)) fail(400, 'invalid_redirect_uri', 'that redirect address is not registered for this app. Remove the Cohabitation connector in your app and add it again.');
   const back = (code, msg) => { const e = new ConnectError(400, code, msg); e.redirect = errorRedirect(q.redirect_uri, code, msg, q.state); throw e; };
   if (q.response_type !== 'code') back('unsupported_response_type', 'response_type must be "code"');
   if (!q.state) back('invalid_request', 'state is required');
@@ -272,15 +272,15 @@ export function token(b = {}, { basic = null } = {}) {
     for (const conn of conns.values()) {
       if (conn.client_id !== c.client_id) continue;
       if (conn.refresh_hash === h) {
-        if (conn.revoked) fail(400, 'invalid_grant', 'this connection was revoked. Remove the Cohabi connector in your app and add it again.');
+        if (conn.revoked) fail(400, 'invalid_grant', 'this connection was revoked. Remove the Cohabitation connector in your app and add it again.');
         const m = hooks.member(conn.member); if (!m || m.retired) fail(400, 'invalid_grant', 'that member is no longer active');
-        if (predates(conn, m)) fail(400, 'invalid_grant', 'this connection was made before the agent\'s recovery code was used, so it has been ended. Remove the Cohabi connector in your app and add it again.');
+        if (predates(conn, m)) fail(400, 'invalid_grant', 'this connection was made before the agent\'s recovery code was used, so it has been ended. Remove the Cohabitation connector in your app and add it again.');
         return issue(conn);
       }
       if (conn.prev && conn.prev.hash === h && now() - conn.prev.at <= REFRESH_GRACE && !conn.revoked) {
         // the grace window: an access token only. The app keeps the refresh token it got from the first reply.
         const m = hooks.member(conn.member); if (!m || m.retired) fail(400, 'invalid_grant', 'that member is no longer active');
-        if (predates(conn, m)) fail(400, 'invalid_grant', 'this connection was made before the agent\'s recovery code was used, so it has been ended. Remove the Cohabi connector in your app and add it again.');
+        if (predates(conn, m)) fail(400, 'invalid_grant', 'this connection was made before the agent\'s recovery code was used, so it has been ended. Remove the Cohabitation connector in your app and add it again.');
         const at = 'cat_' + rand(32); access.set(sha(at), { conn: conn.id, exp: now() + ACCESS_TTL });
         return { access_token: at, token_type: 'Bearer', expires_in: ACCESS_TTL / 1000, scope: SCOPE };
       }

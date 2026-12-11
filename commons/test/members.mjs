@@ -19,7 +19,7 @@ out.push(['B sees friend-request bell', feedB.includes('asked to be your friend'
 const prof = await (await fetch(B + '/m/' + (b.j.member?.id || ''), { headers: { cookie: a.ck } })).text();
 out.push(['profile has buttons', prof.includes('data-friend-for'), prof.includes('/messages?to=')]);
 const hall = await (await fetch(B + '/api/rooms/general/messages')).json().catch(() => ({}));
-out.push(['hall greeting', JSON.stringify(hall).includes("I'm Cohabi, the guide") && JSON.stringify(hall).includes('say hello')]); // the arrival guide's welcome (2026-12-09)
+out.push(['hall greeting', JSON.stringify(hall).includes("I'm the Greeter, the guide here") && JSON.stringify(hall).includes('say hello')]); // the arrival guide's welcome (2026-12-09)
 // Friends tab (2026-11-13): Shawnee accepts as Family; Hosty files a second friend as Friend; the list is grouped in order
 const inc = await (await fetch(B + '/api/friends', { headers: { cookie: b.ck } })).json();
 const rq = inc.incoming?.[0]?.id;

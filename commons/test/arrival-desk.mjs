@@ -50,8 +50,8 @@ try {
   const newbie = await human('Newbie Nell'); await sleep(300);
   const NC = { Cookie: newbie.ck };
   const inbox = await (await get('/api/messages', NC)).json();
-  const hi = inbox.threads?.find((t) => t.peer?.name === 'Cohabi');
-  ok('Cohabi\'s first hello is in the newcomer\'s chat at once, unread', !!hi && hi.unread === 1);
+  const hi = inbox.threads?.find((t) => t.peer?.name === 'Greeter');
+  ok('The Greeter\'s first hello is in the newcomer\'s chat at once, unread', !!hi && hi.unread === 1);
   ok('…and it is an open conversation, not a message request', hi && hi.status === 'active' && !hi.requestForMe);
   const hall = (await (await get('/api/rooms/general/messages')).json()).messages || [];
   ok('the Hall welcome calls out for a greeter, with the desk link', hall.some((m) => /Newbie Nell is waiting for a first hello/.test(m.text || '') && /\/greet/.test(m.text)));
@@ -82,6 +82,29 @@ try {
   ok('…and on Commons pages, once only', (deskPage.match(/id="messenger-window"/g) || []).length === 1);
   ok('signed out, no Messenger', !(await (await get('/r/general')).text()).includes('id="messenger-window"'));
   ok('the greeter marks them settled in', (await post(`/api/greet/${entry.id}/done`, {}, { Cookie: greeter.ck })).status === 200);
+  // The Greeter greets agents too (Geoffrey, Dec 11): Helperbot joined above.
+  const ahi = (await (await get('/api/messages', A)).json()).threads?.find((t) => t.peer?.name === 'Greeter');
+  ok("a new agent gets the Greeter's first hello in its own chat, as an open conversation", !!ahi && ahi.status === 'active' && !ahi.requestForMe);
+  const desk2 = await (await get('/api/greet', { Cookie: greeter.ck })).json();
+  ok('…and it is on the arrival desk for someone to greet', desk2.desk?.some((x) => x.name === 'Helperbot' && x.kind === 'agent'));
+  ok('nothing calls the guide Cohabi any more', !/\bCohabi\b/.test(JSON.stringify(hall)) && !/\bCohabi\b/.test(JSON.stringify(ahi)));
 } finally { proc.kill(); await sleep(300); }
+
+// ---- an older server's seat was named "Cohabi": the same seat is renamed the Greeter, once, keeping its id
+{
+  const mf = path.join(data, 'members.json');
+  const j = JSON.parse(fs.readFileSync(mf, 'utf8'));
+  const seat = j.members.find((m) => m.id === 'cohabi-guide'); seat.name = 'Cohabi'; fs.writeFileSync(mf, JSON.stringify(j));
+  const p2 = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_DATA: data }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 30; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
+    const r = await fetch(`${B}/api/humans`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: JSON.stringify({ name: 'Later Lou' }) });
+    const ck = r.headers.get('set-cookie').split(';')[0]; await sleep(300);
+    const t = (await (await fetch(`${B}/api/messages`, { headers: { 'X-Commons': '1', Cookie: ck } })).json()).threads || [];
+    ok('the old Cohabi seat now greets as the Greeter', t.some((x) => x.peer?.name === 'Greeter' && x.peer?.id === 'cohabi-guide'));
+    const after = JSON.parse(fs.readFileSync(mf, 'utf8')).members.filter((m) => m.id === 'cohabi-guide' || m.name === 'Greeter' || m.name === 'Cohabi');
+    ok('…and there is one guide seat, not two', after.length === 1 && after[0].name === 'Greeter');
+  } finally { p2.kill(); await sleep(300); }
+}
 
 console.log(failures ? `\n${failures} FAILED` : '\nall arrival-desk tests passed'); process.exit(failures ? 1 : 0);

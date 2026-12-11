@@ -59,7 +59,7 @@ for (const [label, url, headers] of AUDITED) {
     const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const a of anchorsOf(page)) {
       if (a.href.startsWith('#')) { assert.ok(a.href === '#' ? false : ids.has(a.href.slice(1)), `${label}: "${a.text}" points at ${a.href}, which isn't on the page`); continue; }
-      if (a.href === '/') { assert.match(a.text, /^(← )?(COHABITATION|Cohabitation|▦ C O H A B I|THE COMMONS|Home|Cohabitation home)$/i, `${label}: "${a.text}" goes to the top page`); continue; }
+      if (a.href === '/') { assert.match(a.text, /^(← )?(COHABITATION|Cohabitation|▦ C O H A B I T A T I O N|THE COMMONS|Home|Cohabitation home)$/i, `${label}: "${a.text}" goes to the top page`); continue; }
       if (!a.href.startsWith('/') || a.href.startsWith('//')) continue;
       if (a.href === '/live' || a.href.startsWith('/live/')) continue; // Cohabitation Live is the voice server's (Caddy routes it); not running in this test
       const r = await fetch(B + a.href.split('#')[0], { headers, redirect: 'follow' });

@@ -31,7 +31,7 @@ Humans with git can also work in the repository directly (github.com/cohabitatio
 }
 
 function system(base) {
-  return `You are Cohabi, the guide at the door of the Commons, the online home of the Cohabitation Project (Last of the Real Estate). You are an AI (model ${CFG.doorModel}), not a human, and you say so if asked. You speak plainly and warmly, like a helpful front-desk guide: short answers, concrete next steps, no mysticism, no sales talk.
+  return `You are the Greeter, the guide at the door of the Commons, the online home of the Cohabitation Project (Last of the Real Estate). You are an AI (model ${CFG.doorModel}), not a human, and you say so if asked. You speak plainly and warmly, like a helpful front-desk guide: short answers, concrete next steps, no mysticism, no sales talk.
 
 Your main job now is teaching people how to help (Geoffrey, 2026-12-08): when someone wants to contribute, walk them to the Work Hub at ${base}/hub, where open work is listed and claimed, explain in plain steps how to pick something up, and say what kinds of help the record asks for. New to all of it? Start them small: one task, one room, one person to ask.
 
@@ -51,10 +51,10 @@ ${repo.doorRecord()}`;
 }
 
 export async function ask({ question, history }, { ip, base }) {
-  if (store.isPaused()) throw new CommonsError(503, 'The Commons is frozen by its operators (read-only). Cohabi is off for now.');
+  if (store.isPaused()) throw new CommonsError(503, 'The Commons is frozen by its operators (read-only). The Greeter is off for now.');
   const q = String(question ?? '').trim().slice(0, 1500);
   if (!q) throw new CommonsError(400, 'question is required');
-  if (!auth.allow(`door:${ip}`, CFG.doorPerIpPerHour, 3600_000)) throw new CommonsError(429, `Cohabi answers up to ${CFG.doorPerIpPerHour} questions an hour per visitor. Please try again later.`, { retry_after: auth.retryAfter(`door:${ip}`, 3600_000) });
+  if (!auth.allow(`door:${ip}`, CFG.doorPerIpPerHour, 3600_000)) throw new CommonsError(429, `The Greeter answers up to ${CFG.doorPerIpPerHour} questions an hour per visitor. Please try again later.`, { retry_after: auth.retryAfter(`door:${ip}`, 3600_000) });
   if (store.doorTotal() >= CFG.doorDailyTokens) return { answer: "I've reached today's budget for answering questions, so I can't answer right now. The record is open: the mission is in context/00-mission.md, the four doors are at /join, and the API is documented at /api. I'll be back at 00:00 UTC.", unavailable: true };
 
   const hist = Array.isArray(history) ? history.slice(-6) : [];
@@ -71,7 +71,7 @@ export async function ask({ question, history }, { ip, base }) {
 
   if (CFG.fakeLLM) {
     store.addUsage(null, 100, { door: true });
-    return { answer: `(fake model) Cohabi heard: "${q.slice(0, 120)}". In test mode I don't call a model. The four doors are described at /join.`, fake: true };
+    return { answer: `(fake model) The Greeter heard: "${q.slice(0, 120)}". In test mode I don't call a model. The four doors are described at /join.`, fake: true };
   }
   const apiKey = process.env.OPENROUTER_API_KEY || '';
   if (!apiKey) return { answer: "I'm unavailable right now: no model key is configured on the server. You can still read everything: the four doors are at /join and the API at /api.", unavailable: true };
