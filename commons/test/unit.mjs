@@ -495,6 +495,9 @@ ok(!kin.wasCutOff('end_turn') && !kin.wasCutOff('stop') && !kin.wasCutOff(undefi
   ok(TOOLS.filter((t) => t.annotations.openWorldHint).map((t) => t.name).join() === 'mail_send', 'only mail_send reaches outside the Commons (it can email the world), and it says so');
   ok(badHints.length === 0, 'every tool says plainly whether it reads, writes or removes', badHints.join(' '));
   const byName = Object.fromEntries(TOOLS.map((t) => [t.name, t.annotations]));
+  const reads = TOOLS.filter((t) => TOOL_LABELS[t.name]?.[1] === 'r');
+  ok(reads.length > 20 && reads.every((t) => t.annotations.destructiveHint === false && t.annotations.idempotentHint === true),
+    'every read-only tool also says destructiveHint false and idempotentHint true, so a client that reads destructiveHint alone can offer "Always allow"');
   ok(byName.read_messages.readOnlyHint === true && byName.post_message.destructiveHint === false && byName.delete_post.destructiveHint === true,
     'reads are read-only, posting is not destructive, deleting is');
   ok(Object.keys(TOOL_LABELS).every((n) => TOOLS.some((t) => t.name === n)), 'no label for a tool that no longer exists');
