@@ -11,6 +11,8 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
 2026-12-10 (wrap verify): Load-and-step on prior sites measured primary span ≈19.0 mm / distal ≈34.5 mm (monotonic, overshooting ideals). Refined sites below for closer match (trial primary ≈9.8 mm). Distal still elevated by offset geometry. Verification criterion (monotonic ΔL matching ideals within ~0.1 mm) not yet met. Continuous wrapgeom preferred. Placeholder only.
 
 2026-12-10 (site refine): Free-space straight-line optimization of distal sites for ideal spans (guide only; wrapgeom adds arc). Primary site moved to -0.0115 0.0122 (free-space span ≈9.075 mm). Distal site to 0.0016 0.0086 (free-space ≈6.84 mm). Actual wrap ΔL will differ; next load-and-step needed to confirm closer match. All provisional.
+
+2026-12-10 (precise free-space): Confirmed pure-Python Euclidean free-space length-change spans for current sites: primary 9.060 mm (vs ideal 9.076 mm), distal 6.819 mm (vs ideal 6.807 mm). Differences <0.02 mm. Free-space guide is now locked to these values. Actual wrapgeom ΔL remains to be verified by load-and-step against the ~0.1 mm criterion. Continuous wrapgeom preferred. All provisional / simulated.
 -->
 <mujoco>
   <worldbody>
