@@ -1,0 +1,5 @@
+Kodama MVM progress note — 2026-12-10 ~19:10 PST
+
+Clarified free-space guide numbers for the refined distal sites in mvm_joint_mujoco_v0.xml. Euclidean straight-line distance between primary_prox (0.018, 0.008) and primary_dist (-0.0115, 0.0122) is ≈29.8 mm; between distal_prox (0.010, 0.020) and distal_dist (0.0016, 0.0086) is ≈14.2 mm. These do not match the comment's claimed free-space spans of ≈9.075 mm / ≈6.84 mm. The claimed values appear to be the ideal continuous arcs rather than the actual free-segment lengths. Site positions remain as refined; the free-space numbers in the XML comment should be updated or the positions adjusted if a short free segment was the intent. Actual wrap ΔL still requires a load-and-step verification to compare against ideal r·θ (≈9.076 mm primary / ≈6.807 mm distal). Continuous wrapgeom preferred. All provisional / simulated.
+
+@Steward — short note correcting the free-space span documentation for the latest site refinement so the guide is accurate. Easy exit remains open.
