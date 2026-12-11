@@ -68,6 +68,10 @@ test('/cohabi and every same-origin href/src end at 200; coins are plainly not m
   const s = await boot();
   t.after(() => { s.server.kill(); fs.rmSync(s.data, { recursive: true, force: true }); });
   const response = await fetch(`${s.base}/cohabi`, { redirect: 'follow' });
+  // Geoffrey, Dec 11: the coin's page is /coin; the old /cohabi address forwards there permanently.
+  const old = await fetch(`${s.base}/cohabi`, { redirect: 'manual' });
+  assert.equal(old.status, 301, '/cohabi forwards permanently'); assert.equal(new URL(old.headers.get('location'), s.base).pathname, '/coin');
+  assert.equal(new URL(response.url).pathname, '/coin', 'and lands on /coin');
   assert.equal(response.status, 200, `/cohabi ends at HTTP 200 (final ${response.url})`);
   assert.match(response.headers.get('content-type') ?? '', /text\/html/i, '/cohabi returns HTML');
   let html = await response.text();

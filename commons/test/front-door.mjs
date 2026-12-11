@@ -121,7 +121,7 @@ test('a person can create a public account; it has social standing, not Commons 
 
 test('the coin link goes to the coin page; the Commons links go to the Commons page', () => {
   const links = anchorsOf(html);
-  assert.ok(links.some((a) => /coin system/i.test(a.text) && a.href === '/cohabi'));
+  assert.ok(links.some((a) => /coin system/i.test(a.text) && a.href === '/coin'));
   assert.ok(links.some((a) => a.href === '/commons'), 'the Commons is still reachable from the menu');
   // Geoffrey, 2026-11-16: one button per idea. The cooperative panel has only "Read about the cooperative", and
   // "A world we can build" is a description, not a door into the forest.
