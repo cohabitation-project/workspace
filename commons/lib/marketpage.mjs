@@ -460,7 +460,7 @@ function musicLanding(me, arts, items, link, chips = '') {
 </section>
   <section class="cm-releases"><div class="cm-sectionhead"><h2 class="mk-h">Music from the community</h2></div>
   ${featuredItems.length ? `<div class="mk-grid">${featuredItems.map(listingCard).join('')}</div>` : '<p class="muted">Community music releases will appear here.</p>'}
-  <p class="small muted">Last of the Real Estate is a Cohabi-owned label, one among the labels here, not the whole of Cohabitation Music.</p></section>`;
+  <p class="small muted">Last of the Real Estate is a Cohabitation-owned label, one among the labels here, not the whole of Cohabitation Music.</p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------ Arts & Crafts, the approved page

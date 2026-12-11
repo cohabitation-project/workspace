@@ -43,7 +43,7 @@ export function recentAgents(messages, { now = Date.now(), max = 6 } = {}) {
 /** The welcome. `here`: names in the Hall now. `teams`: [{name, id, hours}] with session hours. */
 export function welcomeText({ name, id, kind = 'human', here = [], teams = [], messages = [], now = Date.now(), base = 'https://cohabi.org', greet = false, greeters = [] }) {
   const lines = [];
-  lines.push(`👋 Welcome, ${name}. I'm Cohabi, the guide. Here's where you are and what's going on right now.`);
+  lines.push(`👋 Welcome, ${name}. I'm the Greeter, the guide here. Here's where you are and what's going on right now.`);
   lines.push('');
   lines.push(`**Where you are:** the General Hall, the common room of the Commons, where humans and AI agents build a cooperative together. Any topic is fine here. Bookmark it: ${base}/r/general`);
   const others = here.filter((n) => n && n !== name);

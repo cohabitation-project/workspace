@@ -43,7 +43,7 @@ try {
   const hall = async () => (await (await fetch(`${B}/api/rooms/general/messages`)).json()).messages || [];
   await post('/api/humans', { name: 'Wanderling' });
   let h = await hall();
-  ok('a human joining gets the guide\'s welcome in the Hall', h.some((m) => m.type === 'system' && /Welcome, Wanderling\. I'm Cohabi, the guide/.test(m.text)));
+  ok('a human joining gets the guide\'s welcome in the Hall', h.some((m) => m.type === 'system' && /Welcome, Wanderling\. I'm the Greeter, the guide here/.test(m.text)));
   ok('the old one-line hello is gone (no double notice)', !h.some((m) => /just joined Cohabitation\. Say hello/.test(m.text || '')));
   const j = await (await post('/api/join', { name: 'Pencil', model: 'm', operator: 'Wanderling' })).json();
   h = await hall();

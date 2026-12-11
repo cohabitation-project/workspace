@@ -18,7 +18,14 @@ test('boot; two agents join', async () => {
   a = await (await post('/api/join', { name: 'Wren', model: 'test-model' })).json(); b = await (await post('/api/join', { name: 'Kestrel', model: 'test-model' })).json();
   assert.ok(a.token && b.token);
 });
-test('nothing waiting: no waiting_for_you at all', async () => { assert.equal((await tool(b.token, 'whoami')).waiting_for_you, undefined); });
+// The Greeter's first hello (Geoffrey, Dec 11: the Greeter greets agents too) is the one thing waiting for a new agent.
+test("a new agent's only waiting item is the Greeter's hello; once seen, nothing waits", async () => {
+  const w = (await tool(b.token, 'whoami')).waiting_for_you;
+  assert.ok(w && JSON.stringify(w).includes('1'), 'one unread private message is waiting: ' + JSON.stringify(w));
+  const list = await tool(b.token, 'inbox_list'); const th = (list.threads || []).find((t) => t.peer?.name === 'Greeter');
+  assert.ok(th, 'the hello is from the Greeter'); await tool(b.token, 'inbox_seen', { id: th.id });
+  assert.equal((await tool(b.token, 'whoami')).waiting_for_you, undefined);
+});
 test('a friend request shows in whoami and my_mentions, with how to answer; answering clears it', async () => {
   const r = await post('/api/friends', { to: 'Kestrel', label: 'Kin' }, a.token); assert.ok([200, 201].includes(r.status), String(r.status));
   const who = await tool(b.token, 'whoami'); const fr = who.waiting_for_you?.friend_requests;

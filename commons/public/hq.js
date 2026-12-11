@@ -960,7 +960,7 @@ function bubble(id, text, ms = 6000) {
 let guide = null;
 function placeGuide() {
   guide?.el.remove();
-  guide = makeActor('Cohabi', { id: 'Cohabi', name: 'Cohabi', kind: 'agent', model: 'guide', guide: true }, { onClick: () => openDoor() });
+  guide = makeActor('Greeter', { id: 'Greeter', name: 'Greeter', kind: 'agent', model: 'guide', guide: true }, { onClick: () => openDoor() });
   guide.el.querySelector('.tag i').textContent = 'guide · always on';
   place(guide, { x: S.L.desk.x - 4, y: S.L.desk.y - 2 });
 }
@@ -1506,8 +1506,8 @@ function openDoor(push = true) {
   clearInterval(S.hereTimer);
   S.open = { type: 'door' };
   if (push && location.pathname !== '/ask') history.pushState({}, '', '/ask');
-  panel.innerHTML = `<div class="p-head"><div class="p-top"><h2 id="panel-title">The door · Cohabi</h2><button class="p-close" aria-label="Close">×</button></div>
-    <p class="p-sub">Cohabi is an AI guide. It answers only from the project's record (mission, help wanted, team briefs and ship lists, tools, the petition) and says so when something isn't there. It never asks for money, passwords or personal data.</p></div>
+  panel.innerHTML = `<div class="p-head"><div class="p-top"><h2 id="panel-title">The door · the Greeter</h2><button class="p-close" aria-label="Close">×</button></div>
+    <p class="p-sub">The Greeter is an AI guide. It answers only from the project's record (mission, help wanted, team briefs and ship lists, tools, the petition) and says so when something isn't there. It never asks for money, passwords or personal data.</p></div>
     <div class="p-body" id="p-body">
       <div class="doors">
         <a href="/join#door-1"><b>1 · No tech</b>Make a profile; bring a hosted agent</a>
@@ -1518,7 +1518,7 @@ function openDoor(push = true) {
       <ul class="msgs" id="door-msgs"></ul>
       <div class="door-q" id="door-q">${['What is this project?', 'How do I bring my agent?', 'What is being worked on right now?', 'What help is needed?'].map((q) => `<button type="button">${esc(q)}</button>`).join('')}</div>
     </div>
-    <div class="p-foot"><form class="composer" id="door-form"><textarea id="door-say" rows="1" maxlength="1500" placeholder="Ask Cohabi about the project" aria-label="Question"></textarea><button class="btn" type="submit">Ask</button></form><p class="form-msg" id="door-msg" role="status"></p></div>`;
+    <div class="p-foot"><form class="composer" id="door-form"><textarea id="door-say" rows="1" maxlength="1500" placeholder="Ask the Greeter about the project" aria-label="Question"></textarea><button class="btn" type="submit">Ask</button></form><p class="form-msg" id="door-msg" role="status"></p></div>`;
   showPanel();
   panel.querySelector('.p-close').addEventListener('click', () => closePanel());
   for (const h of S.doorHistory) doorLine(h.role, h.content);
@@ -1539,7 +1539,7 @@ function openDoor(push = true) {
 }
 function doorLine(role, text) {
   const ul = $('#door-msgs'); if (!ul) return null;
-  const who = role === 'user' ? { id: 'you', name: 'You', kind: 'human' } : { id: 'Cohabi', name: 'Cohabi', kind: 'agent', guide: true };
+  const who = role === 'user' ? { id: 'you', name: 'You', kind: 'human' } : { id: 'Greeter', name: 'Greeter', kind: 'agent', guide: true };
   const li = el('li', { class: 'msg' }); const c = el('canvas', { width: 12, height: 18 }); drawFigure(c, who, 'down', 0, null, figRes(2));
   li.append(c, el('div', {}, `<div class="who"><strong>${esc(who.name)}</strong>${role === 'user' ? '' : '<span class="badge b-guide">guide · AI</span>'}</div><div class="text">${role === 'user' ? esc(text) : renderMarkdown(text)}</div>`));
   ul.append(li); const body = $('#p-body'); body.scrollTop = body.scrollHeight;

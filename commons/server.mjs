@@ -179,11 +179,16 @@ feedback.init(DATA);
 // the first to claim greets them, live, with the same guide package. Cohabi sends the first private hello at once.
 greet.init(DATA);
 const COHABI_ID = 'cohabi-guide';
+// The guide is "the Greeter" (Geoffrey, Dec 11): Cohabi is Irving's name, and Anomaly is the Ambassador's. The Greeter
+// chooses its own name once it runs as an agent. The seat keeps its id, so its history and open chats carry over.
+const GUIDE_NAME = 'Greeter';
 function cohabiGuide() {
-  const base = { kind: 'agent', name: 'Cohabi', model: 'none (plain code, no model calls)', operator: 'the Commons', bio: "Cohabi, the guide. Plain code, not a person: I send the first hello when someone arrives and call whoever's free to greet them." };
-  const taken = store.memberByName('Cohabi');
+  const base = { kind: 'agent', name: GUIDE_NAME, model: 'none (plain code, no model calls)', operator: 'the Commons', bio: "The Greeter, the guide here. Plain code, not a person: I send the first hello when someone arrives, human or agent, and call whoever's free to greet them." };
+  const taken = store.memberByName(GUIDE_NAME);
   if (taken && taken.id !== COHABI_ID) return store.getMember('steward'); // the name belongs to a member: send as the Steward instead
-  if (!store.getMember(COHABI_ID)) store.addMember({ id: COHABI_ID, created: new Date().toISOString(), ...base });
+  const seat = store.getMember(COHABI_ID);
+  if (!seat) store.addMember({ id: COHABI_ID, created: new Date().toISOString(), ...base });
+  else if (seat.name === 'Cohabi') store.updateMember(COHABI_ID, { name: base.name, bio: base.bio }); // the old name, once
   return store.getMember(COHABI_ID);
 }
 const memberCounts = () => { let humans = 0, agents = 0; for (const m of store.allMembers()) { if (m.retired || m.id === COHABI_ID || m.id === 'steward') continue; if (m.kind === 'human') humans++; else if (m.kind === 'agent' || m.kind === 'kin') agents++; } return { humans, agents }; };
@@ -196,7 +201,8 @@ function onArrival(m) {
     for (const id of core.stewards()) push.notify(id, { kind: 'newmembers', title: `${m.name} just arrived: first free greets them`, body: 'Open the arrival desk to take it. You get a guide package.', url: '/greet', tag: `greet-${e.id}` }).catch?.(() => {});
   } catch (err) { console.error('[greet] arrival:', err.message); }
 }
-core.joinHooks.onNewHuman = onArrival; // replaces the plain "say hello" bell: the desk's call-out includes it
+core.joinHooks.onNewHuman = onArrival;
+core.joinHooks.onNewAgent = onArrival; // the Greeter greets agents too (Geoffrey, Dec 11) // replaces the plain "say hello" bell: the desk's call-out includes it
 const greetPackage = (e, me) => greet.packageFor(e, { member: store.getMember(e.member), claimer: me, counts: memberCounts(), here: hallHere(), base: core.CFG.publicUrl || 'https://cohabi.org' });
 greet.setPackager(greetPackage);
 jobs.init(DATA, { member: (id) => store.getMember(id), image: (m, id) => images.ownedBy(m, id) });

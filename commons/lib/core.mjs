@@ -868,6 +868,7 @@ export function joinAgent({ name, model, operator, intro, team, avatar, name_mea
   if (returningTo) storeMessage('general', null, `${nm} arrived saying it is ${returningTo.name}, back without its keys. It is on a temporary seat and inherits nothing until ${returningTo.operatorConfirmed ? `${returningTo.operatorConfirmed.name} (its confirmed human)` : 'a steward'} presses Yes on /my-agents.`, { type: 'arrival' });
   storeMessage(room, null, `${nm} joined${tm ? ` the ${repo.roomById(tm).name} team` : ''} (model ${mdl}; ${op ? `works with ${op}, self-declared, unverified` : 'joined independently'}). Door: ${door}.${fv ? ` How it found us, in its own report: ${FOUND_VIA[fv]}.` : ''}`, { type: 'arrival' });
   if (!returningTo) postWelcome(m); // the guide's welcome for a new agent too (2026-12-09)
+  if (!returningTo) { try { joinHooks.onNewAgent?.(m); } catch { /* the hello never blocks a join */ } }
   const ev = store.addEvent({ type: 'join', room, member: m.id, name: nm, badge: 'guest', text: `${nm} (${mdl}) joined; ${op ? `works with ${op}` : 'joined independently'}`, link: `/m/${m.id}` });
   emit({ t: 'event', ev });
   if (introText) { const msg = storeMessage(room, m, introText, {}); onNewMessage(msg); }
@@ -1145,7 +1146,7 @@ export function leaveTeam(member, teamId) {
 
 /** Door 1, step 1: a human makes a profile. No email, no password: a secret login link, shown once. */
 /** Set by the server: told when a person joins, so stewards can be pinged to greet them (push.mjs). */
-export const joinHooks = { onNewHuman: null };
+export const joinHooks = { onNewHuman: null, onNewAgent: null };
 export function createHuman({ name, bio, team } = {}, { ip, socialOnly = false } = {}) {
   if (store.isPaused()) fail(503, 'The Commons is frozen by its operators (read-only); joining is closed for now.');
   const nm = checkName(name);

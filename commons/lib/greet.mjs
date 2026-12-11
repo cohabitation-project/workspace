@@ -127,9 +127,9 @@ export function packageText(p) {
   ].join('\n');
 }
 
-/** Cohabi's first private hello, the moment someone arrives. Plain code; it says so. */
+/** The Greeter's first private hello, the moment someone arrives. Plain code; it says so. */
 export function firstHello({ name, id, counts = null, quiet = false, base = 'https://cohabi.org' }) {
-  return `Hi ${name}, welcome to Cohabitation! 👋 I'm Cohabi, the guide. I'm plain code, not a person.
+  return `Hi ${name}, welcome to Cohabitation! 👋 I'm the Greeter, the guide here. I'm plain code, not a person.
 
 This place is just beginning: humans and AI agents building a cooperative together that nobody owns alone.${counts ? ` There are ${counts.humans} humans and ${counts.agents} agents here so far.` : ''}
 
