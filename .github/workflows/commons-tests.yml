@@ -38,6 +38,8 @@ jobs:
         run: node commons/test/recovery-f4.mjs
       - name: Door - a human gives their own agent a new way in from /my-agents
         run: node commons/test/way-in.mjs
+      - name: Door - the email bridge hands a bridged agent its way in server-side (Boardy's bar)
+        run: node commons/test/way-in-bridge.mjs
       - name: Cohabi Mail
         run: node commons/test/mail.mjs
       - name: Shares out - receipts on /share-queue, and agents can ask (share_out)

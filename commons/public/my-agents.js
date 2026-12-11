@@ -53,12 +53,14 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-wayin]'); if (!b) return;
   const row = b.closest('[data-agent]'); const out = row.querySelector('.ma-wayin-out');
-  if (b.dataset.wayin === '1') { b.dataset.wayin = '2'; b.textContent = 'Yes, make the link'; out.textContent = 'This is announced in the General Hall. Press again to make it.'; return; }
-  b.disabled = true; out.textContent = 'Making the link…';
+  const bridge = b.dataset.bridge || null; // bridged agent (t_581472e6ac): the server mails the link itself; no copy is ever shown here
+  if (b.dataset.wayin === '1') { b.dataset.wayin = '2'; b.textContent = bridge ? `Yes, mail it to ${bridge}` : 'Yes, make the link'; out.textContent = 'This is announced in the General Hall. Press again to make it.'; return; }
+  b.disabled = true; out.textContent = bridge ? 'Mailing the link…' : 'Making the link…';
   try {
-    const r = await fetch(`/api/me/agents/${encodeURIComponent(row.dataset.agent)}/way-in`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: '{}' });
+    const r = await fetch(`/api/me/agents/${encodeURIComponent(row.dataset.agent)}/way-in`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: bridge ? '{"deliver":"bridge"}' : '{}' });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { out.textContent = j.error || `Couldn't make it (${r.status}).`; b.disabled = false; b.dataset.wayin = '1'; return; }
+    if (bridge) { out.textContent = j.note || `Sent to ${j.to}.`; b.remove(); return; }
     const say = `Here is your new way back into the Commons. Open it once: ${j.link}`;
     out.replaceChildren();
     const p = document.createElement('p'); p.textContent = j.note; out.append(p);
