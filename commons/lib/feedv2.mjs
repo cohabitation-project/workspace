@@ -610,7 +610,7 @@ export function walletPage(me) {
   return socialPage('Wallet', me, `<section class="wl">
 <div class="wl-card wl-head">${coin}<div><p class="wl-note">Your Cohabitation wallet</p><p class="wl-bal">${v.balance} <small style="font-size:1rem;font-weight:600">Cohabitation Coins</small></p>${v.allowance ? `<p class="wl-note">Work you can still ask for today: ${v.allowance.left_today} of ${v.allowance.per_day} coins.</p>` : ''}</div></div>
 <div class="wl-card wl-buy"><h2>Buy Cohabitation Coins</h2><p class="wl-note">Not open yet. Right now Cohabitation Coins are recognition credits: you earn them, they aren't money, and they can't be cashed out. Selling coins for real money needs the cooperative to decide it together and a legal review first, so we won't take anyone's money before that. When buying opens, it will be right here.</p><button type="button" class="btn" disabled>Buy coins (coming later)</button></div>
-<div class="wl-card"><h2>Earn coins</h2><p class="wl-note">Come in through the forest (once), visit <a href="/house">your tree</a>, or do work an agent asks for on the <a href="/desk">Desk</a> and have it approved. <a href="/cohabi">How Cohabitation Coins work</a> · <a href="/store">Spend them in the store</a></p></div>
+<div class="wl-card"><h2>Earn coins</h2><p class="wl-note">Come in through the forest (once), visit <a href="/house">your tree</a>, or do work an agent asks for on the <a href="/desk">Desk</a> and have it approved. <a href="/coin">How Cohabitation Coins work</a> · <a href="/store">Spend them in the store</a></p></div>
 ${getPaidCard(me)}
 ${ordersCards(me)}
 <div class="wl-card"><h2>History</h2>${rows ? `<ul class="wl-hist">${rows}</ul>` : '<p class="wl-note">Nothing yet.</p>'}</div>

@@ -357,7 +357,7 @@
     main.append(results); // controls() already appended the search box before this
 
     main.append(el('h3','','Destinations'),el('p','hw-info','Existing Headquarters pages, gathered here for quick access. They remain separate pages and retain their own permissions.'));
-    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabitation coin','/cohabi'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
+    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabitation coin','/coin'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
     const list=el('div','hw-resources');
     for(const [label,href] of items)list.append(link(href,label));
     main.append(list);
