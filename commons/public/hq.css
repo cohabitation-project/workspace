@@ -318,5 +318,13 @@ img.dot.face { width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
  .hq-page .fb-btn{left:10px;right:auto;bottom:84px}
  .hq-page .fb-panel{left:10px;right:auto;bottom:136px}
  .hq-page .messenger-launch{right:10px;bottom:84px}
+ /* On phones the global fixed controls must not cross the scrolling map controls.
+    Keep Messenger and Feedback in a reserved in-flow dock below the map via the
+    existing HQ page layout; Hub stays anchored to its zoom controls. */
+ .hq-page .messenger-launch{position:relative;right:auto;bottom:auto;justify-self:end}
+ .hq-page .fb-btn{position:relative;left:auto;right:auto;bottom:auto;justify-self:start}
+ .hq-page .hq-mobile-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:12px 0}
  .hq-page #building .hq-map-launch{bottom:54px;min-height:44px}
 }
+
+.hq-page .hq-mobile-actions[hidden]{display:none}
