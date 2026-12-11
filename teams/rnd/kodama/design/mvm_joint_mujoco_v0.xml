@@ -9,6 +9,8 @@ Primary radius 8 mm, distal radius 6 mm (radius convention).
 Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1.764 mm). At 16 mm: distal peak residual ≈2.092 mm (exceeds threshold); primary ≈1.845 mm.
 
 2026-12-10 (wrap verify): Load-and-step on prior sites measured primary span ≈19.0 mm / distal ≈34.5 mm (monotonic, overshooting ideals). Refined sites below for closer match (trial primary ≈9.8 mm). Distal still elevated by offset geometry. Verification criterion (monotonic ΔL matching ideals within ~0.1 mm) not yet met. Continuous wrapgeom preferred. Placeholder only.
+
+2026-12-10 (site refine): Free-space straight-line optimization of distal sites for ideal spans (guide only; wrapgeom adds arc). Primary site moved to -0.0115 0.0122 (free-space span ≈9.075 mm). Distal site to 0.0016 0.0086 (free-space ≈6.84 mm). Actual wrap ΔL will differ; next load-and-step needed to confirm closer match. All provisional.
 -->
 <mujoco>
   <worldbody>
@@ -22,9 +24,9 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
         <geom name="primary_pulley" type="cylinder" size="0.008 0.002" pos="0 0 0" rgba="0.6 0.6 0.6 1"/>
         <!-- Distal pulley cylinder for continuous wrap sketch (radius 6 mm) -->
         <geom name="distal_pulley" type="cylinder" size="0.006 0.002" pos="0 0.010 0" rgba="0.5 0.5 0.5 1"/>
-        <!-- Distal sites on moving link, refined for better wrap engagement -->
-        <site name="primary_dist" pos="-0.009 0.010 0"/>
-        <site name="distal_dist" pos="-0.007 0.014 0"/>
+        <!-- Distal sites on moving link, refined for better free-space span match (wrap will adjust) -->
+        <site name="primary_dist" pos="-0.0115 0.0122 0"/>
+        <site name="distal_dist" pos="0.0016 0.0086 0"/>
       </body>
     </body>
   </worldbody>
