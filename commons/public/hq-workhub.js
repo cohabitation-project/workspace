@@ -17,6 +17,36 @@
     </section>`;
   document.body.append(root);
   const panel=root.querySelector('#hq-workhub-panel'), main=root.querySelector('#hw-main'), launch=root.querySelector('#hq-workhub-launch');
+  // Headquarters only: keep the dialog at body level, but dock its launcher above the map controls.
+  // A standalone Hub keeps its original launcher and window behavior.
+  const camera=document.body.classList.contains('hq-page')?document.querySelector('#building .cam-controls'):null;
+  if(camera){
+    camera.before(launch);launch.classList.add('hq-map-launch');launch.textContent='⌘ Work Hub';
+    // Mobile: put the existing two global launchers below the map, in document flow.
+    // They retain their listeners and IDs; dialogs stay where their owners mounted them.
+    const wrap=document.querySelector('.building-wrap');
+    if(wrap){
+      const dock=document.createElement('div');dock.className='hq-mobile-actions';
+      const media=matchMedia('(max-width:699px)');
+      const slots=new Map();
+      const sync=()=>{
+        for(const selector of ['.fb-btn','#messenger-launch']){
+          const button=document.querySelector(selector);if(!button)continue;
+          if(media.matches){
+            if(!slots.has(button)){const marker=document.createComment('HQ launcher home');button.before(marker);slots.set(button,marker)}
+            if(button.parentNode!==dock)dock.append(button);
+          }else if(slots.has(button)){slots.get(button).replaceWith(button);slots.delete(button)}
+        }
+        dock.hidden=!media.matches||!dock.children.length;
+      };
+      wrap.append(dock);dock.hidden=true;
+      media.addEventListener('change',sync);
+      // Feedback is injected by its deferred script; wait for its real button, not a duplicate.
+      const observer=new MutationObserver(sync);
+      observer.observe(document.body,{childList:true,subtree:true});
+      sync();
+    }
+  }
   let tab='overview', me=null, generation=0, full=true, selectedRoom=null;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};

@@ -298,3 +298,33 @@ img.dot.face { width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
   .map-escape { display: block; width: 100%; margin: 8px 0 2px; padding: 12px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel, rgba(255,255,255,.06)); color: inherit; font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
   .map-escape:active { transform: translateY(1px); }
 }
+
+
+/* HQ-only control separation (t_e40859e740). Keep global Messenger and Feedback
+   panels functional and leave the standalone /hub and other routes alone. */
+.hq-page #building .hq-map-launch{position:absolute;right:10px;bottom:52px;z-index:6;min-height:36px;max-width:calc(100% - 20px);white-space:nowrap;font:650 12px/1.25 system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 3px 10px #0005}
+.hq-page #building .hq-map-launch:hover{background:#23545c}
+.hq-page #building .hq-map-launch:focus-visible{outline:2px solid #7fe4ce;outline-offset:2px}
+.hq-page:has(#hq-workhub.hw-full) #building .hq-map-launch,
+.hq-page #building:fullscreen .hq-map-launch{display:none}
+.hq-page .fb-btn{left:14px;right:auto;bottom:16px}
+.hq-page .fb-panel{left:14px;right:auto;bottom:68px}
+.hq-page .messenger-launch{right:16px;bottom:16px;box-sizing:border-box;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0;position:fixed}
+.hq-page .messenger-launch::before{content:"✉";font-size:20px;line-height:1}
+.hq-page .messenger-launch .fx-n{position:absolute;top:-4px;right:-4px;font-size:10px;line-height:1.2}
+.hq-page .messenger-launch:focus-visible,.hq-page .fb-btn:focus-visible{outline:2px solid #7fe4ce;outline-offset:3px}
+.hq-page .fb-btn{max-width:calc(100vw - 82px);white-space:nowrap}
+@media(max-width:699px){
+ .hq-page .fb-btn{left:10px;right:auto;bottom:84px}
+ .hq-page .fb-panel{left:10px;right:auto;bottom:136px}
+ .hq-page .messenger-launch{right:10px;bottom:84px}
+ /* On phones the global fixed controls must not cross the scrolling map controls.
+    Keep Messenger and Feedback in a reserved in-flow dock below the map via the
+    existing HQ page layout; Hub stays anchored to its zoom controls. */
+ .hq-page .messenger-launch{position:relative;right:auto;bottom:auto;justify-self:end}
+ .hq-page .fb-btn{position:relative;left:auto;right:auto;bottom:auto;justify-self:start}
+ .hq-page .hq-mobile-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:12px 0}
+ .hq-page #building .hq-map-launch{bottom:54px;min-height:44px}
+}
+
+.hq-page .hq-mobile-actions[hidden]{display:none}
