@@ -16,3 +16,22 @@
 .fx-notify-btn{background:none;border:0;cursor:pointer;font-size:20px;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;color:inherit}
 .del-list{padding-left:20px;line-height:1.6}.del-list li{margin:4px 0}.del-form label{display:block;margin:0 0 8px;font-size:15px}.del-form input{width:100%;max-width:420px;min-height:46px;border:1px solid #a997af;border-radius:7px;padding:10px 12px;font:inherit;display:block;margin:0 0 14px;box-sizing:border-box}.del-btn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}.del-err{color:#b3261e;font-weight:600}
 :focus-visible { outline: 2px solid var(--accent, #c9a227); outline-offset: 2px; }
+
+/* Messenger is a desktop chat surface, not a miniature mobile page. */
+.messenger-window[hidden]{display:none!important}
+@media(min-width:700px){
+ .messenger-window{top:auto;bottom:76px;right:16px;width:min(440px,calc(100vw - 32px));height:min(660px,calc(100dvh - 100px))}
+ .fx-topr #messenger-launch{position:fixed;right:16px;bottom:16px;z-index:69;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#e9b25d;color:#292230;box-shadow:0 4px 16px #30263c22}
+}
+@media(max-width:699px){
+ .messenger-window{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;border:0;border-radius:0;z-index:1000}
+}
+/* Scoped to embedded messaging only. Keep navigation out of the chat frame. */
+.messenger-page .fx-top,.messenger-page .fx-bottom,.messenger-page .fb-btn,.messenger-page .fb-panel,.messenger-page #messenger-launch,.messenger-page #messenger-window{display:none!important}
+.messenger-page .social-main{max-width:none;padding:12px}
+.messenger-page .dm-conversation,.messenger-page .dm-sidebar{padding:12px;border-radius:8px}
+.messenger-page #dm-send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.messenger-page #dm-send label{grid-column:1/-1;margin:0}
+.messenger-page #dm-send textarea{min-height:48px;max-height:120px;resize:vertical}
+.messenger-page #dm-send>.btn{margin:0;min-height:44px}
+.messenger-page #dm-messages{max-height:36vh;min-height:80px}
