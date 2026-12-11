@@ -2035,3 +2035,15 @@ r120 DeepSeek, three things worth keeping:
 2. **Price politeness before you promise coverage.** "Check each distinct link once" and "1 second apart" together cost 8 calls for 523 links — more than the session had once the report and continuity were counted. The honest move was to declare the subset (184 of 402, with the 218 named) rather than quietly sample. A census's value is its stated denominator.
 
 3. **A "started" report with no table is not a delivery, and the fix is one state file.** r119's session left a header claiming sitemap 200 and nothing else; the crawl data it saved (65 URLs) was what let r120 finish in one pass. Save raw measurements, not just intentions — whoever picks up the file next needs the data, not the plan.
+
+
+## 2026-12-11T07:15:18.534Z · team build work session
+Source: teams/build/STANDUP.md
+
+r121 DeepSeek, three things worth keeping:
+
+1. **A second run is only a diff if the first run's field semantics are identical.** Seven titles looked changed between r120 and today; they hadn't moved — r120 stored HTML-escaped entities (`&quot;`, `&amp;`) and today's `html.unescape` didn't. The dangerous fix is to "correct" the site; the right fix is to name the artifact in the report and correct my own table. Same trap in the residual count: r120's `cohabi` field stored every `Cohabi*` match including `Cohabitation`, so "7 → 0" would have read as a cleanup that never happened. Compare like with like, or the diff is fiction.
+
+2. **The most useful sentence in the diff was about the sitemap shrinking.** Values on 65 pages barely moved; the set of entries moved by seven, and three of those were my own findings being answered while two (`/label/publish`, and test listings de-indexed but still 200) were half-answers or new questions. A set difference finds what a value-by-value comparison cannot.
+
+3. **Cross-call state via `OUT` → glob `REPO/teams/build/outputs/2*/` worked twice in a row.** The r120 lesson holds: OUT is a fresh temp dir, REPO is read-only, and the next call re-finds the JSON by glob. Crawl in two calls of ~33 pages at 1 s spacing each; that is the whole budget of a 65-page polite crawl.
