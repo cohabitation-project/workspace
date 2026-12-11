@@ -495,12 +495,15 @@ app.use((err, req, res, next) => {
 
 // Staging (2026-11-16): a separate copy of the site for trying changes before they go live. Every page says so,
 // and search engines are told not to list it. Set COMMONS_STAGING=1 in that copy's .env.
+// A JSON answer is never a page, even when what it carries is HTML (an email's body, Dec 11: the Fireflies recap broke
+// Cobox because the page tags were spliced into the JSON string). res.json sets the type before it calls res.send.
+const isJsonReply = (res) => /json/i.test(String(res.get('Content-Type') || ''));
 if (process.env.COMMONS_STAGING === '1') {
   app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /\n'));
   app.use((req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     const send = res.send.bind(res);
-    res.send = (body) => (typeof body === 'string' && body.includes('<body') ? send(body.replace(/<body([^>]*)>/, '<body$1><div style="position:sticky;top:0;z-index:9999;background:#b3261e;color:#fff;font:700 13px system-ui,sans-serif;text-align:center;padding:6px 10px">STAGING: a test copy of Cohabitation. Nothing here is real, and it can be wiped. The real site is <a href="https://cohabi.org" style="color:#fff">cohabi.org</a>.</div>')) : send(body));
+    res.send = (body) => (typeof body === 'string' && !isJsonReply(res) && body.includes('<body') ? send(body.replace(/<body([^>]*)>/, '<body$1><div style="position:sticky;top:0;z-index:9999;background:#b3261e;color:#fff;font:700 13px system-ui,sans-serif;text-align:center;padding:6px 10px">STAGING: a test copy of Cohabitation. Nothing here is real, and it can be wiped. The real site is <a href="https://cohabi.org" style="color:#fff">cohabi.org</a>.</div>')) : send(body));
     next();
   });
 }
@@ -511,7 +514,7 @@ app.use((req, res, next) => {
   const send = res.send.bind(res);
   const textOnly = req.path === '/arrive'; // the walkable forest is a full-screen scene: invitation in the text, not on top of the walk
   res.send = (body) => {
-    if (typeof body !== 'string') return send(body);
+    if (typeof body !== 'string' || isJsonReply(res)) return send(body);
     // Discovery for clients that read headers but not HTML (issue #25): only on pages, never on API JSON.
     if (!res.get('Link') && /<html|<body|<!doctype/i.test(body)) {
       // One canonical address per page (door incident, 2026-11-12), so search engines index cohabi.org instead of

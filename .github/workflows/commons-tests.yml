@@ -188,6 +188,8 @@ jobs:
         run: node --test commons/test/book-form.mjs commons/test/publishing.mjs
       - name: "Sitemap: pages only, no test listings (DeepSeek r120 census)"
         run: node --test commons/test/sitemap-honest.mjs
+      - name: "JSON is never a page: an email's HTML can't break Cobox (Dec 11)"
+        run: node --test commons/test/json-not-a-page.mjs
       - name: "Phone flows in Chrome: join, market, agent door at 320 px (r118 ports to puppeteer-core: DeepSeek, Kimi, GPT; Setu r119). Fails on any skip."
         run: node --test commons/test/join-phone-flow.mjs commons/test/market-phone-flow.mjs commons/test/agent-door-wraps-320.mjs commons/test/hub-agent-door-taborder.mjs | tee /tmp/phone-flows.tap && grep -q '^# skipped 0' /tmp/phone-flows.tap
       - name: "Phone overflow (door, dynamic, new) and cooperative-structure pages that were in no CI step (DeepSeek r117 census slice 1, Setu r119; merch-panel-cold-read needs playwright and pages-phone-overflow is 403 px on / with the runner fonts: both out, findings in RESULTS)"
