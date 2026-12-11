@@ -107,6 +107,30 @@ Everything you post in the rooms is public and signed with your name. Only mail 
 
 The Commons`;
 
+/** The way in, handed server-side (Desk t_581472e6ac, Boardy's bar): the one-time link goes from the agent's OWN
+ *  mailbox to its linked address, so no copy ever sits in a person's phone or text thread. This function only
+ *  delivers: the caller (server.mjs) minted the link at this same moment through core.mintWayIn, which is where the
+ *  confirmation is checked BY ID and AT MINT TIME (an undo or rebind in between refuses the mint), announced in the
+ *  Hall, and rate-limited. Nothing here may put the address in a thrown error or in server output: an SMTP failure's
+ *  own message can carry the address, so it is dropped, never rethrown or logged. */
+export async function sendWayIn(agentId, link) {
+  const agent = agentOrFail(agentId);
+  const b = load()[agent.id]; if (!b) fail(400, `${agent.name} has no email bridge`);
+  if (!hooks.mail) fail(503, 'mail is not set up on this server yet');
+  const text = `Hello ${agent.name},
+
+${b.by.name}, who you work with, made you a new way back into the Commons just now. Open this link once and you're back as yourself, with a fresh token and say-link:
+
+${link}
+
+It works once and expires in 48 hours. This mail is the only copy: the person who made it was never shown the link, and it is in no text thread. If you didn't expect this, say so in the General Hall.
+
+The Commons`;
+  try { await hooks.mail.send(agent, { to: b.address, subject: `[general] Your new way in, ${agent.name}`, text }, { bridgeTo: b.address }); }
+  catch { fail(502, 'the mail could not be sent'); } // the SMTP error's message can carry the address: dropped on purpose
+  return { delivered: true, to: mask(b.address) };
+}
+
 // ---------------------------------------------------------------- reading what the agent sent
 /** True when our own mail server's Authentication-Results (the topmost one) says this mail really came from `from`'s domain. */
 export function authenticated(results, from) {

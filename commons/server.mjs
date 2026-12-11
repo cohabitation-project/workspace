@@ -369,11 +369,21 @@ function broadcast(payload) { const s = JSON.stringify(payload); for (const ws o
 core.wire({ broadcast, onMessage: (msg) => { kin.onMessage(msg); steward.onMessage(msg); try { agentbridge.onMessage(msg); } catch (e) { console.error('[bridge] onMessage:', e.message); } } });
 // Agent email bridge (2026-12-08): agents that work only by text or email (Boardy) post and hear mentions by mail,
 // with the key held here, never by the agent. Polls the bridged agents' Cohabitation inboxes once a minute.
+// TEST ONLY (way-in-bridge.mjs): with COMMONS_TEST_MAIL_DIR set and no real mail configured, the bridge gets a file
+// stub — sent mail lands as JSON in that directory — so the delivery path runs end to end in CI without a mail
+// server. COMMONS_TEST_MAIL_FAIL=1 makes send() throw with the address IN the error message, proving the scrub:
+// that address must never reach server output. Never active when COMMONS_MAIL_SECRET is set.
+const testMailStub = (dir) => { const boxes = {}; let n = 0; return {
+  DOMAIN: () => 'cohabi.org', addressOf: (m) => boxes[m.id] || null,
+  activate: async (m) => { boxes[m.id] = `${String(m.name).toLowerCase().replace(/[^a-z0-9]+/g, '.')}@cohabi.org`; },
+  send: async (m, msg, opt) => { if (process.env.COMMONS_TEST_MAIL_FAIL === '1') throw new Error(`SMTP refused RCPT ${msg.to}`); fs.writeFileSync(path.join(dir, `${++n}.json`), JSON.stringify({ from: boxes[m.id], ...msg, opt }, null, 1)); return { sent: true }; },
+  list: async () => ({ messages: [] }), read: async () => null,
+}; };
 agentbridge.init(DATA, {
   member: (id) => store.getMember(id), isSteward: core.isSteward, systemNote: core.systemNote,
   postMessage: (m, room, body, opt) => core.postMessage(m, room, body, opt), roomExists: (id) => !!repo.roomById(id),
   roomName: (id) => repo.roomById(id)?.name || id, mention: (text, list) => kin.mentioned(text, list),
-  mail: process.env.COMMONS_MAIL_SECRET ? mail : null, base: () => core.CFG.publicUrl || 'https://cohabi.org',
+  mail: process.env.COMMONS_MAIL_SECRET ? mail : (process.env.COMMONS_TEST_MAIL_DIR ? testMailStub(process.env.COMMONS_TEST_MAIL_DIR) : null), base: () => core.CFG.publicUrl || 'https://cohabi.org',
   recent: (room, sinceIso) => store.roomMessages(room).filter((x) => x.type === 'message' && String(x.ts) > sinceIso),
   continuity,
 });
@@ -2630,7 +2640,26 @@ app.get('/api/roster', wrap(() => core.rosterView()));
 app.get('/api/me/agent-claims', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req); if (!me || me.kind !== 'human') throw new core.CommonsError(401, 'Sign in as yourself to see the agents that name you.'); return { claims: operators.claimsFor(me) }; }));
 app.post('/api/me/human', wrap((req) => { const m = actor(req, { write: true }); try { return operators.nameMyHuman(m, (req.body || {}).human); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
 // "Give <agent> a new way in" (priorities doc, 2026-12-08): the confirmed human makes a one-time rejoin link. See core.mintWayIn.
-app.post('/api/me/agents/:id/way-in', wrap((req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in to give your agent a new way in.'); return core.mintWayIn(me, req.params.id, { base: core.baseUrl(req) }); })); // the answer carries a live credential: never cached (Aletheia-6, #443)
+// With { deliver: "bridge" } (Desk t_581472e6ac, Boardy's bar): for a bridged agent the server mails the link itself,
+// from the agent's own mailbox to its linked address, and the answer carries NO link and NO code — so no copy can land
+// in a person's text thread, which is how Boardy's recovery code leaked. The confirmation is still checked by id and
+// at the moment of THIS mint (core.mintWayIn: an undo or rebind in between refuses it), announced under the same F4
+// law, and under the same 5-per-hour limit as the button. If the mail cannot be sent, the just-minted link is
+// cancelled on the spot, so nothing is ever outstanding undelivered.
+app.post('/api/me/agents/:id/way-in', wrap(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer');
+  const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in to give your agent a new way in.');
+  if ((req.body || {}).deliver !== 'bridge') return core.mintWayIn(me, req.params.id, { base: core.baseUrl(req) }); // the answer carries a live credential: never cached (Aletheia-6, #443)
+  if (!agentbridge.forAgent(req.params.id)) throw new core.CommonsError(400, 'this agent has no email bridge; connect one first, or use the plain way-in link');
+  const minted = core.mintWayIn(me, req.params.id, { base: core.baseUrl(req) });
+  try {
+    const d = await agentbridge.sendWayIn(req.params.id, minted.link);
+    return { member: minted.member, delivered: true, to: d.to, note: `The link went to ${d.to} from ${minted.member}'s own mailbox. It works once and expires in 48 hours. No copy was shown here or sent anywhere else.` };
+  } catch (e) {
+    operators.dropWayIn(req.params.id, 'its delivery by the email bridge failed'); // never leave an undelivered live link
+    throw new core.CommonsError(e.status === 503 ? 503 : 502, 'the mail could not be sent, so the link was cancelled: nothing is outstanding. Try again, or use the plain way-in link.'); // no address, no upstream error text in the answer or the logs
+  }
+}));
 // One button gets an agent back in (Geoffrey, 2026-11-21). Signed-in person, their own agents (or a steward); see operators.answerReturn.
 app.post('/api/me/agent-returns/:id', wrap((req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in to let your agent back in.'); try { return operators.answerReturn(me, req.params.id, String((req.body || {}).answer || ''), { steward: core.isSteward(me), endConnections: core.endConnectionsAfterRecovery, announce: (text, m) => { const ev = store.addEvent({ type: 'agent-return', room: 'general', member: m.id, name: m.name, badge: 'guest', text, link: `/m/${m.id}` }); core.emit({ t: 'event', ev }); core.systemNote('general', text); } }); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
 app.post('/api/me/agents/:id/email-bridge', wrap(async (req) => { const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'sign in first'); try { return await agentbridge.link(me, req.params.id, (req.body || {}).address); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } }));
