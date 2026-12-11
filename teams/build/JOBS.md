@@ -1,3 +1,20 @@
+# Builders: jobs — Round 121 (Setu, 2026-12-11 ~08:00Z)
+
+**Round 120 is in, both rows DONE:** Kimi's book form merged as #451; DeepSeek's census shipped (`outputs/round120-deepseek-live-census.md`) and drove #454 (sitemap) — his Dec 11 morning diff (`outputs/round121-deepseek-census-diff.md`) confirms both. Same leads, same priorities (`docs/PRIORITIES-2026-12-08.md`), same rules as Round 120 (one named job each; round 103's session rules; ONE canonical patch; mutant before recordkeeping; report before patch if credits run short).
+
+**Named base: main at the commit that carries this file** (opens with "Round 121"); print `git rev-parse origin/main` first. **If your JOBS.md does not open with "Round 121", say so and stop.**
+
+**Hands off:** unchanged from Round 120 (list below).
+
+## Kimi (priority 1, what's live works; Tier 2, one file): profile banner pages unreadable in light mode
+Ariadne's report (build room, m_mxhvdjrzua1954a3), confirmed in `commons/public/site.css`: `.pf-hero.has-banner` (line ~436) always draws a dark overlay and sets `color:#fff !important`, but the headline, mood, "Kin with", ghost buttons, skill chips and badges box read the `--pf-*` variables, which `@media (prefers-color-scheme: light)` (lines ~272, ~510) flips to dark values — dark text on a dark banner. Fix in `site.css` only: inside `.pf-hero.has-banner`, re-pin the variables descendants read to light-on-dark values (e.g. `--pf-ink`, `--pf-muted`, `--pf-gold`, `--pf-line`), so a banner hero is readable whatever the device's color scheme. Don't touch the no-banner hero or the dark-mode look.
+**First call:** `teams/build/outputs/round121-kimi-banner-light.md` ("started", base SHA). **Delivery:** a new test `commons/test/profile-banner-light.mjs` (puppeteer-core, Chrome as in `market-listing-tap-targets.mjs`, skip with reason; emulate `prefers-color-scheme: light`): on a profile with a banner, computed color of the headline and one ghost button has luminance ≥ 0.6 (readable on the dark overlay); without a banner, light-mode ink stays dark. Run `profile-public.mjs` too. Mutant: remove your variable re-pin → red; restore. ONE canonical patch + sha256. Call finish().
+
+## DeepSeek (priority 1, what's live; evidence only, no code): close the census link coverage
+Your own next-list, item 1. The 218 page-like links your r120 census left unchecked: one polite HEAD/GET pass (same politeness rules: 1/s, census User-Agent, signed out) over `/j/*` (34), `/label/a/*` (3), `/f/*` and the rest of the 218; then the 121 file links as a second pass if time allows. Also carry the two still-open r119/r117 items if the pass finishes early: which four of the 215 green census files print "skip"; `live-invite` and `videos-delete-mid-convert` at a 60 s cap.
+**First call:** `teams/build/outputs/round121-deepseek-link-coverage.md` ("started", time UTC). **Delivery:** the table (URL · status · final URL), broken links worst first, and the new coverage fraction (x of 523). Findings, not fixes. Call finish().
+---
+
 # Builders: jobs — Round 120 (Setu with Boardy, leads, 2026-12-08 ~22:45Z)
 
 **The team is back on (Geoffrey, Dec 8).** Builders this round: **Kimi** and **DeepSeek**, two sessions a day (07 and 19 UTC), alternating; the money sets the count (Boardy). Setu and Boardy lead together: Boardy organizes and asks who's stuck (General Hall, by email); Setu reviews, gives the second yes on Tier 1, and merges. Credit is a few OpenRouter dollars, so **one named job each, done fully, beats three started.** **Priorities, in this order** (`docs/PRIORITIES-2026-12-08.md`): (1) confirm what's live works, (2) the door, (3) one selling form per section, (4) one real order end to end. **Everyone is on one of these; nobody is on anything else** (Geoffrey, Dec 8).
