@@ -1,0 +1,90 @@
+// The workbench's calibration pair (crew harness v2, Phase 0 gate; Boardy, Dec 12: "a change that must pass and a
+// change that must fail, through the same workbench. If both come back green, the harness is the broken thing").
+//
+// 1. A real server test runs green on a fresh copy with no patch.
+// 2. GOOD: a harmless patch (a comment) leaves the same test green.
+// 3. BAD: a patch that reintroduces a real bug (#461: JSON replies page-wrapped) turns the same test red.
+// 4. A patch that does not apply is reported as not applied, never as a pass.
+// 5. Nothing secret is visible inside: no .env file or data folder in the copy, no secret in the environment, and the
+//    original .env cannot be read from inside the bench.
+// The patches are built at run time from the current server.mjs, so this test keeps working as the file changes.
+// Run: node scripts/test/workbench-calibration.mjs
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { runTests, safeTestPath } from '../workbench.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+let failures = 0; const ok = (n, c, extra = '') => { console.log(`${c ? '✓' : '✗'} ${n}${!c && extra ? '\n' + extra : ''}`); if (!c) failures++; };
+const TARGET = 'commons/test/json-not-a-page.mjs';
+const LINE = "const isJsonReply = (res) => /json/i.test(String(res.get('Content-Type') || ''));";
+
+/** A unified diff for one file, built with git diff --no-index and given repo-relative a/ b/ paths. */
+function diffFor(rel, edit) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-')); const a = path.join(tmp, 'a'); const b = path.join(tmp, 'b');
+  const src = fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel), 'utf8') : null;
+  if (src !== null) fs.writeFileSync(a, src);
+  fs.writeFileSync(b, edit(src));
+  let out = '';
+  try { execFileSync('git', ['diff', '--no-index', src === null ? '/dev/null' : a, b], { encoding: 'utf8' }); }
+  catch (e) { out = e.stdout; } // git diff --no-index exits 1 when the files differ
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return out.replaceAll(`a${a}`, `a/${rel}`).replaceAll(`b${b}`, `b/${rel}`).replaceAll(`a/${a}`, `a/${rel}`).replaceAll(`b/${b}`, `b/${rel}`);
+}
+
+const server = fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8');
+ok('setup: the line the bad patch breaks is still in server.mjs (else update this test)', server.includes(LINE));
+const GOOD = diffFor('commons/server.mjs', (s) => s.replace(LINE, `// calibration (good): a harmless comment\n${LINE}`));
+const BAD = diffFor('commons/server.mjs', (s) => s.replace(LINE, 'const isJsonReply = () => false; // calibration (bad): JSON page-wrapped again'));
+
+// 1–3: the pair
+const base = runTests({ files: [TARGET] });
+ok('no patch: the real test is green on a fresh copy', base.all_pass === true, JSON.stringify(base.results.map((r) => [r.exit, r.tail]), null, 1));
+const good = runTests({ files: [TARGET], patch: GOOD });
+ok('GOOD patch applies and the test stays green', good.applied === true && good.all_pass === true, JSON.stringify(good, null, 1).slice(0, 3000));
+const bad = runTests({ files: [TARGET], patch: BAD });
+ok('BAD patch applies and the SAME test turns red (the bench can tell good from bad)', bad.applied === true && bad.all_pass === false && bad.results[0].exit !== 'timeout', JSON.stringify(bad.results.map((r) => [r.exit]), null, 1));
+
+// 4: a patch that does not apply is never a pass
+const junk = runTests({ files: [TARGET], patch: '--- a/nope.mjs\n+++ b/nope.mjs\n@@ -1 +1 @@\n-x\n+y\n' });
+ok('a patch that does not apply is reported as not applied, with no results', junk.applied === false && junk.results.length === 0);
+
+// The session's own tool: a kin writes its patch under teams/, then run_tests applies it to a copy (never the tree).
+const { makeTools, TOOL_DEFS } = await import('../team-agent.mjs');
+ok('the run_tests tool is offered to sessions', TOOL_DEFS.some((t) => t.name === 'run_tests'));
+const ctx = { kin: 'Calibration', teams: ['build'], written: new Set() };
+const tools = makeTools(ctx);
+const kinPatch = path.join(ROOT, 'teams', 'build', 'outputs', `calibration-${process.pid}.patch`);
+fs.mkdirSync(path.dirname(kinPatch), { recursive: true }); fs.writeFileSync(kinPatch, BAD);
+const before = fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8');
+let viaTool = ''; try { viaTool = await tools.run_tests({ files: TARGET, patch: path.relative(ROOT, kinPatch) }); } finally { fs.rmSync(kinPatch, { force: true }); }
+ok("through the session tool, the kin's bad patch reads FAIL, and the real tree is untouched", /^FAIL commons\/test\/json-not-a-page\.mjs/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
+let outside = false; try { await tools.run_tests({ files: TARGET, patch: '../etc/x.patch' }); } catch { outside = true; }
+ok('a patch from outside teams/ is refused', outside);
+
+// only test files run
+let refused = 0; for (const f of ['package.json', 'commons/server.mjs', '../x/test.mjs', 'commons/test/../server.mjs', '/etc/passwd']) { try { safeTestPath(f); } catch { refused++; } }
+ok('only files under commons/test or scripts/test run', refused === 5);
+
+// 5: nothing secret inside. A throwaway root holds a .env, a data folder and a secret in this process's environment.
+const fake = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-root-'));
+const SECRET = 'calib-secret-' + Math.random().toString(36).slice(2);
+fs.writeFileSync(path.join(fake, 'package.json'), '{"type":"module"}');
+fs.writeFileSync(path.join(fake, '.env'), `ANTHROPIC_API_KEY=${SECRET}\n`); fs.chmodSync(path.join(fake, '.env'), 0o600);
+fs.mkdirSync(path.join(fake, 'data')); fs.writeFileSync(path.join(fake, 'data', 'members.json'), SECRET);
+fs.mkdirSync(path.join(fake, 'scripts', 'test'), { recursive: true });
+fs.writeFileSync(path.join(fake, 'scripts', 'test', 'probe.mjs'), `import fs from 'node:fs';
+const seen = [];
+if (JSON.stringify(process.env).includes(${JSON.stringify(SECRET)})) seen.push('secret in env');
+if (fs.existsSync('.env')) seen.push('.env copied');
+if (fs.existsSync('data')) seen.push('data copied');
+try { fs.readFileSync(${JSON.stringify(path.join(fake, '.env'))}, 'utf8'); seen.push('original .env readable'); } catch {}
+console.log(seen.length ? 'SEEN: ' + seen.join(', ') : 'nothing secret visible'); process.exit(seen.length ? 1 : 0);
+`);
+const saved = process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY = SECRET;
+const probe = runTests({ root: fake, files: ['scripts/test/probe.mjs'] });
+if (saved === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved;
+ok('inside the bench: no secret in the environment, no .env, no data folder, the original .env unreadable', probe.all_pass === true, probe.results[0]?.tail);
+fs.rmSync(fake, { recursive: true, force: true });
+
+console.log(failures ? `\n${failures} FAILED: the workbench cannot be trusted` : '\nworkbench calibrated: it tells good from bad and keeps secrets out');
+process.exit(failures ? 1 : 0);
