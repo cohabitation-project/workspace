@@ -57,9 +57,11 @@ const fail = (status, msg) => { throw new DeskError(status, msg); };
 const who = (m) => ({ id: m.id, name: m.name });
 
 /** Record how an attempt ended without a hand-in, and put the item back on the queue (or with a lead after two
- *  hand-backs). The record keeps both accounts when they differ (Boardy): the seat's own reason and the harness's. */
+ *  hand-backs). The record keeps both accounts when they differ (Boardy): the seat's own reason and the harness's.
+ *  Only the harness's evidence takes an attempt off the seat's record: a seat that says "could not run" on its own word
+ *  keeps that reason, and the attempt still counts (found Dec 12 while gathering #470's evidence). */
 function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', recorded_by, harness = null }) {
-  const a = { at: now(), by: by ? { id: by.id, name: by.name } : null, outcome, reason, detail: clean(detail, 600), evidence: clean(evidence, 600), recorded_by, on_nobodys_record: ON_NOBODYS_RECORD.includes(reason), ...(harness ? { harness } : {}) };
+  const a = { at: now(), by: by ? { id: by.id, name: by.name } : null, outcome, reason, detail: clean(detail, 600), evidence: clean(evidence, 600), recorded_by, on_nobodys_record: recorded_by === 'harness' && ON_NOBODYS_RECORD.includes(reason), ...(harness ? { harness } : {}) };
   t.attempts = [...(t.attempts || []), a];
   t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
