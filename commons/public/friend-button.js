@@ -21,7 +21,9 @@ if (box) {
   const refresh = () => call(`/api/friends/status?member=${encodeURIComponent(id)}`).then(show).catch(() => { slot.innerHTML = ''; });
   box.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-add')) { slot.innerHTML = chooser('add', '1'); return; }
+    // The label buttons carry data-add too, so only the bare "Add friend" opens the chooser (Geoffrey, Dec 11: on a
+    // profile, picking a label just redrew the chooser and nothing was ever sent).
+    if (b.hasAttribute('data-add') && !b.dataset.label) { slot.innerHTML = chooser('add', '1'); return; }
     if (b.dataset.accept && !b.dataset.label) { slot.innerHTML = chooser('accept', b.dataset.accept, asked); return; }
     b.disabled = true;
     try {
