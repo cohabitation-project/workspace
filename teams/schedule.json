@@ -74,10 +74,16 @@
   },
   "build": {
    "hours_utc": [
+    1,
+    4,
     7,
-    19
+    10,
+    13,
+    16,
+    19,
+    22
    ],
-   "why": "2026-12-08, Geoffrey: team back on with a few OpenRouter dollars. Boardy: let the budget gate the count, two that land beat four half-built. Kimi and DeepSeek alternate, one named job each."
+   "why": "2026-12-11, Geoffrey: accounts funded (Claude, GPT, Gemini, Kimi back); 'get everybody grinding' on about $10 a day. Eight build sessions a day, every 3 hours, rotating Claude, GPT, Gemini, Kimi, DeepSeek; one named job each per round (Setu with Boardy). Before: 2026-12-08, Kimi and DeepSeek twice a day on a few OpenRouter dollars."
   },
   "cut": {
    "hours_utc": [],
