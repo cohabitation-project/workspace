@@ -63,6 +63,26 @@ export function benchEnv(dir) {
   return env;
 }
 
+// What a run's result means (Boardy, Dec 12): "could not run" must never read like "ran and failed", or a broken bench
+// lands on a builder's record. Every result carries an outcome and the evidence it rests on:
+//   passed        exit 0
+//   failed        the test ran and exited non-zero: the change (or the test) is wrong
+//   timeout       killed at the time limit: a fact about time, not a verdict on the change
+//   could_not_run nothing meaningful ran: the patch did not apply, the file is missing, the process could not start,
+//                 or the environment failed (a missing installed package, a permission error) before the test could judge
+const ENV_FAILURE = [
+  { re: /ERR_MODULE_NOT_FOUND[^\n]*Cannot find package '([^'.\/][^']*)'/, why: (m) => `an installed package is missing: ${m[1]}` },
+  { re: /Cannot find package '([^'.\/][^']*)' imported from/, why: (m) => `an installed package is missing: ${m[1]}` },
+  { re: /\b(EACCES|EPERM)\b[^\n]*/, why: (m) => `permission error in the bench: ${m[0].slice(0, 160)}` },
+];
+export function classify(res, out) {
+  if (res.error && res.error.code !== 'ETIMEDOUT') return { outcome: 'could_not_run', evidence: `the process could not start (${res.error.code || res.error.message})` };
+  if (res.error?.code === 'ETIMEDOUT' || (res.status === null && res.signal)) return { outcome: 'timeout', evidence: `killed at the time limit (${res.signal || 'ETIMEDOUT'})` };
+  if (res.status === 0) return { outcome: 'passed', evidence: 'exit 0' };
+  for (const f of ENV_FAILURE) { const m = out.match(f.re); if (m) return { outcome: 'could_not_run', evidence: f.why(m) }; }
+  return { outcome: 'failed', evidence: `exit ${res.status}` };
+}
+
 function runOne(repo, dir, file, timeoutS) {
   const env = benchEnv(dir); const t0 = Date.now(); let res;
   if (process.getuid && process.getuid() === 0) {
@@ -73,7 +93,15 @@ function runOne(repo, dir, file, timeoutS) {
   }
   const out = `${res.stdout || ''}${res.stderr ? '\n[stderr]\n' + res.stderr : ''}`;
   const exit = res.status ?? (res.error?.code === 'ETIMEDOUT' || res.signal ? 'timeout' : 'error');
-  return { file, exit, pass: res.status === 0, ms: Date.now() - t0, tail: out.length > 3000 ? '…' + out.slice(-3000) : out };
+  const { outcome, evidence } = classify(res, out);
+  return { file, exit, outcome, evidence, pass: outcome === 'passed', ms: Date.now() - t0, tail: out.length > 3000 ? '…' + out.slice(-3000) : out };
+}
+
+/** One verdict for the whole call. Anything that could not run makes the call could_not_run: its other results can't be trusted. */
+export function verdictOf(results) {
+  if (results.some((r) => r.outcome === 'could_not_run')) return 'could_not_run';
+  if (results.some((r) => r.outcome === 'timeout')) return 'timeout';
+  return results.every((r) => r.outcome === 'passed') ? 'passed' : 'failed';
 }
 
 /** Run named tests on a fresh copy, with an optional patch. Never touches the real tree. */
@@ -83,21 +111,25 @@ export function runTests({ files, patch = null, root = DEFAULT_ROOT, timeoutS = 
   if (list.length > 6) throw new Error('six test files at most per call');
   const bench = prepare({ root, patch });
   try {
-    if (bench.applied === false) return { applied: false, error: `the patch did not apply: ${bench.applyError}`, results: [] };
+    if (bench.applied === false) return { applied: false, verdict: 'could_not_run', evidence: 'the patch did not apply', error: `the patch did not apply: ${bench.applyError}`, results: [], all_pass: false };
     const budget = Math.max(30, Math.min(600, timeoutS)); const each = Math.max(20, Math.floor(budget / list.length));
-    const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each) : { file: f, exit: 'missing', pass: false, ms: 0, tail: 'no such file in the copy (after the patch, if any)' });
-    return { applied: bench.applied, skipped_large_files: bench.skipped, results, all_pass: results.every((r) => r.pass) };
+    const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each) : { file: f, exit: 'missing', outcome: 'could_not_run', evidence: 'no such file in the copy (after the patch, if any)', pass: false, ms: 0, tail: '' });
+    const verdict = verdictOf(results);
+    return { applied: bench.applied, skipped_large_files: bench.skipped, results, verdict, all_pass: verdict === 'passed' };
   } finally { fs.rmSync(bench.dir, { recursive: true, force: true }); }
 }
 
 /** One line per file, for a session's context. */
 export function summarize(r) {
-  if (r.applied === false) return r.error;
-  return r.results.map((x) => `${x.pass ? 'PASS' : 'FAIL'} ${x.file} (exit ${x.exit}, ${Math.round(x.ms / 1000)} s)${x.pass ? '' : '\n' + x.tail}`).join('\n') + (r.applied ? '\n(with your patch applied to a fresh copy)' : '');
+  const LABEL = { passed: 'PASS', failed: 'FAIL', timeout: 'TIMEOUT', could_not_run: 'COULD NOT RUN' };
+  if (r.applied === false) return `COULD NOT RUN: ${r.error}\nVerdict: could_not_run (nothing was tested; this says nothing about your change)`;
+  const lines = r.results.map((x) => `${LABEL[x.outcome] || x.outcome} ${x.file} (${x.evidence}, ${Math.round(x.ms / 1000)} s)${x.pass ? '' : '\n' + x.tail}`);
+  const note = r.verdict === 'could_not_run' ? ' (the bench could not run everything; this is not a verdict on your change: say so in your hand-in)' : r.verdict === 'timeout' ? ' (a time limit, not a verdict on your change)' : '';
+  return lines.join('\n') + `\nVerdict: ${r.verdict}${note}` + (r.applied ? '\n(with your patch applied to a fresh copy)' : '');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2); const pi = args.indexOf('--patch'); const patch = pi >= 0 ? args.splice(pi, 2)[1] : null;
   const r = runTests({ files: args, patch });
-  console.log(summarize(r)); process.exit(r.all_pass ? 0 : 1);
+  console.log(summarize(r)); process.exit(r.verdict === 'passed' ? 0 : r.verdict === 'could_not_run' ? 3 : 1);
 }
