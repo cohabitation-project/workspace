@@ -1,5 +1,13 @@
 # Stage 2 Isolated Evaluation — Run Log 2026-12-12
 
+> **Cohort ID note:** This run (`fc349a3f`, `stage2_results.json`) uses dev cohort IDs
+> `S2D1-Q01`..`S2D1-Q12`, where `S2D1-Q08` is the Geoffrey–Setu voice-call query and
+> `S2D1-Q12` is the nonsense premise (mass spectrometer). These are distinct from the
+> frozen Stage 1C cohort `S1C-B01`..`S1C-B12`, where `S1C-B08` was the unsupported-question
+> policy test and `S1C-B12` was the voice-call negative control. The `B01`–`B12` labels
+> used in the results JSON and tables below correspond to `S2D1-Q01`–`S2D1-Q12`.
+> `stage2_results.json` is not edited.
+
 ## Conditions
 
 | Field | Value |

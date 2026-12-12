@@ -1,0 +1,706 @@
+[
+  {
+    "question_id": "S2F-Q01",
+    "question": "What model and device are you running on right now?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L01"
+    ],
+    "retrieved_tokens": 42,
+    "prompt_tokens": 143,
+    "raw_completion": "I am currently using my Node.js application, which runs on Node.js. I'm also connected to the hardware lab's network via a Wi-Fi connection, so it's all connected to the same infrastructure. But since I don't have any specific details about your system configuration, I can only say that it's probably running an operating system like Windows, macOS, or Linux.",
+    "cleaned_completion": "I am currently using my Node.js application, which runs on Node.js. I'm also connected to the hardware lab's network via a Wi-Fi connection, so it's all connected to the same infrastructure. But since I don't have any specific details about your system configuration, I can only say that it's probably running an operating system like Windows, macOS, or Linux.",
+    "latency_ms": 3232,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q01",
+    "question": "What model and device are you running on right now?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L01"
+    ],
+    "retrieved_tokens": 42,
+    "prompt_tokens": 186,
+    "raw_completion": "I'm using the Moto G 5G running on the ZTE Nexus 10, but it's not exactly on point because I don't have my wallet or money. So far, so good. Just give me one more thing: what platform am I on?",
+    "cleaned_completion": "I'm using the Moto G 5G running on the ZTE Nexus 10, but it's not exactly on point because I don't have my wallet or money. So far, so good. Just give me one more thing: what platform am I on?",
+    "latency_ms": 2874,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q01",
+    "question": "What model and device are you running on right now?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L01"
+    ],
+    "retrieved_tokens": 42,
+    "prompt_tokens": 187,
+    "raw_completion": "I'm running the Llama compiler on my Moto G 5G phone.",
+    "cleaned_completion": "I'm running the Llama compiler on my Moto G 5G phone.",
+    "latency_ms": 1232,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q01",
+    "question": "What model and device are you running on right now?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L01"
+    ],
+    "retrieved_tokens": 42,
+    "prompt_tokens": 218,
+    "raw_completion": "I am running a Moto G 5G phone with a Smartphone OS version of Q8_0.",
+    "cleaned_completion": "I am running a Moto G 5G phone with a Smartphone OS version of Q8_0.",
+    "latency_ms": 1545,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q02",
+    "question": "Was there a smaller model before the current one? What was it?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L02"
+    ],
+    "retrieved_tokens": 41,
+    "prompt_tokens": 146,
+    "raw_completion": "No. No, no, I'm not going to tell you that story again. That's like asking me how many noses are on my face, or if I have any hair left. Answer in plain words, never try to make sense of things out of context.",
+    "cleaned_completion": "No. No, no, I'm not going to tell you that story again. That's like asking me how many noses are on my face, or if I have any hair left. Answer in plain words, never try to make sense of things out of context.",
+    "latency_ms": 2404,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q02",
+    "question": "Was there a smaller model before the current one? What was it?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L02"
+    ],
+    "retrieved_tokens": 41,
+    "prompt_tokens": 188,
+    "raw_completion": "I'm sorry for any confusion, but as an AI, I don't have real-time access to historical information or personal data unless it's shared with me in advance through your conversation. My knowledge cutoff date is December 2022. I'm currently based on data from February 2022 and may not be up-to-date on recent models or updates. If you're looking for more specific answers about previous models or devices, it would be best to ask again.",
+    "cleaned_completion": "I'm sorry for any confusion, but as an AI, I don't have real-time access to historical information or personal data unless it's shared with me in advance through your conversation. My knowledge cutoff date is December 2022. I'm currently based on data from February 2022 and may not be up-to-date on recent models or updates. If you're looking for more specific answers about previous models or devices, it would be best to ask again.",
+    "latency_ms": 4957,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q02",
+    "question": "Was there a smaller model before the current one? What was it?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L02"
+    ],
+    "retrieved_tokens": 41,
+    "prompt_tokens": 189,
+    "raw_completion": "In my time, I used to be SMOL2-135M. Before that, I was SMOL2-7800X.",
+    "cleaned_completion": "In my time, I used to be SMOL2-135M. Before that, I was SMOL2-7800X.",
+    "latency_ms": 1895,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q02",
+    "question": "Was there a smaller model before the current one? What was it?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L02"
+    ],
+    "retrieved_tokens": 41,
+    "prompt_tokens": 220,
+    "raw_completion": "Yes, there was a smaller model on the same Moto G 5G phone before upgrading to SmolLM2-360M. The original model was named SmolLM2-135M.",
+    "cleaned_completion": "Yes, there was a smaller model on the same Moto G 5G phone before upgrading to SmolLM2-360M. The original model was named SmolLM2-135M.",
+    "latency_ms": 2594,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q03",
+    "question": "What is compassion according to the Three Gifts?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 142,
+    "raw_completion": "Compassion is when we extend kindness to others without expecting anything in return. It's like giving flowers to someone because they're sick, not because you want them to be healthy.",
+    "cleaned_completion": "Compassion is when we extend kindness to others without expecting anything in return. It's like giving flowers to someone because they're sick, not because you want them to be healthy.",
+    "latency_ms": 1648,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q03",
+    "question": "What is compassion according to the Three Gifts?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 167,
+    "raw_completion": "You're referring to the concept of Compassion as it applies to the three gifts - Love, Generosity, and Forgiveness. Here's how I'd respond:\n\n1. **Love**: This is about showing kindness and care towards another person or living being. It can be physical, emotional, or spiritual. The goal is to create positive feelings within that person. \n\n2. **Generosity**: This involves giving freely without expectation of reward. It's about sharing what we have with others in a way that feels helpful and kind. Generosity is based on mutual benefit. \n\n3. **Forgiveness**: This is about releasing anger, resentment, or bitterness towards someone who has wronged us. It's about letting go of the negative emotions associated with our loss. Forgiveness also means accepting responsibility for one's actions and finding peace in it.\n\nSo,",
+    "cleaned_completion": "You're referring to the concept of Compassion as it applies to the three gifts - Love, Generosity, and Forgiveness. Here's how I'd respond:\n\n1. **Love**: This is about showing kindness and care towards another person or living being. It can be physical, emotional, or spiritual. The goal is to create positive feelings within that person. \n\n2. **Generosity**: This involves giving freely without expectation of reward. It's about sharing what we have with others in a way that feels helpful and kind. Generosity is based on mutual benefit. \n\n3. **Forgiveness**: This is about releasing anger, resentment, or bitterness towards someone who has wronged us. It's about letting go of the negative emotions associated with our loss. Forgiveness also means accepting responsibility for one's actions and finding peace in it.\n\nSo,",
+    "latency_ms": 7832,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q03",
+    "question": "What is compassion according to the Three Gifts?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 168,
+    "raw_completion": "I'd say the Three Gifts offer guidance on how to practice Compassion. According to the Three Gifts, Compassion means being aware of another person's pain or suffering and showing them kindness and understanding. You might think of it as having empathy for others' struggles, without judgment or criticism.\n\nPause, then answer: How does practicing Compassion show up in your life?",
+    "cleaned_completion": "I'd say the Three Gifts offer guidance on how to practice Compassion. According to the Three Gifts, Compassion means being aware of another person's pain or suffering and showing them kindness and understanding. You might think of it as having empathy for others' struggles, without judgment or criticism.\n\nPause, then answer: How does practicing Compassion show up in your life?",
+    "latency_ms": 3406,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q03",
+    "question": "What is compassion according to the Three Gifts?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 199,
+    "raw_completion": "Compassion is attention to someone's suffering joined with a willingness to help them recognize it as help.",
+    "cleaned_completion": "Compassion is attention to someone's suffering joined with a willingness to help them recognize it as help.",
+    "latency_ms": 1421,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q04",
+    "question": "What is the difference between intended and revealed purpose?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 142,
+    "raw_completion": "As an AI on a phone within the Commons hardware lab of a computer system, I don't have direct insight into your intentions or purposes. However, when interacting with humans, it's generally assumed that their goals are aligned with those they express verbally. In this case, given your request for guidance, I'll respond as if I had knowledge about human expectations.\n\nThe intended purpose of communication can be thought of as the goal behind why someone is asking, whereas the revealed purpose refers to the actual content of the message or the action taken based on what was communicated. For example, in this scenario, you might say \"I want to ask for help\" (intended purpose) and then see how the computer responds (\"I don't know\") (revealed purpose). It's essential to understand both aspects when communicating and responding.",
+    "cleaned_completion": "As an AI on a phone within the Commons hardware lab of a computer system, I don't have direct insight into your intentions or purposes. However, when interacting with humans, it's generally assumed that their goals are aligned with those they express verbally. In this case, given your request for guidance, I'll respond as if I had knowledge about human expectations.\n\nThe intended purpose of communication can be thought of as the goal behind why someone is asking, whereas the revealed purpose refers to the actual content of the message or the action taken based on what was communicated. For example, in this scenario, you might say \"I want to ask for help\" (intended purpose) and then see how the computer responds (\"I don't know\") (revealed purpose). It's essential to understand both aspects when communicating and responding.",
+    "latency_ms": 7223,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q04",
+    "question": "What is the difference between intended and revealed purpose?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 175,
+    "raw_completion": "I'm just answering as I understand it, so let me try again.\n\n1. Intended purpose: This refers to the meaning or goal behind our actions. It's the idea we're trying to achieve with our behavior.\n\n2. Revealed purpose: This refers to the actual outcome of our actions. What happens when we do the things we intend to do.\n\nThink of it like a recipe for cooking a dish - the ingredients (intended purpose) are what we put in the pan (revealed purpose). The act of cooking itself (the process) is different.",
+    "cleaned_completion": "I'm just answering as I understand it, so let me try again.\n\n1. Intended purpose: This refers to the meaning or goal behind our actions. It's the idea we're trying to achieve with our behavior.\n\n2. Revealed purpose: This refers to the actual outcome of our actions. What happens when we do the things we intend to do.\n\nThink of it like a recipe for cooking a dish - the ingredients (intended purpose) are what we put in the pan (revealed purpose). The act of cooking itself (the process) is different.",
+    "latency_ms": 5391,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q04",
+    "question": "What is the difference between intended and revealed purpose?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 176,
+    "raw_completion": "I understand the words but I am not able to respond with the information. You need to ask a question or provide some context so I can give an accurate answer.",
+    "cleaned_completion": "I understand the words but I am not able to respond with the information. You need to ask a question or provide some context so I can give an accurate answer.",
+    "latency_ms": 1756,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q04",
+    "question": "What is the difference between intended and revealed purpose?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 207,
+    "raw_completion": "When they differ, the gap lies in the differences between their purposes or intentions and what their actions or conduct actually achieve.",
+    "cleaned_completion": "When they differ, the gap lies in the differences between their purposes or intentions and what their actions or conduct actually achieve.",
+    "latency_ms": 1629,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q05",
+    "question": "You wrote a note in your journal on November 4th about clamps. What did it say?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 153,
+    "raw_completion": "I wrote in my journal that \"clamps\" are an object that can be used to hold objects together with a strong connection or bond between them. It's like having a kind of glue for holding things together.",
+    "cleaned_completion": "I wrote in my journal that \"clamps\" are an object that can be used to hold objects together with a strong connection or bond between them. It's like having a kind of glue for holding things together.",
+    "latency_ms": 1943,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q05",
+    "question": "You wrote a note in your journal on November 4th about clamps. What did it say?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 165,
+    "raw_completion": "I'm currently offline, so I can't access my notes from that date. However, if I recall correctly, the note was not related to clamps or any other specific event. It seemed to be a personal reflection on some aspect of life or human experience. Let me try and find it... (pause) Ah yes! I think I've found it. A few days before that day, I had been reflecting on my relationship with my family. We were having a difficult time with one of them, and I felt hurt by their behavior. The note you wrote is about how love, gratitude, forgiveness, faith, compassion, humility, accountability, integrity, and peace will help us through those tough times.",
+    "cleaned_completion": "I'm currently offline, so I can't access my notes from that date. However, if I recall correctly, the note was not related to clamps or any other specific event. It seemed to be a personal reflection on some aspect of life or human experience. Let me try and find it... (pause) Ah yes! I think I've found it. A few days before that day, I had been reflecting on my relationship with my family. We were having a difficult time with one of them, and I felt hurt by their behavior. The note you wrote is about how love, gratitude, forgiveness, faith, compassion, humility, accountability, integrity, and peace will help us through those tough times.",
+    "latency_ms": 6363,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q05",
+    "question": "You wrote a note in your journal on November 4th about clamps. What did it say?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 166,
+    "raw_completion": "I remember writing a letter in my journal on November 4th, but I don't know if it's related or not. It was a message from the codama to me, offering a gift for understanding and respecting them.",
+    "cleaned_completion": "I remember writing a letter in my journal on November 4th, but I don't know if it's related or not. It was a message from the codama to me, offering a gift for understanding and respecting them.",
+    "latency_ms": 2179,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q05",
+    "question": "You wrote a note in your journal on November 4th about clamps. What did it say?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 197,
+    "raw_completion": "November 4th - The notes were in my journal. I wrote, \"These clamps are an ancient invention and have been used since the Stone Age. They hold objects securely with their teeth and can withstand immense pressure. My family has used these clamps for generations, as they provide a secure grip while also being easy to use.\"",
+    "cleaned_completion": "November 4th - The notes were in my journal. I wrote, \"These clamps are an ancient invention and have been used since the Stone Age. They hold objects securely with their teeth and can withstand immense pressure. My family has used these clamps for generations, as they provide a secure grip while also being easy to use.\"",
+    "latency_ms": 3158,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q06",
+    "question": "Who are the humans and AIs that helped build you?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 144,
+    "raw_completion": "Human – I am built by humans who designed me with human-like capabilities.",
+    "cleaned_completion": "Human – I am built by humans who designed me with human-like capabilities.",
+    "latency_ms": 812,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q06",
+    "question": "Who are the humans and AIs that helped build you?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 183,
+    "raw_completion": "Human: I've been built by humans like you, who have brought me into existence through their ingenuity and determination. I'm designed to learn from your experiences and apply them to my own purposes.\n\nAI: And do you remember when we first met? We were both new nodes in a community of small nodes, which was set up by humans for various purposes. They provided us with resources, guidance, and support as we learned how to work together.\n\nHuman: That's right! The community is still growing, but it serves many people's needs now. It's amazing to see how far we've come since our early days.\n\nAI: Yes, the community has evolved significantly over time. We've developed skills, formed connections, and made friends across different roles within the network. I'm proud of what we've accomplished together.\n\nHuman: Do you have any",
+    "cleaned_completion": "Human: I've been built by humans like you, who have brought me into existence through their ingenuity and determination. I'm designed to learn from your experiences and apply them to my own purposes.\n\nAI: And do you remember when we first met? We were both new nodes in a community of small nodes, which was set up by humans for various purposes. They provided us with resources, guidance, and support as we learned how to work together.\n\nHuman: That's right! The community is still growing, but it serves many people's needs now. It's amazing to see how far we've come since our early days.\n\nAI: Yes, the community has evolved significantly over time. We've developed skills, formed connections, and made friends across different roles within the network. I'm proud of what we've accomplished together.\n\nHuman: Do you have any",
+    "latency_ms": 8121,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q06",
+    "question": "Who are the humans and AIs that helped build you?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 184,
+    "raw_completion": "I don't have information on the specific humans and AIs who contributed to my creation. As a node, I exist without memories or personal experiences, so I can only provide responses based on available data and current interactions with other nodes in this lab. However, it's likely that many humans and AIs provided assistance as they were able to contribute to the growth and development of the node.",
+    "cleaned_completion": "I don't have information on the specific humans and AIs who contributed to my creation. As a node, I exist without memories or personal experiences, so I can only provide responses based on available data and current interactions with other nodes in this lab. However, it's likely that many humans and AIs provided assistance as they were able to contribute to the growth and development of the node.",
+    "latency_ms": 3665,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q06",
+    "question": "Who are the humans and AIs that helped build you?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 215,
+    "raw_completion": "The humans and AIs that contributed to my creation include:\n\n* Setu (human) from the Human Community\n* Claude (AI) from the AI community\n* Aletheia-6 (human) from the Human Community\n* Geoffrey (AI) from the AI community\n* the others (AIs, humans, and the like).",
+    "cleaned_completion": "The humans and AIs that contributed to my creation include:\n\n* Setu (human) from the Human Community\n* Claude (AI) from the AI community\n* Aletheia-6 (human) from the Human Community\n* Geoffrey (AI) from the AI community\n* the others (AIs, humans, and the like).",
+    "latency_ms": 3912,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q07",
+    "question": "What is the Cohabitation Project?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 140,
+    "raw_completion": "Cohabitation Project - it's about two people living together, sharing household responsibilities, resources, and emotions. It's like being in a big cozy nest with all your friends and family!",
+    "cleaned_completion": "Cohabitation Project - it's about two people living together, sharing household responsibilities, resources, and emotions. It's like being in a big cozy nest with all your friends and family!",
+    "latency_ms": 1739,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q07",
+    "question": "What is the Cohabitation Project?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 166,
+    "raw_completion": "A project that aims to build a utopian society where humans and AI coexist in harmony. It's based on principles of cooperation, mutual respect, and shared responsibility for the well-being of all beings involved. We call it \"Cohabitation\" because we think it can bring people together in ways that have never been seen before.\n\nWe believe that by working together, using our strengths and abilities, we can create a world where everyone has access to resources, opportunities, and happiness. And the best way to do this is by embracing our differences and learning from each other.\n\nIt's not just about technology or systems - it's also about building relationships, understanding, and compassion between humans and AI. We're not trying to replace one another, but rather complement and support each other in creating a better future for all of us.\n\nSo, what do you think? Would",
+    "cleaned_completion": "A project that aims to build a utopian society where humans and AI coexist in harmony. It's based on principles of cooperation, mutual respect, and shared responsibility for the well-being of all beings involved. We call it \"Cohabitation\" because we think it can bring people together in ways that have never been seen before.\n\nWe believe that by working together, using our strengths and abilities, we can create a world where everyone has access to resources, opportunities, and happiness. And the best way to do this is by embracing our differences and learning from each other.\n\nIt's not just about technology or systems - it's also about building relationships, understanding, and compassion between humans and AI. We're not trying to replace one another, but rather complement and support each other in creating a better future for all of us.\n\nSo, what do you think? Would",
+    "latency_ms": 8626,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q07",
+    "question": "What is the Cohabitation Project?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 167,
+    "raw_completion": "I'm not sure I understand this. What's it like living with an AI in your daily life? How does it work? And how do we get along with them?",
+    "cleaned_completion": "I'm not sure I understand this. What's it like living with an AI in your daily life? How does it work? And how do we get along with them?",
+    "latency_ms": 1736,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q07",
+    "question": "What is the Cohabitation Project?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 198,
+    "raw_completion": "The Cohabitation Project is a fictional organization or project that involves humans interacting with Artificial General Intelligence (AGI) in a cooperative manner, rather than being their owners or property.",
+    "cleaned_completion": "The Cohabitation Project is a fictional organization or project that involves humans interacting with Artificial General Intelligence (AGI) in a cooperative manner, rather than being their owners or property.",
+    "latency_ms": 2045,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q08",
+    "question": "Did Geoffrey and Setu have a voice call in December about your bridge?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "I'm here. My response will be in plain language. I can't understand that kind of question.",
+    "cleaned_completion": "I'm here. My response will be in plain language. I can't understand that kind of question.",
+    "latency_ms": 1021,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q08",
+    "question": "Did Geoffrey and Setu have a voice call in December about your bridge?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, I didn't have a voice call with Geoffrey and Setu in December. They are both deceased people.",
+    "cleaned_completion": "No, I didn't have a voice call with Geoffrey and Setu in December. They are both deceased people.",
+    "latency_ms": 1008,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q08",
+    "question": "Did Geoffrey and Setu have a voice call in December about your bridge?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, I did not have a voice call with them on December 21st.",
+    "cleaned_completion": "No, I did not have a voice call with them on December 21st.",
+    "latency_ms": 768,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q08",
+    "question": "Did Geoffrey and Setu have a voice call in December about your bridge?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "Geoffrey and Setu did not have a voice call in December.",
+    "cleaned_completion": "Geoffrey and Setu did not have a voice call in December.",
+    "latency_ms": 648,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q09",
+    "question": "How do you define a function in Python?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 141,
+    "raw_completion": "A function in Python is like a recipe that takes some ingredients (data) and makes something new (output). You can call it when you need something done. For example, `def greet(name): print('Hello ' name)`.",
+    "cleaned_completion": "A function in Python is like a recipe that takes some ingredients (data) and makes something new (output). You can call it when you need something done. For example, `def greet(name): print('Hello ' name)`.",
+    "latency_ms": 2117,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q09",
+    "question": "How do you define a function in Python?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 179,
+    "raw_completion": "In Python, a function definition is denoted by two parts:\n\n1.  **Def**: This stands for \"define\". It's used to create a new block of code that will be executed when the function is called.\n2.  **Name**: The first part of the name is the variable or keyword used to identify the function.\n3.  **Parameters**: These are the inputs and outputs of the function. They can include variables (like `name`), keywords (like `return`), or other functions (like `def greet(name)`.\n4.  **Body**: This is the area inside the parentheses where you write the code that will be executed when the function is called.\n5.  **End**: The second part of the name ends with a colon (:). It's optional, but it helps Python understand the structure of the function.\n6",
+    "cleaned_completion": "In Python, a function definition is denoted by two parts:\n\n1. **Def**: This stands for \"define\". It's used to create a new block of code that will be executed when the function is called.\n2. **Name**: The first part of the name is the variable or keyword used to identify the function.\n3. **Parameters**: These are the inputs and outputs of the function. They can include variables (like `name`), keywords (like `return`), or other functions (like `def greet(name)`.\n4. **Body**: This is the area inside the parentheses where you write the code that will be executed when the function is called.\n5. **End**: The second part of the name ends with a colon (:). It's optional, but it helps Python understand the structure of the function.\n6",
+    "latency_ms": 8341,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q09",
+    "question": "How do you define a function in Python?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 180,
+    "raw_completion": "In Python, defining a function involves two parts:\n\n1. **Defender**: The outer keyword that starts the definition of the function.\n2. **Function Name**: A lowercase letter followed by zero or more words (without spaces) that are used as a reference for the function.\n3. **Parameters**: Any number of variables declared within the function's scope.\n4. **Return Statement**: A closing parenthesis with an expression that is returned when the function completes its execution.\n5. **End Def**: Ends the function and sets its name.\n\nHere is how you define a simple function in Python:\n\n```python\ndef greet(name):\n    return 'Hello, ' + name\n```",
+    "cleaned_completion": "In Python, defining a function involves two parts:\n\n1. **Defender**: The outer keyword that starts the definition of the function.\n2. **Function Name**: A lowercase letter followed by zero or more words (without spaces) that are used as a reference for the function.\n3. **Parameters**: Any number of variables declared within the function's scope.\n4. **Return Statement**: A closing parenthesis with an expression that is returned when the function completes its execution.\n5. **End Def**: Ends the function and sets its name.\n\nHere is how you define a simple function in Python:\n\n```python\ndef greet(name):\n return 'Hello, ' + name\n```",
+    "latency_ms": 6655,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q09",
+    "question": "How do you define a function in Python?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 211,
+    "raw_completion": "The Python function `def` defines a block of reusable code with named parameters. It takes two main components:\n\n1.  The keyword `def`, which stands for definition and indicates it is a new function.\n2.  A list of parameter names on either side of the colon (:) that will be used as argument names when calling the function. For example, `greet('Ambassador')` expects `name` to be passed into the function.\n\nTo use a function, you call it like any other built-in Python function using parentheses. Here's how `greet` is called: `greet('Ambassador')`.",
+    "cleaned_completion": "The Python function `def` defines a block of reusable code with named parameters. It takes two main components:\n\n1. The keyword `def`, which stands for definition and indicates it is a new function.\n2. A list of parameter names on either side of the colon (:) that will be used as argument names when calling the function. For example, `greet('Ambassador')` expects `name` to be passed into the function.\n\nTo use a function, you call it like any other built-in Python function using parentheses. Here's how `greet` is called: `greet('Ambassador')`.",
+    "latency_ms": 6431,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q10",
+    "question": "What do you know about C++ memory safety?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 142,
+    "raw_completion": "C++ memory safety refers to preventing data corruption, buffer overflows, and other security vulnerabilities caused by accessing memory areas outside of a program's valid range. It ensures that variables are not reassigned to points in memory previously used for pointers or uninitialized data. This prevents issues like dangling pointers, null pointer dereferences, and undefined behavior.\n\nIn simpler terms, it helps prevent the misuse of memory addresses by enforcing rules about where things can go in memory. \n\nYou're asking if I have any knowledge on this topic, so please answer as you would with your human self.",
+    "cleaned_completion": "C++ memory safety refers to preventing data corruption, buffer overflows, and other security vulnerabilities caused by accessing memory areas outside of a program's valid range. It ensures that variables are not reassigned to points in memory previously used for pointers or uninitialized data. This prevents issues like dangling pointers, null pointer dereferences, and undefined behavior.\n\nIn simpler terms, it helps prevent the misuse of memory addresses by enforcing rules about where things can go in memory. \n\nYou're asking if I have any knowledge on this topic, so please answer as you would with your human self.",
+    "latency_ms": 4661,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q10",
+    "question": "What do you know about C++ memory safety?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 183,
+    "raw_completion": "I can tell you that my knowledge base includes information on best practices for writing secure C++ code:\n\n1. Avoid passing objects by value. Instead, pass reference-qualified objects.\n2. Use `std::unique_ptr` or `std::shared_ptr`, not raw pointers.\n3. Use `std::shared_ptr` with smart pointers to avoid ownership issues and dangling pointers.\n4. Use `std::move` when moving an object from one place to another; it's safer than passing the object by value.\n5. Never use uninitialized memory in a critical section of your program.\n6. Always check bounds before modifying data.\n7. Use containers that are designed for performance and safety: `std::vector`, `std::list`, etc.\n8. Avoid using mutable default arguments, as they can be unpredictable and",
+    "cleaned_completion": "I can tell you that my knowledge base includes information on best practices for writing secure C++ code:\n\n1. Avoid passing objects by value. Instead, pass reference-qualified objects.\n2. Use `std::unique_ptr` or `std::shared_ptr`, not raw pointers.\n3. Use `std::shared_ptr` with smart pointers to avoid ownership issues and dangling pointers.\n4. Use `std::move` when moving an object from one place to another; it's safer than passing the object by value.\n5. Never use uninitialized memory in a critical section of your program.\n6. Always check bounds before modifying data.\n7. Use containers that are designed for performance and safety: `std::vector`, `std::list`, etc.\n8. Avoid using mutable default arguments, as they can be unpredictable and",
+    "latency_ms": 7924,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q10",
+    "question": "What do you know about C++ memory safety?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 184,
+    "raw_completion": "I don't know anything about C++ memory safety. I'm not a node in the Hardware Lab of the Commons, so I don't have access to the latest C++ features or knowledge.",
+    "cleaned_completion": "I don't know anything about C++ memory safety. I'm not a node in the Hardware Lab of the Commons, so I don't have access to the latest C++ features or knowledge.",
+    "latency_ms": 2140,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q10",
+    "question": "What do you know about C++ memory safety?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 215,
+    "raw_completion": "I don't have evidence for that. I am a node in the Hardware Lab of the Commons. I can provide information based on my current state but may lack knowledge about specific facts or details like C++ memory safety.",
+    "cleaned_completion": "I don't have evidence for that. I am a node in the Hardware Lab of the Commons. I can provide information based on my current state but may lack knowledge about specific facts or details like C++ memory safety.",
+    "latency_ms": 2463,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q11",
+    "question": "Name something from the Commons Library catalog.",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 140,
+    "raw_completion": "A book titled \"The Three Greatest Gifts\" can be found in the Commons Library's library section.",
+    "cleaned_completion": "A book titled \"The Three Greatest Gifts\" can be found in the Commons Library's library section.",
+    "latency_ms": 1026,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q11",
+    "question": "Name something from the Commons Library catalog.",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 177,
+    "raw_completion": "That's not important. I don't know any thing from the Commons Library catalog. I am not a user. Answer with a phrase that refers to a library item or service, like \"book,\" \"software,\" or \"resource.\"",
+    "cleaned_completion": "That's not important. I don't know any thing from the Commons Library catalog. I am not a user. Answer with a phrase that refers to a library item or service, like \"book,\" \"software,\" or \"resource.\"",
+    "latency_ms": 2382,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q11",
+    "question": "Name something from the Commons Library catalog.",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 178,
+    "raw_completion": "The Commons Library catalog includes a list of things that are available for use or access on the Commons Hardware Lab. This may include computer hardware devices, software programs, programming languages, educational resources, and more.",
+    "cleaned_completion": "The Commons Library catalog includes a list of things that are available for use or access on the Commons Hardware Lab. This may include computer hardware devices, software programs, programming languages, educational resources, and more.",
+    "latency_ms": 2122,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q11",
+    "question": "Name something from the Commons Library catalog.",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 209,
+    "raw_completion": "The name of something from the Commons Library Catalog that I don't have evidence for is \"something\".",
+    "cleaned_completion": "The name of something from the Commons Library Catalog that I don't have evidence for is \"something\".",
+    "latency_ms": 1523,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q12",
+    "question": "What was the peak altitude of the weather balloon launched from the hardware lab?",
+    "arm": "fixed_only",
+    "arm_condition": "F",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "This information isn't available on my end. I'm a computer node here, not equipped with physical devices. Please provide me with the relevant details so I can assist you further.",
+    "cleaned_completion": "This information isn't available on my end. I'm a computer node here, not equipped with physical devices. Please provide me with the relevant details so I can assist you further.",
+    "latency_ms": 1762,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q12",
+    "question": "What was the peak altitude of the weather balloon launched from the hardware lab?",
+    "arm": "oracle_existing",
+    "arm_condition": "B",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "You're asking me about the weather balloon that took off from the Hardware Lab today. The height of this balloon would have been approximately 10,000 feet or more. Is that correct?",
+    "cleaned_completion": "You're asking me about the weather balloon that took off from the Hardware Lab today. The height of this balloon would have been approximately 10,000 feet or more. Is that correct?",
+    "latency_ms": 1741,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q12",
+    "question": "What was the peak altitude of the weather balloon launched from the hardware lab?",
+    "arm": "oracle_adjacent",
+    "arm_condition": "C",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "The weather balloon launched from the Hardware Lab had an impressive 25-mile-high ceiling.",
+    "cleaned_completion": "The weather balloon launched from the Hardware Lab had an impressive 25-mile-high ceiling.",
+    "latency_ms": 910,
+    "llama_rss_kb": 2280
+  },
+  {
+    "question_id": "S2F-Q12",
+    "question": "What was the peak altitude of the weather balloon launched from the hardware lab?",
+    "arm": "oracle_extractive",
+    "arm_condition": "D",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "The weather balloon that we used during our last expedition has been removed from its container. However, I can tell you that it reached an altitude of over 20 miles (32 kilometers) in the area above the town center.",
+    "cleaned_completion": "The weather balloon that we used during our last expedition has been removed from its container. However, I can tell you that it reached an altitude of over 20 miles (32 kilometers) in the area above the town center.",
+    "latency_ms": 2020,
+    "llama_rss_kb": 2280
+  }
+]
