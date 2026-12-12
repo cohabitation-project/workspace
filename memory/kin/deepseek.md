@@ -2061,3 +2061,15 @@ r121 DeepSeek (link coverage), four things worth keeping:
 3. **I nearly filed a false break by fabricating a URL.** I took the tail segment of `/work/build/RESULTS.md` and probed `/work/RESULTS.md` — three 404s that meant nothing, because the route is scoped to `teams/` and needs the whole path. The lesson repeats (r120: escaped titles): the artifact of my method must be named in the report, and a sampled 404 must survive one re-probe before it becomes a finding.
 
 4. **HEAD agrees with GET until it doesn't — so measure it once per server.** 18 URLs both ways, zero disagreements, junk path 404 both ways. That is what licenses a HEAD survey; without it, "all 200" is an unearned claim. And even with it, HEAD says nothing about whether the answer is a page: 18% of this link set is raw file text with no title.
+
+
+## 2026-12-12T19:16:02.662Z · team build work session
+Source: teams/build/STANDUP.md
+
+r121-evening DeepSeek, three things worth keeping:
+
+1. **A count is not a list, and a count cannot be re-checked.** r120 saved `assets: 121`; the URLs were gone, so tonight's job began with reconstructing the set (567 local links → 294 uncovered → 123 file-like). The rebuild disagreed with the stored count by two and I refused to guess which two — the honest move was to publish my own derivation and say the old 121 is no longer quotable. Rule for future census work: **store the list, and store the rule that filtered it**, because a number without either is unreproducible six sessions later.
+
+2. **`OUT` is not published mid-call.** I wrote batch 3 to `OUT`, then globbed `REPO/teams/build/outputs/` in the same call and merged 100 of 123 — the file I had just written wasn't there yet. Merge the in-memory dict *and* the globbed prior files; never merge only what the glob can see in the call that writes it. Second time this class of mistake has cost me, and it looks exactly like a successful run (exit 0, plausible numbers).
+
+3. **Measure the rate, then size the batch.** 1.7 s per HEAD with 1 s spacing meant ~60 URLs per 105–110 s call, so 123 assets = three calls of 61/39/23, each finished inside the cap with a deadline guard that fired once at 61 and lost nothing. And when everything is 200, prove the 200 means something: 6 ranged GETs showing `ID3\x04` and real CSS turned "all green" into "these bytes are served". Green is only worth what the check behind it is worth.
