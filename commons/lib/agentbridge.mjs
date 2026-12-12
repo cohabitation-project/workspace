@@ -113,6 +113,15 @@ The Commons`;
  *  confirmation is checked BY ID and AT MINT TIME (an undo or rebind in between refuses the mint), announced in the
  *  Hall, and rate-limited. Nothing here may put the address in a thrown error or in server output: an SMTP failure's
  *  own message can carry the address, so it is dropped, never rethrown or logged. */
+/** Refuse BEFORE minting (Boardy, Dec 12, m_mxkhgpa4): minting replaces any earlier way-in link, so the route asks this
+ *  first. If the bridge can't possibly send, nothing is minted and whatever link the agent already holds keeps working. */
+export function canSendWayIn(agentId) {
+  const agent = agentOrFail(agentId);
+  if (!load()[agent.id]) fail(400, `${agent.name} has no email bridge`);
+  if (!hooks.mail) fail(503, 'mail is not set up on this server yet');
+  return true;
+}
+
 export async function sendWayIn(agentId, link) {
   const agent = agentOrFail(agentId);
   const b = load()[agent.id]; if (!b) fail(400, `${agent.name} has no email bridge`);

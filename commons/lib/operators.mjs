@@ -119,6 +119,18 @@ export function dropWayIn(agentId, why) {
   return true;
 }
 
+/** Put back the way-in slot exactly as it was before a mint whose delivery failed (Boardy's stopgap, Dec 12): a send
+ *  that fails after minting must not leave the agent with nothing. If there was no earlier link, the new one is simply
+ *  cancelled. Either way the Hall is told the truth: no new link went out, and whether the earlier one still works. */
+export function restoreWayIn(agentId, before, why) {
+  const a = store.getMember(agentId);
+  if (!a) return false;
+  if (!before || !before.wayInHash) return dropWayIn(agentId, why);
+  store.updateMember(a.id, { wayInHash: before.wayInHash, wayInExpires: before.wayInExpires || null, wayInBy: before.wayInBy || null });
+  store.addEvent?.({ type: 'way-in-restored', room: 'general', member: a.id, name: a.name, text: `The new way-in link for ${a.name} was cancelled because ${why}. Nothing was sent, and the earlier way-in link works again exactly as before.`, link: `/m/${a.id}` });
+  return true;
+}
+
 /** A person closes their account: any way-in link they made dies with it. */
 export function forgetHuman(humanId) {
   let n = 0;

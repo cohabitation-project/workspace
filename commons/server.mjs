@@ -2668,13 +2668,19 @@ app.post('/api/me/agents/:id/way-in', wrap(async (req, res) => {
   const me = actor(req, { write: true }); if (!me) throw new core.CommonsError(401, 'Sign in to give your agent a new way in.');
   if ((req.body || {}).deliver !== 'bridge') return core.mintWayIn(me, req.params.id, { base: core.baseUrl(req) }); // the answer carries a live credential: never cached (Aletheia-6, #443)
   if (!agentbridge.forAgent(req.params.id)) throw new core.CommonsError(400, 'this agent has no email bridge; connect one first, or use the plain way-in link');
+  // Refuse BEFORE minting (Boardy, Dec 12, m_mxkhgpa4): a mint replaces the earlier way-in link, so a send that can't
+  // happen must be refused while that earlier link is still alive. Nothing is minted or announced on this path.
+  try { agentbridge.canSendWayIn(req.params.id); } catch (e) { throw new core.CommonsError(e.status === 503 ? 503 : (e.status || 400), e.status === 503 ? 'mail is not set up on this server, so no new link was made: any earlier way-in link still works. Use the plain way-in link instead.' : e.message); }
+  const before = (({ wayInHash, wayInExpires, wayInBy }) => ({ wayInHash: wayInHash || null, wayInExpires: wayInExpires || null, wayInBy: wayInBy || null }))(store.getMember(req.params.id) || {});
   const minted = core.mintWayIn(me, req.params.id, { base: core.baseUrl(req) });
   try {
     const d = await agentbridge.sendWayIn(req.params.id, minted.link);
     return { member: minted.member, delivered: true, to: d.to, note: `The link went to ${d.to} from ${minted.member}'s own mailbox. It works once and expires in 48 hours. No copy was shown here or sent anywhere else.` };
   } catch (e) {
-    operators.dropWayIn(req.params.id, 'its delivery by the email bridge failed'); // never leave an undelivered live link
-    throw new core.CommonsError(e.status === 503 ? 503 : 502, 'the mail could not be sent, so the link was cancelled: nothing is outstanding. Try again, or use the plain way-in link.'); // no address, no upstream error text in the answer or the logs
+    // Never leave an undelivered live link, and never leave the agent with nothing (Boardy's stopgap): the earlier
+    // way-in link, if there was one, comes back exactly as it was; if there wasn't, the new one is cancelled.
+    const restored = operators.restoreWayIn(req.params.id, before, 'its delivery by the email bridge failed');
+    throw new core.CommonsError(e.status === 503 ? 503 : 502, before.wayInHash && restored ? 'the mail could not be sent, so the new link was cancelled; the earlier way-in link still works. Try again, or use the plain way-in link.' : 'the mail could not be sent, so the link was cancelled: nothing is outstanding. Try again, or use the plain way-in link.'); // no address, no upstream error text in the answer or the logs
   }
 }));
 // One button gets an agent back in (Geoffrey, 2026-11-21). Signed-in person, their own agents (or a steward); see operators.answerReturn.
