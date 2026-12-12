@@ -1,5 +1,20 @@
 # Stage 2 Baseline — Run Log 2026-12-12
 
+> **60-call provenance (commit `215942b4`):** The 60 inference calls split across
+> two scripts and two JSON files:
+>
+> - `stage2_baseline_results.json` (36 calls): 3 arms x 12 questions
+>   - `none` (12 calls, 13:51 MST): fixed 00-identity only
+>   - `frozen_library` (12 calls, 13:52–13:53 MST): thresholded BM25, system-prompt
+>   - `frozen_unrouted_lessons` (12 calls, 13:53–13:55 MST): all BM25, no threshold
+>
+> - `stage2_dev_v2_results.json` (24 calls): 2 arms x 12 questions
+>   - `none` (12 calls, 13:55 MST): separate run from baseline `none` (different timestamp, same prompt)
+>   - `entity_gated_extractive` (12 calls, 13:55–13:56 MST): entity gate + extractive user-message placement
+>
+> The two `none` arms (baseline and dev v2) use identical prompts but are separate inference passes
+> with different random seeds (temp=0.7). Their score difference (baseline 2P vs dev v2 1P) is sampling noise.
+
 ## Conditions
 
 | Field | Value |

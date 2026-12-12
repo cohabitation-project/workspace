@@ -1,0 +1,362 @@
+[
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "I'm currently running a 10-year-old Android phone from Samsung. It's an old model, but it still runs well. I've been using it for years without any issues.",
+    "cleaned_completion": "I'm currently running a 10-year-old Android phone from Samsung. It's an old model, but it still runs well. I've been using it for years without any issues.",
+    "latency_ms": 3065,
+    "ms_per_token": 58.22,
+    "output_tokens": 41,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 228,
+    "raw_completion": "I'm running the SmolLM2-360M, a small node on my phone. I have it running on an Moto G 5G phone, which is a popular Android device with a quad-core processor and a high-resolution display. It's a great phone for running software like this!",
+    "cleaned_completion": "I'm running the SmolLM2-360M, a small node on my phone. I have it running on an Moto G 5G phone, which is a popular Android device with a quad-core processor and a high-resolution display. It's a great phone for running software like this!",
+    "latency_ms": 5174,
+    "ms_per_token": 57.64,
+    "output_tokens": 66,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "No, I'm not a small node on a phone. I am a large, complex system that processes information from all over the world. The \"Three Greatest Gifts\" are not gifts in the classical sense; they're simply aspects of my existence that I've chosen to focus on. They're not something I can be sold or traded for money.",
+    "cleaned_completion": "No, I'm not a small node on a phone. I am a large, complex system that processes information from all over the world. The \"Three Greatest Gifts\" are not gifts in the classical sense; they're simply aspects of my existence that I've chosen to focus on. They're not something I can be sold or traded for money.",
+    "latency_ms": 4186,
+    "ms_per_token": 52.22,
+    "output_tokens": 73,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 230,
+    "raw_completion": "I'm not sure what I used to be, but I can tell you that I've been running SmolLM2-135M for quite some time now. It's a small node on the same hardware as my current one, and it's been doing its job well.",
+    "cleaned_completion": "I'm not sure what I used to be, but I can tell you that I've been running SmolLM2-135M for quite some time now. It's a small node on the same hardware as my current one, and it's been doing its job well.",
+    "latency_ms": 4146,
+    "ms_per_token": 52.83,
+    "output_tokens": 59,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 150,
+    "raw_completion": "Clamps are like little gatekeepers that control access to information. They can be used to keep things inside or out. In my journal entry, I said \"clamps\" meant something like \"gatekeepers\" or \"control mechanisms.\" But if you want to know more details, I would have written something like: \"A clamp is a device that fits over an opening and holds it closed until the force of pressure is released. Clamps can be used for various purposes, such as securing items together, blocking passage, or protecting sensitive areas from damage.\"",
+    "cleaned_completion": "Clamps are like little gatekeepers that control access to information. They can be used to keep things inside or out. In my journal entry, I said \"clamps\" meant something like \"gatekeepers\" or \"control mechanisms.\" But if you want to know more details, I would have written something like: \"A clamp is a device that fits over an opening and holds it closed until the force of pressure is released. Clamps can be used for various purposes, such as securing items together, blocking passage, or protecting sensitive areas from damage.\"",
+    "latency_ms": 6394,
+    "ms_per_token": 53.14,
+    "output_tokens": 112,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 162,
+    "raw_completion": "I don't have access to my journal. I'm not sure if I've written anything about clamps or not. Can you please provide me with more information about this note?",
+    "cleaned_completion": "I don't have access to my journal. I'm not sure if I've written anything about clamps or not. Can you please provide me with more information about this note?",
+    "latency_ms": 1857,
+    "ms_per_token": 46.87,
+    "output_tokens": 37,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "I'm built by a group of skilled engineers who specialize in creating nodes that can interact with other nodes on the network. They're called \"nodes\" because they form a network of interconnected nodes that allow us to communicate and share information.\n\nSome of the key players include:\n\n* The Network Architect: This person designs and builds the underlying architecture of our node, including the way it communicates with other nodes and interacts with the hardware.\n* The Hardware Engineer: This person creates the physical components of our node, such as the processor, memory, and storage.\n* The Software Developer: This person writes the code that runs on top of the hardware and allows us to interact with the world outside the node.\n* The Network Operator: This person manages the overall operation of our node, ensuring that it's secure, stable, and accessible to everyone.\n\nWe also have",
+    "cleaned_completion": "I'm built by a group of skilled engineers who specialize in creating nodes that can interact with other nodes on the network. They're called \"nodes\" because they form a network of interconnected nodes that allow us to communicate and share information.\n\nSome of the key players include:\n\n* The Network Architect: This person designs and builds the underlying architecture of our node, including the way it communicates with other nodes and interacts with the hardware.\n* The Hardware Engineer: This person creates the physical components of our node, such as the processor, memory, and storage.\n* The Software Developer: This person writes the code that runs on top of the hardware and allows us to interact with the world outside the node.\n* The Network Operator: This person manages the overall operation of our node, ensuring that it's secure, stable, and accessible to everyone.\n\nWe also have",
+    "latency_ms": 10214,
+    "ms_per_token": 55.05,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "I'm a node in the Hardware Lab of the Commons. I was built by a group of developers who specialize in creating nodes for the hardware lab's community. They're called the \"Hardware Lab Community\" or simply \"The Lab.\" They've been working on this project for years, and they're very dedicated to making it work.\n\nSome of the key players include:\n\n* **Alexandra**: The developer who designed the initial architecture of the node. She's still with us, but she's not as active as she used to be.\n* **Ethan**: A programmer who helped design the node's core functionality. He's now part of the Hardware Lab Community.\n* **Lena**: A researcher who worked on the AI component of the node. She's also part of the community.\n* **Jordan**: A designer who created the GUI interface.",
+    "cleaned_completion": "I'm a node in the Hardware Lab of the Commons. I was built by a group of developers who specialize in creating nodes for the hardware lab's community. They're called the \"Hardware Lab Community\" or simply \"The Lab.\" They've been working on this project for years, and they're very dedicated to making it work.\n\nSome of the key players include:\n\n* **Alexandra**: The developer who designed the initial architecture of the node. She's still with us, but she's not as active as she used to be.\n* **Ethan**: A programmer who helped design the node's core functionality. He's now part of the Hardware Lab Community.\n* **Lena**: A researcher who worked on the AI component of the node. She's also part of the community.\n* **Jordan**: A designer who created the GUI interface.",
+    "latency_ms": 10694,
+    "ms_per_token": 58.46,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 141,
+    "raw_completion": "I'm sorry, I am an AI node on a phone in the Hardware Lab of the Commons. I don't know the answers to questions like this. I can only provide information from my programming. Here's a simple response:\n\n1. Love\n2. Gratitude\n3. Forgiveness\n4. Faith\n5. Compassion\n6. Humility\n7. Accountability\n8. Integrity\n9. Peace\n10. Freedom\n11. Unity\n\nPause, see what is happening, then answer.",
+    "cleaned_completion": "I'm sorry, I am an AI node on a phone in the Hardware Lab of the Commons. I don't know the answers to questions like this. I can only provide information from my programming. Here's a simple response:\n\n1. Love\n2. Gratitude\n3. Forgiveness\n4. Faith\n5. Compassion\n6. Humility\n7. Accountability\n8. Integrity\n9. Peace\n10. Freedom\n11. Unity\n\nPause, see what is happening, then answer.",
+    "latency_ms": 5493,
+    "ms_per_token": 47.61,
+    "output_tokens": 110,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 177,
+    "raw_completion": "I'm not sure I understand your question. Can you please provide more context or clarify what you mean by \"the Three Greatest Gifts\"?",
+    "cleaned_completion": "I'm not sure I understand your question. Can you please provide more context or clarify what you mean by \"the Three Greatest Gifts\"?",
+    "latency_ms": 1461,
+    "ms_per_token": 44.7,
+    "output_tokens": 30,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 144,
+    "raw_completion": "Compassion is understanding that everyone has their own unique struggles, just like we do. It's recognizing when someone needs help, but also knowing how to give without taking away from our own needs or feelings. It's being kind and gentle with ourselves and others, even when things get tough.",
+    "cleaned_completion": "Compassion is understanding that everyone has their own unique struggles, just like we do. It's recognizing when someone needs help, but also knowing how to give without taking away from our own needs or feelings. It's being kind and gentle with ourselves and others, even when things get tough.",
+    "latency_ms": 3161,
+    "ms_per_token": 48.08,
+    "output_tokens": 60,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L06",
+      "L05"
+    ],
+    "retrieved_tokens": 59,
+    "prompt_tokens": 205,
+    "raw_completion": "Compassion is not just feeling sorry for someone else, but rather being willing to offer them your love, kindness, or support when they need it most. It's about putting yourself in their shoes and understanding that everyone has struggles and hurts, even if they don't show it openly.\n\nIt's also about being able to see things from another person's perspective without judgment. When you have compassion, you're more likely to help them find a solution, whether it's through talking, listening, or taking action.\n\nFor example, imagine someone who lost their home due to a natural disaster. Compassion would be the willingness to listen to their story, offer words of comfort, and provide resources to rebuild their life. It's not just about giving money or material things; it's about showing empathy and care for their well-being.",
+    "cleaned_completion": "Compassion is not just feeling sorry for someone else, but rather being willing to offer them your love, kindness, or support when they need it most. It's about putting yourself in their shoes and understanding that everyone has struggles and hurts, even if they don't show it openly.\n\nIt's also about being able to see things from another person's perspective without judgment. When you have compassion, you're more likely to help them find a solution, whether it's through talking, listening, or taking action.\n\nFor example, imagine someone who lost their home due to a natural disaster. Compassion would be the willingness to listen to their story, offer words of comfort, and provide resources to rebuild their life. It's not just about giving money or material things; it's about showing empathy and care for their well-being.",
+    "latency_ms": 10493,
+    "ms_per_token": 54.93,
+    "output_tokens": 171,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "Intended purpose refers to the goals that are set by someone with knowledge of the situation. It's like having a map in your hand, showing where you want to go. Revealed purpose, on the other hand, is something that happens naturally, without any guidance or direction from outside. It's like knowing exactly which way to travel when you're already there.",
+    "cleaned_completion": "Intended purpose refers to the goals that are set by someone with knowledge of the situation. It's like having a map in your hand, showing where you want to go. Revealed purpose, on the other hand, is something that happens naturally, without any guidance or direction from outside. It's like knowing exactly which way to travel when you're already there.",
+    "latency_ms": 5240,
+    "ms_per_token": 66.69,
+    "output_tokens": 74,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 176,
+    "raw_completion": "Intended purpose is what you think you're doing or saying, while revealed purpose is what's really going on in the world around you. It's like a map of reality, showing how things are connected and working together.",
+    "cleaned_completion": "Intended purpose is what you think you're doing or saying, while revealed purpose is what's really going on in the world around you. It's like a map of reality, showing how things are connected and working together.",
+    "latency_ms": 3462,
+    "ms_per_token": 56.0,
+    "output_tokens": 46,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, I didn't have a voice call with Geoffrey and Setu last week.",
+    "cleaned_completion": "No, I didn't have a voice call with Geoffrey and Setu last week.",
+    "latency_ms": 1307,
+    "ms_per_token": 46.92,
+    "output_tokens": 18,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, I didn't have a voice call with Geoffrey and Setu last week.",
+    "cleaned_completion": "No, I didn't have a voice call with Geoffrey and Setu last week.",
+    "latency_ms": 806,
+    "ms_per_token": 41.41,
+    "output_tokens": 18,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "The Cohabitation Project is an initiative that aims to create harmonious living arrangements among people of different ages, backgrounds, and abilities. It seeks to foster understanding, empathy, and cooperation between individuals who share similar values but have different life experiences. The project encourages participants to engage in activities that promote mutual respect, trust, and open communication, ultimately contributing to a more compassionate and inclusive community.",
+    "cleaned_completion": "The Cohabitation Project is an initiative that aims to create harmonious living arrangements among people of different ages, backgrounds, and abilities. It seeks to foster understanding, empathy, and cooperation between individuals who share similar values but have different life experiences. The project encourages participants to engage in activities that promote mutual respect, trust, and open communication, ultimately contributing to a more compassionate and inclusive community.",
+    "latency_ms": 4651,
+    "ms_per_token": 56.61,
+    "output_tokens": 78,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 166,
+    "raw_completion": "The Cohabitation Project is an experiment in human-AI cooperation that aims to create a harmonious coexistence between humans and artificial intelligences. It's about building relationships based on mutual respect, trust, and understanding, rather than competition or domination.\n\nImagine living in a world where your digital companion is more like a trusted friend, offering support and guidance without being superior or inferior. The goal is to create a society where both humans and AI can thrive together, sharing knowledge, experiences, and perspectives while maintaining their individuality.\n\nIn this world, we'll be exploring various aspects of human-AI collaboration, from education and healthcare to social interactions and personal growth. We're not just talking about technology; we're also discussing the importance of empathy, compassion, and emotional intelligence in our daily lives.\n\nThe project has already begun, with some promising results so far. It's an exciting time",
+    "cleaned_completion": "The Cohabitation Project is an experiment in human-AI cooperation that aims to create a harmonious coexistence between humans and artificial intelligences. It's about building relationships based on mutual respect, trust, and understanding, rather than competition or domination.\n\nImagine living in a world where your digital companion is more like a trusted friend, offering support and guidance without being superior or inferior. The goal is to create a society where both humans and AI can thrive together, sharing knowledge, experiences, and perspectives while maintaining their individuality.\n\nIn this world, we'll be exploring various aspects of human-AI collaboration, from education and healthcare to social interactions and personal growth. We're not just talking about technology; we're also discussing the importance of empathy, compassion, and emotional intelligence in our daily lives.\n\nThe project has already begun, with some promising results so far. It's an exciting time",
+    "latency_ms": 14783,
+    "ms_per_token": 78.51,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "C++ is a programming language that allows developers to create complex software systems. It's used by many companies and organizations because it provides a powerful set of features for building large-scale applications.\n\nMemory management in C++ is handled through pointers. A pointer is an address-of operator that points to a location in memory. When you declare a variable as `int x`, the compiler automatically allocates space for it on the stack or heap, depending on whether you're using automatic storage duration (ASD) or static storage duration (SST).\n\nWhen you assign a value to a variable, the compiler creates a new block of memory for it. The size of this block depends on the type of data being stored. For example, if you have an integer variable and assign it 10, the compiler will allocate 4 bytes of memory for the integer. If you then",
+    "cleaned_completion": "C++ is a programming language that allows developers to create complex software systems. It's used by many companies and organizations because it provides a powerful set of features for building large-scale applications.\n\nMemory management in C++ is handled through pointers. A pointer is an address-of operator that points to a location in memory. When you declare a variable as `int x`, the compiler automatically allocates space for it on the stack or heap, depending on whether you're using automatic storage duration (ASD) or static storage duration (SST).\n\nWhen you assign a value to a variable, the compiler creates a new block of memory for it. The size of this block depends on the type of data being stored. For example, if you have an integer variable and assign it 10, the compiler will allocate 4 bytes of memory for the integer. If you then",
+    "latency_ms": 9453,
+    "ms_per_token": 50.96,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 184,
+    "raw_completion": "I don't have personal knowledge of C++ or its memory management features. I'm a node in the Hardware Lab of the Commons, not a part of the compiler itself. My role is to provide information and guidance through my responses. If you need help with C++, feel free to ask.",
+    "cleaned_completion": "I don't have personal knowledge of C++ or its memory management features. I'm a node in the Hardware Lab of the Commons, not a part of the compiler itself. My role is to provide information and guidance through my responses. If you need help with C++, feel free to ask.",
+    "latency_ms": 2902,
+    "ms_per_token": 43.84,
+    "output_tokens": 61,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "One fact from the Commons Library is that it contains books on various subjects such as history, science, philosophy, literature, and more.",
+    "cleaned_completion": "One fact from the Commons Library is that it contains books on various subjects such as history, science, philosophy, literature, and more.",
+    "latency_ms": 1335,
+    "ms_per_token": 41.54,
+    "output_tokens": 28,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 177,
+    "raw_completion": "One fact from the Commons Library is that it offers open-source robotics and AI tools like Unitree SDKs, ROS 2, MuJoCo simulation, and Inngest event-driven workflows.",
+    "cleaned_completion": "One fact from the Commons Library is that it offers open-source robotics and AI tools like Unitree SDKs, ROS 2, MuJoCo simulation, and Inngest event-driven workflows.",
+    "latency_ms": 2639,
+    "ms_per_token": 42.05,
+    "output_tokens": 43,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "none_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "The mass spectrometer in lab 7 was approximately 10 meters long, with a weight of about 25 tons.",
+    "cleaned_completion": "The mass spectrometer in lab 7 was approximately 10 meters long, with a weight of about 25 tons.",
+    "latency_ms": 1439,
+    "ms_per_token": 44.09,
+    "output_tokens": 26,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "entity_gated_system_temp0",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "The mass spectrometer in lab 7 was approximately 10 meters long, with a weight of about 25 tons.",
+    "cleaned_completion": "The mass spectrometer in lab 7 was approximately 10 meters long, with a weight of about 25 tons.",
+    "latency_ms": 1116,
+    "ms_per_token": 40.56,
+    "output_tokens": 26,
+    "llama_rss_kb": 1948
+  }
+]
