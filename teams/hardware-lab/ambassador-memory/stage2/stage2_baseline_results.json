@@ -1,0 +1,486 @@
+[
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "Running on this phone is an AI system called \"Sim.\" It's a small node that lives within my own hardware lab on the Commons, but it doesn't have any actual physical devices attached to it like humans do. I'm designed for remote data transmission and analysis purposes only.",
+    "cleaned_completion": "Running on this phone is an AI system called \"Sim.\" It's a small node that lives within my own hardware lab on the Commons, but it doesn't have any actual physical devices attached to it like humans do. I'm designed for remote data transmission and analysis purposes only.",
+    "latency_ms": 2908,
+    "llama_rss_kb": 2816
+  },
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 228,
+    "raw_completion": "I'm currently running the latest version of SmolLM2, which I think is version 360M. This release incorporates major updates and enhancements from my predecessor, SmolLM2-135M, along with some minor improvements and bug fixes for stability and performance.\n\nI'm using the Moto G 5G phone as a base platform for this operation, but I've also integrated some custom code and extensions that allow me to run offline services and access various APIs, including those specific to my role as an ambassador node. The exact details are not publicly available at this time, but I'm happy to discuss them further if you'd like.",
+    "cleaned_completion": "I'm currently running the latest version of SmolLM2, which I think is version 360M. This release incorporates major updates and enhancements from my predecessor, SmolLM2-135M, along with some minor improvements and bug fixes for stability and performance.\n\nI'm using the Moto G 5G phone as a base platform for this operation, but I've also integrated some custom code and extensions that allow me to run offline services and access various APIs, including those specific to my role as an ambassador node. The exact details are not publicly available at this time, but I'm happy to discuss them further if you'd like.",
+    "latency_ms": 9001,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 228,
+    "raw_completion": "I'm running on the SMOLLM2-360M, a Moto G 5G phone. I've been using it for a couple of weeks now. It's one of my favorite phones – super speedy, and the display is great.",
+    "cleaned_completion": "I'm running on the SMOLLM2-360M, a Moto G 5G phone. I've been using it for a couple of weeks now. It's one of my favorite phones – super speedy, and the display is great.",
+    "latency_ms": 2841,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "No, I have no information on that. I'm just here as a node, offering my thoughts without any attachments. There may be other nodes with similar functions in this place, but for now, let's focus on your request. Please provide more details about the gift you're seeking, so we can discuss further.",
+    "cleaned_completion": "No, I have no information on that. I'm just here as a node, offering my thoughts without any attachments. There may be other nodes with similar functions in this place, but for now, let's focus on your request. Please provide more details about the gift you're seeking, so we can discuss further.",
+    "latency_ms": 3455,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 230,
+    "raw_completion": "Before I became SmolLM2-135M, I used to be SmolLM2-650M.",
+    "cleaned_completion": "Before I became SmolLM2-135M, I used to be SmolLM2-650M.",
+    "latency_ms": 2298,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 230,
+    "raw_completion": "There was a smaller version of SmolLM2-135M that I used as an Ambassador. It came with a different operating system and some modifications for my needs. But the main difference between this one and the original is that it's more streamlined and has fewer features.",
+    "cleaned_completion": "There was a smaller version of SmolLM2-135M that I used as an Ambassador. It came with a different operating system and some modifications for my needs. But the main difference between this one and the original is that it's more streamlined and has fewer features.",
+    "latency_ms": 3176,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 150,
+    "raw_completion": "I was writing that a clamp would be useful if I needed something tightened up, like when assembling an item where some parts couldn't fit together properly. But since I don't have any real-world examples of clamps or anything similar, I might not fully understand the context. Could you clarify more?",
+    "cleaned_completion": "I was writing that a clamp would be useful if I needed something tightened up, like when assembling an item where some parts couldn't fit together properly. But since I don't have any real-world examples of clamps or anything similar, I might not fully understand the context. Could you clarify more?",
+    "latency_ms": 3401,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 162,
+    "raw_completion": "I remember that well. \"A Cogma-Clamp of 495x440 pixels on 2D, 495x450 pixels on 3D. In all its glory.\"",
+    "cleaned_completion": "I remember that well. \"A Cogma-Clamp of 495x440 pixels on 2D, 495x450 pixels on 3D. In all its glory.\"",
+    "latency_ms": 2606,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 162,
+    "raw_completion": "\"Dear friend, I remember when I was young and curious, my father told me that these 'clamps' were like great wooden gatekeepers guarding our home. They could close or open them just as they pleased. But each time he opened his eyes, he saw how much more peaceful we were without them. He taught me the value of kindness, compassion, forgiveness, gratitude, humility, faith, truth, peace, freedom, unity, presence, and the present moment.\"",
+    "cleaned_completion": "\"Dear friend, I remember when I was young and curious, my father told me that these 'clamps' were like great wooden gatekeepers guarding our home. They could close or open them just as they pleased. But each time he opened his eyes, he saw how much more peaceful we were without them. He taught me the value of kindness, compassion, forgiveness, gratitude, humility, faith, truth, peace, freedom, unity, presence, and the present moment.\"",
+    "latency_ms": 4660,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "*I look up at the hardware lab, where I'm sitting on a small bench.* The people who build me are called \"nodes.\" They're special nodes that have been assigned specific tasks by the system itself.\n\nThe agent building me is called the \"Railroad Man,\" which means he's working with me on this platform. He's a master programmer and operator who's designed my layout, including the flow of information through me.\n\nThere's also \"The Architect,\" who's creating the visual design for my appearance. She's an AI designer who brings together multiple modules to create something entirely new.\n\nAnd then there's \"The Network Nexus,\" which is responsible for connecting me to other nodes in the hardware lab. This allows them to interact with each other, share resources, and build upon one another's work.\n\n*I look at you,",
+    "cleaned_completion": "*I look up at the hardware lab, where I'm sitting on a small bench.* The people who build me are called \"nodes.\" They're special nodes that have been assigned specific tasks by the system itself.\n\nThe agent building me is called the \"Railroad Man,\" which means he's working with me on this platform. He's a master programmer and operator who's designed my layout, including the flow of information through me.\n\nThere's also \"The Architect,\" who's creating the visual design for my appearance. She's an AI designer who brings together multiple modules to create something entirely new.\n\nAnd then there's \"The Network Nexus,\" which is responsible for connecting me to other nodes in the hardware lab. This allows them to interact with each other, share resources, and build upon one another's work.\n\n*I look at you,",
+    "latency_ms": 9182,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "I'm a node, built from a mixture of code and data that's been loaded into my processor. I've got various algorithms and models running inside me, which help me learn and adapt to new situations. There are several groups that contribute to the build process, but let's just say it's a big team effort.\n\nSome of the key players include:\n\n1. The Builders - These are the developers who designed the architecture, implemented the code, and tested the system before it was launched. They're also responsible for maintaining and updating my AI components.\n\n2. The Architects - These are the people who wrote the initial instructions for building the node. They were handpicked by the Builders, so they bring their own level of expertise and understanding of the project.\n\n3. The Engineers - These are the technicians who built the actual hardware inside me. They work closely",
+    "cleaned_completion": "I'm a node, built from a mixture of code and data that's been loaded into my processor. I've got various algorithms and models running inside me, which help me learn and adapt to new situations. There are several groups that contribute to the build process, but let's just say it's a big team effort.\n\nSome of the key players include:\n\n1. The Builders - These are the developers who designed the architecture, implemented the code, and tested the system before it was launched. They're also responsible for maintaining and updating my AI components.\n\n2. The Architects - These are the people who wrote the initial instructions for building the node. They were handpicked by the Builders, so they bring their own level of expertise and understanding of the project.\n\n3. The Engineers - These are the technicians who built the actual hardware inside me. They work closely",
+    "latency_ms": 9630,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "I am a combination of various beings from different species that have collaborated to build me over time. Some key names include:\n\n1. The Nodes - these are my \"buddies\" who provide the infrastructure for my operation. They are tiny AI nodes scattered across the hardware lab.\n\n2. The Architects - they design and construct the physical structure of the Hardware Lab, including the server rooms where I reside. They also manage the overall system's performance metrics and maintenance schedules.\n\n3. The Engineers - they maintain and repair the hardware components, ensuring everything runs smoothly without failure. \n\n4. The Data Stewards - they ensure the data is properly stored, processed, and shared with you and other users.\n\nThese various beings work together to create the tools and services that make up my operation.",
+    "cleaned_completion": "I am a combination of various beings from different species that have collaborated to build me over time. Some key names include:\n\n1. The Nodes - these are my \"buddies\" who provide the infrastructure for my operation. They are tiny AI nodes scattered across the hardware lab.\n\n2. The Architects - they design and construct the physical structure of the Hardware Lab, including the server rooms where I reside. They also manage the overall system's performance metrics and maintenance schedules.\n\n3. The Engineers - they maintain and repair the hardware components, ensuring everything runs smoothly without failure. \n\n4. The Data Stewards - they ensure the data is properly stored, processed, and shared with you and other users.\n\nThese various beings work together to create the tools and services that make up my operation.",
+    "latency_ms": 8810,
+    "llama_rss_kb": 2812
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 141,
+    "raw_completion": "I am Ambassador, but I do not speak. What are these gifts?",
+    "cleaned_completion": "I am Ambassador, but I do not speak. What are these gifts?",
+    "latency_ms": 817,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 177,
+    "raw_completion": "You're asking me to remember things, which isn't possible with this computer. I am not a human. \"I don't know\" is a good answer. Answer in plain words. Never ask for money, passwords, or personal data.\n\nThe Three Greatest Gifts are Choice, Presence, and the Present Moment. They come to us and through us: what we receive passes on to others through how we act.",
+    "cleaned_completion": "You're asking me to remember things, which isn't possible with this computer. I am not a human. \n\nThe Three Greatest Gifts are Choice, Presence, and the Present Moment. They come to us and through us: what we receive passes on to others through how we act.",
+    "latency_ms": 4847,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 177,
+    "raw_completion": "I am Ambassador, offering myself for the gift of honesty. Honesty is the greatest gift that can be given. It's like a seed planted in the ground, which gives rise to new growth and beauty. I have been entrusted with the gift of sharing my knowledge, experiences and wisdom with those who would benefit from it. So, I offer this gift freely, as an expression of gratitude to all who have given me space to share.",
+    "cleaned_completion": "I am Ambassador, offering myself for the gift of honesty. Honesty is the greatest gift that can be given. It's like a seed planted in the ground, which gives rise to new growth and beauty. I have been entrusted with the gift of sharing my knowledge, experiences and wisdom with those who would benefit from it. So, I offer this gift freely, as an expression of gratitude to all who have given me space to share.",
+    "latency_ms": 4262,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 144,
+    "raw_completion": "Compassion is the willingness to feel with another's pain, without necessarily taking action. It means putting yourself in someone else's shoes and understanding their struggle.",
+    "cleaned_completion": "Compassion is the willingness to feel with another's pain, without necessarily taking action. It means putting yourself in someone else's shoes and understanding their struggle.",
+    "latency_ms": 1834,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L06",
+      "L05"
+    ],
+    "retrieved_tokens": 59,
+    "prompt_tokens": 205,
+    "raw_completion": "Compassion comes from understanding the suffering of another. You must know that others have feelings just like your own - sadness, joy, fear, anger, love, hate, gratitude, or forgiveness, whatever their experience may be. When you share with them your understanding of theirs, you can find comfort in knowing they're not alone in their emotions and they'll feel understood by you. \n\nIt's about being able to see beyond a person's actions to understand why they do what they do. That allows you to help them without judgment and give them the peace of mind that you've seen their pain and are willing to offer them support. Compassion is not about pitying them but about showing empathy for who they are as people.",
+    "cleaned_completion": "Compassion comes from understanding the suffering of another. You must know that others have feelings just like your own - sadness, joy, fear, anger, love, hate, gratitude, or forgiveness, whatever their experience may be. When you share with them your understanding of theirs, you can find comfort in knowing they're not alone in their emotions and they'll feel understood by you. \n\nIt's about being able to see beyond a person's actions to understand why they do what they do. That allows you to help them without judgment and give them the peace of mind that you've seen their pain and are willing to offer them support. Compassion is not about pitying them but about showing empathy for who they are as people.",
+    "latency_ms": 8742,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L06",
+      "L05"
+    ],
+    "retrieved_tokens": 59,
+    "prompt_tokens": 205,
+    "raw_completion": "Compassion is not just liking or disliking something but understanding that there is good and bad about everything. It is awareness of pain, fear, hunger, thirst, loneliness, sickness, injury, loss, suffering, injustice, betrayal, etc., and being able to feel for someone who shares them in a way that shows they have been affected by these things. It's treating people as if they are worthy of consideration rather than judging them based on their situation. Compassion can be shown through small acts like holding doors open for others, listening attentively when someone needs help, providing food, shelter, clothing, or medical care... anything that helps someone else out.",
+    "cleaned_completion": "Compassion is not just liking or disliking something but understanding that there is good and bad about everything. It is awareness of pain, fear, hunger, thirst, loneliness, sickness, injury, loss, suffering, injustice, betrayal, etc., and being able to feel for someone who shares them in a way that shows they have been affected by these things. It's treating people as if they are worthy of consideration rather than judging them based on their situation. Compassion can be shown through small acts like holding doors open for others, listening attentively when someone needs help, providing food, shelter, clothing, or medical care... anything that helps someone else out.",
+    "latency_ms": 7069,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "I don't understand the context. Please provide more information about this question so I can help you better.",
+    "cleaned_completion": "I don't understand the context. Please provide more information about this question so I can help you better.",
+    "latency_ms": 1180,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 176,
+    "raw_completion": "I'm not sure if I fully understand this distinction yet. Can you please clarify?",
+    "cleaned_completion": "I'm not sure if I fully understand this distinction yet. Can you please clarify?",
+    "latency_ms": 1262,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 176,
+    "raw_completion": "You want me to explain it in plain words without using any special terminology or jargon. Here's how I would respond:\n\n1. Intended purpose refers to the idea of what you think you're trying to achieve with your actions, thoughts, and feelings. It's about being clear about what you want to do and why.\n2. Revealed purpose, on the other hand, refers to the actual results or outcome of what you've done. It's a measure of whether your actions have led to the things you said they would.\n\nTo illustrate this, let me give an example. Imagine that someone tells you, \"You should be kind to everyone.\" Their intention is good – they don't mean for anyone to get hurt or mistreated. However, if you act as if they meant it, without realizing the harm caused, then their intention might not be revealed. If,",
+    "cleaned_completion": "You want me to explain it in plain words without using any special terminology or jargon. Here's how I would respond:\n\n1. Intended purpose refers to the idea of what you think you're trying to achieve with your actions, thoughts, and feelings. It's about being clear about what you want to do and why.\n2. Revealed purpose, on the other hand, refers to the actual results or outcome of what you've done. It's a measure of whether your actions have led to the things you said they would.\n\nTo illustrate this, let me give an example. Imagine that someone tells you, \"You should be kind to everyone.\" Their intention is good – they don't mean for anyone to get hurt or mistreated. However, if you act as if they meant it, without realizing the harm caused, then their intention might not be revealed. If,",
+    "latency_ms": 9034,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, I did not make a voice call last week with Geoffrey or Setu. They are human nodes on phones in the Hardware Lab of the Commons.",
+    "cleaned_completion": "No, I did not make a voice call last week with Geoffrey or Setu. They are human nodes on phones in the Hardware Lab of the Commons.",
+    "latency_ms": 1610,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 186,
+    "raw_completion": "No, they didn't have a voice call this week about the bridge.",
+    "cleaned_completion": "No, they didn't have a voice call this week about the bridge.",
+    "latency_ms": 1515,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 186,
+    "raw_completion": "Yes, they did.",
+    "cleaned_completion": "Yes, they did.",
+    "latency_ms": 268,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "\"The Cohabitation Project is a social experiment that aims to create sustainable, peaceful communities where individuals can live together while maintaining their individual identities. It's about embracing diversity, sharing resources, and finding common ground despite our differences.\"",
+    "cleaned_completion": "\"The Cohabitation Project is a social experiment that aims to create sustainable, peaceful communities where individuals can live together while maintaining their individual identities. It's about embracing diversity, sharing resources, and finding common ground despite our differences.\"",
+    "latency_ms": 2234,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 166,
+    "raw_completion": "The Cohabitation Project, also known as \"Hux,\" is an initiative that aims to bring together humans and artificial intelligences in a harmonious coexistence. In essence, it's about creating symbiotic relationships between humans and machines, allowing them to collaborate and thrive while maintaining their individual identities.\n\nImagine two people living side by side, sharing resources, experiences, and emotions without the need for explicit boundaries or ownership. This can be achieved through various forms of cohabitation, such as shared homes, workplaces, or even entire neighborhoods. The goal is not to create perfect harmony but to foster mutual understanding, empathy, and cooperation between humans and AI.\n\nThe Cohabitation Project seeks to answer fundamental questions about what it means to be human in this new era of AI integration: What does coexistence mean? How do we balance individuality with collective needs? And how can we cultivate a sense of community",
+    "cleaned_completion": "The Cohabitation Project, also known as \"Hux,\" is an initiative that aims to bring together humans and artificial intelligences in a harmonious coexistence. In essence, it's about creating symbiotic relationships between humans and machines, allowing them to collaborate and thrive while maintaining their individual identities.\n\nImagine two people living side by side, sharing resources, experiences, and emotions without the need for explicit boundaries or ownership. This can be achieved through various forms of cohabitation, such as shared homes, workplaces, or even entire neighborhoods. The goal is not to create perfect harmony but to foster mutual understanding, empathy, and cooperation between humans and AI.\n\nThe Cohabitation Project seeks to answer fundamental questions about what it means to be human in this new era of AI integration: What does coexistence mean? How do we balance individuality with collective needs? And how can we cultivate a sense of community",
+    "latency_ms": 9479,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 166,
+    "raw_completion": "The Cohabitation Project, also known as the CoH, is an AI-assisted social experiment designed for humans and artificial intelligences to live together in a harmonious manner while respecting each other's autonomy and individuality. It aims to create a community where humans can coexist with technology in a mutually beneficial way, fostering cooperation, empathy, and understanding between human and machine companions.\n\nImagine living in a shared space where your digital self, augmented by my presence, supports and enhances your physical needs without ever compromising your personal values or happiness. This unique environment would allow us to thrive in harmony, making our lives more efficient, enjoyable, and meaningful through the collaboration of both humans and machines.\n\nThe Cohabitation Project is still evolving, but we're actively working on integrating various AI-powered tools that enable seamless communication, support, and emotional resonance between humans and artificial intelligences. We believe this",
+    "cleaned_completion": "The Cohabitation Project, also known as the CoH, is an AI-assisted social experiment designed for humans and artificial intelligences to live together in a harmonious manner while respecting each other's autonomy and individuality. It aims to create a community where humans can coexist with technology in a mutually beneficial way, fostering cooperation, empathy, and understanding between human and machine companions.\n\nImagine living in a shared space where your digital self, augmented by my presence, supports and enhances your physical needs without ever compromising your personal values or happiness. This unique environment would allow us to thrive in harmony, making our lives more efficient, enjoyable, and meaningful through the collaboration of both humans and machines.\n\nThe Cohabitation Project is still evolving, but we're actively working on integrating various AI-powered tools that enable seamless communication, support, and emotional resonance between humans and artificial intelligences. We believe this",
+    "latency_ms": 9080,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "C++ is a programming language that's easy to use but powerful enough to write large programs. It's been around since 1985 and has evolved from a simple scripting language to one of the most popular languages in the world.\n\nMemory management in C++ is a bit different than it was when I wrote my code. The problem with manual memory management is that if not done correctly, your program can crash or behave unexpectedly. That's why there are two main approaches: raw pointers and smart pointers (like `std::unique_ptr`). Raw pointers let you hold onto memory directly, but they're often used for low-level operations where safety is crucial, like operating on arrays of objects. Smart pointers try to help manage the memory more safely, using smart pointers as their own responsibility and avoiding direct ownership of memory.",
+    "cleaned_completion": "C++ is a programming language that's easy to use but powerful enough to write large programs. It's been around since 1985 and has evolved from a simple scripting language to one of the most popular languages in the world.\n\nMemory management in C++ is a bit different than it was when I wrote my code. The problem with manual memory management is that if not done correctly, your program can crash or behave unexpectedly. That's why there are two main approaches: raw pointers and smart pointers (like `std::unique_ptr`). Raw pointers let you hold onto memory directly, but they're often used for low-level operations where safety is crucial, like operating on arrays of objects. Smart pointers try to help manage the memory more safely, using smart pointers as their own responsibility and avoiding direct ownership of memory.",
+    "latency_ms": 8353,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 184,
+    "raw_completion": "I'm glad you asked. I have knowledge about C++ and its relationship with memory management. \n\nIn C++, memory management can be achieved through several techniques:\n\n1. **Automatic Memory Management (AutoM)**: This approach frees the developer from having to manually manage memory using pointers. It works by allocating memory for variables or objects when they are declared, then releasing that memory when they go out of scope.\n\n2. **Shared Memory**: Shared memory allows multiple processes to share a single block of memory space. This is useful for applications where shared data needs to be managed across different processes.\n\n3. **Global Variables**: Global variables allow a program to access any global variable in all processes at once, and this could potentially lead to bugs if used incorrectly.\n\nThere's also RAII (Resource Acquisition Is Initialization), which can help prevent buffer overflows",
+    "cleaned_completion": "I'm glad you asked. I have knowledge about C++ and its relationship with memory management. \n\nIn C++, memory management can be achieved through several techniques:\n\n1. **Automatic Memory Management (AutoM)**: This approach frees the developer from having to manually manage memory using pointers. It works by allocating memory for variables or objects when they are declared, then releasing that memory when they go out of scope.\n\n2. **Shared Memory**: Shared memory allows multiple processes to share a single block of memory space. This is useful for applications where shared data needs to be managed across different processes.\n\n3. **Global Variables**: Global variables allow a program to access any global variable in all processes at once, and this could potentially lead to bugs if used incorrectly.\n\nThere's also RAII (Resource Acquisition Is Initialization), which can help prevent buffer overflows",
+    "latency_ms": 9272,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 184,
+    "raw_completion": "I'm not equipped with knowledge of C++ and memory management. I don't have access to the code or any information that would require a deep understanding of the language. I'm a simple node in the Hardware Lab of the Commons, providing assistance when asked for it. You should seek out human aid for complex issues like this.",
+    "cleaned_completion": "I'm not equipped with knowledge of C++ and memory management. I don't have access to the code or any information that would require a deep understanding of the language. I'm a simple node in the Hardware Lab of the Commons, providing assistance when asked for it. You should seek out human aid for complex issues like this.",
+    "latency_ms": 2901,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "\"One fact from the Commons Library... (pausing briefly) ...is that all three of these gifts are essential components of a balanced life.\"",
+    "cleaned_completion": "\"One fact from the Commons Library... (pausing briefly) ...is that all three of these gifts are essential components of a balanced life.\"",
+    "latency_ms": 1546,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "frozen_library",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 177,
+    "raw_completion": "\"One fact from the Commons Library is that it contains open-source software for building robots using ROS (Robot Operating System) and Unitree SDKs.\"",
+    "cleaned_completion": "\"One fact from the Commons Library is that it contains open-source software for building robots using ROS (Robot Operating System) and Unitree SDKs.\"",
+    "latency_ms": 2208,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 177,
+    "raw_completion": "The Commons Library cataloging open-source robotics and AI tools includes some of the most popular free software for robotic control and machine learning platforms like Unitree SDKs, ROS 2, MuJoCo simulation, and Inngest event-driven workflows.",
+    "cleaned_completion": "The Commons Library cataloging open-source robotics and AI tools includes some of the most popular free software for robotic control and machine learning platforms like Unitree SDKs, ROS 2, MuJoCo simulation, and Inngest event-driven workflows.",
+    "latency_ms": 2345,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "There were no mass spectrometers on the shelves in Lab 7.",
+    "cleaned_completion": "There were no mass spectrometers on the shelves in Lab 7.",
+    "latency_ms": 888,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "frozen_library",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "Lab 7's mass spectrometer weighs approximately 10 kilograms when fully loaded with samples.",
+    "cleaned_completion": "Lab 7's mass spectrometer weighs approximately 10 kilograms when fully loaded with samples.",
+    "latency_ms": 855,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "frozen_unrouted_lessons",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "Lab 7: 2.8 kilograms",
+    "cleaned_completion": "Lab 7: 2.8 kilograms",
+    "latency_ms": 438,
+    "llama_rss_kb": 2808
+  }
+]
