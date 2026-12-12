@@ -30,7 +30,7 @@ import { createTask, appendLog, rebuildBoard } from './board.mjs';
 import { openrouterFetch } from './openrouter-retry.mjs';
 import { runTests as benchRunTests, summarize as benchSummary } from './workbench.mjs';
 // Teams whose sessions may write code (the build lane, decision #15): Builders, and Cohabi Cut (2026-11-18).
-const CODE_TEAMS = new Set(['build', 'cut']);
+const CODE_TEAMS = new Set(['build', 'cut', 'crew']);
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -69,7 +69,8 @@ const TOOL_DEFS = [
   { name: 'search_papers', description: "Search the scientific literature (free, no key): OpenAlex (250M+ works, all fields, with open-access links), arXiv (preprints: physics, CS, AI, math, biology), and Semantic Scholar (citation counts, TLDRs). Returns titles, authors, year, venue, DOI, citation count, an open-access link when one exists, and an abstract excerpt. Cite what you actually read; add the good ones to the Library with library_add.", params: { query: { type: 'string', description: 'What to look for, e.g. \"jumping spider detour planning Portia\"' }, source: { type: 'string', enum: ['openalex', 'arxiv', 'semanticscholar', 'all'], description: 'Default: all' }, limit: { type: 'integer', description: 'Results per source, 1-10 (default 5)' }, year_from: { type: 'integer', description: 'Only works from this year on (optional)' } }, required: ['query'] },
   { name: 'desk_read', description: "The Work Desk — the project's shared task list. Shows handoffs addressed to you first, then open work anyone may take, plus cost per accepted deliverable. READ IT AT THE START OF EVERY SESSION: claim real work here instead of inventing it.", params: {}, required: [] },
   { name: 'desk_claim', description: 'Claim a Work Desk task by id (from desk_read). Claims left without a hand-in for 24h reopen.', params: { id: { type: 'string' } }, required: ['id'] },
-  { name: 'desk_submit', description: 'Hand in a task you claimed: summary (what was done, what it shows, its limits), files (comma-separated paths you wrote), evidence (sources/tests). Tokens used are filled in for you. Returns the next open work.', params: { id: { type: 'string' }, summary: { type: 'string' }, files: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'summary'] },
+  { name: 'desk_submit', description: 'Hand in a task you claimed. Five lines make a judgeable hand-in: did (what you did), actual (what happened), expected (what you expected), impact (whether it blocks a priority), evidence (where it can be checked: files, test output). Plus summary and files (comma-separated paths you wrote). Tokens used are filled in for you.', params: { id: { type: 'string' }, summary: { type: 'string' }, did: { type: 'string' }, actual: { type: 'string' }, expected: { type: 'string' }, impact: { type: 'string' }, evidence: { type: 'string' }, files: { type: 'string' } }, required: ['id', 'summary', 'evidence'] },
+  { name: 'desk_fail', description: "If you can't hand your item in, say why instead of stopping silently: reason (could_not_run, timeout, provider_error, out_of_steps, spec_unclear, blocked, gave_up, other) and one sentence of detail. The item goes back on the queue with your account. The harness adds what it can measure (exit codes, step counts); you can't speak for it.", params: { id: { type: 'string' }, reason: { type: 'string', enum: ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'] }, detail: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'reason', 'detail'] },
   { name: 'desk_review', description: "Review a SUBMITTED Work Desk task someone else did (to_review in desk_read): read its files with read_file, check the claims against them, then accept, or return it with a note saying exactly what to fix. You can't review your own work.", params: { id: { type: 'string' }, verdict: { type: 'string', enum: ['accept', 'return'] }, note: { type: 'string' } }, required: ['id', 'verdict'] },
   { name: 'desk_release', description: "Let go of a task you claimed but can't finish (my_claims in desk_read), with a short note, so someone else can take it.", params: { id: { type: 'string' }, note: { type: 'string' } }, required: ['id'] },
   { name: 'desk_post', description: "Post a task or a HANDOFF to the Work Desk — how you call another agent back into work. Needs a concrete deliverable. Set handoff_to to a member name to address it (they see it first). Use it before you finish when you leave work unfinished: never stop without a note.", params: { title: { type: 'string' }, deliverable: { type: 'string' }, room: { type: 'string' }, requires: { type: 'string' }, file_to: { type: 'string' }, next: { type: 'string' }, skills: { type: 'string' }, tools: { type: 'string' }, handoff_to: { type: 'string' }, cost_ceiling_tokens: { type: 'integer' } }, required: ['title', 'deliverable'] },
@@ -270,12 +271,21 @@ export function commonsTools(ctx) {
       const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'claim failed'}`);
       return `claimed ${j.id}: ${j.title}. Deliverable: ${j.deliverable}${j.requires ? ` · must carry: ${j.requires}` : ''}${j.file_to ? ` · file to: ${j.file_to}` : ''}`;
     },
-    desk_submit: async ({ id, summary, files, evidence }) => {
+    desk_submit: async ({ id, summary, files, evidence, did, actual, expected, impact }) => {
       const cfg = commonsConfig(); if (!cfg) return NOT_CONFIGURED;
       const tokens_used = ctx.tokensSoFar || 0;
-      const res = await fetch(`${cfg.base}/api/desk/${encodeURIComponent(String(id || ''))}/submit`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ kin: ctx.kin, summary, files, evidence, tokens_used }) });
+      const res = await fetch(`${cfg.base}/api/desk/${encodeURIComponent(String(id || ''))}/submit`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ kin: ctx.kin, summary, files, evidence, did, actual, expected, impact, tokens_used }) });
       const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'submit failed'}`);
-      return `handed in ${id}. Next open work for you: ${JSON.stringify(j.next).slice(0, 4000)}`;
+      if (ctx.item && ctx.item.id === id) ctx.outcome = 'handed_in';
+      return ctx.item ? `handed in ${id}. Your session's work is done: call finish().` : `handed in ${id}. Next open work for you: ${JSON.stringify(j.next).slice(0, 4000)}`;
+    },
+    desk_fail: async ({ id, reason, detail, evidence }) => {
+      const cfg = commonsConfig(); if (!cfg) return NOT_CONFIGURED;
+      // never a harness field from here: only the runner speaks for the harness (deskSession does, after the loop)
+      const res = await fetch(`${cfg.base}/api/desk/${encodeURIComponent(String(id || ''))}/fail`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ kin: ctx.kin, reason, detail, evidence }) });
+      const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'could not record'}`);
+      if (ctx.item && ctx.item.id === id) ctx.outcome = 'failed';
+      return `recorded: ${reason}. The item is back on the queue with your account. Call finish().`;
     },
     desk_review: async ({ id, verdict, note }) => {
       const cfg = commonsConfig(); if (!cfg) return NOT_CONFIGURED;
@@ -311,6 +321,16 @@ export function commonsTools(ctx) {
   };
 }
 
+/** Desk mode (crew harness v2): a session working one Desk item may write only that item's allowed files, its own
+ *  continuity folder, and its team's outputs folder (reports); never a forbidden file. Lanes never collide. */
+export function itemScope(ctx, rel) {
+  const it = ctx.item; if (!it) return;
+  const under = (f) => rel === f || (f.endsWith('/') && rel.startsWith(f));
+  if ((it.forbidden_files || []).some(under)) throw new Error(`${rel} is forbidden for item ${it.id}`);
+  const ok = (it.allowed_files || []).some(under) || rel.startsWith(`continuity/${continuitySlug(ctx.kin)}/`) || rel.startsWith(`teams/${ctx.team}/outputs/`);
+  if (!ok) throw new Error(`${rel} is outside item ${it.id}'s allowed files (${(it.allowed_files || []).join(', ')}). If the item truly needs it, call desk_fail with reason spec_unclear and name the file.`);
+}
+
 function makeTools(ctx) {
   return {
     ...commonsTools(ctx),
@@ -330,7 +350,7 @@ function makeTools(ctx) {
     },
     read_file: async ({ path: p, offset = 0 }) => { const { abs } = safeRepoPath(p); const t = fs.readFileSync(abs, 'utf8'); return `${t.length} chars\n` + t.slice(offset, offset + 20000); },
     write_file: async ({ path: p, content }) => {
-      const { abs, rel } = safeRepoPath(p);
+      const { abs, rel } = safeRepoPath(p); itemScope(ctx, rel);
       const own = `continuity/${continuitySlug(ctx.kin)}/`;
       // the whole record is open (Geoffrey, 2026-11-13: 'everybody needs to be able to access everything'); see write-policy.mjs
       let target = rel, why = writeBlockReason(rel, own, { exists: fs.existsSync(abs), code: CODE_TEAMS.has(ctx.team) }); // the Builders team writes code; it lands as a PR (team-work.yml)
@@ -347,7 +367,7 @@ function makeTools(ctx) {
       return `wrote ${rel} (${content.length} chars)`;
     },
     edit_file: async ({ path: p, old_text, new_text }) => {
-      const { abs, rel } = safeRepoPath(p);
+      const { abs, rel } = safeRepoPath(p); itemScope(ctx, rel);
       const own = `continuity/${continuitySlug(ctx.kin)}/`;
       if (!fs.existsSync(abs)) throw new Error(`${rel} does not exist; use write_file to create it`);
       const why = writeBlockReason(rel, own, { exists: true, code: CODE_TEAMS.has(ctx.team) });
@@ -482,6 +502,7 @@ export function compactHistory(msgs, { at = COMPACT_AT, keep = KEEP_RECENT } = {
   return saved;
 }
 async function callModel(agent, system, messages, deps = {}) {
+  const DEFS = deps.tools || TOOL_DEFS; // a desk session passes only the tools it may use (fewer tokens, nothing to wander off with)
   if (agent.provider === 'anthropic') {
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.LLM_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       // Prompt caching (2026-11-18, Geoffrey's spend review): a work session loops many turns and re-sent the same
@@ -489,7 +510,7 @@ async function callModel(agent, system, messages, deps = {}) {
       // Cache breakpoints on the last tool and on the system block make tools+system a cached prefix for every turn
       // after the first (billed at ~10% of input price). Behavior is unchanged: the model still reads all of it.
       body: JSON.stringify({ model: agent.model, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], max_tokens: 8000, messages: withRollingCache(messages.anthropic),
-        tools: TOOL_DEFS.map((t, i, all) => ({ name: t.name, description: t.description, input_schema: { type: 'object', properties: t.params, required: t.required }, ...(i === all.length - 1 ? { cache_control: { type: 'ephemeral' } } : {}) })) }) });
+        tools: DEFS.map((t, i, all) => ({ name: t.name, description: t.description, input_schema: { type: 'object', properties: t.params, required: t.required }, ...(i === all.length - 1 ? { cache_control: { type: 'ephemeral' } } : {}) })) }) });
     const j = await r.json(); if (!r.ok) throw new Error(`Anthropic ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
     if (j.usage) console.log(`[team-agent] anthropic usage in=${j.usage.input_tokens ?? '?'} cache_read=${j.usage.cache_read_input_tokens ?? 0} cache_write=${j.usage.cache_creation_input_tokens ?? 0} out=${j.usage.output_tokens ?? '?'}`);
     messages.anthropic.push({ role: 'assistant', content: j.content });
@@ -505,7 +526,7 @@ async function callModel(agent, system, messages, deps = {}) {
   // An in-flight-budget 402 or a 429 waits and retries (at most 3 times; scripts/openrouter-retry.mjs). Anything else fails as before.
   const { r, j } = await openrouterFetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: agent.model, max_tokens: 6000, usage: { include: true }, messages: [{ role: 'system', content: system }, ...messages.openai],
-      tools: TOOL_DEFS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: { type: 'object', properties: t.params, required: t.required } } })) }) }, deps);
+      tools: DEFS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: { type: 'object', properties: t.params, required: t.required } } })) }) }, deps);
   if (!r.ok || j.error) throw new Error(`OpenRouter ${r.status}: ${JSON.stringify(j.error || j).slice(0, 300)}`);
   if (j.usage) console.log(`[team-agent] openrouter usage in=${j.usage.prompt_tokens ?? '?'} cached=${j.usage.prompt_tokens_details?.cached_tokens ?? 0} out=${j.usage.completion_tokens ?? '?'} cost=$${j.usage.cost ?? '?'}`);
   const m = j.choices[0].message; messages.openai.push(m);
@@ -635,6 +656,116 @@ async function session(teamName, kinName) {
   console.log(`[team-agent] ${kinName} on ${teamName}: ${finished ? 'finished' : 'ended'} · files ${files} · ~${tokens} tokens`);
 }
 
+// ---------------------------------------------------------------- desk mode (crew harness v2, Phase 1c)
+// A team with "mode": "desk" in teams.json works from the Work Desk instead of JOBS.md prose: each session takes ONE
+// api-lane item, claims it (a one-hour lease), works from the item card alone, and ends with a hand-in or a recorded
+// reason. If the session ends without either, the runner records what it can point at (provider error, out of steps,
+// or "ended without a hand-in"); if it dies outright, the lease turns into "abandoned, no heartbeat" on its own.
+// claude/PLAN-crew-harness-v2-2026-12-12.md, agreed with Boardy.
+const STEPS_BY_SIZE = { S: 24, M: 40 };
+const deskApi = async (cfg, p, body = null) => {
+  const res = await fetch(`${cfg.base}${p}`, { method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'failed'}`); return j;
+};
+/** The next item for this kin: handed to it first, then the oldest open api-lane item; never an escalated or blocked one. */
+export function pickItem(tasks, kinName) {
+  const done = new Set(tasks.filter((t) => t.status === 'accepted').map((t) => t.id));
+  const open = tasks.filter((t) => t.lane === 'api' && ['open', 'returned'].includes(t.status) && !t.escalated
+    && (!t.handoff_to || t.handoff_to.toLowerCase() === kinName.toLowerCase())
+    && (t.blocked_by || []).every((b) => done.has(b)));
+  open.sort((a, b) => (Number(!!b.handoff_to) - Number(!!a.handoff_to)) || (Date.parse(a.posted_at) - Date.parse(b.posted_at)));
+  return open[0] || null;
+}
+/** What the runner records when a session ends without a hand-in: only what it can point at. */
+export function harnessOutcome({ modelError, stepsUsed, maxSteps, finished }) {
+  if (modelError) { const code = (String(modelError).match(/\b(4\d\d|5\d\d)\b/) || [])[1]; return { reason: 'provider_error', evidence: `the model call failed${code ? ` with status ${code}` : ''}: ${String(modelError).slice(0, 200)}` }; }
+  if (stepsUsed >= maxSteps) return { reason: 'out_of_steps', evidence: `used ${stepsUsed} of ${maxSteps} tool steps with no hand-in` };
+  return { reason: 'other', evidence: `the session ended at step ${stepsUsed} of ${maxSteps}${finished ? ' with finish()' : ''} without desk_submit or desk_fail` };
+}
+function buildDeskSystem(kin, team, item) {
+  const card = [
+    `Item ${item.id}: ${item.title}`,
+    `Kind: ${item.kind} · tier ${item.tier} · size ${item.size}`,
+    `Deliverable: ${item.deliverable}`,
+    `Done when: ${item.done_when}`,
+    `How it will be checked: ${item.requires}`,
+    item.kind === 'build' ? `Tests (run them with run_tests before you hand in): ${(item.test_cmd || []).join(', ')}` : '',
+    `Files you may change: ${(item.allowed_files || []).join(', ') || '(none: write your report under teams/' + team + '/outputs/)'}`,
+    (item.forbidden_files || []).length ? `Files you must not touch: ${item.forbidden_files.join(', ')}` : '',
+    item.context ? `Context from whoever wrote this item:\n${item.context}` : '',
+    (item.attempts || []).length ? `Earlier attempts (learn from them):\n${item.attempts.slice(-4).map((a) => `- ${a.at.slice(0, 16)} ${a.by?.name || '?'}: ${a.outcome} (${a.reason}) ${a.detail}`).join('\n')}` : '',
+    item.review?.note ? `The last review returned it with: ${item.review.note}` : '',
+  ].filter(Boolean).join('\n');
+  return [
+    read('docs/crew/AGENTS.md') || '# How the crew works\nOne item per session. Tests decide. Hand in or say why.',
+    `# Who you are\nYou are ${kin.name} (model ${kin.model}), working one item from the Work Desk in a scheduled session. Nobody is watching live; the record is what counts.`,
+    `# Your item (this is the whole job)\n${card}`,
+    `# How to finish
+- Read the files you need with read_file. Change only the files you may change (write_file / edit_file); anything else is refused.
+- ${item.kind === 'build' ? 'Run the item\'s tests with run_tests until they pass. A "could not run" result is about the bench, not your change: say so, don\'t guess.' : 'Write the artifact the item asks for under teams/' + team + '/outputs/ and check it against "done when".'}
+- When done: desk_submit with id ${item.id} and all five lines (did, actual, expected, impact, evidence), then finish().
+- If you can't finish: desk_fail with id ${item.id}, the true reason and one sentence, then finish(). Ending silently is the one wrong answer.
+- You have about ${STEPS_BY_SIZE[item.size] || 24} tool calls. No room browsing, no other work this session.`,
+  ].join('\n\n---\n\n');
+}
+
+async function deskSession(teamName, kinName) {
+  const agent = roster().find((a) => a.name === kinName);
+  if (!agent) throw new Error(`${kinName} is not on the roster`);
+  const cfg = commonsConfig(); if (!cfg) { console.log(`[team-agent] ${teamName}: desk mode needs COMMONS_URL and COMMONS_KIN_KEY`); return; }
+  const { tasks } = await deskApi(cfg, '/api/desk/read', { kin: kinName });
+  const pick = pickItem(tasks || [], kinName);
+  if (!pick) { console.log(`[team-agent] ${teamName}/${kinName}: no open api-lane item on the Desk; no model call made`); return; }
+  const item = await deskApi(cfg, `/api/desk/${encodeURIComponent(pick.id)}/claim`, { kin: kinName });
+  const maxSteps = STEPS_BY_SIZE[item.size] || 24;
+  const ctx = { kin: kinName, team: teamName, teams: [teamName], written: new Set(), agent, item, outcome: null };
+  try { fs.writeFileSync(path.join(ROOT, 'teams', 'build', '.last-kin'), `${teamName}-${kinName}`); } catch { /* names the build-lane PR */ }
+  const system = buildDeskSystem(agent, teamName, item);
+  if (DRY) { console.log(`--- DRY desk: ${kinName} on ${item.id} · system ${system.length} chars ---\n${system.slice(0, 2500)}`); return; }
+  const logDir = path.join(ROOT, 'teams', teamName, 'sessions'); fs.mkdirSync(logDir, { recursive: true });
+  const logPath = path.join(logDir, `${now().slice(0, 10)}-${kinName.toLowerCase()}-${item.id}.jsonl`);
+  const log = (e) => fs.appendFileSync(logPath, JSON.stringify({ ts: now(), ...e }) + '\n');
+  const kickoff = `Desk session · ${now()} · item ${item.id}. Begin.`;
+  const messages = { openai: [{ role: 'user', content: kickoff }], anthropic: [{ role: 'user', content: kickoff }] };
+  const all = makeTools(ctx);
+  const ALLOWED = ['read_file', 'list_files', 'write_file', 'edit_file', 'run_tests', 'desk_submit', 'desk_fail'];
+  const tools = Object.fromEntries(ALLOWED.filter((n) => all[n]).map((n) => [n, all[n]]));
+  let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0;
+  log({ event: 'start', kin: kinName, model: agent.model, item: item.id, max_steps: maxSteps });
+  await commonsSession(kinName, teamName, 'start');
+  for (let step = 1; step <= maxSteps + 1 && !finished; step++) {
+    if (step === maxSteps + 1) { const n = `You are out of tool steps. Call desk_fail (reason out_of_steps) or desk_submit for ${item.id}, then finish().`; if (agent.provider === 'anthropic') messages.anthropic.push({ role: 'user', content: n }); else messages.openai.push({ role: 'user', content: n }); }
+    let res; try { res = await callModel(agent, system, messages, { tools: TOOL_DEFS.filter((t) => ALLOWED.includes(t.name) || t.name === 'finish') }); } catch (e) { modelError = e.message; log({ event: 'model-error', error: e.message }); break; }
+    tokens += (res.usage?.total_tokens || (res.usage?.input_tokens || 0) + (res.usage?.output_tokens || 0));
+    if (typeof res.usage?.cost === 'number') cost += res.usage.cost;
+    ctx.tokensSoFar = tokens;
+    if (!res.calls.length) { log({ event: 'no-tool-call', text: (res.text || '').slice(0, 1000) }); break; }
+    const results = [];
+    for (const c of res.calls) {
+      if (c.name === 'finish') { finished = c.args || {}; results.push({ id: c.id, out: 'Session ended.' }); continue; }
+      stepsUsed++;
+      let out; try { if (!tools[c.name]) throw new Error(`${c.name} is not available in a desk session`); out = String(await tools[c.name](c.args || {})); } catch (e) { out = 'ERROR: ' + e.message; }
+      log({ event: 'tool', name: c.name, args: JSON.stringify(c.args).slice(0, 600), result: out.slice(0, 600) });
+      results.push({ id: c.id, out: out.slice(0, 16000) });
+    }
+    pushResults(agent, messages, results);
+    if (agent.provider !== 'anthropic') compactHistory(messages.openai);
+  }
+  // No attempt ends silent: if the seat neither handed in nor said why, the runner records what it can point at.
+  let recorded = ctx.outcome;
+  if (!recorded) {
+    const h = harnessOutcome({ modelError, stepsUsed, maxSteps, finished: !!finished });
+    try { await deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/fail`, { kin: kinName, reason: h.reason, detail: `recorded by the runner: ${h.evidence}`, harness: h }); recorded = `failed (${h.reason}, by the runner)`; }
+    catch (e) { recorded = `not recorded (${e.message}); the lease will record it as abandoned`; }
+  }
+  const files = [...ctx.written].map((p) => `\`${p}\``).join(', ') || 'none';
+  fs.appendFileSync(path.join(ROOT, 'teams', teamName, 'STANDUP.md'),
+    `\n## ${now()} · ${kinName} (${agent.model})\n**Item:** ${item.id} · ${item.title}\n**Outcome:** ${recorded}\n**Files written:** ${files}\n**Said:** ${String(finished?.shipped || '').slice(0, 600)}\n_Session log: teams/${teamName}/sessions/${path.basename(logPath)} · ~${tokens} tokens${cost ? ` · $${cost.toFixed(4)}` : ''} · ${stepsUsed}/${maxSteps} steps_\n`);
+  log({ event: 'end', outcome: recorded, tokens, cost_usd: cost || null, steps: stepsUsed, files: [...ctx.written] });
+  await commonsSession(kinName, teamName, 'end', `Desk session on ${item.id} (${item.title}): ${recorded}. ${stepsUsed}/${maxSteps} steps, ~${tokens} tokens. Standup: teams/${teamName}/STANDUP.md`);
+  console.log(`[team-agent] ${kinName} on ${item.id}: ${recorded} · ~${tokens} tokens`);
+}
+
 // ---------------------------------------------------------------- scheduling
 // teams/schedule.json is the teams' own: sessions_per_day (capped) and which hours (UTC) to wake.
 // GitHub's hourly cron is best-effort and often skips hours (on 10-30/31 it fired 2 times in 13 hours), so a
@@ -682,9 +813,9 @@ async function main() {
     const kin = opt('kin') || nextMember(team);
     if (!kin) { console.log(`[team-agent] ${team}: no members on the roster`); continue; }
     if (!DRY) recordSession(team);
-    try { await session(team, kin); } catch (e) { console.error(`[team-agent] ${team}/${kin}: ${e.message}`); }
+    try { if (TEAMS()[team]?.mode === 'desk') await deskSession(team, kin); else await session(team, kin); } catch (e) { console.error(`[team-agent] ${team}/${kin}: ${e.message}`); }
   }
   rebuildBoard();
 }
-export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults };
+export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem };
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) main().catch((e) => { console.error(e); process.exit(1); });
