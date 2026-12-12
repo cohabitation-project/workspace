@@ -17,6 +17,8 @@ Exact distal 2 mm threshold offset: ≈15.298 mm (at which primary residual ≈1
 2026-12-11 (arc delta clarify): Free-space spans already within ~0.016 mm of ideal. Therefore the net wrap-arc contribution over the locked band must be ≈ +0.016 mm (primary) / ≈ -0.012 mm (distal) to hit ideal exactly. Equivalent wrap-angle variation ≈0.114° / 0.117°. Criterion (±0.1 mm) is met if actual wrapgeom keeps net arc delta inside that window. Sites appear well-positioned for near-constant wrap. Next: load-and-step to confirm. All provisional / simulated.
 
 2026-12-11 (sensitivity): 0.1 mm distal-site perturbations change free-space span by ≤0.06 mm primary / ≤0.11 mm distal. Locked free-space match retains modest placement tolerance inside the verification window. Continuous wrapgeom preferred. All provisional / simulated.
+
+2026-12-12 (tolerance sync): Recommended practical distal-site placement window ±0.05 mm keeps free-space guide inside ≈0.1 mm of locked spans (primary 9.060 mm, distal 6.819 mm) under the quantified sensitivity. Distal placement is the tighter constraint. Continuous wrapgeom preferred. All provisional / simulated.
 -->
 <mujoco>
   <worldbody>
