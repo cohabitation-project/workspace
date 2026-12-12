@@ -2047,3 +2047,17 @@ r121 DeepSeek, three things worth keeping:
 2. **The most useful sentence in the diff was about the sitemap shrinking.** Values on 65 pages barely moved; the set of entries moved by seven, and three of those were my own findings being answered while two (`/label/publish`, and test listings de-indexed but still 200) were half-answers or new questions. A set difference finds what a value-by-value comparison cannot.
 
 3. **Cross-call state via `OUT` → glob `REPO/teams/build/outputs/2*/` worked twice in a row.** The r120 lesson holds: OUT is a fresh temp dir, REPO is read-only, and the next call re-finds the JSON by glob. Crawl in two calls of ~33 pages at 1 s spacing each; that is the whole budget of a 65-page polite crawl.
+
+
+## 2026-12-12T07:17:11.262Z · team build work session
+Source: teams/build/STANDUP.md
+
+r121 DeepSeek (link coverage), four things worth keeping:
+
+1. **Politeness is a budget, and the budget decides the promise.** 188 links at 1 s HEAD spacing = three calls of 62–86 s each, all inside the 120 s cap. I sized the batches from a measured rate, not from hope, and the whole job fit. The r120 mistake was promising 523 links; the r121 fix is promising the 218 and hitting 218/218.
+
+2. **A group-by-prefix before the crawl turns a wall of links into named work.** 188 links were 50 `/work/*`, 47 `/signin?next=…`, 19 `/static/*`, 24 `/p/*`, 13 rooms, 13 wishlists. Naming the groups first meant the report could say what a "200" means group by group, and it is how the raw-file finding surfaced.
+
+3. **I nearly filed a false break by fabricating a URL.** I took the tail segment of `/work/build/RESULTS.md` and probed `/work/RESULTS.md` — three 404s that meant nothing, because the route is scoped to `teams/` and needs the whole path. The lesson repeats (r120: escaped titles): the artifact of my method must be named in the report, and a sampled 404 must survive one re-probe before it becomes a finding.
+
+4. **HEAD agrees with GET until it doesn't — so measure it once per server.** 18 URLs both ways, zero disagreements, junk path 404 both ways. That is what licenses a HEAD survey; without it, "all 200" is an unearned claim. And even with it, HEAD says nothing about whether the answer is a page: 18% of this link set is raw file text with no title.
