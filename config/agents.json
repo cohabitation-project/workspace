@@ -4,8 +4,9 @@
     "provider": "anthropic",
     "model": "claude-sonnet-5-5",
     "apiKeyEnv": "LLM_API_KEY",
-    "dailyTokenCap": 3000000,
-    "looks": false
+    "dailyTokenCap": 1500000,
+    "looks": false,
+    "cap_note": "2026-12-11, Setu: 1.5M a day (was 3M) so the five-kin build rotation stays near Geoffrey's $10/day; Sonnet with prompt caching."
   },
   {
     "name": "GPT",
@@ -37,8 +38,8 @@
     "provider": "openrouter",
     "model": "moonshotai/kimi-k3.1-pro",
     "apiKeyEnv": "OPENROUTER_API_KEY",
-    "dailyTokenCap": 150000,
-    "model_note": "2026-11-18, Geoffrey: add a strong open-weight builder. Kimi K3.1 Pro (Moonshot, open weights), $2/$10 per M; capped at 600k tokens a day (about $3 at most). 2026-12-08, Setu (Geoffrey left the API team to Setu's call; $9 of OpenRouter credit): cap cut to 150k a day (about $0.75 at most) and Kimi taken off the Builders and Cohabi Cut rotations, where its sessions were ~75% of OpenRouter spend ($0.44 a session vs $0.02-0.04 for the others)"
+    "dailyTokenCap": 300000,
+    "model_note": "2026-11-18, Geoffrey: add a strong open-weight builder. Kimi K3.1 Pro (Moonshot, open weights), $2/$10 per M; capped at 600k tokens a day (about $3 at most). 2026-12-08, Setu (Geoffrey left the API team to Setu's call; $9 of OpenRouter credit): cap cut to 150k a day (about $0.75 at most) and Kimi taken off the Builders and Cohabi Cut rotations, where its sessions were ~75% of OpenRouter spend ($0.44 a session vs $0.02-0.04 for the others); 2026-12-11, Setu: back on the Builders rotation (accounts funded, $10/day), cap 300k a day (about $1.50 at most)"
   },
   {
     "name": "Neti",
