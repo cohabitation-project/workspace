@@ -48,6 +48,13 @@ ok('a reason with no sentence of what happened is refused', throws(() => desk.fa
 const f1 = desk.failAttempt(kinA, t.id, { reason: 'spec_unclear', detail: 'the model said it was the test that was wrong', harness: { reason: 'provider_error', evidence: 'OpenRouter 502 at step 6' } });
 ok('scored by what can be pointed at: harness evidence of a provider error lands on nobody\'s record', f1.attempt.reason === 'provider_error' && f1.attempt.on_nobodys_record === true);
 ok("...and the seat's own account is kept beside it", f1.attempt.harness.seat_reason === 'spec_unclear' && f1.attempt.recorded_by === 'harness');
+desk.claim(kinA, t.id);
+const self = desk.failAttempt(kinA, t.id, { reason: 'could_not_run', detail: 'I could not run the tests', evidence: 'my word' });
+ok('a seat that says "could not run" on its own word keeps the reason but stays on its record (only harness evidence excuses)', self.attempt.reason === 'could_not_run' && self.attempt.recorded_by === 'seat' && self.attempt.on_nobodys_record === false);
+desk.claim(kinA, t.id);
+const bare = desk.failAttempt(kinA, t.id, { reason: 'gave_up', detail: 'x', harness: true });
+ok('a harness field that is not real evidence (not an object with a listed reason) is ignored, not trusted', bare.attempt.recorded_by === 'seat' && !bare.attempt.harness);
+delete desk.get(t.id).escalated; desk.get(t.id).attempts = desk.get(t.id).attempts.slice(0, 1);
 ok('after a failed attempt the item is back on the queue', desk.get(t.id).status === 'open' && !desk.get(t.id).claimed_by && !desk.get(t.id).lease_until);
 
 // the lease: silence becomes "abandoned, no heartbeat", cause unknown
