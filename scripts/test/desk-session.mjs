@@ -33,11 +33,12 @@ try {
   const deskTask = async (id) => (await api('/api/desk/read', { kin: 'Claude' }, { Authorization: `Bearer ${KEY}` })).tasks.find((t) => t.id === id);
 
   // ---- the scripted model: answers in Anthropic's shape, one scripted turn at a time
-  let script = []; let modelCalls = 0; let lastTools = [];
+  let script = []; let modelCalls = 0; let lastTools = []; const toolResults = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith('https://api.anthropic.com/')) {
-      modelCalls++; lastTools = JSON.parse(init.body).tools.map((t) => t.name);
+      modelCalls++; const req = JSON.parse(init.body); lastTools = req.tools.map((t) => t.name);
+      const lastMsg = req.messages.at(-1); if (Array.isArray(lastMsg?.content)) for (const b of lastMsg.content) if (b.type === 'tool_result') toolResults.push(typeof b.content === 'string' ? b.content : JSON.stringify(b.content));
       const turn = script.shift();
       if (turn === 'ERROR') return new Response(JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }), { status: 529, headers: { 'content-type': 'application/json' } });
       const content = (turn || []).map((c, i) => ({ type: 'tool_use', id: `tu_${modelCalls}_${i}`, name: c[0], input: c[1] }));
@@ -106,6 +107,31 @@ try {
   await runner.deskSession('crew', 'Claude');
   const d6 = await deskTask(t6.id);
   ok('a build item handed in with nothing written to its files is refused; it is not "done"', d6.status !== 'submitted' && d6.attempts?.at(-1)?.reason === 'other');
+
+  await close(t6.id);
+  // 5c. a patch file is not a change (Boardy, Dec 12: 76 sessions wrote a diff nobody applied). By name, and by content.
+  const patchCard = { ...card('Pilot: patch file'), allowed_files: 'commons/lib/' };
+  const t7 = await api('/api/desk/tasks', patchCard, L);
+  const diff = '--- a/commons/lib/pilot.mjs\n+++ b/commons/lib/pilot.mjs\n@@ -1 +1,2 @@\n export const x = 1;\n+export const y = 2;\n';
+  const handIn = (id) => ['desk_submit', { id, summary: 'patch ready', did: 'wrote the patch', actual: 'patch file', expected: 'y exported', impact: 'none', evidence: 'commons/lib/pilot.patch' }];
+  toolResults.length = 0;
+  script = [[['write_file', { path: 'commons/lib/pilot.patch', content: diff }]], [handIn(t7.id)], [['finish', { shipped: 'patch', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  const said7 = toolResults.find((r) => /is a patch/.test(r)) || '';
+  const d7 = await deskTask(t7.id);
+  ok('a build item whose only write is a .patch file is refused, and the runner says why', d7.status !== 'submitted' && /A patch file is not a change/.test(said7), JSON.stringify(toolResults).slice(0, 400));
+  console.log('    the runner said: ' + said7.replace(/\s+/g, ' ').slice(0, 300));
+  await close(t7.id);
+  const t8 = await api('/api/desk/tasks', patchCard, L);
+  toolResults.length = 0;
+  script = [[['write_file', { path: 'commons/lib/pilot-change.txt', content: 'diff --git a/x b/x\n' + diff }]], [handIn(t8.id)], [['finish', { shipped: 'patch', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  ok('a diff saved under another name is still a patch, and still refused', (await deskTask(t8.id)).status !== 'submitted' && toolResults.some((r) => /is a patch/.test(r)));
+  await close(t8.id);
+  const t9 = await api('/api/desk/tasks', patchCard, L);
+  script = [[['edit_file', { path: 'commons/lib/pilot.mjs', old_text: 'export const x = 1;', new_text: 'export const x = 1;\nexport const y = 2;' }], ['write_file', { path: 'commons/lib/pilot.patch', content: diff }]], [handIn(t9.id)], [['finish', { shipped: 'y', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  ok('a real change plus a patch beside it hands in normally (the patch alone is what is refused)', (await deskTask(t9.id)).status === 'submitted');
 
   // 6. picking: handed-to-me first; escalated and blocked items are never picked
   const { pickItem, itemScope } = runner.default ? runner.default : runner;

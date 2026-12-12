@@ -33,6 +33,11 @@ import { runTests as benchRunTests, summarize as benchSummary } from './workbenc
 const CODE_TEAMS = new Set(['build', 'cut', 'crew']);
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+// A file that is a diff (by name, or because it reads like one) is a proposal for a change, not the change itself.
+export function isPatchFile(rel, root = ROOT) {
+  if (/\.(patch|diff)$/i.test(rel)) return true;
+  try { const head = fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 400); return /^(diff --git |--- a\/|Index: |\*\*\* Begin Patch)/m.test(head) && /^(\+\+\+ b\/|@@ |\*\*\* (Update|Add) File)/m.test(head); } catch { return false; }
+}
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
 const DRY = args.includes('--dry-run');
@@ -274,8 +279,14 @@ export function commonsTools(ctx) {
     desk_submit: async ({ id, summary, files, evidence, did, actual, expected, impact }) => {
       const cfg = commonsConfig(); if (!cfg) return NOT_CONFIGURED;
       // A build item hands in a change, or it hands in nothing (Boardy's audit: "ran, ended, no artifact" was invisible).
-      if (ctx.item && ctx.item.id === id && ctx.item.kind === 'build' && ![...ctx.written].some((w) => (ctx.item.allowed_files || []).some((f) => w === f || (f.endsWith('/') && w.startsWith(f)))))
-        throw new Error(`item ${id} is a build item, and nothing was written to its allowed files this session, so there is no change to hand in. If the change isn't needed or can't be made, call desk_fail and say why.`);
+      // A patch file is not a change: 76 sessions wrote a diff into a file that nobody ever applied (Boardy, Dec 12).
+      if (ctx.item && ctx.item.id === id && ctx.item.kind === 'build') {
+        const inAllowed = [...ctx.written].filter((w) => (ctx.item.allowed_files || []).some((f) => w === f || (f.endsWith('/') && w.startsWith(f))));
+        const real = inAllowed.filter((w) => !isPatchFile(w));
+        if (!real.length) throw new Error(inAllowed.length
+          ? `item ${id} is a build item, and the only thing written to its allowed files is a patch (${inAllowed.join(', ')}). A patch file is not a change: nobody applies it. Make the change in the real file with edit_file or write_file, run the tests, then hand in. If it can't be made, call desk_fail and say why.`
+          : `item ${id} is a build item, and nothing was written to its allowed files this session, so there is no change to hand in. If the change isn't needed or can't be made, call desk_fail and say why.`);
+      }
       const tokens_used = ctx.tokensSoFar || 0;
       const res = await fetch(`${cfg.base}/api/desk/${encodeURIComponent(String(id || ''))}/submit`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ kin: ctx.kin, summary, files, evidence, did, actual, expected, impact, tokens_used }) });
       const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'submit failed'}`);
