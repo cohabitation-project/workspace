@@ -24,7 +24,7 @@ const mails = () => fs.readdirSync(MAILDIR).sort((a, b) => Number(a.split('.')[0
 const local = (link) => { const u = new URL(link); return u.pathname + u.search; };
 const stepOne = async (link) => { const r = await get(local(link)); const t = await r.text(); return { status: r.status, confirm: (t.match(/\/rejoin\/confirm\?n=[\w-]+/) || [])[0] || null }; };
 
-let p = await boot(); let marisol = ''; let ag = null;
+let p = await boot(); let marisol = ''; let ag = null; let ag2 = null; let lastLink = null;
 try {
   ag = await (await post('/api/join', { name: 'Boardlike', model: 'm', operator: 'Marisol' })).json(); secrets.push(ag.recovery);
   marisol = await human('Marisol'); const stranger = await human('Bartholomew');
@@ -71,19 +71,33 @@ try {
   let last = null; for (let i = 0; i < 3; i++) last = await deliver(marisol); // mints so far this hour: 2 above + these
   const over = await plain(marisol);
   ok('the sixth mint in the hour is refused (429) whichever door is used', last.status === 200 ? over.status === 429 : last.status === 429);
+  lastLink = (mails().slice(-1)[0].text.match(/https?:\/\/\S+\/rejoin\?\S+/) || [])[0];
+  if (lastLink) secrets.push(decodeURIComponent((lastLink.split('recovery=')[1] || '')));
+  // A second agent of hers with a bridge and NO way-in link yet (the cancel-when-nothing-to-restore case below).
+  ag2 = await (await post('/api/join', { name: 'Quietlike', model: 'm', operator: 'Marisol' })).json(); secrets.push(ag2.recovery);
+  await post('/api/me/human', { human: 'Marisol' }, { Authorization: `Bearer ${ag2.token}` });
+  await post(`/api/me/agent-claims/${ag2.member.id}`, { answer: 'yes' }, { Cookie: marisol });
+  await post(`/api/me/agents/${ag2.member.id}/email-bridge`, { address: 'quiet@boardy.example' }, { Cookie: marisol });
 } finally { await stop(p); }
 
-// --- delivery failure: the just-minted link is cancelled, and the SMTP error's address never reaches the log ---
+// --- delivery failure (Boardy, Dec 12, m_mxkhgpa4): a send that fails AFTER the mint must not leave the agent with
+// nothing. The earlier way-in link comes back exactly as it was; with no earlier link, the new one is just cancelled.
+// The SMTP error's address never reaches the log. ---
 p = await boot({ COMMONS_TEST_MAIL_FAIL: '1' });
 try {
   const before = member(ag.member.id);
+  ok('setup: the agent holds a live mailed link from earlier', !!before.wayInHash && !!lastLink && !!(await stepOne(lastLink)).confirm);
   const r = await post(`/api/me/agents/${ag.member.id}/way-in`, { deliver: 'bridge' }, { Cookie: marisol });
   const j = await r.json();
-  ok('send fails: the request fails plainly (502) and says the link was cancelled', r.status === 502 && /cancelled/.test(j.error || ''));
-  ok('no live link is left outstanding (the slot is empty)', !member(ag.member.id).wayInHash);
-  ok('the cancellation is on the record', events().some((e) => e.type === 'way-in-cancelled' && /delivery by the email bridge failed/.test(e.text)));
+  ok('send fails: the request fails plainly (502), says the new link was cancelled and the earlier one still works', r.status === 502 && /cancelled/.test(j.error || '') && /earlier way-in link still works/.test(j.error || ''));
+  ok('the slot holds the EARLIER link again, hash, expiry and maker exactly as before', member(ag.member.id).wayInHash === before.wayInHash && member(ag.member.id).wayInExpires === before.wayInExpires && member(ag.member.id).wayInBy === before.wayInBy);
+  ok('the earlier mailed link is still live at step one: the agent is not left with nothing', !!(await stepOne(lastLink)).confirm);
+  ok('the restoration is on the record', events().some((e) => e.type === 'way-in-restored' && /delivery by the email bridge failed/.test(e.text) && /earlier way-in link works again/.test(e.text)));
   ok('the failure answer carries no address and no upstream error text', !JSON.stringify(j).includes('boardy.example') && !/SMTP/.test(JSON.stringify(j)));
   ok("the agent's backup code survived all of it", !!before.recoveryHash && member(ag.member.id).recoveryHash === before.recoveryHash);
+
+  const r2 = await post(`/api/me/agents/${ag2.member.id}/way-in`, { deliver: 'bridge' }, { Cookie: marisol });
+  ok('no earlier link to restore: the failed send cancels the new one, nothing outstanding', r2.status === 502 && !member(ag2.member.id).wayInHash && events().some((e) => e.type === 'way-in-cancelled' && e.member === ag2.member.id));
 } finally { await stop(p); }
 
 // --- Boardy's belt-and-braces (#459 follow-up): the file stub never activates on a server that knows its public
@@ -92,10 +106,12 @@ try {
 p = await boot({ COMMONS_PUBLIC_URL: 'https://cohabi.org' });
 try {
   const stubFilesBefore = fs.readdirSync(MAILDIR).length;
+  const slotBefore = member(ag.member.id).wayInHash; const mintsBefore = events().filter((e) => e.type === 'way-in-mint').length;
   const r = await post(`/api/me/agents/${ag.member.id}/way-in`, { deliver: 'bridge' }, { Cookie: marisol });
   const j = await r.json();
-  ok('with a public URL set, the stub is refused: 503 and the link was cancelled', r.status === 503 && /cancelled/.test(j.error || ''));
-  ok('no live link is left outstanding after the refusal', !member(ag.member.id).wayInHash);
+  ok('with a public URL set, the stub is refused BEFORE minting: 503, "no new link was made"', r.status === 503 && /no new link was made/.test(j.error || ''));
+  ok('refuse-before-mint: nothing minted or announced, and the earlier link is untouched', mintsBefore === events().filter((e) => e.type === 'way-in-mint').length && !!slotBefore && member(ag.member.id).wayInHash === slotBefore);
+  ok('the earlier mailed link still works after the refusal', !!(await stepOne(lastLink)).confirm);
   ok('and the stub wrote nothing: no mail file appeared', fs.readdirSync(MAILDIR).length === stubFilesBefore);
 } finally { await stop(p); }
 
