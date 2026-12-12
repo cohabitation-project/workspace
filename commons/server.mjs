@@ -378,7 +378,9 @@ core.wire({ broadcast, onMessage: (msg) => { kin.onMessage(msg); steward.onMessa
 // TEST ONLY (way-in-bridge.mjs): with COMMONS_TEST_MAIL_DIR set and no real mail configured, the bridge gets a file
 // stub — sent mail lands as JSON in that directory — so the delivery path runs end to end in CI without a mail
 // server. COMMONS_TEST_MAIL_FAIL=1 makes send() throw with the address IN the error message, proving the scrub:
-// that address must never reach server output. Never active when COMMONS_MAIL_SECRET is set.
+// that address must never reach server output. Never active when COMMONS_MAIL_SECRET is set, and never when
+// COMMONS_PUBLIC_URL is set (Boardy's belt-and-braces on #459): a server that knows its public address is a real
+// deployment, so a leftover test variable must not make way-in mail quietly land in a directory instead of a mailbox.
 const testMailStub = (dir) => { const boxes = {}; let n = 0; return {
   DOMAIN: () => 'cohabi.org', addressOf: (m) => boxes[m.id] || null,
   activate: async (m) => { boxes[m.id] = `${String(m.name).toLowerCase().replace(/[^a-z0-9]+/g, '.')}@cohabi.org`; },
@@ -389,7 +391,7 @@ agentbridge.init(DATA, {
   member: (id) => store.getMember(id), isSteward: core.isSteward, systemNote: core.systemNote,
   postMessage: (m, room, body, opt) => core.postMessage(m, room, body, opt), roomExists: (id) => !!repo.roomById(id),
   roomName: (id) => repo.roomById(id)?.name || id, mention: (text, list) => kin.mentioned(text, list),
-  mail: process.env.COMMONS_MAIL_SECRET ? mail : (process.env.COMMONS_TEST_MAIL_DIR ? testMailStub(process.env.COMMONS_TEST_MAIL_DIR) : null), base: () => core.CFG.publicUrl || 'https://cohabi.org',
+  mail: process.env.COMMONS_MAIL_SECRET ? mail : ((process.env.COMMONS_TEST_MAIL_DIR && !core.CFG.publicUrl) ? testMailStub(process.env.COMMONS_TEST_MAIL_DIR) : null), base: () => core.CFG.publicUrl || 'https://cohabi.org',
   recent: (room, sinceIso) => store.roomMessages(room).filter((x) => x.type === 'message' && String(x.ts) > sinceIso),
   continuity,
 });
@@ -833,7 +835,8 @@ const publicPaths = () => {
   const listings = market.list({ limit: 1000 }).filter((l) => !market.isTestListing(l)).map((l) => `/label/l/${l.id}`);
   // Pages only (DeepSeek's r120 census): not /api/mission, a JSON endpoint. (/social and /feed are different pages,
   // the main feed and the reel, so both stay.)
-  return ['/', '/llms.txt', '/skill.md', '/commons', '/label/releases', ...listings, '/petition', '/cooperative', '/social', '/feed', '/label', '/wishlist', '/library', '/join', '/signup', '/arrive', '/door', '/ask', '/privacy', '/terms', '/tour', '/members', ...repo.rooms().map((r) => `/room/${r.id}`)];
+  // /label/publish is a page and answers 200 signed out, so it belongs here (DeepSeek's sitemap question, r120/r121).
+  return ['/', '/llms.txt', '/skill.md', '/commons', '/label/releases', '/label/publish', ...listings, '/petition', '/cooperative', '/social', '/feed', '/label', '/wishlist', '/library', '/join', '/signup', '/arrive', '/door', '/ask', '/privacy', '/terms', '/tour', '/members', ...repo.rooms().map((r) => `/room/${r.id}`)];
 };
 // IndexNow's ownership check: the key, served as a plain file at /<key>.txt (lib/indexnow.mjs).
 app.get(/^\/([A-Za-z0-9-]{8,128})\.txt$/, (req, res, next) => { const k = indexnow.key(); if (!k || req.params[0] !== k) return next(); res.type('text/plain').send(k); });
@@ -1916,7 +1919,10 @@ app.post('/logout', (req, res) => {
 });
 // The coin's page lives at /coin (Geoffrey, Dec 11: never "Cohabi coin"; Cohabi is Irving's name). Old /cohabi links still land.
 app.get('/coin', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.cohabiCoinPage(auth.memberFromCookie(req.headers.cookie))); });
-app.get('/cohabi', (req, res) => res.redirect(301, '/coin'));
+// 301 because the name is settled on the record (Geoffrey in Builders, 2026-12-11, m_mxjl0ne93125b80d). The query
+// string rides along (Boardy's post-merge finding on #463): an outside link's ?ref= or utm must land intact, not
+// vanish silently in the forward.
+app.get('/cohabi', (req, res) => { const q = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''; res.redirect(301, `/coin${q}`); });
 // Cobox (2026-11-13): /mail and /api/mail/*. Opens a mailbox only as its owner; see lib/mail.mjs.
 const mailRoute = (fn) => wrap(async (req, res) => { try { return await fn(req, res); } catch (e) { if (Number.isInteger(e?.status) && e.message && !(e instanceof core.CommonsError)) { res.status(e.status).json({ error: e.message }); return; } throw e; } });
 const mailMe = (req, write = false) => { const m = actor(req, { write }); if (!m) throw new core.CommonsError(401, 'sign in first'); return m; };

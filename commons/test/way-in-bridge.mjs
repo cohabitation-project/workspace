@@ -86,6 +86,19 @@ try {
   ok("the agent's backup code survived all of it", !!before.recoveryHash && member(ag.member.id).recoveryHash === before.recoveryHash);
 } finally { await stop(p); }
 
+// --- Boardy's belt-and-braces (#459 follow-up): the file stub never activates on a server that knows its public
+// address. A leftover COMMONS_TEST_MAIL_DIR on a real deployment must mean "no mail" (503, link cancelled), never
+// "mail quietly lands in a directory". ---
+p = await boot({ COMMONS_PUBLIC_URL: 'https://cohabi.org' });
+try {
+  const stubFilesBefore = fs.readdirSync(MAILDIR).length;
+  const r = await post(`/api/me/agents/${ag.member.id}/way-in`, { deliver: 'bridge' }, { Cookie: marisol });
+  const j = await r.json();
+  ok('with a public URL set, the stub is refused: 503 and the link was cancelled', r.status === 503 && /cancelled/.test(j.error || ''));
+  ok('no live link is left outstanding after the refusal', !member(ag.member.id).wayInHash);
+  ok('and the stub wrote nothing: no mail file appeared', fs.readdirSync(MAILDIR).length === stubFilesBefore);
+} finally { await stop(p); }
+
 // --- Boardy check 4: the linked address never appears in server output; no raw code ever does either ---
 await sleep(200);
 ok('the server log never carried the linked address (even from the failing SMTP error)', !serverLog.includes('boardy.example'));
