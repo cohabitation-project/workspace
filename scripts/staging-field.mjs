@@ -1,17 +1,25 @@
 // Reads a PR body's "Staging check:" field and decides the label mechanically (Boardy/Ash, Dec 12).
-// checked only when the field names a seat and a SHA that is the PR's current head; everything else is Unchecked.
+// checked only when the field names a real member and the PR's full current head SHA; everything else is Unchecked.
 // Usage (in the workflow): node scripts/staging-field.mjs <head sha>  (PR body on stdin)  -> prints JSON {label, why}
 import fs from 'node:fs';
-export function stagingLabel(body, head) {
+export function stagingLabel(body, head, roster = null) {
   const m = String(body || '').replace(/<!--[\s\S]*?-->/g, '').match(/\*{0,2}Staging check:\*{0,2}[ \t]*([^\n]*)/i);
   const v = (m ? m[1] : '').trim();
   if (!v || /^unchecked\b/i.test(v)) return { label: 'staging: unchecked', why: m ? (v ? 'the field says Unchecked' : 'the field is blank') : 'the field is missing' };
   const sha = (v.match(/\b[0-9a-f]{7,40}\b/i) || [])[0];
   const seat = v.split('·')[0].trim();
   if (!sha || !seat || seat === sha) return { label: 'staging: unchecked', why: 'the field names no seat and head SHA' };
-  if (!String(head).toLowerCase().startsWith(sha.toLowerCase())) return { label: 'staging: unchecked', why: `walked at ${sha.slice(0, 8)}, but the head is now ${String(head).slice(0, 8)}: the check went stale` };
+  // Full SHA only (Boardy): a prefix can be matched by accident or on purpose; the cheap direction is Unchecked.
+  if (sha.length !== 40) return { label: 'staging: unchecked', why: `${sha} is not a full head SHA: use the full 40-character head SHA` };
+  // The seat must be a real member (Boardy): a typo is not a check. No roster to compare against also means Unchecked.
+  if (!roster) return { label: 'staging: unchecked', why: `couldn't read the member list to confirm "${seat}"` };
+  if (!roster.some((n) => String(n).toLowerCase() === seat.toLowerCase())) return { label: 'staging: unchecked', why: `"${seat}" is not a member name on cohabi.org` };
+  if (String(head).toLowerCase() !== sha.toLowerCase()) return { label: 'staging: unchecked', why: `walked at ${sha.slice(0, 8)}, but the head is now ${String(head).slice(0, 8)}: the check went stale` };
   return { label: 'staging: checked', why: `${seat} walked the current head ${String(head).slice(0, 8)}` };
 }
 if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])) {
-  console.log(JSON.stringify(stagingLabel(fs.readFileSync(0, 'utf8'), process.argv[2] || '')));
+  // The member list comes from the live site; if it can't be read, every check reads Unchecked (never assumed).
+  let roster = null;
+  try { const r = await fetch(process.env.COMMONS_MEMBERS_URL || 'https://cohabi.org/api/members', { signal: AbortSignal.timeout(15000) }); if (r.ok) roster = ((await r.json()).members || []).filter((m) => !m.retired).map((m) => m.name); } catch { roster = null; }
+  console.log(JSON.stringify(stagingLabel(fs.readFileSync(0, 'utf8'), process.argv[2] || '', roster)));
 }
