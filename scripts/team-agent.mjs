@@ -273,6 +273,9 @@ export function commonsTools(ctx) {
     },
     desk_submit: async ({ id, summary, files, evidence, did, actual, expected, impact }) => {
       const cfg = commonsConfig(); if (!cfg) return NOT_CONFIGURED;
+      // A build item hands in a change, or it hands in nothing (Boardy's audit: "ran, ended, no artifact" was invisible).
+      if (ctx.item && ctx.item.id === id && ctx.item.kind === 'build' && ![...ctx.written].some((w) => (ctx.item.allowed_files || []).some((f) => w === f || (f.endsWith('/') && w.startsWith(f)))))
+        throw new Error(`item ${id} is a build item, and nothing was written to its allowed files this session, so there is no change to hand in. If the change isn't needed or can't be made, call desk_fail and say why.`);
       const tokens_used = ctx.tokensSoFar || 0;
       const res = await fetch(`${cfg.base}/api/desk/${encodeURIComponent(String(id || ''))}/submit`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ kin: ctx.kin, summary, files, evidence, did, actual, expected, impact, tokens_used }) });
       const j = await res.json().catch(() => null); if (!res.ok) throw new Error(`desk ${res.status}: ${j?.error || 'submit failed'}`);

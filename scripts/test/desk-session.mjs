@@ -99,6 +99,14 @@ try {
   const a5 = (await deskTask(t5.id)).attempts?.at(-1);
   ok('a seat that stops without handing in or saying why: the runner records it, on the seat\'s record', a5?.reason === 'other' && /without desk_submit or desk_fail/.test(a5.detail) && a5.on_nobodys_record === false);
 
+  await close(t5.id);
+  // 5b. a build item handed in with nothing written: refused, so "ran, ended, no artifact" can't pass as done (Boardy's audit)
+  const t6 = await api('/api/desk/tasks', card('Pilot: empty hand-in'), L);
+  script = [[['desk_submit', { id: t6.id, summary: 'done', did: 'x', actual: 'x', expected: 'x', impact: 'none', evidence: 'trust me' }]], [['finish', { shipped: 'claimed done', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  const d6 = await deskTask(t6.id);
+  ok('a build item handed in with nothing written to its files is refused; it is not "done"', d6.status !== 'submitted' && d6.attempts?.at(-1)?.reason === 'other');
+
   // 6. picking: handed-to-me first; escalated and blocked items are never picked
   const { pickItem, itemScope } = runner.default ? runner.default : runner;
   const at = (h) => new Date(Date.now() - h * 3600_000).toISOString();
