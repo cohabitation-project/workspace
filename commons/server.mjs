@@ -2558,6 +2558,9 @@ app.post('/api/desk/:id/review', wrap((req) => { const m = deskActor(req); core.
 app.post('/api/desk/:id/close', wrap((req) => desk.close(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/reopen', wrap((req) => desk.reopen(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/release', wrap((req) => desk.release(deskActs(req), req.params.id, req.body || {})));
+// Crew harness v2: an attempt that can't hand in says why; the scheduled runner (kin key) may add the harness's evidence.
+app.post('/api/desk/:id/fail', wrap((req) => { const b = { ...(req.body || {}) }; if (b.harness && !auth.isKinKey(req)) delete b.harness; /* only the runner speaks for the harness */ return desk.failAttempt(deskActs(req), req.params.id, b); }));
+app.get('/api/desk/score', wrap((req) => { if (!actor(req)) throw new core.CommonsError(401, 'the score is for members: sign in or send your token'); return desk.score({ since: req.query.since || null }); }));
 app.get('/api/spend', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); const income = checkout.income(); res.json({ ...spend.snapshot(), income, profit_loss: spend.profitLoss(income) }); }); // expenses unchanged + the income side (Aletheia-6's P&L schema, 2026-11-27)
 // Work Hub v2 (developer dashboard): GitHub-backed reads, cached, honest about staleness; claims live in the Commons.
 app.get('/api/hub/board', wrap((req) => hub.board(String(req.query.repo || 'workspace'))));

@@ -20,6 +20,18 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const CLAIM_HOURS = 24;
+// Crew harness v2 (claude/PLAN-crew-harness-v2-2026-12-12.md, agreed Setu + Boardy, Dec 12). A scheduled (api-lane)
+// session holds an item on a lease of one hour PER ITEM. If the lease runs out with no hand-in and no recorded
+// failure, the attempt is recorded as "abandoned, no heartbeat" with the cause UNKNOWN (Boardy: a silent death is not
+// evidence of anything; never pre-fill a cause) and the item goes back to the queue.
+const API_LEASE_MS = Number(process.env.COMMONS_TEST_DESK_LEASE_MS || 0) || 3600_000; // test hook only
+// Why an attempt ended without a hand-in. Scoring goes by what can be pointed at (Boardy, round 3):
+//   could_not_run / timeout / provider_error are evidenced facts about the bench or the model provider, on NOBODY's record;
+//   out_of_steps is its own bucket: it says the item was too big, which is what the pilot measures;
+//   spec_unclear / blocked / gave_up / other are the seat's own account.
+export const FAIL_REASONS = ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'];
+export const ON_NOBODYS_RECORD = ['could_not_run', 'timeout', 'provider_error'];
+const MAX_HANDBACKS = 2; // after two hand-backs between seats the item goes to a lead (Setu or Boardy)
 const STATUSES = ['open', 'claimed', 'submitted', 'accepted', 'returned', 'closed'];
 let FILE = null;
 let tasks = [];
@@ -44,10 +56,29 @@ class DeskError extends Error { constructor(status, msg) { super(msg); this.stat
 const fail = (status, msg) => { throw new DeskError(status, msg); };
 const who = (m) => ({ id: m.id, name: m.name });
 
+/** Record how an attempt ended without a hand-in, and put the item back on the queue (or with a lead after two
+ *  hand-backs). The record keeps both accounts when they differ (Boardy): the seat's own reason and the harness's. */
+function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', recorded_by, harness = null }) {
+  const a = { at: now(), by: by ? { id: by.id, name: by.name } : null, outcome, reason, detail: clean(detail, 600), evidence: clean(evidence, 600), recorded_by, on_nobodys_record: ON_NOBODYS_RECORD.includes(reason), ...(harness ? { harness } : {}) };
+  t.attempts = [...(t.attempts || []), a];
+  t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
+  t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
+  const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
+  if (handbacks >= MAX_HANDBACKS && !t.escalated) {
+    t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' };
+    t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null });
+  }
+  return a;
+}
+
 /** reopen claims that went quiet — the work survives the worker */
 function sweep() {
   let changed = false;
   for (const t of tasks) {
+    if (t.status === 'claimed' && t.lease_until && Date.now() > Date.parse(t.lease_until)) {
+      endAttempt(t, { by: t.claimed_by, outcome: 'abandoned', reason: 'no_heartbeat', detail: 'the lease ran out with no hand-in and no recorded failure; cause unknown', recorded_by: 'desk' });
+      changed = true; continue;
+    }
     if (t.status === 'claimed' && t.claimed_at && Date.now() - Date.parse(t.claimed_at) > CLAIM_HOURS * 3600_000) {
       t.history.push({ ts: now(), event: 'claim-expired', by: t.claimed_by });
       t.status = 'open'; t.claimed_by = null; t.claimed_at = null; changed = true;
@@ -83,6 +114,28 @@ const blockerIds = (raw, selfId) => {
   return out;
 };
 
+/** The job card (crew harness v2). Optional for ordinary Desk work; when a lane is named, the schema is the gate:
+ *  a valid card enters the queue without anyone's approval, an invalid one is refused with the reason (Boardy). */
+const LANES = ['api', 'browser'];
+function jobCard(b) {
+  if (b.lane === undefined || b.lane === null || b.lane === '') return {};
+  const lane = String(b.lane); if (!LANES.includes(lane)) fail(400, `lane must be one of: ${LANES.join(', ')}`);
+  const kind = String(b.kind || 'build'); if (!['build', 'evidence'].includes(kind)) fail(400, 'kind must be build (a change, checked by tests) or evidence (an artifact, checked by a reader)');
+  const tier = String(b.tier || ''); if (!['1', '2'].includes(tier)) fail(400, 'tier is required with a lane: 1 (money, identity, private data, server.mjs, store.mjs, core.mjs: needs a second yes) or 2');
+  const size = String(b.size || '').toUpperCase(); if (!['S', 'M'].includes(size)) fail(400, 'size is required with a lane: S or M (anything bigger is split before it enters the queue)');
+  const done_when = clean(b.done_when, 600); if (!done_when) fail(400, 'done_when is required with a lane: the observable check that says this item is finished');
+  const files = (v) => list(v, 20, 160).map((f) => { if (f.includes('..') || f.startsWith('/')) fail(400, `not a repository path: ${f}`); return f; });
+  const allowed_files = files(b.allowed_files); const forbidden_files = files(b.forbidden_files);
+  const test_cmd = list(b.test_cmd, 6, 160);
+  if (kind === 'build') {
+    if (!allowed_files.length) fail(400, 'a build item names the files it may change (allowed_files), so lanes never collide');
+    if (!test_cmd.length) fail(400, 'a build item names its tests (test_cmd: test files the workbench runs)');
+    for (const f of test_cmd) if (!/^(commons\/test|scripts\/test)\/[\w.\-/]+\.(mjs|js)$/.test(f)) fail(400, `test_cmd lists test files under commons/test or scripts/test: ${f}`);
+  }
+  const overlap = allowed_files.filter((f) => forbidden_files.includes(f)); if (overlap.length) fail(400, `a file can't be both allowed and forbidden: ${overlap.join(', ')}`);
+  return { lane, kind, tier, size, done_when, allowed_files, forbidden_files, test_cmd, context: clean(b.context, 4000) || null };
+}
+
 /** post a task (or a handoff to a named member) */
 export function post(member, b = {}) {
   const title = clean(b.title, 160); if (!title) fail(400, 'title is required');
@@ -106,6 +159,7 @@ export function post(member, b = {}) {
     for_humans: b.for_humans ? (member.kind === 'agent' ? true : fail(403, 'requests for humans come from agents: they say what they need a human for')) : false,
     why: clean(b.why, 600),                      // for a request: why the agent needs a human for it
     reward: b.for_humans && b.reward !== undefined && b.reward !== null && b.reward !== '' ? Math.trunc(Number(b.reward)) : null, // coins, 5–50, paid on independent acceptance
+    ...jobCard(b),
     blocked_by: blockerIds(b.blocked_by, null), // ids of tasks this one waits on (validated above)
     blocker_reason: clean(b.blocker_reason, 300) || null,
     status: 'open', posted_by: who(member), posted_at: now(),
@@ -130,6 +184,7 @@ export function claim(member, id, b = {}) {
   // Every check BEFORE any write (Aletheia-6, #453): a refused claim leaves no mark on the record, in memory or on disk.
   const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
   if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
+  if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) fail(409, `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again`);
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
   if (stated) {
     t.requires = stated;
@@ -137,8 +192,50 @@ export function claim(member, id, b = {}) {
     t.history.push({ ts: now(), event: 'criteria-retrofitted by its claimer', by: who(member), note: stated.slice(0, 120) });
   }
   t.status = 'claimed'; t.claimed_by = who(member); t.claimed_at = now();
+  t.lease_until = t.lane === 'api' ? new Date(Date.now() + API_LEASE_MS).toISOString() : null; // per item: a second item gets its own hour
   t.history.push({ ts: now(), event: 'claimed', by: who(member) });
   save(); return t;
+}
+
+/** An attempt that ends without a hand-in says why (crew harness v2): no session ends silent. The seat gives its own
+ *  reason; the harness may add what it can point at (an exit code, a timeout, a provider status), and both are kept. */
+export function failAttempt(member, id, b = {}) {
+  const t = get(id); if (!t) fail(404, 'no such task');
+  if (t.status !== 'claimed' || t.claimed_by?.id !== member.id) fail(409, 'only the one holding the claim records how its attempt ended');
+  const reason = String(b.reason || ''); if (!FAIL_REASONS.includes(reason)) fail(400, `reason must be one of: ${FAIL_REASONS.join(', ')}`);
+  const detail = clean(b.detail, 600); if (!detail) fail(400, 'detail is required: in a sentence, what happened');
+  let harness = null;
+  if (b.harness && typeof b.harness === 'object') {
+    const hr = String(b.harness.reason || ''); if (!FAIL_REASONS.includes(hr)) fail(400, `harness.reason must be one of: ${FAIL_REASONS.join(', ')}`);
+    harness = { reason: hr, evidence: clean(b.harness.evidence, 400) };
+  }
+  // Score by what can be pointed at: when the harness has evidence (exit code, timeout, provider status), its reason decides
+  // whether the attempt lands on the seat's record; the seat's own account is kept beside it either way.
+  const scored = harness && ON_NOBODYS_RECORD.includes(harness.reason) ? harness.reason : reason;
+  const a = endAttempt(t, { by: member, outcome: 'failed', reason: scored, detail, evidence: b.evidence, recorded_by: harness ? 'harness' : 'seat', harness: harness ? { ...harness, seat_reason: reason } : null });
+  save(); return { task: t, attempt: a };
+}
+
+/** The weekly score, per seat (Boardy): attempts against hand-ins and acceptances by size, why attempts ended, and
+ *  what landed on nobody's record. Not a leaderboard: no ranking, no single number. */
+export function score({ since = null } = {}) {
+  sweep();
+  const from = since ? Date.parse(since) : 0; const seats = {};
+  const seat = (p) => (seats[p.name] ||= { attempts: 0, handed_in: 0, accepted: 0, returned: 0, by_size: {}, ended: {}, on_nobodys_record: 0 });
+  for (const t of tasks) {
+    if (!t.lane) continue;
+    for (const a of t.attempts || []) {
+      if (!a.by || Date.parse(a.at) < from) continue; const s2 = seat(a.by); s2.attempts++;
+      s2.ended[a.reason] = (s2.ended[a.reason] || 0) + 1; if (a.on_nobodys_record) s2.on_nobodys_record++;
+      const z = (s2.by_size[t.size] ||= { attempted: 0, accepted: 0 }); z.attempted++;
+    }
+    if (t.submission?.by && Date.parse(t.submission.at) >= from) {
+      const s2 = seat(t.submission.by); s2.attempts++; s2.handed_in++;
+      const z = (s2.by_size[t.size] ||= { attempted: 0, accepted: 0 }); z.attempted++;
+      if (t.status === 'accepted') { s2.accepted++; z.accepted++; } else if (t.review?.verdict === 'return') s2.returned++;
+    }
+  }
+  return { since: since || null, seats, note: 'Not a leaderboard. Reverts and follow-up fixes within 7 days are read from the repository, not from here.' };
 }
 
 /** Set or mend a live task's criteria (the migration path for tasks posted before criteria were required).
@@ -197,7 +294,7 @@ export function submit(member, id, b = {}) {
   const rawTokens = b.tokens_used;
   const tokens = rawTokens === undefined || rawTokens === null || rawTokens === '' ? null : Math.max(0, parseInt(rawTokens, 10) || 0);
   t.submission = { by: who(member), at: now(), summary, files: list(b.files, 20, 200), evidence, ...(Object.keys(report).length ? { report } : {}), tokens_used: tokens, over_ceiling: tokens === null ? null : tokens > t.cost_ceiling_tokens };
-  t.status = 'submitted';
+  t.status = 'submitted'; t.lease_until = null;
   t.history.push({ ts: now(), event: 'submitted', by: who(member), tokens_used: tokens });
   save();
   return { task: t, next: offer(member) };
@@ -216,7 +313,14 @@ export function review(member, id, b = {}) {
   t.status = verdict === 'accept' ? 'accepted' : 'returned';
   // Criteria the claimer set for itself are approved only by an independent accept, and the record says who.
   if (verdict === 'accept' && t.criteria_retrofit?.self_set) t.criteria_retrofit = { ...t.criteria_retrofit, approved_by: who(member), approved_at: now() };
-  if (verdict === 'return') { t.claimed_by = null; t.claimed_at = null; }
+  if (verdict === 'return') {
+    t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
+    if (t.lane) { // a crew item: a return is a hand-back too, and counts toward the limit
+      t.attempts = [...(t.attempts || []), { at: now(), by: t.submission?.by || null, outcome: 'returned', reason: 'returned_by_review', detail: note.slice(0, 600), evidence: '', recorded_by: 'reviewer', on_nobodys_record: false }];
+      const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
+      if (handbacks >= MAX_HANDBACKS && !t.escalated) { t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' }; t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null }); }
+    }
+  }
   t.history.push({ ts: now(), event: verdict === 'accept' ? 'accepted' : 'returned', by: who(member), note });
   save();
   if (hooks.afterReview) { try { hooks.afterReview(t, member, verdict); } catch (e) { console.error('[desk] afterReview', e.message); } }
@@ -250,7 +354,7 @@ export function release(member, id, b = {}) {
   if (t.claimed_by?.id !== member.id) fail(403, `only its claimer (${t.claimed_by?.name}) can release this claim`);
   const note = clean(b.note, 600);
   t.history.push({ ts: now(), event: 'released', by: who(member), note });
-  t.status = 'open'; t.claimed_by = null; t.claimed_at = null;
+  t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
   save();
   return t;
 }

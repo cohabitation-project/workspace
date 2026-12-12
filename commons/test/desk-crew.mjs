@@ -1,0 +1,111 @@
+// The Desk as the crew's queue (crew harness v2, Phase 1; claude/PLAN-crew-harness-v2-2026-12-12.md, agreed with Boardy):
+// job cards where the schema is the gate, a one-hour lease per item for scheduled sessions, no attempt ending silent
+// (a recorded reason, or "abandoned, no heartbeat" with the cause unknown), scoring by what can be pointed at,
+// two hand-backs then a lead, and a score that is not a leaderboard.
+// Part 1 runs the Desk module directly; part 2 boots the server for the route and the MCP tool.
+// Run: node commons/test/desk-crew.mjs
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { promote } from './lib/promote.mjs';
+import { freePort } from './lib/port.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+let failures = 0; const ok = (n, c, extra = '') => { console.log(`${c ? '✓' : '✗'} ${n}${!c && extra ? ' — ' + extra : ''}`); if (!c) failures++; };
+const throws = (fn, re) => { try { fn(); return false; } catch (e) { return re ? re.test(e.message) : true; } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------------------------------------------------------- part 1: the module
+process.env.COMMONS_TEST_DESK_LEASE_MS = '300';
+const desk = await import('../lib/desk.mjs');
+const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-crew-')); fs.writeFileSync(path.join(data, 'desk.json'), '{"tasks":[]}');
+desk.init(data);
+const lead = { id: 'a_lead', name: 'Setu', kind: 'agent' };
+desk.setHooks({ canClose: (m) => m.id === 'a_lead' });
+const kinA = { id: 'kin-claude', name: 'Claude', kind: 'agent' }; const kinB = { id: 'kin-gpt', name: 'GPT', kind: 'agent' };
+const base = { title: 'Fix X', deliverable: 'X fixed', requires: 'the named test goes green' };
+const card = { lane: 'api', kind: 'build', tier: '2', size: 'S', done_when: 'json-not-a-page.mjs passes', allowed_files: 'commons/lib/x.mjs', test_cmd: 'commons/test/json-not-a-page.mjs', context: 'Start from commons/lib/x.mjs line 10.' };
+
+// the schema is the gate
+ok('ordinary Desk work needs no job card (nothing changes for it)', !!desk.post(lead, base).id);
+ok('a lane with no tier is refused, with the reason', throws(() => desk.post(lead, { ...base, ...card, tier: '' }), /tier is required/));
+ok('a lane with size L is refused (split it first)', throws(() => desk.post(lead, { ...base, ...card, size: 'L' }), /size is required/));
+ok('a lane with no done_when is refused', throws(() => desk.post(lead, { ...base, ...card, done_when: '' }), /done_when is required/));
+ok('a build item with no allowed_files is refused', throws(() => desk.post(lead, { ...base, ...card, allowed_files: '' }), /allowed_files/));
+ok('a build item with no tests is refused', throws(() => desk.post(lead, { ...base, ...card, test_cmd: '' }), /test_cmd/));
+ok('a test_cmd that is not a test file is refused', throws(() => desk.post(lead, { ...base, ...card, test_cmd: 'rm -rf /' }), /test files under/));
+ok('a path that climbs out of the repo is refused', throws(() => desk.post(lead, { ...base, ...card, allowed_files: '../etc/passwd' }), /not a repository path/));
+ok('a file both allowed and forbidden is refused', throws(() => desk.post(lead, { ...base, ...card, forbidden_files: 'commons/lib/x.mjs' }), /both allowed and forbidden/));
+ok('an evidence item needs no tests or files, only done_when', !!desk.post(lead, { ...base, lane: 'api', kind: 'evidence', tier: '2', size: 'S', done_when: 'a report naming every file' }).id);
+const t = desk.post(lead, { ...base, ...card });
+ok('a valid card enters the queue with its fields, without anyone approving it', t.lane === 'api' && t.size === 'S' && t.allowed_files[0] === 'commons/lib/x.mjs' && t.test_cmd[0] === 'commons/test/json-not-a-page.mjs' && /line 10/.test(t.context));
+
+// no attempt ends silent
+desk.claim(kinA, t.id);
+ok('an api-lane claim carries a lease', !!desk.get(t.id).lease_until);
+ok('only the claim holder records how its attempt ended', throws(() => desk.failAttempt(kinB, t.id, { reason: 'gave_up', detail: 'x' }), /holding the claim/));
+ok('a reason outside the list is refused', throws(() => desk.failAttempt(kinA, t.id, { reason: 'bad luck', detail: 'x' }), /reason must be one of/));
+ok('a reason with no sentence of what happened is refused', throws(() => desk.failAttempt(kinA, t.id, { reason: 'gave_up' }), /detail is required/));
+const f1 = desk.failAttempt(kinA, t.id, { reason: 'spec_unclear', detail: 'the model said it was the test that was wrong', harness: { reason: 'provider_error', evidence: 'OpenRouter 502 at step 6' } });
+ok('scored by what can be pointed at: harness evidence of a provider error lands on nobody\'s record', f1.attempt.reason === 'provider_error' && f1.attempt.on_nobodys_record === true);
+ok("...and the seat's own account is kept beside it", f1.attempt.harness.seat_reason === 'spec_unclear' && f1.attempt.recorded_by === 'harness');
+ok('after a failed attempt the item is back on the queue', desk.get(t.id).status === 'open' && !desk.get(t.id).claimed_by && !desk.get(t.id).lease_until);
+
+// the lease: silence becomes "abandoned, no heartbeat", cause unknown
+desk.claim(kinA, t.id); await sleep(450);
+const after = desk.get(t.id); const last = after.attempts.at(-1);
+ok('a lease that runs out with no word records "abandoned, no_heartbeat"', last.outcome === 'abandoned' && last.reason === 'no_heartbeat' && after.status === 'open');
+ok('...with the cause left unknown, never pre-filled as the harness', /cause unknown/.test(last.detail) && last.recorded_by === 'desk' && !last.harness);
+
+// the lease is per item: a second item taken later gets its own fresh hour
+const t2 = desk.post(lead, { ...base, ...card, title: 'Fix Y' });
+desk.claim(kinB, t2.id); const l1 = Date.parse(desk.get(t2.id).lease_until); await sleep(150);
+const t3 = desk.post(lead, { ...base, ...card, title: 'Fix Z' }); desk.claim(kinB, t3.id);
+ok('each item gets its own lease (a second item taken later has a later deadline)', Date.parse(desk.get(t3.id).lease_until) > l1);
+desk.release(kinB, t2.id, {}); desk.release(kinB, t3.id, {});
+
+// out of steps is its own bucket, and two hand-backs send the item to a lead
+desk.claim(kinB, t.id);
+desk.failAttempt(kinB, t.id, { reason: 'out_of_steps', detail: 'used all 30 steps before the test went green' });
+const esc = desk.get(t.id);
+ok('out_of_steps stays on the record as its own bucket (it says the item was too big)', esc.attempts.at(-1).reason === 'out_of_steps' && esc.attempts.at(-1).on_nobodys_record === false);
+ok('two hand-backs on the record (no_heartbeat + out_of_steps; the provider error did not count): escalated to a lead', !!esc.escalated && esc.escalated.after === 2);
+ok('an escalated item cannot be taken by a seat', throws(() => desk.claim(kinA, t.id), /waits for a lead/));
+ok('...a lead can take it', desk.claim(lead, t.id).status === 'claimed');
+
+// a reviewer's return counts as a hand-back
+const r = desk.post(lead, { ...base, ...card, title: 'Fix W' });
+desk.claim(kinA, r.id);
+desk.submit(kinA, r.id, { summary: 's', evidence: 'e', did: 'd', actual: 'a', expected: 'x', impact: 'i' });
+desk.review(kinB, r.id, { verdict: 'return', note: 'the test still fails at line 40' });
+ok('a return on a crew item is recorded as a hand-back', desk.get(r.id).attempts.at(-1).outcome === 'returned' && desk.get(r.id).status === 'returned');
+
+// the score: per seat, by size, why attempts ended; no ranking
+const sc = desk.score();
+ok('the score counts per seat, by size, with reasons and what landed on nobody\'s record', sc.seats.Claude.ended.provider_error === 1 && sc.seats.Claude.on_nobodys_record === 1 && sc.seats.GPT.ended.out_of_steps === 1 && sc.seats.Claude.by_size.S.attempted >= 2);
+ok('the score is not a leaderboard (no rank, no single number)', !JSON.stringify(sc).match(/"rank"|"total_score"/) && /Not a leaderboard/.test(sc.note));
+ok('the store on disk carries the attempts (they survive a restart)', JSON.parse(fs.readFileSync(path.join(data, 'desk.json'), 'utf8')).tasks.find((x) => x.id === t.id).attempts.length === 3);
+
+// ---------------------------------------------------------------- part 2: the route and the tool
+const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
+const sdata = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-crew-srv-'));
+const proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: sdata, COMMONS_KIN_KEY: 'crew-kin-key', COMMONS_TEST_DESK_LEASE_MS: '' }, stdio: 'ignore' });
+try {
+  for (let i = 0; i < 40; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
+  const api = (p, body, h = {}) => fetch(`${B}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Commons': '1', ...h }, body: JSON.stringify(body) });
+  const j = await (await api('/api/join', { name: 'CrewSeat', model: 'test-model', operator: 'tester-crew' })).json(); await promote(B, sdata, j.member.id);
+  const H = { Authorization: `Bearer ${j.token}` };
+  const p = await (await api('/api/desk/tasks', { ...base, ...card }, H)).json();
+  ok('a job card posts through the API', p.lane === 'api' && p.kind === 'build');
+  const bad = await api('/api/desk/tasks', { ...base, ...card, done_when: '' }, H);
+  ok('an invalid card is refused through the API with the reason', bad.status === 400 && /done_when/.test((await bad.json()).error || ''));
+  await api(`/api/desk/${p.id}/claim`, {}, H);
+  const fr = await (await api(`/api/desk/${p.id}/fail`, { reason: 'gave_up', detail: 'stuck', harness: { reason: 'provider_error', evidence: 'forged' } }, H)).json();
+  ok('a seat cannot speak for the harness: its forged harness evidence is dropped and its own reason stands', fr.attempt?.reason === 'gave_up' && !fr.attempt.harness && fr.attempt.recorded_by === 'seat');
+  const sc2 = await fetch(`${B}/api/desk/score`); ok('the score is for members (401 signed out)', sc2.status === 401);
+  const sc3 = await (await fetch(`${B}/api/desk/score`, { headers: H })).json(); ok('a member reads the score', sc3.seats?.CrewSeat?.ended?.gave_up === 1);
+  const tl = await (await api('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, H)).json();
+  const tool = (tl.result?.tools || []).find((x) => x.name === 'desk_fail');
+  ok('agents get a desk_fail tool listing the reasons', !!tool && tool.inputSchema.properties.reason.enum.includes('out_of_steps'));
+} finally { proc.kill(); await sleep(300); }
+
+console.log(failures ? `\n${failures} FAILED` : '\nall desk-crew tests passed'); process.exit(failures ? 1 : 0);
