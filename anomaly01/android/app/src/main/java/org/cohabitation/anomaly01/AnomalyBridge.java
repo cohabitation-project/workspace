@@ -136,22 +136,26 @@ public class AnomalyBridge {
     // ── Ambassador Status ───────────────────────────────────────────
 
     /**
-     * Checks whether Termux (the Ambassador runtime) is installed and
-     * reports its status. Does NOT access Termux data or files.
+     * Reports what we can verify about Ambassador's runtime environment.
+     * Does NOT access Termux data, files, or processes.
+     *
+     * We can verify: whether Termux is installed (public PackageManager query).
+     * We CANNOT verify: whether the bridge is running, which model is loaded,
+     * or when it last replied — those require Termux-internal access we don't have.
+     * All unverifiable fields are reported as "unverified" rather than guessed.
      */
     @JavascriptInterface
     public String getAmbassadorStatus() {
         try {
             JSONObject status = new JSONObject();
             boolean installed = isPackageInstalled("com.termux");
-            status.put("installed", installed);
-            // We can't reliably detect if Termux is running without
-            // special permissions, so we report best-effort
-            status.put("running", false);
-            status.put("model", installed ? "SmolLM2-360M-Instruct Q8_0" : "none");
-            status.put("lastSeen", "unknown");
-            status.put("lastReply", "N/A");
-            status.put("memoryUsage", 0);
+            status.put("termuxInstalled", installed);
+            // Runtime status cannot be determined from outside Termux
+            status.put("bridgeRunning", "unverified");
+            status.put("model", "unverified");
+            status.put("note", installed
+                    ? "Termux is installed. Bridge and model status require Termux-internal verification."
+                    : "Termux is not installed. Ambassador cannot run without it.");
             return status.toString();
         } catch (JSONException e) {
             return "{}";
@@ -160,13 +164,33 @@ public class AnomalyBridge {
 
     // ── Preferences ─────────────────────────────────────────────────
 
+    /** Maximum size for stored preferences (16 KB — prevents abuse). */
+    private static final int MAX_PREFS_SIZE = 16 * 1024;
+
     /**
      * Saves user preferences as a JSON string to SharedPreferences.
+     * Validates: must be valid JSON, must not exceed size limit,
+     * hardware contribution fields must remain disabled in preview.
      */
     @JavascriptInterface
     public void savePreferences(String prefsJson) {
-        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        sp.edit().putString("user_prefs", prefsJson).apply();
+        if (prefsJson == null || prefsJson.length() > MAX_PREFS_SIZE) return;
+        // Validate it's actually JSON
+        try {
+            JSONObject prefs = new JSONObject(prefsJson);
+            // Hardware contribution must remain disabled in preview.
+            // Strip any attempt to enable it.
+            if (prefs.optBoolean("adinEnabled", false)) {
+                prefs.put("adinEnabled", false);
+            }
+            if (prefs.optBoolean("inferenceEnabled", false)) {
+                prefs.put("inferenceEnabled", false);
+            }
+            SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            sp.edit().putString("user_prefs", prefs.toString()).apply();
+        } catch (JSONException e) {
+            // Not valid JSON — reject silently
+        }
     }
 
     /**

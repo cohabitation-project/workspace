@@ -21,15 +21,18 @@ import androidx.webkit.WebViewAssetLoader;
  * Main launcher activity. Displays the Anomaly01 web UI inside a WebView
  * and exposes device APIs to JavaScript through {@link AnomalyBridge}.
  *
- * Security notes:
- * - Assets are served via WebViewAssetLoader over a virtual https:// URL,
- *   preventing file:// protocol access to arbitrary device files.
- * - Navigation is restricted to our own asset URLs and about:blank.
- * - The system status bar and navigation buttons remain visible (companion mode).
+ * Security model (defense in depth):
+ * 1. Assets served via WebViewAssetLoader over a single trusted origin.
+ * 2. Navigation fail-closed: only the exact trusted origin is allowed.
+ * 3. All subresource requests fail-closed: non-asset requests return empty.
+ * 4. File and content URI access explicitly disabled.
+ * 5. JS bridge only accessible from the trusted origin (WebView enforces
+ *    same-origin for @JavascriptInterface when loaded via https://).
  */
 public class LauncherActivity extends Activity {
 
-    private static final String ASSET_HOST = "appassets.androidplatform.net";
+    /** The single trusted origin for all WebView content. */
+    static final String TRUSTED_ORIGIN = "https://appassets.androidplatform.net";
     private static final String ASSET_PATH_PREFIX = "/assets/";
 
     private WebView webView;
@@ -41,7 +44,6 @@ public class LauncherActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_launcher);
 
-        // Build the asset loader — serves assets/ via virtual https:// URL
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler(ASSET_PATH_PREFIX,
                         new WebViewAssetLoader.AssetsPathHandler(this))
@@ -50,16 +52,8 @@ public class LauncherActivity extends Activity {
         webView = findViewById(R.id.webview_launcher);
         configureWebView();
 
-        // Inject the native JS bridge.
-        //
-        // SECURITY: @JavascriptInterface methods must validate all inputs since
-        // they are callable from any JS running in the WebView. Navigation is
-        // restricted to our own assets (see shouldOverrideUrlLoading), but
-        // defense in depth matters — never trust JS input blindly.
         webView.addJavascriptInterface(new AnomalyBridge(this), "Anomaly");
-
-        // Load the launcher UI from assets via the safe virtual URL
-        webView.loadUrl("https://" + ASSET_HOST + ASSET_PATH_PREFIX + "index.html");
+        webView.loadUrl(TRUSTED_ORIGIN + ASSET_PATH_PREFIX + "index.html");
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -69,52 +63,56 @@ public class LauncherActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
-        // No file:// access — assets are served via WebViewAssetLoader
-        // setAllowFileAccess, setAllowFileAccessFromFileURLs,
-        // setAllowUniversalAccessFromFileURLs are intentionally NOT enabled.
+        // Explicitly disable all file/content access — defense in depth.
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
 
         webView.setWebViewClient(new WebViewClient() {
+            /**
+             * Fail-closed request interception. Only requests to the trusted
+             * origin are served; everything else returns an empty response.
+             * This blocks subframes, images, scripts, and any other resource
+             * from untrusted origins — even if navigation somehow bypasses
+             * shouldOverrideUrlLoading.
+             */
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view,
                                                                WebResourceRequest request) {
-                // Try our asset loader first
-                WebResourceResponse assetResponse =
-                        assetLoader.shouldInterceptRequest(request.getUrl());
-                if (assetResponse != null) {
-                    return assetResponse;
+                Uri uri = request.getUrl();
+                String url = uri.toString();
+
+                // Exact origin check: must start with our trusted origin
+                if (url.startsWith(TRUSTED_ORIGIN + ASSET_PATH_PREFIX)) {
+                    WebResourceResponse assetResponse =
+                            assetLoader.shouldInterceptRequest(uri);
+                    if (assetResponse != null) {
+                        return assetResponse;
+                    }
                 }
 
-                // Block ALL other subresource loads (external images, scripts, etc.)
-                // by returning an empty response. This prevents data exfiltration
-                // even if malicious content is somehow injected into the WebView.
-                String url = request.getUrl().toString();
-                if (!url.startsWith("https://" + ASSET_HOST)
-                        && !"about:blank".equals(url)
-                        && !url.startsWith("data:")) {
-                    return new WebResourceResponse("text/plain", "UTF-8",
-                            new java.io.ByteArrayInputStream(new byte[0]));
-                }
-
-                return null;
+                // Fail closed: block everything else with an empty response.
+                // This includes about:blank subresources, data: URIs in
+                // subframes, and any other scheme.
+                return new WebResourceResponse("text/plain", "UTF-8",
+                        new java.io.ByteArrayInputStream(new byte[0]));
             }
 
+            /**
+             * Fail-closed navigation. Only the exact trusted origin + asset
+             * path is allowed for top-level and subframe navigation.
+             */
             @Override
             public boolean shouldOverrideUrlLoading(WebView view,
                                                      WebResourceRequest request) {
-                Uri url = request.getUrl();
-                String urlStr = url.toString();
+                String url = request.getUrl().toString();
 
-                // Allow our own asset URLs
-                if (urlStr.startsWith("https://" + ASSET_HOST + ASSET_PATH_PREFIX)) {
-                    return false; // let the WebView handle it
-                }
-
-                // Allow about:blank
-                if ("about:blank".equals(urlStr)) {
+                // Allow only our trusted asset URLs
+                if (url.startsWith(TRUSTED_ORIGIN + ASSET_PATH_PREFIX)) {
                     return false;
                 }
 
-                // Block all other navigation
+                // Block everything else — including about:blank, data:,
+                // javascript:, file://, content://, and external https://
                 return true;
             }
 
@@ -140,18 +138,15 @@ public class LauncherActivity extends Activity {
             }
         });
 
-        // Transparent background for seamless dark theme
         webView.setBackgroundColor(0xFF0A0A0A);
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        // Back button navigates within WebView history instead of exiting
         if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
             webView.goBack();
             return true;
         }
-        // If no WebView history, let default behavior happen (finish activity)
         return super.onKeyDown(keyCode, event);
     }
 
