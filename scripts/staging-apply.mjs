@@ -6,11 +6,12 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 export const LABELS = ['staging: checked', 'staging: unchecked'];
 // gh(args) runs the GitHub CLI and returns stdout; it throws on any failure. Tests pass a fake.
+// --paginate: the labels list is paged at 30, and a hidden page must not hide the other staging label.
 export function applyLabel(pr, label, gh) {
   if (!LABELS.includes(label)) throw new Error(`unknown label "${label}"`);
   const other = LABELS.find((l) => l !== label);
   const repo = process.env.GITHUB_REPOSITORY;
-  const current = () => gh(['api', `repos/${repo}/issues/${pr}/labels`, '--jq', '.[].name']).split('\n').map((s) => s.trim()).filter(Boolean);
+  const current = () => gh(['api', '--paginate', `repos/${repo}/issues/${pr}/labels`, '--jq', '.[].name']).split('\n').map((s) => s.trim()).filter(Boolean);
   if (current().includes(other)) gh(['api', '-X', 'DELETE', `repos/${repo}/issues/${pr}/labels/${encodeURIComponent(other)}`]);
   gh(['api', '-X', 'POST', `repos/${repo}/issues/${pr}/labels`, '-f', `labels[]=${label}`]);
   const after = current();

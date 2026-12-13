@@ -45,7 +45,7 @@ for (const [n, st, b, f] of cases) ok(`EXEC cli fetch — ${n}`, f(await runCli(
 process.env.GITHUB_REPOSITORY = 'o/r';
 const fakeGh = ({ labels, failDelete = false, deleteNoop = false, failAdd = false }) => { const calls = []; const st = new Set(labels);
   const gh = (a) => { calls.push(a.join(' '));
-    if (a[0] === 'api' && a.length === 4 && a[2] === '--jq') return [...st].join('\n');
+    if (a[0] === 'api' && a[1] === '--paginate' && a[3] === '--jq') return [...st].join('\n');
     if (a[2] === 'DELETE') { if (failDelete) throw new Error('HTTP 403 (rate limit)'); if (!deleteNoop) st.delete(decodeURIComponent(a[3].split('/labels/')[1])); return ''; }
     if (a[2] === 'POST') { if (failAdd) throw new Error('HTTP 502'); st.add(a[5].replace('labels[]=', '')); return ''; }
     throw new Error('unexpected gh call ' + a.join(' ')); };
