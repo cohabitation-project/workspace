@@ -15,6 +15,6 @@ document.addEventListener('click', async (e) => {
   const r = await fetch(`/api/share/${encodeURIComponent(li.dataset.share)}/${b.classList.contains('sq-yes') ? 'approve' : 'decline'}`, { method: 'POST', credentials: 'same-origin', headers: H, body: '{}' });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { msg.textContent = j.error || 'That did not work.'; for (const x of li.querySelectorAll('button')) x.disabled = false; return; }
-  msg.textContent = { shared: 'Posted on every channel.', queued: 'Added to the queue.', partly: 'Posted on some channels, not others. The receipts below say which.', failed: 'Refused. The receipts below say why.', declined: 'Kept in the Commons.', unknown: "Some channels didn't answer. Check Buffer or Zernio before trying again." }[j.status] || j.status;
+  msg.textContent = { publishing: 'Accepted. Still publishing: press Check again in a minute.', shared: 'Posted on every channel.', queued: 'Added to the queue.', partly: 'Posted on some channels, not others. The receipts below say which.', failed: 'Refused. The receipts below say why.', declined: 'Kept in the Commons.', unknown: "Some channels didn't answer. Check Buffer or Zernio before trying again." }[j.status] || j.status;
   if (j.status !== 'declined') setTimeout(() => location.reload(), 1500);
 });

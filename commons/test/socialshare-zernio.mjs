@@ -21,6 +21,7 @@ const mk = (id, name) => { const m = { id, kind: 'human', name, created: new Dat
 const steward = mk('h_steward', 'Stew Ard');
 
 const ACCOUNTS = [
+  { id: 'acc_nostatus', platform: 'bluesky', username: 'mystery', isActive: true, profileId: 'pr_1' },
   { id: 'acc_tt', platform: 'tiktok', username: 'cohabi', status: 'connected', isActive: true, profileId: 'pr_1' },
   { id: 'acc_yt', platform: 'youtube', username: 'Cohabitation', status: 'connected', isActive: true, profileId: 'pr_1' },
   { id: 'acc_off', platform: 'twitter', username: 'old', status: 'disconnected', isActive: true, profileId: 'pr_1' },
@@ -53,10 +54,10 @@ test('a video share goes to TikTok and YouTube in one Zernio call, with the key,
   assert.equal(post.body.externalId, q.id);
   assert.match(post.body.mediaItems[0].url, /^https:\/\/cohabi\.org\/videos\/vid_/);
   assert.equal(post.body.mediaItems[0].type, 'video');
-  assert.deepEqual(post.body.platforms.map((p) => p.accountId).sort(), ['acc_tt', 'acc_yt'], 'a disconnected account is never sent to');
+  assert.deepEqual(post.body.platforms.map((p) => p.accountId).sort(), ['acc_tt', 'acc_yt'], 'a disconnected account, or one of unknown status, is never sent to');
   const yt = post.body.platforms.find((p) => p.platform === 'youtube'); const tt = post.body.platforms.find((p) => p.platform === 'tiktok');
   assert.equal(yt.platformOptions.title, 'A short one from the Commons.', 'YouTube title is the first line');
-  assert.equal(tt.platformOptions.privacyLevel, 'PUBLIC_TO_EVERYONE');
+  assert.ok(!('privacyLevel' in tt.platformOptions), 'no privacy level chosen in code: the account\'s own setting applies');
   assert.equal(tt.platformOptions.contentPreviewConfirmed, true);
   assert.deepEqual(q.results.map((r) => r.channel).sort(), ['zernio:tiktok:@cohabi', 'zernio:youtube:@Cohabitation']);
   assert.ok(q.results.every((r) => r.ok && r.url));
@@ -76,8 +77,9 @@ test('a leg Zernio is still publishing reads "accepted"; Check again reads the p
   const q = await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
   assert.equal(q.zernio_post, 'zp_1');
   assert.ok(q.results.every((r) => r.ok && r.pending));
+  assert.equal(q.status, 'publishing', 'accepted is not sent: the row must not say "Sent on every channel"');
   const html = feedv2.shareQueuePage(steward, [], share.status(), share.recent(steward));
-  assert.match(html, /accepted, publishing/); assert.match(html, /Check again/);
+  assert.match(html, /accepted, publishing/); assert.match(html, /Check again/); assert.match(html, /Accepted, still publishing/); assert.ok(!/Sent on every channel/.test(html.split('Recently sent')[1].split('</li>')[0]), 'the newest row does not claim delivery');
   later = 'published';
   const c = await share.check(steward, q.id, { fetchImpl: f });
   const tt = c.results.find((r) => r.account === 'acc_tt'); const yt = c.results.find((r) => r.account === 'acc_yt');
@@ -134,4 +136,28 @@ test('a post\'s own page carries a link card (Open Graph): the maker, the words,
   const h2 = feedv2.singlePostPage({ me: null, id: t.id, base: 'https://cohabi.org' });
   assert.ok(!h2.includes('og:video'), 'no video tag without a video');
   assert.match(h2, /og:description" content="Words with &quot;quotes&quot; &amp; &lt;tags&gt;"/);
+});
+
+test('ZERNIO_TIKTOK_PRIVACY, when the operator sets it, is the only way a privacy level is sent', async () => {
+  process.env.ZERNIO_TIKTOK_PRIVACY = 'SELF_ONLY';
+  try {
+    const f = fakeZernio((b) => posted(b));
+    await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
+    assert.equal(f.calls.find((c) => c.method === 'POST').body.platforms.find((p) => p.platform === 'tiktok').platformOptions.privacyLevel, 'SELF_ONLY');
+  } finally { delete process.env.ZERNIO_TIKTOK_PRIVACY; }
+});
+
+test('the queue page reads plainly when nothing is connected', () => {
+  const html = feedv2.shareQueuePage(steward, [], { connected: false, buffer: false, zernio: false, channels: 0 }, []);
+  assert.match(html, /Nothing can go out right now/); assert.ok(!/right away on/.test(html));
+});
+
+test('the link card says only what the post page already shows: /p/ serves every post publicly, so the head adds nothing new', () => {
+  // Boardy asked what a draft or members-only post's head would leak. Posts here have no draft or members-only state:
+  // /p/<id> renders the post body for a signed-out visitor, and the card is built from that same post.
+  const p = posts.create(steward, { text: 'Public words.' });
+  const html = feedv2.singlePostPage({ me: null, id: p.id, base: 'https://cohabi.org' });
+  const body = html.split('<body')[1];
+  assert.ok(body.includes('Public words.'), 'the body shows the words to a signed-out visitor');
+  assert.match(html.split('</head>')[0], /og:description" content="Public words."/);
 });

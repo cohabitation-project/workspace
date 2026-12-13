@@ -132,8 +132,15 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
 // The share's overall status from its receipts. A skipped account (YouTube with no video, say) is no failure: it
 // was never tried. With nothing tried at all, the share failed.
 function settle(q) {
+  // A leg Zernio has accepted but not yet published is not "sent" (Boardy's read of #478, 2026-12-13: the row said
+  // "Sent on every channel" above receipts saying "accepted, publishing"). While any leg is still publishing and
+  // none is unclear, the share reads "publishing" until Check again settles it.
   const results = (q.results || []).filter((x) => !x.skipped);
-  q.status = !results.length ? 'failed' : results.every((x) => x.ok) ? (mode() === 'shareNow' || !bufferOn() ? 'shared' : 'queued') : results.some((x) => x.unknown) ? 'unknown' : results.some((x) => x.ok) ? 'partly' : 'failed';
+  q.status = !results.length ? 'failed'
+    : results.some((x) => x.unknown) ? 'unknown'
+    : results.some((x) => x.ok && x.pending) ? 'publishing'
+    : results.every((x) => x.ok) ? (mode() === 'shareNow' || !bufferOn() ? 'shared' : 'queued')
+    : results.some((x) => x.ok) ? 'partly' : 'failed';
 }
 
 // ── Zernio ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -163,7 +170,7 @@ async function zAccounts(fetchImpl) {
     if (!j.pagination?.hasMore || !j.pagination?.nextCursor) break; cursor = j.pagination.nextCursor;
   }
   const allow = zList('ZERNIO_ACCOUNT_IDS'); const prof = env('ZERNIO_PROFILE_ID');
-  return out.map((a) => ({ ...a, id: a.id || a._id })).filter((a) => a.id && a.platform && (a.status ? a.status === 'connected' : true) && a.isActive !== false && !a.needsReconnection && (!allow.length || allow.includes(a.id)) && (!prof || a.profileId === prof));
+  return out.map((a) => ({ ...a, id: a.id || a._id })).filter((a) => a.id && a.platform && a.status === 'connected' && a.isActive !== false && !a.needsReconnection && (!allow.length || allow.includes(a.id)) && (!prof || a.profileId === prof));
 }
 
 const legRec = (a, leg) => {
@@ -192,7 +199,9 @@ async function sendZernio(q, fetchImpl) {
   if (!go.length) return;
   const firstLine = String(q.text || '').split('\n').map((l) => l.trim()).find(Boolean) || 'Cohabitation';
   const opts = (a) => a.platform === 'youtube' ? { title: firstLine.slice(0, 100) }
-    : a.platform === 'tiktok' ? { privacyLevel: env('ZERNIO_TIKTOK_PRIVACY') || 'PUBLIC_TO_EVERYONE', allowComment: true, contentPreviewConfirmed: true, expressConsentGiven: true }
+    // No privacy level is chosen in code (Boardy, 2026-12-13: a public post can't be unposted). Unless the operator
+    // sets ZERNIO_TIKTOK_PRIVACY, the field is left out and the account's own setting applies.
+    : a.platform === 'tiktok' ? { ...(env('ZERNIO_TIKTOK_PRIVACY') ? { privacyLevel: env('ZERNIO_TIKTOK_PRIVACY') } : {}), allowComment: true, contentPreviewConfirmed: true, expressConsentGiven: true }
     : null;
   const body = { content: q.text, ...(mediaItems.length ? { mediaItems } : {}), platforms: go.map((a) => ({ platform: a.platform, accountId: a.id, ...(opts(a) ? { platformOptions: opts(a) } : {}) })), publishNow: true, externalId: q.id };
   try {
