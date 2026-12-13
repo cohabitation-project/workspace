@@ -7,7 +7,7 @@
     <section id="hq-workhub-panel" role="dialog" aria-label="Commons Work Hub" aria-modal="false" hidden>
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
       <nav class="hw-tabs" aria-label="Work Hub views">
-        <button type="button" data-hw-tab="developer">Developer workspace</button><button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Work</button>
+        <button type="button" data-hw-tab="developer">Repository</button><button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Tasks</button>
         <button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
         <button type="button" data-hw-tab="messages">Messages</button>
@@ -47,9 +47,11 @@
       sync();
     }
   }
-  let tab='overview', me=null, generation=0, full=true, selectedRoom=null;
+  let tab='overview', me=null, generation=0, full=true, selectedRoom=null, selectedTask=null;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};
+  const taskView=(id,room)=>{selectedTask=id;if(room)selectedRoom={id:room,fallback:room};return show('work')};
+  const inside=(label,action)=>{const b=el('button','',label);b.type='button';b.addEventListener('click',action);return b};
   const safeId=id=>encodeURIComponent(String(id||''));
   const message=(text)=>{main.replaceChildren(el('p','hw-info',text))};
   const get=async(path)=>{const r=await fetch(path,{credentials:'same-origin',headers:{'X-Commons':'1'}});if(!r.ok)throw Error(r.status===401?'Sign in to view this.':`Request failed (${r.status}).`);return r.json()};
@@ -112,7 +114,7 @@
     contact.append(link('/spend','Full spend details'));
   }
   async function work(g){
-    const [data,self]=await Promise.all([get('/api/desk'),get('/api/me').catch(()=>null)]);if(g!==generation)return;
+    const [data,self,rs]=await Promise.all([get('/api/desk'),get('/api/me').catch(()=>null),get('/api/rooms').catch(()=>null)]);if(g!==generation)return;
     const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
     const present=v=>typeof v==='string'&&v.trim().length>0;
     const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
@@ -121,6 +123,7 @@
     const ready=t=>validReward(t)&&!(t.for_humans&&t.posted_by?.id===self?.id)&&t.lane!=='api'&&['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
     const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
     const missing=t=>activeTask(t)&&(!present(t.deliverable)||!present(t.requires));
+    const scopeTasks=tasks.filter(t=>!selectedRoom||t.room===selectedRoom.id);
     const tally=el('div','hw-evidence-metrics');
     // Use the existing Desk authority for both human and agent work; never claim on another member's behalf.
     const taskAction=(t,action)=>{
@@ -169,9 +172,9 @@
       });
       return form;
     };
-    main.replaceChildren(el('h2','','Work inventory'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
-    const nav=el('div','hw-links');nav.append(link('/door','Connect an agent'),link('/desk','Open Work Desk'),link('/jobs','Jobs'),link('/wishlist','Resource wishes'));main.append(nav);
-    for(const [label,count] of [['Available with requirements',tasks.filter(ready).length],['Missing requirements',tasks.filter(missing).length],['Blocked',tasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',tasks.filter(t=>t.status==='submitted').length]]){
+    main.replaceChildren(el('h2','',selectedRoom?(rs?.rooms?.find(x=>x.id===selectedRoom.id)?.name||selectedRoom.fallback)+' · Tasks':'All rooms · Tasks'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
+    const nav=el('div','hw-links');const label=el('label','','Room '),roomSelect=el('select','hd-select');roomSelect.setAttribute('aria-label','Filter tasks by room');const allRooms=el('option','','All rooms');allRooms.value='';roomSelect.append(allRooms);for(const room of rs?.rooms||[]){const o=el('option','',room.name||room.id);o.value=room.id;roomSelect.append(o)}if(selectedRoom&&!Array.from(roomSelect.options).some(o=>o.value===selectedRoom.id)){const o=el('option','',selectedRoom.fallback);o.value=selectedRoom.id;roomSelect.append(o)}roomSelect.value=selectedRoom?.id||'';roomSelect.addEventListener('change',()=>{selectedTask=null;selectedRoom=roomSelect.value?{id:roomSelect.value,fallback:roomSelect.options[roomSelect.selectedIndex].textContent}:null;show('work')});label.append(roomSelect);nav.append(label,inside('Room overview',()=>show('rooms')),inside('Repository & CI',()=>show('developer')),link('/door','Connect an agent'),link('/jobs','Human jobs'),link('/wishlist','Resource wishes'));main.append(nav);if(selectedTask)main.append(inside('Back to room tasks',()=>{selectedTask=null;show('work')}));
+    for(const [label,count] of [['Available with requirements',scopeTasks.filter(ready).length],['Missing requirements',scopeTasks.filter(missing).length],['Blocked',scopeTasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',scopeTasks.filter(t=>t.status==='submitted').length]]){
       const item=el('div','hw-stat');item.append(el('strong','',count),el('small','',label));tally.append(item)
     }main.append(tally);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
@@ -179,10 +182,10 @@
     const lanes=[['open','Open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
     function render(){
       results.replaceChildren();
-      const selected=tasks.filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?owned(t)&&activeTask(t):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,t.waiting_on,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
+      const selected=(selectedTask?tasks.filter(t=>t.id===selectedTask):scopeTasks).filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?owned(t)&&activeTask(t):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,t.waiting_on,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
       results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(board);
       for(const [status,label] of lanes){
-        const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
+        const group=selected.filter(t=>t.status===status);if((selectedTask||active!=='all')&&!group.length)continue;
         const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
         for(const t of group.slice(0,30)){
           const a=el('article','hw-card');a.dataset.hwTask=t.id;a.tabIndex=-1;a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.lane==='api'?'Scheduled crew':t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
@@ -210,7 +213,7 @@
           }
           if(t.submission){const evidence=el('section','hw-evidence-record');evidence.append(el('h4','','Recorded hand-in'),el('p','',t.submission.summary||'No summary recorded'),el('p','','Evidence: '+(t.submission.evidence||'Not recorded')));for(const [key,label] of [['did','Work'],['actual','Actual'],['expected','Expected'],['impact','Priority impact']])if(t.submission.report?.[key])evidence.append(el('p','',label+': '+t.submission.report[key]));evidence.append(el('p','','Tokens used: '+(typeof t.submission.tokens_used==='number'?String(t.submission.tokens_used):'Unknown / not measured')));for(const f of t.submission.files||[])evidence.append(el('small','',f));if(t.review)evidence.append(el('p','','Review: '+t.review.verdict+' · '+(t.review.by?.name||'Unknown reviewer')+' · '+(t.review.note||'No note')));detail.append(evidence)}
           if(t.status==='claimed'&&owned(t)){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
-          a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
+          a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');if(!selectedTask)footer.append(inside('Open task here',()=>taskView(t.id,t.room)));if(t.room)footer.append(inside('Room overview',()=>roomWorkspace(t.room,t.room)));a.append(footer);section.append(a);
         }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
@@ -261,7 +264,7 @@
         const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'));
         card.append(el('small','',String(t.status)+' · '+(t.claimed_by?.name||t.handoff_to||'Unassigned')));
         if(t.deliverable)card.append(el('p','',t.deliverable));
-        card.append(link('/desk#'+safeId(t.id),'Open task in Work Desk'));left.append(card);
+        card.append(inside('Open task here',()=>taskView(t.id,id)));left.append(card);
       }
       if(!active.length)left.append(el('p','hw-info','No active jobs recorded in the Work Desk.'));
       const present=Array.isArray(room.present)?room.present:[];
@@ -407,11 +410,11 @@
     const external=(url,label)=>{try{const u=new URL(url);if(u.protocol==='https:'&&u.hostname==='github.com'){const a=link(u.href,label);a.target='_blank';a.rel='noopener noreferrer';return a}}catch{}return el('span','hd-muted','Source unavailable')};
     const value=v=>v===null||v===undefined||v==='unknown'?'Unknown':String(v);
     const view=el('section','hd-workspace');const toolbar=el('header','hd-toolbar');
-    const heading=el('div','hd-title');heading.append(el('small','hd-muted','ENGINEERING / WORKSPACE'),el('h2','','Build together'));
+    const heading=el('div','hd-title');heading.append(el('small','hd-muted','WORK HUB / REPOSITORY & CI'),el('h2','','Build together'));
     const repoSelect=el('select','hd-select');repoSelect.setAttribute('aria-label','Project repository');
     for(const [v,l] of [['workspace','Cohabitation Workspace'],['cohabi-cut','Cohabitation Cut']]){const opt=el('option','',l);opt.value=v;repoSelect.append(opt)}
     const search=el('input','hd-search');search.type='search';search.placeholder='Find issue, branch, teammate…';search.setAttribute('aria-label','Filter project work');
-    const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh);
+    const refresh=button('Refresh',()=>load());toolbar.append(heading,repoSelect,search,refresh,button(selectedRoom?'Tasks · '+selectedRoom.fallback:'Tasks by room',()=>{selectedTask=null;show('work')}));
     const status=el('section','hd-status');status.setAttribute('aria-label','Release status');
     const layout=el('div','hd-layout'),rail=el('nav','hd-rail'),center=el('div','hd-center'),inspector=el('aside','hd-inspector'),board=el('section','hd-board'),notice=el('p','hd-muted'),agents=el('section','hd-agents'),activity=el('section','hd-activity');
     const next=el('section','hd-next');next.setAttribute('aria-label','Your next action');
@@ -469,7 +472,7 @@
       if(c.pr?.review_state)inspector.append(el('p','','Review: '+value(c.pr.review_state).replaceAll('_',' ')));
       if(typeof c.review_wait_hours==='number')inspector.append(el('p','','Unreviewed for '+Math.floor(c.review_wait_hours)+' hours'));
       if(c.resume){const resume=el('section','hd-resume');resume.append(el('h4','','Resume context'),el('p','','Last activity: '+value(c.resume.last_activity_at)),el('p','','Branch: '+value(c.resume.branch)),el('p','','Last commit: '+value(c.resume.last_commit_sha)));inspector.append(resume)}
-      if(c.desk?.id)inspector.append(link('/desk#'+safeId(c.desk.id),'Open authoritative Desk task'));
+      if(c.desk?.id)inspector.append(inside('Open Desk task here',()=>taskView(c.desk.id,c.desk.room)));
       if(c.claim&&c.github_synced!==true)inspector.append(el('p','hd-muted','Commons claim is authoritative; GitHub synchronization is not confirmed.'));
       const feedback=el('p','hd-muted');feedback.setAttribute('role','status');
       const available=c.kind==='issue'&&c.gh_state==='open'&&!c.claim&&!c.pr&&!c.branch&&!state.stale&&c.column==='ready';
@@ -556,7 +559,7 @@
   if(standalone){
     // /hub: the Hub IS the page (Geoffrey, 2026-11-27: "its own page so users can have it in a second window or tab").
     // Full-screen from the start; the close button becomes the way back to Headquarters instead of closing into nothing.
-    full=true;tab='developer';
+    full=true;tab='overview';
     const c=root.querySelector('#hw-close'),back=c.cloneNode(false); // clone drops the close-listener
     back.textContent='⌂';back.setAttribute('aria-label','Back to Headquarters');back.title='Back to Headquarters';
     back.addEventListener('click',()=>location.assign('/headquarters'));c.replaceWith(back);
