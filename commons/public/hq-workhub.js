@@ -188,10 +188,11 @@
           for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')+' · '+(dep?.claimed_by?.name?'Claimed by '+dep.claimed_by.name:'No recorded dependency owner')))}
           const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
           for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Review status',t.status==='accepted'?'Accepted':t.status==='submitted'?'Awaiting review':null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
-          if(t.lane){
+          if(t.lane||activeTask(t)){
             const execution=el('section','hw-evidence-record');execution.append(el('h4','','Execution contract'));
             for(const [label,value] of [['Lane',t.lane],['Kind',t.kind],['Tier',t.tier],['Size',t.size],['Done when',t.done_when],['Context',t.context],['Allowed files',Array.isArray(t.allowed_files)?t.allowed_files.join(', '):null],['Forbidden files',Array.isArray(t.forbidden_files)?t.forbidden_files.join(', '):null],['Tests',Array.isArray(t.test_cmd)?t.test_cmd.join(', '):t.test_cmd],['Lease until',t.lease_until]])if(typeof value==='string'&&value.trim())execution.append(el('p','',label+': '+value));
-            const attempts=Array.isArray(t.attempts)?t.attempts:[];execution.append(el('p','','Recorded attempts: '+attempts.length));
+            if(!t.lane)execution.append(el('p','hw-info','No structured execution lane in this response; legacy or unavailable contract.'));
+            const attempts=Array.isArray(t.attempts)?t.attempts:[];execution.append(el('p','','Recorded attempts: '+(Array.isArray(t.attempts)?attempts.length:'Not in this response')));
             for(const attempt of attempts.slice(-5).reverse())execution.append(el('p','',[attempt.at,attempt.outcome,attempt.reason,attempt.recorded_by,attempt.on_nobodys_record?'Not attributed to a seat':null].filter(Boolean).join(' · ')));
             detail.append(execution);
           }
