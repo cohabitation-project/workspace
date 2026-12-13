@@ -64,9 +64,14 @@ function viaText(row) {
 
 // ------------------------------------------------------------------ layout
 const WING_ROOMS = new Set(['hardware-lab', 'testing-ground']);
+// The east wing (Geoffrey, 2026-12-13): Anomaly OS and Municipal Planning, side by side in the open space beside the
+// Great Hall, reached THROUGH the Great Hall (the rooms below that space are rooms, not a corridor). Left to right.
+const ANNEX_ROOMS = ['anomaly-os', 'municipal'];
+const isAnnexId = (id) => ANNEX_ROOMS.includes(id);
 
 function computeLayout(rooms, narrow) {
-  const commonsRooms = rooms.filter((r) => !WING_ROOMS.has(r.id));
+  const commonsRooms = rooms.filter((r) => !WING_ROOMS.has(r.id) && !isAnnexId(r.id));
+  const annexRooms = ANNEX_ROOMS.filter((id) => rooms.find((r) => r.id === id));
   const n = Math.max(1, commonsRooms.length);
   if (!narrow) {
     // The world is wider: wing on the left, Commons on the right.
@@ -123,6 +128,22 @@ function computeLayout(rooms, narrow) {
         doorCommons: { x: hx, y: top },
       };
       L.rooms['great-hall'] = { ...band, nearDoor: 'bottom', door: { x: hx, y: hallBottom }, hall: true };
+      // The east wing: the right half of the top band, squared with the building's right wall and the hall's top and
+      // bottom. A corridor runs along its bottom; a short passage joins that corridor to the hall's right wall.
+      if (annexRooms.length) {
+        const passW = 56, corrH = 60;
+        const shell = { x: band.x + band.w + passW, y: band.y, w: x1 - (band.x + band.w + passW), h: band.h };
+        const corr = { x: shell.x, y: shell.y + shell.h - corrH, w: shell.w, h: corrH };
+        const cy = corr.y + corrH / 2;
+        L.annex = { shell, corr, cy, axis: 'h',
+          passage: { x: band.x + band.w, y: corr.y + 6, w: passW, h: corrH - 12 },
+          hallSide: { x: band.x + band.w - 40, y: cy }, corrEntry: { x: shell.x + 20, y: cy } };
+        const rw = shell.w / annexRooms.length;
+        annexRooms.forEach((id, i) => {
+          const R = { x: shell.x + i * rw, y: shell.y, w: rw, h: shell.h - corrH };
+          L.rooms[id] = { ...R, nearDoor: 'bottom', door: { x: R.x + rw / 2, y: R.y + R.h }, annex: true };
+        });
+      }
     }
     // The Garden — a place you transfer INTO, off to the right past HQ. Representational tile, 2D style.
     { const B = L.building; const gw = 860, gh = 700; L.garden = { x: B.x + B.w + 180, y: B.y + (B.h - gh) / 2, w: gw, h: gh }; }
@@ -135,7 +156,8 @@ function computeLayout(rooms, narrow) {
   }
   // Narrow layout — wing is drawn below the Commons
   const ghBandN = 420; // preserve a substantial Great Hall on mobile // Great Hall band above the Commons on narrow screens
-  const W = 400, x0 = 14, x1 = 386, top = 44 + ghBandN, lobbyH = 156, cw = 52, rh = 250;
+  const annexN = annexRooms.length ? 300 : 0; // the east wing sits above the Great Hall on phones
+  const W = 400, x0 = 14, x1 = 386, top = 44 + ghBandN + annexN, lobbyH = 156, cw = 52, rh = 250;
   const nRows = Math.ceil(n / 2);
   const commonsH = top + lobbyH + nRows * rh + 14;
   const wingGap = 60, wingTop = commonsH + wingGap, wingH = 420;
@@ -175,7 +197,7 @@ function computeLayout(rooms, narrow) {
   // The Great Hall — a band above the Commons (narrow)
   {
     const hx = W / 2;
-    const band = { x: x0, y: 14, w: x1 - x0, h: ghBandN - 70 };
+    const band = { x: x0, y: 14 + annexN, w: x1 - x0, h: ghBandN - 70 };
     const hallBottom = band.y + band.h;
     L.greathall = {
       hall: band,
@@ -184,6 +206,20 @@ function computeLayout(rooms, narrow) {
       doorCommons: { x: hx, y: top },
     };
     L.rooms['great-hall'] = { ...band, nearDoor: 'bottom', door: { x: hx, y: hallBottom }, hall: true };
+    if (annexRooms.length) { // the east wing, above the hall: rooms side by side, a corridor under them, a passage down
+      const corrH = 44, gap = 46;
+      const shell = { x: x0, y: 14, w: x1 - x0, h: annexN - gap };
+      const corr = { x: shell.x, y: shell.y + shell.h - corrH, w: shell.w, h: corrH };
+      const cy = corr.y + corrH / 2;
+      L.annex = { shell, corr, cy, axis: 'v',
+        passage: { x: hx - 18, y: shell.y + shell.h, w: 36, h: band.y - (shell.y + shell.h) },
+        hallSide: { x: hx, y: band.y + 24 }, corrEntry: { x: hx, y: cy } };
+      const rw = shell.w / annexRooms.length;
+      annexRooms.forEach((id, i) => {
+        const R = { x: shell.x + i * rw, y: shell.y, w: rw, h: shell.h - corrH };
+        L.rooms[id] = { ...R, nearDoor: 'bottom', door: { x: R.x + rw / 2, y: R.y + R.h }, annex: true };
+      });
+    }
   }
   // Mobile must include the same world destinations as desktop. Arrange the
   // large Garden and Forest below the wing instead of dropping them entirely.
@@ -334,7 +370,7 @@ function fitHQ(animate) { const B = S.L.building; const big = buildingSize().w >
 function worldBounds() {
   // All destinations, not just HQ. The narrow layout extends far below it.
   const L = S.L;
-  const areas = [L.building, L.wing?.shell, L.greathall?.hall, L.garden, L.forest].filter(Boolean);
+  const areas = [L.building, L.wing?.shell, L.greathall?.hall, L.annex?.shell, L.garden, L.forest].filter(Boolean);
   const x = Math.min(...areas.map(r => r.x)), y = Math.min(...areas.map(r => r.y));
   const right = Math.max(...areas.map(r => r.x + r.w));
   const bottom = Math.max(...areas.map(r => r.y + r.h));
@@ -363,8 +399,8 @@ function toggleZoom() {
   // pan/zoom to Garden and Forest. Full world remains available via setCam('all').
   const L = S.L, B = L.building;
   const overview = L.narrow
-    ? { x: B.x - 24, y: L.greathall.hall.y - 24,
-        w: B.w + 48, h: L.wing.shell.y + L.wing.shell.h - L.greathall.hall.y + 48 }
+    ? { x: B.x - 24, y: (L.annex ? L.annex.shell.y : L.greathall.hall.y) - 24,
+        w: B.w + 48, h: L.wing.shell.y + L.wing.shell.h - (L.annex ? L.annex.shell.y : L.greathall.hall.y) + 48 }
     : worldBounds();
   const C = buildingSize();
   const targetS = clampScale(Math.min(C.w / (overview.w * 1.06), C.h / (overview.h * 1.06)));
@@ -504,6 +540,30 @@ function drawGreatHall(L) {
   return s;
 }
 
+// The east wing (Anomaly OS, Municipal Planning): shell + corridor floor, drawn before the room floors.
+function drawAnnexShell(L) {
+  const A = L.annex; if (!A) return '';
+  const w = L.wall; const Sh = A.shell; const C = A.corr;
+  return rect(Sh.x - 2, Sh.y - 2, Sh.w + 4, Sh.h + 4, '#0b090e') + rect(Sh.x, Sh.y, Sh.w, Sh.h, '#2b2536')
+    + rect(C.x + w / 2, C.y + w / 2, C.w - w, C.h - w, 'url(#f-corr)');
+}
+// The passage from the Great Hall into the wing's corridor, its doorway in the hall wall, and a sign in the hall.
+function drawAnnexPassage(L) {
+  const A = L.annex; const G = L.greathall; if (!A || !G) return '';
+  const w = L.wall; const P = A.passage; const H = G.hall; let s = rect(P.x - 2, P.y, P.w + 4, P.h, 'url(#f-hall)');
+  const names = ANNEX_ROOMS.filter((id) => L.rooms[id]).map((id) => (S.roomById[id]?.name || id).toUpperCase());
+  if (A.axis === 'h') {
+    s += rect(H.x + H.w - w - 1, P.y, w + 2, P.h, '#5b5162') + rect(A.shell.x - 1, P.y, w + 2, P.h, '#5b5162');
+    const sw = 168, sx = H.x + H.w - sw - 16, sy = P.y - 44;
+    s += `<g class="sign"><rect x="${sx}" y="${sy}" width="${sw}" height="${names.length > 1 ? 40 : 26}" fill="#17131d" stroke="#0b090e" rx="2"/>${names.map((n, i) => `<text x="${sx + sw / 2}" y="${sy + 17 + i * 15}" font-size="10.5">${esc(n)}${i === names.length - 1 ? ' →' : ''}</text>`).join('')}</g>`;
+  } else {
+    s += rect(P.x, H.y - 2, P.w, w + 4, '#5b5162') + rect(P.x, A.shell.y + A.shell.h - w - 1, P.w, w + 2, '#5b5162');
+    const sx = P.x + P.w + 8, sw = Math.min(150, H.x + H.w - sx - 10); // one line per room, so it fits a phone
+    s += `<g class="sign"><rect x="${sx}" y="${H.y + 6}" width="${sw}" height="${8 + 13 * names.length}" fill="#17131d" stroke="#0b090e" rx="2"/>${names.map((n, i) => `<text x="${sx + sw / 2}" y="${H.y + 18 + i * 13}" font-size="8.5">↑ ${esc(n)}</text>`).join('')}</g>`;
+  }
+  return s;
+}
+
 // The Garden — a representational tile you transfer INTO (not a walk-in room). 2D vocabulary of the scene. (Geoffrey 2026-11-07)
 function drawGardenTile(L) {
   const G = L.garden; if (!G) return '';
@@ -624,6 +684,7 @@ function drawBuilding() {
   // building shell
   const B = L.building;
   s += rect(B.x - 2, B.y - 2, B.w + 4, B.h + 4, '#0b090e') + rect(B.x, B.y, B.w, B.h, '#2b2536');
+  s += drawAnnexShell(L);
   // lobby, corridor, rooms (floors inset by the wall thickness)
   const Lb = L.lobby, C = L.corridor;
   s += rect(Lb.x + w, Lb.y + w, Lb.w - 2 * w, Lb.h - 2 * w, 'url(#f-lobby)');
@@ -635,7 +696,7 @@ function drawBuilding() {
     s += rect(R.x + w / 2, R.y + w / 2, R.w - w, R.h - w, `url(#${FLOOR[r.id] || 'f-wood'})`);
     s += rect(R.x + w / 2, R.y + w / 2, R.w - w, 4, 'rgba(0,0,0,0.22)');
     const d = R.door; const dw = L.narrow ? 30 : 40;
-    if (!L.narrow) s += rect(d.x - dw / 2, Math.min(d.y, d.y) - w, dw, w * 2, '#5b5162') + rect(d.x - dw / 2, d.y - 1, dw, 2, '#3b3349');
+    if (R.nearDoor === 'top' || R.nearDoor === 'bottom') s += rect(d.x - dw / 2, d.y - w, dw, w * 2, '#5b5162') + rect(d.x - dw / 2, d.y - 1, dw, 2, '#3b3349');
     else s += rect(d.x - w, d.y - dw / 2, w * 2, dw, '#5b5162') + rect(d.x - 1, d.y - dw / 2, 2, dw, '#3b3349');
     s += furniture(r.id, furnitureBox(R, L.narrow));
   }
@@ -740,6 +801,7 @@ function drawBuilding() {
   // The Great Hall — a real walkable region up through the top-wall door (Geoffrey 2026-11-07).
   // A 2D room is a region you walk into, not a link away (context/world-canvas-architecture.md).
   s += drawGreatHall(L);
+  s += drawAnnexPassage(L);
   s += drawGardenTile(L);
   s += drawForestTile(L);
   // Wing doorway hit area — drawn LAST among Commons elements so it's on top of the lobby hit area.
@@ -828,18 +890,34 @@ function doorStep(roomId, inside) { // a point just inside the doorway
 // Wing rooms route through the hallway to the Commons corridor, not directly.
 const isWingRoom = (id) => S.L.rooms[id]?.wing;
 const isHallRoom = (id) => S.L.rooms[id]?.hall;
+const isAnnexRoom = (id) => S.L.rooms[id]?.annex;
+function annexWaypoints(roomId) { // from the Commons corridor to just outside the wing room's door
+  const A = S.L.annex; const d = S.L.rooms[roomId].door;
+  return [...hallWaypoints(), A.hallSide, A.corrEntry, { x: d.x, y: A.cy }];
+}
 function hallWaypoints() { const G = S.L.greathall; return [G.doorCommons, G.doorHall]; }
 function wingWaypoints() {
   const WG = S.L.wing;
   if (!S.L.narrow) return [WG.doorWing, WG.doorCommons, { x: S.L.building.x, y: S.L.cline }];
   return [WG.doorWing, WG.doorCommons];
 }
+const onCorridor = (p) => Math.abs((S.L.axis === 'h' ? p.y : p.x) - S.L.cline) < 1;
 function routeOut(a) { // from wherever the figure is to the corridor line
-  if (a.path && a.path.length) return [a.pos, corrPoint(a.pos)];
+  // Interrupted mid-walk (a click, then the server's arrival message): keep to the route already being walked until
+  // it reaches the corridor, or retrace to where it left the corridor. A straight line to the corridor from the hall
+  // or a wing would cut through walls.
+  if (a.path && a.path.length) {
+    const ahead = a.path.findIndex(onCorridor);
+    if (ahead >= 0) return [a.pos, ...a.path.slice(0, ahead + 1)];
+    const walked = a.route ? a.route.slice(0, a.route.length - a.path.length) : [];
+    for (let i = walked.length - 1; i >= 0; i--) if (onCorridor(walked[i])) return [a.pos, ...walked.slice(i).reverse()];
+    return [a.pos, corrPoint(a.pos)];
+  }
   if (a.room && S.L.rooms[a.room]) {
     const base = [a.pos, doorStep(a.room, true)];
     if (isWingRoom(a.room)) return [...base, ...wingWaypoints(), corrPoint(S.L.junction)];
     if (isHallRoom(a.room)) return [...base, ...[...hallWaypoints()].reverse(), corrPoint(S.L.greathall.doorCommons)];
+    if (isAnnexRoom(a.room)) return [...base, ...[...annexWaypoints(a.room)].reverse(), corrPoint(S.L.greathall.doorCommons)];
     return [...base, corrPoint(S.L.rooms[a.room].door)];
   }
   return [a.pos];
@@ -848,13 +926,14 @@ const routeFromEntrance = () => [S.L.outside, S.L.entrance, S.L.junction, corrPo
 function routeInto(roomId, slotP) {
   if (isWingRoom(roomId)) return [corrPoint(S.L.junction), ...[...wingWaypoints()].reverse(), doorStep(roomId, true), slotP];
   if (isHallRoom(roomId)) return [corrPoint(S.L.greathall.doorCommons), ...hallWaypoints(), doorStep(roomId, true), slotP];
+  if (isAnnexRoom(roomId)) return [corrPoint(S.L.greathall.doorCommons), ...annexWaypoints(roomId), doorStep(roomId, true), slotP];
   return [corrPoint(S.L.rooms[roomId].door), doorStep(roomId, true), slotP];
 }
 
 function walk(a, points, done) {
   const pts = points.filter((p, i) => i === 0 || Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) > 0.5);
   if (reduceMotion || pts.length < 2) { place(a, pts[pts.length - 1]); a.path = null; a.step = 0; draw(a); done && done(); return; }
-  a.path = pts.slice(1); a.done = done; a.el.classList.add('walking');
+  a.path = pts.slice(1); a.route = pts; a.done = done; a.el.classList.add('walking');
   place(a, pts[0]);
   ensureLoop();
 }
@@ -916,7 +995,9 @@ function arrive(id, roomId, animate) {
 }
 
 function moveTo(a, roomId, animate) {
-  if (a.room === roomId && !a.path) return;
+  // Already there, or already on the way there: a second move to the same room (the presence poll confirming the
+  // click) must not restart the walk, or the restart's shortcut cuts through walls from the hall and the wings.
+  if (a.room === roomId) return;
   const out = routeOut(a);
   releaseSlot(a);
   const { i, p } = freeSlot(roomId); a.room = roomId; a.slot = i;

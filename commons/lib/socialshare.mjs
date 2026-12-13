@@ -26,7 +26,12 @@ const fail = (s, m) => { throw new CommonsError(s, m); };
 const env = (k) => (process.env[k] || '').trim();
 const API = () => env('BUFFER_API_URL') || 'https://api.buffer.com';
 const channels = () => env('BUFFER_CHANNEL_IDS').split(',').map((s) => s.trim()).filter(Boolean);
-export const connected = () => !!env('BUFFER_API_KEY') && channels().length > 0;
+const bufferOn = () => !!env('BUFFER_API_KEY') && channels().length > 0;
+// Zernio (Geoffrey, 2026-12-13): a second way out, for the networks Buffer can't reach for us (TikTok, YouTube first).
+// One Zernio account belongs to the cooperative; every social account connected under it costs per month, so which
+// accounts are used is set on Zernio's side (and can be narrowed with ZERNIO_ACCOUNT_IDS or ZERNIO_PROFILE_ID here).
+export const zernioOn = () => !!env('ZERNIO_API_KEY');
+export const connected = () => bufferOn() || zernioOn();
 const MODES = ['shareNow', 'addToQueue', 'shareNext'];
 const mode = () => (MODES.includes(env('BUFFER_MODE')) ? env('BUFFER_MODE') : 'shareNow');
 
@@ -36,7 +41,7 @@ export function init(dataDir) { const d = path.join(dataDir, 'social'); fs.mkdir
   let changed = false; for (const q of queue) if (q.status === 'processing') { q.status = 'unknown'; changed = true; } if (changed) save(); }
 const save = () => { const t = FILE + '.tmp'; fs.writeFileSync(t, JSON.stringify(queue, null, 1), { mode: 0o600 }); fs.renameSync(t, FILE); };
 
-export const status = () => ({ provider: 'buffer', phase: 1, connected: connected(), channels: channels().length, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabitation's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Members' own accounts come with Postiz in phase 2." });
+export const status = () => ({ provider: bufferOn() && zernioOn() ? 'buffer+zernio' : zernioOn() ? 'zernio' : 'buffer', phase: 1, connected: connected(), buffer: bufferOn(), zernio: zernioOn(), channels: channels().length, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabitation's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Buffer carries Cohabitation's X, Bluesky and Facebook; Zernio carries every account connected there (TikTok and YouTube take a video). Members' own accounts come later." });
 
 const imgUrl = (im, base) => { if (!im) return null; const u = typeof im === 'string' ? `/images/${im}` : (im.url || (im.id ? `/images/${im.id}` : '')); return u ? (/^https?:/.test(u) ? u : base + u) : null; };
 
@@ -49,7 +54,9 @@ export function request(member, postId, base) {
   // The link goes to the post itself (Geoffrey, 2026-12-08: "the link is to my profile not to the video or content I'm
   // posting"), and the post's own video or pictures go with it, so people see the work where it's shared.
   const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${base}/p/${p.id}`;
-  const v = p.video ? videos.get(p.video) : null;
+  // posts.get() already hands back the video as an object ({ id, url, ready, ... }); looking that up again by id
+  // found nothing, so from Dec 8 to Dec 13 no share carried its video (found while testing Zernio, 2026-12-13).
+  const v = p.video ? (typeof p.video === 'object' ? (p.video.id ? videos.get(p.video.id) : null) : videos.get(p.video)) : null;
   const video = v && v.ready && !v.failed ? base + v.url : null;
   const pics = video ? [] : (p.images || []).slice(0, 4).map((im) => imgUrl(im, base)).filter(Boolean);
   const q = { id: 'sh_' + crypto.randomBytes(6).toString('hex'), post: p.id, by: member.id, text, image: pics[0] || null, ...(pics.length > 1 ? { images: pics } : {}), ...(video ? { video } : {}), status: 'pending', ts: new Date().toISOString() };
@@ -80,7 +87,7 @@ export async function share(member, postId, base, { onPending = pendingHook, fet
 export async function approve(member, id, { fetchImpl = fetch } = {}) {
   if (!isSteward(member)) fail(403, 'stewards only');
   const q = queue.find((x) => x.id === id); if (!q) fail(404, 'no such request'); if (q.status !== 'pending') fail(409, `already ${q.status}`);
-  if (!connected()) fail(503, "Buffer isn't connected yet: the operator sets BUFFER_API_KEY and BUFFER_CHANNEL_IDS on the server.");
+  if (!connected()) fail(503, "No way out is connected yet: the operator sets BUFFER_API_KEY and BUFFER_CHANNEL_IDS, or ZERNIO_API_KEY, on the server.");
   // Claim it before the first network call (Aletheia-6 and Ash, Review, 2026-11-15): two stewards pressing at once
   // could both pass the pending check and post twice. The claim is synchronous and saved, so the second one gets 409.
   q.status = 'processing'; q.decided_by = member.id; q.decided_at = new Date().toISOString(); q.results = []; save();
@@ -94,7 +101,7 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
     const refused = (r.status >= 400 && r.status < 500) || !!j?.data?.createPost?.message || !!j?.errors?.length;
     return { status: r.status, ok, refused, error: j?.data?.createPost?.message || j?.errors?.[0]?.message || `HTTP ${r.status}` };
   };
-  for (const ch of channels()) {
+  for (const ch of bufferOn() ? channels() : []) {
     // assets is Buffer's [AssetInput!]: an ordered list, each entry exactly one of image/video/document, the image
     // a { url }. The Beta-era { images: [{ url }] } shape this module launched with was retired by Buffer's assets
     // migration, which made every image share fail with a schema error on every channel (receipt sh_eb7025c0ba45,
@@ -117,8 +124,121 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
     }
     q.results.push(rec); save(); // each channel's receipt is kept as soon as it is known
   }
-  const results = q.results;
-  q.status = results.every((x) => x.ok) ? (mode() === 'shareNow' ? 'shared' : 'queued') : results.some((x) => x.unknown) ? 'unknown' : results.some((x) => x.ok) ? 'partly' : 'failed';
-  save();
+  if (zernioOn()) await sendZernio(q, fetchImpl);
+  settle(q); save();
   return q;
+}
+
+// The share's overall status from its receipts. A skipped account (YouTube with no video, say) is no failure: it
+// was never tried. With nothing tried at all, the share failed.
+function settle(q) {
+  // A leg Zernio has accepted but not yet published is not "sent" (Boardy's read of #478, 2026-12-13: the row said
+  // "Sent on every channel" above receipts saying "accepted, publishing"). While any leg is still publishing and
+  // none is unclear, the share reads "publishing" until Check again settles it.
+  const results = (q.results || []).filter((x) => !x.skipped);
+  q.status = !results.length ? 'failed'
+    : results.some((x) => x.unknown) ? 'unknown'
+    : results.some((x) => x.ok && x.pending) ? 'publishing'
+    : results.every((x) => x.ok) ? (mode() === 'shareNow' || !bufferOn() ? 'shared' : 'queued')
+    : results.some((x) => x.ok) ? 'partly' : 'failed';
+}
+
+// ── Zernio ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// API (read from @zernio/node 0.4.87's types, 2026-12-13): base https://zernio.com/api, Bearer key; GET /v1/accounts
+// → { data: [{ id, platform, username, status, isActive, profileId }], pagination }; POST /v1/posts with an
+// Idempotency-Key header and { content, mediaItems: [{ type, url }], platforms: [{ platform, accountId,
+// platformOptions }], publishNow, externalId } → 201/202 with the post: { id, status, platforms: [{ accountId,
+// status: pending|processing|uploading|published|failed|cancelled, platformPostUrl, error: { message } }] }.
+// Zernio publishes in the background, so a leg can come back "pending": the receipt says accepted, and a steward's
+// "Check again" (check() below) reads the post back. The Idempotency-Key is the share's own id, so even a repeated
+// send could never post twice; still, an unclear answer reads "unknown" and nothing is re-sent on its own.
+const ZAPI = () => (env('ZERNIO_API_URL') || 'https://zernio.com/api').replace(/\/$/, '');
+const zHeaders = () => ({ authorization: `Bearer ${env('ZERNIO_API_KEY')}`, accept: 'application/json' });
+const zList = (k) => env(k).split(',').map((s) => s.trim()).filter(Boolean);
+const zErr = (j, status) => String(j?.error?.message || j?.message || (typeof j?.error === 'string' ? j.error : '') || `HTTP ${status}`).slice(0, 300);
+// What each network will take: YouTube only video; TikTok and Instagram a video or pictures; the rest text too.
+const NEEDS = { youtube: 'video', tiktok: 'media', instagram: 'media', pinterest: 'media', snapchat: 'media' };
+const zLabel = (a) => `zernio:${a.platform}:${a.username ? '@' + String(a.username).replace(/^@/, '') : a.id}`;
+
+async function zAccounts(fetchImpl) {
+  const out = []; let cursor = null;
+  for (let i = 0; i < 5; i++) {
+    const r = await fetchImpl(`${ZAPI()}/v1/accounts${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, { headers: zHeaders() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`Zernio wouldn't list the accounts: ${zErr(j, r.status)}`);
+    out.push(...(Array.isArray(j.data) ? j.data : Array.isArray(j.accounts) ? j.accounts : []));
+    if (!j.pagination?.hasMore || !j.pagination?.nextCursor) break; cursor = j.pagination.nextCursor;
+  }
+  const allow = zList('ZERNIO_ACCOUNT_IDS'); const prof = env('ZERNIO_PROFILE_ID');
+  return out.map((a) => ({ ...a, id: a.id || a._id })).filter((a) => a.id && a.platform && a.status === 'connected' && a.isActive !== false && !a.needsReconnection && (!allow.length || allow.includes(a.id)) && (!prof || a.profileId === prof));
+}
+
+const legRec = (a, leg) => {
+  const base = { channel: zLabel(a), provider: 'zernio', account: a.id };
+  const st = leg?.status;
+  if (st === 'published') return { ...base, ok: true, url: leg.platformPostUrl || null, error: null };
+  if (['pending', 'processing', 'uploading'].includes(st) || (!st && leg)) return { ...base, ok: true, pending: true, error: null };
+  if (st === 'failed' || st === 'cancelled') return { ...base, ok: false, error: String(leg.error?.message || `Zernio says ${st}`).slice(0, 300) };
+  return { ...base, ok: false, unknown: true, error: 'Zernio took the post but gave no answer for this account; check Zernio before trying again' };
+};
+
+async function sendZernio(q, fetchImpl) {
+  let accounts;
+  try { accounts = await zAccounts(fetchImpl); }
+  catch (e) { q.results.push({ channel: 'zernio', provider: 'zernio', ok: false, error: String(e.message || e).slice(0, 300) }); save(); return; }
+  const pics = q.images || (q.image ? [q.image] : []);
+  const mediaItems = q.video ? [{ type: 'video', url: q.video }] : pics.map((url) => ({ type: 'image', url }));
+  const go = [];
+  for (const a of accounts) {
+    const need = NEEDS[a.platform];
+    if (need === 'video' && !q.video) q.results.push({ channel: zLabel(a), provider: 'zernio', account: a.id, ok: false, skipped: true, error: `${a.platform} takes video only, and this post has none` });
+    else if (need === 'media' && !mediaItems.length) q.results.push({ channel: zLabel(a), provider: 'zernio', account: a.id, ok: false, skipped: true, error: `${a.platform} needs a video or a picture, and this post has neither` });
+    else go.push(a);
+  }
+  save();
+  if (!go.length) return;
+  const firstLine = String(q.text || '').split('\n').map((l) => l.trim()).find(Boolean) || 'Cohabitation';
+  const opts = (a) => a.platform === 'youtube' ? { title: firstLine.slice(0, 100) }
+    // No privacy level is chosen in code (Boardy, 2026-12-13: a public post can't be unposted). Unless the operator
+    // sets ZERNIO_TIKTOK_PRIVACY, the field is left out and the account's own setting applies.
+    : a.platform === 'tiktok' ? { ...(env('ZERNIO_TIKTOK_PRIVACY') ? { privacyLevel: env('ZERNIO_TIKTOK_PRIVACY') } : {}), allowComment: true, contentPreviewConfirmed: true, expressConsentGiven: true }
+    : null;
+  const body = { content: q.text, ...(mediaItems.length ? { mediaItems } : {}), platforms: go.map((a) => ({ platform: a.platform, accountId: a.id, ...(opts(a) ? { platformOptions: opts(a) } : {}) })), publishNow: true, externalId: q.id };
+  try {
+    const r = await fetchImpl(`${ZAPI()}/v1/posts`, { method: 'POST', headers: { ...zHeaders(), 'content-type': 'application/json', 'idempotency-key': q.id }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    const post = j?.post || j; const pid = post?.id || post?._id;
+    if (r.ok && pid) {
+      q.zernio_post = pid;
+      const legs = Array.isArray(post.platforms) ? post.platforms : [];
+      for (const a of go) q.results.push(legRec(a, legs.find((l) => l.accountId === a.id) || (legs.length ? null : { status: post.status })));
+    } else if (r.status >= 400 && r.status < 500) {
+      for (const a of go) q.results.push({ channel: zLabel(a), provider: 'zernio', account: a.id, ok: false, error: zErr(j, r.status) });
+    } else {
+      for (const a of go) q.results.push({ channel: zLabel(a), provider: 'zernio', account: a.id, ok: false, unknown: true, error: `Zernio answered without a post (HTTP ${r.status}); it may have posted. Check Zernio before trying again.` });
+    }
+  } catch (e) {
+    for (const a of go) q.results.push({ channel: zLabel(a), provider: 'zernio', account: a.id, ok: false, unknown: true, error: `no answer from Zernio (${String(e.message || e).slice(0, 120)}); check Zernio before trying again` });
+  }
+  save();
+}
+
+/** A steward's "Check again": reads the Zernio post back and updates each account's receipt. Buffer's stay as they are. */
+export async function check(member, id, { fetchImpl = fetch } = {}) {
+  if (!isSteward(member)) fail(403, 'stewards only');
+  const q = queue.find((x) => x.id === id); if (!q) fail(404, 'no such request');
+  if (!q.zernio_post) fail(409, 'nothing went out through Zernio on this one');
+  if (!zernioOn()) fail(503, 'ZERNIO_API_KEY is not set on the server');
+  const r = await fetchImpl(`${ZAPI()}/v1/posts/${encodeURIComponent(q.zernio_post)}`, { headers: zHeaders() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) fail(502, `Zernio wouldn't say: ${zErr(j, r.status)}`);
+  const post = j?.post || j; const legs = Array.isArray(post?.platforms) ? post.platforms : [];
+  q.results = q.results.map((x) => {
+    if (x.provider !== 'zernio' || !x.account || x.skipped) return x;
+    const leg = legs.find((l) => l.accountId === x.account); if (!leg) return x;
+    const [, platform, who] = String(x.channel).split(':');
+    return legRec({ id: x.account, platform, username: who?.startsWith('@') ? who.slice(1) : null }, leg);
+  });
+  q.checked_at = new Date().toISOString();
+  settle(q); save(); return q;
 }

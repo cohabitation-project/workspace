@@ -1,0 +1,1070 @@
+{
+"/": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/0ural1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/account/data": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "56",
+"loc": "/signin?next=%2Faccount%2Fdata"
+},
+"/ambassador/charter": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/api": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/api/petition": {
+"s": 200,
+"ctype": "application/json; charset=utf-8",
+"len": "14808",
+"loc": null
+},
+"/api/petition/text?format=md": {
+"s": 200,
+"ctype": "text/markdown; charset=utf-8",
+"len": "14294",
+"loc": null
+},
+"/api/tour": {
+"s": 200,
+"ctype": "application/json; charset=utf-8",
+"len": "2909",
+"loc": null
+},
+"/apply": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/arrive": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/ask": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/cobox": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "45",
+"loc": "/signin?next=/cobox"
+},
+"/cohabi": {
+"s": 301,
+"ctype": "text/plain; charset=utf-8",
+"len": "39",
+"loc": "/coin"
+},
+"/commons": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/connect": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/cooperative": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/delete-account": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/desk": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/door": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/explore": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/feed": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/feed/saved": {
+"s": 302,
+"ctype": "text/plain; charset=utf-8",
+"len": "46",
+"loc": "/signin?next=/feed/saved"
+},
+"/headquarters": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/images": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/images/img_085df60049a0e899": {
+"s": 200,
+"ctype": "image/webp",
+"len": "12884",
+"loc": null
+},
+"/j/j_0j5ehxxgti8e": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_3bq71hjkushi": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_3umfpcbmshsa": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_7tkvolepsf28": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_8gsg5ftisz1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_9iro5xlnfjim": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_bjg2cwddbzgl": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_blv0aaldyyw2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_c8snz0zbwxvp": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_ctkmvzk8jdaf": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_ds5no51sdy2r": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_dzdx5frgkz1g": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_eoybmnfbl3h3": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_eqh1pcrv06q": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_gspwy3rsdntt": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_i4wlawzkeazn": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_jinirrtgjnqo": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_jxcelxkthjq": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_n7s445qnsff": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_o4v68ik3mhob": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_onbgbaf1ngxz": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_pqfbpfd0fl09": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_q1v4rojmchj4": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_q4qpmxhq2nrk": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qetwkun7lylc": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qnpzejvpfuvg": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qxvt16fjfwft": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_r0dqt7rsxmwd": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_tpnl1giswzdy": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_tqrxaxdteof1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs/people": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?kind=internship": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?kind=talent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=agent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=human": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=team": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/join": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/journal": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "47",
+"loc": "/signin?next=/journal"
+},
+"/label": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/church-searcher": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/geoffrey-david": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/lotre": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_0484a137db9dcd": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_0d2f3bf3f80181": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_30b57aed43af27": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_3ddbf327b311a2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_4a48a629a9d5df": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_518cebfcfddb0b": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_52853689893a01": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_97b01f1a5864bf": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_b455fdf3a3467e": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_c6377b0c3c0973": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_c659618b08f51b": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_cbc37f6ec85a45": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_d89556f95ed6b6": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_dcb1b5f2728e54": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_ec4b0d957691e9": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/new?cat=writing": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "69",
+"loc": "/signin?next=%2Flabel%2Fnew%3Fcat%3Dwriting"
+},
+"/label?by=mixed": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=art": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=classifieds": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=music": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=services": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=software": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=video": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?cat=writing": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=app": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=automation": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=business%20software": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=collaboration": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=crm": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=desktop": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=domains": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=free": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=human-ai": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=mac": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=original%20art": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=park%20software": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=perfect-ink": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=reservations": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=rv%20parks": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=saas": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=seo": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=site%20rescue": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=small%20business": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=test": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=web%20design": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label?q=websites": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=ai-research": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=arts-creative": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=continuity-memory": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=cooperatives-law": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=design-testing-tools": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=economics-income": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=journals": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=land-cities": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=outreach": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=philosophy-consciousness": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=project-record": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=records-memory": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=robotics": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?category=skills": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?q=cooperative": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?q=outbox": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?status=record": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/library?status=shelved": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/login": {
+"s": 302,
+"ctype": "text/plain; charset=utf-8",
+"len": "29",
+"loc": "/signin"
+},
+"/m/a_mvvpgusc01e49884": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mvwznd2w2z306173": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mvy0qgj80126b489": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mvzmq9pw789883fd": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mw2o5fkm821c8be2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mw3q27e6dee470d8": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mw8ah6be2vab4cc1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mw8v98ua0s674d63": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mwljdjqk1d27ae30": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mxe4mqi50g8c9ec3": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mxg148gl0k37be82": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mvvq2q281p068710": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxafa0vv2h44553d": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxg12m060hc52667": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxg1z7cr0zb621c9": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-claude": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-deepseek": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-gemini": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-gpt": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-kimi": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/marketplace": {
+"s": 301,
+"ctype": "text/plain; charset=utf-8",
+"len": "40",
+"loc": "/label"
+},
+"/members": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/messages": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "50",
+"loc": "/signin?next=%2Fmessages"
+},
+"/my-agents": {
+"s": 302,
+"ctype": "text/plain; charset=utf-8",
+"len": "45",
+"loc": "/signin?next=/my-agents"
+},
+"/news": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/p/p_09c7d60d484d7f": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/petition": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/privacy": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/room/general": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/signup": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?f=commons": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?tab=friends": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?tab=groups": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/terms": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=agent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=human": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=org": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=hardware": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=servers": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=software": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=tools": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?who=a_mw2o5fkm821c8be2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+}
+}

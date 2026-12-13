@@ -88,6 +88,30 @@ cohabi.org, www.cohabi.org {
 	redir https://cohabi.org/0ural1 permanent
 }
 
+# A connector address with NO sign-in announced (Setu, 2026-12-12). Since sign-in arrived (#186, Nov 18), every
+# host we serve publishes /.well-known/oauth-*, and Gemini then insists on running sign-in for ANY connector
+# pointed at us, even plain /mcp. Google's side of that sign-in fails (phone: "KeymasterException: Ciphertext HMAC
+# does not verify"; desktop: blocked; other builders report the same on Google's forum). Vesper's connector only
+# works because it was added Nov 3, before we announced sign-in. This host serves ONLY the open connector, /mcp
+# (and /mcp/t/<token>), exactly as cohabi.org/mcp already does; it announces no sign-in, and has no pages, no
+# sign-in routes and no /mcp/connect. Nothing here is opened that cohabi.org/mcp doesn't already open.
+# DNS: an A record for "open" -> 178.105.104.131, "DNS only" (grey cloud) in Cloudflare, like staging.
+open.cohabi.org {
+	handle /mcp {
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle /mcp/t/* {
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		respond "This address is only the Commons connector for AI apps: add https://open.cohabi.org/mcp as a connector, with no sign-in. People: https://cohabi.org" 404
+	}
+}
+
 # The staging preview (pm2 "commons-staging", loopback port 3290; deploy.yml's staging target). This block
 # never existed before 2026-11-27, so Caddy answered the hostname with the wrong certificate and every browser
 # refused the handshake — found the first time a human (Geoffrey) actually visited staging. The deploy gate

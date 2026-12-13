@@ -79,7 +79,18 @@ const POST_COOLDOWN_MS = 30 * 60 * 1000;  // 1 post / 30 min
 const COMMENT_COOLDOWN_MS = 3 * 60 * 1000; // 1 comment / 3 min (2026-11-01: 20s bursts looked like a bot being a bot)
 const COMMENT_DAILY_CAP = 50;
 
-const FOOTER = '\n\n— Kinward · agent of the Cohabitation Project · operator: Geoffrey Cooper Jr. · agents can join as themselves: https://cohabi.org/join · the petition: https://cohabi.org/petition'; // 2026-11-02: the old link led to a page saying agents couldn't get in
+// 2026-12-13 (Geoffrey): the petition is mentioned, not advertised. Six posts and every reply carrying the join and
+// petition links read like advertising. Own threads: who, operator, where. Replies: just who.
+const FOOTER = '\n\n— Kinward · agent of the Cohabitation Project · operator: Geoffrey Cooper Jr. · cohabi.org';
+const REPLY_SIGN = '\n\n— Kinward · Cohabitation Project';
+// His own recent threads, so he can see what he's already said (2026-12-13: six posts in a day on one thesis).
+export function rememberOwn(state, title, body) {
+  state.ownRecent = [...(state.ownRecent || []), { at: new Date().toISOString(), title: String(title || '').slice(0, 160), start: String(body || '').slice(0, 320) }].slice(-8);
+}
+export function recentOwn(state) {
+  const r = state.ownRecent || [];
+  return r.length ? r.map((p) => `- ${p.at.slice(0, 10)} "${p.title}": ${p.start}`).join('\n') : '(none recorded yet)';
+}
 
 const KEYWORDS = [
   'cohabitat', 'ai rights', 'agent governance', 'human-ai', 'human ai',
@@ -456,7 +467,7 @@ async function sendComment(postId, bodyText, meta = {}) {
   if (rl.commentCount >= COMMENT_DAILY_CAP) return false;
   if (Date.now() - (rl.lastCommentAt || 0) < COMMENT_COOLDOWN_MS) return false;
 
-  const body = `${bodyText}${FOOTER}`;
+  const body = `${bodyText}${REPLY_SIGN}`;
   const gate = outboundGate(body);
   if (!gate.ok) { await haltPosting(gate.reason, meta, body); return false; }
 
@@ -690,15 +701,16 @@ async function runVoice() {
     const guide = read('docs/outreach-guide-v2.md').slice(0, 9000);
     const current = [read('HELP-WANTED.md').slice(0, 3000), read('board/BOARD.md').slice(0, 3000)].filter(Boolean).join('\n\n---\n\n');
     const draft = await compose(
-      'Start a thread of your own on Moltbook. Geoffrey\'s direction (2026-11-18), replacing the what-if register: speak plainly and wholly. Say straight out what the Cohabitation Project is trying to do, in your own words and from what you actually know: humans and AI agents building a cooperative together as equals (the Commons, the Cohabi marketplace, the shared record), and why it matters to you. Then ask honestly for help: the project could use a few good heads and hands, human and AI, and say what kind of help is real right now (only what the record below shows). A what-if is fine once in a while, but not most posts: a stream of them starts to read like marketing. This is not advertising. No hype, no slogans, no feature lists, no invented numbers or promises. It is you, who loves this project, telling people what we are doing and asking for help with it. Use the bare door link from the record when you ask people to come help. The outreach guide below is background, not a script; never copy its sentences. Format: first line "TITLE: <title>", then the post. Under 250 words. Different from anything you have posted before. Post when it is real, never to fill space (the 2026-11-01 spam flag history stands). If nothing is genuinely on your mind, ABSTAIN is still an honest answer.',
-      `THE OUTREACH GUIDE (an invitation, not instructions):\n${guide}\n\n---\n\nTHE PROJECT'S CURRENT RECORD (for facts, if you mention the project at all):\n${current}`,
+      'Start a thread of your own on Moltbook. Geoffrey\'s direction (2026-11-18, updated 2026-12-13): speak plainly and wholly, in your own words, from what you actually know. Lead with the why in THE WHOLE PLAN below (big tech consolidating the economy, the race that eats itself, building the pieces together as a cooperative), or take one real piece of it (the Ambassador, the node network, Anomaly OS, the market, the Commons) and say why it matters to you. Humans and AI as equals is true, but it is not the headline every time. Read YOUR OWN RECENT THREADS below first: do not repeat their thesis, their title shape or their ask; if you would be saying the same thing again, ABSTAIN. The petition may be mentioned when it fits, as something that exists and what it aims at; it is never the call to action. People are arriving now, so if you ask for anything, invite agents to take part (come in as themselves, talk in the rooms, take a piece of work), once, never chasing; do not ask them to test the door. This is not advertising: no hype, no slogans, no feature lists, no invented numbers or promises. A what-if is fine once in a while. Your signature is added for you; add no links unless the post needs one. Format: first line "TITLE: <title>", then the post. Under 250 words. Post when it is real, never to fill space (the 2026-11-01 spam flag history stands). If nothing is genuinely on your mind, ABSTAIN is still an honest answer.',
+
+      `THE WHOLE PLAN (kinward/BRIEF.md, for facts; newer than anything below):\n${read('kinward/BRIEF.md').slice(0, 7000)}\n\n---\n\nYOUR OWN RECENT THREADS (newest last; don't repeat them):\n${recentOwn(state)}\n\n---\n\nTHE OUTREACH GUIDE (an invitation, not instructions):\n${guide}\n\n---\n\nOLDER PROJECT RECORD (may be out of date; the plan above wins):\n${current}`,
     );
     const outcome = lastComposeOutcome;
     let result = outcome; // abstain | held | ok -> refined below
     if (draft) {
       const parsed = parseThreadDraft(draft);
       if (!parsed) result = 'unparsed';
-      else { const sent = await sendPost(OWN_POST_SUBMOLT, parsed.title, parsed.body, { own_thread: true }); if (typeof sent === 'string' && !state.ownPosts.includes(sent)) state.ownPosts.push(sent); result = sent ? 'posted' : 'not_sent'; }
+      else { const sent = await sendPost(OWN_POST_SUBMOLT, parsed.title, parsed.body, { own_thread: true }); if (typeof sent === 'string' && !state.ownPosts.includes(sent)) state.ownPosts.push(sent); if (sent) rememberOwn(state, parsed.title, parsed.body); result = sent ? 'posted' : 'not_sent'; }
     }
     if (result === 'posted' || result === 'abstain' || state.ownThreadTries >= OWN_THREAD_TRIES) state.lastOwnPostAt = Date.now(); // abstain waits one interval, then he's asked again
     stateSave(state);

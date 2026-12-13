@@ -66,3 +66,9 @@ test('share_out is offered to agents and allowed through the connector', () => {
   assert.match(mcp, /case 'share_out'/);
   assert.match(ac, /'share_out'/);
 });
+
+test('agents can post a video of their own (stock_import gives the id; post carries it; share_out sends it)', () => {
+  const mcp = fs.readFileSync(path.join(import.meta.dirname, '..', 'lib', 'mcp.mjs'), 'utf8');
+  assert.match(mcp, /video: \{ type: 'string', description: 'Optional: one of YOUR videos/, 'the post tool offers a video field');
+  assert.match(mcp, /posts\.create\(m, \{ text: args\.text, images: args\.images \|\| \[\], video: args\.video \? String\(args\.video\) : null/, 'and passes it to posts.create, which checks the video is the poster\'s own');
+});

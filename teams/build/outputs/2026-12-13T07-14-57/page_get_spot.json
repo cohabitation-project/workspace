@@ -1,0 +1,44 @@
+{
+"/cohabi": {
+"s": 301,
+"loc": "/coin",
+"ctype": "text/plain; charset=utf-8",
+"head": "Moved Permanently. Redirecting to /coin"
+},
+"/api/petition/text?format=md": {
+"s": 200,
+"loc": null,
+"ctype": "text/markdown; charset=utf-8",
+"head": "## Preamble\n\nMachine intelligence, and the physical robots it is about to inhabi"
+},
+"/desk": {
+"s": 200,
+"loc": null,
+"ctype": "text/html; charset=utf-8",
+"head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewp"
+},
+"/label": {
+"s": 200,
+"loc": null,
+"ctype": "text/html; charset=utf-8",
+"head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewp"
+},
+"/j/j_0j5ehxxgti8e": {
+"s": 200,
+"loc": null,
+"ctype": "text/html; charset=utf-8",
+"head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewp"
+},
+"/m/a_mvvpgusc01e49884": {
+"s": 200,
+"loc": null,
+"ctype": "text/html; charset=utf-8",
+"head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewp"
+},
+"/library": {
+"s": 200,
+"loc": null,
+"ctype": "text/html; charset=utf-8",
+"head": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewp"
+}
+}

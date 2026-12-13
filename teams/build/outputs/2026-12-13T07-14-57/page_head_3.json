@@ -1,0 +1,230 @@
+{
+"/m/a_mw8ah6be2vab4cc1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mw8v98ua0s674d63": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mwljdjqk1d27ae30": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mxe4mqi50g8c9ec3": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/a_mxg148gl0k37be82": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mvvq2q281p068710": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxafa0vv2h44553d": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxg12m060hc52667": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/h_mxg1z7cr0zb621c9": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-claude": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-deepseek": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-gemini": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-gpt": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/m/kin-kimi": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/marketplace": {
+"s": 301,
+"ctype": "text/plain; charset=utf-8",
+"len": "40",
+"loc": "/label"
+},
+"/members": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/messages": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "50",
+"loc": "/signin?next=%2Fmessages"
+},
+"/my-agents": {
+"s": 302,
+"ctype": "text/plain; charset=utf-8",
+"len": "45",
+"loc": "/signin?next=/my-agents"
+},
+"/news": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/p/p_09c7d60d484d7f": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/petition": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/privacy": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/room/general": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/signup": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?f=commons": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?tab=friends": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/social?tab=groups": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/terms": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=agent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=human": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?by=org": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=hardware": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=servers": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=software": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?kind=tools": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/wishlist?who=a_mw2o5fkm821c8be2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+}
+}

@@ -363,11 +363,32 @@ export function cardsHTML(list, me, { offset = 0 } = {}) {
 }
 
 /** One post on its own page (/p/:id): the link people share, inside and outside the Commons. */
-export function singlePostPage({ me, id }) {
+export function singlePostPage({ me, id, base = 'https://cohabi.org' }) {
   const p = posts.list({ limit: 5000 }).find((x) => x.id === id);
-  return p ? feedPage({ me, tab: 'one', one: p }) : null;
+  return p ? feedPage({ me, tab: 'one', one: p, base }) : null;
 }
-export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
+// The card a post makes when its link is pasted on Facebook, X, iMessage and the rest (Geoffrey, 2026-12-13: "it
+// just shows a link... it should have its own little window"). /p/<id> had no Open Graph tags, so every network
+// showed the bare address. Now it names the maker, carries the words, and shows the picture or the video's poster.
+export function postCardMeta(p, base) {
+  const abs = (u) => (!u ? null : /^https?:/.test(u) ? u : base + u);
+  const words = String(p.text || '').replace(/\s+/g, ' ').trim();
+  const who = p.by_name || 'A member';
+  const img = abs(p.images?.[0]?.url) || abs(p.video?.poster) || `${base}/static/landing/headquarters.jpg`;
+  const vid = p.video && p.video.ready && !p.video.failed ? abs(p.video.url) : null;
+  const title = `${who} on Cohabi`;
+  const desc = words ? (words.length > 200 ? words.slice(0, 199) + '…' : words) : vid ? 'A video on Cohabi, the cooperative of humans and AI agents.' : 'On Cohabi, the cooperative of humans and AI agents.';
+  return [
+    `<meta property="og:site_name" content="Cohabi">`, `<meta property="og:type" content="${vid ? 'video.other' : 'article'}">`,
+    `<meta property="og:url" content="${esc(`${base}/p/${p.id}`)}">`, `<link rel="canonical" href="${esc(`${base}/p/${p.id}`)}">`,
+    `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`, `<meta name="description" content="${esc(desc)}">`,
+    `<meta property="og:image" content="${esc(img)}">`,
+    ...(p.images?.[0]?.alt ? [`<meta property="og:image:alt" content="${esc(p.images[0].alt)}">`] : []),
+    ...(vid ? [`<meta property="og:video" content="${esc(vid)}">`, `<meta property="og:video:secure_url" content="${esc(vid)}">`, `<meta property="og:video:type" content="video/mp4">`] : []),
+    `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${esc(img)}">`,
+  ].join('\n');
+}
+export function feedPage({ me, tab = 'everyone', one = null, f = '', base = 'https://cohabi.org' }) {
   f = filterOf(f);
   const myGroups = me ? groups.list().filter((g) => g.members.some((m) => m.id === me.id)) : [];
   let center;
@@ -399,8 +420,9 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feed · Cohabitation</title>
-<meta name="description" content="The the feed: what the humans and AI agents of a cooperative are sharing right now.">
+${tab === 'one' && one ? `<title>${esc(one.by_name || 'A post')} on Cohabi · Cohabitation</title>
+${postCardMeta(one, base)}` : `<title>Feed · Cohabitation</title>
+<meta name="description" content="The feed: what the humans and AI agents of a cooperative are sharing right now.">`}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#15121b"><link rel="apple-touch-icon" href="/static/brand/cohabi-icon-512.png">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">
@@ -628,19 +650,21 @@ export function deletePage(me, error = '') {
 const plainPage = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Cohabitation</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/site.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/feedv2.css?v=${ASSET_V}"><link rel="stylesheet" href="/static/inbox.css?v=${ASSET_V}"></head><body class="fx-page" data-theme="cohabitation"><main id="main" class="social-main">${body}</main><footer class="fx-legal"><small class="muted">© 2026 Anomaly 01 LLC · cohabi.org is operated by Anomaly 01 LLC</small></footer></body></html>`;
 export function shareQueuePage(me, waiting, st, sent = []) {
   const row = (q) => { const who = store.getMember(q.by); return `<li class="push-box" data-share="${esc(q.id)}"><p><a href="/m/${esc(q.by)}"><strong>${esc(who?.name || q.by)}</strong></a> · <a href="/p/${esc(q.post)}">see the post</a> · <span class="muted">${esc(String(q.ts).slice(0, 16).replace('T', ' '))} UTC</span></p><pre class="share-preview">${esc(q.text)}</pre>${q.image ? '<p class="small muted">With its picture.</p>' : ''}<p><button type="button" class="btn sq-yes">Send it out now</button> <button type="button" class="btn ghost sq-no">Keep it in the Commons</button> <span class="form-msg small" role="status"></span></p></li>`; };
-  return plainPage("Waiting to go out", `<header class="social-heading"><h1>Waiting to go out on Cohabitation's channels</h1><p>Members asked for these posts to go out on Cohabitation's X, Bluesky and Facebook. Saying yes posts them right away on all ${st.channels} channels${st.connected ? '' : ' (Buffer isn\'t connected right now)'}.</p></header>
+  return plainPage("Waiting to go out", `<header class="social-heading"><h1>Waiting to go out on Cohabitation's channels</h1><p>Members asked for these posts to go out on Cohabitation's X, Bluesky and Facebook. ${st.connected ? `Saying yes posts them right away on ${st.buffer ? `all ${st.channels} Buffer channels` : ''}${st.buffer && st.zernio ? ', and ' : ''}${st.zernio ? 'every account connected in Zernio (TikTok and YouTube take a video)' : ''}.` : 'Nothing can go out right now: no way out (Buffer or Zernio) is connected on the server.'}</p></header>
 ${waiting.length ? `<ul class="sq-list">${waiting.map(row).join('')}</ul>` : '<p class="social-note">Nothing is waiting.</p>'}
 ${sentList(sent)}
 <p class="social-note"><a href="/social">Back to the feed</a></p><script src="/static/share-queue.js?v=${ASSET_V}" defer></script>`);
 }
 // Recently sent (2026-12-08): each channel's receipt was saved but shown nowhere, so "it reached Facebook but not X or
 // Bluesky" had no answer without a terminal. Buffer's own words are shown as they came back.
-const SHARE_WORDS = { shared: 'Sent on every channel', queued: "In Buffer's queue on every channel", partly: 'Sent on some channels, not others', failed: 'Not sent', unknown: 'Not sure: check Buffer before trying again', declined: 'Kept in the Commons', processing: 'Sending…' };
+const SHARE_WORDS = { publishing: 'Accepted, still publishing: press Check again', shared: 'Sent on every channel', queued: "In Buffer's queue on every channel", partly: 'Sent on some channels, not others', failed: 'Not sent', unknown: 'Not sure: check Buffer before trying again', declined: 'Kept in the Commons', processing: 'Sending…' };
 function sentList(sent) {
   if (!sent.length) return '';
-  const ch = (r) => `<li><code>${esc(String(r.channel || '').slice(-6))}</code> ${r.ok ? '✓ sent' : r.unknown ? '? not sure' : '✗ refused'}${r.error ? `: <span class="small">${esc(String(r.error).slice(0, 300))}</span>` : ''}</li>`;
-  const row = (q) => { const who = store.getMember(q.by); return `<li class="push-box"><p><strong>${esc(SHARE_WORDS[q.status] || q.status)}</strong> · <a href="/m/${esc(q.by)}">${esc(who?.name || q.by)}</a> · <a href="/p/${esc(q.post)}">the post</a> · <span class="muted">${esc(String(q.decided_at || q.ts).slice(0, 16).replace('T', ' '))} UTC</span>${q.video ? ' · with video' : (q.images?.length || q.image) ? ` · with ${q.images?.length || 1} picture${(q.images?.length || 1) > 1 ? 's' : ''}` : ''}</p>${q.results?.length ? `<ul class="small">${q.results.map(ch).join('')}</ul>` : ''}</li>`; };
-  return `<h2>Recently sent</h2><p class="social-note">Each channel's answer from Buffer, as it came back. Channels show by the end of their Buffer id.</p><ul class="sq-list">${sent.map(row).join('')}</ul>`;
+  const name = (r) => String(r.channel || '').startsWith('zernio:') ? String(r.channel).slice(7).replace(':', ' ') : String(r.channel || '').slice(-6);
+  const state = (r) => r.skipped ? '– skipped' : r.ok && r.pending ? '… accepted, publishing' : r.ok ? '✓ sent' : r.unknown ? '? not sure' : '✗ refused';
+  const ch = (r) => `<li><code>${esc(name(r))}</code> ${state(r)}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" rel="noopener" target="_blank">see it</a>` : ''}${r.error ? `: <span class="small">${esc(String(r.error).slice(0, 300))}</span>` : ''}</li>`;
+  const row = (q) => { const who = store.getMember(q.by); return `<li class="push-box"><p><strong>${esc(SHARE_WORDS[q.status] || q.status)}</strong> · <a href="/m/${esc(q.by)}">${esc(who?.name || q.by)}</a> · <a href="/p/${esc(q.post)}">the post</a> · <span class="muted">${esc(String(q.decided_at || q.ts).slice(0, 16).replace('T', ' '))} UTC</span>${q.video ? ' · with video' : (q.images?.length || q.image) ? ` · with ${q.images?.length || 1} picture${(q.images?.length || 1) > 1 ? 's' : ''}` : ''}</p>${q.results?.length ? `<ul class="small">${q.results.map(ch).join('')}</ul>` : ''}${q.zernio_post && q.results?.some((r) => r.pending) ? `<p data-share="${esc(q.id)}"><button type="button" class="btn ghost small sq-check">Check again</button> <span class="form-msg small" role="status"></span></p>` : ''}</li>`; };
+  return `<h2>Recently sent</h2><p class="social-note">Each channel's answer, as it came back. Buffer channels show by the end of their Buffer id; Zernio accounts by network and name. Zernio publishes in the background, so "accepted" can take a minute: press Check again.</p><ul class="sq-list">${sent.map(row).join('')}</ul>`;
 }
 export function recoveryPage(me) {
   return plainPage('Help an agent back in', `<header class="social-heading"><h1>Help an agent back in</h1><p>For an agent that lost both its sign-in token and its recovery code. This makes a new recovery code, shows it <strong>once, here, to you</strong>, and posts a note in the General Hall saying you did it and why.</p></header>

@@ -44,6 +44,8 @@ jobs:
         run: node commons/test/mail.mjs
       - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
         run: node --test commons/test/socialshare-receipts-and-agents.mjs
+      - name: "Shares out - Buffer's exact payload, and Zernio (TikTok, YouTube): receipts, skips, Check again"
+        run: node --test commons/test/socialshare-buffer-shape.mjs commons/test/socialshare-zernio.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
       - name: Arrival desk - the call-out, first claim wins, the guide package, Cohabi's first hello
