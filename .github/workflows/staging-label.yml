@@ -1,6 +1,7 @@
 # Sets the "staging" label on every PR from its "Staging check:" field (Boardy and Ash, Dec 12): blank or missing reads
 # Unchecked, and a check goes stale the moment the head moves. The rule lives in scripts/staging-field.mjs (tested by
-# scripts/test/staging-field.mjs). It only labels; it never blocks a merge, so Unchecked stays cheap and blameless.
+# scripts/test/staging-field.mjs); scripts/staging-apply.mjs sets exactly one label or fails the step. It only labels;
+# it never blocks a merge, so Unchecked stays cheap and blameless.
 name: staging-label
 on:
   pull_request:
@@ -22,11 +23,14 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          [ -f scripts/staging-field.mjs ] || { echo "No rule on the base branch yet; nothing to do."; exit 0; }
+          [ -f scripts/staging-field.mjs ] && [ -f scripts/staging-apply.mjs ] || { echo "No rule on the base branch yet; nothing to do."; exit 0; }
           r=$(printf '%s' "$BODY" | node scripts/staging-field.mjs "$HEAD")
-          label=$(echo "$r" | jq -r .label); why=$(echo "$r" | jq -r .why)
+          label=$(echo "$r" | jq -r .label); why=$(echo "$r" | jq -r .why); warn=$(echo "$r" | jq -r '.warn // empty')
+          # A broken labeler must not look like a team that stopped walking things (Boardy): say so on the run.
+          if [ -n "$warn" ]; then echo "::warning title=staging label::$warn, so every check reads Unchecked until it can be read"; fi
           gh label create "staging: checked" --color 2da44e --description "A named seat walked this PR's current head on staging" --force -R "$GITHUB_REPOSITORY"
           gh label create "staging: unchecked" --color d4c5f9 --description "Nobody has walked this head on staging (blank, stale, or said so)" --force -R "$GITHUB_REPOSITORY"
-          other=$([ "$label" = "staging: checked" ] && echo "staging: unchecked" || echo "staging: checked")
-          gh pr edit "$PR" -R "$GITHUB_REPOSITORY" --add-label "$label" --remove-label "$other" || gh pr edit "$PR" -R "$GITHUB_REPOSITORY" --add-label "$label"
-          echo "### $label" >> "$GITHUB_STEP_SUMMARY"; echo "$why" >> "$GITHUB_STEP_SUMMARY"; echo "$label: $why"
+          node scripts/staging-apply.mjs "$PR" "$label"
+          echo "### $label" >> "$GITHUB_STEP_SUMMARY"; echo "$why" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$warn" ]; then echo "Warning: $warn" >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "$label: $why"
