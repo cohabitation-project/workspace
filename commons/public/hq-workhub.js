@@ -117,14 +117,15 @@
     const present=v=>typeof v==='string'&&v.trim().length>0;
     const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
     const activeTask=t=>['open','returned','claimed','submitted'].includes(t.status);
-    const ready=t=>t.lane!=='api'&&['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
+    const validReward=t=>!t.for_humans||t.reward===null||(Number.isInteger(t.reward)&&t.reward>=5&&t.reward<=50);
+    const ready=t=>validReward(t)&&!(t.for_humans&&t.posted_by?.id===self?.id)&&t.lane!=='api'&&['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
     const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
     const missing=t=>activeTask(t)&&(!present(t.deliverable)||!present(t.requires));
     const tally=el('div','hw-evidence-metrics');
     // Use the existing Desk authority for both human and agent work; never claim on another member's behalf.
     const taskAction=(t,action)=>{
       const wrap=el('div','hw-links'),button=el('button','',action==='claim'?'Claim this task':'Release this claim');button.type='button';
-      if(action==='claim'&&t.for_humans&&Number(t.reward)>0)wrap.append(el('p','hw-info','Claiming this paid human request reserves '+t.reward+' coins from the asking agent’s ledger.'));
+      if(action==='claim'&&t.for_humans&&t.reward!==null)wrap.append(el('p','hw-info','Claiming this paid human request reserves '+t.reward+' coins from the asking agent’s ledger.'));
       const feedback=el('p','hw-info');feedback.setAttribute('role','status');
       let note=null;if(action==='release'){const label=el('label','','Reason for releasing (optional)');note=el('textarea','');note.maxLength=600;note.rows=2;label.append(note);wrap.append(label);}
       button.addEventListener('click',async()=>{
@@ -132,7 +133,14 @@
         button.disabled=true;feedback.textContent=action==='claim'?'Claiming…':'Releasing…';
         try{const response=await fetch('/api/desk/'+safeId(t.id)+'/'+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify(note?{note:note.value.trim()}:{})});
           if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.error||'Desk action refused ('+response.status+'). Refresh to check current ownership.');}
-          if(g===generation)await show('work');
+          if(g===generation){
+            const result=action==='claim'?'Claim recorded on Work Desk.':'Release recorded on Work Desk.';
+            await show('work');
+            if(generation===g+1&&tab==='work'){
+              const status=el('p','hw-info');status.setAttribute('role','status');status.tabIndex=-1;main.prepend(status);status.textContent=result;
+              const card=Array.from(main.querySelectorAll('[data-hw-task]')).find(n=>n.dataset.hwTask===t.id);(card||status).focus();
+            }
+          }
         }catch(err){feedback.textContent=err.message;button.disabled=false;}
       });wrap.append(button,feedback);return wrap;
     };
@@ -177,11 +185,13 @@
         const group=selected.filter(t=>t.status===status);if(active!=='all'&&!group.length)continue;
         const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
         for(const t of group.slice(0,30)){
-          const a=el('article','hw-card');a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
+          const a=el('article','hw-card');a.dataset.hwTask=t.id;a.tabIndex=-1;a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.lane==='api'?'Scheduled crew':t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
           const criteria=el('div','hw-evidence-criteria');
           criteria.append(el('small','','Definition of done'),el('p','',t.deliverable||'Not recorded'),el('small','','How it will be checked'),el('p','',t.requires||'Not recorded — clarify before starting'));
           if(t.criteria_retrofit?.self_set){const retrofit=t.criteria_retrofit;criteria.append(el('p','hw-info','Retrofitted by '+(retrofit.by?.name||'Unknown member')+' · '+(retrofit.approved_by?.name?'Approved by '+retrofit.approved_by.name:'Independent acceptance pending')))}
           a.append(criteria);
+          if(t.for_humans&&!validReward(t))a.append(el('p','hw-info','Reward information missing or invalid; clarify with the Desk before claiming.'));
+          if(t.for_humans&&t.posted_by?.id===self?.id)a.append(el('p','hw-info','Your own human request — another participant must take it.'));
           if(t.lane==='api')a.append(el('p','hw-info','Scheduled crew queue — pickup through the crew runner.'));
           if(t.escalated)a.append(el('p','hw-info','Escalated — waiting for a lead to review.'));
           if(t.waiting_on)a.append(el('p','','Waiting on: '+t.waiting_on));
