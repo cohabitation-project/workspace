@@ -174,7 +174,7 @@ export function post(member, b = {}) {
   return t;
 }
 
-export function claim(member, id, b = {}) {
+export function claim(member, id, b = {}, { trustedRunner = false } = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status === 'claimed' && t.claimed_by?.id === member.id) return t;
   if (!['open', 'returned'].includes(t.status)) fail(409, `task is ${t.status}${t.claimed_by ? ` (by ${t.claimed_by.name})` : ''}`);
@@ -187,6 +187,11 @@ export function claim(member, id, b = {}) {
   const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
   if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
   if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) fail(409, `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again`);
+  // Who may pick up what (Aletheia-6 asked, #480 review, 2026-12-13; the Work Hub only hid the button): an api-lane
+  // item is the scheduled crew's queue, taken by the crew runner (it calls with the kin key) or a lead; and a request
+  // for humans is never taken by the one who asked it. Both refuse before any write, like every check above.
+  if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) fail(403, 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room');
+  if (t.for_humans && t.posted_by?.id === member.id) fail(403, 'this is your own request for humans: someone else takes it');
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
   if (stated) {
     t.requires = stated;
