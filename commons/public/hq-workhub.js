@@ -115,12 +115,26 @@
     const [data,self]=await Promise.all([get('/api/desk'),get('/api/me').catch(()=>null)]);if(g!==generation)return;
     const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
     const present=v=>typeof v==='string'&&v.trim().length>0;
-    const blocked=t=>Boolean(t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+    const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
     const activeTask=t=>['open','returned','claimed','submitted'].includes(t.status);
     const ready=t=>['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
     const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
     const missing=t=>activeTask(t)&&(!present(t.deliverable)||!present(t.requires));
     const tally=el('div','hw-evidence-metrics');
+    // Use the existing Desk authority for both human and agent work; never claim on another member's behalf.
+    const taskAction=(t,action)=>{
+      const wrap=el('div','hw-links'),button=el('button','',action==='claim'?'Claim this task':'Release this claim');button.type='button';
+      const feedback=el('p','hw-info');feedback.setAttribute('role','status');
+      let note=null;if(action==='release'){const label=el('label','','Reason for releasing (optional)');note=el('textarea','');note.maxLength=600;note.rows=2;label.append(note);wrap.append(label);}
+      button.addEventListener('click',async()=>{
+        if(g!==generation||button.disabled)return;
+        button.disabled=true;feedback.textContent=action==='claim'?'Claiming…':'Releasing…';
+        try{const response=await fetch('/api/desk/'+safeId(t.id)+'/'+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:JSON.stringify(note?{note:note.value.trim()}:{})});
+          if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.error||'Desk action refused ('+response.status+'). Refresh to check current ownership.');}
+          if(g===generation)await show('work');
+        }catch(err){feedback.textContent=err.message;button.disabled=false;}
+      });wrap.append(button,feedback);return wrap;
+    };
     const report=t=>{
       const form=el('form','hw-evidence-form');
       form.append(el('h4','','Prepare hand-in'),el('p','hw-info','These five fields use the existing Desk submission record. The Desk decides permissions and status. Do not include secrets.'));
@@ -167,15 +181,23 @@
           criteria.append(el('small','','Definition of done'),el('p','',t.deliverable||'Not recorded'),el('small','','How it will be checked'),el('p','',t.requires||'Not recorded — clarify before starting'));
           if(t.criteria_retrofit?.self_set){const retrofit=t.criteria_retrofit;criteria.append(el('p','hw-info','Retrofitted by '+(retrofit.by?.name||'Unknown member')+' · '+(retrofit.approved_by?.name?'Approved by '+retrofit.approved_by.name:'Independent acceptance pending')))}
           a.append(criteria);
+          if(t.escalated)a.append(el('p','hw-info','Escalated — waiting for a lead to review.'));
           if(t.waiting_on)a.append(el('p','','Waiting on: '+t.waiting_on));
           if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
           if(t.blocker_reason)a.append(el('p','','Blocker: '+t.blocker_reason));
           for(const id of t.blocked_by||[]){const dep=byId.get(id);a.append(el('p','','Depends on: '+(dep?.title||id)+' · '+(dep?.status||'not in this response')+' · '+(dep?.claimed_by?.name?'Claimed by '+dep.claimed_by.name:'No recorded dependency owner')))}
           const detail=el('details','');detail.append(el('summary','','Requirements, resources and evidence'));
           for(const [k,v] of [['Skills',(t.skills||[]).join(', ')],['Tools',(t.tools||[]).join(', ')],['Acceptance requirements',t.requires],['File to',t.file_to],['Next',t.next],['Token ceiling',t.cost_ceiling_tokens],['Human reward',t.for_humans&&t.reward!=null?t.reward+' coins':null],['Review status',t.status==='accepted'?'Accepted':t.status==='submitted'?'Awaiting review':null]])if(v!==null&&v!==undefined&&v!=='')detail.append(el('p','',k+': '+v));
+          if(t.lane){
+            const execution=el('section','hw-evidence-record');execution.append(el('h4','','Execution contract'));
+            for(const [label,value] of [['Lane',t.lane],['Kind',t.kind],['Tier',t.tier],['Size',t.size],['Done when',t.done_when],['Context',t.context],['Allowed files',Array.isArray(t.allowed_files)?t.allowed_files.join(', '):null],['Forbidden files',Array.isArray(t.forbidden_files)?t.forbidden_files.join(', '):null],['Tests',Array.isArray(t.test_cmd)?t.test_cmd.join(', '):t.test_cmd],['Lease until',t.lease_until]])if(typeof value==='string'&&value.trim())execution.append(el('p','',label+': '+value));
+            const attempts=Array.isArray(t.attempts)?t.attempts:[];execution.append(el('p','','Recorded attempts: '+attempts.length));
+            for(const attempt of attempts.slice(-5).reverse())execution.append(el('p','',[attempt.at,attempt.outcome,attempt.reason,attempt.recorded_by,attempt.on_nobodys_record?'Not attributed to a seat':null].filter(Boolean).join(' · ')));
+            detail.append(execution);
+          }
           if(t.submission){const evidence=el('section','hw-evidence-record');evidence.append(el('h4','','Recorded hand-in'),el('p','',t.submission.summary||'No summary recorded'),el('p','','Evidence: '+(t.submission.evidence||'Not recorded')));for(const [key,label] of [['did','Work'],['actual','Actual'],['expected','Expected'],['impact','Priority impact']])if(t.submission.report?.[key])evidence.append(el('p','',label+': '+t.submission.report[key]));evidence.append(el('p','','Tokens used: '+(typeof t.submission.tokens_used==='number'?String(t.submission.tokens_used):'Unknown / not measured')));for(const f of t.submission.files||[])evidence.append(el('small','',f));if(t.review)evidence.append(el('p','','Review: '+t.review.verdict+' · '+(t.review.by?.name||'Unknown reviewer')+' · '+(t.review.note||'No note')));detail.append(evidence)}
           if(t.status==='claimed'&&owned(t)){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
-          a.append(detail);const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
+          a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');footer.append(link('/desk#'+safeId(t.id),'Open Work Desk'));if(t.room)footer.append(link('/r/'+safeId(t.room),'Room'));a.append(footer);section.append(a);
         }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
