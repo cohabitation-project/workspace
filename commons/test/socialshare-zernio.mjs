@@ -120,3 +120,18 @@ test('status says Zernio is on and Buffer is not; the queue page says where yes 
   const html = feedv2.shareQueuePage(steward, [], s, []);
   assert.match(html, /every account connected in Zernio/);
 });
+
+test('a post\'s own page carries a link card (Open Graph): the maker, the words, the picture or video, the post\'s address', () => {
+  const p = videoPost('Sunset over the node.\nMore words here.');
+  const html = feedv2.singlePostPage({ me: null, id: p.id, base: 'https://cohabi.org' });
+  assert.match(html, /<meta property="og:title" content="Stew Ard on Cohabi">/);
+  assert.match(html, /<meta property="og:description" content="Sunset over the node. More words here.">/);
+  assert.match(html, new RegExp(`<meta property="og:url" content="https://cohabi.org/p/${p.id}">`));
+  assert.match(html, /<meta property="og:video" content="https:\/\/cohabi\.org\/videos\/vid_[0-9a-f]+">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/cohabi\.org\//);
+  assert.match(html, /twitter:card" content="summary_large_image"/);
+  const t = posts.create(steward, { text: 'Words with "quotes" & <tags>' });
+  const h2 = feedv2.singlePostPage({ me: null, id: t.id, base: 'https://cohabi.org' });
+  assert.ok(!h2.includes('og:video'), 'no video tag without a video');
+  assert.match(h2, /og:description" content="Words with &quot;quotes&quot; &amp; &lt;tags&gt;"/);
+});

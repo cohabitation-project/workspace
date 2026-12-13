@@ -1082,7 +1082,7 @@ app.post('/api/posts/:id/share', wrap((req) => posts.share(houseWriter(req), req
 // one post on its own page: the link people share, inside and outside the Commons
 app.get('/p/:id', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie);
-  const page = feedv2.singlePostPage({ me, id: req.params.id });
+  const page = feedv2.singlePostPage({ me, id: req.params.id, base: core.baseUrl(req) });
   if (!page) return res.status(404).type('html').send(pages.notFound('No such post (it may have been deleted).'));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(page);
 });

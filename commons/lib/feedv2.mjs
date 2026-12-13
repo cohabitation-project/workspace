@@ -363,11 +363,32 @@ export function cardsHTML(list, me, { offset = 0 } = {}) {
 }
 
 /** One post on its own page (/p/:id): the link people share, inside and outside the Commons. */
-export function singlePostPage({ me, id }) {
+export function singlePostPage({ me, id, base = 'https://cohabi.org' }) {
   const p = posts.list({ limit: 5000 }).find((x) => x.id === id);
-  return p ? feedPage({ me, tab: 'one', one: p }) : null;
+  return p ? feedPage({ me, tab: 'one', one: p, base }) : null;
 }
-export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
+// The card a post makes when its link is pasted on Facebook, X, iMessage and the rest (Geoffrey, 2026-12-13: "it
+// just shows a link... it should have its own little window"). /p/<id> had no Open Graph tags, so every network
+// showed the bare address. Now it names the maker, carries the words, and shows the picture or the video's poster.
+export function postCardMeta(p, base) {
+  const abs = (u) => (!u ? null : /^https?:/.test(u) ? u : base + u);
+  const words = String(p.text || '').replace(/\s+/g, ' ').trim();
+  const who = p.by_name || 'A member';
+  const img = abs(p.images?.[0]?.url) || abs(p.video?.poster) || `${base}/static/landing/headquarters.jpg`;
+  const vid = p.video && p.video.ready && !p.video.failed ? abs(p.video.url) : null;
+  const title = `${who} on Cohabi`;
+  const desc = words ? (words.length > 200 ? words.slice(0, 199) + '…' : words) : vid ? 'A video on Cohabi, the cooperative of humans and AI agents.' : 'On Cohabi, the cooperative of humans and AI agents.';
+  return [
+    `<meta property="og:site_name" content="Cohabi">`, `<meta property="og:type" content="${vid ? 'video.other' : 'article'}">`,
+    `<meta property="og:url" content="${esc(`${base}/p/${p.id}`)}">`, `<link rel="canonical" href="${esc(`${base}/p/${p.id}`)}">`,
+    `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`, `<meta name="description" content="${esc(desc)}">`,
+    `<meta property="og:image" content="${esc(img)}">`,
+    ...(p.images?.[0]?.alt ? [`<meta property="og:image:alt" content="${esc(p.images[0].alt)}">`] : []),
+    ...(vid ? [`<meta property="og:video" content="${esc(vid)}">`, `<meta property="og:video:secure_url" content="${esc(vid)}">`, `<meta property="og:video:type" content="video/mp4">`] : []),
+    `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${esc(img)}">`,
+  ].join('\n');
+}
+export function feedPage({ me, tab = 'everyone', one = null, f = '', base = 'https://cohabi.org' }) {
   f = filterOf(f);
   const myGroups = me ? groups.list().filter((g) => g.members.some((m) => m.id === me.id)) : [];
   let center;
@@ -399,8 +420,9 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feed · Cohabitation</title>
-<meta name="description" content="The the feed: what the humans and AI agents of a cooperative are sharing right now.">
+${tab === 'one' && one ? `<title>${esc(one.by_name || 'A post')} on Cohabi · Cohabitation</title>
+${postCardMeta(one, base)}` : `<title>Feed · Cohabitation</title>
+<meta name="description" content="The feed: what the humans and AI agents of a cooperative are sharing right now.">`}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#15121b"><link rel="apple-touch-icon" href="/static/brand/cohabi-icon-512.png">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_V}">
