@@ -22,6 +22,10 @@ for (const [name, r] of [['unreadable (null)', null], ['read empty ([])', []]]) 
   const x = stagingLabel(`Staging check: Ash · ${H} · Dec 12`, H, r);
   ok(`member list ${name}: Unchecked, with a warning, and never "not a member"`, x.label === 'staging: unchecked' && !!x.warn && !/not a member/.test(x.why));
 }
+// ...and through the narrower door (Boardy, Dec 13): entries that kept the array but lost their names.
+{ const x = stagingLabel(`Staging check: Ash · ${H} · Dec 12`, H, [undefined, undefined]);
+  ok('a non-empty member list with no readable names: Unchecked, warned unreadable, never "not a member"', x.label === 'staging: unchecked' && /without names/.test(x.warn || '') && !/not a member/.test(x.why)); }
+ok('a list where some names survive still confirms a seat whose name is readable', !u(`Staging check: Ash · ${H} · Dec 12`, H, [undefined, 'Ash']));
 ok('a normal read carries no warning', !stagingLabel(`Staging check: Ash · ${H}`, H, R).warn && !stagingLabel(`Staging check: Ahs · ${H}`, H, R).warn);
 ok('seat and SHA without the · separators: the reason is about the format, not the roster', (() => { const x = stagingLabel(`Staging check: Ash ${H} Dec 12`, H, R); return x.label === 'staging: unchecked' && /separators/.test(x.why) && !/not a member/.test(x.why); })());
 // the edit both ways (Boardy/Ash): the same PR, same head, body edited; the label follows the body, so the workflow must run on "edited"
@@ -38,6 +42,7 @@ const cases = [
   ['an answer with no members array (shape changed): Unchecked + "could not be read"', 200, body({ people: [{ name: 'Ash' }] }), (x) => x.label === 'staging: unchecked' && /could not be read/.test(x.warn)],
   ['a 500 from the site: Unchecked + "could not be read"', 500, 'oops', (x) => x.label === 'staging: unchecked' && /could not be read/.test(x.warn)],
   ['a retired-only list reads empty, with a warning', 200, body({ members: [{ name: 'Ash', retired: true }] }), (x) => x.label === 'staging: unchecked' && /empty/.test(x.warn)],
+  ['a list whose entries lost their names (shape drift): Unchecked + warned unreadable, not "not a member"', 200, body({ members: [{ id: 'a1' }, { id: 'a2' }] }), (x) => x.label === 'staging: unchecked' && /without names/.test(x.warn || '') && !/not a member/.test(x.why)],
 ];
 for (const [n, st, b, f] of cases) ok(`EXEC cli fetch — ${n}`, f(await runCli(st, b)));
 
@@ -69,4 +74,5 @@ ok('TEXT the workflow re-runs on a body edit and on every push (edited + synchro
 ok('TEXT the workflow sets the label through staging-apply.mjs and has no add-only fallback (no "|| gh pr edit")', /node scripts\/staging-apply\.mjs/.test(wf) && !/\|\|\s*gh pr edit/.test(wf));
 ok('TEXT the workflow raises a warning on the run when the member list is unreadable or empty', /::warning/.test(wf) && /\.warn/.test(wf));
 ok('TEXT the rule runs from the base branch, so a PR cannot rewrite the rule that labels it', /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/.test(wf));
+ok('TEXT one run per PR, latest event wins: a concurrency group keyed by PR number with cancel-in-progress', /concurrency:/.test(wf) && /group: staging-label-\$\{\{ github\.event\.pull_request\.number \}\}/.test(wf) && /cancel-in-progress: true/.test(wf));
 console.log(failures ? `\n${failures} FAILED` : '\nall staging-field checks passed'); process.exit(failures ? 1 : 0);

@@ -16,8 +16,12 @@ export function stagingLabel(body, head, roster = null) {
   // The seat must be a real member (Boardy): a typo is not a check. No roster to compare against also means Unchecked.
   // Unreadable (null) and read-empty ([]) are both a broken labeler, never "not a member" (Boardy, Dec 12).
   if (!Array.isArray(roster)) return { label: 'staging: unchecked', why: `couldn't read the member list to confirm "${seat}"`, warn: 'member list could not be read' };
+  // Entries with no readable names are Boardy's finding back through a narrower door (#474, Dec 13): a shape change
+  // that keeps the array but loses the names must read unreadable, never "not a member".
+  const names = roster.filter((n) => typeof n === 'string' && n.trim());
+  if (roster.length > 0 && names.length === 0) return { label: 'staging: unchecked', why: `the member list had no readable names, so "${seat}" couldn't be confirmed`, warn: 'member list unreadable (entries without names)' };
   if (roster.length === 0) return { label: 'staging: unchecked', why: `the member list came back empty, so "${seat}" couldn't be confirmed`, warn: 'member list read empty' };
-  if (!roster.some((n) => String(n).toLowerCase() === seat.toLowerCase())) return { label: 'staging: unchecked', why: `"${seat}" is not a member name on cohabi.org` };
+  if (!names.some((n) => n.toLowerCase() === seat.toLowerCase())) return { label: 'staging: unchecked', why: `"${seat}" is not a member name on cohabi.org` };
   if (String(head).toLowerCase() !== sha.toLowerCase()) return { label: 'staging: unchecked', why: `walked at ${sha.slice(0, 8)}, but the head is now ${String(head).slice(0, 8)}: the check went stale` };
   return { label: 'staging: checked', why: `${seat} walked the current head ${String(head).slice(0, 8)}` };
 }

@@ -6,6 +6,12 @@ name: staging-label
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+# One run per PR at a time, latest event wins (Boardy, #474 review, 2026-12-13): an edit landing while a push arrives
+# must not let the run holding the older body finish last and write a label nobody's looking at — and cancelling the
+# loser also stops its delete landing as a 404 and turning into a spurious red.
+concurrency:
+  group: staging-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
   pull-requests: write
