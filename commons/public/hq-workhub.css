@@ -269,3 +269,63 @@
 #hq-workhub .hw-evidence-record{border-top:1px solid #435463;margin-top:10px;padding-top:10px;overflow-wrap:anywhere}
 #hq-workhub .hw-evidence-record p{white-space:pre-wrap}
 @media(max-width:420px){#hq-workhub .hw-evidence-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#hq-workhub .hw-evidence-metrics .hw-stat{padding:10px}}
+
+/* Dec 13: Geoffrey's brighter, welcoming Work Hub. Scoped presentation only;
+   keep HQ map, existing layout, keyboard behavior and all task contracts. */
+#hq-workhub{color:#24364a}
+#hq-workhub #hq-workhub-panel{color-scheme:light;background:#f3f7fa;border-color:#b9cbd6;box-shadow:0 18px 50px #17344a35}
+#hq-workhub.hw-full #hq-workhub-panel{background:#f3f7fa;border-color:#b9cbd6;box-shadow:0 22px 60px #17344a40}
+#hq-workhub .hw-head,#hq-workhub.hw-full .hw-head,#hq-workhub.hw-full:has(.hd-workspace) .hw-head{background:#fff;border-color:#d7e1e8}
+#hq-workhub .hw-tabs,#hq-workhub.hw-full .hw-tabs,#hq-workhub.hw-full:has(.hd-workspace) .hw-tabs{background:#edf4f6;border-color:#d7e1e8}
+#hq-workhub #hw-main,#hq-workhub.hw-full #hw-main,#hq-workhub.hw-full:has(.hd-workspace) #hw-main{background:#f3f7fa}
+#hq-workhub h2,#hq-workhub h3,#hq-workhub .hw-card strong{color:#20354a}
+#hq-workhub .hw-brand small,#hq-workhub .hw-card small,#hq-workhub .hw-count,#hq-workhub .hw-info,#hq-workhub .hw-kind,#hq-workhub .hw-room-choice small{color:#506477}
+#hq-workhub button,#hq-workhub.hw-full .hw-tabs button{background:#fff;border-color:#c1d1dc;color:#284056}
+#hq-workhub button:hover,#hq-workhub button:focus-visible{background:#e5f3f0;outline-color:#08796f}
+#hq-workhub button:focus-visible,#hq-workhub a:focus-visible{outline:2px solid #08796f;outline-offset:2px}
+#hq-workhub .hw-tabs button[aria-current=page],#hq-workhub .hw-filters button[aria-pressed=true],#hq-workhub.hw-full:has(.hd-workspace) .hw-tabs button[aria-current=page]{background:#08796f!important;border-color:#08796f;color:#fff}
+#hq-workhub #hq-workhub-launch{background:#08796f;color:#fff;border-color:#08796f}
+#hq-workhub .hw-card,#hq-workhub .hw-person,#hq-workhub .hw-work-lane .hw-card,#hq-workhub .hw-stat,#hq-workhub .hw-evidence-metrics .hw-stat{background:#fff;border-color:#d2dfe7;box-shadow:0 2px 6px #26394b09}
+#hq-workhub .hw-stat strong,#hq-workhub .hw-evidence-metrics .hw-stat strong,#hq-workhub .hw-total{color:#08796f}
+#hq-workhub .hw-stat small{color:#506477}
+#hq-workhub .hw-room-choice{background:#fff!important;border-color:#cbdbe4!important}
+#hq-workhub .hw-link,#hq-workhub.hw-full .hw-link{color:#086b80}
+#hq-workhub .hw-search,#hq-workhub .hw-evidence-field textarea,#hq-workhub .hw-evidence-field input,#hq-workhub .hw-links textarea{background:#fff;color:#20354a;border:1px solid #aabecb;border-radius:7px;padding:8px;max-width:100%;box-sizing:border-box}
+#hq-workhub .hw-error{color:#a32942}
+#hq-workhub .hw-filters,#hq-workhub .hw-thread,#hq-workhub .hw-dashboard-grid h3,#hq-workhub .hw-evidence-record{border-color:#d2dfe7}
+#hq-workhub .hw-work-lane{background:#e9f0f5;border-color:#d1dee7}
+#hq-workhub .hw-work-lane h3{background:#dcecf7;border-left-color:#2878ae;color:#204e70}
+#hq-workhub .hw-work-lane[data-status=claimed] h3{background:#e8e2f8;border-left-color:#7351b5;color:#523682}
+#hq-workhub .hw-work-lane[data-status=submitted] h3{background:#fff0d4;border-left-color:#b97916;color:#80530b}
+#hq-workhub .hw-work-lane[data-status=accepted] h3{background:#dcefe4;border-left-color:#238052;color:#216342}
+#hq-workhub .hw-work-lane[data-status=returned] h3{background:#fbe2e3;border-left-color:#b64754;color:#923545}
+#hq-workhub .hw-work-lane[data-status=closed] h3{background:#e1e7ed;border-left-color:#687b8d;color:#405568}
+#hq-workhub .hw-work-lane summary{color:#086b80}
+#hq-workhub .hw-evidence-criteria{background:#edf6f4;border-left-color:#08796f}
+#hq-workhub .hw-evidence-criteria small{color:#17675e}
+#hq-workhub .hw-evidence-field,#hq-workhub .hw-evidence-form h4,#hq-workhub .hw-evidence-record h4{color:#284056}
+#hq-workhub .hw-evidence-form button{background:#08796f;color:white;border-color:#08796f}
+#hq-workhub .hd-workspace{--hd-bg:#f3f7fa;--hd-panel:#fff;--hd-line:#cfdae4;--hd-muted:#506477;--hd-accent:#08796f;color:#24364a}
+#hq-workhub .hd-workspace button,#hq-workhub .hd-select,#hq-workhub .hd-search{background:#fff;color:#24364a;border-color:#b9cbd6}
+#hq-workhub .hd-workspace button:hover,#hq-workhub .hd-workspace button:focus-visible,#hq-workhub .hd-workspace button[aria-pressed=true]{background:#e0f1ed;border-color:#08796f}
+#hq-workhub .hd-workspace .hd-primary{background:#08796f;color:#fff;border-color:#08796f}
+#hq-workhub .hd-workspace .hd-secondary{background:#fff;color:#08675f;border-color:#08796f}
+#hq-workhub .hd-lane{background:#e6edf3;border-top-color:#7890a5}
+#hq-workhub .hd-lane-title,#hq-workhub .hd-ticket-meta{color:#506477}
+#hq-workhub .hd-workspace .hd-ticket{background:#fff;box-shadow:0 2px 5px #26394b12}
+#hq-workhub .hd-pass{color:#176d46}#hq-workhub .hd-fail{color:#a32942}#hq-workhub .hd-pending{color:#865800}
+#hq-workhub .hd-branch,#hq-workhub .hd-workspace a{color:#086b80}
+#hq-workhub .hd-tags span{background:#e2edf8;color:#2a5076}
+#hq-workhub .hd-command code{background:#e8eef5;color:#253e55}
+#hq-workhub .hd-next{background:#e1f1ed}
+#hq-workhub .hw-pnl,#hq-workhub .hw-pnl-stat{background:white;border-color:#cbdbe4}
+#hq-workhub .hw-pnl-stats,#hq-workhub .hw-pnl-drill,#hq-workhub .hw-pnl-total{background:#edf4f6}
+#hq-workhub .hw-pnl-stat small,#hq-workhub .hw-pnl-stat span,#hq-workhub .hw-pnl-line.muted,#hq-workhub .hw-pnl-drill li{color:#506477}
+#hq-workhub .hw-pnl-stat strong{color:#20354a}
+#hq-workhub .hw-pnl-stat.in strong,#hq-workhub .hw-pnl-stat.pos strong{color:#176d46}
+#hq-workhub .hw-pnl-stat.out strong{color:#865800}#hq-workhub .hw-pnl-stat.neg strong{color:#a32942}
+#hq-workhub .hw-pnl-hdr.income,#hq-workhub .hw-pnl-foot.clean{background:#dcefe4;color:#216342}
+#hq-workhub .hw-pnl-hdr.expenses,#hq-workhub .hw-pnl-foot{background:#fff0d4;color:#80530b}
+#hq-workhub .hw-pnl-hdr.net{background:#e8e2f8;color:#523682}
+#hq-workhub .hw-pnl-line{color:#24364a;border-bottom-color:#d2dfe7}
+#hq-workhub .hw-pnl-line:hover,#hq-workhub .hw-resources .hw-link:hover{background:#e1f1ed}
