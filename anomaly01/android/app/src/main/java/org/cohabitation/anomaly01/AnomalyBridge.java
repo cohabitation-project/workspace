@@ -319,6 +319,20 @@ public class AnomalyBridge {
             String response = httpPost(AMBASSADOR_LOCAL_URL, body.toString(),
                     "Bearer " + authToken, AMBASSADOR_TIMEOUT_MS);
             return response;
+        } catch (RuntimeException e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            // Distinguish server-side token rotation (401) from other errors
+            if (msg.contains("HTTP 401")) {
+                return "{\"error\":\"Token rejected by Ambassador. The server token was rotated."
+                        + " Please unpair and re-pair with the new token.\","
+                        + "\"status\":\"token_revoked\",\"id\":\"" + requestId + "\"}";
+            }
+            if (msg.contains("Connection refused") || msg.contains("ECONNREFUSED")) {
+                return "{\"error\":\"Ambassador is not running.\","
+                        + "\"status\":\"unavailable\",\"id\":\"" + requestId + "\"}";
+            }
+            return "{\"error\":\"" + msg.replace("\"", "'") + "\","
+                    + "\"status\":\"error\",\"id\":\"" + requestId + "\"}";
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
             return "{\"error\":\"" + msg + "\","

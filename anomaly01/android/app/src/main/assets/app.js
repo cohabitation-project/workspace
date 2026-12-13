@@ -306,6 +306,7 @@
         } else if (resp && resp.error) {
           var errMsg = resp.error;
           if (resp.status === 'unpaired') errMsg = 'Not paired. Open Settings to connect.';
+          if (resp.status === 'token_revoked') errMsg = 'Token was rotated on Ambassador. Please unpair and re-pair in Settings.';
           if (resp.status === 'timeout') errMsg = 'Ambassador took too long to respond.';
           if (resp.status === 'unavailable') errMsg = 'Ambassador is not running.';
           chatHistory.push({ role: 'error', text: errMsg });

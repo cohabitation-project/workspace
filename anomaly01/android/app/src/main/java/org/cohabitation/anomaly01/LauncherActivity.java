@@ -224,6 +224,16 @@ public class LauncherActivity extends Activity {
                             return;
                         }
                         boolean ok = bridge.pairWithAmbassador(token);
+                        // Clear the clipboard after pairing to prevent token leakage
+                        try {
+                            android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                    getSystemService(CLIPBOARD_SERVICE);
+                            if (cm != null) {
+                                cm.clearPrimaryClip();
+                            }
+                        } catch (Exception e) {
+                            // Best effort — clearPrimaryClip requires API 28+
+                        }
                         Toast.makeText(this,
                                 ok ? "Paired with Ambassador" : "Pairing failed",
                                 Toast.LENGTH_SHORT).show();
