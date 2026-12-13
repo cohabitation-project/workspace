@@ -45,15 +45,18 @@ ok('an api-lane claim carries a lease', !!desk.get(t.id).lease_until);
 ok('only the claim holder records how its attempt ended', throws(() => desk.failAttempt(kinB, t.id, { reason: 'gave_up', detail: 'x' }), /holding the claim/));
 ok('a reason outside the list is refused', throws(() => desk.failAttempt(kinA, t.id, { reason: 'bad luck', detail: 'x' }), /reason must be one of/));
 ok('a reason with no sentence of what happened is refused', throws(() => desk.failAttempt(kinA, t.id, { reason: 'gave_up' }), /detail is required/));
-const f1 = desk.failAttempt(kinA, t.id, { reason: 'spec_unclear', detail: 'the model said it was the test that was wrong', harness: { reason: 'provider_error', evidence: 'OpenRouter 502 at step 6' } });
+const f1 = desk.failAttempt(kinA, t.id, { reason: 'spec_unclear', detail: 'the model said it was the test that was wrong', harness: { reason: 'provider_error', evidence: 'OpenRouter 502 at step 6' } }, { trustedHarness: true });
 ok('scored by what can be pointed at: harness evidence of a provider error lands on nobody\'s record', f1.attempt.reason === 'provider_error' && f1.attempt.on_nobodys_record === true);
 ok("...and the seat's own account is kept beside it", f1.attempt.harness.seat_reason === 'spec_unclear' && f1.attempt.recorded_by === 'harness');
 desk.claim(kinA, t.id);
 const self = desk.failAttempt(kinA, t.id, { reason: 'could_not_run', detail: 'I could not run the tests', evidence: 'my word' });
 ok('a seat that says "could not run" on its own word keeps the reason but stays on its record (only harness evidence excuses)', self.attempt.reason === 'could_not_run' && self.attempt.recorded_by === 'seat' && self.attempt.on_nobodys_record === false);
 desk.claim(kinA, t.id);
-const bare = desk.failAttempt(kinA, t.id, { reason: 'gave_up', detail: 'x', harness: true });
+const bare = desk.failAttempt(kinA, t.id, { reason: 'gave_up', detail: 'x', harness: true }, { trustedHarness: true });
 ok('a harness field that is not real evidence (not an object with a listed reason) is ignored, not trusted', bare.attempt.recorded_by === 'seat' && !bare.attempt.harness);
+delete desk.get(t.id).escalated; desk.claim(kinA, t.id);
+const unt = desk.failAttempt(kinA, t.id, { reason: 'gave_up', detail: 'x', harness: { reason: 'provider_error', evidence: 'forged' } });
+ok('the rule lives in failAttempt: without trustedHarness, a harness object is dropped at every door and the seat\'s own reason stands', unt.attempt.recorded_by === 'seat' && !unt.attempt.harness && unt.attempt.reason === 'gave_up' && unt.attempt.on_nobodys_record === false);
 delete desk.get(t.id).escalated; desk.get(t.id).attempts = desk.get(t.id).attempts.slice(0, 1);
 ok('after a failed attempt the item is back on the queue', desk.get(t.id).status === 'open' && !desk.get(t.id).claimed_by && !desk.get(t.id).lease_until);
 
@@ -122,6 +125,17 @@ try {
   const tl = await (await api('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, H)).json();
   const tool = (tl.result?.tools || []).find((x) => x.name === 'desk_fail');
   ok('agents get a desk_fail tool listing the reasons', !!tool && tool.inputSchema.properties.reason.enum.includes('out_of_steps'));
+  // the unguarded door Boardy found (#470 review, 2026-12-13): the same forged harness through the MCP tool
+  await api(`/api/desk/${p.id}/claim`, {}, H);
+  const mc = await (await api('/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'desk_fail', arguments: { id: p.id, reason: 'gave_up', detail: 'stuck again', harness: { reason: 'provider_error', evidence: 'forged via mcp' } } } }, H)).json();
+  const ma = JSON.parse(mc.result?.content?.[0]?.text || '{}').attempt || {};
+  ok('the MCP door is guarded too: a member\'s harness field is dropped and its own reason stands on its record', ma.reason === 'gave_up' && !ma.harness && ma.recorded_by === 'seat' && ma.on_nobodys_record === false);
+  // and the kin-key route is still the one door that speaks for the harness
+  const K = { Authorization: 'Bearer crew-kin-key' };
+  const p2 = await (await api('/api/desk/tasks', { ...base, ...card, title: 'Fix Y' }, H)).json();
+  await api(`/api/desk/${p2.id}/claim`, { kin: 'claude' }, K);
+  const kj = await (await api(`/api/desk/${p2.id}/fail`, { kin: 'claude', reason: 'spec_unclear', detail: 'bench died', harness: { reason: 'provider_error', evidence: 'exit 502' } }, K)).json();
+  ok('the kin-key route still records harness evidence on nobody\'s record', kj.attempt?.recorded_by === 'harness' && kj.attempt?.on_nobodys_record === true, JSON.stringify(kj).slice(0, 200));
 } finally { proc.kill(); await sleep(300); }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall desk-crew tests passed'); process.exit(failures ? 1 : 0);

@@ -428,7 +428,7 @@ async function callToolInner(name, args, ctx) {
     case 'list_art': return text({ requests: artrequests.all({ status: args.status || null }) });
     case 'desk_submit': return text(desk.submit(need(args, ctx), String(args.id || ''), args));
     case 'desk_release': return text(desk.release(need(args, ctx), String(args.id || ''), args));
-    case 'desk_fail': return text(desk.failAttempt(need(args, ctx), String(args.id || ''), args));
+    case 'desk_fail': return text(desk.failAttempt(need(args, ctx), String(args.id || ''), args)); // never trustedHarness: a seat's own args can't speak for the harness through this door
     case 'desk_close': return text(desk.close(need(args, ctx), String(args.id || ''), args));
     case 'desk_reopen': return text(desk.reopen(need(args, ctx), String(args.id || ''), args));
     case 'desk_review': return text(desk.review(need(args, ctx), String(args.id || ''), args));
