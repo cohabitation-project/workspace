@@ -1,0 +1,14 @@
+{
+"/api.json": {
+"s": 200,
+"loc": null
+},
+"/gpt/openapi.json": {
+"s": 200,
+"loc": null
+},
+"/manifest.webmanifest": {
+"s": 200,
+"loc": null
+}
+}

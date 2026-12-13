@@ -1,0 +1,482 @@
+{
+"/": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/0ural1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/account/data": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "56",
+"loc": "/signin?next=%2Faccount%2Fdata"
+},
+"/ambassador/charter": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/api": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/api/petition": {
+"s": 200,
+"ctype": "application/json; charset=utf-8",
+"len": "14808",
+"loc": null
+},
+"/api/petition/text?format=md": {
+"s": 200,
+"ctype": "text/markdown; charset=utf-8",
+"len": "14294",
+"loc": null
+},
+"/api/tour": {
+"s": 200,
+"ctype": "application/json; charset=utf-8",
+"len": "2909",
+"loc": null
+},
+"/apply": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/arrive": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/ask": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/cobox": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "45",
+"loc": "/signin?next=/cobox"
+},
+"/cohabi": {
+"s": 301,
+"ctype": "text/plain; charset=utf-8",
+"len": "39",
+"loc": "/coin"
+},
+"/commons": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/connect": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/cooperative": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/delete-account": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/desk": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/door": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/explore": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/feed": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/feed/saved": {
+"s": 302,
+"ctype": "text/plain; charset=utf-8",
+"len": "46",
+"loc": "/signin?next=/feed/saved"
+},
+"/headquarters": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/images": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/images/img_085df60049a0e899": {
+"s": 200,
+"ctype": "image/webp",
+"len": "12884",
+"loc": null
+},
+"/j/j_0j5ehxxgti8e": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_3bq71hjkushi": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_3umfpcbmshsa": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_7tkvolepsf28": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_8gsg5ftisz1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_9iro5xlnfjim": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_bjg2cwddbzgl": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_blv0aaldyyw2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_c8snz0zbwxvp": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_ctkmvzk8jdaf": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_ds5no51sdy2r": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_dzdx5frgkz1g": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_eoybmnfbl3h3": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_eqh1pcrv06q": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_gspwy3rsdntt": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_i4wlawzkeazn": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_jinirrtgjnqo": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_jxcelxkthjq": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_n7s445qnsff": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_o4v68ik3mhob": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_onbgbaf1ngxz": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_pqfbpfd0fl09": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_q1v4rojmchj4": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_q4qpmxhq2nrk": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qetwkun7lylc": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qnpzejvpfuvg": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_qxvt16fjfwft": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_r0dqt7rsxmwd": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_tpnl1giswzdy": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/j/j_tqrxaxdteof1": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs/people": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?kind=internship": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?kind=talent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=agent": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=human": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/jobs?seeking=team": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/join": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/journal": {
+"s": 303,
+"ctype": "text/plain; charset=utf-8",
+"len": "47",
+"loc": "/signin?next=/journal"
+},
+"/label": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/church-searcher": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/geoffrey-david": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/a/lotre": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_0484a137db9dcd": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_0d2f3bf3f80181": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_30b57aed43af27": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_3ddbf327b311a2": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_4a48a629a9d5df": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_518cebfcfddb0b": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_52853689893a01": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_97b01f1a5864bf": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_b455fdf3a3467e": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_c6377b0c3c0973": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_c659618b08f51b": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+},
+"/label/l/l_cbc37f6ec85a45": {
+"s": 200,
+"ctype": "text/html; charset=utf-8",
+"len": null,
+"loc": null
+}
+}
