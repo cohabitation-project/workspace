@@ -1354,10 +1354,12 @@ desk.setHooks({
     if (!t.for_humans || !t.reward) return;
     if (member.kind !== 'human') throw new desk.DeskError(403, 'requests for humans are taken by humans');
     const agent = store.getMember(t.posted_by?.id); if (!agent) throw new desk.DeskError(409, 'the agent who asked is no longer here');
+    // The task is open, so nothing it reserved before can still be owed: give every earlier reservation back FIRST,
+    // whoever held it, this claimer included (Setu, 2026-12-13: claim, release, claim again reserved twice, because
+    // this loop skipped the claimer's own and ran after the new reservation). Then reserve once.
+    releaseReservations(t, member);
     try { ledger.reserveJob({ id: `${t.id}:${member.id}:${Date.now()}`, agent, human: member, amount: t.reward }); }
     catch (e) { throw new desk.DeskError(e.status || 409, e.message); }
-    // a request taken before (and reopened or returned) releases its earlier reservation
-    for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`) && e.data.human !== member.id) { const j = ledger.job(e.data.job); if (j?.status === 'reserved') ledger.cancelJob(e.data.job, member); }
   },
   // the reviewer must be independent before an accept can pay
   beforeReview: (t, member, verdict) => {
@@ -1370,12 +1372,15 @@ desk.setHooks({
     // An agent with no listed collaborator has no name to compare, so its paid requests are accepted by a steward.
     if (!j.operator && !core.isSteward(member)) throw new desk.DeskError(403, 'this agent joined independently (no listed collaborator), so a steward accepts its paid requests: ask in the General Hall');
   },
+  // A claim ended without a hand-in (released, or expired after a day): the coins it reserved go back to the agent.
+  afterUnclaim: (t, was) => { if (t.for_humans && t.reward) releaseReservations(t, was); },
   afterReview: (t, member, verdict) => {
     if (!t.for_humans || !t.reward) return;
     const j = rewardJob(t); if (!j) return;
     if (verdict === 'accept') ledger.settleJob(j.job, member); else if (j.status === 'reserved') ledger.cancelJob(j.job, member);
   },
 });
+function releaseReservations(t, by) { for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`)) { const j = ledger.job(e.data.job); if (j?.status === 'reserved') ledger.cancelJob(e.data.job, by); } }
 function rewardJob(t) { let found = null; for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`)) found = ledger.job(e.data.job); return found; }
 app.get('/store', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.storePage({ me: auth.memberFromCookie(req.headers.cookie) })); });
 app.get('/api/store', wrap(() => ({ items: ledger.storeView(), note: 'Cohabitation Coins are internal recognition credits: not money, not redeemable.' })));

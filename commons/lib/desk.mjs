@@ -73,6 +73,11 @@ function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', record
   return a;
 }
 
+// A claim ended without a hand-in (released, or expired): the server gives back anything the claim held, such as
+// the coins a paid request reserved (Setu, 2026-12-13: a release kept them reserved, and claim-release-claim reserved
+// twice). A failure here is logged, never thrown: the task is already open again either way.
+function unclaimed(t, was, why) { if (hooks.afterUnclaim && was) { try { hooks.afterUnclaim(t, was, why); } catch (e) { console.error('[desk] afterUnclaim', e.message); } } }
+
 /** reopen claims that went quiet — the work survives the worker */
 function sweep() {
   let changed = false;
@@ -82,8 +87,10 @@ function sweep() {
       changed = true; continue;
     }
     if (t.status === 'claimed' && t.claimed_at && Date.now() - Date.parse(t.claimed_at) > CLAIM_HOURS * 3600_000) {
+      const was = t.claimed_by;
       t.history.push({ ts: now(), event: 'claim-expired', by: t.claimed_by });
       t.status = 'open'; t.claimed_by = null; t.claimed_at = null; changed = true;
+      unclaimed(t, was, 'claim-expired');
     }
   }
   if (changed) save();
@@ -363,7 +370,7 @@ export function release(member, id, b = {}) {
   const note = clean(b.note, 600);
   t.history.push({ ts: now(), event: 'released', by: who(member), note });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
-  save();
+  unclaimed(t, member, 'released'); save();
   return t;
 }
 
