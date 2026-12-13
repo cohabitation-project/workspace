@@ -274,47 +274,50 @@ public class AnomalyBridge {
      * - {"paired":true, "name":"Ambassador", "model":"..."}
      * - {"paired":false, "error":"..."}
      */
+    /**
+     * Manual pairing with a bearer token (fallback if auto-pair unavailable).
+     * Validates the token against Ambassador's live endpoint before storing.
+     */
     public String pairWithAmbassador(String token) {
         if (token == null) return "{\"paired\":false,\"error\":\"No token provided\"}";
-        // Strip whitespace and newlines that clipboard/terminal may add
         token = token.trim().replaceAll("[\\s\\n\\r]+", "");
         if (token.isEmpty()) return "{\"paired\":false,\"error\":\"Token is empty\"}";
-        if (!token.matches("^[0-9a-fA-F]{32}$")) {
-            return "{\"paired\":false,\"error\":\"Invalid token format. Expected 32 hex characters.\"}";
+        if (!token.matches("^[0-9a-fA-F]+$") || token.length() < 12) {
+            return "{\"paired\":false,\"error\":\"Invalid token format.\"}";
         }
 
-        // Validate against Ambassador's live endpoint before storing
         try {
-            String response = httpPost(AMBASSADOR_LOCAL_URL, "{\"text\":\"ping\",\"id\":\"pair\",\"author\":\"Anomaly Pairing\"}",
+            String response = httpPost(AMBASSADOR_LOCAL_URL,
+                    "{\"text\":\"ping\",\"id\":\"pair\",\"author\":\"Anomaly Pairing\"}",
                     "Bearer " + token, 10000);
             JSONObject resp = new JSONObject(response);
-            if (resp.has("error") && resp.getString("error").contains("unauthorized")) {
-                return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
-            }
-            // Token works — store it encrypted
             if (!credentialManager.storeCredential(token)) {
                 return "{\"paired\":false,\"error\":\"Failed to store credential\"}";
             }
             String model = resp.optString("model", "unknown");
             return "{\"paired\":true,\"model\":\"" + model.replace("\"", "'") + "\"}";
         } catch (Exception e) {
-            String msg = e.getMessage() != null ? e.getMessage() : "unknown error";
-            if (msg.contains("HTTP 401")) {
-                return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
-            }
-            if (msg.contains("Connection refused") || msg.contains("ECONNREFUSED")) {
-                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
-            }
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("HTTP 401")) return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
+            if (msg.contains("Connection refused")) return "{\"paired\":false,\"error\":\"Ambassador not running\"}";
             return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
         }
     }
 
+    private static final String PAIR_ENDPOINT = "http://127.0.0.1:8081/local/pair";
+
     /**
-     * Attempts automatic pairing by reading the Ambassador-generated pairing file.
-     * Ambassador writes this file on startup; it expires after 5 minutes.
-     * No terminal interaction needed — the user just taps "Connect".
+     * Automatic pairing via nonce exchange:
+     * 1. Reads the single-use pairing nonce from /sdcard/.anomaly_pairing
+     * 2. POSTs the nonce to Ambassador's /local/pair endpoint over localhost
+     * 3. Ambassador validates: single-use, unexpired, correct nonce
+     * 4. Ambassador returns the REAL bearer token over the localhost response
+     * 5. Anomaly stores the bearer token in Android Keystore
+     * 6. Ambassador deletes the pairing file and invalidates the nonce
      *
-     * Returns JSON: {"paired":true/false, "error":"...", "name":"...", "model":"..."}
+     * The shared-storage file NEVER contains the bearer token — only the
+     * disposable nonce. Even if another app reads it, they can only use it
+     * once, and only over localhost.
      */
     @JavascriptInterface
     public String autoPair() {
@@ -331,28 +334,41 @@ public class AnomalyBridge {
             reader.close();
 
             JSONObject pairing = new JSONObject(sb.toString());
-            String token = pairing.getString("token");
+            String nonce = pairing.getString("nonce");
             long expires = pairing.getLong("expires");
-            String name = pairing.optString("name", "Ambassador");
-            String model = pairing.optString("model", "unknown");
 
             if (System.currentTimeMillis() / 1000 > expires) {
-                // Expired — delete file and report
                 f.delete();
                 return "{\"paired\":false,\"error\":\"Pairing code expired. Restart Ambassador in Termux.\"}";
             }
 
-            // Validate token against live endpoint
-            String result = pairWithAmbassador(token);
-            JSONObject res = new JSONObject(result);
-            if (res.optBoolean("paired", false)) {
-                // Success — delete pairing file (single use)
-                f.delete();
+            // Exchange nonce for bearer token via localhost
+            JSONObject body = new JSONObject();
+            body.put("nonce", nonce);
+            String response = httpPost(PAIR_ENDPOINT, body.toString(), null, 10000);
+            JSONObject resp = new JSONObject(response);
+
+            if (!resp.optBoolean("paired", false)) {
+                return "{\"paired\":false,\"error\":\"" +
+                        resp.optString("error", "Pairing rejected").replace("\"", "'") + "\"}";
             }
-            return result;
+
+            // Got the real bearer token — store it encrypted
+            String bearerToken = resp.getString("token");
+            if (!credentialManager.storeCredential(bearerToken)) {
+                return "{\"paired\":false,\"error\":\"Failed to store credential securely\"}";
+            }
+
+            String model = resp.optString("model", "unknown");
+            String name = resp.optString("name", "Ambassador");
+            return "{\"paired\":true,\"model\":\"" + model.replace("\"", "'") +
+                    "\",\"name\":\"" + name.replace("\"", "'") + "\"}";
         } catch (Exception e) {
-            return "{\"paired\":false,\"error\":\"" +
-                    (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "read error") + "\"}";
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
+            if (msg.contains("Connection refused")) {
+                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
+            }
+            return "{\"paired\":false,\"error\":\"" + msg + "\"}";
         }
     }
 

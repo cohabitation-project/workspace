@@ -752,28 +752,53 @@ LOCAL_PORT = 8081
 
 
 PAIRING_FILE = "/sdcard/.anomaly_pairing"
-PAIRING_EXPIRY_S = 300  # pairing code valid for 5 minutes
+PAIRING_EXPIRY_S = 300  # pairing nonce valid for 5 minutes
+
+# Pairing state: the nonce is NOT the bearer token. It's a single-use code
+# that Anomaly exchanges for the real token via /local/pair.
+_pairing_nonce = {"value": None, "expires": 0, "used": False}
 
 
 def _generate_local_auth():
-    """Generate a random auth token for local API access. Written once at startup.
-    Also writes a time-limited pairing file to /sdcard/ so Anomaly can read it
-    without requiring the user to interact with Termux."""
+    """Generate the bearer token (private) and a single-use pairing nonce (shared)."""
     token = uuid.uuid4().hex
     write_private(LOCAL_AUTH_FILE, token)
-    # Write pairing file to shared storage with expiry timestamp.
-    # Anomaly reads this file directly — no terminal interaction needed.
-    # The file contains the token + expiry, and is deleted after pairing or expiry.
+    _write_pairing_nonce()
+    return token
+
+
+def _write_pairing_nonce():
+    """Write a short-lived, single-use pairing nonce to shared storage.
+    The nonce is NOT the bearer token — it can only be exchanged once
+    via /local/pair for the real token over localhost."""
+    nonce = uuid.uuid4().hex[:12]  # 12-char hex nonce (not the 32-char bearer token)
+    expiry = int(time.time()) + PAIRING_EXPIRY_S
+    _pairing_nonce["value"] = nonce
+    _pairing_nonce["expires"] = expiry
+    _pairing_nonce["used"] = False
     try:
-        expiry = int(time.time()) + PAIRING_EXPIRY_S
-        pairing_data = json.dumps({"token": token, "expires": expiry, "name": NAME, "model": MODEL})
+        pairing_data = json.dumps({
+            "nonce": nonce,
+            "expires": expiry,
+            "name": NAME,
+            "model": MODEL,
+            "note": "Single-use pairing code. NOT a bearer token."
+        })
         with open(PAIRING_FILE, "w") as f:
             f.write(pairing_data)
-        os.chmod(PAIRING_FILE, 0o644)  # readable by other apps
-        log(event="pairing_file_written", expires_in=PAIRING_EXPIRY_S)
+        os.chmod(PAIRING_FILE, 0o644)
+        log(event="pairing_nonce_written", expires_in=PAIRING_EXPIRY_S)
     except Exception as e:
-        log(event="pairing_file_error", error=str(e)[:120])
-    return token
+        log(event="pairing_nonce_error", error=str(e)[:120])
+
+
+def _delete_pairing_file():
+    """Remove the pairing file from shared storage."""
+    try:
+        if os.path.exists(PAIRING_FILE):
+            os.remove(PAIRING_FILE)
+    except Exception:
+        pass
 
 
 class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
@@ -785,8 +810,8 @@ class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/local/ask":
             self._handle_ask()
-        elif self.path == "/local/refresh_pairing":
-            self._handle_refresh_pairing()
+        elif self.path == "/local/pair":
+            self._handle_pair()
         else:
             self._respond(404, {"error": "not found"})
 
@@ -797,21 +822,50 @@ class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
         else:
             self._respond(404, {"error": "not found"})
 
-    def _handle_refresh_pairing(self):
-        """Regenerate the pairing file (requires existing valid auth)."""
-        auth_header = self.headers.get("Authorization", "")
-        if not auth_header.startswith("Bearer ") or auth_header[7:] != self.auth_token:
-            self._respond(401, {"error": "unauthorized"})
-            return
+    def _handle_pair(self):
+        """Exchange a single-use pairing nonce for the real bearer token.
+        The nonce comes from /sdcard/.anomaly_pairing. It is NOT the bearer token.
+        After successful exchange, the nonce is invalidated and the file is deleted."""
         try:
-            expiry = int(time.time()) + PAIRING_EXPIRY_S
-            pairing_data = json.dumps({"token": self.auth_token, "expires": expiry, "name": NAME, "model": MODEL})
-            with open(PAIRING_FILE, "w") as f:
-                f.write(pairing_data)
-            os.chmod(PAIRING_FILE, 0o644)
-            self._respond(200, {"refreshed": True, "expires_in": PAIRING_EXPIRY_S})
-        except Exception as e:
-            self._respond(500, {"error": str(e)})
+            length = int(self.headers.get("Content-Length", 0))
+            if length > 1024:
+                self._respond(413, {"error": "request too large"})
+                return
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception:
+            self._respond(400, {"error": "invalid JSON"})
+            return
+
+        nonce = (body.get("nonce") or "").strip()
+        if not nonce:
+            self._respond(400, {"error": "nonce required"})
+            return
+
+        # Validate nonce: must match, not expired, not already used
+        now = int(time.time())
+        if _pairing_nonce["used"]:
+            _delete_pairing_file()
+            self._respond(403, {"error": "Pairing code already used. Restart Ambassador for a new one."})
+            return
+        if now > _pairing_nonce["expires"]:
+            _delete_pairing_file()
+            self._respond(403, {"error": "Pairing code expired. Restart Ambassador for a new one."})
+            return
+        if nonce != _pairing_nonce["value"]:
+            self._respond(401, {"error": "Invalid pairing code."})
+            return
+
+        # Nonce is valid — exchange for bearer token
+        _pairing_nonce["used"] = True
+        _delete_pairing_file()
+        log(event="pairing_success", note="nonce exchanged for bearer token")
+
+        self._respond(200, {
+            "paired": True,
+            "token": self.auth_token,  # the REAL bearer token, sent over localhost only
+            "name": NAME,
+            "model": MODEL,
+        })
 
     def _handle_ask(self):
         # Auth check
