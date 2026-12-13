@@ -12,9 +12,11 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'shr-'));
-Object.assign(process.env, { BUFFER_API_URL: 'http://fake.invalid', BUFFER_API_KEY: 'test-key', BUFFER_CHANNEL_IDS: 'ch_x,ch_bsky,ch_fb', COMMONS_STEWARDS: 'h_steward' });
+Object.assign(process.env, { BUFFER_API_URL: 'http://fake.invalid', BUFFER_API_KEY: 'test-key', BUFFER_CHANNEL_IDS: 'ch_x,ch_bsky,ch_fb', COMMONS_STEWARDS: 'h_steward', FFMPEG: '/nonexistent/ffmpeg', FFPROBE: '/nonexistent/ffprobe' });
+delete process.env.ZERNIO_API_KEY; // this file is Buffer's alone
 const store = await import('../lib/store.mjs'); store.init(D);
 const images = await import('../lib/images.mjs'); images.init(D);
+const videos = await import('../lib/videos.mjs'); videos.init(D);
 const posts = await import('../lib/posts.mjs'); posts.init(D);
 const share = await import('../lib/socialshare.mjs'); share.init(D);
 const core = await import('../lib/core.mjs');
@@ -109,4 +111,13 @@ test('the share links to the post itself and carries up to four of its pictures 
   assert.match(q.text, new RegExp(`https://cohabi\\.org/p/${p.id}$`), 'the post, not the profile');
   assert.doesNotMatch(q.text, /\/m\//);
   assert.deepEqual(q.images, more.slice(0, 4).map((id) => 'https://cohabi.org/images/' + id));
+});
+
+test('a video share carries its video to Buffer as assets [{ video: { url } }] (lost from Dec 8 to Dec 13: posts.get hands back the video as an object)', async () => {
+  const v = videos.upload(steward, Buffer.from('fake mp4 bytes'), { type: 'video/mp4' });
+  const p = posts.create(steward, { text: 'A video.', video: v.id });
+  const fetchImpl = fakeBuffer(() => posted('bp_v'));
+  const q = await share.share(steward, p.id, 'https://cohabi.org', { fetchImpl });
+  assert.equal(q.video, 'https://cohabi.org/videos/' + v.id);
+  for (const input of fetchImpl.calls) assert.deepEqual(input.assets, [{ video: { url: 'https://cohabi.org/videos/' + v.id } }]);
 });

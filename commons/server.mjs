@@ -1082,7 +1082,7 @@ app.post('/api/posts/:id/share', wrap((req) => posts.share(houseWriter(req), req
 // one post on its own page: the link people share, inside and outside the Commons
 app.get('/p/:id', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie);
-  const page = feedv2.singlePostPage({ me, id: req.params.id });
+  const page = feedv2.singlePostPage({ me, id: req.params.id, base: core.baseUrl(req) });
   if (!page) return res.status(404).type('html').send(pages.notFound('No such post (it may have been deleted).'));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(page);
 });
@@ -2251,6 +2251,8 @@ app.get('/share-queue', (req, res) => {
 app.get('/api/share/queue', wrap((req) => socialshare.pending(auth.memberFromCookie(req.headers.cookie))));
 app.post('/api/share/:id/approve', wrap((req) => socialshare.approve(auth.memberFromCookie(req.headers.cookie), req.params.id)));
 app.post('/api/share/:id/decline', wrap((req) => socialshare.decline(auth.memberFromCookie(req.headers.cookie), req.params.id)));
+// Zernio publishes in the background: a steward's "Check again" reads the post back (lib/socialshare.mjs check()).
+app.post('/api/share/:id/check', wrap((req) => socialshare.check(auth.memberFromCookie(req.headers.cookie), req.params.id)));
 // Checkout wiring (2026-11-14): shapes and gates only, payments CLOSED. See commons/lib/checkout.mjs.
 app.get('/api/market/listings/:id/checkout', wrap((req) => checkout.quote(req.params.id, { pkg: req.query.package })));
 // Stripe, TEST MODE (2026-11-15): open only when COMMONS_PAYMENTS=stripe and a test key are set (lib/stripe.mjs).
