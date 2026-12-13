@@ -2,11 +2,14 @@ package org.cohabitation.anomaly01;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
+import android.widget.EditText;
+import android.widget.Toast;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -194,6 +197,45 @@ public class LauncherActivity extends Activity {
                 new WebMessageCompat("", new WebMessagePortCompat[]{jsPort}),
                 targetOrigin
         );
+    }
+
+    /**
+     * Shows the pairing dialog for entering Ambassador's auth token.
+     * Called from the WebView bridge when the user taps "Pair with Ambassador".
+     * The token is entered manually — never passed through JavaScript.
+     */
+    void showPairingDialog() {
+        mainHandler.post(() -> {
+            EditText input = new EditText(this);
+            input.setHint("Paste Ambassador auth token");
+            input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            input.setPadding(48, 32, 48, 32);
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Pair with Ambassador")
+                    .setMessage("In Termux, run:\ncat ~/.ambassador/local_auth_token\n\n"
+                            + "Copy the token and paste it below.")
+                    .setView(input)
+                    .setPositiveButton("Pair", (dialog, which) -> {
+                        String token = input.getText().toString().trim();
+                        if (token.isEmpty()) {
+                            Toast.makeText(this, "Token cannot be empty", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        boolean ok = bridge.pairWithAmbassador(token);
+                        Toast.makeText(this,
+                                ok ? "Paired with Ambassador" : "Pairing failed",
+                                Toast.LENGTH_SHORT).show();
+                        if (ok && webView != null) {
+                            webView.evaluateJavascript(
+                                    "if(typeof onPairingChanged==='function') onPairingChanged(true);",
+                                    null);
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
     }
 
     @Override

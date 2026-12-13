@@ -50,7 +50,7 @@ public class AnomalyBridge {
     private final DeviceMonitor deviceMonitor;
     private final AppListProvider appListProvider;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private volatile String ambassadorAuthToken = null;
+    private final CredentialManager credentialManager;
     private volatile Future<?> currentRequest = null;
 
     /** Marker so JS can detect the native bridge vs. the simulation fallback. */
@@ -64,6 +64,7 @@ public class AnomalyBridge {
         this.context = activity.getApplicationContext();
         this.deviceMonitor = new DeviceMonitor(this.context);
         this.appListProvider = new AppListProvider(this.context);
+        this.credentialManager = new CredentialManager(this.context);
     }
 
     // ── WebMessage Channel Handler ──────────────────────────────────
@@ -100,6 +101,18 @@ public class AnomalyBridge {
                     break;
                 case "cancelAmbassadorRequest":
                     cancelAmbassadorRequest();
+                    result = "true";
+                    break;
+                case "isPaired":
+                    result = String.valueOf(isPaired());
+                    break;
+                case "unpairAmbassador":
+                    result = String.valueOf(unpairAmbassador());
+                    break;
+                case "showPairingDialog":
+                    if (activity instanceof LauncherActivity) {
+                        ((LauncherActivity) activity).showPairingDialog();
+                    }
                     result = "true";
                     break;
                 case "savePreferences":
@@ -246,20 +259,41 @@ public class AnomalyBridge {
 
     // ── Ambassador Local Conversation ────────────────────────────────
 
+    // ── Pairing & Credential Management ────────────────────────────
+
     /**
-     * Sets the auth token for Ambassador's local API endpoint.
-     * Called by the native side after reading the token from Termux's private storage.
-     * The token is NOT stored in SharedPreferences or any shared location.
+     * Pairs with Ambassador by storing the auth token encrypted in Android Keystore.
+     * Called from the native settings UI — the token is entered manually by the user
+     * and NEVER exposed to JavaScript or logs.
+     *
+     * @param token The auth token from Ambassador's ~/.ambassador/local_auth_token
+     * @return true if pairing succeeded
      */
-    public void setAmbassadorAuthToken(String token) {
-        this.ambassadorAuthToken = token;
+    public boolean pairWithAmbassador(String token) {
+        return credentialManager.storeCredential(token);
+    }
+
+    /**
+     * Returns whether Anomaly is currently paired with Ambassador.
+     * Safe to call from JS — only returns a boolean, never the credential.
+     */
+    @JavascriptInterface
+    public boolean isPaired() {
+        return credentialManager.hasCredential();
+    }
+
+    /**
+     * Revokes the stored credential. After this, re-pairing is required.
+     */
+    @JavascriptInterface
+    public boolean unpairAmbassador() {
+        return credentialManager.revokeCredential();
     }
 
     /**
      * Sends a message to Ambassador via the local authenticated endpoint.
-     * Returns a JSON response with the reply, or an error state.
-     * This calls the FULL Ambassador pipeline (identity, memory, vault retrieval)
-     * — not raw model inference.
+     * The credential is retrieved from encrypted Keystore storage and NEVER
+     * passed through JavaScript.
      */
     @JavascriptInterface
     public String sendToAmbassador(String message) {
@@ -269,9 +303,11 @@ public class AnomalyBridge {
         if (message.length() > 400) {
             message = message.substring(0, 400);
         }
-        if (ambassadorAuthToken == null) {
-            return "{\"error\":\"not authenticated\",\"status\":\"unavailable\","
-                    + "\"note\":\"Ambassador auth token not loaded. Termux may not be running.\"}";
+
+        String authToken = credentialManager.getCredential();
+        if (authToken == null) {
+            return "{\"error\":\"not paired\",\"status\":\"unpaired\","
+                    + "\"note\":\"Open Settings to pair with Ambassador.\"}";
         }
 
         String requestId = UUID.randomUUID().toString().substring(0, 8);
@@ -281,12 +317,11 @@ public class AnomalyBridge {
             body.put("id", requestId);
             body.put("author", "Anomaly User");
             String response = httpPost(AMBASSADOR_LOCAL_URL, body.toString(),
-                    "Bearer " + ambassadorAuthToken, AMBASSADOR_TIMEOUT_MS);
+                    "Bearer " + authToken, AMBASSADOR_TIMEOUT_MS);
             return response;
-        } catch (TimeoutException e) {
-            return "{\"error\":\"timeout\",\"status\":\"timeout\",\"id\":\"" + requestId + "\"}";
         } catch (Exception e) {
-            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\","
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
+            return "{\"error\":\"" + msg + "\","
                     + "\"status\":\"error\",\"id\":\"" + requestId + "\"}";
         }
     }

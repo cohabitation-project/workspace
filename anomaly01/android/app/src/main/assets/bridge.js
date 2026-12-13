@@ -178,8 +178,41 @@
     },
 
     async sendToAmbassador(message) {
-      // Ambassador chat is not connected yet — preview only
-      return { reply: '(Ambassador chat integration is a preview. Connect via the Hardware Lab.)' };
+      if (_ready && _port) {
+        return callNativePort('sendToAmbassador', { message: message }, 35000);
+      }
+      if (_legacyBridge && window.Anomaly.sendToAmbassador) {
+        try { return JSON.parse(window.Anomaly.sendToAmbassador(message)); }
+        catch (e) { return { error: e.message, status: 'error' }; }
+      }
+      return { error: 'not connected', status: 'unavailable' };
+    },
+
+    async isPaired() {
+      if (_ready && _port) return callNativePort('isPaired');
+      if (_legacyBridge && window.Anomaly.isPaired) return window.Anomaly.isPaired();
+      return false;
+    },
+
+    async unpairAmbassador() {
+      if (_ready && _port) return callNativePort('unpairAmbassador');
+      if (_legacyBridge && window.Anomaly.unpairAmbassador) return window.Anomaly.unpairAmbassador();
+      return false;
+    },
+
+    async showPairingDialog() {
+      if (_ready && _port) return callNativePort('showPairingDialog');
+      if (_legacyBridge && window.Anomaly.showPairingDialog) { window.Anomaly.showPairingDialog(); return; }
+      alert('Pairing requires the native Anomaly app.');
+    },
+
+    async getAmbassadorLocalHealth() {
+      if (_ready && _port) return callNativePort('getAmbassadorLocalHealth');
+      if (_legacyBridge && window.Anomaly.getAmbassadorLocalHealth) {
+        try { return JSON.parse(window.Anomaly.getAmbassadorLocalHealth()); }
+        catch (e) { return { available: false }; }
+      }
+      return { available: false, status: 'browser' };
     },
 
     async getCleanupSuggestions() { return []; },

@@ -214,14 +214,59 @@
 
   // ── Ambassador Chat ────────────────────────────────────────────────
 
-  function updateAmbassadorMeta() {
-    if (!ambassadorStatus) return;
+  async function updateAmbassadorMeta() {
     var dot = $('#amb-dot');
-    // Ambassador chat uses canned responses — label honestly
-    dot.className = 'dot disconnected';
-    $('#amb-status-text').textContent = 'Canned responses (not connected to LLM)';
-    $('#amb-last-reply').textContent = '';
+    var statusText = $('#amb-status-text');
+    var unpairedDiv = $('#amb-unpaired');
+    var input = $('#chat-input');
+    var btn = $('#chat-send');
+    var pairingStatus = $('#pairing-status');
+    var btnPair = $('#btn-pair');
+    var btnUnpair = $('#btn-unpair');
+
+    // Check pairing status
+    var paired = false;
+    try { paired = await API.isPaired(); } catch(e) {}
+
+    if (pairingStatus) {
+      pairingStatus.textContent = paired ? 'Paired with Ambassador' : 'Not paired';
+      pairingStatus.style.color = paired ? '#4a4' : '#a44';
+    }
+    if (btnPair) btnPair.style.display = paired ? 'none' : 'block';
+    if (btnUnpair) btnUnpair.style.display = paired ? 'block' : 'none';
+
+    if (!paired) {
+      dot.className = 'dot disconnected';
+      statusText.textContent = 'Not paired';
+      if (unpairedDiv) unpairedDiv.style.display = 'block';
+      input.disabled = true;
+      btn.disabled = true;
+      return;
+    }
+
+    // Check Ambassador health
+    var health = { available: false };
+    try { health = await API.getAmbassadorLocalHealth(); } catch(e) {}
+
+    if (health.available) {
+      dot.className = 'dot connected';
+      statusText.textContent = (health.name || 'Ambassador') + ' (' + (health.model || 'local') + ')';
+      if (unpairedDiv) unpairedDiv.style.display = 'none';
+      input.disabled = false;
+      btn.disabled = false;
+    } else {
+      dot.className = 'dot disconnected';
+      statusText.textContent = 'Ambassador unavailable';
+      if (unpairedDiv) unpairedDiv.style.display = 'none';
+      input.disabled = false; // allow typing — will show error on send
+      btn.disabled = false;
+    }
   }
+
+  // Called from native when pairing state changes
+  window.onPairingChanged = function(paired) {
+    updateAmbassadorMeta();
+  };
 
   function renderChat() {
     var container = $('#chat-messages');
@@ -238,22 +283,43 @@
   function initChat() {
     var input = $('#chat-input');
     var btn = $('#chat-send');
+    var loading = $('#amb-loading');
+    var sending = false;
 
     async function send() {
       var text = input.value.trim();
-      if (!text) return;
+      if (!text || sending) return;
       input.value = '';
+      sending = true;
+      btn.disabled = true;
 
       chatHistory.push({ role: 'user', text: text });
-      chatHistory.push({ role: 'thinking', text: 'Ambassador is thinking...' });
       renderChat();
+      if (loading) loading.style.display = 'block';
 
-      await new Promise(function (r) { setTimeout(r, 1000 + Math.random() * 500); });
+      try {
+        var resp = await API.sendToAmbassador(text);
+        if (loading) loading.style.display = 'none';
 
-      chatHistory.pop();
-      var resp = await API.sendToAmbassador(text);
-      chatHistory.push({ role: 'assistant', text: '[Canned response] ' + resp.reply });
+        if (resp && resp.reply) {
+          chatHistory.push({ role: 'assistant', text: resp.reply });
+        } else if (resp && resp.error) {
+          var errMsg = resp.error;
+          if (resp.status === 'unpaired') errMsg = 'Not paired. Open Settings to connect.';
+          if (resp.status === 'timeout') errMsg = 'Ambassador took too long to respond.';
+          if (resp.status === 'unavailable') errMsg = 'Ambassador is not running.';
+          chatHistory.push({ role: 'error', text: errMsg });
+        } else {
+          chatHistory.push({ role: 'error', text: 'No response from Ambassador.' });
+        }
+      } catch (e) {
+        if (loading) loading.style.display = 'none';
+        chatHistory.push({ role: 'error', text: 'Connection error: ' + (e.message || 'unknown') });
+      }
       renderChat();
+      sending = false;
+      btn.disabled = false;
+      input.focus();
     }
 
     btn.addEventListener('click', send);

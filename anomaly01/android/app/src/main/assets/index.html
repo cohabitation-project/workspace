@@ -311,6 +311,12 @@ input[type="time"] {
   background: #1e1e24;
   color: var(--amber);
   font-style: italic;
+}
+.chat-bubble.error {
+  align-self: flex-start;
+  background: #2a1a1a;
+  color: #ff6666;
+  font-style: italic;
   border-bottom-left-radius: 4px;
 }
 .chat-input-row {
@@ -588,16 +594,18 @@ input[type="time"] {
   <!-- Ambassador -->
   <div id="sec-ambassador" class="section">
     <div class="card">
-      <div class="card-title">Ambassador <span style="font-size:0.65rem;color:#f0a040;font-weight:600;margin-left:8px;vertical-align:middle;">PREVIEW</span></div>
-      <div style="font-size:0.75rem;color:#888;padding:4px 0 12px;border-bottom:1px solid #333;margin-bottom:12px;">Ambassador status and chat integration requires a running Termux bridge. This panel is a preview of the planned interface.</div>
+      <div class="card-title">Ambassador</div>
       <div class="amb-meta">
-        <span><span id="amb-dot" class="dot disconnected"></span><span id="amb-status-text">Loading...</span></span>
-        <span id="amb-last-reply"></span>
+        <span><span id="amb-dot" class="dot disconnected"></span><span id="amb-status-text">Checking...</span></span>
       </div>
-      <div id="chat-messages"></div>
+      <div id="amb-unpaired" style="display:none;padding:12px 0;">
+        <p style="font-size:0.85rem;color:var(--text-dim);">Not paired with Ambassador. Open Settings to connect.</p>
+      </div>
+      <div id="chat-messages" style="max-height:400px;overflow-y:auto;"></div>
+      <div id="amb-loading" style="display:none;padding:8px;font-size:0.8rem;color:#888;">Ambassador is thinking...</div>
       <div class="chat-input-row">
-        <input type="text" id="chat-input" placeholder="Ask Ambassador...">
-        <button id="chat-send" aria-label="Send">&uarr;</button>
+        <input type="text" id="chat-input" placeholder="Ask Ambassador..." disabled>
+        <button id="chat-send" aria-label="Send" disabled>&uarr;</button>
       </div>
     </div>
   </div>
@@ -623,9 +631,16 @@ input[type="time"] {
       </div>
     </div>
     <div class="card">
+      <div class="card-title">Ambassador Connection</div>
+      <div id="pairing-status" style="font-size:0.85rem;padding:4px 0 12px;"></div>
+      <button class="btn btn-accent" id="btn-pair" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.showPairingDialog()">Pair with Ambassador</button>
+      <button class="btn" id="btn-unpair" style="width:100%;margin-bottom:8px;background:#555;display:none;" onclick="AnomalyAPI.unpairAmbassador().then(function(){location.reload()})">Unpair</button>
+      <p style="font-size:0.75rem;color:#888;margin-top:4px;">Pairing connects Anomaly to Ambassador's local intelligence. The credential is encrypted in Android Keystore and never leaves this device.</p>
+    </div>
+    <div class="card">
       <div class="card-title">System Access</div>
-      <button class="btn btn-accent" id="btn-open-settings" style="width:100%;margin-bottom:8px;" onclick="if(window.Anomaly)Anomaly.openSettings()">Open Android Settings</button>
-      <button class="btn btn-accent" id="btn-change-launcher" style="width:100%;margin-bottom:8px;" onclick="if(window.Anomaly)Anomaly.openLauncherChooser()">Change Default Launcher</button>
+      <button class="btn btn-accent" id="btn-open-settings" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.launchApp && AnomalyAPI.launchApp('com.android.settings')">Open Android Settings</button>
+      <button class="btn btn-accent" id="btn-change-launcher" style="width:100%;margin-bottom:8px;" onclick="if(window.Anomaly&&Anomaly.openLauncherChooser)Anomaly.openLauncherChooser()">Change Default Launcher</button>
       <p style="font-size:0.75rem;color:#888;margin-top:8px;">You can always switch back to your previous launcher from here or from Android Settings &gt; Apps &gt; Default apps &gt; Home app.</p>
     </div>
     <div class="card" id="node-preview-card">
