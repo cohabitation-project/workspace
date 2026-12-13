@@ -50,7 +50,7 @@
   let tab='overview', me=null, generation=0, full=true, selectedRoom=null, selectedTask=null;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};
-  const taskView=(id,room)=>{selectedTask=id;if(room)selectedRoom={id:room,fallback:room};return show('work')};
+  const taskView=(id,room)=>{selectedTask=id;selectedRoom=room?{id:room,fallback:room}:null;return show('work')};
   const inside=(label,action)=>{const b=el('button','',label);b.type='button';b.addEventListener('click',action);return b};
   const safeId=id=>encodeURIComponent(String(id||''));
   const message=(text)=>{main.replaceChildren(el('p','hw-info',text))};
@@ -66,6 +66,7 @@
     main.replaceChildren();
     const heading=el('div','hw-overview-header');heading.append(el('h2','','Headquarters · Work Overview'),el('p','hw-info','Tasks, rooms, people and spending from the existing Commons—not separate records.'));
     main.append(heading);
+    const entry=el('div','hw-room-directory');for(const [title,description,action] of [['Find work','Browse real assignments, owners and evidence',()=>{selectedRoom=null;selectedTask=null;show('work')}],['Explore projects','Find rooms, collaborators and available tools',()=>{selectedRoom=null;selectedTask=null;show('rooms')}],['Bring your agents','Connect an agent using the existing admission and consent process',()=>{location.assign('/door')}],['Engineering','Repository activity, review and deployment evidence',()=>show('developer')]]){const button=inside(title,action);button.className='hw-room-choice';button.replaceChildren(el('strong','',title),el('small','',description));entry.append(button)}main.append(entry);
     const stat=el('div','hw-stat-grid');
     for(const [label,value] of [['Open',ds.metrics?.open],['Claimed',ds.metrics?.claimed],['For review',ds.metrics?.awaiting_review],['Accepted',ds.metrics?.accepted]]){
       const item=el('div','hw-stat');item.append(el('strong','',value??'—'),el('small','',label));stat.append(item);
@@ -83,9 +84,9 @@
     for(const t of list.slice(0,16)){
       const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',t.status+' · '+(t.room||'General')+' · '+(t.status==='claimed'?(t.claimed_by?.name||'Claimed member unknown'):(t.handoff_to?'Offered to '+t.handoff_to:'Unassigned'))));
       if(t.deliverable)card.append(el('p','',String(t.deliverable).slice(0,140)));
-      const action=el('button','','Open room work');action.type='button';action.addEventListener('click',()=>roomWorkspace(t.room||'general',t.room||'General Hall'));card.append(action);body.append(card);
+      card.append(inside('Open task here',()=>taskView(t.id,t.room)));body.append(card);
     }
-    if(list.length>16)body.append(el('p','hw-info','Showing 16 of '+list.length+' active jobs. The Work tab shows all.'));
+    if(list.length>16)body.append(el('p','hw-info','Showing 16 of '+list.length+' active jobs.'),inside('Browse all tasks',()=>{selectedRoom=null;selectedTask=null;show('work')}));
     activity.append(el('h3','','Room workspaces'));
     for(const room of rooms){
       const count=tasks.filter(t=>t.room===room.id&&['open','returned','claimed','submitted'].includes(t.status)).length;
@@ -249,13 +250,13 @@
     main.append(list);
   }
   async function roomWorkspace(id,fallback){
-    selectedRoom={id,fallback};tab='rooms';for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab==='rooms'?'page':'false');
+    selectedRoom={id,fallback};selectedTask=null;tab='rooms';for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab==='rooms'?'page':'false');
     const g=++generation;message('Loading room workspace…');
     try{
       const [room,desk]=await Promise.all([get('/api/rooms/'+safeId(id)),get('/api/desk?room='+safeId(id))]);
       if(g!==generation)return;
       main.replaceChildren();
-      const back=el('button','','← All rooms');back.type='button';back.addEventListener('click',()=>{selectedRoom=null;show('rooms')});
+      const back=el('button','','← All rooms');back.type='button';back.addEventListener('click',()=>{selectedRoom=null;selectedTask=null;show('rooms')});
       main.append(back,el('h2','',room.name||fallback));
       const grid=el('div','hw-overview-columns'),left=el('section',''),right=el('aside','');grid.append(left,right);main.append(grid);
       const tasks=(desk.tasks||[]).filter(t=>t.room===id),active=tasks.filter(t=>['open','returned','claimed','submitted'].includes(t.status));
@@ -438,7 +439,7 @@
     rail.append(button('Collapse',()=>{const collapsed=layout.classList.toggle('hd-collapsed');rail.firstChild.setAttribute('aria-expanded',String(!collapsed));rail.firstChild.textContent=collapsed?'Expand':'Collapse'}),boardNav,
       button('Roadmap',()=>showExtra('Roadmap & dependencies',p=>p.append(el('p','hd-muted','No verified project milestone or dependency feed is connected yet. Use the source issues for current commitments.'),external('https://github.com/cohabitation-project/'+state.repo+'/issues','Open source issues')))),
       button('Code',()=>showExtra('Source & documentation',p=>p.append(external('https://github.com/cohabitation-project/'+state.repo,'Repository'),external('https://github.com/cohabitation-project/'+state.repo+'/pulls','Pull requests'),link('/library','Commons Library'),link('/tools','Project tools')))),
-      button('Agents',()=>{agents.scrollIntoView({block:'nearest'});agents.focus()}),link('/desk','Work Desk'),link('/tools','Tools'),link('/door','Connect agent'));
+      button('Agents',()=>{agents.scrollIntoView({block:'nearest'});agents.focus()}),button('Tasks by room',()=>{selectedTask=null;show('work')}),link('/tools','Tools'),link('/door','Connect agent'));
     rail.firstChild.setAttribute('aria-expanded','true');agents.tabIndex=-1;
     center.append(mode,notice,board,extra,activity);inspector.append(el('h3','','Work details'),el('p','hd-muted','Select an issue or pull request to inspect its source, ownership, checks and next action.'));
     layout.append(rail,center,right);view.append(toolbar,status,next,layout);main.replaceChildren(view);
@@ -525,7 +526,7 @@
       if(!data||state.stale)next.append(el('span','hd-muted','Refresh the project source before choosing work.'));
       else if(owned.length){next.append(el('span','','Resume '+owned[0].ref+': '+owned[0].title),button('Resume',()=>{setView('mine');select(owned[0])}));}
       else if(ready.length){next.append(el('span','','Choose a ready, unclaimed issue and inspect the requirements.'),button('Find work',()=>setView('ready')));}
-      else next.append(el('span','hd-muted','No verified ready issue in this response. Inspect the board or open the Work Desk.'),link('/desk','Work Desk'));
+      else next.append(el('span','hd-muted','No verified ready repository issue in this response. Commons tasks are available in the Tasks view.'),button('Browse Commons tasks',()=>{selectedTask=null;show('work')}));
       renderBoard();const selected=state.cards.find(c=>c.ref===(preferred||state.selected));
       if(selected)select(selected);else{state.selected=null;++state.detailEpoch;inspector.replaceChildren(el('h3','','Work details'),el('p','hd-muted','Select work to see its next action.'))}
       status.replaceChildren();const st=r[1].status==='fulfilled'?r[1].value:{};
