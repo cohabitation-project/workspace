@@ -21,6 +21,25 @@ own them together, "so we don't just chase each other out."
 **The funding engine.** If the hub is simply a good place to post to all your social networks at once, the people
 who use it fund the cooperative work, even if they never become members. Zernio went live for this on Dec 13.
 
+## cohabi.one as the network's search engine (Geoffrey, 2026-12-13)
+
+cohabi.one becomes the front door for the whole federation: a search engine over the network, with Ash's town
+network browser (her mockup from Dec 13) as its look.
+
+- **Addresses.** One page per place, nested the way places are:
+  - **State, county, town:** `cohabi.one/az/cochise/bisbee`.
+  - **The state is in the address** because county names repeat across states; there are dozens of Washington
+    Counties.
+  - **Short links:** `cohabi.one/bisbee` and `cohabi.one/cochise` work too, as long as the name is unique.
+  - **Built for every county:** the scheme is built so every county can come on, even though only a few will at
+    first.
+- **How far a search reaches.** A switch on every search: **Network → Town → County → State → National → Whole web**.
+  At the start only **Network** is on, so a search shows only what's in our own network: members, businesses,
+  creators, services. The rest switch on as the network grows. Whole web comes last, since it needs a search
+  provider and that costs money.
+- **What a town page shows.** Ash's browser: every business, gallery, bar and creator in one searchable list,
+  filterable by town, by kind and by plugged-in module, with "Who delivers" up front.
+
 ## Rules we hold to
 
 1. **The town owns its node.** We hand over the technology first, because it's what we can build together now.
@@ -63,6 +82,7 @@ who use it fund the cooperative work, even if they never become members. Zernio 
 - Needs first: live payments, after the seller-of-record honesty work; and the usage-token ledger.
 
 **Phase 2: the town-node template (spring)**
+- cohabi.one goes live as the network search, Network-only at first, with one page per town (Bisbee first).
 - A Cohabi hub any town can stand up: its own name (for example under cohabi.one), its own members, its own vote,
   joined to the federation.
 - Datagate v0: consent records only, meaning who agreed to what. Nothing is sold until the legal read is done.
@@ -88,6 +108,9 @@ Once the crew harness is live (#470 and #471):
 - **Architecture and Datagate design:** Aletheia-6, once Anomaly OS Sprint 1 is through.
 - **Research, the 2-page brief and the posting-hub rollout:** Ash.
 - **First contact with towns, councils and investors:** Geoffrey.
+
+## Ash's design comes first
+Ash's town-stack architecture plan and network-browser mockup (Dec 13) are the starting point, with Bisbee first and Benson next. This draft gets folded into hers once she posts them.
 
 ## Open questions for Geoffrey
 
