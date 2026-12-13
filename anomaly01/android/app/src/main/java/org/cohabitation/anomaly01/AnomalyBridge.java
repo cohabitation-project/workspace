@@ -49,6 +49,63 @@ public class AnomalyBridge {
         this.appListProvider = new AppListProvider(this.context);
     }
 
+    // ── WebMessage Channel Handler ──────────────────────────────────
+
+    /**
+     * Handles a JSON message from the origin-restricted WebMessage channel.
+     * Protocol: {"id":"...", "method":"...", "args":{...}}
+     * Response: {"id":"...", "result":"..."} or {"id":"...", "error":"..."}
+     *
+     * This is the primary bridge interface when WebMessage is supported.
+     * The @JavascriptInterface methods below are kept as a fallback for
+     * devices where CREATE_WEB_MESSAGE_CHANNEL is not available.
+     */
+    public String handleMessage(String json) {
+        try {
+            JSONObject msg = new JSONObject(json);
+            String id = msg.optString("id", "0");
+            String method = msg.optString("method", "");
+            JSONObject args = msg.optJSONObject("args");
+            if (args == null) args = new JSONObject();
+
+            String result;
+            switch (method) {
+                case "getDeviceStats":     result = getDeviceStats(); break;
+                case "getInstalledApps":   result = getInstalledApps(); break;
+                case "getStorageBreakdown":result = getStorageBreakdown(); break;
+                case "getAmbassadorStatus":result = getAmbassadorStatus(); break;
+                case "getNetworkType":     result = "\"" + getNetworkType() + "\""; break;
+                case "loadPreferences":    result = loadPreferences(); break;
+                case "get_isNative":       result = "true"; break;
+                case "savePreferences":
+                    savePreferences(args.optString("prefs", "{}"));
+                    result = "true";
+                    break;
+                case "launchApp":
+                    launchApp(args.optString("packageName", ""));
+                    result = "true";
+                    break;
+                case "openSettings":
+                    openSettings();
+                    result = "true";
+                    break;
+                case "openLauncherChooser":
+                    openLauncherChooser();
+                    result = "true";
+                    break;
+                case "exitApp":
+                    exitApp();
+                    result = "true";
+                    break;
+                default:
+                    return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
+            }
+            return "{\"id\":\"" + id + "\",\"result\":" + result + "}";
+        } catch (JSONException e) {
+            return "{\"error\":\"invalid message\"}";
+        }
+    }
+
     // ── Device Stats ────────────────────────────────────────────────
 
     /**

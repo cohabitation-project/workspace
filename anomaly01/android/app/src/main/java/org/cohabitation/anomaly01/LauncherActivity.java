@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -15,28 +17,36 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebMessagePortCompat;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 
 /**
  * Main launcher activity. Displays the Anomaly01 web UI inside a WebView
- * and exposes device APIs to JavaScript through {@link AnomalyBridge}.
+ * and communicates with JavaScript through an origin-restricted WebMessage
+ * channel — NOT addJavascriptInterface (which does not enforce same-origin
+ * across frames).
  *
  * Security model (defense in depth):
  * 1. Assets served via WebViewAssetLoader over a single trusted origin.
  * 2. Navigation fail-closed: only the exact trusted origin is allowed.
  * 3. All subresource requests fail-closed: non-asset requests return empty.
  * 4. File and content URI access explicitly disabled.
- * 5. JS bridge only accessible from the trusted origin (WebView enforces
- *    same-origin for @JavascriptInterface when loaded via https://).
+ * 5. JS bridge uses WebMessagePort with explicit origin restriction —
+ *    only the main frame at the trusted origin can send messages.
  */
 public class LauncherActivity extends Activity {
 
-    /** The single trusted origin for all WebView content. */
+    /** The single trusted origin for all WebView content and bridge access. */
     static final String TRUSTED_ORIGIN = "https://appassets.androidplatform.net";
     private static final String ASSET_PATH_PREFIX = "/assets/";
 
     private WebView webView;
     private WebViewAssetLoader assetLoader;
+    private AnomalyBridge bridge;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -50,9 +60,9 @@ public class LauncherActivity extends Activity {
                 .build();
 
         webView = findViewById(R.id.webview_launcher);
+        bridge = new AnomalyBridge(this);
         configureWebView();
 
-        webView.addJavascriptInterface(new AnomalyBridge(this), "Anomaly");
         webView.loadUrl(TRUSTED_ORIGIN + ASSET_PATH_PREFIX + "index.html");
     }
 
@@ -68,20 +78,12 @@ public class LauncherActivity extends Activity {
         settings.setAllowContentAccess(false);
 
         webView.setWebViewClient(new WebViewClient() {
-            /**
-             * Fail-closed request interception. Only requests to the trusted
-             * origin are served; everything else returns an empty response.
-             * This blocks subframes, images, scripts, and any other resource
-             * from untrusted origins — even if navigation somehow bypasses
-             * shouldOverrideUrlLoading.
-             */
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view,
                                                                WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String url = uri.toString();
 
-                // Exact origin check: must start with our trusted origin
                 if (url.startsWith(TRUSTED_ORIGIN + ASSET_PATH_PREFIX)) {
                     WebResourceResponse assetResponse =
                             assetLoader.shouldInterceptRequest(uri);
@@ -90,30 +92,31 @@ public class LauncherActivity extends Activity {
                     }
                 }
 
-                // Fail closed: block everything else with an empty response.
-                // This includes about:blank subresources, data: URIs in
-                // subframes, and any other scheme.
+                // Fail closed: block everything else.
                 return new WebResourceResponse("text/plain", "UTF-8",
                         new java.io.ByteArrayInputStream(new byte[0]));
             }
 
-            /**
-             * Fail-closed navigation. Only the exact trusted origin + asset
-             * path is allowed for top-level and subframe navigation.
-             */
             @Override
             public boolean shouldOverrideUrlLoading(WebView view,
                                                      WebResourceRequest request) {
                 String url = request.getUrl().toString();
-
-                // Allow only our trusted asset URLs
                 if (url.startsWith(TRUSTED_ORIGIN + ASSET_PATH_PREFIX)) {
                     return false;
                 }
-
-                // Block everything else — including about:blank, data:,
-                // javascript:, file://, content://, and external https://
                 return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Set up the origin-restricted message channel after the page loads.
+                // This replaces addJavascriptInterface with a channel that WebView
+                // restricts to the specified origin — subframes and other origins
+                // cannot access it.
+                if (url != null && url.startsWith(TRUSTED_ORIGIN)) {
+                    setupMessageChannel();
+                }
             }
 
             @Override
@@ -139,6 +142,58 @@ public class LauncherActivity extends Activity {
         });
 
         webView.setBackgroundColor(0xFF0A0A0A);
+    }
+
+    /**
+     * Sets up an origin-restricted WebMessage channel between the page and
+     * the native bridge.
+     *
+     * Unlike addJavascriptInterface, WebViewCompat.postWebMessage enforces
+     * the target origin — only the main frame loaded from TRUSTED_ORIGIN
+     * can receive the port. Subframes or pages from other origins cannot
+     * access the channel.
+     *
+     * Protocol: JS sends JSON {method, args} on the port. Native responds
+     * with JSON {id, result} or {id, error} on the same port.
+     */
+    private void setupMessageChannel() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL)) {
+            android.util.Log.e("Anomaly01", "WebMessage channel not supported — falling back to addJavascriptInterface");
+            webView.addJavascriptInterface(bridge, "Anomaly");
+            return;
+        }
+
+        WebMessagePortCompat[] channel = WebViewCompat.createWebMessageChannel(webView);
+        WebMessagePortCompat nativePort = channel[0];
+        WebMessagePortCompat jsPort = channel[1];
+
+        // Listen for messages from JS on the native port
+        nativePort.setWebMessageCallback(mainHandler, new WebMessagePortCompat.WebMessageCallbackCompat() {
+            @Override
+            public void onMessage(WebMessagePortCompat port, WebMessageCompat message) {
+                String data = message.getData();
+                if (data == null) return;
+                // Process on a background thread to avoid blocking the UI
+                new Thread(() -> {
+                    String response = bridge.handleMessage(data);
+                    try {
+                        port.postMessage(new WebMessageCompat(response));
+                    } catch (Exception e) {
+                        android.util.Log.e("Anomaly01", "Failed to post response", e);
+                    }
+                }).start();
+            }
+        });
+
+        // Send the JS port to the page — origin-restricted to TRUSTED_ORIGIN.
+        // This is the security boundary: only the main frame at this origin
+        // receives the port. Any subframe or different origin cannot access it.
+        Uri targetOrigin = Uri.parse(TRUSTED_ORIGIN);
+        WebViewCompat.postWebMessage(
+                webView,
+                new WebMessageCompat("", new WebMessagePortCompat[]{jsPort}),
+                targetOrigin
+        );
     }
 
     @Override
