@@ -103,9 +103,18 @@ jobs:
           git commit -q -m "Build lane: ${who}'s session $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q origin "$B"
           body="Written by ${who} in a Builders work session (build lane, decision #15). The tests run on this branch; if they pass and no Tier 1 file is touched, it merges by itself. Tier 1 files need a second builder's yes on this exact head. What the session said it did is in teams/build/STANDUP.md."
-          gh pr create --base main --head "$B" --title "Build lane: ${who}, $(date -u "+%Y-%m-%d %H:%M") UTC" --body "$body" || true
-          gh workflow run commons-tests.yml --ref "$B" || true
-          git switch -q -
+          # A branch nobody is asked to review is lost work (Dec 12 audit: 151 session branches pushed, 13 ever got a PR,
+          # because "GitHub Actions is not permitted to create pull requests" was swallowed by "|| true"). Never again
+          # silently: if the PR can't be opened, the branch is named in the standup and the job fails red.
+          if ! gh pr create --base main --head "$B" --title "Build lane: ${who}, $(date -u "+%Y-%m-%d %H:%M") UTC" --body "$body" 2> /tmp/pr-err.txt; then
+            cat /tmp/pr-err.txt
+            git switch -q -
+            for t in build crew; do f="teams/$t/STANDUP.md"; [ -f "$f" ] && printf '\n**PR NOT OPENED** for branch `%s` (%s): %s. The code is on that branch, unreviewed. A human enables "Allow GitHub Actions to create and approve pull requests" (repo Settings > Actions > General), or a lead opens the PR by hand.\n' "$B" "$who" "$(head -c 300 /tmp/pr-err.txt | tr '\n' ' ')" >> "$f"; done
+            echo "PR_FAILED=1" >> "$GITHUB_ENV"
+          else
+            gh workflow run commons-tests.yml --ref "$B" || true
+            git switch -q -
+          fi
       - name: Commit the teams' work
         if: always()
         env:
@@ -135,4 +144,9 @@ jobs:
             git push -q origin HEAD:main && exit 0
             sleep $((i*5))
           done
+          exit 1
+      - name: Fail loudly if a build branch got no PR
+        if: always() && env.PR_FAILED == '1'
+        run: |
+          echo "::error::A build session's code was pushed to a branch but no pull request could be opened. See the PR NOT OPENED line in the team's STANDUP.md."
           exit 1

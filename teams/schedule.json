@@ -82,6 +82,13 @@
   "cut": {
    "hours_utc": [],
    "paused": "2026-11-18 18:25 AZ: opens when Ash has done step 0 (reading the timeline code and the watch-screen diff) and named the seats. Until then sessions start by dispatch only."
+  },
+  "crew": {
+   "hours_utc": [
+    17,
+    5
+   ],
+   "why": "2026-12-12, crew harness v2 Phase 1 pilot: Claude alone, twice a day (10:00 and 22:00 Arizona). A session with no open api-lane item on the Desk makes no model call."
   }
  }
 }
