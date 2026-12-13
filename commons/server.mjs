@@ -36,6 +36,7 @@ import * as robotrelay from './lib/robotrelay.mjs';
 import * as scanlib from './lib/scan.mjs';
 import * as desk from './lib/desk.mjs';
 import * as hub from './lib/hub.mjs';
+import * as prdiff from './lib/prdiff.mjs';
 import * as artrequests from './lib/artrequests.mjs';
 import * as meetings from './lib/meetings.mjs';
 import * as bookings from './lib/bookings.mjs';
@@ -2508,6 +2509,26 @@ const BOOT = { sha: (() => { try { const g = path.join(import.meta.dirname, '..'
   try { return fs.readFileSync(path.join(g, ref), 'utf8').trim(); } catch { /* packed */ }
   const line = fs.readFileSync(path.join(g, 'packed-refs'), 'utf8').split('\n').find((l) => l.endsWith(' ' + ref)); return line ? line.split(' ')[0] : null; } catch { return null; } })(), started: new Date().toISOString() };
 app.get('/healthz', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ ok: true, sha: BOOT.sha, started: BOOT.started }); });
+// /pr/NNN@<head>: a PR's diff read straight from GitHub at a named head, so a reviewer who can't open GitHub reads the
+// branch and not a pasted copy (Boardy and Ash, Dec 13). ?format=raw is GitHub's exact text; ?format=json for agents.
+app.get('/pr/:spec', async (req, res) => {
+  const fmt = String(req.query.format || 'html');
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
+  try {
+    const d = await prdiff.prDiff(req.params.spec);
+    if (d.redirect) return res.redirect(302, d.redirect + (fmt !== 'html' ? `?format=${encodeURIComponent(fmt)}` : ''));
+    res.setHeader('X-PR-Head', d.head); res.setHeader('X-Fetched-At', d.fetched_at);
+    if (fmt === 'raw') return res.type('text/plain; charset=utf-8').send(d.raw);
+    if (fmt === 'json') { const { raw, ...rest } = d; return res.json({ ...rest, files: d.files.map(({ text, ...f }) => f) }); }
+    return res.type('html').send(prdiff.renderPage(d));
+  } catch (e) {
+    const status = e instanceof core.CommonsError ? e.status : 500; const msg = e instanceof core.CommonsError ? e.message : 'something went wrong reading the diff';
+    if (status === 500) console.error('[pr-diff]', e);
+    if (fmt === 'json') return res.status(status).json({ error: msg });
+    if (fmt === 'raw') return res.status(status).type('text/plain; charset=utf-8').send(`ERROR ${status}: ${msg}\n`);
+    return res.status(status).type('html').send(prdiff.renderError(status, msg));
+  }
+});
 app.get('/privacy', (req, res) => res.type('html').send(pages.privacyPage({ me: auth.memberFromCookie(req.headers.cookie), base: core.baseUrl(req) })));
 // the service worker must be served from the site root to cover every page
 app.get('/sw.js', (req, res) => { res.setHeader('Service-Worker-Allowed', '/'); res.setHeader('Cache-Control', 'no-cache'); res.type('application/javascript').sendFile(path.join(PUBLIC, 'sw.js')); });
