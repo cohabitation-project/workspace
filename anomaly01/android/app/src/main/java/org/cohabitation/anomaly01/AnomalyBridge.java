@@ -109,6 +109,9 @@ public class AnomalyBridge {
                 case "unpairAmbassador":
                     result = String.valueOf(unpairAmbassador());
                     break;
+                case "autoPair":
+                    result = autoPair();
+                    break;
                 case "showPairingDialog":
                     if (activity instanceof LauncherActivity) {
                         ((LauncherActivity) activity).showPairingDialog();
@@ -259,18 +262,98 @@ public class AnomalyBridge {
 
     // ── Ambassador Local Conversation ────────────────────────────────
 
+    private static final String PAIRING_FILE = "/sdcard/.anomaly_pairing";
+
     // ── Pairing & Credential Management ────────────────────────────
 
     /**
-     * Pairs with Ambassador by storing the auth token encrypted in Android Keystore.
-     * Called from the native settings UI — the token is entered manually by the user
-     * and NEVER exposed to JavaScript or logs.
+     * Pairs with Ambassador by validating the token against the live endpoint,
+     * then storing it encrypted in Android Keystore.
      *
-     * @param token The auth token from Ambassador's ~/.ambassador/local_auth_token
-     * @return true if pairing succeeded
+     * Returns a JSON string with the result:
+     * - {"paired":true, "name":"Ambassador", "model":"..."}
+     * - {"paired":false, "error":"..."}
      */
-    public boolean pairWithAmbassador(String token) {
-        return credentialManager.storeCredential(token);
+    public String pairWithAmbassador(String token) {
+        if (token == null) return "{\"paired\":false,\"error\":\"No token provided\"}";
+        // Strip whitespace and newlines that clipboard/terminal may add
+        token = token.trim().replaceAll("[\\s\\n\\r]+", "");
+        if (token.isEmpty()) return "{\"paired\":false,\"error\":\"Token is empty\"}";
+        if (!token.matches("^[0-9a-fA-F]{32}$")) {
+            return "{\"paired\":false,\"error\":\"Invalid token format. Expected 32 hex characters.\"}";
+        }
+
+        // Validate against Ambassador's live endpoint before storing
+        try {
+            String response = httpPost(AMBASSADOR_LOCAL_URL, "{\"text\":\"ping\",\"id\":\"pair\",\"author\":\"Anomaly Pairing\"}",
+                    "Bearer " + token, 10000);
+            JSONObject resp = new JSONObject(response);
+            if (resp.has("error") && resp.getString("error").contains("unauthorized")) {
+                return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
+            }
+            // Token works — store it encrypted
+            if (!credentialManager.storeCredential(token)) {
+                return "{\"paired\":false,\"error\":\"Failed to store credential\"}";
+            }
+            String model = resp.optString("model", "unknown");
+            return "{\"paired\":true,\"model\":\"" + model.replace("\"", "'") + "\"}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "unknown error";
+            if (msg.contains("HTTP 401")) {
+                return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
+            }
+            if (msg.contains("Connection refused") || msg.contains("ECONNREFUSED")) {
+                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
+            }
+            return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Attempts automatic pairing by reading the Ambassador-generated pairing file.
+     * Ambassador writes this file on startup; it expires after 5 minutes.
+     * No terminal interaction needed — the user just taps "Connect".
+     *
+     * Returns JSON: {"paired":true/false, "error":"...", "name":"...", "model":"..."}
+     */
+    @JavascriptInterface
+    public String autoPair() {
+        java.io.File f = new java.io.File(PAIRING_FILE);
+        if (!f.exists()) {
+            return "{\"paired\":false,\"error\":\"Ambassador pairing file not found. Is Termux running?\"}";
+        }
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    new java.io.FileInputStream(f)));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            reader.close();
+
+            JSONObject pairing = new JSONObject(sb.toString());
+            String token = pairing.getString("token");
+            long expires = pairing.getLong("expires");
+            String name = pairing.optString("name", "Ambassador");
+            String model = pairing.optString("model", "unknown");
+
+            if (System.currentTimeMillis() / 1000 > expires) {
+                // Expired — delete file and report
+                f.delete();
+                return "{\"paired\":false,\"error\":\"Pairing code expired. Restart Ambassador in Termux.\"}";
+            }
+
+            // Validate token against live endpoint
+            String result = pairWithAmbassador(token);
+            JSONObject res = new JSONObject(result);
+            if (res.optBoolean("paired", false)) {
+                // Success — delete pairing file (single use)
+                f.delete();
+            }
+            return result;
+        } catch (Exception e) {
+            return "{\"paired\":false,\"error\":\"" +
+                    (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "read error") + "\"}";
+        }
     }
 
     /**

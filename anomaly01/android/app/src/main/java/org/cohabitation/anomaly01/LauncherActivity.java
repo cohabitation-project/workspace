@@ -10,6 +10,9 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -206,46 +209,76 @@ public class LauncherActivity extends Activity {
      */
     void showPairingDialog() {
         mainHandler.post(() -> {
-            EditText input = new EditText(this);
-            input.setHint("Paste Ambassador auth token");
-            input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            input.setPadding(48, 32, 48, 32);
-
-            new AlertDialog.Builder(this)
-                    .setTitle("Pair with Ambassador")
-                    .setMessage("In Termux, run:\ncat ~/.ambassador/local_auth_token\n\n"
-                            + "Copy the token and paste it below.")
-                    .setView(input)
-                    .setPositiveButton("Pair", (dialog, which) -> {
-                        String token = input.getText().toString().trim();
-                        if (token.isEmpty()) {
-                            Toast.makeText(this, "Token cannot be empty", Toast.LENGTH_SHORT).show();
+            // Try auto-pair first (reads Ambassador's pairing file from /sdcard/)
+            new Thread(() -> {
+                String result = bridge.autoPair();
+                mainHandler.post(() -> {
+                    try {
+                        JSONObject res = new JSONObject(result);
+                        if (res.optBoolean("paired", false)) {
+                            Toast.makeText(this,
+                                    "Connected to Ambassador (" + res.optString("model", "") + ")",
+                                    Toast.LENGTH_LONG).show();
+                            if (webView != null) {
+                                webView.evaluateJavascript(
+                                        "if(typeof onPairingChanged==='function') onPairingChanged(true);",
+                                        null);
+                            }
                             return;
                         }
-                        boolean ok = bridge.pairWithAmbassador(token);
-                        // Clear the clipboard after pairing to prevent token leakage
-                        try {
-                            android.content.ClipboardManager cm = (android.content.ClipboardManager)
-                                    getSystemService(CLIPBOARD_SERVICE);
-                            if (cm != null) {
-                                cm.clearPrimaryClip();
-                            }
-                        } catch (Exception e) {
-                            // Best effort — clearPrimaryClip requires API 28+
-                        }
-                        Toast.makeText(this,
-                                ok ? "Paired with Ambassador" : "Pairing failed",
-                                Toast.LENGTH_SHORT).show();
-                        if (ok && webView != null) {
-                            webView.evaluateJavascript(
-                                    "if(typeof onPairingChanged==='function') onPairingChanged(true);",
-                                    null);
-                        }
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
+                        // Auto-pair failed — show manual fallback dialog
+                        showManualPairingDialog(res.optString("error", "Auto-pair unavailable"));
+                    } catch (JSONException e) {
+                        showManualPairingDialog("Could not connect automatically");
+                    }
+                });
+            }).start();
         });
+    }
+
+    private void showManualPairingDialog(String reason) {
+        EditText input = new EditText(this);
+        input.setHint("Paste Ambassador auth token");
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setPadding(48, 32, 48, 32);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Manual Pairing")
+                .setMessage(reason + "\n\nIn Termux, run:\ncat ~/.ambassador/local_auth_token\n\nCopy and paste below.")
+                .setView(input)
+                .setPositiveButton("Pair", (dialog, which) -> {
+                    String token = input.getText().toString().trim();
+                    if (token.isEmpty()) {
+                        Toast.makeText(this, "Token cannot be empty", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    new Thread(() -> {
+                        String pairResult = bridge.pairWithAmbassador(token);
+                        mainHandler.post(() -> {
+                            try {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                        getSystemService(CLIPBOARD_SERVICE);
+                                if (cm != null) cm.clearPrimaryClip();
+                            } catch (Exception ignored) {}
+                            try {
+                                JSONObject res = new JSONObject(pairResult);
+                                boolean ok = res.optBoolean("paired", false);
+                                Toast.makeText(this,
+                                        ok ? "Paired with Ambassador" : res.optString("error", "Pairing failed"),
+                                        Toast.LENGTH_LONG).show();
+                                if (ok && webView != null) {
+                                    webView.evaluateJavascript(
+                                            "if(typeof onPairingChanged==='function') onPairingChanged(true);", null);
+                                }
+                            } catch (JSONException ignored) {
+                                Toast.makeText(this, "Pairing failed", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     @Override

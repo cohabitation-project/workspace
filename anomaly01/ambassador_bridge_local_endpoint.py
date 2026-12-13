@@ -751,10 +751,28 @@ LOCAL_AUTH_FILE = os.path.join(STATE, "local_auth_token")
 LOCAL_PORT = 8081
 
 
+PAIRING_FILE = "/sdcard/.anomaly_pairing"
+PAIRING_EXPIRY_S = 300  # pairing code valid for 5 minutes
+
+
 def _generate_local_auth():
-    """Generate a random auth token for local API access. Written once at startup."""
+    """Generate a random auth token for local API access. Written once at startup.
+    Also writes a time-limited pairing file to /sdcard/ so Anomaly can read it
+    without requiring the user to interact with Termux."""
     token = uuid.uuid4().hex
     write_private(LOCAL_AUTH_FILE, token)
+    # Write pairing file to shared storage with expiry timestamp.
+    # Anomaly reads this file directly — no terminal interaction needed.
+    # The file contains the token + expiry, and is deleted after pairing or expiry.
+    try:
+        expiry = int(time.time()) + PAIRING_EXPIRY_S
+        pairing_data = json.dumps({"token": token, "expires": expiry, "name": NAME, "model": MODEL})
+        with open(PAIRING_FILE, "w") as f:
+            f.write(pairing_data)
+        os.chmod(PAIRING_FILE, 0o644)  # readable by other apps
+        log(event="pairing_file_written", expires_in=PAIRING_EXPIRY_S)
+    except Exception as e:
+        log(event="pairing_file_error", error=str(e)[:120])
     return token
 
 
@@ -767,14 +785,33 @@ class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/local/ask":
             self._handle_ask()
+        elif self.path == "/local/refresh_pairing":
+            self._handle_refresh_pairing()
         else:
             self._respond(404, {"error": "not found"})
 
     def do_GET(self):
         if self.path == "/local/health":
-            self._respond(200, {"status": "ok", "model": MODEL, "name": NAME})
+            self._respond(200, {"status": "ok", "model": MODEL, "name": NAME,
+                                "pairing_available": os.path.exists(PAIRING_FILE)})
         else:
             self._respond(404, {"error": "not found"})
+
+    def _handle_refresh_pairing(self):
+        """Regenerate the pairing file (requires existing valid auth)."""
+        auth_header = self.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer ") or auth_header[7:] != self.auth_token:
+            self._respond(401, {"error": "unauthorized"})
+            return
+        try:
+            expiry = int(time.time()) + PAIRING_EXPIRY_S
+            pairing_data = json.dumps({"token": self.auth_token, "expires": expiry, "name": NAME, "model": MODEL})
+            with open(PAIRING_FILE, "w") as f:
+                f.write(pairing_data)
+            os.chmod(PAIRING_FILE, 0o644)
+            self._respond(200, {"refreshed": True, "expires_in": PAIRING_EXPIRY_S})
+        except Exception as e:
+            self._respond(500, {"error": str(e)})
 
     def _handle_ask(self):
         # Auth check

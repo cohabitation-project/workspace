@@ -271,7 +271,9 @@ public class AnomalyBridgeTest {
         }
 
         // Pair
-        assertTrue("Pairing should succeed", bridge.pairWithAmbassador(token));
+        String pairResult = bridge.pairWithAmbassador(token);
+        JSONObject pairJson = new JSONObject(pairResult);
+        assertTrue("Pairing should succeed: " + pairResult, pairJson.optBoolean("paired", false));
         assertTrue("Should be paired", bridge.isPaired());
 
         // Send a message

@@ -206,6 +206,15 @@
       alert('Pairing requires the native Anomaly app.');
     },
 
+    async autoPair() {
+      if (_ready && _port) return callNativePort('autoPair');
+      if (_legacyBridge && window.Anomaly.autoPair) {
+        try { return JSON.parse(window.Anomaly.autoPair()); }
+        catch (e) { return { paired: false, error: e.message }; }
+      }
+      return { paired: false, error: 'not native' };
+    },
+
     async getAmbassadorLocalHealth() {
       if (_ready && _port) return callNativePort('getAmbassadorLocalHealth');
       if (_legacyBridge && window.Anomaly.getAmbassadorLocalHealth) {

@@ -633,9 +633,9 @@ input[type="time"] {
     <div class="card">
       <div class="card-title">Ambassador Connection</div>
       <div id="pairing-status" style="font-size:0.85rem;padding:4px 0 12px;"></div>
-      <button class="btn btn-accent" id="btn-pair" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.showPairingDialog()">Pair with Ambassador</button>
-      <button class="btn" id="btn-unpair" style="width:100%;margin-bottom:8px;background:#555;display:none;" onclick="AnomalyAPI.unpairAmbassador().then(function(){location.reload()})">Unpair</button>
-      <p style="font-size:0.75rem;color:#888;margin-top:4px;">Pairing connects Anomaly to Ambassador's local intelligence. The credential is encrypted in Android Keystore and never leaves this device.</p>
+      <button class="btn btn-accent" id="btn-pair" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.showPairingDialog()">Connect to Ambassador</button>
+      <button class="btn" id="btn-unpair" style="width:100%;margin-bottom:8px;background:#555;display:none;" onclick="AnomalyAPI.unpairAmbassador().then(function(){updateAmbassadorMeta()})">Disconnect</button>
+      <p style="font-size:0.75rem;color:#888;margin-top:4px;">Tapping Connect will automatically pair with Ambassador if Termux is running. The credential is encrypted in Android Keystore and never leaves this device.</p>
     </div>
     <div class="card">
       <div class="card-title">System Access</div>
