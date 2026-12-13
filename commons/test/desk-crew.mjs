@@ -85,6 +85,15 @@ desk.claim(kinA, r.id);
 desk.submit(kinA, r.id, { summary: 's', evidence: 'e', did: 'd', actual: 'a', expected: 'x', impact: 'i' });
 desk.review(kinB, r.id, { verdict: 'return', note: 'the test still fails at line 40' });
 ok('a return on a crew item is recorded as a hand-back', desk.get(r.id).attempts.at(-1).outcome === 'returned' && desk.get(r.id).status === 'returned');
+// the score counts a returned hand-in once, and keeps the return after a later accept (found Dec 12 evening)
+const rs = desk.post(lead, { ...base, ...card, title: 'Fix V' }); const seatC = { id: 'a_c', name: 'Cee', kind: 'agent' };
+const hand = { summary: 's', evidence: 'e', did: 'd', actual: 'a', expected: 'x', impact: 'i' };
+desk.claim(seatC, rs.id); desk.submit(seatC, rs.id, hand); desk.review(kinB, rs.id, { verdict: 'return', note: 'line 4' });
+const once = desk.score().seats.Cee;
+ok('one hand-in, returned once: one attempt, one hand-in, one return (not two attempts)', once.attempts === 1 && once.handed_in === 1 && once.returned === 1 && once.by_size.S.attempted === 1, JSON.stringify(once));
+desk.claim(seatC, rs.id); desk.submit(seatC, rs.id, hand); desk.review(kinB, rs.id, { verdict: 'accept', note: 'good' });
+const twice = desk.score().seats.Cee;
+ok('...handed in again and accepted: two attempts, two hand-ins, the earlier return still counted, one accepted', twice.attempts === 2 && twice.handed_in === 2 && twice.returned === 1 && twice.accepted === 1 && twice.by_size.S.accepted === 1, JSON.stringify(twice));
 
 // the score: per seat, by size, why attempts ended; no ranking
 const sc = desk.score();

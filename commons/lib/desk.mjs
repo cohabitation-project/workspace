@@ -229,12 +229,15 @@ export function score({ since = null } = {}) {
     for (const a of t.attempts || []) {
       if (!a.by || Date.parse(a.at) < from) continue; const s2 = seat(a.by); s2.attempts++;
       s2.ended[a.reason] = (s2.ended[a.reason] || 0) + 1; if (a.on_nobodys_record) s2.on_nobodys_record++;
+      if (a.outcome === 'returned') { s2.handed_in++; s2.returned++; } // a return is a hand-in that came back: counted here, once
       const z = (s2.by_size[t.size] ||= { attempted: 0, accepted: 0 }); z.attempted++;
     }
-    if (t.submission?.by && Date.parse(t.submission.at) >= from) {
+    // The current hand-in, unless it was returned: a returned one is already counted by its "returned" attempt above
+    // (found Dec 12 evening: one returned hand-in read as two attempts, and an earlier return vanished once accepted).
+    if (t.submission?.by && t.status !== 'returned' && Date.parse(t.submission.at) >= from) {
       const s2 = seat(t.submission.by); s2.attempts++; s2.handed_in++;
       const z = (s2.by_size[t.size] ||= { attempted: 0, accepted: 0 }); z.attempted++;
-      if (t.status === 'accepted') { s2.accepted++; z.accepted++; } else if (t.review?.verdict === 'return') s2.returned++;
+      if (t.status === 'accepted') { s2.accepted++; z.accepted++; }
     }
   }
   return { since: since || null, seats, note: 'Not a leaderboard. Reverts and follow-up fixes within 7 days are read from the repository, not from here.' };
