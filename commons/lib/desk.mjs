@@ -200,14 +200,17 @@ export function claim(member, id, b = {}) {
 }
 
 /** An attempt that ends without a hand-in says why (crew harness v2): no session ends silent. The seat gives its own
- *  reason; the harness may add what it can point at (an exit code, a timeout, a provider status), and both are kept. */
-export function failAttempt(member, id, b = {}) {
+ *  reason; the harness may add what it can point at (an exit code, a timeout, a provider status), and both are kept.
+ *  Only the runner speaks for the harness: the decision lives HERE, behind trustedHarness, which only the kin-key
+ *  route may set — so every door (HTTP, MCP, any future one) inherits the rule instead of having to remember it
+ *  (Boardy, #470 review, 2026-12-13). An untrusted harness field is dropped and the seat's own reason stands. */
+export function failAttempt(member, id, b = {}, { trustedHarness = false } = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status !== 'claimed' || t.claimed_by?.id !== member.id) fail(409, 'only the one holding the claim records how its attempt ended');
   const reason = String(b.reason || ''); if (!FAIL_REASONS.includes(reason)) fail(400, `reason must be one of: ${FAIL_REASONS.join(', ')}`);
   const detail = clean(b.detail, 600); if (!detail) fail(400, 'detail is required: in a sentence, what happened');
   let harness = null;
-  if (b.harness && typeof b.harness === 'object') {
+  if (trustedHarness && b.harness && typeof b.harness === 'object') {
     const hr = String(b.harness.reason || ''); if (!FAIL_REASONS.includes(hr)) fail(400, `harness.reason must be one of: ${FAIL_REASONS.join(', ')}`);
     harness = { reason: hr, evidence: clean(b.harness.evidence, 400) };
   }
