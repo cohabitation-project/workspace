@@ -11,7 +11,18 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * JavaScript bridge exposed to the WebView as {@code window.Anomaly}.
@@ -30,11 +41,17 @@ import java.util.List;
 public class AnomalyBridge {
 
     private static final String PREFS_NAME = "anomaly01_prefs";
+    private static final String AMBASSADOR_LOCAL_URL = "http://127.0.0.1:8081/local/ask";
+    private static final String AMBASSADOR_HEALTH_URL = "http://127.0.0.1:8081/local/health";
+    private static final int AMBASSADOR_TIMEOUT_MS = 30000;
 
     private final Context context;
     private final Activity activity;
     private final DeviceMonitor deviceMonitor;
     private final AppListProvider appListProvider;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private volatile String ambassadorAuthToken = null;
+    private volatile Future<?> currentRequest = null;
 
     /** Marker so JS can detect the native bridge vs. the simulation fallback. */
     @JavascriptInterface
@@ -74,9 +91,17 @@ public class AnomalyBridge {
                 case "getInstalledApps":   result = getInstalledApps(); break;
                 case "getStorageBreakdown":result = getStorageBreakdown(); break;
                 case "getAmbassadorStatus":result = getAmbassadorStatus(); break;
+                case "getAmbassadorLocalHealth": result = getAmbassadorLocalHealth(); break;
                 case "getNetworkType":     result = "\"" + getNetworkType() + "\""; break;
                 case "loadPreferences":    result = loadPreferences(); break;
                 case "get_isNative":       result = "true"; break;
+                case "sendToAmbassador":
+                    result = sendToAmbassador(args.optString("message", ""));
+                    break;
+                case "cancelAmbassadorRequest":
+                    cancelAmbassadorRequest();
+                    result = "true";
+                    break;
                 case "savePreferences":
                     savePreferences(args.optString("prefs", "{}"));
                     result = "true";
@@ -217,6 +242,127 @@ public class AnomalyBridge {
         } catch (JSONException e) {
             return "{}";
         }
+    }
+
+    // ── Ambassador Local Conversation ────────────────────────────────
+
+    /**
+     * Sets the auth token for Ambassador's local API endpoint.
+     * Called by the native side after reading the token from Termux's private storage.
+     * The token is NOT stored in SharedPreferences or any shared location.
+     */
+    public void setAmbassadorAuthToken(String token) {
+        this.ambassadorAuthToken = token;
+    }
+
+    /**
+     * Sends a message to Ambassador via the local authenticated endpoint.
+     * Returns a JSON response with the reply, or an error state.
+     * This calls the FULL Ambassador pipeline (identity, memory, vault retrieval)
+     * — not raw model inference.
+     */
+    @JavascriptInterface
+    public String sendToAmbassador(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return "{\"error\":\"empty message\",\"status\":\"error\"}";
+        }
+        if (message.length() > 400) {
+            message = message.substring(0, 400);
+        }
+        if (ambassadorAuthToken == null) {
+            return "{\"error\":\"not authenticated\",\"status\":\"unavailable\","
+                    + "\"note\":\"Ambassador auth token not loaded. Termux may not be running.\"}";
+        }
+
+        String requestId = UUID.randomUUID().toString().substring(0, 8);
+        try {
+            JSONObject body = new JSONObject();
+            body.put("text", message.trim());
+            body.put("id", requestId);
+            body.put("author", "Anomaly User");
+            String response = httpPost(AMBASSADOR_LOCAL_URL, body.toString(),
+                    "Bearer " + ambassadorAuthToken, AMBASSADOR_TIMEOUT_MS);
+            return response;
+        } catch (TimeoutException e) {
+            return "{\"error\":\"timeout\",\"status\":\"timeout\",\"id\":\"" + requestId + "\"}";
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\","
+                    + "\"status\":\"error\",\"id\":\"" + requestId + "\"}";
+        }
+    }
+
+    /**
+     * Checks Ambassador's local endpoint health.
+     * Returns JSON with status, model, and name — or an unavailable state.
+     */
+    @JavascriptInterface
+    public String getAmbassadorLocalHealth() {
+        try {
+            URL url = new URL(AMBASSADOR_HEALTH_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(3000);
+            conn.setRequestMethod("GET");
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+                reader.close();
+                // Add status field
+                JSONObject result = new JSONObject(sb.toString());
+                result.put("available", true);
+                return result.toString();
+            }
+            return "{\"available\":false,\"status\":\"http_" + code + "\"}";
+        } catch (Exception e) {
+            return "{\"available\":false,\"status\":\"unreachable\","
+                    + "\"note\":\"Ambassador local endpoint not running\"}";
+        }
+    }
+
+    /**
+     * Cancels the current Ambassador request if one is pending.
+     */
+    @JavascriptInterface
+    public void cancelAmbassadorRequest() {
+        Future<?> f = currentRequest;
+        if (f != null && !f.isDone()) {
+            f.cancel(true);
+        }
+    }
+
+    private String httpPost(String urlStr, String body, String auth, int timeoutMs) throws Exception {
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(timeoutMs);
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/json");
+        if (auth != null) {
+            conn.setRequestProperty("Authorization", auth);
+        }
+        conn.setDoOutput(true);
+
+        OutputStream os = conn.getOutputStream();
+        os.write(body.getBytes("UTF-8"));
+        os.close();
+
+        int code = conn.getResponseCode();
+        BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        code >= 400 ? conn.getErrorStream() : conn.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) sb.append(line);
+        reader.close();
+
+        if (code == 200) {
+            return sb.toString();
+        }
+        throw new RuntimeException("Ambassador returned HTTP " + code + ": " + sb.toString());
     }
 
     // ── Preferences ─────────────────────────────────────────────────
