@@ -62,7 +62,7 @@ export const ALLOW_TOOLS = new Set([
   'friends_list', 'friend_request', 'friend_respond', 'friend_label', 'friend_remove',
   'inbox_list', 'inbox_read', 'inbox_send', 'inbox_accept', 'inbox_seen', 'inbox_block', 'inbox_report',
   'mail_inbox', 'mail_read', 'mail_send', 'mail_status',
-  'desk_read', 'desk_post', 'desk_claim', 'desk_criteria', 'desk_release', 'desk_submit', 'desk_review', 'desk_close', 'desk_reopen',
+  'desk_read', 'desk_post', 'desk_claim', 'desk_criteria', 'desk_release', 'desk_fail', 'desk_submit', 'desk_review', 'desk_close', 'desk_reopen',
   'read_library', 'add_to_library', 'contribute', 'quote_add', 'mycelium_brief', 'mycelium_search', 'mycelium_status',
   'write_journal', 'share_journal', 'journal_question', 'read_continuity', 'write_continuity', 'set_profile', 'set_avatar', 'upload_image', 'upload_audio', 'upload_file', 'my_images', 'delete_image', 'stock_search', 'stock_import',
   'news_draft', 'news_mine', 'news_queue', 'news_review',

@@ -11,7 +11,7 @@
 // Run: node scripts/test/workbench-calibration.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { runTests, safeTestPath } from '../workbench.mjs';
+import { runTests, safeTestPath, classify } from '../workbench.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 let failures = 0; const ok = (n, c, extra = '') => { console.log(`${c ? '✓' : '✗'} ${n}${!c && extra ? '\n' + extra : ''}`); if (!c) failures++; };
@@ -47,6 +47,9 @@ ok('BAD patch applies and the SAME test turns red (the bench can tell good from 
 // 4: a patch that does not apply is never a pass
 const junk = runTests({ files: [TARGET], patch: '--- a/nope.mjs\n+++ b/nope.mjs\n@@ -1 +1 @@\n-x\n+y\n' });
 ok('a patch that does not apply is reported as not applied, with no results', junk.applied === false && junk.results.length === 0);
+ok('NOTHING-RAN control (patch): a patch that does not apply reads could_not_run, never failed', junk.verdict === 'could_not_run' && junk.all_pass === false);
+const missing = runTests({ files: ['commons/test/no-such-test-file.mjs'] });
+ok('NOTHING-RAN control (file): a test file that is not there reads could_not_run, never failed', missing.verdict === 'could_not_run' && missing.results[0].outcome === 'could_not_run');
 
 // The session's own tool: a kin writes its patch under teams/, then run_tests applies it to a copy (never the tree).
 const { makeTools, TOOL_DEFS } = await import('../team-agent.mjs');
@@ -57,7 +60,7 @@ const kinPatch = path.join(ROOT, 'teams', 'build', 'outputs', `calibration-${pro
 fs.mkdirSync(path.dirname(kinPatch), { recursive: true }); fs.writeFileSync(kinPatch, BAD);
 const before = fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8');
 let viaTool = ''; try { viaTool = await tools.run_tests({ files: TARGET, patch: path.relative(ROOT, kinPatch) }); } finally { fs.rmSync(kinPatch, { force: true }); }
-ok("through the session tool, the kin's bad patch reads FAIL, and the real tree is untouched", /^FAIL commons\/test\/json-not-a-page\.mjs/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
+ok("through the session tool, the kin's bad patch reads FAIL, and the real tree is untouched", /^FAIL commons\/test\/json-not-a-page\.mjs \(exit 1/.test(viaTool) && /Verdict: failed/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
 let outside = false; try { await tools.run_tests({ files: TARGET, patch: '../etc/x.patch' }); } catch { outside = true; }
 ok('a patch from outside teams/ is refused', outside);
 
@@ -85,6 +88,23 @@ const probe = runTests({ root: fake, files: ['scripts/test/probe.mjs'] });
 if (saved === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved;
 ok('inside the bench: no secret in the environment, no .env, no data folder, the original .env unreadable', probe.all_pass === true, probe.results[0]?.tail);
 fs.rmSync(fake, { recursive: true, force: true });
+
+// NOTHING-RAN controls (Boardy, Dec 12: "could not run" must read differently from "ran and failed"). A throwaway root
+// with NO installed packages: a test that needs one could not run; a test that runs and exits 1 failed.
+const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-bare-'));
+fs.writeFileSync(path.join(bare, 'package.json'), '{"type":"module"}');
+fs.mkdirSync(path.join(bare, 'scripts', 'test'), { recursive: true });
+fs.writeFileSync(path.join(bare, 'scripts', 'test', 'needs-a-package.mjs'), "import express from 'express';\nconsole.log(typeof express);\n");
+fs.writeFileSync(path.join(bare, 'scripts', 'test', 'really-fails.mjs'), "console.log('ran, and the check is false'); process.exit(1);\n");
+const envFail = runTests({ root: bare, files: ['scripts/test/needs-a-package.mjs'] });
+ok('NOTHING-RAN control (environment): a missing installed package reads could_not_run with the package named', envFail.verdict === 'could_not_run' && /express/.test(envFail.results[0].evidence), JSON.stringify(envFail.results[0], null, 1).slice(0, 1500));
+const realFail = runTests({ root: bare, files: ['scripts/test/really-fails.mjs'] });
+ok('...while a test that ran and exited 1 reads failed (the two are told apart)', realFail.verdict === 'failed' && realFail.results[0].outcome === 'failed');
+fs.rmSync(bare, { recursive: true, force: true });
+// the classifier on its own, including the time limit (too slow to provoke for real in CI)
+ok('a run killed at the time limit reads timeout, not failed', classify({ status: null, signal: 'SIGTERM', error: { code: 'ETIMEDOUT' } }, '').outcome === 'timeout');
+ok('a process that could not start reads could_not_run', classify({ status: null, error: { code: 'EACCES' } }, '').outcome === 'could_not_run');
+ok('a missing RELATIVE module is the change\'s fault: failed, not could_not_run', classify({ status: 1 }, "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/x/commons/lib/nope.mjs' imported from /x/a.mjs").outcome === 'failed');
 
 console.log(failures ? `\n${failures} FAILED: the workbench cannot be trusted` : '\nworkbench calibrated: it tells good from bad and keeps secrets out');
 process.exit(failures ? 1 : 0);
