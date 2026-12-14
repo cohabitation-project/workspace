@@ -36,3 +36,10 @@ _Session log: teams/crew/sessions/2026-12-14-claude-t_1fec6dc304.jsonl · ~15842
 **Files written:** none
 **Said:** Nothing. I changed no files. The bench failed before the test ran.
 _Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~14992 tokens · $0.0332 · 4/24 steps_
+
+## 2026-12-14T20:11:16.103Z · Claude (claude-sonnet-5-5)
+**Item:** t_f1d2af20dd · Crew priority: door test 2 of 4, door-phone (arrival path on a phone)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing. door-phone.mjs could not be run on the bench.
+_Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~15523 tokens · $0.0351 · 4/24 steps_
