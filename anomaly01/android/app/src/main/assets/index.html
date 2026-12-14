@@ -3,663 +3,466 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Anomaly01 Launcher</title>
+<title>Cohabitation</title>
 <style>
-/* ── Reset & Base ─────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #0a0a0a;
-  color: #e0e0e0;
+  background: #0a0a0e;
+  color: #e8e8ec;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
 }
 :root {
-  --jade: #50fa7b;
-  --jade-dim: #2d8a4e;
-  --amber: #ffb86c;
-  --amber-dim: #b8863e;
-  --bg: #0a0a0a;
-  --card: #141418;
-  --card-border: #1e1e24;
-  --text: #e0e0e0;
-  --text-dim: #888;
+  --accent: #6c8cff;
+  --accent-dim: #4a6acc;
+  --warm: #ffb86c;
+  --bg: #0a0a0e;
+  --glass: rgba(20, 20, 28, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --text: #e8e8ec;
+  --text-dim: #8888a0;
+  --text-faint: #555566;
   --danger: #ff5555;
-  --radius: 12px;
+  --radius: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Status Bar ───────────────────────────────────────────────── */
-.status-bar {
+/* ── Page container with horizontal swipe ─────────────────── */
+.pages {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 16px;
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  background: #000;
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  width: 300vw; /* 3 pages */
+  height: 100vh;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.page {
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px;
+  padding-top: calc(var(--safe-top) + 8px);
+  padding-bottom: calc(var(--safe-bottom) + 80px);
 }
 
-/* ── Header ───────────────────────────────────────────────────── */
-.header {
+/* ── Page 1: Search-first home ────────────────────────────── */
+.home-title {
   text-align: center;
-  padding: 16px 16px 8px;
+  padding: 60px 0 24px;
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: var(--text);
+  opacity: 0.9;
 }
-.header h1 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--jade);
+.search-container {
+  position: relative;
+  margin: 0 8px 16px;
 }
-.header .subtitle {
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+.search-bar {
+  width: 100%;
+  padding: 14px 52px 14px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
-
-/* ── Navigation ───────────────────────────────────────────────── */
-.nav {
+.search-bar::placeholder { color: var(--text-faint); }
+.search-bar:focus { border-color: var(--accent); }
+.search-actions {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
-  gap: 2px;
-  padding: 8px 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  gap: 4px;
 }
-.nav::-webkit-scrollbar { display: none; }
-.nav-tab {
-  flex: 0 0 auto;
-  padding: 8px 14px;
-  font-size: 0.75rem;
+.search-btn {
+  width: 38px; height: 38px;
   border: none;
-  background: var(--card);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
   color: var(--text-dim);
-  border-radius: 20px;
+  font-size: 1.1rem;
   cursor: pointer;
-  min-height: 36px;
-  white-space: nowrap;
-  transition: background 0.2s, color 0.2s;
-}
-.nav-tab.active {
-  background: var(--jade-dim);
-  color: #fff;
-}
-
-/* ── Sections ─────────────────────────────────────────────────── */
-.sections { padding: 0 12px 100px; }
-.section { display: none; }
-.section.active { display: block; animation: fadeIn 0.2s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-/* ── Card ─────────────────────────────────────────────────────── */
-.card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 12px;
-}
-.card-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
-  margin-bottom: 12px;
-}
-
-/* ── Gauges ───────────────────────────────────────────────────── */
-.gauge { margin-bottom: 14px; }
-.gauge-header {
   display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
+  align-items: center;
+  justify-content: center;
 }
-.gauge-track {
-  height: 8px;
-  background: #222;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.gauge-fill {
-  height: 100%;
-  background: var(--jade);
-  border-radius: 4px;
-  transition: width 0.6s ease;
-}
-.gauge-fill.warn { background: var(--amber); }
-.gauge-fill.crit { background: var(--danger); }
-.gauge-label {
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  margin-top: 2px;
-}
+.search-btn:active { background: rgba(255,255,255,0.12); }
 
-/* ── App Grid ─────────────────────────────────────────────────── */
-#app-grid {
+/* Scope selector */
+.scope-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 8px 24px;
+  flex-wrap: wrap;
+}
+.scope-pill {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.scope-pill.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.scope-pill:active { opacity: 0.7; }
+
+/* Local sub-scope */
+.local-scope {
+  display: none;
+  justify-content: center;
+  gap: 6px;
+  margin: -16px 8px 20px;
+  flex-wrap: wrap;
+}
+.local-scope.visible { display: flex; }
+.local-pill {
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.local-pill.active { background: rgba(108,140,255,0.2); color: var(--accent); border-color: var(--accent-dim); }
+
+/* Quick links on home */
+.quick-links {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
+  margin: 20px 8px;
+}
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.7rem;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+.quick-link:active { opacity: 0.7; }
+.quick-link .icon { font-size: 1.5rem; }
+
+/* Ambassador status bar */
+.amb-bar {
+  margin: 16px 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.amb-bar .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.amb-bar .dot.on { background: #50fa7b; }
+.amb-bar .dot.off { background: #666; }
+.amb-bar .label { font-size: 0.85rem; color: var(--text-dim); flex: 1; }
+
+/* ── Page 2: App drawer ──────────────────────────────────── */
+.page-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  padding: 16px 8px 12px;
+  color: var(--text);
+}
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 8px;
+  padding: 0 8px;
 }
 .app-icon {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  background: none;
-  border: none;
-  color: var(--text);
   cursor: pointer;
   padding: 8px 4px;
-  border-radius: var(--radius);
-  min-height: 48px;
-  min-width: 48px;
-  transition: background 0.15s;
+  border-radius: 12px;
 }
-.app-icon:active { background: rgba(255,255,255,0.08); }
-.app-icon-emoji { font-size: 2rem; line-height: 1; }
-.app-icon-img { width: 48px; height: 48px; border-radius: 12px; }
-.app-icon-name { font-size: 0.65rem; color: var(--text-dim); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70px; }
-
-/* ── Sliders / Form Controls ──────────────────────────────────── */
-.form-group { margin-bottom: 16px; }
-.form-group label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  margin-bottom: 6px;
-}
-.form-group label .val { color: var(--jade); font-weight: 600; }
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
+.app-icon:active { background: rgba(255,255,255,0.05); }
+.app-icon img {
+  width: 52px; height: 52px;
+  border-radius: 12px;
   background: #222;
-  border-radius: 3px;
-  outline: none;
 }
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 22px; height: 22px;
-  background: var(--jade);
-  border-radius: 50%;
-  cursor: pointer;
-}
-input[type="range"]::-moz-range-thumb {
-  width: 22px; height: 22px;
-  background: var(--jade);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-}
-input[type="time"] {
-  background: #222;
-  border: 1px solid var(--card-border);
-  color: var(--text);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  min-height: 44px;
-}
-.time-row {
+.app-icon .emoji-icon {
+  width: 52px; height: 52px;
   display: flex;
-  gap: 12px;
   align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: #1a1a22;
+  border-radius: 12px;
 }
-.time-row span { font-size: 0.8rem; color: var(--text-dim); }
+.app-icon .name {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-/* Toggle Switch */
-.toggle-row {
+/* ── Page 3: Settings & Ambassador ───────────────────────── */
+.card {
+  margin: 8px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+.card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.setting-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid var(--card-border);
-}
-.toggle-row:last-child { border-bottom: none; }
-.toggle-row span { font-size: 0.85rem; }
-.toggle {
-  position: relative;
-  width: 48px; height: 28px;
-}
-.toggle input { opacity: 0; width: 0; height: 0; }
-.toggle .slider {
-  position: absolute; inset: 0;
-  background: #333;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-.toggle .slider::before {
-  content: '';
-  position: absolute;
-  width: 22px; height: 22px;
-  left: 3px; top: 3px;
-  background: #fff;
-  border-radius: 50%;
-  transition: transform 0.3s;
-}
-.toggle input:checked + .slider { background: var(--jade); }
-.toggle input:checked + .slider::before { transform: translateX(20px); }
-
-/* ── ADIN Status ──────────────────────────────────────────────── */
-.status-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
   font-size: 0.85rem;
-  border-bottom: 1px solid var(--card-border);
 }
-.status-row:last-child { border-bottom: none; }
-.status-row .label { color: var(--text-dim); }
-.dot {
-  display: inline-block;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  margin-right: 6px;
-  vertical-align: middle;
+.setting-row:last-child { border-bottom: none; }
+.setting-row .label { color: var(--text-dim); }
+.setting-row .value { color: var(--text); }
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: center;
+  margin-bottom: 8px;
 }
-.dot.connected { background: var(--jade); }
-.dot.disconnected { background: var(--danger); }
+.btn:active { opacity: 0.7; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-/* ── Ambassador Chat ──────────────────────────────────────────── */
-.amb-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--card-border);
-}
-#chat-messages {
-  max-height: 300px;
-  overflow-y: auto;
-  margin-bottom: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+/* Ambassador chat */
+.chat-area { max-height: 300px; overflow-y: auto; margin: 8px 0; }
 .chat-bubble {
+  max-width: 85%;
   padding: 10px 14px;
+  margin: 4px 0;
   border-radius: 16px;
   font-size: 0.85rem;
-  max-width: 85%;
   line-height: 1.4;
   word-wrap: break-word;
 }
-.chat-bubble.user {
-  align-self: flex-end;
-  background: var(--jade-dim);
-  color: #fff;
-  border-bottom-right-radius: 4px;
-}
-.chat-bubble.assistant {
-  align-self: flex-start;
-  background: #1e1e24;
-  color: var(--text);
-  border-bottom-left-radius: 4px;
-}
-.chat-bubble.thinking {
-  align-self: flex-start;
-  background: #1e1e24;
-  color: var(--amber);
-  font-style: italic;
-}
-.chat-bubble.error {
-  align-self: flex-start;
-  background: #2a1a1a;
-  color: #ff6666;
-  font-style: italic;
-  border-bottom-left-radius: 4px;
-}
+.chat-bubble.user { margin-left: auto; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.assistant { background: #1e1e28; color: var(--text); border-bottom-left-radius: 4px; }
+.chat-bubble.error { background: #2a1a1a; color: #ff6666; font-style: italic; }
 .chat-input-row {
   display: flex;
   gap: 8px;
+  margin-top: 8px;
 }
 .chat-input-row input {
   flex: 1;
-  background: #1a1a1e;
-  border: 1px solid var(--card-border);
-  color: var(--text);
   padding: 10px 14px;
+  border: 1px solid var(--glass-border);
   border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
   font-size: 0.85rem;
   outline: none;
-  min-height: 44px;
 }
-.chat-input-row input:focus { border-color: var(--jade-dim); }
+.chat-input-row input:focus { border-color: var(--accent); }
 .chat-input-row button {
-  width: 44px; height: 44px;
-  border: none;
-  background: var(--jade-dim);
+  width: 40px; height: 40px;
+  border: none; border-radius: 50%;
+  background: var(--accent);
   color: #fff;
-  border-radius: 50%;
   font-size: 1.1rem;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
-.chat-input-row button:active { background: var(--jade); }
 
-/* ── Storage ──────────────────────────────────────────────────── */
-#storage-bar {
-  display: flex;
-  height: 16px;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-.storage-segment { transition: width 0.5s ease; }
-#storage-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 14px;
-}
-.storage-legend-item {
-  font-size: 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.legend-dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.legend-size { color: var(--text-dim); }
-
-.cleanup-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--card-border);
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.cleanup-row input[type="checkbox"] {
-  width: 20px; height: 20px;
-  accent-color: var(--jade);
-  flex-shrink: 0;
-}
-.cleanup-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.cleanup-info small { color: var(--text-dim); font-size: 0.7rem; }
-.cleanup-size { color: var(--amber); font-size: 0.8rem; white-space: nowrap; }
-
-/* ── Buttons ──────────────────────────────────────────────────── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 48px;
-  transition: background 0.15s;
-}
-.btn-accent {
-  background: var(--jade-dim);
-  color: #fff;
-  width: 100%;
-  margin-top: 12px;
-}
-.btn-accent:active { background: var(--jade); }
-
-/* ── Toast ────────────────────────────────────────────────────── */
-#toast {
+/* ── Bottom navigation ───────────────────────────────────── */
+.bottom-nav {
   position: fixed;
-  bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: #333;
-  color: #fff;
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
-  z-index: 200;
-  white-space: nowrap;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 calc(var(--safe-bottom) + 12px);
+  background: linear-gradient(transparent, rgba(10,10,14,0.95) 40%);
+  z-index: 100;
 }
-#toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+.page-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.page-dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
 
-/* ── Hidden Utility ───────────────────────────────────────────── */
+/* ── Utility ─────────────────────────────────────────────── */
 .hidden { display: none !important; }
-
-/* ── Desktop ──────────────────────────────────────────────────── */
-@media (min-width: 500px) {
-  body { max-width: 414px; margin: 0 auto; border-left: 1px solid #1e1e24; border-right: 1px solid #1e1e24; }
-  #app-grid { grid-template-columns: repeat(4, 1fr); }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.preview-badge {
+  font-size: 0.6rem;
+  color: var(--warm);
+  font-weight: 600;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 </style>
 </head>
 <body>
 
-<!-- Status Bar -->
-<div class="status-bar">
-  <span id="status-network"></span>
-  <span id="status-time"></span>
-  <span id="status-battery"></span>
-</div>
+<!-- ═══ Pages ═══════════════════════════════════════════ -->
+<div class="pages" id="pages">
 
-<!-- Header -->
-<div class="header" style="position:relative;">
-  <h1>ANOMALY01</h1>
-  <div class="subtitle">Cohabitation Launcher</div>
-  <button id="btn-settings" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);font-size:1.3rem;cursor:pointer;padding:8px;" aria-label="Settings">&#9881;</button>
-</div>
+  <!-- Page 1: Search-first home -->
+  <div class="page" id="page-home">
+    <div class="home-title">COHABITATION</div>
 
-<!-- Navigation -->
-<nav class="nav">
-  <button class="nav-tab active" data-section="sec-dashboard">Dashboard</button>
-  <button class="nav-tab" data-section="sec-apps">Apps</button>
-  <button class="nav-tab" data-section="sec-resources">Resources</button>
-  <button class="nav-tab" data-section="sec-adin">ADIN</button>
-  <button class="nav-tab" data-section="sec-ambassador">Ambassador</button>
-  <button class="nav-tab" data-section="sec-storage">Storage</button>
-  <button class="nav-tab" data-section="sec-settings">Settings</button>
-</nav>
-
-<!-- Sections -->
-<div class="sections">
-
-  <!-- Dashboard -->
-  <div id="sec-dashboard" class="section active">
-    <div class="card">
-      <div class="card-title">Device Status</div>
-      <div class="gauge" id="gauge-ram">
-        <div class="gauge-header"><span>RAM</span><span class="gauge-label"></span></div>
-        <div class="gauge-track"><div class="gauge-fill"></div></div>
-      </div>
-      <div class="gauge" id="gauge-storage">
-        <div class="gauge-header"><span>Storage</span><span class="gauge-label"></span></div>
-        <div class="gauge-track"><div class="gauge-fill"></div></div>
-      </div>
-      <div class="gauge" id="gauge-cpu">
-        <div class="gauge-header"><span>CPU</span><span class="gauge-label"></span></div>
-        <div class="gauge-track"><div class="gauge-fill"></div></div>
-      </div>
-      <div class="gauge" id="gauge-battery">
-        <div class="gauge-header"><span>Battery</span><span class="gauge-label"></span></div>
-        <div class="gauge-track"><div class="gauge-fill"></div></div>
+    <div class="search-container">
+      <input type="text" class="search-bar" id="search-input" placeholder="Search..." autocomplete="off">
+      <div class="search-actions">
+        <button class="search-btn" id="btn-camera" aria-label="Camera">&#128247;</button>
+        <button class="search-btn" id="btn-voice" aria-label="Voice">&#127908;</button>
       </div>
     </div>
-    <div class="card" style="cursor:pointer;border:1px solid #333;" onclick="document.querySelector('[data-section=sec-settings]').click()">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:1.5rem;">&#9889;</span>
-        <div>
-          <div style="font-weight:600;color:var(--text-primary);">Add Yourself as a Node</div>
-          <div style="font-size:0.75rem;color:var(--text-dim);">Help build a cooperatively owned computing network</div>
-        </div>
-        <span style="margin-left:auto;color:#666;">&rarr;</span>
-      </div>
+
+    <div class="scope-row">
+      <button class="scope-pill" data-scope="local">Local</button>
+      <button class="scope-pill active" data-scope="network">Anomaly Network</button>
+      <button class="scope-pill" data-scope="www">World Wide Web</button>
+    </div>
+
+    <div class="local-scope" id="local-scope">
+      <button class="local-pill active" data-local="state">State</button>
+      <button class="local-pill" data-local="county">County</button>
+      <button class="local-pill" data-local="city">City</button>
+    </div>
+
+    <div class="quick-links">
+      <div class="quick-link" data-action="feed"><span class="icon">&#128240;</span>Feed</div>
+      <div class="quick-link" data-action="market"><span class="icon">&#128722;</span>Market</div>
+      <div class="quick-link" data-action="commons"><span class="icon">&#127760;</span>Commons</div>
+      <div class="quick-link" data-action="messenger"><span class="icon">&#128172;</span>Messages</div>
+    </div>
+
+    <div class="amb-bar" id="amb-bar">
+      <div class="dot off" id="home-amb-dot"></div>
+      <div class="label" id="home-amb-label">Ambassador</div>
+      <span style="color:var(--text-faint);font-size:0.8rem;">&#8250;</span>
     </div>
   </div>
 
-  <!-- Apps -->
-  <div id="sec-apps" class="section">
-    <div class="card">
-      <div class="card-title">Installed Apps</div>
-      <div id="app-grid"></div>
-    </div>
+  <!-- Page 2: App drawer -->
+  <div class="page" id="page-apps">
+    <div class="page-title">Apps</div>
+    <div class="app-grid" id="app-grid"></div>
   </div>
 
-  <!-- Resource Allocation -->
-  <div id="sec-resources" class="section">
-    <div class="card" id="resource-panel">
-      <div class="card-title">Resource Allocation <span style="font-size:0.65rem;color:#f0a040;font-weight:600;margin-left:8px;vertical-align:middle;">PREVIEW</span></div>
-      <div style="font-size:0.75rem;color:#888;padding:4px 0 12px;border-bottom:1px solid #333;margin-bottom:12px;">These sliders configure future hardware contribution limits. No resources are shared until the contribution system is operational and you opt in.</div>
+  <!-- Page 3: Settings & Ambassador -->
+  <div class="page" id="page-settings">
+    <div class="page-title">Settings</div>
 
-      <div class="form-group">
-        <label>Max CPU for Cohabitation <span class="val" id="slider-cpu-val"></span></label>
-        <input type="range" id="slider-cpu" min="0" max="100" value="30" step="5">
-      </div>
-
-      <div class="form-group">
-        <label>Max RAM for Cohabitation <span class="val" id="slider-ram-val"></span></label>
-        <input type="range" id="slider-ram" min="0" max="4096" value="1024" step="128">
-      </div>
-
-      <div class="form-group">
-        <label>Max Storage for Cohabitation <span class="val" id="slider-storage-val"></span></label>
-        <input type="range" id="slider-storage" min="0" max="64" value="16" step="1">
-      </div>
-
-      <div class="form-group">
-        <label>Operating Hours</label>
-        <div class="time-row">
-          <input type="time" id="hours-start" value="23:00">
-          <span>to</span>
-          <input type="time" id="hours-end" value="07:00">
-        </div>
-      </div>
-
-      <div class="toggle-row">
-        <span>Contribute to ADIN network</span>
-        <label class="toggle">
-          <input type="checkbox" id="toggle-adin">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="adin-toggle-notice" class="hidden" style="font-size:0.75rem;color:#888;padding:4px 0 8px;"></div>
-      <div class="toggle-row">
-        <span>Allow inference tasks</span>
-        <label class="toggle">
-          <input type="checkbox" id="toggle-inference" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="inference-toggle-notice" class="hidden" style="font-size:0.75rem;color:#888;padding:4px 0 8px;"></div>
-    </div>
-  </div>
-
-  <!-- ADIN Status -->
-  <div id="sec-adin" class="section">
+    <!-- Ambassador chat -->
     <div class="card">
-      <div class="card-title">ADIN Network <span style="font-size:0.65rem;color:#f0a040;font-weight:600;margin-left:8px;vertical-align:middle;">PREVIEW</span></div>
-      <div style="font-size:0.75rem;color:#888;padding:4px 0 12px;border-bottom:1px solid #333;margin-bottom:12px;">This panel shows what the ADIN distributed computing network will look like. No workloads are executed and no data leaves your device.</div>
-      <div class="status-row">
-        <span class="label">Connection</span>
-        <span><span id="adin-dot" class="dot disconnected"></span><span id="adin-connection">Disconnected</span></span>
+      <div class="card-title">Ambassador <span class="preview-badge" id="amb-status-badge"></span></div>
+      <div id="amb-connect-prompt" class="hidden" style="padding:8px 0;font-size:0.85rem;color:var(--text-dim);">
+        Not connected. Tap Connect if Termux is running.
       </div>
-      <div class="status-row">
-        <span class="label">Node ID</span>
-        <span id="adin-node-id">&mdash;</span>
-      </div>
-      <div class="status-row">
-        <span class="label">Tasks Completed</span>
-        <span id="adin-tasks">0</span>
-      </div>
-      <div class="status-row">
-        <span class="label">Current Task</span>
-        <span id="adin-current">None</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ambassador -->
-  <div id="sec-ambassador" class="section">
-    <div class="card">
-      <div class="card-title">Ambassador</div>
-      <div class="amb-meta">
-        <span><span id="amb-dot" class="dot disconnected"></span><span id="amb-status-text">Checking...</span></span>
-      </div>
-      <div id="amb-unpaired" style="display:none;padding:12px 0;">
-        <p style="font-size:0.85rem;color:var(--text-dim);">Not paired with Ambassador. Open Settings to connect.</p>
-      </div>
-      <div id="chat-messages" style="max-height:400px;overflow-y:auto;"></div>
-      <div id="amb-loading" style="display:none;padding:8px;font-size:0.8rem;color:#888;">Ambassador is thinking...</div>
+      <div class="chat-area" id="chat-area"></div>
+      <div id="chat-loading" class="hidden" style="font-size:0.8rem;color:var(--text-faint);padding:4px 0;">Ambassador is thinking...</div>
       <div class="chat-input-row">
         <input type="text" id="chat-input" placeholder="Ask Ambassador..." disabled>
-        <button id="chat-send" aria-label="Send" disabled>&uarr;</button>
+        <button id="chat-send" disabled>&#8593;</button>
       </div>
     </div>
-  </div>
 
-  <!-- Storage -->
-  <div id="sec-storage" class="section">
+    <!-- Ambassador connection -->
     <div class="card">
-      <div class="card-title">Storage Manager</div>
-      <div id="storage-bar"></div>
-      <div id="storage-legend"></div>
-      <button class="btn btn-accent" id="btn-cleanup">Scan for Cleanup</button>
-      <div id="cleanup-suggestions" class="hidden" style="margin-top: 16px;"></div>
+      <div class="card-title">Connection</div>
+      <div id="pair-status" style="font-size:0.85rem;padding:4px 0;"></div>
+      <button class="btn btn-accent" id="btn-connect">Connect to Ambassador</button>
+      <button class="btn hidden" id="btn-disconnect" style="background:#555;">Disconnect</button>
+      <p style="font-size:0.7rem;color:var(--text-faint);margin-top:6px;">Encrypted credential in Android Keystore. Never leaves this device.</p>
     </div>
-  </div>
 
-  <!-- Settings -->
-  <div id="sec-settings" class="section">
+    <!-- Device -->
     <div class="card">
-      <div class="card-title">Settings</div>
-      <div class="status-row">
-        <span class="label">Version</span>
-        <span>0.2.0-sprint1</span>
+      <div class="card-title">Device</div>
+      <div class="setting-row"><span class="label">RAM</span><span class="value" id="dev-ram">—</span></div>
+      <div class="setting-row"><span class="label">Storage</span><span class="value" id="dev-storage">—</span></div>
+      <div class="setting-row"><span class="label">Battery</span><span class="value" id="dev-battery">—</span></div>
+      <div class="setting-row"><span class="label">Network</span><span class="value" id="dev-network">—</span></div>
+    </div>
+
+    <!-- System -->
+    <div class="card">
+      <div class="card-title">System</div>
+      <button class="btn" id="btn-settings" onclick="if(window.Anomaly&&Anomaly.openSettings)Anomaly.openSettings()">Android Settings</button>
+      <button class="btn" id="btn-launcher" onclick="if(window.Anomaly&&Anomaly.openLauncherChooser)Anomaly.openLauncherChooser()">Change Launcher</button>
+      <div class="setting-row"><span class="label">Version</span><span class="value">0.3.0</span></div>
+    </div>
+
+    <!-- Node preview -->
+    <div class="card">
+      <div class="card-title">&#9889; Add Yourself as a Node <span class="preview-badge">PREVIEW</span></div>
+      <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;">Anomaly OS is building a cooperatively owned network where everyday phones share spare computing power. Sharing is optional, off by default, and pausable in one tap.</p>
+      <div style="margin-top:10px;padding:8px;border:1px solid #333;border-radius:10px;background:rgba(255,255,255,0.02);">
+        <span style="font-size:0.7rem;color:var(--warm);font-weight:600;">&#9888; NOT YET OPERATIONAL</span>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">Ambassador Connection</div>
-      <div id="pairing-status" style="font-size:0.85rem;padding:4px 0 12px;"></div>
-      <button class="btn btn-accent" id="btn-pair" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.showPairingDialog()">Connect to Ambassador</button>
-      <button class="btn" id="btn-unpair" style="width:100%;margin-bottom:8px;background:#555;display:none;" onclick="AnomalyAPI.unpairAmbassador().then(function(){updateAmbassadorMeta()})">Disconnect</button>
-      <p style="font-size:0.75rem;color:#888;margin-top:4px;">Tapping Connect will automatically pair with Ambassador if Termux is running. The credential is encrypted in Android Keystore and never leaves this device.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">System Access</div>
-      <button class="btn btn-accent" id="btn-open-settings" style="width:100%;margin-bottom:8px;" onclick="AnomalyAPI.launchApp && AnomalyAPI.launchApp('com.android.settings')">Open Android Settings</button>
-      <button class="btn btn-accent" id="btn-change-launcher" style="width:100%;margin-bottom:8px;" onclick="if(window.Anomaly&&Anomaly.openLauncherChooser)Anomaly.openLauncherChooser()">Change Default Launcher</button>
-      <p style="font-size:0.75rem;color:#888;margin-top:8px;">You can always switch back to your previous launcher from here or from Android Settings &gt; Apps &gt; Default apps &gt; Home app.</p>
-    </div>
-    <div class="card" id="node-preview-card">
-      <div class="card-title" style="display:flex;align-items:center;gap:8px;">&#9889; Add Yourself as a Node</div>
-      <p style="font-size:0.85rem;line-height:1.5;color:var(--text-dim);">Intelligence shouldn't be locked behind a few big companies or massive data centers. Anomaly OS is an experimental project building a cooperatively owned network to test how everyday phones and computers can share spare computing power together. Sharing is completely optional, stays off until you turn it on, and you can pause or disconnect in one tap once the contribution system is operational.</p>
-      <div style="margin-top:12px;padding:10px;border:1px solid #444;border-radius:8px;background:rgba(255,255,255,0.03);">
-        <span style="font-size:0.75rem;color:#f0a040;font-weight:600;">&#9888; EXPERIMENTAL PREVIEW</span>
-        <p style="font-size:0.75rem;color:#888;margin-top:4px;">Hardware contribution is not yet operational. This preview shows what the feature will look like. No workloads are executed and no data leaves your device.</p>
-      </div>
-    </div>
-    <button class="btn btn-accent" id="btn-exit-app" style="background:#ff5555;width:100%;margin-top:12px;">Exit Anomaly01</button>
-  </div>
 
+    <button class="btn btn-danger" style="margin:8px;" onclick="if(window.Anomaly&&Anomaly.exitApp)Anomaly.exitApp()">Exit Anomaly</button>
+  </div>
 </div>
 
-<!-- Toast -->
-<div id="toast"></div>
+<!-- Bottom navigation -->
+<div class="bottom-nav" id="bottom-nav">
+  <div class="page-dot active" data-page="0"></div>
+  <div class="page-dot" data-page="1"></div>
+  <div class="page-dot" data-page="2"></div>
+</div>
 
-<!-- Scripts -->
 <script src="bridge.js"></script>
 <script src="app.js"></script>
 </body>
