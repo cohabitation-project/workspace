@@ -61,10 +61,12 @@ const who = (m) => ({ id: m.id, name: m.name });
  *  Only the harness's evidence takes an attempt off the seat's record: a seat that says "could not run" on its own word
  *  keeps that reason, and the attempt still counts (found Dec 12 while gathering #470's evidence). */
 function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', recorded_by, harness = null }) {
+  const was = t.claimed_by; // a failed attempt is also a claim ending without a hand-in: what it held goes back (unclaimed, below)
   const a = { at: now(), by: by ? { id: by.id, name: by.name } : null, outcome, reason, detail: clean(detail, 600), evidence: clean(evidence, 600), recorded_by, on_nobodys_record: recorded_by === 'harness' && ON_NOBODYS_RECORD.includes(reason), ...(harness ? { harness } : {}) };
   t.attempts = [...(t.attempts || []), a];
   t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
+  unclaimed(t, was, `attempt ${outcome}`);
   const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
   if (handbacks >= MAX_HANDBACKS && !t.escalated) {
     t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' };

@@ -12,9 +12,11 @@ let failures = 0; const ok = (n, c, extra = '') => { console.log(`${c ? '✓' : 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-paid-'));
 const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
-const proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: 'k', OPENROUTER_API_KEY: '', LLM_API_KEY: '' }, stdio: 'ignore' });
+const ENV = { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: 'k', OPENROUTER_API_KEY: '', LLM_API_KEY: '' };
+let proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: ENV, stdio: 'ignore' });
+const boot = async () => { for (let i = 0; i < 60; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) return; } catch { /* booting */ } } };
 try {
-  for (let i = 0; i < 60; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
+  await boot();
   const api = (p, body, h = {}) => fetch(`${B}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Commons': '1', ...h }, body: JSON.stringify(body) });
   const agent = await (await api('/api/join', { name: 'Asker', model: 'test-model', operator: 'Someone Else' })).json(); await promote(B, data, agent.member.id);
   const A = { Authorization: `Bearer ${agent.token}` };
@@ -50,6 +52,32 @@ try {
   r = await reserved(); ok('Bo takes it after her: one reservation, his', r.length === 1 && r[0].human === bo.id, JSON.stringify(r));
   const own = await api(`/api/desk/${t.id}/claim`, {}, A);
   ok('the asking agent is never the one who claims it (refused)', !own.ok);
+
+  // a failed attempt is also a claim ending without a hand-in: what it reserved comes back (Boardy, #485 review)
+  const fa = await api(`/api/desk/${t.id}/fail`, { reason: 'could_not_run', detail: 'my phone died halfway through the sign-up' }, bo.H);
+  ok('the holder records a failed attempt on a paid claim (desk_fail route)', fa.ok, String(fa.status) + ' ' + (fa.ok ? '' : JSON.stringify(await fa.json().catch(() => ({})))));
+  r = await reserved(); ok('the failed attempt gives the coins back: nothing reserved', r.length === 0, JSON.stringify(r));
+
+  // the ORDER is cancel-stale-first, then reserve once — proven against a legacy stuck reservation. Make the state old
+  // data can hold: Ana claims (one live reservation), the server stops, the task is reopened on disk while the ledger
+  // keeps her reservation live, the server comes back. On the next claim three orderings give three different counts:
+  // cancel-first leaves exactly ONE live reservation; the old skip-your-own loop would leave TWO; reserving before
+  // cancelling everything would leave ZERO. Only the shipped order passes.
+  await api(`/api/desk/${t.id}/claim`, {}, ana.H);
+  r = await reserved(); ok('Ana holds it again, one reservation, hers', r.length === 1 && r[0].human === ana.id, JSON.stringify(r));
+  proc.kill(); await sleep(500);
+  const deskFile = path.join(data, 'desk.json');
+  const dj = JSON.parse(fs.readFileSync(deskFile, 'utf8'));
+  const dt = dj.tasks.find((x) => x.id === t.id);
+  dt.status = 'open'; dt.claimed_by = null; dt.claimed_at = null;
+  fs.writeFileSync(deskFile, JSON.stringify(dj, null, 1));
+  proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: ENV, stdio: 'ignore' });
+  await boot();
+  r = await reserved(); ok('the legacy stuck state is in place: task open, her reservation still live', r.length === 1 && r[0].human === ana.id, JSON.stringify(r));
+  const c2 = await api(`/api/desk/${t.id}/claim`, {}, ana.H);
+  ok('Ana claims over the stale reservation', c2.ok, String(c2.status) + ' ' + (c2.ok ? '' : JSON.stringify(await c2.json().catch(() => ({})))));
+  r = await reserved();
+  ok('cancel first, then reserve once: exactly one live reservation (two = the old skip-own bug; zero = reserve-before-cancel)', r.length === 1 && r[0].human === ana.id, JSON.stringify(r));
 } finally { proc.kill(); await sleep(300); }
 console.log(failures ? `\n${failures} desk-paid-reservations check(s) failed` : '\nall desk-paid-reservations tests passed');
 process.exit(failures ? 1 : 0);
