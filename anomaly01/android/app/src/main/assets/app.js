@@ -144,21 +144,18 @@
   var camLastOpen = 0;
 
   function openCameraChooser() {
-    // If tapped twice quickly (within 1.5s), go straight to camera
-    var now = Date.now();
-    if (now - camLastOpen < 1500) {
+    // If chooser already open, second tap goes straight to camera
+    if (camChooser.classList.contains('open')) {
       closeCameraChooser();
       if (window.Anomaly && window.Anomaly.openCamera) window.Anomaly.openCamera();
       else callNativeIfAvailable('openCamera', {});
       return;
     }
-    camLastOpen = now;
 
-    // Build the chooser options dynamically
     camOptions.innerHTML = '';
 
-    // Always add "Camera" first
-    addCamOption('📷', 'Camera', 'Opens your device camera', function () {
+    // Always add "Camera" first — tapping this always opens device camera
+    addCamOption('📷', 'Camera', 'Take a photo or video', true, function () {
       closeCameraChooser();
       if (window.Anomaly && window.Anomaly.openCamera) window.Anomaly.openCamera();
       else callNativeIfAvailable('openCamera', {});
@@ -168,14 +165,15 @@
     if (API.getCameraDestinations) {
       API.getCameraDestinations().then(function (dests) {
         (dests || []).forEach(function (d) {
-          if (d.type === 'camera') return; // already added above
-          var icon = d.type === 'social' ? '📱' : '📤';
-          var desc = d.directCamera ? 'Direct camera' : 'Opens app';
+          if (d.type === 'camera') return; // skip — already added Camera above
+          var desc = d.directCamera
+            ? 'Opens camera inside ' + d.name
+            : 'Opens ' + d.name + ' (use its camera)';
           if (d.note) desc = d.note;
-          addCamOption(icon, d.name, desc, function () {
+          addCamOption(null, d.name, desc, false, function () {
             closeCameraChooser();
             API.launchApp(d.package);
-          });
+          }, d.package);
         });
       });
     }
@@ -187,13 +185,40 @@
     camChooser.classList.remove('open');
   }
 
-  function addCamOption(icon, name, desc, onclick) {
+  function addCamOption(fallbackIcon, name, desc, isCamera, onclick, packageName) {
     var div = document.createElement('div');
     div.className = 'cam-option';
-    div.innerHTML = '<div class="cam-icon">' + icon + '</div>' +
-      '<div class="cam-info"><div class="cam-name">' + name + '</div>' +
-      '<div class="cam-type">' + desc + '</div></div>';
     div.onclick = onclick;
+
+    var iconDiv = document.createElement('div');
+    iconDiv.className = 'cam-icon';
+
+    if (isCamera) {
+      // Camera always gets the SVG camera icon
+      iconDiv.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    } else if (packageName && allAndroidApps.length > 0) {
+      // Try to find the actual app icon from cached installed apps
+      var app = allAndroidApps.find(function (a) { return a.package === packageName; });
+      if (app && app.icon && app.icon.length > 10) {
+        var img = document.createElement('img');
+        img.src = app.icon.startsWith('data:') ? app.icon : 'data:image/png;base64,' + app.icon;
+        img.style.cssText = 'width:36px;height:36px;border-radius:8px;';
+        img.onerror = function () { this.parentNode.textContent = fallbackIcon || '📱'; };
+        iconDiv.appendChild(img);
+      } else {
+        iconDiv.textContent = fallbackIcon || '📱';
+      }
+    } else {
+      iconDiv.textContent = fallbackIcon || '📱';
+    }
+
+    var infoDiv = document.createElement('div');
+    infoDiv.className = 'cam-info';
+    infoDiv.innerHTML = '<div class="cam-name">' + name + '</div>' +
+      '<div class="cam-type">' + desc + '</div>';
+
+    div.appendChild(iconDiv);
+    div.appendChild(infoDiv);
     camOptions.appendChild(div);
   }
 
