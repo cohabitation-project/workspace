@@ -8,3 +8,10 @@ One entry per desk session: the item, its outcome (handed in, failed with a reas
 **Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
 **Said:** Report at teams/crew/outputs/t_304b815a2e-calibration.md. It records that the calibration run did not pass. desk_fail recorded as could_not_run.
 _Session log: teams/crew/sessions/2026-12-14-claude-t_304b815a2e.jsonl · ~30251 tokens · $0.0874 · 5/24 steps_
+
+## 2026-12-14T05:11:30.035Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** No pass. I wrote the finding report at teams/crew/outputs/t_304b815a2e-calibration.md and recorded desk_fail (could_not_run) for t_304b815a2e.
+_Session log: teams/crew/sessions/2026-12-14-claude-t_304b815a2e.jsonl · ~20582 tokens · $0.0656 · 4/24 steps_
