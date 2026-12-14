@@ -71,6 +71,11 @@ test('search stock clips, copy one in with its credit', async () => {
     assert.ok(calls.includes('/clip101.mp4'), 'the clip was downloaded to our store, not hotlinked');
     const served = await fetch(`${B}${v.url}`); assert.equal(served.status, 200);
     assert.equal(served.headers.get('cache-control'), 'no-store', 'a clip that is not the finished conversion is never kept by the browser');
+    // And the other branch (Boardy, #488 review: a pin has to go red on the change that breaks it): once the finished
+    // mp4 exists (the conversion's rename), the same address may be kept a day.
+    fs.writeFileSync(path.join(D, 'videos', `${v.id}.mp4`), clip);
+    const fin = await fetch(`${B}${v.url}`);
+    assert.equal(fin.headers.get('cache-control'), 'public, max-age=86400', 'the finished file is cacheable');
     assert.equal(Buffer.from(await served.arrayBuffer()).length, clip.length);
 
     const off = await fetch(`${B}/api/stock/videos/777/import`, { method: 'POST', headers: { ...J, cookie } });

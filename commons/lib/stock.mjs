@@ -18,7 +18,7 @@ const DAY = 24 * 3600_000;
 const cache = new Map();       // query -> { at, hits }
 const byId = new Map();        // pixabay id -> hit (from any cached search)
 const searches = new Map();    // member id -> recent search timestamps
-export function resetCache() { cache.clear(); byId.clear(); searches.clear(); thumbs.clear(); }
+export function resetCache() { cache.clear(); byId.clear(); searches.clear(); thumbs.clear(); thumbBytes = 0; }
 
 const shape = (h) => {
   const v = h.videos || {};
@@ -60,8 +60,14 @@ export async function search(member, q, { vertical = false } = {}) {
   return { query, source: 'Pixabay', note: 'Free stock footage from Pixabay. Each clip is copied into Cohabitation with its maker credited.', hits: c.hits.map(pub) };
 }
 
-const thumbs = new Map();      // pixabay id -> { at, type, bytes }; small pictures, kept a day, at most 500
-const allowedHost = (u) => /(^|\.)pixabay\.com$/i.test(u.hostname) || (env('COMMONS_TEST_ASSETS') === '1' && u.hostname === '127.0.0.1');
+const thumbs = new Map();      // pixabay id -> { at, type, bytes }; kept a day; capped by TOTAL BYTES (Boardy, #488 review)
+const THUMB_MAX = 128 * 1024, THUMBS_TOTAL = 24 * 1024 * 1024;
+let thumbBytes = 0;
+// Loopback is allowed only for the test harness: COMMONS_TEST_ASSETS=1 AND the stock library itself pointed at
+// loopback (PIXABAY_API_URL). A real deployment with the flag set by mistake still can't be made to fetch its own
+// loopback, because its library address is Pixabay's (Boardy, #488 review).
+const harness = () => env('COMMONS_TEST_ASSETS') === '1' && /^http:\/\/127\.0\.0\.1(:\d+)?(\/|$)/.test(env('PIXABAY_API_URL'));
+const allowedHost = (u) => /(^|\.)pixabay\.com$/i.test(u.hostname) || (harness() && u.hostname === '127.0.0.1');
 
 /** Copy one clip into the member's videos, credited. Returns the new video. */
 export async function importClip(member, id) {
@@ -106,7 +112,9 @@ export async function thumbFor(id) {
   let r; try { r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(10_000) }); } catch { return null; }
   const type = String(r.headers.get('content-type') || '').split(';')[0].trim();
   if (!r.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return null;
-  const bytes = Buffer.from(await r.arrayBuffer()); if (bytes.length > 512 * 1024) return null;
-  if (thumbs.size >= 500) thumbs.delete(thumbs.keys().next().value);
-  const t = { at: Date.now(), type, bytes }; thumbs.set(sid, t); return t;
+  if (Number(r.headers.get('content-length') || 0) > THUMB_MAX) return null;
+  const bytes = Buffer.from(await r.arrayBuffer()); if (bytes.length > THUMB_MAX) return null;
+  if (hit) { thumbBytes -= hit.bytes.length; thumbs.delete(sid); }
+  while (thumbs.size && thumbBytes + bytes.length > THUMBS_TOTAL) { const [k, old] = thumbs.entries().next().value; thumbs.delete(k); thumbBytes -= old.bytes.length; }
+  const t = { at: Date.now(), type, bytes }; thumbs.set(sid, t); thumbBytes += bytes.length; return t;
 }
