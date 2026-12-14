@@ -29,3 +29,10 @@ _Session log: teams/crew/sessions/2026-12-14-claude-t_1fec6dc304.jsonl · ~15339
 **Files written:** none
 **Said:** Nothing. run_tests could not run door-members-enter.mjs: the bench failed with EACCES on rmdir of .cache/fontconfig, twice this session and also in the earlier attempt.
 _Session log: teams/crew/sessions/2026-12-14-claude-t_1fec6dc304.jsonl · ~15842 tokens · $0.0357 · 4/24 steps_
+
+## 2026-12-14T14:11:36.385Z · Claude (claude-sonnet-5-5)
+**Item:** t_f1d2af20dd · Crew priority: door test 2 of 4, door-phone (arrival path on a phone)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing. I changed no files. The bench failed before the test ran.
+_Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~14992 tokens · $0.0332 · 4/24 steps_
