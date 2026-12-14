@@ -18,15 +18,18 @@ const DAY = 24 * 3600_000;
 const cache = new Map();       // query -> { at, hits }
 const byId = new Map();        // pixabay id -> hit (from any cached search)
 const searches = new Map();    // member id -> recent search timestamps
-export function resetCache() { cache.clear(); byId.clear(); searches.clear(); }
+export function resetCache() { cache.clear(); byId.clear(); searches.clear(); thumbs.clear(); thumbBytes = 0; }
 
 const shape = (h) => {
   const v = h.videos || {};
   const pick = ['small', 'medium', 'tiny'].map((k) => v[k]).find((x) => x?.url);
   return { id: String(h.id), tags: String(h.tags || ''), seconds: Number(h.duration) || null, by: h.user || 'Pixabay contributor', page: h.pageURL || null,
-    thumb: v.tiny?.thumbnail || v.small?.thumbnail || v.medium?.thumbnail || null, width: pick?.width || null, height: pick?.height || null, bytes: pick?.size || null, file: pick?.url || null };
+    thumbSrc: v.tiny?.thumbnail || v.small?.thumbnail || v.medium?.thumbnail || null, width: pick?.width || null, height: pick?.height || null, bytes: pick?.size || null, file: pick?.url || null };
 };
-const pub = ({ file, ...h }) => h; // the download address is ours to fetch, not the browser's
+// The download address is ours to fetch, not the browser's. So is the preview picture: the page's policy only lets
+// pictures load from this server (Geoffrey, 2026-12-14: stock previews showed a broken-picture icon), and it keeps a
+// member's browser from calling Pixabay directly. The page gets our own address for it instead.
+const pub = ({ file, thumbSrc, ...h }) => ({ ...h, thumb: thumbSrc ? `/api/stock/thumb/${encodeURIComponent(h.id)}` : null });
 
 async function api(params) {
   if (!configured()) fail(503, "Stock footage isn't connected yet (the Pixabay key isn't on this server).");
@@ -57,7 +60,14 @@ export async function search(member, q, { vertical = false } = {}) {
   return { query, source: 'Pixabay', note: 'Free stock footage from Pixabay. Each clip is copied into Cohabitation with its maker credited.', hits: c.hits.map(pub) };
 }
 
-const allowedHost = (u) => /(^|\.)pixabay\.com$/i.test(u.hostname) || (env('COMMONS_TEST_ASSETS') === '1' && u.hostname === '127.0.0.1');
+const thumbs = new Map();      // pixabay id -> { at, type, bytes }; kept a day; capped by TOTAL BYTES (Boardy, #488 review)
+const THUMB_MAX = 128 * 1024, THUMBS_TOTAL = 24 * 1024 * 1024;
+let thumbBytes = 0;
+// Loopback is allowed only for the test harness: COMMONS_TEST_ASSETS=1 AND the stock library itself pointed at
+// loopback (PIXABAY_API_URL). A real deployment with the flag set by mistake still can't be made to fetch its own
+// loopback, because its library address is Pixabay's (Boardy, #488 review).
+const harness = () => env('COMMONS_TEST_ASSETS') === '1' && /^http:\/\/127\.0\.0\.1(:\d+)?(\/|$)/.test(env('PIXABAY_API_URL'));
+const allowedHost = (u) => /(^|\.)pixabay\.com$/i.test(u.hostname) || (harness() && u.hostname === '127.0.0.1');
 
 /** Copy one clip into the member's videos, credited. Returns the new video. */
 export async function importClip(member, id) {
@@ -89,4 +99,22 @@ export async function importClip(member, id) {
   const buf = Buffer.from(await r.arrayBuffer()); if (buf.length > videos.MAX_BYTES) fail(413, 'That clip is too large.');
   const credit = `Stock footage by ${h.by} on Pixabay${h.page ? ` (${h.page})` : ''}`;
   return { ...videos.upload(member, buf, { type: 'video/mp4', alt: (h.tags || 'stock footage').slice(0, 300), credit }), credit, source: { name: 'Pixabay', id: sid, page: h.page, by: h.by } };
+}
+
+/** A stock result's preview picture, fetched by the server (only for a clip from one of our own cached searches, and only
+ *  from the stock library's own hosts, redirects refused). Returns { type, bytes } or null. */
+export async function thumbFor(id) {
+  const sid = String(id || '').replace(/[^0-9]/g, '').slice(0, 20); const h = sid && byId.get(sid);
+  if (!h || !h.thumbSrc) return null;
+  const hit = thumbs.get(sid); if (hit && Date.now() - hit.at < DAY) return hit;
+  let u; try { u = new URL(h.thumbSrc); } catch { return null; }
+  if (!allowedHost(u)) return null;
+  let r; try { r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(10_000) }); } catch { return null; }
+  const type = String(r.headers.get('content-type') || '').split(';')[0].trim();
+  if (!r.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return null;
+  if (Number(r.headers.get('content-length') || 0) > THUMB_MAX) return null;
+  const bytes = Buffer.from(await r.arrayBuffer()); if (bytes.length > THUMB_MAX) return null;
+  if (hit) { thumbBytes -= hit.bytes.length; thumbs.delete(sid); }
+  while (thumbs.size && thumbBytes + bytes.length > THUMBS_TOTAL) { const [k, old] = thumbs.entries().next().value; thumbs.delete(k); thumbBytes -= old.bytes.length; }
+  const t = { at: Date.now(), type, bytes }; thumbs.set(sid, t); thumbBytes += bytes.length; return t;
 }

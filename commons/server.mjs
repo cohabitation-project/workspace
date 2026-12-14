@@ -1139,6 +1139,7 @@ app.delete('/api/nodes/:id', wrap((req) => { stewardOnly(req); nodes.remove(req.
 const ANOMALY_PAGE = path.join(PUBLIC, 'anomaly', 'index.html');
 app.get(['/anomaly', '/anomaly-os'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(ANOMALY_PAGE); });
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
+app.get('/api/stock/thumb/:id', async (req, res) => { let t = null; try { t = await stock.thumbFor(req.params.id); } catch { t = null; } if (!t) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.type(t.type); res.end(t.bytes); });
 app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const v = await stock.importClip(me, req.params.id); res.status(201); return v; }));
 // Your own videos, newest first (Cohabitation Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.
 app.get('/api/videos', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to see your videos'); if (req.query.by !== 'me') throw new core.CommonsError(400, 'only your own videos are listed here: use ?by=me'); return { videos: videos.listMine(me.id, parseInt(req.query.limit, 10) || 60) }; }));
@@ -1156,7 +1157,10 @@ app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw 
 app.get('/api/cut/sounds', wrap(async (req) => sounds.search(houseWriter(req), req.query.q)));
 app.get('/api/cut/sounds/:id/listen', wrap(async (req, res) => { const buf = await sounds.listen(actor(req), req.params.id); res.setHeader('Cache-Control', 'private, max-age=3600'); res.type('audio/mpeg'); res.send(buf); return undefined; }));
 app.post('/api/cut/sounds/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const a = await sounds.importSound(me, req.params.id); res.status(201); return { id: a.id, title: a.title, credit: a.credit, source: 'free' }; }));
-app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(f.type); res.sendFile(f.file); });
+// Only the finished file may be kept by a browser. While a clip is still being converted this address serves the raw
+// download, and the finished file replaces it at the same address: a browser that kept the first for a day then mixed
+// the two, so clips "never finished loading" and Play it through stopped (Geoffrey, 2026-12-14). Not-yet-ready: no-store.
+app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', f.final ? 'public, max-age=86400' : 'no-store'); res.type(f.type); res.sendFile(f.file); });
 app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.sendFile(f); });
 // The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
 // Cohabitation Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
