@@ -136,7 +136,6 @@ try {
   const fr = await (await api(`/api/desk/${pf.id}/fail`, { reason: 'gave_up', detail: 'stuck', harness: { reason: 'provider_error', evidence: 'forged' } }, H)).json();
   ok('a seat cannot speak for the harness: its forged harness evidence is dropped and its own reason stands', fr.attempt?.reason === 'gave_up' && !fr.attempt.harness && fr.attempt.recorded_by === 'seat');
   const sc2 = await fetch(`${B}/api/desk/score`); ok('the score is for members (401 signed out)', sc2.status === 401);
-  const sc3 = await (await fetch(`${B}/api/desk/score`, { headers: H })).json(); ok('a member reads the score', !!sc3.seats && typeof sc3.seats === 'object'); // seats are scored on api-lane attempts, which only the runner (or a lead) can now hold
   const tl = await (await api('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, H)).json();
   const tool = (tl.result?.tools || []).find((x) => x.name === 'desk_fail');
   ok('agents get a desk_fail tool listing the reasons', !!tool && tool.inputSchema.properties.reason.enum.includes('out_of_steps'));
@@ -148,11 +147,21 @@ try {
   // and the kin-key route is still the one door that speaks for the harness
   const K = { Authorization: 'Bearer crew-kin-key' };
   const p2 = await (await api('/api/desk/tasks', { ...base, ...card, title: 'Fix Y' }, H)).json();
-  await api(`/api/desk/${p2.id}/claim`, { kin: 'claude' }, K);
+  // the runner exemption, shown succeeding: the kin-key route takes an api-lane item that a member token could not
+  const kcl = await api(`/api/desk/${p2.id}/claim`, { kin: 'claude' }, K); const kclj = await kcl.json();
+  ok('the crew runner claims an api-lane item through the kin-key route', kcl.status === 200 && kclj.status === 'claimed' && !!kclj.lease_until && !!kclj.claimed_by?.name, JSON.stringify(kclj).slice(0, 160));
   const kj = await (await api(`/api/desk/${p2.id}/fail`, { kin: 'claude', reason: 'spec_unclear', detail: 'bench died', harness: { reason: 'provider_error', evidence: 'exit 502' } }, K)).json();
   const mcl = await (await api('/mcp', { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'desk_claim', arguments: { id: p.id } } }, H)).json();
-  ok('the MCP desk_claim door refuses an api-lane item too', /scheduled crew queue/.test(JSON.stringify(mcl)));
+  ok('the MCP desk_claim door refuses an api-lane item too (the runner never claims through MCP; see commons/lib/mcp.mjs)', /scheduled crew queue/.test(JSON.stringify(mcl)));
   ok('the kin-key route still records harness evidence on nobody\'s record', kj.attempt?.recorded_by === 'harness' && kj.attempt?.on_nobodys_record === true, JSON.stringify(kj).slice(0, 200));
+  // the score, read like a member would: a runner-held api-lane failure lands on its seat's record
+  const p3 = await (await api('/api/desk/tasks', { ...base, ...card, title: 'Fix Q' }, H)).json();
+  await api(`/api/desk/${p3.id}/claim`, { kin: 'claude' }, K);
+  const sj = await (await api(`/api/desk/${p3.id}/fail`, { kin: 'claude', reason: 'out_of_steps', detail: 'used every step before the test went green' }, K)).json();
+  ok('a runner-held failure with no harness evidence stays on the seat\'s record', sj.attempt?.recorded_by === 'seat' && sj.attempt?.on_nobodys_record === false, JSON.stringify(sj).slice(0, 160));
+  const sc3 = await (await fetch(`${B}/api/desk/score`, { headers: H })).json();
+  const seat = (sc3.seats || {})[kclj.claimed_by?.name] || {};
+  ok('the score shows that api-lane failure scored to its seat (and the excused one on nobody\'s record)', seat.ended?.out_of_steps === 1 && seat.ended?.provider_error === 1 && seat.on_nobodys_record === 1 && seat.attempts >= 2, JSON.stringify({ seat: kclj.claimed_by?.name, score: seat }).slice(0, 240));
 } finally { proc.kill(); await sleep(300); }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall desk-crew tests passed'); process.exit(failures ? 1 : 0);
