@@ -11,10 +11,11 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #0a0a0e;
   color: #e8e8ec;
-  min-height: 100vh;
-  overflow: hidden;
+  height: 100vh;
   user-select: none;
   -webkit-user-select: none;
+  overflow: hidden;
+  margin: 0;
 }
 :root {
   --accent: #6c8cff;
@@ -32,12 +33,13 @@ body {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Page container with horizontal swipe ─────────────────── */
+/* ── Page container — transform-based with JS touch control ── */
 .pages {
   display: flex;
-  width: 300vw; /* 3 pages */
+  width: 300vw;
   height: 100vh;
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+  transition: transform 0.3s ease-out;
 }
 .page {
   width: 100vw;
@@ -45,6 +47,7 @@ body {
   flex-shrink: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 0 16px;
   padding-top: calc(var(--safe-top) + 8px);
   padding-bottom: calc(var(--safe-bottom) + 80px);
