@@ -22,24 +22,41 @@
     });
   }
 
+  var touchStartY = 0;
+  var locked = null; // 'h' for horizontal, 'v' for vertical
+
   document.addEventListener('touchstart', function (e) {
     touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
     touchDelta = 0;
     swiping = true;
+    locked = null;
   }, { passive: true });
 
   document.addEventListener('touchmove', function (e) {
     if (!swiping) return;
-    touchDelta = e.touches[0].clientX - touchStartX;
-  }, { passive: true });
+    var dx = e.touches[0].clientX - touchStartX;
+    var dy = e.touches[0].clientY - touchStartY;
+
+    // Lock direction after 10px of movement
+    if (!locked && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      locked = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+    }
+
+    if (locked === 'h') {
+      touchDelta = dx;
+      e.preventDefault(); // prevent vertical scroll during horizontal swipe
+    }
+  }, { passive: false });
 
   document.addEventListener('touchend', function () {
     if (!swiping) return;
     swiping = false;
-    if (Math.abs(touchDelta) > 60) {
+    if (locked === 'h' && Math.abs(touchDelta) > 50) {
       if (touchDelta < 0) goToPage(currentPage + 1);
       else goToPage(currentPage - 1);
     }
+    locked = null;
   });
 
   $$('.page-dot').forEach(function (dot) {
@@ -71,56 +88,113 @@
     });
   });
 
-  // ── Search execution ───────────────────────────────────────
+  // ── Application registry ────────────────────────────────────
+  // Reusable registry — new apps added here without redesigning the launcher
+  var APP_REGISTRY = [
+    { id: 'feed',      name: 'Feed',      icon: '📰', url: 'https://cohabi.org/feed' },
+    { id: 'market',    name: 'Market',    icon: '🛒', url: 'https://cohabi.org/market' },
+    { id: 'commons',   name: 'Commons',   icon: '🌐', url: 'https://cohabi.org/room/general' },
+    { id: 'messenger', name: 'Messages',  icon: '💬', url: 'https://cohabi.org/inbox' },
+    { id: 'desk',      name: 'Desk',      icon: '📋', url: 'https://cohabi.org/desk' },
+    { id: '0ural1',    name: '0ural1',    icon: '🎵', url: 'https://cohabi.org/0ural1' },
+    { id: 'cobox',     name: 'CoBox',     icon: '📦', url: null, note: 'Route not verified' },
+  ];
+
+  function openExternal(url) {
+    // External content MUST open in system browser, isolated from launcher bridge
+    if (!url) return;
+    if (API.isNative) {
+      // Use native bridge to launch via ACTION_VIEW
+      if (window.Anomaly && window.Anomaly.openUrl) {
+        window.Anomaly.openUrl(url);
+      } else {
+        // WebMessage channel path
+        callNativeIfAvailable('openUrl', { url: url });
+      }
+    } else {
+      window.open(url);
+    }
+  }
+
+  function callNativeIfAvailable(method, args) {
+    if (typeof AnomalyAPI !== 'undefined' && AnomalyAPI[method]) {
+      return AnomalyAPI[method](args);
+    }
+  }
+
+  // ── Search routing ─────────────────────────────────────────
   var searchInput = $('#search-input');
+
+  function executeSearch(query) {
+    if (!query) return;
+    switch (currentScope) {
+      case 'www':
+        openExternal('https://www.google.com/search?q=' + encodeURIComponent(query));
+        break;
+      case 'network':
+        // Anomaly Network = search Cohabi
+        openExternal('https://cohabi.org/search?q=' + encodeURIComponent(query));
+        break;
+      case 'local':
+        // Local scope — no municipal data yet, honest messaging
+        openExternal('https://cohabi.org/search?q=' + encodeURIComponent(query) + '&scope=local');
+        break;
+    }
+    searchInput.value = '';
+  }
+
   searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      var q = searchInput.value.trim();
-      if (!q) return;
-      if (currentScope === 'www') {
-        // Web search via native browser
-        var url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
-        if (API.isNative && window.Anomaly && window.Anomaly.launchApp) {
-          // Open in default browser via intent
-          // For now, we'll handle this via the bridge
-        }
-        window.open(url);
-      }
-      // Local and Network scopes: placeholder for now
-      searchInput.value = '';
+      executeSearch(searchInput.value.trim());
     }
   });
 
-  // ── Camera ─────────────────────────────────────────────────
+  // ── Camera chooser ─────────────────────────────────────────
   $('#btn-camera').addEventListener('click', function () {
-    if (API.isNative && window.Anomaly && window.Anomaly.launchApp) {
-      // Try to open the default camera
-      window.Anomaly.launchApp('com.android.camera2');
+    if (API.isNative) {
+      if (window.Anomaly && window.Anomaly.openCamera) {
+        window.Anomaly.openCamera();
+      } else {
+        callNativeIfAvailable('openCamera', {});
+      }
     }
   });
 
-  // ── Voice ──────────────────────────────────────────────────
+  // ── Voice input (opt-in with manual fallback) ──────────────
   $('#btn-voice').addEventListener('click', function () {
-    // Android speech recognition would go here
-    searchInput.focus();
-    searchInput.placeholder = 'Listening... (voice input coming soon)';
-    setTimeout(function () { searchInput.placeholder = 'Search...'; }, 2000);
+    if (API.isNative) {
+      if (window.Anomaly && window.Anomaly.startVoiceInput) {
+        window.Anomaly.startVoiceInput();
+      } else {
+        callNativeIfAvailable('startVoiceInput', {});
+      }
+    } else {
+      searchInput.focus();
+      searchInput.placeholder = 'Voice requires the native app';
+      setTimeout(function () { searchInput.placeholder = 'Search...'; }, 2000);
+    }
   });
+
+  // Voice result callback from native
+  window.onVoiceResult = function (text) {
+    searchInput.value = text;
+    searchInput.focus();
+    // Don't auto-execute — let user review and confirm
+  };
 
   // ── Quick links ────────────────────────────────────────────
   $$('.quick-link').forEach(function (link) {
     link.addEventListener('click', function () {
       var action = link.dataset.action;
-      // These will open Cohabi web pages in the browser
-      var urls = {
-        feed: 'https://cohabi.org/feed',
-        market: 'https://cohabi.org/market',
-        commons: 'https://cohabi.org/room/general',
-        messenger: 'https://cohabi.org/inbox',
-      };
-      if (urls[action]) {
-        window.open(urls[action]);
+      var app = APP_REGISTRY.find(function (a) { return a.id === action; });
+      if (app && app.url) {
+        openExternal(app.url);
+      } else if (app && app.note) {
+        // Show unavailability honestly
+        searchInput.value = '';
+        searchInput.placeholder = app.name + ': ' + app.note;
+        setTimeout(function () { searchInput.placeholder = 'Search...'; }, 3000);
       }
     });
   });

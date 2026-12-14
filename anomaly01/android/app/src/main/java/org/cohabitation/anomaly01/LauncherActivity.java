@@ -329,6 +329,26 @@ public class LauncherActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        // Handle voice recognition result
+        if (requestCode == 42 && resultCode == RESULT_OK && data != null) {
+            java.util.ArrayList<String> results = data.getStringArrayListExtra(
+                    android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (results != null && !results.isEmpty()) {
+                String text = results.get(0);
+                // Send the recognized text to the WebView search bar
+                if (webView != null) {
+                    String escaped = text.replace("'", "\\'").replace("\"", "\\\"");
+                    webView.evaluateJavascript(
+                            "if(typeof onVoiceResult==='function') onVoiceResult('" + escaped + "');",
+                            null);
+                }
+            }
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (webView != null) {

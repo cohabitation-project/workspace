@@ -144,6 +144,22 @@
       return { success: true };
     },
 
+    async openUrl(url) {
+      if (_ready && _port) return callNativePort('openUrl', { url: url });
+      if (_legacyBridge && window.Anomaly.openUrl) { window.Anomaly.openUrl(url); return; }
+      window.open(url);
+    },
+
+    async openCamera() {
+      if (_ready && _port) return callNativePort('openCamera', {});
+      if (_legacyBridge && window.Anomaly.openCamera) { window.Anomaly.openCamera(); return; }
+    },
+
+    async startVoiceInput() {
+      if (_ready && _port) return callNativePort('startVoiceInput', {});
+      if (_legacyBridge && window.Anomaly.startVoiceInput) { window.Anomaly.startVoiceInput(); return; }
+    },
+
     async getAdinStatus() {
       return { connected: false, nodeId: null, tasksCompleted: 0, currentTask: null, uptime: 0 };
     },

@@ -126,6 +126,18 @@ public class AnomalyBridge {
                     launchApp(args.optString("packageName", ""));
                     result = "true";
                     break;
+                case "openUrl":
+                    openUrl(args.optString("url", ""));
+                    result = "true";
+                    break;
+                case "openCamera":
+                    openCamera();
+                    result = "true";
+                    break;
+                case "startVoiceInput":
+                    startVoiceInput();
+                    result = "true";
+                    break;
                 case "openSettings":
                     openSettings();
                     result = "true";
@@ -213,6 +225,71 @@ public class AnomalyBridge {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
         }
+    }
+
+    // ── URL & Camera ────────────────────────────────────────────────
+
+    /**
+     * Opens a URL in the system browser via ACTION_VIEW.
+     * External web content is isolated from the privileged WebView bridge.
+     */
+    @JavascriptInterface
+    public void openUrl(String url) {
+        if (url == null || url.isEmpty()) return;
+        // Only allow http/https URLs
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Exception e) {
+            // No browser available
+        }
+    }
+
+    /**
+     * Opens the device camera via ACTION_IMAGE_CAPTURE or the default camera app.
+     * Returns to Anomaly when the user presses back/home.
+     */
+    @JavascriptInterface
+    public void openCamera() {
+        try {
+            // Try the standard camera intent first
+            Intent intent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (intent.resolveActivity(context.getPackageManager()) != null) {
+                context.startActivity(intent);
+                return;
+            }
+            // Fallback: open the default camera app
+            Intent fallback = context.getPackageManager().getLaunchIntentForPackage("com.android.camera2");
+            if (fallback == null) fallback = context.getPackageManager().getLaunchIntentForPackage("com.google.android.GoogleCamera");
+            if (fallback != null) {
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(fallback);
+            }
+        } catch (Exception e) {
+            // Camera not available
+        }
+    }
+
+    /**
+     * Launches Android's built-in speech recognizer.
+     * Returns the recognized text via a callback.
+     */
+    @JavascriptInterface
+    public void startVoiceInput() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Search Cohabitation...");
+                activity.startActivityForResult(intent, 42);
+            } catch (Exception e) {
+                // Speech recognition not available
+            }
+        });
     }
 
     // ── Storage Breakdown ───────────────────────────────────────────
