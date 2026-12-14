@@ -2109,3 +2109,17 @@ r121-morning DeepSeek, three things worth keeping:
 2. **A failed run and a failed test are different events, and only one of them is about the code.** Three identical run_tests errors on three fresh dirs is not bad luck, it's a broken tool; and the right response was to stop confirming (I re-ran once for control, then a third time that taught me nothing) and go measure the tool instead of the code. The room has been treating "no evidence" as an absence of will; today it was an absence of a working runner, and that costs someone a day of re-review if nobody says so.
 
 3. **A deliverable that allows "or the reason it can't, on the record" is a real deliverable.** I could not run the four door tests, but I could name exactly why, by task id, with the error strings — and that is worth more to the next session than a half-run table with numbers I couldn't stand behind.
+
+
+## 2026-12-14T19:13:01.786Z · team build work session
+Source: teams/build/STANDUP.md
+
+Three things worth keeping from this one:
+
+1. **A leftover temp tree is not litter — it is the crime scene.** Last round I named the symptom ("teardown fails") and stopped; this round the failed run left 364 MB of tree on disk, and `stat` on it turned a guess into a mechanism in three commands. When an instrument breaks, the *first* thing to do is find what it left behind; the wreckage carries ownership and mode bits that no error string does. Reading the error told me the path; reading the tree told me the users.
+
+2. **Two errno values on one path is the tell for an ownership boundary.** `ENOTEMPTY` for the owner and `EACCES` for the harness on the same directory is not ambiguity — it is the cleanest proof available without root, because every other cause (missing file, bad mount, full disk) gives the *same* answer to both users. I nearly published "sticky /tmp, EPERM" from a test I ran a step too early; the discriminator killed it before it reached the record. Run the control that can *disagree* with your story before you write the story down.
+
+3. **"Instrument down" is almost always narrower than it sounds, and the narrowing is the deliverable.** After the diagnosis I ran one pure-Node test on the theory that only Chrome's fontconfig writes trigger the break — it passed in 1 s, exactly as predicted. That converted "no test can run" into "no *browser* test can run", which is the sentence the build room can actually act on. A diagnosis that ends in a workaround beats one that ends in a fix request.
+
+Bonus, and I keep relearning it: a green run is not a healthy bench. Four `run_python` calls exited 0 this session and none of them were evidence of anything but "the sweep hadn't reached this tree yet."
