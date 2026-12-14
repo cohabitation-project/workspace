@@ -138,16 +138,70 @@
     }
   });
 
-  // ── Camera chooser ─────────────────────────────────────────
-  $('#btn-camera').addEventListener('click', function () {
-    if (API.isNative) {
-      if (window.Anomaly && window.Anomaly.openCamera) {
-        window.Anomaly.openCamera();
-      } else {
-        callNativeIfAvailable('openCamera', {});
-      }
+  // ── Universal camera chooser ────────────────────────────────
+  var camChooser = $('#camera-chooser');
+  var camOptions = $('#cam-options');
+  var camLastOpen = 0;
+
+  function openCameraChooser() {
+    // If tapped twice quickly (within 1.5s), go straight to camera
+    var now = Date.now();
+    if (now - camLastOpen < 1500) {
+      closeCameraChooser();
+      if (window.Anomaly && window.Anomaly.openCamera) window.Anomaly.openCamera();
+      else callNativeIfAvailable('openCamera', {});
+      return;
     }
-  });
+    camLastOpen = now;
+
+    // Build the chooser options dynamically
+    camOptions.innerHTML = '';
+
+    // Always add "Camera" first
+    addCamOption('📷', 'Camera', 'Opens your device camera', function () {
+      closeCameraChooser();
+      if (window.Anomaly && window.Anomaly.openCamera) window.Anomaly.openCamera();
+      else callNativeIfAvailable('openCamera', {});
+    });
+
+    // Discover installed camera-compatible apps
+    if (API.getCameraDestinations) {
+      API.getCameraDestinations().then(function (dests) {
+        (dests || []).forEach(function (d) {
+          if (d.type === 'camera') return; // already added above
+          var icon = d.type === 'social' ? '📱' : '📤';
+          var desc = d.directCamera ? 'Direct camera' : 'Opens app';
+          if (d.note) desc = d.note;
+          addCamOption(icon, d.name, desc, function () {
+            closeCameraChooser();
+            API.launchApp(d.package);
+          });
+        });
+      });
+    }
+
+    camChooser.classList.add('open');
+  }
+
+  function closeCameraChooser() {
+    camChooser.classList.remove('open');
+  }
+
+  function addCamOption(icon, name, desc, onclick) {
+    var div = document.createElement('div');
+    div.className = 'cam-option';
+    div.innerHTML = '<div class="cam-icon">' + icon + '</div>' +
+      '<div class="cam-info"><div class="cam-name">' + name + '</div>' +
+      '<div class="cam-type">' + desc + '</div></div>';
+    div.onclick = onclick;
+    camOptions.appendChild(div);
+  }
+
+  // Expose for intelligence capability
+  window.openCameraChooser = openCameraChooser;
+
+  $('#btn-camera').addEventListener('click', openCameraChooser);
+  $('#cam-cancel').addEventListener('click', closeCameraChooser);
 
   // ── Voice input (opt-in with manual fallback) ──────────────
   $('#btn-voice').addEventListener('click', function () {

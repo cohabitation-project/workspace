@@ -134,6 +134,9 @@ public class AnomalyBridge {
                     openCamera();
                     result = "true";
                     break;
+                case "getCameraDestinations":
+                    result = getCameraDestinations();
+                    break;
                 case "getDetailedAppList":
                     result = getDetailedAppList();
                     break;
@@ -338,29 +341,82 @@ public class AnomalyBridge {
     }
 
     /**
-     * Opens the device camera via ACTION_IMAGE_CAPTURE or the default camera app.
-     * Returns to Anomaly when the user presses back/home.
+     * Opens the device camera via ACTION_IMAGE_CAPTURE.
      */
     @JavascriptInterface
     public void openCamera() {
         try {
-            // Try the standard camera intent first
             Intent intent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (intent.resolveActivity(context.getPackageManager()) != null) {
                 context.startActivity(intent);
                 return;
             }
-            // Fallback: open the default camera app
             Intent fallback = context.getPackageManager().getLaunchIntentForPackage("com.android.camera2");
             if (fallback == null) fallback = context.getPackageManager().getLaunchIntentForPackage("com.google.android.GoogleCamera");
             if (fallback != null) {
                 fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(fallback);
             }
-        } catch (Exception e) {
-            // Camera not available
+        } catch (Exception e) {}
+    }
+
+    /**
+     * Returns a JSON array of camera-compatible destinations.
+     * Each entry has: package, name, type (camera/social/app), supportsDirectCamera.
+     */
+    @JavascriptInterface
+    public String getCameraDestinations() {
+        JSONArray arr = new JSONArray();
+        PackageManager pm = context.getPackageManager();
+
+        // 1. Regular camera (always first)
+        Intent cameraIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        java.util.List<android.content.pm.ResolveInfo> cameras = pm.queryIntentActivities(cameraIntent, 0);
+        for (android.content.pm.ResolveInfo ri : cameras) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("package", ri.activityInfo.packageName);
+                obj.put("name", ri.loadLabel(pm).toString());
+                obj.put("type", "camera");
+                obj.put("directCamera", true);
+                arr.put(obj);
+            } catch (JSONException e) {}
         }
+
+        // 2. Known social media apps with camera features
+        String[][] socialApps = {
+            {"com.instagram.android", "Instagram", "social"},
+            {"com.zhiliaoapp.musically", "TikTok", "social"},
+            {"com.facebook.katana", "Facebook", "social"},
+            {"com.snapchat.android", "Snapchat", "social"},
+            {"com.twitter.android", "X (Twitter)", "social"},
+        };
+        for (String[] app : socialApps) {
+            if (isPackageInstalled(app[0])) {
+                try {
+                    JSONObject obj = new JSONObject();
+                    obj.put("package", app[0]);
+                    obj.put("name", app[1]);
+                    obj.put("type", app[2]);
+                    obj.put("directCamera", false);
+                    arr.put(obj);
+                } catch (JSONException e) {}
+            }
+        }
+
+        // 3. Cohabitation (if we have camera integration)
+        try {
+            JSONObject cohabi = new JSONObject();
+            cohabi.put("package", "org.cohabitation.anomaly01");
+            cohabi.put("name", "Cohabitation");
+            cohabi.put("type", "app");
+            cohabi.put("directCamera", false);
+            cohabi.put("note", "Share to Feed or Market");
+            arr.put(cohabi);
+        } catch (JSONException e) {}
+
+        return arr.toString();
     }
 
     /**

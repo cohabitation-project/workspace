@@ -164,6 +164,15 @@
       if (_legacyBridge && window.Anomaly.openAppSettings) { window.Anomaly.openAppSettings(packageName); return; }
     },
 
+    async getCameraDestinations() {
+      if (_ready && _port) return callNativePort('getCameraDestinations', {});
+      if (_legacyBridge && window.Anomaly.getCameraDestinations) {
+        try { return JSON.parse(window.Anomaly.getCameraDestinations()); }
+        catch (e) { return []; }
+      }
+      return [];
+    },
+
     async openCamera() {
       if (_ready && _port) return callNativePort('openCamera', {});
       if (_legacyBridge && window.Anomaly.openCamera) { window.Anomaly.openCamera(); return; }
