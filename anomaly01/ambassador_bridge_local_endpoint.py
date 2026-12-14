@@ -1036,7 +1036,12 @@ def main():
             log(event="own_turn_rate_limited", kind=kind)
             return
         try:
-            r = think(prompt, "Your room", "\n".join(seen[-HEAR_N:]) if HEAR else "", token, f"{kind}-{int(now)}")
+            # Acquire inference lock — serializes with /local/ask and Commons mentions
+            _inference_lock.acquire(timeout=60)
+            try:
+                r = think(prompt, "Your room", "\n".join(seen[-HEAR_N:]) if HEAR else "", token, f"{kind}-{int(now)}")
+            finally:
+                _inference_lock.release()
         except Exception as e:
             log(event="own_turn_error", kind=kind, error=str(e))
             return
