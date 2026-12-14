@@ -142,8 +142,8 @@ body {
   font-size: 1.5rem;
   font-weight: 300;
   letter-spacing: 2px;
-  color: var(--text);
-  opacity: 0.9;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
 }
 .search-container {
   position: relative;
@@ -197,13 +197,15 @@ body {
 .scope-pill {
   padding: 6px 16px;
   border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: transparent;
-  color: var(--text-dim);
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(10,10,20,0.4);
+  color: rgba(255,255,255,0.8);
   font-size: 0.8rem;
   font-weight: 400;
   cursor: pointer;
   transition: all 0.2s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .scope-pill.active {
   background: var(--accent);

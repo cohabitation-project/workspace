@@ -43,61 +43,9 @@
   goToPage = function (n) { _origGoToPage(n); window.currentPage = currentPage; };
   window.goToPage = goToPage;
 
-  // Use pointer events (supported in Android WebView, dispatched by ADB input)
-  var ptrDown = false;
-  var ptrStartX = 0;
-  var ptrStartY = 0;
-  var ptrDelta = 0;
-  var ptrDir = null;
-
-  pages.addEventListener('pointerdown', function (e) {
-    ptrDown = true;
-    ptrStartX = e.clientX;
-    ptrStartY = e.clientY;
-    ptrDelta = 0;
-    ptrDir = null;
-    pages.style.transition = 'none';
-  });
-
-  pages.addEventListener('pointermove', function (e) {
-    if (!ptrDown) return;
-    var dx = e.clientX - ptrStartX;
-    var dy = e.clientY - ptrStartY;
-
-    if (!ptrDir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-      ptrDir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
-    }
-
-    if (ptrDir === 'h') {
-      ptrDelta = dx;
-      e.preventDefault();
-      // Live drag feedback
-      var base = -currentPage * window.innerWidth;
-      pages.style.transform = 'translateX(' + (base + ptrDelta) + 'px)';
-    }
-  });
-
-  pages.addEventListener('pointerup', function () {
-    if (!ptrDown) return;
-    ptrDown = false;
-    pages.style.transition = 'transform 0.3s ease-out';
-
-    if (ptrDir === 'h' && Math.abs(ptrDelta) > 50) {
-      if (ptrDelta < 0 && currentPage < totalPages - 1) goToPage(currentPage + 1);
-      else if (ptrDelta > 0 && currentPage > 0) goToPage(currentPage - 1);
-      else goToPage(currentPage); // snap back
-    } else {
-      goToPage(currentPage); // snap back
-    }
-    ptrDir = null;
-  });
-
-  pages.addEventListener('pointercancel', function () {
-    ptrDown = false;
-    pages.style.transition = 'transform 0.3s ease-out';
-    goToPage(currentPage);
-    ptrDir = null;
-  });
+  // Page navigation is handled by native Java dispatchTouchEvent in
+  // LauncherActivity.java — it calls goToPage() via evaluateJavascript.
+  // No JS gesture handler here to avoid duplicate page advances.
 
   $$('.page-dot').forEach(function (dot) {
     dot.addEventListener('click', function () {
