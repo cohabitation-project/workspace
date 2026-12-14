@@ -365,10 +365,11 @@ public class LauncherActivity extends Activity {
                             "if(typeof openDrawer==='function'&&window.currentPage===0&&!window._drawerOpen)" +
                             " openDrawer();", null);
                 }
-                // Vertical swipe down: close drawer ONLY when drawer is open
+                // Vertical swipe down: close drawer ONLY when at scroll top
                 else if (dy > 180 && Math.abs(dy) > Math.abs(dx) * 2f) {
                     webView.evaluateJavascript(
-                            "if(typeof closeDrawer==='function'&&window._drawerOpen)" +
+                            "if(typeof closeDrawer==='function'&&window._drawerOpen" +
+                            "&&document.getElementById('android-drawer').scrollTop<10)" +
                             " closeDrawer();", null);
                 }
                 break;

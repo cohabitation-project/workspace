@@ -4,103 +4,222 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.view.View;
+import android.view.animation.AlphaAnimation;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
 /**
- * First-launch onboarding experience. Lets the user choose their integration
- * level before entering the launcher.
+ * First-launch experience with splash screen and two independent choices:
+ * 1. Use Anomaly as a regular app or the default home environment
+ * 2. Optionally participate as a network node (off by default)
  *
- * Integration levels:
- * 1. Companion     — Anomaly01 runs as a regular app (no launcher, no special permissions)
- * 2. Integrated    — Offers to set Anomaly01 as the default home launcher
- * 3. Expanded      — Requests storage permission, offers ADIN network participation
- *
- * The user can change their level later from the settings panel in the launcher UI.
- *
- * The selected level is saved as a preference only. No permissions are requested
- * during onboarding — they will be requested individually when each feature is
- * actually used.
- *
- * If onboarding is already complete, this activity immediately forwards to
- * {@link LauncherActivity}.
+ * Node participation cannot activate an unfinished contribution system.
  */
 public class OnboardingActivity extends Activity {
 
     private static final String PREFS_NAME = "anomaly01_prefs";
     private static final String KEY_ONBOARDING_COMPLETE = "onboarding_complete";
-    private static final String KEY_INTEGRATION_LEVEL = "integration_level";
+    private static final String KEY_USE_AS_HOME = "use_as_home";
+    private static final String KEY_NODE_PARTICIPANT = "node_participant";
+
+    private View splashView;
+    private View choicesView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Skip onboarding if already completed
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         if (prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)) {
             launchMain();
             return;
         }
 
-        // No immersive mode — the user needs to see the status bar, clock,
-        // battery indicator, and have access to Back/Home/Recent buttons.
+        // Build the layout programmatically (no XML dependency on specific views)
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0A0A0E);
+        root.setGravity(android.view.Gravity.CENTER);
 
-        setContentView(R.layout.activity_onboarding);
+        // ── Splash screen ──
+        splashView = buildSplash(root);
+        root.addView(splashView);
 
-        // Wire up the continue button
-        Button btnContinue = findViewById(R.id.btn_continue);
-        RadioGroup levelGroup = findViewById(R.id.radio_level);
-        TextView summaryText = findViewById(R.id.text_level_summary);
+        // ── Choices (hidden initially) ──
+        choicesView = buildChoices(root, prefs);
+        choicesView.setVisibility(View.GONE);
+        root.addView(choicesView);
 
-        // Show level summary when selection changes
-        levelGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            if (summaryText != null) {
-                if (checkedId == R.id.radio_companion) {
-                    summaryText.setText(
-                        "Companion mode: Anomaly01 runs as a regular app.\n\n" +
-                        "Permissions will be requested individually when you use " +
-                        "each feature, not now.");
-                } else if (checkedId == R.id.radio_integrated) {
-                    summaryText.setText(
-                        "Integrated mode: Anomaly01 can be set as your home screen.\n\n" +
-                        "Permissions will be requested individually when you use " +
-                        "each feature, not now.");
-                } else if (checkedId == R.id.radio_expanded) {
-                    summaryText.setText(
-                        "Expanded mode: Enables storage management and ADIN options " +
-                        "in the UI.\n\n" +
-                        "Permissions will be requested individually when you use " +
-                        "each feature, not now.");
-                }
-            }
+        setContentView(root);
+
+        // Fade splash → choices after 2.5 seconds
+        new Handler().postDelayed(() -> {
+            AlphaAnimation fadeOut = new AlphaAnimation(1f, 0f);
+            fadeOut.setDuration(600);
+            fadeOut.setFillAfter(true);
+            splashView.startAnimation(fadeOut);
+
+            new Handler().postDelayed(() -> {
+                splashView.setVisibility(View.GONE);
+                choicesView.setVisibility(View.VISIBLE);
+                AlphaAnimation fadeIn = new AlphaAnimation(0f, 1f);
+                fadeIn.setDuration(600);
+                choicesView.startAnimation(fadeIn);
+            }, 600);
+        }, 2500);
+    }
+
+    private View buildSplash(LinearLayout parent) {
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(android.view.Gravity.CENTER);
+        splash.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.MATCH_PARENT));
+
+        // Anomaly 01 emblem placeholder (replaceable with actual asset)
+        TextView emblem = new TextView(this);
+        emblem.setText("⚡");
+        emblem.setTextSize(72);
+        emblem.setGravity(android.view.Gravity.CENTER);
+
+        TextView title = new TextView(this);
+        title.setText("ANOMALY 01");
+        title.setTextColor(0xFFE8E8EC);
+        title.setTextSize(28);
+        title.setGravity(android.view.Gravity.CENTER);
+        title.setLetterSpacing(0.15f);
+        title.setPadding(0, 24, 0, 8);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Your phone. Your intelligence. Your network.");
+        subtitle.setTextColor(0xFF8888A0);
+        subtitle.setTextSize(14);
+        subtitle.setGravity(android.view.Gravity.CENTER);
+
+        splash.addView(emblem);
+        splash.addView(title);
+        splash.addView(subtitle);
+        return splash;
+    }
+
+    private View buildChoices(LinearLayout parent, SharedPreferences prefs) {
+        LinearLayout choices = new LinearLayout(this);
+        choices.setOrientation(LinearLayout.VERTICAL);
+        choices.setPadding(64, 48, 64, 48);
+        choices.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.MATCH_PARENT));
+
+        // Welcome
+        TextView welcome = new TextView(this);
+        welcome.setText("Welcome to Anomaly");
+        welcome.setTextColor(0xFFE8E8EC);
+        welcome.setTextSize(22);
+        welcome.setPadding(0, 0, 0, 32);
+        choices.addView(welcome);
+
+        // Choice 1: Home environment
+        TextView homeLabel = new TextView(this);
+        homeLabel.setText("How would you like to use Anomaly?");
+        homeLabel.setTextColor(0xFFB0B0C0);
+        homeLabel.setTextSize(14);
+        homeLabel.setPadding(0, 0, 0, 16);
+        choices.addView(homeLabel);
+
+        Button btnApp = new Button(this);
+        btnApp.setText("Use as an app");
+        btnApp.setTextColor(0xFFE8E8EC);
+        btnApp.setBackgroundColor(0xFF1E1E28);
+        btnApp.setPadding(32, 24, 32, 24);
+
+        Button btnHome = new Button(this);
+        btnHome.setText("Set as my home screen");
+        btnHome.setTextColor(0xFF6C8CFF);
+        btnHome.setBackgroundColor(0xFF1E1E28);
+        btnHome.setPadding(32, 24, 32, 24);
+
+        final boolean[] useAsHome = {false};
+        btnApp.setOnClickListener(v -> {
+            useAsHome[0] = false;
+            btnApp.setBackgroundColor(0xFF6C8CFF);
+            btnApp.setTextColor(0xFFFFFFFF);
+            btnHome.setBackgroundColor(0xFF1E1E28);
+            btnHome.setTextColor(0xFF6C8CFF);
+        });
+        btnHome.setOnClickListener(v -> {
+            useAsHome[0] = true;
+            btnHome.setBackgroundColor(0xFF6C8CFF);
+            btnHome.setTextColor(0xFFFFFFFF);
+            btnApp.setBackgroundColor(0xFF1E1E28);
+            btnApp.setTextColor(0xFFE8E8EC);
         });
 
-        // Trigger initial summary for the default selection
-        levelGroup.check(R.id.radio_companion);
+        // Default: app mode selected
+        btnApp.setBackgroundColor(0xFF6C8CFF);
+        btnApp.setTextColor(0xFFFFFFFF);
 
+        choices.addView(btnApp);
+        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        btnParams.topMargin = 12;
+        choices.addView(btnHome, btnParams);
+
+        // Choice 2: Node participation
+        TextView nodeLabel = new TextView(this);
+        nodeLabel.setText("\nNetwork participation");
+        nodeLabel.setTextColor(0xFFB0B0C0);
+        nodeLabel.setTextSize(14);
+        nodeLabel.setPadding(0, 24, 0, 8);
+        choices.addView(nodeLabel);
+
+        CheckBox nodeCheck = new CheckBox(this);
+        nodeCheck.setText("Help build the Anomaly network by sharing spare computing power");
+        nodeCheck.setTextColor(0xFF8888A0);
+        nodeCheck.setTextSize(13);
+        nodeCheck.setChecked(false); // OFF by default
+        choices.addView(nodeCheck);
+
+        TextView nodeNote = new TextView(this);
+        nodeNote.setText("This feature is not yet operational. Participation stays off until the system is ready and you turn it on.");
+        nodeNote.setTextColor(0xFFFFB86C);
+        nodeNote.setTextSize(11);
+        nodeNote.setPadding(0, 8, 0, 32);
+        choices.addView(nodeNote);
+
+        // Continue
+        Button btnContinue = new Button(this);
+        btnContinue.setText("Get Started");
+        btnContinue.setTextColor(0xFFFFFFFF);
+        btnContinue.setBackgroundColor(0xFF6C8CFF);
+        btnContinue.setTextSize(16);
+        btnContinue.setPadding(32, 24, 32, 24);
         btnContinue.setOnClickListener(v -> {
-            int selectedId = levelGroup.getCheckedRadioButtonId();
-            String level = "companion"; // default
-
-            if (selectedId == R.id.radio_companion) {
-                level = "companion";
-            } else if (selectedId == R.id.radio_integrated) {
-                level = "integrated";
-            } else if (selectedId == R.id.radio_expanded) {
-                level = "expanded";
-            }
-
-            // Save onboarding state — this is a preference, not a permission grant
             prefs.edit()
                     .putBoolean(KEY_ONBOARDING_COMPLETE, true)
-                    .putString(KEY_INTEGRATION_LEVEL, level)
+                    .putBoolean(KEY_USE_AS_HOME, useAsHome[0])
+                    .putBoolean(KEY_NODE_PARTICIPANT, nodeCheck.isChecked())
                     .apply();
 
+            if (useAsHome[0]) {
+                // Offer to set as default home
+                try {
+                    Intent homeIntent = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
+                    homeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(homeIntent);
+                } catch (Exception e) {
+                    // Settings not available — proceed anyway
+                }
+            }
             launchMain();
         });
+        choices.addView(btnContinue, btnParams);
+
+        return choices;
     }
 
     private void launchMain() {

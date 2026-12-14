@@ -675,17 +675,47 @@
     'com.amazon.mShop.android.shopping': { rec: 'consider', reason: 'Amazon Shopping. Remove if unused.' },
     'com.amazon.appmanager': { rec: 'remove', reason: 'Amazon app store. Pre-installed promotional software.' },
     'com.inmobi.weather': { rec: 'consider', reason: 'Weather app with ads. Many alternatives available.' },
+    // Essential carrier/emergency — NEVER remove
+    'com.android.providers.telephony': { rec: 'keep', reason: 'Carrier messaging database. Essential for SMS/MMS.' },
+    'com.android.ims': { rec: 'keep', reason: 'IMS service. Required for Wi-Fi calling and VoLTE.' },
+    'com.android.emergency': { rec: 'keep', reason: 'Emergency information. Required for safety features.' },
+    'com.android.cellbroadcastreceiver': { rec: 'keep', reason: 'Emergency alerts (Amber, weather). Essential safety.' },
+    'com.motorola.ccc.ota': { rec: 'keep', reason: 'Motorola system updates. Essential for security patches.' },
+    'com.motorola.launcher3': { rec: 'keep', reason: 'Default Motorola launcher. Needed for launcher recovery.' },
+    'cci.usage': { rec: 'keep', reason: 'Carrier usage tracking. May be needed for data monitoring.' },
+    'com.dolby.daxservice': { rec: 'keep', reason: 'Dolby audio enhancement. Provides device audio features.' },
+    'com.bluetooth.aptxmode': { rec: 'keep', reason: 'Bluetooth audio codec. Needed for high-quality Bluetooth audio.' },
   };
 
   function getRecommendation(pkg) {
     if (APP_KNOWLEDGE[pkg]) return APP_KNOWLEDGE[pkg];
-    // Pattern-based classification
-    if (pkg.startsWith('com.att.') || pkg.startsWith('com.aura.')) return { rec: 'remove', reason: 'AT&T/carrier software. Not needed on Metro.' };
-    if (pkg.startsWith('com.dish.')) return { rec: 'remove', reason: 'Dish Network software. Not your carrier.' };
-    if (pkg.startsWith('com.cricketwireless.')) return { rec: 'remove', reason: 'Cricket Wireless software. Not your carrier.' };
-    if (pkg.startsWith('com.android.') || pkg.startsWith('com.google.android.')) return { rec: 'keep', reason: 'Android system component.' };
-    if (pkg.startsWith('com.motorola.') || pkg.startsWith('android.autoinstalls.config.motorola')) return { rec: 'investigate', reason: 'Motorola system component. May be needed for device features.' };
-    return { rec: 'investigate', reason: 'Purpose not verified. Check before removing.' };
+
+    // Protected patterns — always keep
+    if (pkg.startsWith('com.android.phone') || pkg.startsWith('com.android.server') ||
+        pkg.startsWith('com.android.providers') || pkg.startsWith('com.android.ims') ||
+        pkg.startsWith('com.android.emergency') || pkg.startsWith('com.android.cellbroadcast') ||
+        pkg.includes('accessibility') || pkg.includes('inputmethod') ||
+        pkg.includes('.ota') || pkg.includes('.fota'))
+      return { rec: 'keep', reason: 'System service. Essential for device operation.' };
+
+    // Android/Google core — keep
+    if (pkg.startsWith('com.android.') || pkg.startsWith('com.google.android.'))
+      return { rec: 'keep', reason: 'Android system component.' };
+
+    // Carrier patterns — investigate (not auto-recommend remove)
+    if (pkg.startsWith('com.att.') || pkg.startsWith('com.aura.'))
+      return { rec: 'investigate', reason: 'AT&T/carrier software. Verify not needed for provisioning before removing.' };
+    if (pkg.startsWith('com.dish.'))
+      return { rec: 'investigate', reason: 'Dish software. Verify not needed for carrier services.' };
+    if (pkg.startsWith('com.cricketwireless.'))
+      return { rec: 'investigate', reason: 'Cricket software. Verify not needed for carrier services.' };
+
+    // Motorola — investigate
+    if (pkg.startsWith('com.motorola.') || pkg.startsWith('android.autoinstalls.config.motorola'))
+      return { rec: 'investigate', reason: 'Motorola component. May be needed for hardware features.' };
+
+    // Everything else unknown — investigate, never auto-recommend removal
+    return { rec: 'investigate', reason: 'Purpose not verified. Do not remove without understanding what it does.' };
   }
 
   var REC_LABELS = {
