@@ -48,6 +48,8 @@ jobs:
         run: node --test commons/test/socialshare-buffer-shape.mjs commons/test/socialshare-zernio.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
+      - name: "Paid requests: a claim that ends without a hand-in gives its coins back; one claim, one reservation"
+        run: node commons/test/desk-paid-reservations.mjs
       - name: Arrival desk - the call-out, first claim wins, the guide package, Cohabi's first hello
         run: node commons/test/arrival-desk.mjs
       - name: Cohabi Cut editor and render route (placed 2026-11-24; ffmpeg cases skip without ffmpeg)

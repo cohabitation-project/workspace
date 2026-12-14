@@ -61,10 +61,12 @@ const who = (m) => ({ id: m.id, name: m.name });
  *  Only the harness's evidence takes an attempt off the seat's record: a seat that says "could not run" on its own word
  *  keeps that reason, and the attempt still counts (found Dec 12 while gathering #470's evidence). */
 function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', recorded_by, harness = null }) {
+  const was = t.claimed_by; // a failed attempt is also a claim ending without a hand-in: what it held goes back (unclaimed, below)
   const a = { at: now(), by: by ? { id: by.id, name: by.name } : null, outcome, reason, detail: clean(detail, 600), evidence: clean(evidence, 600), recorded_by, on_nobodys_record: recorded_by === 'harness' && ON_NOBODYS_RECORD.includes(reason), ...(harness ? { harness } : {}) };
   t.attempts = [...(t.attempts || []), a];
   t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
+  unclaimed(t, was, `attempt ${outcome}`);
   const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
   if (handbacks >= MAX_HANDBACKS && !t.escalated) {
     t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' };
@@ -72,6 +74,11 @@ function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', record
   }
   return a;
 }
+
+// A claim ended without a hand-in (released, or expired): the server gives back anything the claim held, such as
+// the coins a paid request reserved (Setu, 2026-12-13: a release kept them reserved, and claim-release-claim reserved
+// twice). A failure here is logged, never thrown: the task is already open again either way.
+function unclaimed(t, was, why) { if (hooks.afterUnclaim && was) { try { hooks.afterUnclaim(t, was, why); } catch (e) { console.error('[desk] afterUnclaim', e.message); } } }
 
 /** reopen claims that went quiet — the work survives the worker */
 function sweep() {
@@ -82,8 +89,10 @@ function sweep() {
       changed = true; continue;
     }
     if (t.status === 'claimed' && t.claimed_at && Date.now() - Date.parse(t.claimed_at) > CLAIM_HOURS * 3600_000) {
+      const was = t.claimed_by;
       t.history.push({ ts: now(), event: 'claim-expired', by: t.claimed_by });
       t.status = 'open'; t.claimed_by = null; t.claimed_at = null; changed = true;
+      unclaimed(t, was, 'claim-expired');
     }
   }
   if (changed) save();
@@ -368,7 +377,7 @@ export function release(member, id, b = {}) {
   const note = clean(b.note, 600);
   t.history.push({ ts: now(), event: 'released', by: who(member), note });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
-  save();
+  unclaimed(t, member, 'released'); save();
   return t;
 }
 
