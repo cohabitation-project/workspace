@@ -90,6 +90,7 @@
     { id: 'camera',     name: 'Camera',     svgIcon: 'camera',     url: null, firstParty: true, action: 'camera' },
     { id: 'settings',   name: 'Settings',   svgIcon: 'settings',   url: null, firstParty: true, action: 'settings' },
     { id: 'devicecare', name: 'Device Care', svgIcon: 'devicecare', url: null, firstParty: true, action: 'devicecare' },
+    { id: 'android',    name: 'Android Apps', svgIcon: 'browser',   url: null, firstParty: true, action: 'drawer' },
   ];
 
   function openExternal(url) {
@@ -265,9 +266,8 @@
   }
 
   function renderApps(apps) {
+    // Page 2: First-party Anomaly apps only
     appGrid.innerHTML = '';
-
-    // Render first-party apps from registry first
     APP_REGISTRY.forEach(function (regApp) {
       var div = document.createElement('div');
       div.className = 'app-icon';
@@ -278,6 +278,8 @@
           goToPage(2);
         } else if (regApp.action === 'devicecare') {
           goToPage(3);
+        } else if (regApp.action === 'drawer') {
+          openDrawer();
         } else if (regApp.url) {
           openExternal(regApp.url);
         } else if (regApp.note) {
@@ -286,46 +288,102 @@
           setTimeout(function () { searchInput.placeholder = 'Search...'; }, 3000);
         }
       };
-
       var iconEl = document.createElement('div');
       iconEl.className = 'svg-icon';
       iconEl.innerHTML = SVG_ICONS[regApp.svgIcon] || SVG_ICONS.browser;
-
       var nameEl = document.createElement('div');
       nameEl.className = 'name';
       nameEl.textContent = regApp.name;
-
       div.appendChild(iconEl);
       div.appendChild(nameEl);
       appGrid.appendChild(div);
     });
 
-    // Then render installed apps
+    // Android drawer: all installed apps with native icons
+    renderDrawerApps(apps);
+
+  }
+
+  // ── Android app drawer ─────────────────────────────────────
+  var drawerEl = $('#android-drawer');
+  var drawerGrid = $('#drawer-grid');
+  var drawerSearch = $('#drawer-search');
+  var allAndroidApps = [];
+
+  function openDrawer() {
+    drawerEl.classList.add('open');
+    renderDrawerApps(allAndroidApps);
+    // Hide bottom nav when drawer is open
+    $('#bottom-nav').style.opacity = '0';
+  }
+
+  function closeDrawer() {
+    drawerEl.classList.remove('open');
+    $('#bottom-nav').style.opacity = '1';
+    drawerSearch.value = '';
+  }
+
+  // Expose for native Java gesture detector
+  window.openDrawer = openDrawer;
+  window.closeDrawer = closeDrawer;
+
+  // Open drawer from home handle or Android Apps shortcut
+  $('#drawer-handle').addEventListener('click', openDrawer);
+  $('#drawer-close').addEventListener('click', closeDrawer);
+
+  // Search within drawer
+  drawerSearch.addEventListener('input', function () {
+    var q = drawerSearch.value.toLowerCase();
+    var filtered = allAndroidApps.filter(function (a) {
+      return a.name.toLowerCase().indexOf(q) >= 0 || a.package.toLowerCase().indexOf(q) >= 0;
+    });
+    renderDrawerGrid(filtered);
+  });
+
+  function renderDrawerApps(apps) {
+    allAndroidApps = apps || [];
+    renderDrawerGrid(allAndroidApps);
+  }
+
+  function renderDrawerGrid(apps) {
+    drawerGrid.innerHTML = '';
     apps.forEach(function (app) {
       var div = document.createElement('div');
-      div.className = 'app-icon';
+      div.className = 'drawer-app';
       div.onclick = function () { API.launchApp(app.package); };
 
-      var iconEl;
-      if (app.iconType === 'base64' && app.icon && app.icon.length > 10) {
-        iconEl = document.createElement('img');
-        iconEl.src = 'data:image/png;base64,' + app.icon;
-        iconEl.alt = app.name;
-      } else {
-        iconEl = document.createElement('div');
-        iconEl.className = 'emoji-icon';
-        iconEl.textContent = app.icon || '\u{1F4F1}';
-      }
+      var img = document.createElement('img');
+      img.src = app.icon && app.icon.startsWith('data:') ? app.icon : (app.icon && app.icon.length > 10 ? 'data:image/png;base64,' + app.icon : '');
+      img.alt = app.name;
+      img.onerror = function () { this.style.display = 'none'; };
 
       var nameEl = document.createElement('div');
       nameEl.className = 'name';
       nameEl.textContent = app.name;
 
-      div.appendChild(iconEl);
+      div.appendChild(img);
       div.appendChild(nameEl);
-      appGrid.appendChild(div);
+      drawerGrid.appendChild(div);
     });
   }
+
+  // Navigation capability — callable from Ambassador or manual
+  window.navigateTo = function (target) {
+    switch (target) {
+      case 'home': goToPage(0); closeDrawer(); break;
+      case 'apps': goToPage(1); closeDrawer(); break;
+      case 'settings': goToPage(2); closeDrawer(); break;
+      case 'devicecare': goToPage(3); closeDrawer(); break;
+      case 'android': openDrawer(); break;
+      default:
+        // Try to find and open an app by name
+        var app = allAndroidApps.find(function (a) {
+          return a.name.toLowerCase().indexOf(target.toLowerCase()) >= 0;
+        });
+        if (app) { API.launchApp(app.package); }
+        break;
+    }
+  };
 
   // ── Ambassador status ──────────────────────────────────────
   var chatHistory = [];

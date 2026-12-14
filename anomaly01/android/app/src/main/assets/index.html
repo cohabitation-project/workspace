@@ -561,6 +561,113 @@ body {
   .page-dot { transition: none; }
 }
 
+/* ── Android app drawer (swipe up overlay) ────────────────── */
+#android-drawer {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 200;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: rgba(10,10,14,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px;
+  padding-top: calc(var(--safe-top) + 16px);
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+}
+#android-drawer.open { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  #android-drawer { transition: none; }
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 16px;
+}
+.drawer-title {
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+.drawer-close {
+  width: 36px; height: 36px;
+  border: none; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  color: var(--text-dim);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-search {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+  margin-bottom: 16px;
+}
+.drawer-search::placeholder { color: var(--text-faint); }
+.drawer-search:focus { border-color: var(--accent); }
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 8px;
+}
+.drawer-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 8px 4px;
+  border-radius: 12px;
+}
+.drawer-app:active { background: rgba(255,255,255,0.05); }
+.drawer-app img {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  background: #222;
+}
+.drawer-app .name {
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Swipe-up handle on home */
+.drawer-handle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 0 4px;
+  cursor: pointer;
+}
+.drawer-handle-bar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.2);
+}
+.drawer-handle-label {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
 /* ── Utility ─────────────────────────────────────────────── */
 .hidden { display: none !important; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -636,11 +743,17 @@ body {
       <div class="label" id="home-amb-label">Ambassador</div>
       <span style="color:var(--text-faint);font-size:0.8rem;">&#8250;</span>
     </div>
+
+    <!-- Drawer handle -->
+    <div class="drawer-handle" id="drawer-handle">
+      <div class="drawer-handle-bar"></div>
+      <div class="drawer-handle-label">Android Apps</div>
+    </div>
   </div>
 
-  <!-- Page 2: App drawer -->
+  <!-- Page 2: First-party Anomaly apps -->
   <div class="page" id="page-apps">
-    <div class="page-title">Apps</div>
+    <div class="page-title">ANOMALY APPS</div>
     <div class="app-grid" id="app-grid"></div>
   </div>
 
@@ -723,6 +836,16 @@ body {
   <div class="page-dot" data-page="1"></div>
   <div class="page-dot" data-page="2"></div>
   <div class="page-dot" data-page="3"></div>
+</div>
+
+<!-- Android app drawer (swipe up from home) -->
+<div id="android-drawer">
+  <div class="drawer-header">
+    <div class="drawer-title">ANDROID APPS</div>
+    <button class="drawer-close" id="drawer-close">&times;</button>
+  </div>
+  <input type="text" class="drawer-search" id="drawer-search" placeholder="Search apps..." autocomplete="off">
+  <div class="drawer-grid" id="drawer-grid"></div>
 </div>
 
 <script src="bridge.js"></script>

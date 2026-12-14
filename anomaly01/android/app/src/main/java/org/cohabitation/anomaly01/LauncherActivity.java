@@ -349,12 +349,22 @@ public class LauncherActivity extends Activity {
             case MotionEvent.ACTION_UP:
                 float dx = event.getX() - swipeDownX;
                 float dy = event.getY() - swipeDownY;
-                // Horizontal swipe: must be significantly more horizontal than vertical
+                // Horizontal swipe: page navigation
                 if (Math.abs(dx) > Math.abs(dy) * 1.5f && Math.abs(dx) > 100) {
                     String dir = dx < 0 ? "+1" : "-1";
                     webView.evaluateJavascript(
                             "if(typeof goToPage==='function'&&typeof window.currentPage!=='undefined')"
                             + "goToPage(window.currentPage" + dir + ");", null);
+                }
+                // Vertical swipe up: open Android drawer (when on home page)
+                else if (dy < -150 && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                    webView.evaluateJavascript(
+                            "if(typeof openDrawer==='function') openDrawer();", null);
+                }
+                // Vertical swipe down: close Android drawer
+                else if (dy > 150 && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                    webView.evaluateJavascript(
+                            "if(typeof closeDrawer==='function') closeDrawer();", null);
                 }
                 break;
         }
