@@ -164,8 +164,12 @@ public class LauncherActivity extends Activity {
      */
     private void setupMessageChannel() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL)) {
-            android.util.Log.e("Anomaly01", "WebMessage channel not supported — falling back to addJavascriptInterface");
-            webView.addJavascriptInterface(bridge, "Anomaly");
+            // Fail closed: do not fall back to addJavascriptInterface which
+            // cannot enforce same-origin across frames. The bridge is unavailable
+            // on WebViews that don't support WebMessage channels (pre-API 23).
+            android.util.Log.e("Anomaly01",
+                    "WebMessage channel not supported. Bridge unavailable — minSdk 28 should prevent this.");
+            Toast.makeText(this, "Device WebView too old for secure bridge", Toast.LENGTH_LONG).show();
             return;
         }
 
