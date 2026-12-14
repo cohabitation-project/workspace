@@ -349,22 +349,27 @@ public class LauncherActivity extends Activity {
             case MotionEvent.ACTION_UP:
                 float dx = event.getX() - swipeDownX;
                 float dy = event.getY() - swipeDownY;
-                // Horizontal swipe: page navigation
+                // Horizontal swipe: page navigation (only when drawer is closed)
                 if (Math.abs(dx) > Math.abs(dy) * 1.5f && Math.abs(dx) > 100) {
-                    String dir = dx < 0 ? "+1" : "-1";
                     webView.evaluateJavascript(
-                            "if(typeof goToPage==='function'&&typeof window.currentPage!=='undefined')"
-                            + "goToPage(window.currentPage" + dir + ");", null);
+                            "(function(){" +
+                            "if(typeof _drawerOpen!=='undefined'&&_drawerOpen) return;" +
+                            "if(typeof goToPage==='function'&&typeof window.currentPage!=='undefined')" +
+                            "goToPage(window.currentPage" + (dx < 0 ? "+1" : "-1") + ");" +
+                            "})()", null);
                 }
-                // Vertical swipe up: open Android drawer (when on home page)
-                else if (dy < -150 && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                // Vertical swipe up: open drawer ONLY from home page (page 0)
+                // and only when not already scrolling content
+                else if (dy < -180 && Math.abs(dy) > Math.abs(dx) * 2f) {
                     webView.evaluateJavascript(
-                            "if(typeof openDrawer==='function') openDrawer();", null);
+                            "if(typeof openDrawer==='function'&&window.currentPage===0&&!window._drawerOpen)" +
+                            " openDrawer();", null);
                 }
-                // Vertical swipe down: close Android drawer
-                else if (dy > 150 && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                // Vertical swipe down: close drawer ONLY when drawer is open
+                else if (dy > 180 && Math.abs(dy) > Math.abs(dx) * 2f) {
                     webView.evaluateJavascript(
-                            "if(typeof closeDrawer==='function') closeDrawer();", null);
+                            "if(typeof closeDrawer==='function'&&window._drawerOpen)" +
+                            " closeDrawer();", null);
                 }
                 break;
         }

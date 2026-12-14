@@ -310,14 +310,17 @@
   var drawerSearch = $('#drawer-search');
   var allAndroidApps = [];
 
+  window._drawerOpen = false;
+
   function openDrawer() {
+    window._drawerOpen = true;
     drawerEl.classList.add('open');
     renderDrawerApps(allAndroidApps);
-    // Hide bottom nav when drawer is open
     $('#bottom-nav').style.opacity = '0';
   }
 
   function closeDrawer() {
+    window._drawerOpen = false;
     drawerEl.classList.remove('open');
     $('#bottom-nav').style.opacity = '1';
     drawerSearch.value = '';
@@ -629,57 +632,111 @@
     }
   }
 
-  // ── Device Care ────────────────────────────────────────────
-  var FIRST_PARTY_PKGS = ['com.anomaly', 'org.cohabi', 'com.cohabitation'];
-  var ESSENTIAL_PKGS = [
-    'com.android.phone', 'com.android.dialer', 'com.android.mms',
-    'com.android.messaging', 'com.google.android.dialer',
-    'com.android.settings', 'com.android.contacts',
-    'com.google.android.contacts', 'com.google.android.apps.messaging',
-    'com.android.vending', 'com.google.android.gms'
-  ];
-  var BLOAT_PREFIXES = [
-    'com.samsung.android.app.spage', 'com.samsung.android.game',
-    'com.samsung.android.voc', 'com.sec.android.app.billing',
-    'com.att.', 'com.verizon.', 'com.tmobile.', 'com.sprint.',
-    'com.boost.', 'com.metro.', 'com.carrier.', 'com.oem.',
-    'com.samsung.android.mobileservice', 'com.facebook.system',
-    'com.facebook.appmanager', 'com.facebook.services',
-    'com.sec.android.app.sbrowser', 'com.samsung.android.themestore'
-  ];
+  // ── Intelligent Device Care ─────────────────────────────────
+  // Knowledge base: specific package purposes and removal safety
+  var APP_KNOWLEDGE = {
+    // Carrier bloatware — recommend removal
+    'com.dti.tmobile': { rec: 'remove', reason: 'T-Mobile promotional app. Not needed for cellular service.' },
+    'com.metro.minus1': { rec: 'remove', reason: 'Metro by T-Mobile promotional content. Not needed for phone operation.' },
+    'com.metropcs.service.vvm': { rec: 'consider', reason: 'MetroPCS visual voicemail. Remove if you use a different voicemail app.' },
+    'com.aura.oobe.motorola': { rec: 'remove', reason: 'Motorola setup wizard. Only needed during initial device setup.' },
+    'com.aura.oobe.dish': { rec: 'remove', reason: 'Dish Network setup. Not needed unless you have Dish service.' },
+    'com.aura.oobe.solutions': { rec: 'remove', reason: 'Carrier activation helper. Not needed after setup.' },
+    'com.aura.appadvisor.att': { rec: 'remove', reason: 'AT&T app recommendations. Promotional software.' },
+    'com.aura.appadvisor.cricket': { rec: 'remove', reason: 'Cricket app recommendations. Promotional software.' },
+    'com.aura.jet.att': { rec: 'remove', reason: 'AT&T promotional launcher. Not needed.' },
+    'com.aura.services.tmobile': { rec: 'remove', reason: 'T-Mobile promotional services.' },
+    'com.att.csoiam.mobilekey': { rec: 'remove', reason: 'AT&T Mobile Key. Not needed on Metro/T-Mobile.' },
+    'com.att.deviceunlock': { rec: 'remove', reason: 'AT&T device unlock. Not needed on Metro/T-Mobile.' },
+    'com.att.dh': { rec: 'remove', reason: 'AT&T device help. Not needed on this carrier.' },
+    'com.att.iqi': { rec: 'remove', reason: 'AT&T diagnostics/analytics. Not needed.' },
+    'com.att.mobile.android.vvm': { rec: 'remove', reason: 'AT&T visual voicemail. Not your carrier.' },
+    'com.att.personalcloud': { rec: 'remove', reason: 'AT&T cloud storage. Not needed.' },
+    'com.cricketwireless.minus': { rec: 'remove', reason: 'Cricket Wireless app. Not needed on Metro.' },
+    'com.cricketwireless.thescoop': { rec: 'remove', reason: 'Cricket news. Promotional.' },
+    'com.dish.vvm': { rec: 'remove', reason: 'Dish visual voicemail. Not your carrier.' },
+    'com.dish.wireless.activation': { rec: 'remove', reason: 'Dish activation. Not needed.' },
+    'com.dish.wireless.carrierapp': { rec: 'remove', reason: 'Dish carrier app. Not your carrier.' },
+    'com.dish.wireless.installer': { rec: 'remove', reason: 'Dish app installer. Not needed.' },
+    'com.facebook.system': { rec: 'remove', reason: 'Facebook system service. Pre-installed; Facebook works without it.' },
+    'com.facebook.appmanager': { rec: 'remove', reason: 'Facebook app installer. Not needed.' },
+    'com.facebook.services': { rec: 'remove', reason: 'Facebook background services. Facebook works without it.' },
+    'com.glance.lockscreenM': { rec: 'remove', reason: 'Glance lock screen ads. Promotional.' },
+    // Essential — never remove
+    'com.android.phone': { rec: 'keep', reason: 'Phone and cellular service. Essential.' },
+    'com.android.settings': { rec: 'keep', reason: 'Android Settings. Essential.' },
+    'com.android.systemui': { rec: 'keep', reason: 'System interface. Essential.' },
+    'com.google.android.gms': { rec: 'keep', reason: 'Google Play Services. Required by most apps.' },
+    'com.android.vending': { rec: 'keep', reason: 'Google Play Store. Required for app updates.' },
+    'com.termux': { rec: 'keep', reason: 'Ambassador runtime environment. Protected.' },
+    'org.cohabitation.anomaly01': { rec: 'keep', reason: 'Anomaly OS. Protected.' },
+    // Consider removing
+    'com.adobe.reader': { rec: 'consider', reason: 'PDF reader. Remove if you use a different one.' },
+    'com.amazon.mShop.android.shopping': { rec: 'consider', reason: 'Amazon Shopping. Remove if unused.' },
+    'com.amazon.appmanager': { rec: 'remove', reason: 'Amazon app store. Pre-installed promotional software.' },
+    'com.inmobi.weather': { rec: 'consider', reason: 'Weather app with ads. Many alternatives available.' },
+  };
 
-  function dcCategorize(pkg) {
-    for (var i = 0; i < FIRST_PARTY_PKGS.length; i++) {
-      if (pkg.indexOf(FIRST_PARTY_PKGS[i]) === 0) return 'First-Party';
-    }
-    if (ESSENTIAL_PKGS.indexOf(pkg) !== -1) return 'Essential';
-    for (var j = 0; j < BLOAT_PREFIXES.length; j++) {
-      if (pkg.indexOf(BLOAT_PREFIXES[j]) === 0) return 'Carrier / OEM';
-    }
-    return 'Third-Party';
+  function getRecommendation(pkg) {
+    if (APP_KNOWLEDGE[pkg]) return APP_KNOWLEDGE[pkg];
+    // Pattern-based classification
+    if (pkg.startsWith('com.att.') || pkg.startsWith('com.aura.')) return { rec: 'remove', reason: 'AT&T/carrier software. Not needed on Metro.' };
+    if (pkg.startsWith('com.dish.')) return { rec: 'remove', reason: 'Dish Network software. Not your carrier.' };
+    if (pkg.startsWith('com.cricketwireless.')) return { rec: 'remove', reason: 'Cricket Wireless software. Not your carrier.' };
+    if (pkg.startsWith('com.android.') || pkg.startsWith('com.google.android.')) return { rec: 'keep', reason: 'Android system component.' };
+    if (pkg.startsWith('com.motorola.') || pkg.startsWith('android.autoinstalls.config.motorola')) return { rec: 'investigate', reason: 'Motorola system component. May be needed for device features.' };
+    return { rec: 'investigate', reason: 'Purpose not verified. Check before removing.' };
   }
+
+  var REC_LABELS = {
+    remove: { label: 'Recommended to remove', color: '#ff6666', badge: '🗑️' },
+    consider: { label: 'Consider removing', color: '#ffb86c', badge: '🤔' },
+    keep: { label: 'Recommended to keep', color: '#50fa7b', badge: '✓' },
+    investigate: { label: 'Requires investigation', color: '#8888a0', badge: '?' },
+  };
 
   $('#dc-scan-btn').addEventListener('click', async function () {
     var resultsEl = $('#dc-results');
-    resultsEl.innerHTML = '<p style="padding:16px;color:var(--text-dim);font-size:0.8rem;">Scanning...</p>';
+    resultsEl.innerHTML = '<p style="padding:16px;color:var(--text-dim);font-size:0.8rem;">Scanning installed applications...</p>';
 
     try {
-      var apps = await API.getInstalledApps();
-      var groups = { 'First-Party': [], 'Essential': [], 'Third-Party': [], 'Carrier / OEM': [] };
+      var apps = await API.getDetailedAppList();
+      if (!apps || apps.length === 0) {
+        apps = await API.getInstalledApps();
+      }
+
+      // Classify all apps
+      var groups = { remove: [], consider: [], keep: [], investigate: [] };
       apps.forEach(function (app) {
-        var cat = dcCategorize(app.package || '');
-        groups[cat].push(app);
+        var rec = getRecommendation(app.package || '');
+        app._rec = rec.rec;
+        app._reason = rec.reason;
+        groups[rec.rec].push(app);
       });
 
       resultsEl.innerHTML = '';
-      var categoryOrder = ['First-Party', 'Essential', 'Third-Party', 'Carrier / OEM'];
-      categoryOrder.forEach(function (catName) {
-        var catApps = groups[catName];
+
+      // Summary card
+      var summary = document.createElement('div');
+      summary.className = 'card';
+      summary.innerHTML = '<div class="card-title">Scan Results</div>' +
+        '<div class="setting-row"><span class="label">Total apps</span><span class="value">' + apps.length + '</span></div>' +
+        '<div class="setting-row"><span class="label" style="color:#ff6666">Remove</span><span class="value">' + groups.remove.length + '</span></div>' +
+        '<div class="setting-row"><span class="label" style="color:#ffb86c">Consider</span><span class="value">' + groups.consider.length + '</span></div>' +
+        '<div class="setting-row"><span class="label" style="color:#50fa7b">Keep</span><span class="value">' + groups.keep.length + '</span></div>' +
+        '<div class="setting-row"><span class="label" style="color:#8888a0">Investigate</span><span class="value">' + groups.investigate.length + '</span></div>';
+      resultsEl.appendChild(summary);
+
+      // Render each category
+      ['remove', 'consider', 'investigate', 'keep'].forEach(function (recType) {
+        var catApps = groups[recType];
         if (catApps.length === 0) return;
+        var info = REC_LABELS[recType];
 
         var heading = document.createElement('div');
         heading.className = 'dc-category';
-        heading.textContent = catName + ' (' + catApps.length + ')';
+        heading.style.color = info.color;
+        heading.textContent = info.badge + ' ' + info.label + ' (' + catApps.length + ')';
         resultsEl.appendChild(heading);
 
         var list = document.createElement('div');
@@ -691,37 +748,37 @@
 
           var iconDiv = document.createElement('div');
           iconDiv.className = 'dc-app-icon';
-          if (app.iconType === 'base64' && app.icon && app.icon.length > 10) {
+          if (app.icon && app.icon.length > 10) {
             var img = document.createElement('img');
-            img.src = 'data:image/png;base64,' + app.icon;
+            img.src = app.icon.startsWith('data:') ? app.icon : 'data:image/png;base64,' + app.icon;
             img.alt = app.name;
+            img.onerror = function () { this.parentNode.textContent = '📱'; };
             iconDiv.appendChild(img);
           } else {
-            iconDiv.textContent = app.icon || '\u{1F4F1}';
+            iconDiv.textContent = '📱';
           }
 
-          var info = document.createElement('div');
-          info.className = 'dc-app-info';
-          var nameSpan = document.createElement('div');
-          nameSpan.className = 'dc-app-name';
-          nameSpan.textContent = app.name;
-          var pkgSpan = document.createElement('div');
-          pkgSpan.className = 'dc-app-pkg';
-          pkgSpan.textContent = app.package;
-          info.appendChild(nameSpan);
-          info.appendChild(pkgSpan);
+          var infoDiv = document.createElement('div');
+          infoDiv.className = 'dc-app-info';
+          infoDiv.innerHTML = '<div class="dc-app-name">' + (app.name || app.package) + '</div>' +
+            '<div class="dc-app-pkg">' + (app.package || '') + '</div>' +
+            '<div style="font-size:0.65rem;color:' + info.color + ';margin-top:2px;">' + app._reason + '</div>';
 
           row.appendChild(iconDiv);
-          row.appendChild(info);
+          row.appendChild(infoDiv);
 
-          if (catName === 'Carrier / OEM') {
-            var hideBtn = document.createElement('button');
-            hideBtn.className = 'dc-hide-btn';
-            hideBtn.textContent = 'Hide';
-            hideBtn.onclick = function () {
-              API.launchApp('com.android.settings');
+          if (recType === 'remove' || recType === 'consider') {
+            var manageBtn = document.createElement('button');
+            manageBtn.className = 'dc-hide-btn';
+            manageBtn.textContent = 'Manage';
+            manageBtn.onclick = function () {
+              if (window.Anomaly && window.Anomaly.openAppSettings) {
+                window.Anomaly.openAppSettings(app.package);
+              } else {
+                API.openAppSettings(app.package);
+              }
             };
-            row.appendChild(hideBtn);
+            row.appendChild(manageBtn);
           }
 
           list.appendChild(row);
@@ -730,7 +787,7 @@
         resultsEl.appendChild(list);
       });
     } catch (e) {
-      resultsEl.innerHTML = '<p style="padding:16px;color:var(--text-dim);font-size:0.8rem;">Could not scan apps.</p>';
+      resultsEl.innerHTML = '<p style="padding:16px;color:var(--danger);font-size:0.8rem;">Scan failed: ' + (e.message || 'unknown error') + '</p>';
     }
   });
 
