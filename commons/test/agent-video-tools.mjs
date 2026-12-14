@@ -10,7 +10,9 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const has = (b) => { try { execFileSync(b, ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } };
-if (!has('ffmpeg') || !has('ffprobe')) { console.log('skip: ffmpeg/ffprobe not installed'); process.exit(0); }
+// A missing ffmpeg is a FAILURE here, never a silent pass (Boardy, #489 review: a step whose failure mode is invisibility).
+// CI installs ffmpeg before this step. Locally, ALLOW_SKIP=1 turns it into an explicit, loud skip.
+if (!has('ffmpeg') || !has('ffprobe')) { if (process.env.ALLOW_SKIP === '1') { console.log('SKIPPED (ALLOW_SKIP=1): ffmpeg/ffprobe not installed — this run tested nothing'); process.exit(0); } console.error('FAIL: ffmpeg/ffprobe not installed, so nothing was tested'); process.exit(1); }
 const PORT = '3493';
 const B = `http://127.0.0.1:${PORT}`;
 let failures = 0;
@@ -19,7 +21,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try { await fetch(`${B}/healthz`); console.error(`ABORT: something already listens on ${PORT}.`); process.exit(2); } catch { /* free */ }
 
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'avt-'));
-const clipFile = (color) => { const f = path.join(data, `${color}.mp4`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=360x640:d=3`, '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', f]); return fs.readFileSync(f); };
+const clipFile = (color, d = 3, size = '360x640') => { const f = path.join(data, `${color}-${d}.mp4`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=${size}:d=${d}`, '-f', 'lavfi', '-i', `sine=frequency=440:duration=${d}`, '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', f]); return fs.readFileSync(f); };
 const proc = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_REPO: ROOT, COMMONS_DATA: data }, stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
 
@@ -48,6 +50,11 @@ try {
   const refused = await tool(t, 'cut_render', { clips: [{ videoId: theirs.id, trimStart: 0, trimEnd: 1 }], edit: {} });
   ok("someone else's clip is refused", refused.isError && /not yours|403|yours/i.test(refused.text), refused.text.slice(0, 120));
 
+  // A clip still being converted is refused, not rendered half-made (Boardy, #489 review; the Dec 8 video loss).
+  // A long, large clip so the conversion is surely still running when cut_render is called right after the upload.
+  const slow = await upload(t, clipFile('yellow', 20, '1280x720'));
+  const early = await tool(t, 'cut_render', { clips: [{ videoId: slow.id, trimStart: 0, trimEnd: 1 }], edit: {} });
+  ok('a clip that is not ready yet is refused', early.isError && /prepared|ready|409/i.test(early.text), early.text.slice(0, 140));
   const before = fs.readdirSync(path.join(data, 'cut')).filter((f) => f.endsWith('.mp4')).length;
   const made = await tool(t, 'cut_render', { clips: [{ videoId: a.id, trimStart: 0, trimEnd: 1.5 }, { videoId: b.id, trimStart: 0.5, trimEnd: 2 }], edit: { text: { body: 'Made by an agent', y: 0 }, coverSec: 1 }, alt: 'Red then blue' });
   const v = JSON.parse(made.isError ? '{}' : made.text || '{}');

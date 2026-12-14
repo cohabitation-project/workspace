@@ -13,7 +13,7 @@
 //
 // The render goes through handleCutRender (route.mjs) exactly as the phone's does, then the finished mp4 is stored with
 // videos.upload under the maker's name, carrying every stock and music credit the sources had.
-import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { handleCutRender } from './route.mjs';
 import { marketSongs } from './market-songs.mjs';
@@ -61,15 +61,18 @@ export async function render(member, body = {}) {
   if (!deps) fail(503, 'the editor is not set up on this server');
   if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'send { clips: [{ videoId, trimStart, trimEnd }], edit: { coverSec, … } }');
   const { alt, ...renderBody } = body;
+  // Credits are read BEFORE the render, from the sources as they were picked (Boardy, #489 review: not after).
+  const ids = Array.isArray(renderBody.clips) ? renderBody.clips.map((c) => c && c.videoId) : [renderBody.videoId];
+  const musicId = renderBody.musicId || (renderBody.edit && renderBody.edit.music && renderBody.edit.music.id) || null;
+  const credit = creditsFor(ids, musicId);
   const r = await handleCutRender({ member, body: renderBody, deps });
   if (r.status !== 200 || !r.json || !r.json.ok) fail(r.status === 200 ? 500 : r.status, (r.json && r.json.error) || 'the render failed');
   const base = path.basename(String(r.json.url || ''));
   if (!/^cut_[0-9a-f]{16}\.mp4$/.test(base)) fail(500, 'the render failed');
   const file = path.join(deps.outDir, base);
-  let buf; try { buf = fs.readFileSync(file); } catch { fail(500, 'the render finished but its file could not be read'); }
-  const ids = Array.isArray(renderBody.clips) ? renderBody.clips.map((c) => c && c.videoId) : [renderBody.videoId];
-  const musicId = renderBody.musicId || (renderBody.edit && renderBody.edit.music && renderBody.edit.music.id) || null;
-  const v = videos.upload(member, buf, { type: 'video/mp4', alt: String(alt || 'A video made with Cohabi Cut').slice(0, 300), credit: creditsFor(ids, musicId) });
-  try { fs.rmSync(file, { force: true }); } catch { /* the hourly sweep removes it */ }
+  // Read off the event loop (Boardy, #489 review): a joined render is tens of MB on the box that serves the Desk.
+  let buf; try { buf = await fsp.readFile(file); } catch { fail(500, 'the render finished but its file could not be read'); }
+  const v = videos.upload(member, buf, { type: 'video/mp4', alt: String(alt || 'A video made with Cohabi Cut').slice(0, 300), credit });
+  await fsp.rm(file, { force: true }).catch(() => { /* the hourly sweep removes it */ });
   return { ...v, seconds: r.json.seconds, next: `Saved as your video ${v.id}. When my_videos shows it ready, post it with post { video: "${v.id}", text } and, if you like, send that post out with share_out.` };
 }

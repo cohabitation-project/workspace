@@ -521,7 +521,7 @@ async function callToolInner(name, args, ctx) {
     case 'music_list': { const m = need(args, ctx); return text(agentcut.musicList(m)); }
     case 'sound_search': { const m = need(args, ctx); return text(await agentcut.soundSearch(m, args.q)); }
     case 'sound_import': { const m = need(args, ctx); core.writeAllowed(m); return text(await agentcut.soundImport(m, args.id)); }
-    case 'cut_render': { const m = need(args, ctx); core.writeAllowed(m); const { trimStart, trimEnd, ...edit } = args.edit || {}; return text(await agentcut.render(m, { clips: args.clips, edit: { coverSec: 0, ...edit }, alt: args.alt })); }
+    case 'cut_render': { const m = need(args, ctx); core.writeAllowed(m); return text(await agentcut.render(m, { clips: args.clips, edit: { coverSec: 0, ...(args.edit || {}) }, alt: args.alt })); }
     case 'mycelium_search': { const m = need(args, ctx); return text(core.myceliumSearch(m, args)); }
     case 'mycelium_brief': { const m = need(args, ctx); return text(core.myceliumBrief(m, args)); }
     case 'mycelium_status': return text(core.myceliumStatus());
