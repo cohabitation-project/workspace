@@ -55,11 +55,11 @@
 
   // ── Search scope ───────────────────────────────────────────
   var currentScope = 'network';
-  $$('.scope-pill').forEach(function (pill) {
-    pill.addEventListener('click', function () {
-      currentScope = pill.dataset.scope;
-      $$('.scope-pill').forEach(function (p) { p.classList.remove('active'); });
-      pill.classList.add('active');
+  $$('.scope-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      currentScope = tab.dataset.scope;
+      $$('.scope-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
       var localScope = $('#local-scope');
       if (currentScope === 'local') {
         localScope.classList.add('visible');
@@ -402,6 +402,7 @@
     var btnConnect = $('#btn-connect');
     var btnDisconnect = $('#btn-disconnect');
     var pairStatus = $('#pair-status');
+    var intelDot = $('#intel-dot');
 
     var paired = false;
     try { paired = await API.isPaired(); } catch (e) {}
@@ -429,6 +430,7 @@
     try { health = await API.getAmbassadorLocalHealth(); } catch (e) {}
 
     ambAvailable = health.available;
+    if (intelDot) intelDot.className = health.available ? 'intel-dot on' : 'intel-dot';
     if (health.available) {
       dot.className = 'dot on';
       label.textContent = (health.name || 'Ambassador') + ' — ready';

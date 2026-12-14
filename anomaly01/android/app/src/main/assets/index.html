@@ -138,12 +138,72 @@ body {
 /* ── Page 1: Search-first home ────────────────────────────── */
 .home-title {
   text-align: center;
-  padding: 60px 0 24px;
-  font-size: 1.5rem;
-  font-weight: 300;
-  letter-spacing: 2px;
+  padding: 48px 0 12px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 3px;
   color: #fff;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+}
+
+/* Scope tabs above search */
+.scope-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 0 24px 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(10,10,20,0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.scope-tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.scope-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+.scope-tab:active { opacity: 0.7; }
+
+/* Intelligence selector */
+.intel-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 32px 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(10,10,20,0.3);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.intel-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #666;
+  flex-shrink: 0;
+}
+.intel-dot.on { background: #50fa7b; }
+.intel-dropdown {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .search-container {
   position: relative;
@@ -693,10 +753,27 @@ body {
 
   <!-- Page 1: Search-first home -->
   <div class="page" id="page-home">
-    <div class="home-title">COHABITATION</div>
+    <!-- Cohabitation wordmark -->
+    <div class="home-title">
+      <span style="font-weight:600;letter-spacing:3px;">COHABITATION</span>
+    </div>
 
+    <!-- Search scope tabs ABOVE the search field -->
+    <div class="scope-tabs">
+      <button class="scope-tab" data-scope="local">Local</button>
+      <button class="scope-tab active" data-scope="network">Anomaly Network</button>
+      <button class="scope-tab" data-scope="www">World Wide Web</button>
+    </div>
+
+    <div class="local-scope" id="local-scope">
+      <button class="local-pill active" data-local="state">State</button>
+      <button class="local-pill" data-local="county">County</button>
+      <button class="local-pill" data-local="city">City</button>
+    </div>
+
+    <!-- Search field with camera and voice -->
     <div class="search-container">
-      <input type="text" class="search-bar" id="search-input" placeholder="Search..." autocomplete="off">
+      <input type="text" class="search-bar" id="search-input" placeholder="Search Cohabitation..." autocomplete="off">
       <div class="search-actions">
         <button class="search-btn" id="btn-camera" aria-label="Camera">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -707,16 +784,13 @@ body {
       </div>
     </div>
 
-    <div class="scope-row">
-      <button class="scope-pill" data-scope="local">Local</button>
-      <button class="scope-pill active" data-scope="network">Anomaly Network</button>
-      <button class="scope-pill" data-scope="www">World Wide Web</button>
-    </div>
-
-    <div class="local-scope" id="local-scope">
-      <button class="local-pill active" data-local="state">State</button>
-      <button class="local-pill" data-local="county">County</button>
-      <button class="local-pill" data-local="city">City</button>
+    <!-- Intelligence selector -->
+    <div class="intel-selector" id="intel-selector">
+      <span class="intel-dot" id="intel-dot"></span>
+      <select id="intel-select" class="intel-dropdown">
+        <option value="ambassador">Ambassador (local)</option>
+        <option value="none">No intelligence</option>
+      </select>
     </div>
 
     <div class="quick-links">

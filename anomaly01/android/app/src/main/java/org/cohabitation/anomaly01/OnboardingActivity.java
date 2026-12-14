@@ -81,11 +81,20 @@ public class OnboardingActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT));
 
-        // Anomaly 01 emblem placeholder (replaceable with actual asset)
-        TextView emblem = new TextView(this);
-        emblem.setText("⚡");
-        emblem.setTextSize(72);
-        emblem.setGravity(android.view.Gravity.CENTER);
+        // Anomaly 01 original emblem
+        android.widget.ImageView emblem = new android.widget.ImageView(this);
+        try {
+            java.io.InputStream is = getAssets().open("anomaly01-emblem.png");
+            android.graphics.drawable.Drawable d = android.graphics.drawable.Drawable.createFromStream(is, null);
+            emblem.setImageDrawable(d);
+            is.close();
+        } catch (Exception e) {
+            // Fallback to text if asset missing
+        }
+        LinearLayout.LayoutParams emblemParams = new LinearLayout.LayoutParams(320, 320);
+        emblemParams.gravity = android.view.Gravity.CENTER;
+        emblem.setLayoutParams(emblemParams);
+        emblem.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
 
         TextView title = new TextView(this);
         title.setText("ANOMALY 01");
