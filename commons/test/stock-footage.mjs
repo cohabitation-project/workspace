@@ -33,6 +33,7 @@ test('search stock clips, copy one in with its credit', async () => {
       if (u.searchParams.get('id') === '107') return json({ hits: [hit(107, 10, `${F}/loop`)] });
       return json({ total: 3, hits: [hit(101, 12, `${F}/clip101.mp4`), hit(102, 600, `${F}/clip102.mp4`), hit(103, 8, `${F}/clip103.mp4`)] });
     }
+    if (/^\/t\d+\.jpg$/.test(u.pathname)) { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(Buffer.from([0xff, 0xd8, 0xff, 0xd9])); }
     if (u.pathname.startsWith('/clip')) { res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': clip.length }); return res.end(clip); }
     res.writeHead(404); res.end();
   });
@@ -53,6 +54,12 @@ test('search stock clips, copy one in with its credit', async () => {
     assert.deepEqual(j.hits.map((h) => h.id), ['101', '103'], 'a clip over the length limit is left out');
     assert.equal(j.hits[0].by, 'WaveMaker'); assert.ok(j.hits[0].thumb); assert.equal(j.hits[0].file, undefined, 'the download address stays on the server');
     assert.ok(!JSON.stringify(j).includes('pb-test-key'), 'the key never leaves the server');
+    // Previews (2026-12-14): the page may only load pictures from this server, so the result points at our own address,
+    // never Pixabay's, and that address answers with the picture.
+    assert.equal(j.hits[0].thumb, '/api/stock/thumb/101'); assert.ok(!JSON.stringify(j).includes('/t101.jpg'), 'the preview is not hotlinked');
+    const th = await fetch(`${B}${j.hits[0].thumb}`); assert.equal(th.status, 200); assert.equal(th.headers.get('content-type'), 'image/jpeg');
+    assert.equal(Buffer.from(await th.arrayBuffer()).length, 4);
+    assert.equal((await fetch(`${B}/api/stock/thumb/999999`)).status, 404, 'only clips from our own searches have a preview here');
     assert.ok(calls.some((c) => c.includes('key=pb-test-key') && c.includes('q=ocean+sunset') && c.includes('safesearch=true')));
     const before = calls.filter((c) => c.startsWith('/videos/')).length;
     await get('/api/stock/videos?q=ocean   sunset');
@@ -63,6 +70,7 @@ test('search stock clips, copy one in with its credit', async () => {
     assert.match(v.id, /^vid_/); assert.match(v.credit, /WaveMaker on Pixabay/); assert.equal(v.source.name, 'Pixabay');
     assert.ok(calls.includes('/clip101.mp4'), 'the clip was downloaded to our store, not hotlinked');
     const served = await fetch(`${B}${v.url}`); assert.equal(served.status, 200);
+    assert.equal(served.headers.get('cache-control'), 'no-store', 'a clip that is not the finished conversion is never kept by the browser');
     assert.equal(Buffer.from(await served.arrayBuffer()).length, clip.length);
 
     const off = await fetch(`${B}/api/stock/videos/777/import`, { method: 'POST', headers: { ...J, cookie } });

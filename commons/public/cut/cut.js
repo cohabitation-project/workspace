@@ -477,6 +477,7 @@ export function initCutEditor(root = document) {
   playAllButton?.addEventListener('click', () => {
     if (playing) { stopPlaying(); return; }
     if (!clips.length) { showToast('Add a clip first.'); return; }
+    if (!sourceReady) { showToast('Your clips are still being prepared. Play it through works as soon as they are ready.'); return; }
     saveDraft();
     playing = true;
     try { video.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* old browsers */ }
@@ -561,6 +562,15 @@ export function initCutEditor(root = document) {
       sourceReady = true;
       setExportStatus('');
       syncExportButton();
+      // While a clip was converting, the browser was shown the raw download at the same address. Load the finished files
+      // now, under a fresh address so nothing half-kept is reused (Geoffrey, 2026-12-14: clips never finished loading).
+      let swapped = false;
+      for (const c of clips) if (typeof c.url === 'string' && !/[?&]ready=1/.test(c.url)) { c.url += (c.url.includes('?') ? '&' : '?') + 'ready=1'; swapped = true; }
+      if (swapped && !playing) {
+        renderClips();
+        const c = clips[sel];
+        if (c) { video.addEventListener('loadedmetadata', () => { try { video.currentTime = Number(c.trimStart) || 0; } catch { /* seek when it can */ } }, { once: true }); video.src = c.url; video.load(); }
+      }
     } else if (result.state === 'failed') {
       // Round 60 (Ash): the standing line carries the failure, reason exactly then the next step; no toast (it would double the announcement).
       sourceFailedMessage = failedSourceLine(result.reason);
