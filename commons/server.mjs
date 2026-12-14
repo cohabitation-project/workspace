@@ -49,6 +49,7 @@ import * as images from './lib/images.mjs';
 import * as audio from './lib/audio.mjs';
 import * as docfiles from './lib/files.mjs';
 import * as posts from './lib/posts.mjs';
+import * as nodes from './lib/nodes.mjs';
 import * as sellpost from './lib/sellpost.mjs';
 import * as postmarks from './lib/postmarks.mjs';
 import * as jobs from './lib/jobs.mjs';
@@ -173,6 +174,7 @@ videos.init(DATA);
 const CUT_OUT = path.join(DATA, 'cut'); fs.mkdirSync(CUT_OUT, { recursive: true }); const cutDeps = makeCutDeps({ videos, audio, outDir: CUT_OUT, log: (m) => console.error('[cut]', m) });
 const cutSweep = () => sweepRenders(CUT_OUT).catch((e) => console.error('[cut] sweep', e.message)); cutSweep(); setInterval(cutSweep, 3600_000).unref();
 posts.init(DATA);
+nodes.init(DATA);
 postmarks.init(DATA);
 feedback.init(DATA);
 // ---- The arrival desk (lib/greet.mjs; Geoffrey, 2026-12-09): every new person is called out to whoever's available;
@@ -1124,6 +1126,18 @@ app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES
   res.status(201); return videos.upload(me, req.body, { type: req.get('content-type'), alt: String(req.query.alt || ''), credit: String(req.query.credit || '') });
 }));
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
+// The Anomaly network (lib/nodes.mjs; Geoffrey, 2026-12-14): devices check in, the public map shows only what is live.
+// Public read is open to any site (anomaly01.com may fetch it). Registering and removing nodes is a steward's job; the
+// beat takes the node's own key, never a member's.
+const stewardOnly = (req) => { if (auth.isKinKey(req)) return { id: 'kin' }; // scripts/anomaly-node.mjs on the server itself
+  const me = actor(req, { write: req.method !== 'GET' }); if (!core.isSteward(me)) throw new core.CommonsError(403, 'Only a steward of the Commons registers network nodes.'); return me; };
+app.get('/api/nodes/public', wrap((req, res) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=20'); return nodes.publicView(); }));
+app.post('/api/nodes/beat', wrap((req) => { const h = String(req.headers.authorization || ''); const key = h.startsWith('Bearer nk_') ? h.slice(7) : String((req.body || {}).key || ''); return nodes.beat(key); }));
+app.get('/api/nodes', wrap((req) => { stewardOnly(req); return { nodes: nodes.list() }; }));
+app.post('/api/nodes', wrap((req, res) => { const me = stewardOnly(req); res.status(201); return nodes.register(me, req.body || {}); }));
+app.delete('/api/nodes/:id', wrap((req) => { stewardOnly(req); nodes.remove(req.params.id); return { ok: true }; }));
+const ANOMALY_PAGE = path.join(PUBLIC, 'anomaly', 'index.html');
+app.get(['/anomaly', '/anomaly-os'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(ANOMALY_PAGE); });
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
 app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const v = await stock.importClip(me, req.params.id); res.status(201); return v; }));
 // Your own videos, newest first (Cohabitation Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.

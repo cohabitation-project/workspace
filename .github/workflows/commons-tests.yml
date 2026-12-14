@@ -138,6 +138,8 @@ jobs:
         run: node commons/test/market-arts-honest.mjs
       - name: Stock footage - search Pixabay, copy a clip in with its credit
         run: node --test commons/test/stock-footage.mjs
+      - name: Anomaly network map - nodes check in, the public view shows only what is live
+        run: node commons/test/anomaly-nodes.mjs
       - name: Print on demand - a real Printful mockup, then a listing at or above base cost
         run: node commons/test/merch-printful.mjs
       - name: Merch - a Printful hiccup is not cached as an empty product list
