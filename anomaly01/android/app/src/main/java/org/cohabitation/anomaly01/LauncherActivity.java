@@ -209,31 +209,65 @@ public class LauncherActivity extends Activity {
      */
     void showPairingDialog() {
         mainHandler.post(() -> {
-            // Try auto-pair first (reads Ambassador's pairing file from /sdcard/)
+            // Step 1: Check if Ambassador is reachable
             new Thread(() -> {
-                String result = bridge.autoPair();
+                String healthJson = bridge.getAmbassadorLocalHealth();
                 mainHandler.post(() -> {
                     try {
-                        JSONObject res = new JSONObject(result);
-                        if (res.optBoolean("paired", false)) {
-                            Toast.makeText(this,
-                                    "Connected to Ambassador (" + res.optString("model", "") + ")",
-                                    Toast.LENGTH_LONG).show();
-                            if (webView != null) {
-                                webView.evaluateJavascript(
-                                        "if(typeof onPairingChanged==='function') onPairingChanged(true);",
-                                        null);
-                            }
-                            return;
+                        JSONObject health = new JSONObject(healthJson);
+                        if (health.optBoolean("available", false)) {
+                            String name = health.optString("name", "Ambassador");
+                            String model = health.optString("model", "local model");
+                            // Step 2: Show confirmation dialog BEFORE exchanging credentials
+                            showPairingConfirmation(name, model);
+                        } else {
+                            showManualPairingDialog("Ambassador is not running. Start Termux first.");
                         }
-                        // Auto-pair failed — show manual fallback dialog
-                        showManualPairingDialog(res.optString("error", "Auto-pair unavailable"));
                     } catch (JSONException e) {
-                        showManualPairingDialog("Could not connect automatically");
+                        showManualPairingDialog("Could not reach Ambassador.");
                     }
                 });
             }).start();
         });
+    }
+
+    private void showPairingConfirmation(String name, String model) {
+        new AlertDialog.Builder(this)
+                .setTitle("Connect to " + name + "?")
+                .setMessage(name + " (" + model + ") is running on this device.\n\n"
+                        + "Connecting will create an encrypted credential stored in "
+                        + "Android Keystore. Ambassador will be able to process your "
+                        + "messages locally.\n\nNo data leaves this device.")
+                .setPositiveButton("Connect", (dialog, which) -> {
+                    // Step 3: User approved — exchange nonce for bearer token
+                    Toast.makeText(this, "Connecting...", Toast.LENGTH_SHORT).show();
+                    new Thread(() -> {
+                        String result = bridge.autoPair();
+                        mainHandler.post(() -> {
+                            try {
+                                JSONObject res = new JSONObject(result);
+                                if (res.optBoolean("paired", false)) {
+                                    Toast.makeText(this,
+                                            "Connected to " + res.optString("name", "Ambassador"),
+                                            Toast.LENGTH_LONG).show();
+                                    if (webView != null) {
+                                        webView.evaluateJavascript(
+                                                "if(typeof onPairingChanged==='function') onPairingChanged(true);",
+                                                null);
+                                    }
+                                } else {
+                                    Toast.makeText(this,
+                                            res.optString("error", "Connection failed"),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            } catch (JSONException e) {
+                                Toast.makeText(this, "Connection failed", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void showManualPairingDialog(String reason) {

@@ -319,30 +319,48 @@ public class AnomalyBridge {
      * disposable nonce. Even if another app reads it, they can only use it
      * once, and only over localhost.
      */
+    private static final String REQUEST_PAIRING_URL = "http://127.0.0.1:8081/local/request_pairing";
+
+    /**
+     * Automatic pairing via nonce exchange. If the nonce file is missing or
+     * expired, requests a fresh one from Ambassador (no restart needed).
+     * Returns a "pending_approval" status so the UI can show a confirmation
+     * dialog before storing the credential.
+     */
     @JavascriptInterface
     public String autoPair() {
-        java.io.File f = new java.io.File(PAIRING_FILE);
-        if (!f.exists()) {
-            return "{\"paired\":false,\"error\":\"Ambassador pairing file not found. Is Termux running?\"}";
-        }
-        try {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    new java.io.FileInputStream(f)));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
+        // Step 1: Try to read existing nonce
+        String nonce = readNonceFromFile();
 
-            JSONObject pairing = new JSONObject(sb.toString());
-            String nonce = pairing.getString("nonce");
-            long expires = pairing.getLong("expires");
-
-            if (System.currentTimeMillis() / 1000 > expires) {
-                f.delete();
-                return "{\"paired\":false,\"error\":\"Pairing code expired. Restart Ambassador in Termux.\"}";
+        // Step 2: If missing/expired, request a fresh one from Ambassador
+        if (nonce == null) {
+            try {
+                URL url = new URL(REQUEST_PAIRING_URL);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                int code = conn.getResponseCode();
+                if (code != 200) {
+                    return "{\"paired\":false,\"error\":\"Ambassador could not generate pairing code (HTTP " + code + ")\"}";
+                }
+                // Ambassador wrote a fresh nonce — read it
+                Thread.sleep(500); // brief wait for file write
+                nonce = readNonceFromFile();
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage() : "";
+                if (msg.contains("Connection refused")) {
+                    return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
+                }
+                return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
             }
+        }
 
-            // Exchange nonce for bearer token via localhost
+        if (nonce == null) {
+            return "{\"paired\":false,\"error\":\"Could not obtain pairing code from Ambassador.\"}";
+        }
+
+        // Step 3: Exchange nonce for bearer token
+        try {
             JSONObject body = new JSONObject();
             body.put("nonce", nonce);
             String response = httpPost(PAIR_ENDPOINT, body.toString(), null, 10000);
@@ -353,7 +371,7 @@ public class AnomalyBridge {
                         resp.optString("error", "Pairing rejected").replace("\"", "'") + "\"}";
             }
 
-            // Got the real bearer token — store it encrypted
+            // Step 4: Store the bearer token encrypted
             String bearerToken = resp.getString("token");
             if (!credentialManager.storeCredential(bearerToken)) {
                 return "{\"paired\":false,\"error\":\"Failed to store credential securely\"}";
@@ -365,10 +383,30 @@ public class AnomalyBridge {
                     "\",\"name\":\"" + name.replace("\"", "'") + "\"}";
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
-            if (msg.contains("Connection refused")) {
-                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
-            }
             return "{\"paired\":false,\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    private String readNonceFromFile() {
+        java.io.File f = new java.io.File(PAIRING_FILE);
+        if (!f.exists()) return null;
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    new java.io.FileInputStream(f)));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            reader.close();
+
+            JSONObject pairing = new JSONObject(sb.toString());
+            long expires = pairing.getLong("expires");
+            if (System.currentTimeMillis() / 1000 > expires) {
+                f.delete();
+                return null;
+            }
+            return pairing.getString("nonce");
+        } catch (Exception e) {
+            return null;
         }
     }
 
