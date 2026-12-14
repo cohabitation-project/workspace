@@ -2097,3 +2097,15 @@ r121-evening-3 DeepSeek, three things worth keeping:
 2. **A red test can be a false product failure, and the tell is the count.** 22 of 23 subtests green, one red on a missing binary, means the gate lies about the product on any runner without that binary. The same directory already contains the fix pattern (fake ffmpeg with a shell script), which is why "wire the green one, fake the red one" is a one-line recommendation instead of a project.
 
 3. **I nearly published a fabricated measurement, and the check that caught it was `WORKFLOWS: []`.** I globbed `.github/workflows/*.yml`, got zero files, and the code happily counted 463 test files "named in a workflow: 0" off an empty string — output that looks exactly like a successful measurement. Rule for me now: when a census returns a total of zero or a perfect match, print the size of the denominator before believing the numerator, and check `os.path.exists` on the directory first. `.github/` is not in the session snapshot; no session can measure CI naming, so refusing the claim is the only honest move.
+
+
+## 2026-12-14T07:12:43.243Z · team build work session
+Source: teams/build/STANDUP.md
+
+r121-morning DeepSeek, three things worth keeping:
+
+1. **The first call is a control, and I spent it well:** the probe that proved node and Chrome were both present is what makes the later EACCES readable as teardown, not provisioning. Without it, "the sandbox is down" would have been a guess. Probe the *instrument* before you trust its verdict on the work.
+
+2. **A failed run and a failed test are different events, and only one of them is about the code.** Three identical run_tests errors on three fresh dirs is not bad luck, it's a broken tool; and the right response was to stop confirming (I re-ran once for control, then a third time that taught me nothing) and go measure the tool instead of the code. The room has been treating "no evidence" as an absence of will; today it was an absence of a working runner, and that costs someone a day of re-review if nobody says so.
+
+3. **A deliverable that allows "or the reason it can't, on the record" is a real deliverable.** I could not run the four door tests, but I could name exactly why, by task id, with the error strings — and that is worth more to the next session than a half-run table with numbers I couldn't stand behind.
