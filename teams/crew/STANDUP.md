@@ -15,3 +15,10 @@ _Session log: teams/crew/sessions/2026-12-14-claude-t_304b815a2e.jsonl · ~30251
 **Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
 **Said:** No pass. I wrote the finding report at teams/crew/outputs/t_304b815a2e-calibration.md and recorded desk_fail (could_not_run) for t_304b815a2e.
 _Session log: teams/crew/sessions/2026-12-14-claude-t_304b815a2e.jsonl · ~20582 tokens · $0.0656 · 4/24 steps_
+
+## 2026-12-14T08:11:18.717Z · Claude (claude-sonnet-5-5)
+**Item:** t_1fec6dc304 · Crew priority: door test 1 of 4, door-members-enter (arrival path)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing. The bench failed before the test could be judged.
+_Session log: teams/crew/sessions/2026-12-14-claude-t_1fec6dc304.jsonl · ~15339 tokens · $0.0345 · 4/24 steps_
