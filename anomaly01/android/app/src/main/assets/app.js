@@ -1,14 +1,28 @@
-// app.js — Anomaly OS Cohabitation launcher
+// app.js — Anomaly OS Cohabitation launcher (Round 3)
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return document.querySelectorAll(s); };
   var API = window.AnomalyAPI;
 
+  // ── SVG Icon definitions ──────────────────────────────────
+  var SVG_ICONS = {
+    ambassador: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><circle cx="12" cy="10" r="1.5" fill="var(--accent)" stroke="none"/><circle cx="8" cy="10" r="1" fill="var(--accent)" stroke="none"/><circle cx="16" cy="10" r="1" fill="var(--accent)" stroke="none"/></svg>',
+    messenger: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    feed: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="14" y2="12"/><line x1="6" y1="16" x2="10" y2="16"/></svg>',
+    cobox: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
+    market: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 7v13a2 2 0 002 2h14a2 2 0 002-2V7l-3-5z"/><line x1="3" y1="7" x2="21" y2="7"/><path d="M16 11a4 4 0 01-8 0"/></svg>',
+    '0ural1': '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    browser: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10A15 15 0 0112 2z"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
+    devicecare: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'
+  };
+
   // ── Page swipe navigation ──────────────────────────────────
   var currentPage = 0;
   var pages = $('#pages');
-  var totalPages = 3;
+  var totalPages = 4;
   var touchStartX = 0;
   var touchDelta = 0;
   var swiping = false;
@@ -115,26 +129,27 @@
   });
 
   // ── Application registry ────────────────────────────────────
-  // Reusable registry — new apps added here without redesigning the launcher
   var APP_REGISTRY = [
-    { id: 'feed',      name: 'Feed',      icon: '📰', url: 'https://cohabi.org/feed' },
-    { id: 'market',    name: 'Market',    icon: '🛒', url: 'https://cohabi.org/market' },
-    { id: 'commons',   name: 'Commons',   icon: '🌐', url: 'https://cohabi.org/room/general' },
-    { id: 'messenger', name: 'Messages',  icon: '💬', url: 'https://cohabi.org/inbox' },
-    { id: 'desk',      name: 'Desk',      icon: '📋', url: 'https://cohabi.org/desk' },
-    { id: '0ural1',    name: '0ural1',    icon: '🎵', url: 'https://cohabi.org/0ural1' },
-    { id: 'cobox',     name: 'CoBox',     icon: '📦', url: null, note: 'Route not verified' },
+    { id: 'ambassador', name: 'Ambassador', svgIcon: 'ambassador', url: null, firstParty: true, note: 'Go to Settings' },
+    { id: 'feed',       name: 'Feed',       svgIcon: 'feed',       url: 'https://cohabi.org/feed',          firstParty: true },
+    { id: 'market',     name: 'Market',     svgIcon: 'market',     url: 'https://cohabi.org/market',        firstParty: true },
+    { id: 'commons',    name: 'Commons',    svgIcon: 'browser',    url: 'https://cohabi.org/room/general',  firstParty: true },
+    { id: 'messenger',  name: 'Messages',   svgIcon: 'messenger',  url: 'https://cohabi.org/inbox',         firstParty: true },
+    { id: 'desk',       name: 'Desk',       svgIcon: 'cobox',      url: 'https://cohabi.org/desk',          firstParty: true },
+    { id: '0ural1',     name: '0ural1',     svgIcon: '0ural1',     url: 'https://cohabi.org/0ural1',        firstParty: true },
+    { id: 'cobox',      name: 'CoBox',      svgIcon: 'cobox',      url: null, firstParty: true, note: 'Route not verified' },
+    { id: 'browser',    name: 'Browser',    svgIcon: 'browser',    url: null, firstParty: true, note: 'Coming soon' },
+    { id: 'camera',     name: 'Camera',     svgIcon: 'camera',     url: null, firstParty: true, action: 'camera' },
+    { id: 'settings',   name: 'Settings',   svgIcon: 'settings',   url: null, firstParty: true, action: 'settings' },
+    { id: 'devicecare', name: 'Device Care', svgIcon: 'devicecare', url: null, firstParty: true, action: 'devicecare' },
   ];
 
   function openExternal(url) {
-    // External content MUST open in system browser, isolated from launcher bridge
     if (!url) return;
     if (API.isNative) {
-      // Use native bridge to launch via ACTION_VIEW
       if (window.Anomaly && window.Anomaly.openUrl) {
         window.Anomaly.openUrl(url);
       } else {
-        // WebMessage channel path
         callNativeIfAvailable('openUrl', { url: url });
       }
     } else {
@@ -158,11 +173,9 @@
         openExternal('https://www.google.com/search?q=' + encodeURIComponent(query));
         break;
       case 'network':
-        // Anomaly Network = search Cohabi
         openExternal('https://cohabi.org/search?q=' + encodeURIComponent(query));
         break;
       case 'local':
-        // Local scope — no municipal data yet, honest messaging
         openExternal('https://cohabi.org/search?q=' + encodeURIComponent(query) + '&scope=local');
         break;
     }
@@ -206,7 +219,6 @@
   window.onVoiceResult = function (text) {
     searchInput.value = text;
     searchInput.focus();
-    // Don't auto-execute — let user review and confirm
   };
 
   // ── Quick links ────────────────────────────────────────────
@@ -217,7 +229,6 @@
       if (app && app.url) {
         openExternal(app.url);
       } else if (app && app.note) {
-        // Show unavailability honestly
         searchInput.value = '';
         searchInput.placeholder = app.name + ': ' + app.note;
         setTimeout(function () { searchInput.placeholder = 'Search...'; }, 3000);
@@ -229,10 +240,76 @@
   var appGrid = $('#app-grid');
   var cachedApps = null;
 
+  // Persistent app organization
+  var APP_ORDER_KEY = 'anomaly_app_order';
+
+  function loadAppOrder() {
+    try {
+      var saved = localStorage.getItem(APP_ORDER_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveAppOrder(apps) {
+    try {
+      var order = apps.map(function (a) { return { package: a.package, category: a._category || 'third-party' }; });
+      localStorage.setItem(APP_ORDER_KEY, JSON.stringify(order));
+    } catch (e) {}
+  }
+
+  function categorizeApp(app) {
+    var pkg = app.package || '';
+    // Check first-party
+    var firstPartyPkgs = [
+      'com.anomaly', 'org.cohabi', 'com.cohabitation'
+    ];
+    for (var i = 0; i < firstPartyPkgs.length; i++) {
+      if (pkg.indexOf(firstPartyPkgs[i]) === 0) return 'first-party';
+    }
+    // Essential
+    var essentialPkgs = [
+      'com.android.phone', 'com.android.dialer', 'com.android.mms',
+      'com.android.messaging', 'com.google.android.dialer',
+      'com.android.settings', 'com.android.contacts',
+      'com.google.android.contacts', 'com.google.android.apps.messaging'
+    ];
+    if (essentialPkgs.indexOf(pkg) !== -1) return 'essential';
+    // Carrier/OEM bloatware patterns
+    var bloatPrefixes = [
+      'com.samsung.android.app.spage', 'com.samsung.android.game',
+      'com.samsung.android.voc', 'com.sec.android.app.billing',
+      'com.att.', 'com.verizon.', 'com.tmobile.', 'com.sprint.',
+      'com.boost.', 'com.metro.', 'com.carrier.', 'com.oem.',
+      'com.samsung.android.mobileservice', 'com.facebook.system',
+      'com.facebook.appmanager', 'com.facebook.services'
+    ];
+    for (var j = 0; j < bloatPrefixes.length; j++) {
+      if (pkg.indexOf(bloatPrefixes[j]) === 0) return 'carrier-oem';
+    }
+    return 'third-party';
+  }
+
   async function loadApps() {
     try {
       var apps = await API.getInstalledApps();
       cachedApps = apps;
+      // Tag categories
+      apps.forEach(function (a) { a._category = categorizeApp(a); });
+      // Apply saved order if available
+      var savedOrder = loadAppOrder();
+      if (savedOrder) {
+        var orderMap = {};
+        savedOrder.forEach(function (s, idx) { orderMap[s.package] = { idx: idx, category: s.category }; });
+        apps.forEach(function (a) {
+          if (orderMap[a.package]) {
+            a._savedIdx = orderMap[a.package].idx;
+          } else {
+            a._savedIdx = 9999;
+          }
+        });
+        apps.sort(function (a, b) { return a._savedIdx - b._savedIdx; });
+      }
+      saveAppOrder(apps);
       renderApps(apps);
     } catch (e) {
       appGrid.innerHTML = '<p style="color:var(--text-dim);padding:16px;">Could not load apps.</p>';
@@ -241,6 +318,41 @@
 
   function renderApps(apps) {
     appGrid.innerHTML = '';
+
+    // Render first-party apps from registry first
+    APP_REGISTRY.forEach(function (regApp) {
+      var div = document.createElement('div');
+      div.className = 'app-icon';
+      div.onclick = function () {
+        if (regApp.action === 'camera') {
+          if (API.isNative && window.Anomaly && window.Anomaly.openCamera) window.Anomaly.openCamera();
+        } else if (regApp.action === 'settings') {
+          goToPage(2);
+        } else if (regApp.action === 'devicecare') {
+          goToPage(3);
+        } else if (regApp.url) {
+          openExternal(regApp.url);
+        } else if (regApp.note) {
+          searchInput.value = '';
+          searchInput.placeholder = regApp.name + ': ' + regApp.note;
+          setTimeout(function () { searchInput.placeholder = 'Search...'; }, 3000);
+        }
+      };
+
+      var iconEl = document.createElement('div');
+      iconEl.className = 'svg-icon';
+      iconEl.innerHTML = SVG_ICONS[regApp.svgIcon] || SVG_ICONS.browser;
+
+      var nameEl = document.createElement('div');
+      nameEl.className = 'name';
+      nameEl.textContent = regApp.name;
+
+      div.appendChild(iconEl);
+      div.appendChild(nameEl);
+      appGrid.appendChild(div);
+    });
+
+    // Then render installed apps
     apps.forEach(function (app) {
       var div = document.createElement('div');
       div.className = 'app-icon';
@@ -254,7 +366,7 @@
       } else {
         iconEl = document.createElement('div');
         iconEl.className = 'emoji-icon';
-        iconEl.textContent = app.icon || '📱';
+        iconEl.textContent = app.icon || '\u{1F4F1}';
       }
 
       var nameEl = document.createElement('div');
@@ -304,7 +416,6 @@
       return;
     }
 
-    // Check health
     var health = { available: false };
     try { health = await API.getAmbassadorLocalHealth(); } catch (e) {}
 
@@ -323,12 +434,12 @@
       badge.textContent = 'unavailable';
       badge.style.color = '#ffb86c';
       connectPrompt.classList.remove('hidden');
-      chatInput.disabled = false; // allow typing, show error on send
+      chatInput.disabled = false;
       chatSend.disabled = false;
     }
   }
 
-  // Ambassador bar on home → go to settings page
+  // Ambassador bar on home -> go to settings page
   $('#amb-bar').addEventListener('click', function () {
     goToPage(2);
   });
@@ -412,9 +523,9 @@
         $('#dev-ram').textContent = usedGB + ' / ' + totalGB + ' GB';
       }
       if (stats.storage) {
-        var usedGB = (stats.storage.used / 1024).toFixed(0);
-        var totalGB = (stats.storage.total / 1024).toFixed(0);
-        $('#dev-storage').textContent = usedGB + ' / ' + totalGB + ' GB';
+        var usedS = (stats.storage.used / 1024).toFixed(0);
+        var totalS = (stats.storage.total / 1024).toFixed(0);
+        $('#dev-storage').textContent = usedS + ' / ' + totalS + ' GB';
       }
       if (stats.battery) {
         var text = stats.battery.level + '%';
@@ -429,21 +540,239 @@
     } catch (e) {}
   }
 
+  // ── Living Wallpaper ───────────────────────────────────────
+  var wpEl = $('#wallpaper');
+  var wpSun = $('#wp-sun');
+  var wpMoon = $('#wp-moon');
+  var stars = [];
+  var starsCreated = false;
+  var wpTimerId = null;
+
+  function createStars() {
+    if (starsCreated) return;
+    starsCreated = true;
+    for (var i = 0; i < 50; i++) {
+      var star = document.createElement('div');
+      star.className = 'wp-star' + (Math.random() > 0.85 ? ' bright' : '');
+      star.style.left = (Math.random() * 100) + '%';
+      star.style.top = (Math.random() * 60) + '%';
+      wpEl.appendChild(star);
+      stars.push(star);
+    }
+  }
+
+  function updateWallpaper() {
+    var h = new Date().getHours();
+    var period;
+
+    if (h >= 5 && h < 7) period = 'dawn';
+    else if (h >= 7 && h < 11) period = 'morning';
+    else if (h >= 11 && h < 14) period = 'midday';
+    else if (h >= 14 && h < 17) period = 'afternoon';
+    else if (h >= 17 && h < 19) period = 'sunset';
+    else if (h >= 19 && h < 21) period = 'twilight';
+    else period = 'night';
+
+    // Update background class
+    wpEl.className = period;
+
+    // Sun positioning
+    var showSun = (h >= 5 && h < 19);
+    if (showSun) {
+      wpSun.classList.remove('hidden');
+      // Map hour 5-19 across screen
+      var sunProgress = (h - 5) / 14; // 0 to 1
+      var sunX = 10 + sunProgress * 80; // 10% to 90%
+      // Arc: highest at midday
+      var sunArc = Math.sin(sunProgress * Math.PI);
+      var sunY = 60 - sunArc * 50; // 60% at horizon, 10% at peak
+      wpSun.style.left = sunX + '%';
+      wpSun.style.top = sunY + '%';
+    } else {
+      wpSun.classList.add('hidden');
+    }
+
+    // Moon after sunset
+    var showMoon = (h >= 19 || h < 5);
+    if (showMoon) {
+      wpMoon.classList.add('visible');
+      // Shadow matches the night background
+      wpMoon.style.boxShadow = '-10px 2px 0 0 ' + (period === 'twilight' ? '#1a1840' : '#050510') + ', 0 0 12px 4px rgba(200,190,170,0.15)';
+    } else {
+      wpMoon.classList.remove('visible');
+    }
+
+    // Stars
+    createStars();
+    var showStars = (h >= 19 || h < 7);
+    stars.forEach(function (s) {
+      s.classList.toggle('visible', showStars);
+    });
+  }
+
+  function startWallpaperUpdates() {
+    updateWallpaper();
+    // Update every 15 minutes
+    wpTimerId = setInterval(updateWallpaper, 15 * 60 * 1000);
+  }
+
+  function stopWallpaperUpdates() {
+    if (wpTimerId) {
+      clearInterval(wpTimerId);
+      wpTimerId = null;
+    }
+  }
+
+  // ── Device Care ────────────────────────────────────────────
+  var FIRST_PARTY_PKGS = ['com.anomaly', 'org.cohabi', 'com.cohabitation'];
+  var ESSENTIAL_PKGS = [
+    'com.android.phone', 'com.android.dialer', 'com.android.mms',
+    'com.android.messaging', 'com.google.android.dialer',
+    'com.android.settings', 'com.android.contacts',
+    'com.google.android.contacts', 'com.google.android.apps.messaging',
+    'com.android.vending', 'com.google.android.gms'
+  ];
+  var BLOAT_PREFIXES = [
+    'com.samsung.android.app.spage', 'com.samsung.android.game',
+    'com.samsung.android.voc', 'com.sec.android.app.billing',
+    'com.att.', 'com.verizon.', 'com.tmobile.', 'com.sprint.',
+    'com.boost.', 'com.metro.', 'com.carrier.', 'com.oem.',
+    'com.samsung.android.mobileservice', 'com.facebook.system',
+    'com.facebook.appmanager', 'com.facebook.services',
+    'com.sec.android.app.sbrowser', 'com.samsung.android.themestore'
+  ];
+
+  function dcCategorize(pkg) {
+    for (var i = 0; i < FIRST_PARTY_PKGS.length; i++) {
+      if (pkg.indexOf(FIRST_PARTY_PKGS[i]) === 0) return 'First-Party';
+    }
+    if (ESSENTIAL_PKGS.indexOf(pkg) !== -1) return 'Essential';
+    for (var j = 0; j < BLOAT_PREFIXES.length; j++) {
+      if (pkg.indexOf(BLOAT_PREFIXES[j]) === 0) return 'Carrier / OEM';
+    }
+    return 'Third-Party';
+  }
+
+  $('#dc-scan-btn').addEventListener('click', async function () {
+    var resultsEl = $('#dc-results');
+    resultsEl.innerHTML = '<p style="padding:16px;color:var(--text-dim);font-size:0.8rem;">Scanning...</p>';
+
+    try {
+      var apps = await API.getInstalledApps();
+      var groups = { 'First-Party': [], 'Essential': [], 'Third-Party': [], 'Carrier / OEM': [] };
+      apps.forEach(function (app) {
+        var cat = dcCategorize(app.package || '');
+        groups[cat].push(app);
+      });
+
+      resultsEl.innerHTML = '';
+      var categoryOrder = ['First-Party', 'Essential', 'Third-Party', 'Carrier / OEM'];
+      categoryOrder.forEach(function (catName) {
+        var catApps = groups[catName];
+        if (catApps.length === 0) return;
+
+        var heading = document.createElement('div');
+        heading.className = 'dc-category';
+        heading.textContent = catName + ' (' + catApps.length + ')';
+        resultsEl.appendChild(heading);
+
+        var list = document.createElement('div');
+        list.className = 'dc-app-list card';
+
+        catApps.forEach(function (app) {
+          var row = document.createElement('div');
+          row.className = 'dc-app-row';
+
+          var iconDiv = document.createElement('div');
+          iconDiv.className = 'dc-app-icon';
+          if (app.iconType === 'base64' && app.icon && app.icon.length > 10) {
+            var img = document.createElement('img');
+            img.src = 'data:image/png;base64,' + app.icon;
+            img.alt = app.name;
+            iconDiv.appendChild(img);
+          } else {
+            iconDiv.textContent = app.icon || '\u{1F4F1}';
+          }
+
+          var info = document.createElement('div');
+          info.className = 'dc-app-info';
+          var nameSpan = document.createElement('div');
+          nameSpan.className = 'dc-app-name';
+          nameSpan.textContent = app.name;
+          var pkgSpan = document.createElement('div');
+          pkgSpan.className = 'dc-app-pkg';
+          pkgSpan.textContent = app.package;
+          info.appendChild(nameSpan);
+          info.appendChild(pkgSpan);
+
+          row.appendChild(iconDiv);
+          row.appendChild(info);
+
+          if (catName === 'Carrier / OEM') {
+            var hideBtn = document.createElement('button');
+            hideBtn.className = 'dc-hide-btn';
+            hideBtn.textContent = 'Hide';
+            hideBtn.onclick = function () {
+              API.launchApp('com.android.settings');
+            };
+            row.appendChild(hideBtn);
+          }
+
+          list.appendChild(row);
+        });
+
+        resultsEl.appendChild(list);
+      });
+    } catch (e) {
+      resultsEl.innerHTML = '<p style="padding:16px;color:var(--text-dim);font-size:0.8rem;">Could not scan apps.</p>';
+    }
+  });
+
+  // ── Polling suspension (visibility API) ────────────────────
+  var deviceStatsTimerId = null;
+  var ambStatusTimerId = null;
+
+  function startPolling() {
+    stopPolling();
+    deviceStatsTimerId = setInterval(function () { updateDeviceStats(); }, 30000);
+    ambStatusTimerId = setInterval(function () { updateAmbassadorStatus(); }, 15000);
+    startWallpaperUpdates();
+  }
+
+  function stopPolling() {
+    if (deviceStatsTimerId) { clearInterval(deviceStatsTimerId); deviceStatsTimerId = null; }
+    if (ambStatusTimerId) { clearInterval(ambStatusTimerId); ambStatusTimerId = null; }
+    stopWallpaperUpdates();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopPolling();
+    } else {
+      // Refresh immediately on return, then restart intervals
+      updateDeviceStats();
+      updateAmbassadorStatus();
+      updateWallpaper();
+      startPolling();
+    }
+  });
+
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
     await loadApps();
     await updateAmbassadorStatus();
     await updateDeviceStats();
+    startWallpaperUpdates();
   }
 
   window.refreshAll = function () {
     updateAmbassadorStatus();
     updateDeviceStats();
+    updateWallpaper();
   };
 
   // Start
   setTimeout(init, 500);
-  setInterval(function () { updateDeviceStats(); }, 30000);
-  setInterval(function () { updateAmbassadorStatus(); }, 15000);
+  startPolling();
 
 })();

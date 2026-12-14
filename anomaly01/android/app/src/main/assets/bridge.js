@@ -150,6 +150,20 @@
       window.open(url);
     },
 
+    async getDetailedAppList() {
+      if (_ready && _port) return callNativePort('getDetailedAppList', {});
+      if (_legacyBridge && window.Anomaly.getDetailedAppList) {
+        try { return JSON.parse(window.Anomaly.getDetailedAppList()); }
+        catch (e) { return []; }
+      }
+      return [];
+    },
+
+    async openAppSettings(packageName) {
+      if (_ready && _port) return callNativePort('openAppSettings', { packageName: packageName });
+      if (_legacyBridge && window.Anomaly.openAppSettings) { window.Anomaly.openAppSettings(packageName); return; }
+    },
+
     async openCamera() {
       if (_ready && _port) return callNativePort('openCamera', {});
       if (_legacyBridge && window.Anomaly.openCamera) { window.Anomaly.openCamera(); return; }

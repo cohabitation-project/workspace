@@ -22,8 +22,9 @@ body {
   --accent-dim: #4a6acc;
   --warm: #ffb86c;
   --bg: #0a0a0e;
-  --glass: rgba(20, 20, 28, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass: rgba(20, 20, 28, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-glow: rgba(108, 140, 255, 0.08);
   --text: #e8e8ec;
   --text-dim: #8888a0;
   --text-faint: #555566;
@@ -33,13 +34,94 @@ body {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* ── Living wallpaper ────────────────────────────────────── */
+#wallpaper {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: -1;
+  transition: background 2s ease;
+  overflow: hidden;
+}
+#wallpaper.dawn {
+  background: linear-gradient(170deg, #1a1030 0%, #3d2244 25%, #c06030 55%, #e8a050 80%, #f0c878 100%);
+}
+#wallpaper.morning {
+  background: linear-gradient(180deg, #1e3a5f 0%, #3a7ec8 35%, #68b8e8 65%, #a8d8f0 100%);
+}
+#wallpaper.midday {
+  background: linear-gradient(180deg, #1a4080 0%, #2868c0 30%, #48a0e8 60%, #80c8f0 100%);
+}
+#wallpaper.afternoon {
+  background: linear-gradient(190deg, #2a4a80 0%, #5888c0 30%, #c09050 70%, #e8b868 100%);
+}
+#wallpaper.sunset {
+  background: linear-gradient(175deg, #1a1830 0%, #602848 25%, #c04830 50%, #e88040 75%, #f0a848 100%);
+}
+#wallpaper.twilight {
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1840 30%, #302860 60%, #483878 100%);
+}
+#wallpaper.night {
+  background: linear-gradient(180deg, #050510 0%, #0a0a1e 40%, #101028 100%);
+}
+
+/* Sun element */
+#wp-sun {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e0 0%, #f0c060 40%, rgba(240,180,60,0) 70%);
+  box-shadow: 0 0 40px 15px rgba(255,220,100,0.3);
+  transition: top 2s ease, left 2s ease, opacity 2s ease;
+  pointer-events: none;
+}
+#wp-sun.hidden { opacity: 0; }
+
+/* Moon crescent (CSS only) */
+#wp-moon {
+  position: absolute;
+  top: 15%;
+  right: 18%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #d8d0c0;
+  box-shadow: -10px 2px 0 0 #0a0a1e, 0 0 12px 4px rgba(200,190,170,0.15);
+  opacity: 0;
+  transition: opacity 2s ease;
+  pointer-events: none;
+}
+#wp-moon.visible { opacity: 1; }
+
+/* Star field (night) */
+.wp-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 2s ease;
+  pointer-events: none;
+}
+.wp-star.visible { opacity: 0.7; }
+.wp-star.bright { opacity: 1; width: 3px; height: 3px; }
+
 /* ── Page container — transform-based with JS touch control ── */
 .pages {
   display: flex;
-  width: 300vw;
+  width: 400vw;
   height: 100vh;
   will-change: transform;
   transition: transform 0.3s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pages { transition: none; }
+  #wallpaper { transition: none; }
+  #wp-sun { transition: none; }
+  #wp-moon { transition: none; }
+  .wp-star { transition: none; }
+  .page-dot { transition: none; }
 }
 .page {
   width: 100vw;
@@ -75,12 +157,13 @@ body {
   background: var(--glass);
   color: var(--text);
   font-size: 1rem;
+  font-weight: 400;
   outline: none;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .search-bar::placeholder { color: var(--text-faint); }
-.search-bar:focus { border-color: var(--accent); }
+.search-bar:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--glass-glow); }
 .search-actions {
   position: absolute;
   right: 6px;
@@ -118,6 +201,7 @@ body {
   background: transparent;
   color: var(--text-dim);
   font-size: 0.8rem;
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -164,14 +248,26 @@ body {
   border-radius: var(--radius);
   background: var(--glass);
   border: 1px solid var(--glass-border);
+  box-shadow: 0 0 8px var(--glass-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--text);
   font-size: 0.7rem;
+  font-weight: 600;
   text-align: center;
   cursor: pointer;
   text-decoration: none;
 }
 .quick-link:active { opacity: 0.7; }
-.quick-link .icon { font-size: 1.5rem; }
+.quick-link .icon {
+  width: 32px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.quick-link .icon svg {
+  width: 28px; height: 28px;
+}
 
 /* Ambassador status bar */
 .amb-bar {
@@ -180,6 +276,9 @@ body {
   border-radius: var(--radius);
   background: var(--glass);
   border: 1px solid var(--glass-border);
+  box-shadow: 0 0 8px var(--glass-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -188,14 +287,15 @@ body {
 .amb-bar .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .amb-bar .dot.on { background: #50fa7b; }
 .amb-bar .dot.off { background: #666; }
-.amb-bar .label { font-size: 0.85rem; color: var(--text-dim); flex: 1; }
+.amb-bar .label { font-size: 0.85rem; font-weight: 400; color: var(--text-dim); flex: 1; }
 
 /* ── Page 2: App drawer ──────────────────────────────────── */
 .page-title {
   font-size: 1.1rem;
-  font-weight: 500;
+  font-weight: 300;
   padding: 16px 8px 12px;
   color: var(--text);
+  letter-spacing: 1px;
 }
 .app-grid {
   display: grid;
@@ -227,8 +327,21 @@ body {
   background: #1a1a22;
   border-radius: 12px;
 }
+.app-icon .svg-icon {
+  width: 52px; height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(108,140,255,0.08);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+.app-icon .svg-icon svg {
+  width: 28px; height: 28px;
+}
 .app-icon .name {
   font-size: 0.65rem;
+  font-weight: 400;
   color: var(--text-dim);
   text-align: center;
   max-width: 64px;
@@ -244,6 +357,9 @@ body {
   border-radius: var(--radius);
   background: var(--glass);
   border: 1px solid var(--glass-border);
+  box-shadow: 0 0 8px var(--glass-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .card-title {
   font-size: 0.9rem;
@@ -258,10 +374,11 @@ body {
   padding: 10px 0;
   border-bottom: 1px solid rgba(255,255,255,0.04);
   font-size: 0.85rem;
+  font-weight: 400;
 }
 .setting-row:last-child { border-bottom: none; }
-.setting-row .label { color: var(--text-dim); }
-.setting-row .value { color: var(--text); }
+.setting-row .label { color: var(--text-dim); font-weight: 600; }
+.setting-row .value { color: var(--text); font-weight: 400; }
 .btn {
   display: block;
   width: 100%;
@@ -271,6 +388,7 @@ body {
   background: var(--glass);
   color: var(--text);
   font-size: 0.85rem;
+  font-weight: 400;
   cursor: pointer;
   text-align: center;
   margin-bottom: 8px;
@@ -287,6 +405,7 @@ body {
   margin: 4px 0;
   border-radius: 16px;
   font-size: 0.85rem;
+  font-weight: 400;
   line-height: 1.4;
   word-wrap: break-word;
 }
@@ -306,6 +425,7 @@ body {
   background: rgba(255,255,255,0.04);
   color: var(--text);
   font-size: 0.85rem;
+  font-weight: 400;
   outline: none;
 }
 .chat-input-row input:focus { border-color: var(--accent); }
@@ -317,6 +437,101 @@ body {
   font-size: 1.1rem;
   cursor: pointer;
 }
+
+/* ── Page 4: Device Care ─────────────────────────────────── */
+.dc-notice {
+  margin: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: rgba(255,184,108,0.08);
+  border: 1px solid rgba(255,184,108,0.2);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--warm);
+  line-height: 1.5;
+}
+.dc-scan-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.dc-scan-btn:active { opacity: 0.7; }
+.dc-category {
+  margin: 12px 8px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.dc-app-list {
+  margin: 0 8px;
+}
+.dc-app-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.dc-app-row:last-child { border-bottom: none; }
+.dc-app-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background: #1a1a22;
+  flex-shrink: 0;
+}
+.dc-app-icon img {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+}
+.dc-app-info {
+  flex: 1;
+  min-width: 0;
+}
+.dc-app-name {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-app-pkg {
+  font-size: 0.6rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-hide-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(255,85,85,0.3);
+  border-radius: 8px;
+  background: rgba(255,85,85,0.08);
+  color: var(--danger);
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dc-hide-btn:active { opacity: 0.7; }
 
 /* ── Bottom navigation ───────────────────────────────────── */
 .bottom-nav {
@@ -340,6 +555,9 @@ body {
   transition: all 0.3s;
 }
 .page-dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .page-dot { transition: none; }
+}
 
 /* ── Utility ─────────────────────────────────────────────── */
 .hidden { display: none !important; }
@@ -355,6 +573,12 @@ body {
 </head>
 <body>
 
+<!-- ═══ Living Wallpaper ═══════════════════════════════════ -->
+<div id="wallpaper">
+  <div id="wp-sun" class="hidden"></div>
+  <div id="wp-moon"></div>
+</div>
+
 <!-- ═══ Pages ═══════════════════════════════════════════ -->
 <div class="pages" id="pages">
 
@@ -365,8 +589,12 @@ body {
     <div class="search-container">
       <input type="text" class="search-bar" id="search-input" placeholder="Search..." autocomplete="off">
       <div class="search-actions">
-        <button class="search-btn" id="btn-camera" aria-label="Camera">&#128247;</button>
-        <button class="search-btn" id="btn-voice" aria-label="Voice">&#127908;</button>
+        <button class="search-btn" id="btn-camera" aria-label="Camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="search-btn" id="btn-voice" aria-label="Voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
       </div>
     </div>
 
@@ -383,10 +611,22 @@ body {
     </div>
 
     <div class="quick-links">
-      <div class="quick-link" data-action="feed"><span class="icon">&#128240;</span>Feed</div>
-      <div class="quick-link" data-action="market"><span class="icon">&#128722;</span>Market</div>
-      <div class="quick-link" data-action="commons"><span class="icon">&#127760;</span>Commons</div>
-      <div class="quick-link" data-action="messenger"><span class="icon">&#128172;</span>Messages</div>
+      <div class="quick-link" data-action="feed">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="14" y2="12"/><line x1="6" y1="16" x2="10" y2="16"/></svg></span>
+        Feed
+      </div>
+      <div class="quick-link" data-action="market">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 7v13a2 2 0 002 2h14a2 2 0 002-2V7l-3-5z"/><line x1="3" y1="7" x2="21" y2="7"/><path d="M16 11a4 4 0 01-8 0"/></svg></span>
+        Market
+      </div>
+      <div class="quick-link" data-action="commons">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10A15 15 0 0112 2z"/></svg></span>
+        Commons
+      </div>
+      <div class="quick-link" data-action="messenger">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+        Messages
+      </div>
     </div>
 
     <div class="amb-bar" id="amb-bar">
@@ -443,19 +683,35 @@ body {
       <div class="card-title">System</div>
       <button class="btn" id="btn-settings" onclick="if(window.Anomaly&&Anomaly.openSettings)Anomaly.openSettings()">Android Settings</button>
       <button class="btn" id="btn-launcher" onclick="if(window.Anomaly&&Anomaly.openLauncherChooser)Anomaly.openLauncherChooser()">Change Launcher</button>
-      <div class="setting-row"><span class="label">Version</span><span class="value">0.3.0</span></div>
+      <div class="setting-row"><span class="label">Version</span><span class="value">0.4.0</span></div>
     </div>
 
     <!-- Node preview -->
     <div class="card">
       <div class="card-title">&#9889; Add Yourself as a Node <span class="preview-badge">PREVIEW</span></div>
-      <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;">Anomaly OS is building a cooperatively owned network where everyday phones share spare computing power. Sharing is optional, off by default, and pausable in one tap.</p>
+      <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.5;font-weight:400;">Anomaly OS is building a cooperatively owned network where everyday phones share spare computing power. Sharing is optional, off by default, and pausable in one tap.</p>
       <div style="margin-top:10px;padding:8px;border:1px solid #333;border-radius:10px;background:rgba(255,255,255,0.02);">
         <span style="font-size:0.7rem;color:var(--warm);font-weight:600;">&#9888; NOT YET OPERATIONAL</span>
       </div>
     </div>
 
     <button class="btn btn-danger" style="margin:8px;" onclick="if(window.Anomaly&&Anomaly.exitApp)Anomaly.exitApp()">Exit Anomaly</button>
+  </div>
+
+  <!-- Page 4: Device Care -->
+  <div class="page" id="page-device-care">
+    <div class="page-title">Device Care</div>
+
+    <div class="dc-notice">
+      Anomaly OS does not remove apps automatically. Use Android Settings to disable or uninstall.
+    </div>
+
+    <button class="dc-scan-btn" id="dc-scan-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      Scan Apps
+    </button>
+
+    <div id="dc-results"></div>
   </div>
 </div>
 
@@ -464,6 +720,7 @@ body {
   <div class="page-dot active" data-page="0"></div>
   <div class="page-dot" data-page="1"></div>
   <div class="page-dot" data-page="2"></div>
+  <div class="page-dot" data-page="3"></div>
 </div>
 
 <script src="bridge.js"></script>

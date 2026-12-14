@@ -134,6 +134,13 @@ public class AnomalyBridge {
                     openCamera();
                     result = "true";
                     break;
+                case "getDetailedAppList":
+                    result = getDetailedAppList();
+                    break;
+                case "openAppSettings":
+                    openAppSettings(args.optString("packageName", ""));
+                    result = "true";
+                    break;
                 case "startVoiceInput":
                     startVoiceInput();
                     result = "true";
@@ -207,6 +214,89 @@ public class AnomalyBridge {
             }
         }
         return arr.toString();
+    }
+
+    /**
+     * Returns a detailed app inventory for Device Care.
+     * Includes system status, category classification, and protection flags.
+     */
+    @JavascriptInterface
+    public String getDetailedAppList() {
+        PackageManager pm = context.getPackageManager();
+        JSONArray arr = new JSONArray();
+        for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("package", ai.packageName);
+                obj.put("name", pm.getApplicationLabel(ai).toString());
+                boolean isSystem = (ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+                obj.put("system", isSystem);
+                obj.put("enabled", ai.enabled);
+
+                // Classify
+                String category = "third_party";
+                if (isSystem) {
+                    String pkg = ai.packageName;
+                    if (pkg.startsWith("com.android.") || pkg.equals("android")
+                            || pkg.startsWith("com.google.android.")) {
+                        category = "essential";
+                    } else if (pkg.contains("metro") || pkg.contains("tmobile")
+                            || pkg.contains("att.") || pkg.contains("cricket")
+                            || pkg.contains("dish.") || pkg.contains("aura.")
+                            || pkg.contains("asurion") || pkg.contains("lookout")
+                            || pkg.contains("facebook.system") || pkg.contains("facebook.appmanager")
+                            || pkg.contains("facebook.services")) {
+                        category = "carrier";
+                    } else {
+                        category = "oem";
+                    }
+                }
+                obj.put("category", category);
+
+                // Protection: never suggest removing these
+                boolean protect = pkg_protected(ai.packageName);
+                obj.put("protected", protect);
+
+                arr.put(obj);
+            } catch (Exception e) {
+                // skip
+            }
+        }
+        return arr.toString();
+    }
+
+    private boolean pkg_protected(String pkg) {
+        // Never suggest removing these
+        return pkg.startsWith("com.android.phone")
+                || pkg.startsWith("com.android.server")
+                || pkg.startsWith("com.android.providers")
+                || pkg.startsWith("com.android.settings")
+                || pkg.startsWith("com.android.systemui")
+                || pkg.startsWith("com.android.ims")
+                || pkg.startsWith("com.android.emergency")
+                || pkg.equals("com.android.launcher3")
+                || pkg.equals("com.termux")
+                || pkg.equals("org.cohabitation.anomaly01")
+                || pkg.contains("accessibility")
+                || pkg.contains("inputmethod")
+                || pkg.contains("ota")
+                || pkg.contains("fota");
+    }
+
+    /**
+     * Opens Android app settings for a specific package (for hide/disable/uninstall).
+     */
+    @JavascriptInterface
+    public void openAppSettings(String packageName) {
+        if (packageName == null || !packageName.matches("^[a-zA-Z][a-zA-Z0-9_.]*$")) return;
+        try {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(android.net.Uri.parse("package:" + packageName));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Exception e) {
+            // Package not found or settings not available
+        }
     }
 
     /**
