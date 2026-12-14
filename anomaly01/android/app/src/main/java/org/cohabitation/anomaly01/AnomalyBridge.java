@@ -327,39 +327,45 @@ public class AnomalyBridge {
      * Returns a "pending_approval" status so the UI can show a confirmation
      * dialog before storing the credential.
      */
+    /**
+     * Automatic pairing via nonce exchange over localhost HTTP only.
+     * No filesystem access needed — avoids Android 15 scoped storage restrictions.
+     *
+     * 1. GET /local/request_pairing → returns nonce in HTTP response
+     * 2. POST /local/pair with nonce → returns bearer token
+     * 3. Store bearer token in Android Keystore
+     */
     @JavascriptInterface
     public String autoPair() {
-        // Step 1: Try to read existing nonce
-        String nonce = readNonceFromFile();
-
-        // Step 2: If missing/expired, request a fresh one from Ambassador
-        if (nonce == null) {
-            try {
-                URL url = new URL(REQUEST_PAIRING_URL);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                int code = conn.getResponseCode();
-                if (code != 200) {
-                    return "{\"paired\":false,\"error\":\"Ambassador could not generate pairing code (HTTP " + code + ")\"}";
-                }
-                // Ambassador wrote a fresh nonce — read it
-                Thread.sleep(500); // brief wait for file write
-                nonce = readNonceFromFile();
-            } catch (Exception e) {
-                String msg = e.getMessage() != null ? e.getMessage() : "";
-                if (msg.contains("Connection refused")) {
-                    return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
-                }
-                return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
+        // Step 1: Request a fresh nonce over HTTP (no file read)
+        String nonce;
+        try {
+            URL url = new URL(REQUEST_PAIRING_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            int code = conn.getResponseCode();
+            if (code != 200) {
+                return "{\"paired\":false,\"error\":\"Ambassador returned HTTP " + code + "\"}";
             }
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream()));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            reader.close();
+
+            JSONObject resp = new JSONObject(sb.toString());
+            nonce = resp.getString("nonce");
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("Connection refused")) {
+                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
+            }
+            return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
         }
 
-        if (nonce == null) {
-            return "{\"paired\":false,\"error\":\"Could not obtain pairing code from Ambassador.\"}";
-        }
-
-        // Step 3: Exchange nonce for bearer token
+        // Step 2: Exchange nonce for bearer token
         try {
             JSONObject body = new JSONObject();
             body.put("nonce", nonce);
@@ -371,7 +377,7 @@ public class AnomalyBridge {
                         resp.optString("error", "Pairing rejected").replace("\"", "'") + "\"}";
             }
 
-            // Step 4: Store the bearer token encrypted
+            // Step 3: Store the bearer token encrypted
             String bearerToken = resp.getString("token");
             if (!credentialManager.storeCredential(bearerToken)) {
                 return "{\"paired\":false,\"error\":\"Failed to store credential securely\"}";
@@ -384,29 +390,6 @@ public class AnomalyBridge {
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
             return "{\"paired\":false,\"error\":\"" + msg + "\"}";
-        }
-    }
-
-    private String readNonceFromFile() {
-        java.io.File f = new java.io.File(PAIRING_FILE);
-        if (!f.exists()) return null;
-        try {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    new java.io.FileInputStream(f)));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-
-            JSONObject pairing = new JSONObject(sb.toString());
-            long expires = pairing.getLong("expires");
-            if (System.currentTimeMillis() / 1000 > expires) {
-                f.delete();
-                return null;
-            }
-            return pairing.getString("nonce");
-        } catch (Exception e) {
-            return null;
         }
     }
 

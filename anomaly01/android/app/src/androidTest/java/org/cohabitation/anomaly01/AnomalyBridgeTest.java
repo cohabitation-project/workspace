@@ -244,6 +244,56 @@ public class AnomalyBridgeTest {
     // ── End-to-end conversation (requires running Ambassador) ───────
 
     @Test
+    public void autoPairViaHttpNonceExchange() throws Exception {
+        // Tests the EXACT codepath Geoffrey triggers when tapping "Connect":
+        // autoPair() → GET /local/request_pairing → POST /local/pair → store token
+        // No filesystem access, no instrumentation args, no manual tokens.
+        String healthJson = bridge.getAmbassadorLocalHealth();
+        JSONObject health = new JSONObject(healthJson);
+        if (!health.optBoolean("available", false)) {
+            // Ambassador not running — skip
+            return;
+        }
+
+        // Unpair first
+        bridge.unpairAmbassador();
+        assertFalse("Must start unpaired", bridge.isPaired());
+
+        // Call autoPair — this is what showPairingDialog() calls
+        String result = bridge.autoPair();
+        JSONObject res = new JSONObject(result);
+        assertTrue("autoPair must succeed: " + result, res.optBoolean("paired", false));
+        assertTrue("Must be paired after autoPair", bridge.isPaired());
+
+        // Send a message through the paired connection
+        String msgResult = bridge.sendToAmbassador("Hello from autoPair test");
+        JSONObject msgJson = new JSONObject(msgResult);
+        assertTrue("Must have reply: " + msgResult, msgJson.has("reply"));
+        assertEquals("ambassador_local", msgJson.getString("source"));
+
+        // Unpair
+        bridge.unpairAmbassador();
+        assertFalse("Must be unpaired after disconnect", bridge.isPaired());
+    }
+
+    @Test
+    public void autoPairRepeatCycles() throws Exception {
+        // 3 consecutive pair/unpair cycles via autoPair (no manual tokens)
+        String healthJson = bridge.getAmbassadorLocalHealth();
+        JSONObject health = new JSONObject(healthJson);
+        if (!health.optBoolean("available", false)) return;
+
+        for (int i = 0; i < 3; i++) {
+            bridge.unpairAmbassador();
+            String result = bridge.autoPair();
+            JSONObject res = new JSONObject(result);
+            assertTrue("Cycle " + (i+1) + " must succeed: " + result,
+                    res.optBoolean("paired", false));
+            bridge.unpairAmbassador();
+        }
+    }
+
+    @Test
     public void endToEndConversationWithAmbassador() throws Exception {
         // This test requires Ambassador's local endpoint to be running.
         // If it's not, we verify the error handling is correct.

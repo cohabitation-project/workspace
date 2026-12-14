@@ -820,11 +820,16 @@ class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
             self._respond(200, {"status": "ok", "model": MODEL, "name": NAME,
                                 "pairing_available": os.path.exists(PAIRING_FILE)})
         elif self.path == "/local/request_pairing":
-            # Generate a fresh nonce. No auth required — the nonce itself is
-            # the authorization, and it's single-use + time-limited.
-            # Rate-limited: only one fresh nonce per request.
+            # Generate a fresh nonce and return it in the response.
+            # The nonce is single-use and time-limited — it's safe to return
+            # over localhost because only local apps can reach this endpoint.
             _write_pairing_nonce()
-            self._respond(200, {"nonce_ready": True, "expires_in": PAIRING_EXPIRY_S})
+            self._respond(200, {
+                "nonce": _pairing_nonce["value"],
+                "expires_in": PAIRING_EXPIRY_S,
+                "name": NAME,
+                "model": MODEL,
+            })
         else:
             self._respond(404, {"error": "not found"})
 
