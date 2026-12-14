@@ -7,10 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.GestureDetector;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -332,68 +330,34 @@ public class LauncherActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
-    private GestureDetector swipeDetector;
-    private boolean swipeHandled = false;
+    // Single authoritative swipe handler — no GestureDetector, no duplicate paths.
+    // Tracks DOWN→UP displacement and fires exactly once per gesture.
+    private float swipeDownX = 0;
+    private float swipeDownY = 0;
 
-    /**
-     * Native horizontal swipe detector at the Activity level.
-     * dispatchTouchEvent sees ALL touch events before the WebView,
-     * so the GestureDetector can track the full fling sequence.
-     */
     private void setupSwipeDetector() {
-        swipeDetector = new GestureDetector(this,
-                new GestureDetector.SimpleOnGestureListener() {
-                    @Override
-                    public boolean onFling(MotionEvent e1, MotionEvent e2,
-                                           float velocityX, float velocityY) {
-                        if (e1 == null || e2 == null) return false;
-                        float dx = e2.getX() - e1.getX();
-                        float dy = e2.getY() - e1.getY();
-
-                        if (Math.abs(dx) > Math.abs(dy) * 1.5f
-                                && Math.abs(dx) > 80
-                                && Math.abs(velocityX) > 100) {
-                            swipeHandled = true;
-                            String direction = dx < 0 ? "+1" : "-1";
-                            webView.evaluateJavascript(
-                                    "if(typeof goToPage==='function'&&typeof currentPage!=='undefined')"
-                                    + "goToPage(currentPage" + direction + ");",
-                                    null);
-                            return true;
-                        }
-                        return false;
-                    }
-                });
+        // No-op — swipe is handled entirely in dispatchTouchEvent below.
     }
-
-    private float touchDownX = 0;
-    private float touchDownY = 0;
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                touchDownX = event.getX();
-                touchDownY = event.getY();
-                swipeHandled = false;
+                swipeDownX = event.getX();
+                swipeDownY = event.getY();
                 break;
             case MotionEvent.ACTION_UP:
-                if (!swipeHandled) {
-                    float dx = event.getX() - touchDownX;
-                    float dy = event.getY() - touchDownY;
-                    // Horizontal swipe: dx > dy and significant distance
-                    if (Math.abs(dx) > Math.abs(dy) * 1.2f && Math.abs(dx) > 100) {
-                        swipeHandled = true;
-                        String dir = dx < 0 ? "+1" : "-1";
-                        webView.evaluateJavascript(
-                                "if(typeof goToPage==='function'&&typeof currentPage!=='undefined')"
-                                + "goToPage(currentPage" + dir + ");", null);
-                    }
+                float dx = event.getX() - swipeDownX;
+                float dy = event.getY() - swipeDownY;
+                // Horizontal swipe: must be significantly more horizontal than vertical
+                if (Math.abs(dx) > Math.abs(dy) * 1.5f && Math.abs(dx) > 100) {
+                    String dir = dx < 0 ? "+1" : "-1";
+                    webView.evaluateJavascript(
+                            "if(typeof goToPage==='function'&&typeof window.currentPage!=='undefined')"
+                            + "goToPage(window.currentPage" + dir + ");", null);
                 }
                 break;
         }
-        // Also feed to gesture detector for fling detection
-        if (swipeDetector != null) swipeDetector.onTouchEvent(event);
         return super.dispatchTouchEvent(event);
     }
 
