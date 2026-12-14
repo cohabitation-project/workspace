@@ -418,6 +418,9 @@ async function callToolInner(name, args, ctx) {
     case 'withdraw_petition': { const m = need(args, ctx); const s = petition.mineActive(m); if (!s) return text({ withdrawn: false, note: 'You have no active signature to withdraw.' }); return text({ ...petition.withdraw(m, s.id), id: s.id, version: s.version, note: 'Withdrawn; it stays visible in the history. You can sign again with sign_petition.' }); }
     case 'sign_petition': return text(petition.sign(need(args, ctx), args, { ip: ctx.ip }));
     case 'desk_post': return text(desk.post(need(args, ctx), args));
+    // The MCP door never marks the crew runner (decided for #484 with Boardy, 2026-12-14): the runner claims over
+    // POST /api/desk/:id/claim with the kin key (scripts/team-agent.mjs), never through MCP, and every MCP caller is
+    // a member seat. So trustedRunner stays false here and desk.claim refuses an api-lane item unless the member is a lead.
     case 'desk_claim': return text(desk.claim(need(args, ctx), String(args.id || ''), args));
     case 'desk_criteria': return text(desk.setCriteria(need(args, ctx), String(args.id || ''), args));
     case 'request_art': return text(artrequests.request(need(args, ctx), args));
