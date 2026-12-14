@@ -1,0 +1,24 @@
+PASS | seed: two distinct rooms from /api/rooms — build/general
+PASS | server: /api/desk returns the complete inventory, uncapped — 46 tasks
+PASS | 1440: /hub standalone opens on Overview (was developer before #486)
+PASS | 1440: overview entry cards present (Find work / Explore projects / Bring your agents / Engineering)
+PASS | 1440: tabs renamed Repository / Overview / Tasks
+PASS | 1440: Find work lands on Tasks, all rooms
+PASS | 1440: open lane render-caps at 30 with the "Showing 30 of N" note
+PASS | 1440: exact target outside the first 30 is NOT in the rendered lane
+PASS | 1440: room selector scopes heading to "Builders · Tasks"
+PASS | 1440: switching to room B shows only its tasks
+PASS | 1440: room workspace lists the exact task beyond the 30-cap
+PASS | 1440: "Open task here" shows the exact task inside the shell
+PASS | 1440: single-task view keeps room scope and offers "Back to room tasks"
+PASS | 1440: claim lands on the Desk (server state, not just UI) — {"id":"h_walk486tester","name":"Runtime Tester"}
+PASS | 1440: after claim the view re-renders still scoped to the room
+PASS | 1440: evidence hand-in lands as submitted with the five fields — submitted
+PASS | 1440: recorded hand-in is visible in the Hub
+PASS | 1440: empty result wording (Boardy asked for "not on the Desk") — "0 matching records in this responseOpen · 0Claimed · 0Awaiting review · 0Returne"
+PASS | 1440: keyboard focus moves within the shell — DIV
+PASS | 390: Overview default on phone
+PASS | 390: room-scoped Tasks renders on phone
+PASS | 390: no horizontal page overflow — scrollWidth-innerWidth=0
+PASS | 390: Open task here works on phone
+PASS | signed out: Tasks asks to sign in, no claim buttons
