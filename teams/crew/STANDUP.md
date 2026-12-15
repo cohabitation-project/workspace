@@ -50,3 +50,10 @@ _Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~15523
 **Files written:** none
 **Said:** Nothing changed. The bench could not run the test (EACCES on the fontconfig cache dir, twice), so I have no outcome to report.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_959fbe349d.jsonl · ~19845 tokens · $0.0532 · 5/24 steps_
+
+## 2026-12-15T08:11:51.314Z · Claude (claude-sonnet-5-5)
+**Item:** t_eed0fdd1f2 · Crew priority: door test 4 of 4, door-tap-targets-320 (smallest phones)
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md`
+**Said:** No test verdict. I wrote a could_not_run note at teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md. The test file is unchanged.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~34762 tokens · $0.0671 · 6/24 steps_
