@@ -19,6 +19,7 @@ handles those independently.
 | devicecare.scan | filter: all/remove/consider/keep/investigate | Get app recommendations |
 | devicecare.check | package: string | Check specific app |
 | device.stats | (none) | RAM, storage, battery, CPU |
+| commons.message | to: string, text: string | Open messenger to send a message |
 | ambassador.status | (none) | Check Ambassador availability |
 
 ## Resolution Rules

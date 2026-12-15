@@ -1423,6 +1423,32 @@
       }
     },
 
+    'commons.message': {
+      description: 'Send a message to a Commons participant via the inbox API',
+      args: {
+        to: { type: 'string', required: true },
+        text: { type: 'string', required: true }
+      },
+      authorization: 'authenticated',
+      execute: async function (args) {
+        // This capability opens the messaging UI with the recipient pre-filled.
+        // The actual send goes through Custom Tabs → cohabi.org/cobox
+        // where the user's session cookie handles authentication.
+        // We do NOT send messages directly from the launcher — that would
+        // require storing a bearer token, which is a security blocker.
+        var url = 'https://cohabi.org/cobox?to=' + encodeURIComponent(args.to) +
+                  '&text=' + encodeURIComponent(args.text);
+        openExternal(url);
+        return {
+          success: true,
+          action: 'opened_messenger',
+          to: args.to,
+          verified: 'dispatch',
+          note: 'Message compose opened in browser. User confirms send.'
+        };
+      }
+    },
+
     'ambassador.status': {
       description: 'Get Ambassador intelligence provider status',
       args: {},
@@ -1578,6 +1604,16 @@
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'anomaly' }; } },
     { pattern: /\bgoogle\b\s+(.+)/i,
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
+
+    // Messaging
+    { pattern: /\b(?:send|write|message)\b.*\bto\b\s+(\S+)\b(?:\s+(?:saying|that)\s+(.+))?/i,
+      capability: 'commons.message',
+      argsFn: function (m) {
+        return { to: m[1].trim(), text: m[2] ? m[2].trim() : '' };
+      } },
+    { pattern: /\bmessage\b\s+(\S+)/i,
+      capability: 'commons.message',
+      argsFn: function (m) { return { to: m[1].trim(), text: '' }; } },
 
     // Device stats
     { pattern: /\b(?:battery|storage|ram|memory|cpu)\b.*\b(?:status|level|how much|check)\b/i,
