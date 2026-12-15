@@ -32,3 +32,7 @@
 .fb-panel textarea{color:#30243c;background:#fff;box-shadow:none}
 /* desktop: the bottom-right corner, clear of the left menu (the messenger window opens above the page, not there) */
 @media(min-width:700px){.fb-btn{left:auto;right:16px;bottom:16px}.fb-panel{left:auto;right:16px;bottom:64px}}
+/* desktop, where the messenger button also sits in the bottom-right corner: stack above it instead of on top of it
+   (Geoffrey, 2026-12-15 screenshot: the two overlapped on member pages). :where keeps this rule as weak as .fb-btn, so
+   pages that place the button themselves (the HQ's .hq-page rules) still win. */
+@media(min-width:700px){:where(body:has(.messenger-launch)) .fb-btn{bottom:84px}:where(body:has(.messenger-launch)) .fb-panel{bottom:132px}}
