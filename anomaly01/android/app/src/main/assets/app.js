@@ -5,19 +5,34 @@
   var $$ = function (s) { return document.querySelectorAll(s); };
   var API = window.AnomalyAPI;
 
-  // ── SVG Icon definitions ──────────────────────────────────
-  var SVG_ICONS = {
-    ambassador: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><circle cx="12" cy="10" r="1.5" fill="var(--accent)" stroke="none"/><circle cx="8" cy="10" r="1" fill="var(--accent)" stroke="none"/><circle cx="16" cy="10" r="1" fill="var(--accent)" stroke="none"/></svg>',
-    messenger: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
-    feed: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="14" y2="12"/><line x1="6" y1="16" x2="10" y2="16"/></svg>',
-    cobox: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
-    market: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 7v13a2 2 0 002 2h14a2 2 0 002-2V7l-3-5z"/><line x1="3" y1="7" x2="21" y2="7"/><path d="M16 11a4 4 0 01-8 0"/></svg>',
-    '0ural1': '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    browser: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10A15 15 0 0112 2z"/></svg>',
-    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
-    devicecare: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'
+  // ── Icon definitions ───────────────────────────────────────
+  // PNG artwork from approved Anomaly application artwork package.
+  // Icon filenames map to assets/icons/<name>.png (128x128).
+  var APP_ICONS = {
+    ambassador: 'icons/ambassador.png',
+    messenger: 'icons/messenger.png',
+    feed: 'icons/feed.png',
+    cobox: 'icons/cobox.png',
+    market: 'icons/market.png',
+    '0ural1': 'icons/0ural1.png',
+    'anomaly-music': 'icons/anomaly-music.png',
+    browser: 'icons/browser.png',
+    camera: 'icons/camera.png',
+    settings: 'icons/settings.png',
+    devicecare: 'icons/device-care.png',
+    cohabitation: 'icons/cohabitation.png',
+    'work-hub': 'icons/work-hub.png',
+    'channel-01': 'icons/channel-01.png',
+    cut: 'icons/cut.png',
+    gallery: 'icons/gallery.png',
+    'app-store': 'icons/app-store.png',
+    datagate: 'icons/datagate.png',
+    maps: 'icons/maps.png'
   };
+
+  function iconUrl(key) {
+    return APP_ICONS[key] || APP_ICONS.browser;
+  }
 
   // ── Page swipe navigation ──────────────────────────────────
   var currentPage = 0;
@@ -78,21 +93,22 @@
 
   // ── Application registry (canonical, verified by Setu at a3bee1a) ──
   var APP_REGISTRY = [
-    { id: 'ambassador', name: 'Ambassador', svgIcon: 'ambassador', url: null, firstParty: true, note: 'Go to Settings' },
-    { id: 'feed',       name: 'Feed',       svgIcon: 'feed',       url: 'https://cohabi.org/feed',          firstParty: true },
-    { id: 'market',     name: 'Market',     svgIcon: 'market',     url: 'https://cohabi.org/market',        firstParty: true },
-    { id: 'hub',        name: 'Work Hub',   svgIcon: 'browser',    url: 'https://cohabi.org/hub',           firstParty: true },
-    { id: 'cobox',      name: 'CoBox',      svgIcon: 'cobox',      url: 'https://cohabi.org/cobox',         firstParty: true },
-    { id: 'label',      name: 'Music',      svgIcon: '0ural1',     url: 'https://cohabi.org/label',         firstParty: true },
-    { id: 'live',       name: 'Live',       svgIcon: 'browser',    url: 'https://cohabi.org/live',          firstParty: true },
-    { id: 'messenger',  name: 'Messages',   svgIcon: 'messenger',  url: 'https://cohabi.org/cobox',         firstParty: true },
-    { id: 'social',     name: 'Social',     svgIcon: 'browser',    url: 'https://cohabi.org/social',        firstParty: true },
-    { id: '0ural1',     name: '0ural1',     svgIcon: '0ural1',     url: null, firstParty: true, note: 'Separate domain — not yet integrated' },
-    { id: 'browser',    name: 'Browser',    svgIcon: 'browser',    url: null, firstParty: true, note: 'Coming soon' },
-    { id: 'camera',     name: 'Camera',     svgIcon: 'camera',     url: null, firstParty: true, action: 'camera' },
-    { id: 'settings',   name: 'Settings',   svgIcon: 'settings',   url: null, firstParty: true, action: 'settings' },
-    { id: 'devicecare', name: 'Device Care', svgIcon: 'devicecare', url: null, firstParty: true, action: 'devicecare' },
-    { id: 'android',    name: 'Android Apps', svgIcon: 'browser',   url: null, firstParty: true, action: 'drawer' },
+    { id: 'ambassador', name: 'Ambassador',   icon: 'ambassador',    url: null, firstParty: true, note: 'Go to Settings' },
+    { id: 'feed',       name: 'Feed',         icon: 'feed',          url: 'https://cohabi.org/feed',          firstParty: true },
+    { id: 'market',     name: 'Market',       icon: 'market',        url: 'https://cohabi.org/market',        firstParty: true },
+    { id: 'hub',        name: 'Work Hub',     icon: 'work-hub',      url: 'https://cohabi.org/hub',           firstParty: true },
+    { id: 'cobox',      name: 'CoBox',        icon: 'cobox',         url: 'https://cohabi.org/cobox',         firstParty: true },
+    { id: 'label',      name: 'Anomaly Music', icon: 'anomaly-music', url: 'https://cohabi.org/label',        firstParty: true },
+    { id: 'live',       name: 'Live',         icon: 'browser',       url: 'https://cohabi.org/live',          firstParty: true },
+    { id: 'messenger',  name: 'Messages',     icon: 'messenger',     url: 'https://cohabi.org/cobox',         firstParty: true },
+    { id: 'social',     name: 'Social',       icon: 'cohabitation',  url: 'https://cohabi.org/social',        firstParty: true },
+    { id: '0ural1',     name: '0ural1',       icon: '0ural1',        url: null, firstParty: true, note: 'Separate domain — not yet integrated' },
+    { id: 'cut',        name: 'Cut',          icon: 'cut',           url: null, firstParty: true, note: 'Coming soon' },
+    { id: 'browser',    name: 'Browser',      icon: 'browser',       url: null, firstParty: true, note: 'Coming soon' },
+    { id: 'camera',     name: 'Camera',       icon: 'camera',        url: null, firstParty: true, action: 'camera' },
+    { id: 'settings',   name: 'Settings',     icon: 'settings',      url: null, firstParty: true, action: 'settings' },
+    { id: 'devicecare', name: 'Device Care',  icon: 'devicecare',    url: null, firstParty: true, action: 'devicecare' },
+    { id: 'android',    name: 'Android Apps', icon: 'cohabitation',  url: null, firstParty: true, action: 'drawer' },
   ];
 
   function openExternal(url) {
@@ -369,9 +385,11 @@
           setTimeout(function () { searchInput.placeholder = 'Search...'; }, 3000);
         }
       };
-      var iconEl = document.createElement('div');
-      iconEl.className = 'svg-icon';
-      iconEl.innerHTML = SVG_ICONS[regApp.svgIcon] || SVG_ICONS.browser;
+      var iconEl = document.createElement('img');
+      iconEl.className = 'app-icon-img';
+      iconEl.src = iconUrl(regApp.icon);
+      iconEl.alt = regApp.name;
+      iconEl.draggable = false;
       var nameEl = document.createElement('div');
       nameEl.className = 'name';
       nameEl.textContent = regApp.name;
