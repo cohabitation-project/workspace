@@ -88,6 +88,40 @@ cohabi.org, www.cohabi.org {
 	redir https://cohabi.org/0ural1 permanent
 }
 
+# anomaly01.com: the Anomaly 01 page at its own address (Geoffrey, 2026-12-15, chose anomaly01.com over buying
+# anomaly01.one). It serves ONLY what the page needs: / is the page (/anomaly), its files under /static/anomaly/,
+# and the public node read GET /api/nodes/public (the page reads it same-origin, so the site's CSP connect-src
+# 'self' holds). Everything else goes to cohabi.org, so no sign-in, cookie or member page ever lives on this host.
+# www redirects to the bare name. DNS: A records for @ and www -> this server (Namecheap), so Caddy issues its own
+# certificate.
+anomaly01.com, www.anomaly01.com {
+	@www host www.anomaly01.com
+	redir @www https://anomaly01.com{uri} permanent
+	handle / {
+		rewrite * /anomaly
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle /static/anomaly/* {
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	@nodes {
+		method GET
+		path /api/nodes/public
+	}
+	handle @nodes {
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		redir https://cohabi.org{uri} 302
+	}
+}
+
 # A connector address with NO sign-in announced (Setu, 2026-12-12). Since sign-in arrived (#186, Nov 18), every
 # host we serve publishes /.well-known/oauth-*, and Gemini then insists on running sign-in for ANY connector
 # pointed at us, even plain /mcp. Google's side of that sign-in fails (phone: "KeymasterException: Ciphertext HMAC
