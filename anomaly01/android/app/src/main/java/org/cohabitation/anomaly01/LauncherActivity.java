@@ -398,11 +398,37 @@ public class LauncherActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleCommandIntent(intent);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (webView != null) {
             webView.evaluateJavascript(
                     "if(typeof refreshAll==='function') refreshAll();", null);
+        }
+        handleCommandIntent(getIntent());
+    }
+
+    /**
+     * Accept commands via intent extras for testing and voice assistants.
+     * Usage: adb shell am start -n org.cohabitation.anomaly01/.LauncherActivity --es command "open ChatGPT"
+     * The command is routed through handleInput() — same path as typed/voice input.
+     */
+    private void handleCommandIntent(android.content.Intent intent) {
+        if (intent == null || webView == null) return;
+        String command = intent.getStringExtra("command");
+        if (command != null && !command.isEmpty()) {
+            // Clear the extra so it doesn't re-fire on rotation
+            intent.removeExtra("command");
+            String escaped = command.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+            String js = "if(typeof handleInput==='function') handleInput('" + escaped + "');";
+            // Delay to ensure WebView JS context is ready after resume
+            mainHandler.postDelayed(() -> webView.evaluateJavascript(js, null), 500);
         }
     }
 

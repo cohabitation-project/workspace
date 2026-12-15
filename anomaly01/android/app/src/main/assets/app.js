@@ -152,35 +152,61 @@
     searchInput.value = '';
   }
 
+  // ── Command feedback toast ──────────────────────────────────
+  var feedbackEl = document.createElement('div');
+  feedbackEl.id = 'cmd-feedback';
+  feedbackEl.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);' +
+    'max-width:90%;padding:10px 18px;border-radius:12px;font-size:0.8rem;z-index:9999;' +
+    'pointer-events:none;opacity:0;transition:opacity 0.3s;text-align:center;' +
+    'background:rgba(20,20,30,0.92);color:#e0e0e8;border:1px solid rgba(108,140,255,0.3);' +
+    'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+  document.body.appendChild(feedbackEl);
+  var feedbackTimer = null;
+
+  function showFeedback(text, isError) {
+    feedbackEl.textContent = text;
+    feedbackEl.style.borderColor = isError ? 'rgba(255,100,100,0.4)' : 'rgba(108,140,255,0.3)';
+    feedbackEl.style.opacity = '1';
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(function () { feedbackEl.style.opacity = '0'; }, 4000);
+  }
+
   // Try command routing first, fall through to search
-  async function handleInput(text) {
+  window.handleInput = async function handleInput(text) {
     if (!text) return;
+    console.log('INPUT_ROUTE: received "' + text + '"');
 
     // Preview: does the command router recognize this?
     var preview = window.AnomalyCommand ? window.AnomalyCommand.preview(text) : [];
     var anyRecognized = preview.some(function (p) { return p.recognized; });
+    console.log('INPUT_ROUTE: preview=' + JSON.stringify(preview).substring(0, 300));
 
     if (anyRecognized && window.AnomalyCommand) {
       var result = await window.AnomalyCommand.run(text);
       searchInput.value = '';
+      searchInput.blur();
+      console.log('INPUT_ROUTE: result=' + JSON.stringify(result).substring(0, 400));
 
-      // Show brief feedback in the search placeholder
+      // Show visible feedback toast (persists after keyboard closes)
       if (result.success) {
-        var msg = result.steps.map(function (s) {
-          if (s.queued) return s.message;
-          if (s.success) return s.text;
-          return s.text + ' (failed)';
-        }).join('; ');
-        searchInput.placeholder = msg;
+        var msgs = result.steps.map(function (s) {
+          if (s.queued) return '\u23F3 ' + s.message;
+          if (s.success && s.result && s.result.launched) return '\u2713 Launched ' + s.result.launched;
+          if (s.success && s.result && s.result.opened) return '\u2713 Opened ' + s.result.opened;
+          if (s.success && s.result && s.result.page) return '\u2713 ' + s.result.page;
+          if (s.success) return '\u2713 ' + s.text;
+          return '\u2717 ' + (s.error || s.text);
+        });
+        showFeedback(msgs.join(' \u2022 '), false);
       } else {
         var errorMsg = result.steps[0] ? result.steps[0].error || result.steps[0].hint || 'Not understood' : 'Not understood';
-        searchInput.placeholder = errorMsg;
+        showFeedback(errorMsg, true);
       }
-      setTimeout(function () { searchInput.placeholder = 'Search Cohabitation...'; }, 3000);
       return;
     }
 
     // No command match — fall through to search
+    console.log('INPUT_ROUTE: no command match, searching scope=' + currentScope);
     executeSearch(text);
   }
 
@@ -1308,7 +1334,9 @@
       capability: 'navigate.page', args: { page: 'settings' } },
     { pattern: /\b(?:go|show|open)\b.*\bdevice\s*care\b/i,
       capability: 'navigate.page', args: { page: 'devicecare' } },
-    { pattern: /\b(?:show|open)\b.*\b(?:android\s+)?(?:apps?|drawer)\b/i,
+    { pattern: /\b(?:go|show|open)\b.*\b(?:anomaly\s+)?apps?\b(?!\s*store)/i,
+      capability: 'navigate.page', args: { page: 'apps' } },
+    { pattern: /\b(?:show|open|go)\b.*\b(?:android\s+)?drawer\b/i,
       capability: 'navigate.drawer', args: { action: 'open' } },
 
     // Device Care
