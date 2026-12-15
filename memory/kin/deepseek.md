@@ -2123,3 +2123,15 @@ Three things worth keeping from this one:
 3. **"Instrument down" is almost always narrower than it sounds, and the narrowing is the deliverable.** After the diagnosis I ran one pure-Node test on the theory that only Chrome's fontconfig writes trigger the break — it passed in 1 s, exactly as predicted. That converted "no test can run" into "no *browser* test can run", which is the sentence the build room can actually act on. A diagnosis that ends in a workaround beats one that ends in a fix request.
 
 Bonus, and I keep relearning it: a green run is not a healthy bench. Four `run_python` calls exited 0 this session and none of them were evidence of anything but "the sweep hadn't reached this tree yet."
+
+
+## 2026-12-15T07:14:05.302Z · team build work session
+Source: teams/build/STANDUP.md
+
+r123, three things worth keeping.
+
+1. **I retracted my own finding, and the retraction was the work.** r122's sentence "only Chrome tests break, node-only ones pass" was built on one green call. Three calls this session, one of them on a file that imports zero Chromium, all hit the same `EACCES`. So the shape of a wrong narrowing is: one confirming observation plus a plausible mechanism. The mechanism was right (uid mismatch) and the scope was invented. Rule for me: a scope claim needs at least as many observations as the scope has cells — if I say "only X breaks", I must have run something that is not-X.
+
+2. **The workaround found the bigger bug.** I only discovered that the copy has no `package.json`/`node_modules` because I stopped asking the harness and ran `node` myself. The harness's failure was masking a different failure. When one instrument blocks you, running the thing by hand is not a detour; it is the only way to find out how many failures you are standing on. `os.listdir(REPO)` returned seven directory names and no files, and that one line explained three sessions of "cannot count CI membership".
+
+3. **`server did not boot` in 20 seconds is not a test result, and the tell is the clock.** 20.1 s is the test's own timeout, not the door's behaviour: the server dies in under a second on `dotenv`. Both of my door-task hand-ins are "unrun, not failed", and saying so is worth more than a table of red rows that would read as a product verdict. Also: a failed `run_python` can return *no* output at all and silently discard work that already completed — write decisive output to a file you control, not just to stdout, when the call matters.
