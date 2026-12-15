@@ -933,6 +933,288 @@
     }
   });
 
+  // ── Capability System ──────────────────────────────────────
+  // Provider-independent, typed capability routing.
+  // Architecture: intent → scope → capability → authorization → result
+  // Any intelligence provider calls window.AnomalyCapabilities.execute(request).
+  // No provider-specific logic here — this is the boundary.
+
+  var CAPABILITIES = {
+    'navigate.page': {
+      description: 'Navigate to an Anomaly OS page',
+      args: { page: { type: 'string', required: true, enum: ['home', 'apps', 'settings', 'devicecare'] } },
+      authorization: 'none',
+      execute: function (args) {
+        var pages = { home: 0, apps: 1, settings: 2, devicecare: 3 };
+        if (pages[args.page] === undefined) return { success: false, error: 'Unknown page: ' + args.page };
+        goToPage(pages[args.page]);
+        closeDrawer();
+        return { success: true, page: args.page };
+      }
+    },
+
+    'navigate.drawer': {
+      description: 'Open or close the Android app drawer',
+      args: { action: { type: 'string', required: true, enum: ['open', 'close'] } },
+      authorization: 'none',
+      execute: function (args) {
+        if (args.action === 'open') { openDrawer(); return { success: true, state: 'open' }; }
+        if (args.action === 'close') { closeDrawer(); return { success: true, state: 'closed' }; }
+        return { success: false, error: 'Unknown action: ' + args.action };
+      }
+    },
+
+    'app.find': {
+      description: 'Find installed Android applications by name',
+      args: { query: { type: 'string', required: true } },
+      authorization: 'none',
+      execute: function (args) {
+        var q = args.query.toLowerCase();
+        var matches = allAndroidApps.filter(function (a) {
+          return a.name.toLowerCase().indexOf(q) >= 0;
+        });
+        return {
+          success: true,
+          count: matches.length,
+          apps: matches.slice(0, 10).map(function (a) {
+            return { name: a.name, package: a.package };
+          })
+        };
+      }
+    },
+
+    'app.launch': {
+      description: 'Launch an installed Android application by package name',
+      args: { package: { type: 'string', required: true } },
+      authorization: 'user_installed',
+      execute: async function (args) {
+        var found = allAndroidApps.find(function (a) { return a.package === args.package; });
+        if (!found) return { success: false, error: 'App not installed: ' + args.package };
+        try {
+          await API.launchApp(args.package);
+          return { success: true, launched: found.name };
+        } catch (e) {
+          return { success: false, error: 'Launch failed: ' + e.message };
+        }
+      }
+    },
+
+    'cohabitation.open': {
+      description: 'Open a verified Cohabitation application',
+      args: { app: { type: 'string', required: true, enum: ['feed', 'market', 'hub', 'cobox', 'music', 'live', 'messenger', 'social'] } },
+      authorization: 'none',
+      execute: function (args) {
+        var routes = {
+          feed: 'https://cohabi.org/feed',
+          market: 'https://cohabi.org/market',
+          hub: 'https://cohabi.org/hub',
+          cobox: 'https://cohabi.org/cobox',
+          music: 'https://cohabi.org/label',
+          live: 'https://cohabi.org/live',
+          messenger: 'https://cohabi.org/cobox',
+          social: 'https://cohabi.org/social'
+        };
+        var url = routes[args.app];
+        if (!url) return { success: false, error: 'Unknown app: ' + args.app };
+        openExternal(url);
+        return { success: true, opened: args.app, url: url };
+      }
+    },
+
+    'camera.open': {
+      description: 'Open the camera chooser',
+      args: {},
+      authorization: 'none',
+      execute: function () {
+        if (typeof window.openCameraChooser === 'function') {
+          window.openCameraChooser();
+          return { success: true };
+        }
+        return { success: false, error: 'Camera chooser unavailable' };
+      }
+    },
+
+    'search.execute': {
+      description: 'Search in the selected scope',
+      args: {
+        query: { type: 'string', required: true },
+        scope: { type: 'string', required: false, enum: ['local', 'anomaly', 'www'], default: 'anomaly' }
+      },
+      authorization: 'none',
+      execute: function (args) {
+        var scope = args.scope || 'anomaly';
+        // Activate the scope tab
+        var scopeMap = { local: 'Local', anomaly: 'Anomaly Network', www: 'World Wide Web' };
+        var tabLabel = scopeMap[scope];
+        if (!tabLabel) return { success: false, error: 'Unknown scope: ' + scope };
+
+        // Set scope tab active
+        $$('.scope-tab').forEach(function (tab) {
+          tab.classList.toggle('active', tab.textContent.trim() === tabLabel);
+        });
+
+        // Fill and submit search
+        searchInput.value = args.query;
+        searchInput.dispatchEvent(new Event('input'));
+        // Trigger the search
+        searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        return { success: true, query: args.query, scope: scope };
+      }
+    },
+
+    'devicecare.scan': {
+      description: 'Get Device Care recommendations for installed apps',
+      args: {
+        filter: { type: 'string', required: false, enum: ['all', 'remove', 'consider', 'keep', 'investigate'], default: 'all' }
+      },
+      authorization: 'none',
+      execute: function (args) {
+        var filter = args.filter || 'all';
+        var results = [];
+        allAndroidApps.forEach(function (app) {
+          var rec = getRecommendation(app.package || '');
+          if (filter === 'all' || rec.rec === filter) {
+            results.push({
+              name: app.name,
+              package: app.package,
+              recommendation: rec.rec,
+              reason: rec.reason
+            });
+          }
+        });
+        return {
+          success: true,
+          total: results.length,
+          filter: filter,
+          recommendations: results.slice(0, 50)
+        };
+      }
+    },
+
+    'devicecare.check': {
+      description: 'Check a specific app by package name',
+      args: { package: { type: 'string', required: true } },
+      authorization: 'none',
+      execute: function (args) {
+        var rec = getRecommendation(args.package);
+        return { success: true, package: args.package, recommendation: rec.rec, reason: rec.reason };
+      }
+    },
+
+    'device.stats': {
+      description: 'Get current device statistics (RAM, storage, battery, CPU)',
+      args: {},
+      authorization: 'none',
+      execute: async function () {
+        try {
+          var stats = await API.getDeviceStats();
+          return { success: true, stats: stats };
+        } catch (e) {
+          return { success: false, error: 'Could not read device stats' };
+        }
+      }
+    },
+
+    'ambassador.status': {
+      description: 'Get Ambassador intelligence provider status',
+      args: {},
+      authorization: 'none',
+      execute: async function () {
+        try {
+          var status = await API.getAmbassadorStatus();
+          return { success: true, status: status };
+        } catch (e) {
+          return { success: false, error: 'Could not check Ambassador status' };
+        }
+      }
+    }
+  };
+
+  // Authorization check — returns null if authorized, error string if not
+  function checkAuthorization(capability, args) {
+    var cap = CAPABILITIES[capability];
+    if (!cap) return 'Unknown capability: ' + capability;
+    switch (cap.authorization) {
+      case 'none': return null;
+      case 'user_installed':
+        // Only allow launching apps that the user installed or that are in the drawer
+        var found = allAndroidApps.find(function (a) { return a.package === args.package; });
+        if (!found) return 'App not found in installed apps';
+        return null;
+      default: return 'Unknown authorization type: ' + cap.authorization;
+    }
+  }
+
+  // Validate typed arguments against the capability schema
+  function validateArgs(capability, args) {
+    var cap = CAPABILITIES[capability];
+    if (!cap) return 'Unknown capability';
+    var schema = cap.args || {};
+    for (var key in schema) {
+      var spec = schema[key];
+      if (spec.required && (args[key] === undefined || args[key] === null || args[key] === '')) {
+        return 'Missing required argument: ' + key;
+      }
+      if (args[key] !== undefined && spec.type === 'string' && typeof args[key] !== 'string') {
+        return 'Argument ' + key + ' must be a string';
+      }
+      if (args[key] !== undefined && spec.enum && spec.enum.indexOf(args[key]) < 0) {
+        return 'Invalid value for ' + key + ': ' + args[key] + '. Must be one of: ' + spec.enum.join(', ');
+      }
+    }
+    return null;
+  }
+
+  // The public capability API — provider-independent
+  window.AnomalyCapabilities = {
+    // List all available capabilities with their schemas
+    list: function () {
+      var result = {};
+      for (var name in CAPABILITIES) {
+        result[name] = {
+          description: CAPABILITIES[name].description,
+          args: CAPABILITIES[name].args,
+          authorization: CAPABILITIES[name].authorization
+        };
+      }
+      return result;
+    },
+
+    // Execute a capability with typed arguments
+    execute: async function (request) {
+      if (!request || !request.capability) {
+        return { success: false, error: 'No capability specified' };
+      }
+      var cap = CAPABILITIES[request.capability];
+      if (!cap) {
+        return {
+          success: false,
+          error: 'Unknown capability: ' + request.capability,
+          available: Object.keys(CAPABILITIES)
+        };
+      }
+
+      var args = request.args || {};
+
+      // Validate arguments
+      var argError = validateArgs(request.capability, args);
+      if (argError) return { success: false, error: argError };
+
+      // Check authorization
+      var authError = checkAuthorization(request.capability, args);
+      if (authError) return { success: false, error: 'Unauthorized: ' + authError };
+
+      // Execute
+      try {
+        var result = await cap.execute(args);
+        result._capability = request.capability;
+        return result;
+      } catch (e) {
+        return { success: false, error: 'Execution failed: ' + e.message, _capability: request.capability };
+      }
+    }
+  };
+
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
     await loadApps();
@@ -946,6 +1228,68 @@
     updateDeviceStats();
     updateWallpaper();
   };
+
+  // ── Capability self-test (debug builds only) ───────────────
+  // Runs deterministic tests after init; results go to logcat via console.log
+  async function runCapabilityTests() {
+    var C = window.AnomalyCapabilities;
+    if (!C) { console.log('CAP_TEST: FAIL — AnomalyCapabilities not defined'); return; }
+    var passed = 0;
+    var failed = 0;
+
+    function check(name, result, expectSuccess) {
+      var ok = result.success === expectSuccess;
+      if (ok) { passed++; } else { failed++; }
+      console.log('CAP_TEST: ' + (ok ? 'PASS' : 'FAIL') + ' ' + name + ' → ' + JSON.stringify(result).substring(0, 200));
+    }
+
+    // 1. List capabilities
+    var caps = C.list();
+    var capNames = Object.keys(caps);
+    var listOk = capNames.length >= 10;
+    if (listOk) { passed++; } else { failed++; }
+    console.log('CAP_TEST: ' + (listOk ? 'PASS' : 'FAIL') + ' list (' + capNames.length + ' capabilities: ' + capNames.join(', ') + ')');
+
+    // 2. Navigate to pages
+    check('navigate.page(home)', await C.execute({ capability: 'navigate.page', args: { page: 'home' } }), true);
+    check('navigate.page(apps)', await C.execute({ capability: 'navigate.page', args: { page: 'apps' } }), true);
+    check('navigate.page(BAD)', await C.execute({ capability: 'navigate.page', args: { page: 'nonexistent' } }), false);
+
+    // 3. Missing required arg
+    check('navigate.page(missing)', await C.execute({ capability: 'navigate.page', args: {} }), false);
+
+    // 4. Drawer
+    check('navigate.drawer(open)', await C.execute({ capability: 'navigate.drawer', args: { action: 'open' } }), true);
+    check('navigate.drawer(close)', await C.execute({ capability: 'navigate.drawer', args: { action: 'close' } }), true);
+
+    // 5. App find
+    var findResult = await C.execute({ capability: 'app.find', args: { query: 'Settings' } });
+    check('app.find(Settings)', findResult, true);
+
+    // 6. Cohabitation apps
+    check('cohabitation.open(feed)', await C.execute({ capability: 'cohabitation.open', args: { app: 'feed' } }), true);
+    check('cohabitation.open(BAD)', await C.execute({ capability: 'cohabitation.open', args: { app: 'nonexistent' } }), false);
+
+    // 7. Unknown capability
+    check('unknown.cap', await C.execute({ capability: 'does.not.exist', args: {} }), false);
+
+    // 8. Device Care
+    var dcResult = await C.execute({ capability: 'devicecare.check', args: { package: 'com.termux' } });
+    var dcOk = dcResult.success && dcResult.recommendation === 'keep';
+    if (dcOk) { passed++; } else { failed++; }
+    console.log('CAP_TEST: ' + (dcOk ? 'PASS' : 'FAIL') + ' devicecare.check(termux) → ' + JSON.stringify(dcResult));
+
+    // 9. Device stats
+    check('device.stats', await C.execute({ capability: 'device.stats', args: {} }), true);
+
+    // 10. Ambassador status
+    check('ambassador.status', await C.execute({ capability: 'ambassador.status', args: {} }), true);
+
+    // Navigate back to home after tests
+    await C.execute({ capability: 'navigate.page', args: { page: 'home' } });
+
+    console.log('CAP_TEST: SUMMARY ' + passed + '/' + (passed + failed) + ' passed');
+  }
 
   // Start
   setTimeout(init, 500);
