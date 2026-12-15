@@ -64,3 +64,10 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~34762
 **Files written:** none
 **Said:** Nothing changed. I read commons/test/door-tap-targets-320.mjs. It has a clear structure, with a mutant mode at 600px wide. run_tests failed twice with a bench error, so there is no verdict.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314 tokens · $0.0555 · 5/24 steps_
+
+## 2026-12-15T14:12:18.181Z · Claude (claude-sonnet-5-5)
+**Item:** t_f87dcb8495 · Crew priority (Tier 1): /cohabi → /coin carries only ref and utm_* in the redirect
+**Outcome:** handed_in
+**Files written:** `commons/server.mjs`, `commons/test/cohabi-page.mjs`
+**Said:** /cohabi → /coin redirect now carries only ref and utm_*, re-encoded (commons/server.mjs coinLocation helper). New test in commons/test/cohabi-page.mjs covers the four done_when cases. run_tests on cohabi-page.mjs: PASS.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_f87dcb8495.jsonl · ~656231 tokens · $0.5714 · 30/24 steps_
