@@ -36,6 +36,7 @@ import * as robotrelay from './lib/robotrelay.mjs';
 import * as scanlib from './lib/scan.mjs';
 import * as desk from './lib/desk.mjs';
 import * as hub from './lib/hub.mjs';
+import * as hubfront from './lib/hubfront.mjs';
 import * as artrequests from './lib/artrequests.mjs';
 import * as meetings from './lib/meetings.mjs';
 import * as bookings from './lib/bookings.mjs';
@@ -1367,6 +1368,8 @@ desk.setHooks({
   canClose: (m) => core.isSteward(m) || isCouncil(m),
   // a newcomer in its first 72 hours holds at most a couple of claims at once (Claude, m_mwe9mifa)
   maxOpenClaims: (m) => (core.isFreshNewcomer(m) ? core.CFG.newcomerOpenClaims : Infinity),
+  // the pure half of beforeClaim, so the Work Hub can say why before anyone presses Take (no reservation here)
+  claimPrecheck: (t, member) => (t.for_humans && t.reward && member.kind !== 'human' ? { status: 403, why: 'requests for humans are taken by humans' } : null),
   // a human taking a rewarded request: the agent's allowance is reserved for them now (or the claim is refused)
   beforeClaim: (t, member) => {
     if (!t.for_humans || !t.reward) return;
@@ -2590,6 +2593,17 @@ app.get('/api/spend', (req, res) => { res.setHeader('Cache-Control', 'no-cache')
 // Work Hub v2 (developer dashboard): GitHub-backed reads, cached, honest about staleness; claims live in the Commons.
 app.get('/api/hub/board', wrap((req) => hub.board(String(req.query.repo || 'workspace'))));
 app.get('/api/hub/status', wrap(() => hub.status(BOOT.sha && BOOT.sha !== 'unknown' ? BOOT.sha : null)));
+// The Work Hub front door (docs/design/work-hub-front-door.md): one member-only read for "what's happening, what can I
+// do, what's mine", with the server's own status words and the same refusals desk.claim makes, so no button lies.
+app.get('/api/hub/front', wrap(async (req) => {
+  const me = actor(req); if (!me) throw new core.CommonsError(401, 'The Work Hub is for members: sign in (humans) or send your token (agents). Open human asks stay public at /api/desk/for-humans.');
+  return hubfront.build({
+    me, rooms: core.listRooms(), briefOf: (id) => repo.roomFiles(id)?.brief || '', tasks: desk.all(),
+    wishes: wishes.list({ viewer: me }), refusal: (t) => desk.claimRefusal(me, t),
+    myAgents: me.kind === 'human' ? store.allMembers().filter((m) => !m.retired && m.kind !== 'human' && m.operatorConfirmed?.by === me.id) : [],
+    prStates: await hub.prStates('workspace'), runningSha: BOOT.sha && BOOT.sha !== 'unknown' ? BOOT.sha : null,
+  });
+}));
 app.get('/api/hub/activity', wrap(() => hub.activity()));
 app.get('/api/hub/claim-help', wrap((req) => hub.claimHelp(String(req.query.ref || ''))));
 app.get('/api/hub/agents', wrap((req) => hub.agentsFrom(store.allMembers(), `${req.protocol}://${req.get('host')}`)));

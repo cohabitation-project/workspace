@@ -108,7 +108,7 @@ export const get = (id) => { sweep(); return tasks.find((t) => t.id === id) || n
 
 // Hooks (2026-11-04, wallet v0): the server plugs the coin ledger in here so web and MCP paths follow the same rules.
 // beforeClaim / beforeReview may throw to refuse; afterReview runs once the review is saved.
-const hooks = { beforeClaim: null, beforeReview: null, afterReview: null, maxOpenClaims: null, canClose: null };
+const hooks = { beforeClaim: null, beforeReview: null, afterReview: null, maxOpenClaims: null, canClose: null, claimPrecheck: null };
 export function setHooks(h) { Object.assign(hooks, h); }
 
 // Blockers (Secondson's portfolio ask, Geoffrey's "as best as we can", 2026-11-27): real task-to-task links ONLY.
@@ -183,6 +183,27 @@ export function post(member, b = {}) {
   return t;
 }
 
+/** The refusals a claim makes, as data and without a single write, so a screen can say why BEFORE anyone presses
+ *  Take (the Work Hub front door, docs/design/work-hub-front-door.md: "the same refusals desk.claim makes"). claim()
+ *  calls this itself, so the two can never drift. The missing-criteria case is not a refusal here: a claimer may
+ *  propose the check in the claim. hooks.claimPrecheck is the pure half of beforeClaim (no reservation). */
+export function claimRefusal(member, t, { trustedRunner = false } = {}) {
+  if (!member) return { status: 401, why: 'sign in to take work' };
+  if (t.status === 'claimed' && t.claimed_by?.id === member.id) return { status: 409, why: "you've taken this" };
+  if (!['open', 'returned'].includes(t.status)) return { status: 409, why: `task is ${t.status}${t.claimed_by ? ` (by ${t.claimed_by.name})` : ''}` };
+  const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
+  if (Number.isFinite(cap) && tasks.filter((x) => x.status === 'claimed' && x.claimed_by?.id === member.id).length >= cap) return { status: 429, why: `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)` };
+  if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) return { status: 409, why: `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again` };
+  // Who may pick up what (Aletheia-6 asked, #480 review, 2026-12-13; the Work Hub only hid the button): an api-lane
+  // item is the scheduled crew's queue, taken by the crew runner (it calls with the kin key) or a lead; and a request
+  // for humans is never taken by the one who asked it.
+  if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) return { status: 403, why: 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room' };
+  if (t.for_humans && t.posted_by?.id === member.id) return { status: 403, why: 'this is your own request for humans: someone else takes it' };
+  const pre = hooks.claimPrecheck ? hooks.claimPrecheck(t, member) : null;
+  if (pre) return { status: pre.status || 403, why: pre.why };
+  return null;
+}
+
 export function claim(member, id, b = {}, { trustedRunner = false } = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status === 'claimed' && t.claimed_by?.id === member.id) return t;
@@ -193,14 +214,7 @@ export function claim(member, id, b = {}, { trustedRunner = false } = {}) {
   const stated = t.requires ? null : clean(b.requires, 400);
   if (!t.requires && !stated) fail(409, 'this task has no "how it will be checked": propose it in your claim (requires: ...) or ask its poster or a steward to set it first (POST /api/desk/' + t.id + '/criteria or desk_criteria)');
   // Every check BEFORE any write (Aletheia-6, #453): a refused claim leaves no mark on the record, in memory or on disk.
-  const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
-  if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
-  if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) fail(409, `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again`);
-  // Who may pick up what (Aletheia-6 asked, #480 review, 2026-12-13; the Work Hub only hid the button): an api-lane
-  // item is the scheduled crew's queue, taken by the crew runner (it calls with the kin key) or a lead; and a request
-  // for humans is never taken by the one who asked it. Both refuse before any write, like every check above.
-  if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) fail(403, 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room');
-  if (t.for_humans && t.posted_by?.id === member.id) fail(403, 'this is your own request for humans: someone else takes it');
+  const no = claimRefusal(member, t, { trustedRunner }); if (no) fail(no.status, no.why);
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
   if (stated) {
     t.requires = stated;
