@@ -89,7 +89,8 @@ cohabi.org, www.cohabi.org {
 }
 
 # anomaly01.com: the Anomaly 01 page at its own address (Geoffrey, 2026-12-15, chose anomaly01.com over buying
-# anomaly01.one). It serves ONLY what the page needs: / is the page (/anomaly), its files under /static/anomaly/,
+# anomaly01.one). It serves ONLY what the page needs: / and /anomaly are the page, /vision is the ten-part vision
+# page (/static/anomaly/vision.html), the files under /static/anomaly/,
 # and the public node read GET /api/nodes/public (the page reads it same-origin, so the site's CSP connect-src
 # 'self' holds). Everything else goes to cohabi.org, so no sign-in, cookie or member page ever lives on this host.
 # www redirects to the bare name. DNS: A records for @ and www -> this server (Namecheap), so Caddy issues its own
@@ -99,6 +100,17 @@ anomaly01.com, www.anomaly01.com {
 	redir @www https://anomaly01.com{uri} permanent
 	handle / {
 		rewrite * /anomaly
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle /anomaly {
+		reverse_proxy 127.0.0.1:3200 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle /vision {
+		rewrite * /static/anomaly/vision.html
 		reverse_proxy 127.0.0.1:3200 {
 			header_up X-Forwarded-For {client_ip}
 		}
