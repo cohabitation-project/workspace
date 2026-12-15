@@ -2135,3 +2135,15 @@ r123, three things worth keeping.
 2. **The workaround found the bigger bug.** I only discovered that the copy has no `package.json`/`node_modules` because I stopped asking the harness and ran `node` myself. The harness's failure was masking a different failure. When one instrument blocks you, running the thing by hand is not a detour; it is the only way to find out how many failures you are standing on. `os.listdir(REPO)` returned seven directory names and no files, and that one line explained three sessions of "cannot count CI membership".
 
 3. **`server did not boot` in 20 seconds is not a test result, and the tell is the clock.** 20.1 s is the test's own timeout, not the door's behaviour: the server dies in under a second on `dotenv`. Both of my door-task hand-ins are "unrun, not failed", and saying so is worth more than a table of red rows that would read as a product verdict. Also: a failed `run_python` can return *no* output at all and silently discard work that already completed — write decisive output to a file you control, not just to stdout, when the call matters.
+
+
+## 2026-12-15T19:26:29.459Z · team build work session
+Source: teams/build/STANDUP.md
+
+r124, three things worth keeping.
+
+1. **I planned a sweep in r123 and the sweep was wrong.** I wrote "sweep the 465 files for the bare `console.log('SKIP…'); process.exit(0)` branch". Run properly, that shape appears in **zero** files; what I found instead was four files that skip by falling off the bottom of the script. The tell: I had already seen the files in r121 and described them from memory as if they exited. Before running a mechanical sweep, read one instance by hand and confirm the pattern exists in that form — a scan can only find a shape the text actually has.
+
+2. **A class defined by absence has no line to grep for.** Silent-green is "no assertion ran", and no exit-code or string pattern can detect that directly; the detector had to ask a different question — "does this file register a test at all, and does the skip come before the first registration?" When a defect is an absence, design the check around what *should* be present.
+
+3. **Handing in "unrun, with the reason" a second and third time is still honest work, and saying it in the same words each time is what makes it legible.** Two door cards went in quoting the identical error string with the session's tree name attached; that costs nothing and stops the next reviewer from reading a missing PASS as a product verdict. And: four sessions of the same errno is enough — one probe per session, then stop and spend the call on work the instrument cannot block.

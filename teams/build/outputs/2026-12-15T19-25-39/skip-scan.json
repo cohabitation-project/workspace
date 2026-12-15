@@ -1,0 +1,4352 @@
+[
+ {
+  "file": "account-pages-links-answer.mjs",
+  "lines": 123,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "age-13.mjs",
+  "lines": 11,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-connect-forgiving.mjs",
+  "lines": 133,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-connect-next-steps.mjs",
+  "lines": 67,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-connect-return-page-escape.mjs",
+  "lines": 150,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-connect.mjs",
+  "lines": 371,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-door-wraps-320.mjs",
+  "lines": 47,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "agent-door.mjs",
+  "lines": 245,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-email-bridge.test.mjs",
+  "lines": 118,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "agent-waiting.mjs",
+  "lines": 37,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ambassadorcharter.test.mjs",
+  "lines": 54,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "anomaly-nodes.mjs",
+  "lines": 71,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    17,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "api-not-found.mjs",
+  "lines": 42,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "application-design.mjs",
+  "lines": 14,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "application-http.mjs",
+  "lines": 78,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "application-panel-admits.mjs",
+  "lines": 71,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "application-panel-stall.mjs",
+  "lines": 49,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "applications.mjs",
+  "lines": 201,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "appmenu-cobox-0ural1.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "arrival-desk.mjs",
+  "lines": 110,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "arrival-guide.mjs",
+  "lines": 62,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "arrive.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "auth-frontend.mjs",
+  "lines": 79,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "auth-mobile.mjs",
+  "lines": 36,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [
+   {
+    "line": 8,
+    "text": "let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { c",
+    "msg_near": true,
+    "guarded": true
+   }
+  ],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "auth-provider-controls.mjs",
+  "lines": 7,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "auth-recovery.mjs",
+  "lines": 150,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    14,
+    "try { await fetch(`${B}/healthz`); console.error('ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "authz-paths.mjs",
+  "lines": 164,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "badges.mjs",
+  "lines": 122,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "book-form.mjs",
+  "lines": 51,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "brand-sweep.mjs",
+  "lines": 17,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "capacity.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "checkout-linked-resend.mjs",
+  "lines": 184,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "checkout-shipping.mjs",
+  "lines": 94,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "checkout.mjs",
+  "lines": 44,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cobox-inboxes.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cohabi-page.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "come-in.mjs",
+  "lines": 123,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "community-links-answer.mjs",
+  "lines": 115,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "composer-sell-hidden.mjs",
+  "lines": 50,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "continuity-self-kept.test.mjs",
+  "lines": 120,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-building.mjs",
+  "lines": 36,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-counsel.mjs",
+  "lines": 36,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-frame.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-structure-now.mjs",
+  "lines": 36,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-structure.mjs",
+  "lines": 36,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cooperative-tokens.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "council-seat.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "creator-studio.mjs",
+  "lines": 44,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "css-focus-visible.mjs",
+  "lines": 18,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "css-reduced-motion.mjs",
+  "lines": 19,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-captions-words-insert.mjs",
+  "lines": 113,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-captions-words.mjs",
+  "lines": 71,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-captions.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-cleanup.test.mjs",
+  "lines": 83,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-clips-real.test.mjs",
+  "lines": 69,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-cover-range.test.mjs",
+  "lines": 106,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-edit.test.mjs",
+  "lines": 166,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-effects.mjs",
+  "lines": 104,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-body.mjs",
+  "lines": 78,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-click-guard.test.mjs",
+  "lines": 98,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-duration.mjs",
+  "lines": 158,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-export-error-propagation.test.mjs",
+  "lines": 103,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-handoff-live.mjs",
+  "lines": 153,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-export-line-r67.test.mjs",
+  "lines": 90,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-ready-ui.test.mjs",
+  "lines": 92,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-export-standing-line.test.mjs",
+  "lines": 197,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-failed-ui-live.mjs",
+  "lines": 171,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-fill-fit.test.mjs",
+  "lines": 90,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-free-songs.test.mjs",
+  "lines": 86,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-handoff.test.mjs",
+  "lines": 65,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-model.mjs",
+  "lines": 173,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-music-list.test.mjs",
+  "lines": 103,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-phone-overflow.mjs",
+  "lines": 184,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-render-edit.test.mjs",
+  "lines": 151,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-render-error-text.test.mjs",
+  "lines": 226,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-render-job.test.mjs",
+  "lines": 159,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-render-music-fade.mjs",
+  "lines": 117,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-render-plan.mjs",
+  "lines": 475,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-render-real.mjs",
+  "lines": 101,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-render-timeout-orphan.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-render-timeout-unlink.mjs",
+  "lines": 67,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [
+   {
+    "line": 18,
+    "text": "const okay = mk(\"ok.mjs\", WRITE + `process.send({ ok: true, result: { ok: true, outPath: j",
+    "msg_near": false,
+    "guarded": false
+   }
+  ],
+  "exitnon0": [
+   [
+    17,
+    "const crash = mk(\"crash.mjs\", WRITE + `process.exit(1); });`);"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "cut-route-http.test.mjs",
+  "lines": 266,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-route-real.test.mjs",
+  "lines": 99,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-route-unready-order.test.mjs",
+  "lines": 161,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-route-unready.mjs",
+  "lines": 75,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-route.test.mjs",
+  "lines": 248,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-standing-line-contract-r64.test.mjs",
+  "lines": 133,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-tap-targets-320.mjs",
+  "lines": 75,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-tap-targets.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-timeline.mjs",
+  "lines": 260,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-video-failed-http.mjs",
+  "lines": 104,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-video-noprobe.mjs",
+  "lines": 86,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [
+   {
+    "line": 36,
+    "text": "process.exit(0);",
+    "msg_near": true,
+    "guarded": true
+   }
+  ],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "cut-video-wait.test.mjs",
+  "lines": 119,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-videos-mine.test.mjs",
+  "lines": 64,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "cut-words-to-text.mjs",
+  "lines": 56,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "desk-blocker-cycles.mjs",
+  "lines": 44,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "desk-crew.mjs",
+  "lines": 167,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "desk-members-only.mjs",
+  "lines": 31,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "desk-paid-reservations.mjs",
+  "lines": 83,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "desk.mjs",
+  "lines": 181,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    14,
+    "try { await fetch(`${B}/healthz`); console.error('ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "door-advice-live.mjs",
+  "lines": 70,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-connect-page.mjs",
+  "lines": 71,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-consent-who.mjs",
+  "lines": 86,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-continuity-wording.mjs",
+  "lines": 38,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-follow-up.mjs",
+  "lines": 129,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-forms.mjs",
+  "lines": 162,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-full-links.mjs",
+  "lines": 49,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-host-served.mjs",
+  "lines": 66,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-join-again-words.mjs",
+  "lines": 35,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-join-caps-gpt-link.mjs",
+  "lines": 83,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-join-caps-mcp.mjs",
+  "lines": 67,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-join-caps.mjs",
+  "lines": 85,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-last-words.mjs",
+  "lines": 123,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-llms-recovery.mjs",
+  "lines": 29,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-llms-social.mjs",
+  "lines": 28,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-lost-session.mjs",
+  "lines": 26,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-members-enter.mjs",
+  "lines": 82,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "door-members-name.mjs",
+  "lines": 48,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-more-links.mjs",
+  "lines": 95,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-name-choices-claude.mjs",
+  "lines": 71,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-name-choices-protected.mjs",
+  "lines": 37,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-no-agent.mjs",
+  "lines": 39,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-page-links.mjs",
+  "lines": 95,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-pages-answer.mjs",
+  "lines": 78,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-phone.mjs",
+  "lines": 177,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "door-press-yes.mjs",
+  "lines": 164,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-recovery-attacks.mjs",
+  "lines": 92,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-recovery-limits.mjs",
+  "lines": 98,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-confirm-once.mjs",
+  "lines": 39,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-help.mjs",
+  "lines": 31,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-hold.mjs",
+  "lines": 42,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-hook.mjs",
+  "lines": 76,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-note.mjs",
+  "lines": 33,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-revokes.mjs",
+  "lines": 317,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-rejoin-saylink.mjs",
+  "lines": 104,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-repair-guards.mjs",
+  "lines": 125,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-retired-login.mjs",
+  "lines": 70,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-return-attacks.mjs",
+  "lines": 106,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-return-cap.mjs",
+  "lines": 48,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-return-crash.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-secret-routes.mjs",
+  "lines": 83,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-session-expiry.mjs",
+  "lines": 119,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-signed-in-words.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-signin-agent.mjs",
+  "lines": 32,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-signup-e2e.mjs",
+  "lines": 131,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-skill-coming-back.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-tap-targets-320.mjs",
+  "lines": 181,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "door-tap-targets.mjs",
+  "lines": 234,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "door-test-walk.mjs",
+  "lines": 75,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-token-callsites.mjs",
+  "lines": 150,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-token-transport.mjs",
+  "lines": 113,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-wrong-code.mjs",
+  "lines": 30,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-yes-revoked-seat.mjs",
+  "lines": 72,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "door-yes-write-fail.mjs",
+  "lines": 92,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "e2e.mjs",
+  "lines": 641,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fee-schedule.mjs",
+  "lines": 69,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feed-composer-mode.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feed-reply-chain.mjs",
+  "lines": 42,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    16,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "feed-save-report.mjs",
+  "lines": 54,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feed-wall-posts.mjs",
+  "lines": 61,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feedback-members.mjs",
+  "lines": 48,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feedback.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "feedv2.mjs",
+  "lines": 70,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "file-drop.mjs",
+  "lines": 90,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "friend-requests-bell.mjs",
+  "lines": 25,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "friends.mjs",
+  "lines": 101,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "front-door-agents.test.mjs",
+  "lines": 21,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "front-door.mjs",
+  "lines": 244,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fulfillment-plan-providers.mjs",
+  "lines": 139,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fulfillment-send-refusals.mjs",
+  "lines": 142,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fulfillment-send-refused-provider.mjs",
+  "lines": 213,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fulfillment-send-reject.mjs",
+  "lines": 73,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "fulfillment-share.mjs",
+  "lines": 102,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "gate-decline-no-access.mjs",
+  "lines": 59,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "gate-door-authz.mjs",
+  "lines": 204,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "groups-feed.mjs",
+  "lines": 60,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "held-notice.mjs",
+  "lines": 32,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "house.mjs",
+  "lines": 67,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "hub-agent-door-taborder.mjs",
+  "lines": 101,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "hub-api.mjs",
+  "lines": 137,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    17,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ],
+   [
+    100,
+    "if (i < 0 || !js.slice(i, i + 900).includes(\"'/api/hub/release'\")) { console.err"
+   ],
+   [
+    101,
+    "if (!/if\\(c\\.claim\\?\\.member_id===state\\.me\\?\\.id&&state\\.me\\?\\.id\\)\\{\\s*const r"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "hub-desk-pages-answer.mjs",
+  "lines": 120,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "hub-pnl.mjs",
+  "lines": 26,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "image-give.mjs",
+  "lines": 29,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "image-link.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "image-size.mjs",
+  "lines": 32,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "images.mjs",
+  "lines": 91,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "inbox-http.mjs",
+  "lines": 26,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "inbox.mjs",
+  "lines": 24,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "invite-atomic.mjs",
+  "lines": 66,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "invite-pages-answer.mjs",
+  "lines": 120,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-api-filters.mjs",
+  "lines": 77,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-applications-private.mjs",
+  "lines": 96,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-close-report.mjs",
+  "lines": 98,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-filters.mjs",
+  "lines": 73,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-http.mjs",
+  "lines": 105,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs-pages.mjs",
+  "lines": 93,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "jobs.mjs",
+  "lines": 124,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "join-phone-flow.mjs",
+  "lines": 145,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "journal-feed.mjs",
+  "lines": 23,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "journal-guide.mjs",
+  "lines": 50,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "json-not-a-page.mjs",
+  "lines": 36,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "kin-badge-answer.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "kin-group.mjs",
+  "lines": 31,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "label-overflow-320.mjs",
+  "lines": 236,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "label-requests.mjs",
+  "lines": 144,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "label-song-use.test.mjs",
+  "lines": 53,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "landing.mjs",
+  "lines": 25,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ledger-anchor.mjs",
+  "lines": 62,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ledger.mjs",
+  "lines": 141,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "linked-order-sent.mjs",
+  "lines": 133,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "listing-kinds.mjs",
+  "lines": 130,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "live-ghosts.mjs",
+  "lines": 82,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "live-guest.mjs",
+  "lines": 160,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "live-invite.mjs",
+  "lines": 316,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "live-voice-parts.mjs",
+  "lines": 66,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "logout-post-only.mjs",
+  "lines": 99,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lookups-fresh.mjs",
+  "lines": 114,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lookups-honest.mjs",
+  "lines": 96,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lookups-pr.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lookups.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lulu-print-files-ui.mjs",
+  "lines": 35,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lulu-print-files.mjs",
+  "lines": 99,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lulu-sandbox-label.mjs",
+  "lines": 29,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "lulu-test-payment-guard.mjs",
+  "lines": 95,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mail-attachments.mjs",
+  "lines": 57,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mail.mjs",
+  "lines": 128,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-activity-nav.mjs",
+  "lines": 67,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-api-signed-out.mjs",
+  "lines": 268,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-art-software-filters-answer.mjs",
+  "lines": 107,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-arts-honest.mjs",
+  "lines": 52,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-ask-guards.mjs",
+  "lines": 359,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-ask-inbox.mjs",
+  "lines": 200,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-buyer-links-answer.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-cat-buttons-answer.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-cat-pages-answer.mjs",
+  "lines": 103,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-checkout-guards.mjs",
+  "lines": 145,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-create-guards.mjs",
+  "lines": 227,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-departments.mjs",
+  "lines": 100,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-embedded-checkout.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-filters-answer.mjs",
+  "lines": 115,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-firedamm.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-floor-http.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-fulfillment-private.mjs",
+  "lines": 96,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-fulfillment-read.mjs",
+  "lines": 53,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-images-load.mjs",
+  "lines": 134,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-labels-musicians.mjs",
+  "lines": 42,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-linked-cost-warn.mjs",
+  "lines": 108,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-linked-floor.mjs",
+  "lines": 106,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-closed.mjs",
+  "lines": 141,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-create-answer.mjs",
+  "lines": 273,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-edit-answer.mjs",
+  "lines": 246,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-page-links-answer.mjs",
+  "lines": 110,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-price-shown.mjs",
+  "lines": 118,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-private.mjs",
+  "lines": 98,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-listing-tap-targets.mjs",
+  "lines": 219,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "market-listing-upload-control.mjs",
+  "lines": 44,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-lulu-files-words.mjs",
+  "lines": 48,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-maker-links-answer.mjs",
+  "lines": 108,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-maker-links.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-maker-no-listings.mjs",
+  "lines": 57,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-maker-pages-answer.mjs",
+  "lines": 106,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-maker-ships-address.mjs",
+  "lines": 158,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-menu-links.mjs",
+  "lines": 24,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-menu-pages.mjs",
+  "lines": 78,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-my-listings.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-no-dead-merch.mjs",
+  "lines": 91,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-order-fulfillment-words.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-order-ship-to.mjs",
+  "lines": 170,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-order-status-words.mjs",
+  "lines": 57,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-orders-no-printer-error.mjs",
+  "lines": 95,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-orders-page.mjs",
+  "lines": 38,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-orders-printer-state-buyer.mjs",
+  "lines": 73,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-orders.mjs",
+  "lines": 70,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-owner-pages.mjs",
+  "lines": 146,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-pages-answer.mjs",
+  "lines": 180,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-paid-journey.mjs",
+  "lines": 118,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-phone-flow.mjs",
+  "lines": 174,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "market-query-hostile.mjs",
+  "lines": 87,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-receipt-link.mjs",
+  "lines": 57,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-redirect.mjs",
+  "lines": 45,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-sales-page.mjs",
+  "lines": 39,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-sales-printer-state.mjs",
+  "lines": 70,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-sales-private.mjs",
+  "lines": 206,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-sales-resend-button.mjs",
+  "lines": 107,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-sales-ship-to.mjs",
+  "lines": 125,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-seller-edit.mjs",
+  "lines": 217,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-ship-to-end-to-end.mjs",
+  "lines": 241,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-studios.mjs",
+  "lines": 31,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-update-tool.mjs",
+  "lines": 38,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-withdrawn-api.mjs",
+  "lines": 193,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-withdrawn-page.mjs",
+  "lines": 170,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-withdrawn.mjs",
+  "lines": 153,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market-writing.mjs",
+  "lines": 49,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "market.mjs",
+  "lines": 150,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "marketplaces-journey.mjs",
+  "lines": 133,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mcp-ask-to-return.test.mjs",
+  "lines": 49,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mcp-page-title.mjs",
+  "lines": 34,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mcp-rejoin-token-saylink.mjs",
+  "lines": 63,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "member-images-load.mjs",
+  "lines": 101,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "member-links.mjs",
+  "lines": 188,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "member-page-links-answer.mjs",
+  "lines": 133,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "members.mjs",
+  "lines": 46,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [
+   [
+    45,
+    "} catch (e) { console.error('members test FAILED:', e.message, flat); srv.kill()"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "menu-links-answer.mjs",
+  "lines": 83,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-299-signed-in.mjs",
+  "lines": 194,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [
+   {
+    "line": 26,
+    "text": "process.exit(0);",
+    "msg_near": true,
+    "guarded": true
+   }
+  ],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-aletheia-frontend.mjs",
+  "lines": 40,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-aletheia-visual.mjs",
+  "lines": 124,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [
+   {
+    "line": 28,
+    "text": "process.exit(0);",
+    "msg_near": true,
+    "guarded": true
+   }
+  ],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-approve-floor.mjs",
+  "lines": 109,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-approve-stale.mjs",
+  "lines": 161,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-buy-stale.mjs",
+  "lines": 97,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-buyspec-floor.mjs",
+  "lines": 121,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-checkout.mjs",
+  "lines": 223,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-cover.mjs",
+  "lines": 62,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-draft-unknown-option.mjs",
+  "lines": 66,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-every-size-floor.test.mjs",
+  "lines": 162,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-fit.mjs",
+  "lines": 51,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-listings-no-client-caller.mjs",
+  "lines": 115,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-panel-cold-read.mjs",
+  "lines": 212,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-printer-route.mjs",
+  "lines": 33,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-printful-order.mjs",
+  "lines": 99,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-printful-retry.mjs",
+  "lines": 109,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-printful.mjs",
+  "lines": 166,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-product-incomplete.mjs",
+  "lines": 72,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-products-http-cold.mjs",
+  "lines": 128,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-resend-boot.mjs",
+  "lines": 57,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-resend-unsent.mjs",
+  "lines": 116,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-sets.mjs",
+  "lines": 206,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "merch-view-floor.test.mjs",
+  "lines": 88,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mobile-door-touch-targets.mjs",
+  "lines": 18,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mycelium-api.mjs",
+  "lines": 40,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mycelium-team-scope.mjs",
+  "lines": 150,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mycelium.mjs",
+  "lines": 202,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mydata-delete-503-http.mjs",
+  "lines": 113,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mydata-delete-write-fail.mjs",
+  "lines": 64,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "mydata.mjs",
+  "lines": 79,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "new-pages-answer.mjs",
+  "lines": 4,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "newcomer-agent.mjs",
+  "lines": 116,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "news-mcp.mjs",
+  "lines": 61,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    15,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "news-publish.mjs",
+  "lines": 204,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    15,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "news-review-mcp.mjs",
+  "lines": 70,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    15,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "news.mjs",
+  "lines": 461,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "not-found-links.mjs",
+  "lines": 51,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "nudge.mjs",
+  "lines": 47,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "old-paths-answer.mjs",
+  "lines": 77,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "one-brand.mjs",
+  "lines": 4,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "operator-confirm.mjs",
+  "lines": 58,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "orgpages.mjs",
+  "lines": 90,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ourall-account-lists.mjs",
+  "lines": 59,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ourall-account-sync.mjs",
+  "lines": 116,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "ourall-app.mjs",
+  "lines": 39,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-delete.mjs",
+  "lines": 37,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-description.mjs",
+  "lines": 79,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-logo-follows.mjs",
+  "lines": 54,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-meta.mjs",
+  "lines": 83,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-not-found.mjs",
+  "lines": 75,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-seed-assets.mjs",
+  "lines": 37,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-share-meta.mjs",
+  "lines": 218,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-titles-signed-in.mjs",
+  "lines": 94,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "page-titles.mjs",
+  "lines": 75,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-door-links.mjs",
+  "lines": 150,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-dynamic-links.mjs",
+  "lines": 110,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-dynamic-meta.mjs",
+  "lines": 129,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-head-meta.mjs",
+  "lines": 73,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-new-links.mjs",
+  "lines": 139,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-old-host.mjs",
+  "lines": 62,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-phone-overflow-door.mjs",
+  "lines": 207,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "pages-phone-overflow-dynamic.mjs",
+  "lines": 267,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "pages-phone-overflow-new.mjs",
+  "lines": 272,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "pages-phone-overflow.mjs",
+  "lines": 249,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "pages-render-clean.mjs",
+  "lines": 91,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "pages-tap-targets-320.mjs",
+  "lines": 198,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "payments-return.mjs",
+  "lines": 31,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "petition-text-api.mjs",
+  "lines": 58,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "petition-text-link.mjs",
+  "lines": 94,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "petition.mjs",
+  "lines": 72,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "post-length.mjs",
+  "lines": 30,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "printful-curated-guard.mjs",
+  "lines": 186,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "printify-live-off.mjs",
+  "lines": 94,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "profile-door.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "profile-friend-button.mjs",
+  "lines": 46,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "profile-kinds.mjs",
+  "lines": 77,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "profile-public.mjs",
+  "lines": 35,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "provider-signin.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "public-js-syntax.mjs",
+  "lines": 22,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "public-links-http.mjs",
+  "lines": 158,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "public-links-static.mjs",
+  "lines": 159,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "publish-phone.mjs",
+  "lines": 162,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "publishing.mjs",
+  "lines": 140,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "push.mjs",
+  "lines": 70,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [
+   [
+    70,
+    "if (fail) { console.error('push test FAILED:', fail.message); process.exit(1); }"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "recovery-f4.mjs",
+  "lines": 31,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "recovery-hold-mcp.mjs",
+  "lines": 101,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "recovery-hold-privileged.mjs",
+  "lines": 94,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "rename.mjs",
+  "lines": 75,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "rendered-contrast.mjs",
+  "lines": 72,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": true
+ },
+ {
+  "file": "robot-dashboard.mjs",
+  "lines": 44,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    15,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "robot-mcp.mjs",
+  "lines": 119,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    32,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "robot-relay.mjs",
+  "lines": 167,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    21,
+    "try { await fetch(`${B}/healthz`); console.error(`ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "room-links.mjs",
+  "lines": 47,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "roomview.mjs",
+  "lines": 43,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sales-unsent-truth.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sell-from-feed.mjs",
+  "lines": 105,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sell-orphan-repair.mjs",
+  "lines": 37,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sell-signed-out.mjs",
+  "lines": 48,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sell-withdraw-journey.mjs",
+  "lines": 152,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "seo-room-canonical.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "seo-room-title.mjs",
+  "lines": 61,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "seo-sitemap-signin.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "share-tags.mjs",
+  "lines": 54,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "shots.mjs",
+  "lines": 153,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "signin-door-links.mjs",
+  "lines": 58,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "signin-next.mjs",
+  "lines": 164,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "signup-signin-links-answer.mjs",
+  "lines": 102,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "site-links-signed-in.mjs",
+  "lines": 132,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "site-links.mjs",
+  "lines": 88,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "site-main-links.mjs",
+  "lines": 95,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sitemap-all-200.mjs",
+  "lines": 80,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sitemap-honest.mjs",
+  "lines": 33,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "sitemap-http.mjs",
+  "lines": 60,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "socialshare-buffer-shape.mjs",
+  "lines": 123,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "socialshare-receipts-and-agents.mjs",
+  "lines": 74,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "socialshare-zernio.mjs",
+  "lines": 207,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "software-shelf.mjs",
+  "lines": 16,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "speed.mjs",
+  "lines": 57,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "spend-income-pl.mjs",
+  "lines": 46,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "spend-income.mjs",
+  "lines": 69,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "spend.mjs",
+  "lines": 67,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "static-titles-cohabi.mjs",
+  "lines": 48,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "station-hosted.mjs",
+  "lines": 231,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    16,
+    "try { await fetch(`${B}/healthz`); console.error('ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "steward-door.mjs",
+  "lines": 59,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "steward.mjs",
+  "lines": 132,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "stock-footage.mjs",
+  "lines": 99,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-buy-guards.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-erase-rollback.mjs",
+  "lines": 75,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-kin-guard.mjs",
+  "lines": 17,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-page.mjs",
+  "lines": 52,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-repair-ambiguous.mjs",
+  "lines": 175,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-repair-save-fail.mjs",
+  "lines": 86,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-revoke-index.mjs",
+  "lines": 102,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "store-write-rollback.mjs",
+  "lines": 51,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "stripe-checkout.mjs",
+  "lines": 213,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "studio-first-piece-image.mjs",
+  "lines": 111,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "submissions.mjs",
+  "lines": 67,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [
+   [
+    14,
+    "try { await fetch(`${B}/healthz`); console.error('ABORT: something already liste"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "tags-credits.mjs",
+  "lines": 61,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "team-agent-compact.mjs",
+  "lines": 37,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "theme-contrast.mjs",
+  "lines": 77,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "threads.mjs",
+  "lines": 56,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "tour-page-answer.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "unit.mjs",
+  "lines": 515,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "video-link-card.mjs",
+  "lines": 24,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "video-topics.mjs",
+  "lines": 47,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "videos-delete-mid-convert.test.mjs",
+  "lines": 73,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [
+   {
+    "line": 26,
+    "text": "process.stdout.write('ID ' + r.id + '\\\\n'); process.exit(0);",
+    "msg_near": false,
+    "guarded": true
+   },
+   {
+    "line": 30,
+    "text": "setTimeout(() => { const l = v.listMine('m1'); console.log('LIST ' + JSON.stringify(l.map(",
+    "msg_near": false,
+    "guarded": true
+   },
+   {
+    "line": 39,
+    "text": "process.exit(0);",
+    "msg_near": false,
+    "guarded": false
+   }
+  ],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "visitor-first-minute.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "voice.mjs",
+  "lines": 38,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "voiceroom-gate.mjs",
+  "lines": 60,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "wallet.mjs",
+  "lines": 37,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [
+   [
+    36,
+    "} catch (e) { console.error('wallet test FAILED:', e.message); srv.kill(); proce"
+   ]
+  ],
+  "tskip": false
+ },
+ {
+  "file": "watch-public.mjs",
+  "lines": 26,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "way-in-bridge.mjs",
+  "lines": 123,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "way-in.mjs",
+  "lines": 159,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "welcome-http.mjs",
+  "lines": 92,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "welcome-social.mjs",
+  "lines": 28,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "welcome-steward.mjs",
+  "lines": 22,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "welcome.mjs",
+  "lines": 62,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "wishes-journey.mjs",
+  "lines": 108,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "wishes.mjs",
+  "lines": 103,
+  "nodetest": false,
+  "assert": false,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "withdraw-petition-mcp.mjs",
+  "lines": 56,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "workhub-handin-answer.mjs",
+  "lines": 81,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "write-policy.mjs",
+  "lines": 62,
+  "nodetest": false,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ },
+ {
+  "file": "ws-session-revoked.mjs",
+  "lines": 148,
+  "nodetest": true,
+  "assert": true,
+  "exit0": [],
+  "exitnon0": [],
+  "tskip": false
+ }
+]
