@@ -3,10 +3,15 @@ package org.cohabitation.anomaly01;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.widget.EditText;
@@ -22,7 +27,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebMessagePortCompat;
@@ -54,6 +58,13 @@ public class LauncherActivity extends Activity {
     private WebViewAssetLoader assetLoader;
     private AnomalyBridge bridge;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    // Continuous voice recognizer
+    private SpeechRecognizer speechRecognizer;
+    private boolean voiceSessionActive = false;
+    private boolean voiceShouldRestart = false;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -432,8 +443,179 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    // ── Continuous voice session ───────────────────────────────────
+
+    /**
+     * Start a continuous voice session. The recognizer listens, delivers
+     * results, and auto-restarts until stopVoiceSession() is called.
+     * Each utterance is routed through handleInput() — same path as typed input.
+     * Called from JS via: callNativeIfAvailable('startVoiceSession', {})
+     */
+    void startVoiceSession() {
+        if (voiceSessionActive) return;
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "Speech recognition not available", Toast.LENGTH_SHORT).show();
+            notifyVoiceState("unavailable", "Speech recognition not available on this device");
+            return;
+        }
+
+        voiceSessionActive = true;
+        voiceShouldRestart = true;
+        notifyVoiceState("listening", null);
+
+        if (speechRecognizer == null) {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) {
+                    notifyVoiceState("listening", null);
+                }
+                @Override public void onBeginningOfSpeech() {
+                    notifyVoiceState("hearing", null);
+                }
+                @Override public void onRmsChanged(float rmsdB) {}
+                @Override public void onBufferReceived(byte[] buffer) {}
+                @Override public void onEndOfSpeech() {
+                    notifyVoiceState("processing", null);
+                }
+                @Override
+                public void onError(int error) {
+                    // SpeechRecognizer.ERROR_NO_MATCH or ERROR_SPEECH_TIMEOUT = silence
+                    if (error == SpeechRecognizer.ERROR_NO_MATCH ||
+                        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                        // Natural pause — restart if session still active
+                        if (voiceShouldRestart) {
+                            mainHandler.postDelayed(() -> startListening(), 300);
+                        }
+                    } else {
+                        notifyVoiceState("error", "Recognition error: " + error);
+                        if (voiceShouldRestart) {
+                            mainHandler.postDelayed(() -> startListening(), 1000);
+                        }
+                    }
+                }
+                @Override
+                public void onResults(Bundle results) {
+                    java.util.ArrayList<String> matches = results.getStringArrayList(
+                            SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (matches != null && !matches.isEmpty()) {
+                        String utterance = matches.get(0);
+                        android.util.Log.d("Anomaly01-Voice", "Recognized: " + utterance);
+                        routeVoiceUtterance(utterance);
+                    }
+                    // Auto-restart for next utterance
+                    if (voiceShouldRestart) {
+                        mainHandler.postDelayed(() -> startListening(), 500);
+                    }
+                }
+                @Override
+                public void onPartialResults(Bundle partialResults) {
+                    java.util.ArrayList<String> partial = partialResults.getStringArrayList(
+                            SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (partial != null && !partial.isEmpty()) {
+                        notifyVoicePartial(partial.get(0));
+                    }
+                }
+                @Override public void onEvent(int eventType, Bundle params) {}
+            });
+        }
+        startListening();
+
+        // Initialize TTS for spoken feedback
+        if (tts == null) {
+            tts = new TextToSpeech(this, status -> {
+                ttsReady = (status == TextToSpeech.SUCCESS);
+            });
+        }
+    }
+
+    private void startListening() {
+        if (!voiceSessionActive || speechRecognizer == null) return;
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3000);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+        try {
+            speechRecognizer.startListening(intent);
+        } catch (Exception e) {
+            android.util.Log.e("Anomaly01-Voice", "startListening failed", e);
+        }
+    }
+
+    /**
+     * Stop the continuous voice session.
+     */
+    void stopVoiceSession() {
+        voiceSessionActive = false;
+        voiceShouldRestart = false;
+        if (speechRecognizer != null) {
+            try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
+        }
+        notifyVoiceState("idle", null);
+    }
+
+    /**
+     * Route a recognized utterance through the JS command router.
+     * Checks for session control commands first (stop, cancel, done).
+     */
+    private void routeVoiceUtterance(String utterance) {
+        if (utterance == null || webView == null) return;
+        String lower = utterance.toLowerCase().trim();
+
+        // Session control: "stop listening", "that's all", "done", "never mind"
+        if (lower.matches("(?:stop|quit|exit)\\s*(?:listening)?") ||
+            lower.equals("done") || lower.equals("that's all") ||
+            lower.equals("never mind") || lower.equals("cancel")) {
+            stopVoiceSession();
+            speak("Voice session ended");
+            return;
+        }
+
+        // Route through the same handleInput path as typed commands
+        String escaped = utterance.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+        webView.evaluateJavascript(
+                "if(typeof handleInput==='function') handleInput('" + escaped + "');",
+                null);
+    }
+
+    /**
+     * Speak feedback if TTS is ready. Used for command confirmations.
+     */
+    void speak(String text) {
+        if (ttsReady && tts != null) {
+            tts.speak(text, TextToSpeech.QUEUE_ADD, null, "anomaly_feedback");
+        }
+    }
+
+    /** Notify JS of voice session state changes. */
+    private void notifyVoiceState(String state, String detail) {
+        if (webView == null) return;
+        String detailJs = detail != null ? "'" + detail.replace("'", "\\'") + "'" : "null";
+        mainHandler.post(() -> webView.evaluateJavascript(
+                "if(typeof onVoiceState==='function') onVoiceState('" + state + "'," + detailJs + ");",
+                null));
+    }
+
+    /** Notify JS of partial recognition results for live display. */
+    private void notifyVoicePartial(String partial) {
+        if (webView == null) return;
+        String escaped = partial.replace("'", "\\'");
+        mainHandler.post(() -> webView.evaluateJavascript(
+                "if(typeof onVoicePartial==='function') onVoicePartial('" + escaped + "');",
+                null));
+    }
+
     @Override
     protected void onDestroy() {
+        if (speechRecognizer != null) {
+            speechRecognizer.destroy();
+            speechRecognizer = null;
+        }
+        if (tts != null) {
+            tts.shutdown();
+            tts = null;
+        }
         if (webView != null) {
             webView.destroy();
         }

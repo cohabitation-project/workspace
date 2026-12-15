@@ -263,6 +263,21 @@
       return { available: false, status: 'browser' };
     },
 
+    async startVoiceSession() {
+      if (_ready && _port) return callNativePort('startVoiceSession');
+      if (_legacyBridge && window.Anomaly.startVoiceSession) { window.Anomaly.startVoiceSession(); return; }
+    },
+
+    async stopVoiceSession() {
+      if (_ready && _port) return callNativePort('stopVoiceSession');
+      if (_legacyBridge && window.Anomaly.stopVoiceSession) { window.Anomaly.stopVoiceSession(); return; }
+    },
+
+    async speak(text) {
+      if (_ready && _port) return callNativePort('speak', { text: text });
+      if (_legacyBridge && window.Anomaly.speak) { window.Anomaly.speak(text); return; }
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };

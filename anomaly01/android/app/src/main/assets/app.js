@@ -198,9 +198,26 @@
           return '\u2717 ' + (s.error || s.text);
         });
         showFeedback(msgs.join(' \u2022 '), false);
+        // Spoken feedback during voice session
+        if (voiceState !== 'idle') {
+          callNativeIfAvailable('speak', { text: msgs.join('. ') });
+        }
       } else {
-        var errorMsg = result.steps[0] ? result.steps[0].error || result.steps[0].hint || 'Not understood' : 'Not understood';
-        showFeedback(errorMsg, true);
+        // Check for ambiguity
+        var step = result.steps[0];
+        if (step && step.ambiguous) {
+          var msg = 'Which one? ' + step.candidates.map(function (c) { return c.name; }).join(', ');
+          showFeedback(msg, true);
+          if (voiceState !== 'idle') {
+            callNativeIfAvailable('speak', { text: msg });
+          }
+        } else {
+          var errorMsg = step ? step.error || step.hint || 'Not understood' : 'Not understood';
+          showFeedback(errorMsg, true);
+          if (voiceState !== 'idle') {
+            callNativeIfAvailable('speak', { text: errorMsg });
+          }
+        }
       }
       return;
     }
@@ -322,12 +339,87 @@
     }
   });
 
-  // Voice result callback from native — routes through unified input
+  // Voice result callback from native (one-shot mode)
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
     searchInput.value = text;
     handleInput(text.trim());
   };
+
+  // ── Continuous voice session ──────────────────────────────
+  var voiceState = 'idle';
+
+  // Voice state indicator (shown below search bar during session)
+  var voiceIndicator = document.createElement('div');
+  voiceIndicator.id = 'voice-indicator';
+  voiceIndicator.style.cssText = 'display:none;text-align:center;padding:6px 12px;' +
+    'margin:4px 24px;border-radius:20px;font-size:0.75rem;color:#8cf;' +
+    'background:rgba(108,140,255,0.12);border:1px solid rgba(108,140,255,0.2);';
+  var intelSelector = $('#intel-selector');
+  if (intelSelector) intelSelector.parentNode.insertBefore(voiceIndicator, intelSelector);
+
+  window.onVoiceState = function (state, detail) {
+    voiceState = state;
+    if (state === 'idle') {
+      voiceIndicator.style.display = 'none';
+    } else {
+      voiceIndicator.style.display = 'block';
+      var labels = {
+        listening: '\uD83C\uDF99\uFE0F Listening...',
+        hearing: '\uD83C\uDF99\uFE0F Hearing you...',
+        processing: '\u23F3 Processing...',
+        error: '\u26A0 ' + (detail || 'Error'),
+        unavailable: detail || 'Voice unavailable'
+      };
+      voiceIndicator.textContent = labels[state] || state;
+    }
+  };
+
+  window.onVoicePartial = function (partial) {
+    if (voiceState !== 'idle') {
+      voiceIndicator.textContent = '\uD83C\uDF99\uFE0F ' + partial;
+    }
+  };
+
+  // Start continuous voice session on long-press of voice button
+  var voiceBtn = $('#btn-voice');
+  var voiceLongPress = null;
+
+  voiceBtn.addEventListener('click', function () {
+    if (voiceState !== 'idle') {
+      // Already in session — stop
+      callNativeIfAvailable('stopVoiceSession', {});
+      return;
+    }
+    // Single tap = one-shot (existing behavior)
+    if (API.isNative) {
+      if (window.Anomaly && window.Anomaly.startVoiceInput) {
+        window.Anomaly.startVoiceInput();
+      } else {
+        callNativeIfAvailable('startVoiceInput', {});
+      }
+    }
+  });
+
+  voiceBtn.addEventListener('mousedown', function () {
+    voiceLongPress = setTimeout(function () {
+      voiceLongPress = null;
+      // Long press = continuous session
+      callNativeIfAvailable('startVoiceSession', {});
+    }, 600);
+  });
+  voiceBtn.addEventListener('mouseup', function () {
+    if (voiceLongPress) { clearTimeout(voiceLongPress); voiceLongPress = null; }
+  });
+  voiceBtn.addEventListener('touchstart', function () {
+    voiceLongPress = setTimeout(function () {
+      voiceLongPress = null;
+      callNativeIfAvailable('startVoiceSession', {});
+    }, 600);
+  }, { passive: true });
+  voiceBtn.addEventListener('touchend', function () {
+    if (voiceLongPress) { clearTimeout(voiceLongPress); voiceLongPress = null; }
+  });
 
   // ── Quick links ────────────────────────────────────────────
   $$('.quick-link').forEach(function (link) {
@@ -1374,19 +1466,39 @@
       if (match) {
         var args = pat.argsFn ? pat.argsFn(match) : Object.assign({}, pat.args);
 
-        // Special handling for app.launch: resolve name to package
+        // Special handling for app.launch: resolve name to package with ambiguity detection
         if (pat.capability === 'app.launch' && args._appQuery) {
           var query = args._appQuery.toLowerCase();
-          var found = allAndroidApps.find(function (a) {
+
+          // Exact match first
+          var exactMatch = allAndroidApps.find(function (a) {
             return a.name.toLowerCase() === query;
-          }) || allAndroidApps.find(function (a) {
-            return a.name.toLowerCase().indexOf(query) >= 0;
           });
-          if (found) {
-            args = { package: found.package };
+          if (exactMatch) {
+            args = { package: exactMatch.package };
           } else {
-            return { capability: null, error: 'App not found: ' + args._appQuery,
-                     suggestion: 'Try "open apps" to see installed applications' };
+            // Partial matches — check for ambiguity
+            var partialMatches = allAndroidApps.filter(function (a) {
+              return a.name.toLowerCase().indexOf(query) >= 0;
+            });
+            if (partialMatches.length === 1) {
+              args = { package: partialMatches[0].package };
+            } else if (partialMatches.length > 1) {
+              // Ambiguous — return candidates for clarification
+              return {
+                capability: null,
+                ambiguous: true,
+                query: args._appQuery,
+                candidates: partialMatches.slice(0, 5).map(function (a) {
+                  return { name: a.name, package: a.package };
+                }),
+                error: 'Multiple apps match "' + args._appQuery + '": ' +
+                  partialMatches.slice(0, 5).map(function (a) { return a.name; }).join(', ')
+              };
+            } else {
+              return { capability: null, error: 'App not found: ' + args._appQuery,
+                       suggestion: 'Try "open apps" to see installed applications' };
+            }
           }
         }
 
@@ -1452,13 +1564,15 @@
         }
 
         if (parsed.capability === null) {
-          // Parse succeeded but app not found
+          // Parse succeeded but app not found or ambiguous
           results.push({
             step: i + 1,
             text: cmd.text,
             success: false,
             error: parsed.error,
-            suggestion: parsed.suggestion
+            suggestion: parsed.suggestion,
+            ambiguous: parsed.ambiguous || false,
+            candidates: parsed.candidates || []
           });
           continue;
         }

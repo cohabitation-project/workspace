@@ -148,6 +148,18 @@ public class AnomalyBridge {
                     startVoiceInput();
                     result = "true";
                     break;
+                case "startVoiceSession":
+                    ((LauncherActivity) activity).startVoiceSession();
+                    result = "true";
+                    break;
+                case "stopVoiceSession":
+                    ((LauncherActivity) activity).stopVoiceSession();
+                    result = "true";
+                    break;
+                case "speak":
+                    ((LauncherActivity) activity).speak(args.optString("text", ""));
+                    result = "true";
+                    break;
                 case "openSettings":
                     openSettings();
                     result = "true";
