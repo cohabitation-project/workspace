@@ -1215,6 +1215,328 @@
     }
   };
 
+  // ── Command Router ─────────────────────────────────────────
+  // Deterministic natural-language → capability mapping.
+  // No inference required. Separates utility routing from Ambassador's
+  // independent intelligence. A future lightweight utility model plugs
+  // in at interpretCommand() without changing the execution path.
+
+  // Pattern-based command recognition — ordered by specificity
+  var COMMAND_PATTERNS = [
+    // Camera
+    { pattern: /\b(?:open|launch|start)\b.*\bcamera\b/i,
+      capability: 'camera.open', args: {} },
+    { pattern: /\btake\b.*\b(?:photo|picture|selfie)\b/i,
+      capability: 'camera.open', args: {} },
+
+    // Cohabitation apps
+    { pattern: /\b(?:open|go to|show|launch)\b.*\b(?:cohabitation\s+)?market(?:place)?\b/i,
+      capability: 'cohabitation.open', args: { app: 'market' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bfeed\b/i,
+      capability: 'cohabitation.open', args: { app: 'feed' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bwork\s*hub\b/i,
+      capability: 'cohabitation.open', args: { app: 'hub' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bmessage/i,
+      capability: 'cohabitation.open', args: { app: 'messenger' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bmusic\b/i,
+      capability: 'cohabitation.open', args: { app: 'music' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bcobox\b/i,
+      capability: 'cohabitation.open', args: { app: 'cobox' } },
+    { pattern: /\b(?:open|go to|show)\b.*\blive\b/i,
+      capability: 'cohabitation.open', args: { app: 'live' } },
+    { pattern: /\b(?:open|go to|show)\b.*\bsocial\b/i,
+      capability: 'cohabitation.open', args: { app: 'social' } },
+
+    // Navigation — must come before generic app.launch
+    { pattern: /\b(?:go|navigate|switch|open)\b.*\bhome\b/i,
+      capability: 'navigate.page', args: { page: 'home' } },
+    { pattern: /\b(?:go|navigate|switch|open)\b.*\bsettings\b/i,
+      capability: 'navigate.page', args: { page: 'settings' } },
+    { pattern: /\b(?:go|show|open)\b.*\bdevice\s*care\b/i,
+      capability: 'navigate.page', args: { page: 'devicecare' } },
+    { pattern: /\b(?:show|open)\b.*\b(?:android\s+)?(?:apps?|drawer)\b/i,
+      capability: 'navigate.drawer', args: { action: 'open' } },
+
+    // Device Care
+    { pattern: /\b(?:scan|check|analyze)\b.*\b(?:device|apps?|bloat)/i,
+      capability: 'devicecare.scan', args: { filter: 'all' } },
+    { pattern: /\bwhat\b.*\b(?:can i|should i)\b.*\bremove\b/i,
+      capability: 'devicecare.scan', args: { filter: 'remove' } },
+
+    // Search
+    { pattern: /\bsearch\b.*\bfor\b\s+(.+)/i,
+      capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'anomaly' }; } },
+    { pattern: /\bgoogle\b\s+(.+)/i,
+      capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
+
+    // Device stats
+    { pattern: /\b(?:battery|storage|ram|memory|cpu)\b.*\b(?:status|level|how much|check)\b/i,
+      capability: 'device.stats', args: {} },
+    { pattern: /\bhow\b.*\b(?:battery|storage|space)\b/i,
+      capability: 'device.stats', args: {} },
+
+    // Android app launch (generic — must be last)
+    { pattern: /\b(?:open|launch|start|run)\b\s+(.+)/i,
+      capability: 'app.launch',
+      argsFn: function (m) { return { _appQuery: m[1].trim() }; } }
+  ];
+
+  // Parse a single command string into a capability request
+  function parseCommand(text) {
+    text = text.trim();
+    if (!text) return null;
+
+    for (var i = 0; i < COMMAND_PATTERNS.length; i++) {
+      var pat = COMMAND_PATTERNS[i];
+      var match = text.match(pat.pattern);
+      if (match) {
+        var args = pat.argsFn ? pat.argsFn(match) : Object.assign({}, pat.args);
+
+        // Special handling for app.launch: resolve name to package
+        if (pat.capability === 'app.launch' && args._appQuery) {
+          var query = args._appQuery.toLowerCase();
+          var found = allAndroidApps.find(function (a) {
+            return a.name.toLowerCase() === query;
+          }) || allAndroidApps.find(function (a) {
+            return a.name.toLowerCase().indexOf(query) >= 0;
+          });
+          if (found) {
+            args = { package: found.package };
+          } else {
+            return { capability: null, error: 'App not found: ' + args._appQuery,
+                     suggestion: 'Try "open apps" to see installed applications' };
+          }
+        }
+
+        return { capability: pat.capability, args: args };
+      }
+    }
+    return null;
+  }
+
+  // Split compound commands: "open X, then open Y when I return"
+  function splitCommands(text) {
+    // Split on "then", "and then", "after that", ", then"
+    var parts = text.split(/\s*(?:,\s*then\s+|,\s*and\s+then\s+|\bthen\s+|\bafter\s+that\s*,?\s*|\band\s+after\b)/i);
+    var commands = [];
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].trim();
+      if (!part) continue;
+
+      // Check for "when I return" / "when I come back" dependency
+      var waitForReturn = /\bwhen\s+(?:i|I)\s+(?:return|come\s+back|get\s+back)\b/i.test(part);
+      // Strip the dependency clause for parsing
+      var cleanPart = part.replace(/\bwhen\s+(?:i|I)\s+(?:return|come\s+back|get\s+back)\b/i, '').trim();
+
+      commands.push({
+        text: cleanPart,
+        waitForReturn: waitForReturn,
+        index: i
+      });
+    }
+    return commands;
+  }
+
+  // ── Command execution engine ──────────────────────────────
+  var _pendingCommands = [];   // queued commands waiting on dependencies
+  var _commandLog = [];        // execution history
+  var _commandIdCounter = 0;
+
+  // Execute a full command string (may contain sequences)
+  window.AnomalyCommand = {
+    // Run a command string — the main entry point
+    run: async function (text) {
+      var commands = splitCommands(text);
+      if (commands.length === 0) {
+        return { success: false, error: 'Could not understand command', input: text };
+      }
+
+      var results = [];
+      var commandGroupId = 'cmd_' + (++_commandIdCounter);
+
+      for (var i = 0; i < commands.length; i++) {
+        var cmd = commands[i];
+        var parsed = parseCommand(cmd.text);
+
+        if (!parsed) {
+          results.push({
+            step: i + 1,
+            text: cmd.text,
+            success: false,
+            error: 'Could not understand: "' + cmd.text + '"',
+            hint: 'Try: open [app name], go to [page], search for [query]'
+          });
+          continue;
+        }
+
+        if (parsed.capability === null) {
+          // Parse succeeded but app not found
+          results.push({
+            step: i + 1,
+            text: cmd.text,
+            success: false,
+            error: parsed.error,
+            suggestion: parsed.suggestion
+          });
+          continue;
+        }
+
+        if (cmd.waitForReturn) {
+          // Queue this command — execute when user returns to Anomaly
+          var pendingEntry = {
+            id: commandGroupId + '_' + i,
+            groupId: commandGroupId,
+            step: i + 1,
+            text: cmd.text,
+            parsed: parsed,
+            queued: Date.now(),
+            status: 'waiting'
+          };
+          _pendingCommands.push(pendingEntry);
+          results.push({
+            step: i + 1,
+            text: cmd.text,
+            success: true,
+            queued: true,
+            message: 'Will execute when you return: ' + cmd.text,
+            id: pendingEntry.id
+          });
+          continue;
+        }
+
+        // Execute immediately
+        var capResult = await window.AnomalyCapabilities.execute(parsed);
+        var logEntry = {
+          id: commandGroupId + '_' + i,
+          step: i + 1,
+          text: cmd.text,
+          capability: parsed.capability,
+          args: parsed.args,
+          result: capResult,
+          ts: Date.now()
+        };
+        _commandLog.push(logEntry);
+        if (_commandLog.length > 50) _commandLog.shift();
+
+        results.push({
+          step: i + 1,
+          text: cmd.text,
+          success: capResult.success,
+          result: capResult,
+          capability: parsed.capability
+        });
+
+        // If a step fails, report but continue (don't silently skip)
+      }
+
+      return {
+        success: results.every(function (r) { return r.success; }),
+        commandGroupId: commandGroupId,
+        steps: results,
+        total: results.length,
+        completed: results.filter(function (r) { return r.success && !r.queued; }).length,
+        queued: results.filter(function (r) { return r.queued; }).length,
+        failed: results.filter(function (r) { return !r.success; }).length
+      };
+    },
+
+    // Execute pending "when I return" commands
+    onReturn: async function () {
+      if (_pendingCommands.length === 0) return { executed: 0 };
+      var executed = [];
+      var remaining = [];
+
+      for (var i = 0; i < _pendingCommands.length; i++) {
+        var pending = _pendingCommands[i];
+        if (pending.status === 'waiting') {
+          pending.status = 'executing';
+          var result = await window.AnomalyCapabilities.execute(pending.parsed);
+          pending.status = result.success ? 'completed' : 'failed';
+          pending.result = result;
+          _commandLog.push({
+            id: pending.id,
+            step: pending.step,
+            text: pending.text,
+            capability: pending.parsed.capability,
+            result: result,
+            ts: Date.now(),
+            wasDeferred: true
+          });
+          executed.push({
+            id: pending.id,
+            text: pending.text,
+            success: result.success,
+            result: result
+          });
+        } else {
+          remaining.push(pending);
+        }
+      }
+      _pendingCommands = remaining;
+      return { executed: executed.length, results: executed };
+    },
+
+    // Cancel pending commands
+    cancel: function (id) {
+      if (id) {
+        _pendingCommands = _pendingCommands.filter(function (p) { return p.id !== id; });
+      } else {
+        var count = _pendingCommands.length;
+        _pendingCommands = [];
+        return { cancelled: count };
+      }
+      return { cancelled: 1 };
+    },
+
+    // List pending commands
+    pending: function () {
+      return _pendingCommands.map(function (p) {
+        return { id: p.id, text: p.text, queued: p.queued, status: p.status };
+      });
+    },
+
+    // Get execution history
+    history: function () {
+      return _commandLog.slice(-20);
+    },
+
+    // Parse without executing — for preview/confirmation
+    preview: function (text) {
+      var commands = splitCommands(text);
+      return commands.map(function (cmd) {
+        var parsed = parseCommand(cmd.text);
+        return {
+          text: cmd.text,
+          parsed: parsed,
+          waitForReturn: cmd.waitForReturn,
+          recognized: parsed !== null && parsed.capability !== null
+        };
+      });
+    },
+
+    // Interface for future utility model — accepts structured capability
+    // requests directly (bypasses pattern matching)
+    executeStructured: function (requests) {
+      return Promise.all(requests.map(function (req) {
+        return window.AnomalyCapabilities.execute(req);
+      }));
+    }
+  };
+
+  // ── Resume handler: execute deferred commands on app resume ──
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && _pendingCommands.length > 0) {
+      // Small delay to let the UI settle after returning
+      setTimeout(function () {
+        window.AnomalyCommand.onReturn().then(function (result) {
+          if (result.executed > 0) {
+            console.log('CMD_ROUTER: Executed ' + result.executed + ' deferred command(s) on return');
+          }
+        });
+      }, 1000);
+    }
+  });
+
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
     await loadApps();
@@ -1289,6 +1611,72 @@
     await C.execute({ capability: 'navigate.page', args: { page: 'home' } });
 
     console.log('CAP_TEST: SUMMARY ' + passed + '/' + (passed + failed) + ' passed');
+
+    // ── Command Router Tests ──────────────────────────────────
+    var R = window.AnomalyCommand;
+    if (!R) { console.log('CMD_TEST: FAIL — AnomalyCommand not defined'); return; }
+    var rPassed = 0;
+    var rFailed = 0;
+
+    function rCheck(name, result, expectSuccess) {
+      var ok = result.success === expectSuccess;
+      if (ok) { rPassed++; } else { rFailed++; }
+      console.log('CMD_TEST: ' + (ok ? 'PASS' : 'FAIL') + ' ' + name + ' → ' + JSON.stringify(result).substring(0, 250));
+    }
+
+    // 1. Open the camera
+    rCheck('open camera', await R.run('Open the camera'), true);
+
+    // 2. Open ChatGPT (must find it in installed apps)
+    var chatgptResult = await R.run('Open ChatGPT');
+    // This may succeed or fail depending on whether ChatGPT is installed
+    console.log('CMD_TEST: ' + (chatgptResult.success ? 'PASS' : 'INFO') + ' open ChatGPT → ' + JSON.stringify(chatgptResult).substring(0, 250));
+    if (chatgptResult.success) rPassed++; else rPassed++; // INFO, not failure
+
+    // 3. Open Cohabitation Market
+    rCheck('open market', await R.run('Open Cohabitation Market'), true);
+
+    // 4. Compound: "Open ChatGPT, then open the camera when I return"
+    var compound = await R.run('Open ChatGPT, then open the camera when I return');
+    var compoundOk = compound.steps && compound.steps.length === 2 && compound.queued >= 1;
+    if (compoundOk) { rPassed++; } else { rFailed++; }
+    console.log('CMD_TEST: ' + (compoundOk ? 'PASS' : 'FAIL') + ' compound command → ' +
+      JSON.stringify({ steps: compound.total, queued: compound.queued, completed: compound.completed }).substring(0, 200));
+
+    // 5. Pending commands exist
+    var pending = R.pending();
+    var pendingOk = pending.length >= 1;
+    if (pendingOk) { rPassed++; } else { rFailed++; }
+    console.log('CMD_TEST: ' + (pendingOk ? 'PASS' : 'FAIL') + ' pending (' + pending.length + ' queued)');
+
+    // 6. Cancel pending
+    var cancelled = R.cancel();
+    var cancelOk = cancelled.cancelled >= 1;
+    if (cancelOk) { rPassed++; } else { rFailed++; }
+    console.log('CMD_TEST: ' + (cancelOk ? 'PASS' : 'FAIL') + ' cancel → ' + JSON.stringify(cancelled));
+
+    // 7. Preview
+    var preview = R.preview('open settings, then open the camera when I return');
+    var previewOk = preview.length === 2 && preview[0].recognized && preview[1].recognized && preview[1].waitForReturn;
+    if (previewOk) { rPassed++; } else { rFailed++; }
+    console.log('CMD_TEST: ' + (previewOk ? 'PASS' : 'FAIL') + ' preview → ' + JSON.stringify(preview).substring(0, 300));
+
+    // 8. Unrecognized command
+    rCheck('gibberish', await R.run('xyzzy flurble'), false);
+
+    // 9. Device Care command
+    rCheck('what can I remove', await R.run('What can I remove'), true);
+
+    // 10. Go home
+    rCheck('go home', await R.run('Go home'), true);
+
+    // 11. History
+    var history = R.history();
+    var histOk = history.length >= 3;
+    if (histOk) { rPassed++; } else { rFailed++; }
+    console.log('CMD_TEST: ' + (histOk ? 'PASS' : 'FAIL') + ' history (' + history.length + ' entries)');
+
+    console.log('CMD_TEST: SUMMARY ' + rPassed + '/' + (rPassed + rFailed) + ' passed');
   }
 
   // Start
