@@ -76,16 +76,17 @@
     });
   });
 
-  // ── Application registry ────────────────────────────────────
+  // ── Application registry (canonical, verified by Setu at a3bee1a) ──
   var APP_REGISTRY = [
     { id: 'ambassador', name: 'Ambassador', svgIcon: 'ambassador', url: null, firstParty: true, note: 'Go to Settings' },
     { id: 'feed',       name: 'Feed',       svgIcon: 'feed',       url: 'https://cohabi.org/feed',          firstParty: true },
-    { id: 'store',      name: 'Market',     svgIcon: 'market',     url: 'https://cohabi.org/store',         firstParty: true },
-    { id: 'commons',    name: 'Commons',    svgIcon: 'browser',    url: 'https://cohabi.org/commons',       firstParty: true },
+    { id: 'market',     name: 'Market',     svgIcon: 'market',     url: 'https://cohabi.org/market',        firstParty: true },
+    { id: 'hub',        name: 'Work Hub',   svgIcon: 'browser',    url: 'https://cohabi.org/hub',           firstParty: true },
     { id: 'cobox',      name: 'CoBox',      svgIcon: 'cobox',      url: 'https://cohabi.org/cobox',         firstParty: true },
     { id: 'label',      name: 'Music',      svgIcon: '0ural1',     url: 'https://cohabi.org/label',         firstParty: true },
     { id: 'live',       name: 'Live',       svgIcon: 'browser',    url: 'https://cohabi.org/live',          firstParty: true },
-    { id: 'messenger',  name: 'Messages',   svgIcon: 'messenger',  url: null, firstParty: true, note: 'No standalone route yet' },
+    { id: 'messenger',  name: 'Messages',   svgIcon: 'messenger',  url: 'https://cohabi.org/cobox',         firstParty: true },
+    { id: 'social',     name: 'Social',     svgIcon: 'browser',    url: 'https://cohabi.org/social',        firstParty: true },
     { id: '0ural1',     name: '0ural1',     svgIcon: '0ural1',     url: null, firstParty: true, note: 'Separate domain — not yet integrated' },
     { id: 'browser',    name: 'Browser',    svgIcon: 'browser',    url: null, firstParty: true, note: 'Coming soon' },
     { id: 'camera',     name: 'Camera',     svgIcon: 'camera',     url: null, firstParty: true, action: 'camera' },
