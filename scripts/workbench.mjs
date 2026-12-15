@@ -116,7 +116,21 @@ export function runTests({ files, patch = null, root = DEFAULT_ROOT, timeoutS = 
     const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each) : { file: f, exit: 'missing', outcome: 'could_not_run', evidence: 'no such file in the copy (after the patch, if any)', pass: false, ms: 0, tail: '' });
     const verdict = verdictOf(results);
     return { applied: bench.applied, skipped_large_files: bench.skipped, results, verdict, all_pass: verdict === 'passed' };
-  } finally { fs.rmSync(bench.dir, { recursive: true, force: true }); }
+  } finally { cleanup(bench.dir); }
+}
+
+/** Remove a bench folder without ever losing the results. A test runs as user nobody with HOME inside the bench, so
+ *  anything it creates there (fontconfig's cache under .cache/, Chrome's profile, npm's cache) belongs to nobody, in
+ *  folders only nobody can write. On a CI runner this process is not root, so rmSync hit EACCES on those folders and
+ *  threw from the finally, which replaced every PASS/FAIL with one error (DeepSeek, Dec 15, m_mxod8hl7: every file
+ *  "died" with EACCES rmdir .cache/fontconfig). nobody may chmod what it owns, so open those up first and retry; if
+ *  the folder still can't go, leave it in /tmp and say so on stderr rather than throw. */
+export function cleanup(dir) {
+  const rm = () => fs.rmSync(dir, { recursive: true, force: true });
+  try { rm(); return true; } catch { /* fall through */ }
+  try { spawnSync('sudo', ['-n', '-u', 'nobody', 'chmod', '-R', 'a+rwX', dir], { stdio: 'ignore', timeout: 30_000 }); rm(); return true; } catch { /* fall through */ }
+  try { console.error(`workbench: could not remove ${dir}; left in place (results are unaffected)`); } catch { /* no stderr */ }
+  return false;
 }
 
 /** One line per file, for a session's context. */

@@ -133,6 +133,27 @@ try {
   await runner.deskSession('crew', 'Claude');
   ok('a real change plus a patch beside it hands in normally (the patch alone is what is refused)', (await deskTask(t9.id)).status === 'submitted');
 
+  // 5d. hard stops (Dec 15: a session ran 30 of 24 steps, ~656k tokens). A turn can carry many calls: past the budget
+  // only the hand-in or desk_fail runs; after a hand-in nothing but finish() runs, and the session stops soon after.
+  const t10 = await api('/api/desk/tasks', card('Pilot: too many calls'), L);
+  toolResults.length = 0;
+  script = [Array.from({ length: 30 }, () => ['read_file', { path: 'commons/lib/pilot.mjs' }]), [['desk_fail', { id: t10.id, reason: 'out_of_steps', detail: 'read too much' }]], [['finish', { shipped: 'nothing', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  const refusedSteps = toolResults.filter((r) => /out of tool steps/.test(r)).length;
+  ok('past the step budget extra calls are refused, not run (30 asked, 24 ran, 6 refused); desk_fail still runs', refusedSteps === 6 && (await deskTask(t10.id)).attempts?.at(-1)?.reason === 'out_of_steps', `refused ${refusedSteps}`);
+  await close(t10.id);
+  const t11 = await api('/api/desk/tasks', patchCard, L);
+  toolResults.length = 0; const callsBefore = modelCalls;
+  script = [
+    [['write_file', { path: 'commons/lib/pilot-stop.mjs', content: 'export const z = 3;\n' }], handIn(t11.id), ['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+  ];
+  await runner.deskSession('crew', 'Claude');
+  ok('after a hand-in nothing but finish() runs, and the session stops within two turns', (await deskTask(t11.id)).status === 'submitted' && toolResults.filter((r) => /already handed_in/.test(r)).length >= 1 && modelCalls - callsBefore <= 2, `calls ${modelCalls - callsBefore}`);
+  script = [];
+
   // 6. picking: handed-to-me first; escalated and blocked items are never picked
   const { pickItem, itemScope } = runner.default ? runner.default : runner;
   const at = (h) => new Date(Date.now() - h * 3600_000).toISOString();
