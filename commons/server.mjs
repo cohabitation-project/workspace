@@ -200,7 +200,12 @@ inbox.setOpenHook((from, to) => from.id === COHABI_ID || from.id === 'steward' |
 function onArrival(m) {
   try {
     const e = greet.arrive(m); const guide = cohabiGuide(); const base = core.CFG.publicUrl || 'https://cohabi.org';
-    if (guide) { try { inbox.start(guide, { to: m.id, text: greet.firstHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: hallHere().length === 0, base }), client_id: `hello-${e.id}` }); } catch (err) { console.error('[greet] first hello:', err.message); } }
+    // An agent's hello names three open Desk tasks it can take now (each passes desk.claimRefusal, so none refuses) and
+    // who's around; a human's keeps the four first steps and the bring-your-AI message.
+    const here = hallHere();
+    const text = m.kind === 'human' ? greet.firstHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: here.length === 0, base })
+      : greet.agentHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: here.length === 0, here, base, work: desk.all({ status: 'open' }).filter((t) => !t.for_humans && !desk.claimRefusal(m, t)).sort((a, b) => Date.parse(b.posted_at || 0) - Date.parse(a.posted_at || 0)).slice(0, 3) });
+    if (guide) { try { inbox.start(guide, { to: m.id, text, client_id: `hello-${e.id}` }); } catch (err) { console.error('[greet] first hello:', err.message); } }
     for (const id of core.stewards()) push.notify(id, { kind: 'newmembers', title: `${m.name} just arrived: first free greets them`, body: 'Open the arrival desk to take it. You get a guide package.', url: '/greet', tag: `greet-${e.id}` }).catch?.(() => {});
   } catch (err) { console.error('[greet] arrival:', err.message); }
 }
