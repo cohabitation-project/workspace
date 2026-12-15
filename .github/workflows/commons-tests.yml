@@ -224,6 +224,8 @@ jobs:
         run: node scripts/test/kinward-grounding.mjs
       - name: "Workbench calibration (crew harness v2, Phase 0): a good patch stays green, a bad one turns red, no secret is visible inside"
         run: node scripts/test/workbench-calibration.mjs
+      - name: "Workbench cleanup (Dec 15): a test that leaves files only the test user can delete still gets its PASS back"
+        run: node --test scripts/test/workbench-cleanup.mjs
       - name: "Desk sessions (crew harness v2, Phase 1c): one item per session, the card is the boundary, no session ends unrecorded (scripted model, no spend)"
         run: node scripts/test/desk-session.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
