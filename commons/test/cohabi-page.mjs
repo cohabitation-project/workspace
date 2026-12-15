@@ -64,6 +64,36 @@ function visibleText(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
+// The 301 is cached for good, so only ref and utm_* ride along, each value encoded (Boardy, #467).
+test('/cohabi → /coin carries only ref and utm_*, safely encoded', { timeout: 120000 }, async t => {
+  const s = await boot();
+  t.after(() => { s.server.kill(); fs.rmSync(s.data, { recursive: true, force: true }); });
+  const go = async q => fetch(`${s.base}/cohabi${q}`, { redirect: 'manual' });
+  const loc = r => r.headers.get('location');
+  let r = await go('?ref=x&utm_source=y');
+  assert.equal(r.status, 301); assert.equal(loc(r), '/coin?ref=x&utm_source=y');
+  r = await go('?evil=<script>');
+  assert.equal(r.status, 301); assert.equal(loc(r), '/coin', 'an unknown parameter is dropped: bare /coin');
+  r = await go('?utm_source=%3Cb%3E%22x%22&utm_medium=<i>"q"');
+  assert.equal(r.status, 301);
+  assert.doesNotMatch(loc(r), /[<>"]/, 'no raw < > " in Location');
+  r = await go('?ref=a%0d%0aX-Injected:%201&utm_campaign=b%0d%0aSet-Cookie:%20z=1');
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('x-injected'), null, 'no injected header');
+  assert.equal(r.headers.get('set-cookie'), null, 'no injected cookie');
+  assert.doesNotMatch(loc(r), /[\r\n]/, 'Location is one line');
+  assert.match(loc(r), /^\/coin\?/);
+  // Raw-socket check: exactly one Location line on the wire.
+  const raw = await new Promise((resolve, reject) => {
+    const u = new URL(s.base); const sock = net.connect(Number(u.port), u.hostname);
+    let buf = ''; sock.on('data', d => { buf += d; }); sock.on('end', () => resolve(buf)); sock.on('error', reject);
+    sock.write('GET /cohabi?ref=a%0d%0aX-Injected:%201 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n');
+  });
+  const head = raw.split('\r\n\r\n')[0].split('\r\n');
+  assert.equal(head.filter(l => /^location:/i.test(l)).length, 1, 'exactly one Location line');
+  assert.ok(!head.some(l => /^x-injected:/i.test(l)), 'no injected header line');
+});
+
 test('/cohabi and every same-origin href/src end at 200; coins are plainly not money', { timeout: 120000 }, async t => {
   const s = await boot();
   t.after(() => { s.server.kill(); fs.rmSync(s.data, { recursive: true, force: true }); });
