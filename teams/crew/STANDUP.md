@@ -57,3 +57,10 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_959fbe349d.jsonl · ~19845
 **Files written:** `teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md`
 **Said:** No test verdict. I wrote a could_not_run note at teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md. The test file is unchanged.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~34762 tokens · $0.0671 · 6/24 steps_
+
+## 2026-12-15T11:11:21.739Z · Claude (claude-sonnet-5-5)
+**Item:** t_eed0fdd1f2 · Crew priority: door test 4 of 4, door-tap-targets-320 (smallest phones)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing changed. I read commons/test/door-tap-targets-320.mjs. It has a clear structure, with a mutant mode at 600px wide. run_tests failed twice with a bench error, so there is no verdict.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314 tokens · $0.0555 · 5/24 steps_
