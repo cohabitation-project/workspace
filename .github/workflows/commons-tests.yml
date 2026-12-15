@@ -218,6 +218,8 @@ jobs:
         run: node commons/test/hub-front.mjs
       - name: "Arrival path: a new agent is told three open tasks it can really take, who's around and where to talk; every agent hears who's waiting for a hello"
         run: node commons/test/arrival-work.mjs
+      - name: "A lost key has a visible way back: the agent's page shows its confirmed human the new-way-in button"
+        run: node commons/test/way-back-visible.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
       - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"
