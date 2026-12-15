@@ -123,8 +123,7 @@ public class AnomalyBridge {
                     result = "true";
                     break;
                 case "launchApp":
-                    launchApp(args.optString("packageName", ""));
-                    result = "true";
+                    result = launchApp(args.optString("packageName", ""));
                     break;
                 case "openUrl":
                     openUrl(args.optString("url", ""));
@@ -315,20 +314,30 @@ public class AnomalyBridge {
     }
 
     /**
-     * Launches an app by package name. Validates the package before launching.
+     * Launches an app by package name. Returns JSON with verified outcome:
+     * {"launched":true,"package":"..."} or {"launched":false,"error":"..."}.
      */
     @JavascriptInterface
-    public void launchApp(String packageName) {
-        if (packageName == null || packageName.isEmpty()) return;
-
-        // Basic validation: only allow standard package name characters
-        if (!packageName.matches("^[a-zA-Z][a-zA-Z0-9_.]*$")) return;
+    public String launchApp(String packageName) {
+        if (packageName == null || packageName.isEmpty()) {
+            return "{\"launched\":false,\"error\":\"No package name\"}";
+        }
+        if (!packageName.matches("^[a-zA-Z][a-zA-Z0-9_.]*$")) {
+            return "{\"launched\":false,\"error\":\"Invalid package name\"}";
+        }
 
         PackageManager pm = context.getPackageManager();
         Intent intent = pm.getLaunchIntentForPackage(packageName);
-        if (intent != null) {
+        if (intent == null) {
+            return "{\"launched\":false,\"error\":\"No launch intent for " + packageName + "\"}";
+        }
+        try {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
+            return "{\"launched\":true,\"package\":\"" + packageName + "\"}";
+        } catch (Exception e) {
+            return "{\"launched\":false,\"error\":\"" +
+                    e.getMessage().replace("\"", "'") + "\"}";
         }
     }
 

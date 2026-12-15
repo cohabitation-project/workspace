@@ -1165,8 +1165,12 @@
         var found = allAndroidApps.find(function (a) { return a.package === args.package; });
         if (!found) return { success: false, error: 'App not installed: ' + args.package };
         try {
-          await API.launchApp(args.package);
-          return { success: true, launched: found.name };
+          var nativeResult = await API.launchApp(args.package);
+          // Check native outcome — launchApp now returns {launched:true/false}
+          if (nativeResult && typeof nativeResult === 'object' && nativeResult.launched === false) {
+            return { success: false, error: nativeResult.error || 'Native launch failed' };
+          }
+          return { success: true, launched: found.name, verified: 'native_dispatch' };
         } catch (e) {
           return { success: false, error: 'Launch failed: ' + e.message };
         }
@@ -1562,11 +1566,15 @@
             error: 'Could not understand: "' + cmd.text + '"',
             hint: 'Try: open [app name], go to [page], search for [query]'
           });
-          continue;
+          // Fail-closed: skip remaining steps
+          for (var k = i + 1; k < commands.length; k++) {
+            results.push({ step: k + 1, text: commands[k].text, success: false,
+              error: 'Skipped: previous step failed', skipped: true });
+          }
+          break;
         }
 
         if (parsed.capability === null) {
-          // Parse succeeded but app not found or ambiguous
           results.push({
             step: i + 1,
             text: cmd.text,
@@ -1576,7 +1584,12 @@
             ambiguous: parsed.ambiguous || false,
             candidates: parsed.candidates || []
           });
-          continue;
+          // Fail-closed: skip remaining steps
+          for (var k2 = i + 1; k2 < commands.length; k2++) {
+            results.push({ step: k2 + 1, text: commands[k2].text, success: false,
+              error: 'Skipped: previous step failed', skipped: true });
+          }
+          break;
         }
 
         if (cmd.waitForReturn) {
@@ -1624,7 +1637,21 @@
           capability: parsed.capability
         });
 
-        // If a step fails, report but continue (don't silently skip)
+        // Fail-closed: stop on failure for dependent multi-step plans.
+        // Later steps may depend on earlier ones (e.g. "open X then do Y in X").
+        if (!capResult.success) {
+          // Mark remaining steps as skipped
+          for (var j = i + 1; j < commands.length; j++) {
+            results.push({
+              step: j + 1,
+              text: commands[j].text,
+              success: false,
+              error: 'Skipped: previous step failed',
+              skipped: true
+            });
+          }
+          break;
+        }
       }
 
       return {
@@ -1712,16 +1739,15 @@
       });
     },
 
-    // Interface for utility model — accepts structured capability requests
-    // directly (bypasses pattern matching). Used when deterministic regex
-    // fails and a model resolves the command via the ICM workspace context.
-    // Executes sequentially so that order-dependent commands work correctly.
+    // Interface for utility model — accepts structured capability requests.
+    // Sequential, fail-closed by default: stops on first failure unless
+    // the step explicitly sets continueOnFailure: true.
     executeStructured: async function (requests) {
       var results = [];
       for (var i = 0; i < requests.length; i++) {
         var result = await window.AnomalyCapabilities.execute(requests[i]);
         results.push(result);
-        if (!result.success && requests[i].stopOnFailure) break;
+        if (!result.success && !requests[i].continueOnFailure) break;
       }
       return results;
     },
