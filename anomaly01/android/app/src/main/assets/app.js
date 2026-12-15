@@ -171,21 +171,20 @@
     feedbackTimer = setTimeout(function () { feedbackEl.style.opacity = '0'; }, 4000);
   }
 
-  // Try command routing first, fall through to search
-  window.handleInput = async function handleInput(text) {
+  // Try command routing first; search fallback only in 'search' mode.
+  // mode: 'command' (voice, intent — no search fallback) or 'search' (search bar Enter — search fallback OK)
+  window.handleInput = async function handleInput(text, mode) {
     if (!text) return;
-    console.log('INPUT_ROUTE: received "' + text + '"');
+    if (!mode) mode = 'command';
 
     // Preview: does the command router recognize this?
     var preview = window.AnomalyCommand ? window.AnomalyCommand.preview(text) : [];
     var anyRecognized = preview.some(function (p) { return p.recognized; });
-    console.log('INPUT_ROUTE: preview=' + JSON.stringify(preview).substring(0, 300));
 
     if (anyRecognized && window.AnomalyCommand) {
       var result = await window.AnomalyCommand.run(text);
       searchInput.value = '';
       searchInput.blur();
-      console.log('INPUT_ROUTE: result=' + JSON.stringify(result).substring(0, 400));
 
       // Show visible feedback toast (persists after keyboard closes)
       if (result.success) {
@@ -222,15 +221,18 @@
       return;
     }
 
-    // No command match — fall through to search
-    console.log('INPUT_ROUTE: no command match, searching scope=' + currentScope);
-    executeSearch(text);
+    // No command match — only search in 'search' mode (explicit search bar Enter)
+    if (mode === 'search') {
+      executeSearch(text);
+    } else {
+      showFeedback('Not a command. Tap search to look this up.', true);
+    }
   }
 
   searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleInput(searchInput.value.trim());
+      handleInput(searchInput.value.trim(), 'search');
     }
   });
 
@@ -1713,10 +1715,15 @@
     // Interface for utility model — accepts structured capability requests
     // directly (bypasses pattern matching). Used when deterministic regex
     // fails and a model resolves the command via the ICM workspace context.
-    executeStructured: function (requests) {
-      return Promise.all(requests.map(function (req) {
-        return window.AnomalyCapabilities.execute(req);
-      }));
+    // Executes sequentially so that order-dependent commands work correctly.
+    executeStructured: async function (requests) {
+      var results = [];
+      for (var i = 0; i < requests.length; i++) {
+        var result = await window.AnomalyCapabilities.execute(requests[i]);
+        results.push(result);
+        if (!result.success && requests[i].stopOnFailure) break;
+      }
+      return results;
     },
 
     // Get the workspace context for a utility model.

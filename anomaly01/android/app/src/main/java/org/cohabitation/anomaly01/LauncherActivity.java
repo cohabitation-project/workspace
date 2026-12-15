@@ -399,9 +399,9 @@ public class LauncherActivity extends Activity {
                 String text = results.get(0);
                 // Send the recognized text to the WebView search bar
                 if (webView != null) {
-                    String escaped = text.replace("'", "\\'").replace("\"", "\\\"");
+                    String jsonText = org.json.JSONObject.quote(text);
                     webView.evaluateJavascript(
-                            "if(typeof onVoiceResult==='function') onVoiceResult('" + escaped + "');",
+                            "if(typeof onVoiceResult==='function') onVoiceResult(" + jsonText + ");",
                             null);
                 }
             }
@@ -436,8 +436,8 @@ public class LauncherActivity extends Activity {
         if (command != null && !command.isEmpty()) {
             // Clear the extra so it doesn't re-fire on rotation
             intent.removeExtra("command");
-            String escaped = command.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
-            String js = "if(typeof handleInput==='function') handleInput('" + escaped + "');";
+            String jsonCommand = org.json.JSONObject.quote(command);
+            String js = "if(typeof handleInput==='function') handleInput(" + jsonCommand + ",'command');";
             // Delay to ensure WebView JS context is ready after resume
             mainHandler.postDelayed(() -> webView.evaluateJavascript(js, null), 500);
         }
@@ -499,13 +499,9 @@ public class LauncherActivity extends Activity {
                             SpeechRecognizer.RESULTS_RECOGNITION);
                     if (matches != null && !matches.isEmpty()) {
                         String utterance = matches.get(0);
-                        android.util.Log.d("Anomaly01-Voice", "Recognized: " + utterance);
                         routeVoiceUtterance(utterance);
                     }
-                    // Auto-restart for next utterance
-                    if (voiceShouldRestart) {
-                        mainHandler.postDelayed(() -> startListening(), 500);
-                    }
+                    // Auto-restart is handled by routeVoiceUtterance after TTS delay
                 }
                 @Override
                 public void onPartialResults(Bundle partialResults) {
@@ -572,11 +568,21 @@ public class LauncherActivity extends Activity {
             return;
         }
 
+        // Pause listening while routing (prevents TTS re-recognition)
+        if (speechRecognizer != null) {
+            try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
+        }
+
         // Route through the same handleInput path as typed commands
-        String escaped = utterance.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+        String jsonUtterance = org.json.JSONObject.quote(utterance);
         webView.evaluateJavascript(
-                "if(typeof handleInput==='function') handleInput('" + escaped + "');",
+                "if(typeof handleInput==='function') handleInput(" + jsonUtterance + ",'command');",
                 null);
+
+        // Restart listening after a delay (allow TTS to finish)
+        if (voiceShouldRestart) {
+            mainHandler.postDelayed(() -> startListening(), 2500);
+        }
     }
 
     /**
@@ -591,18 +597,19 @@ public class LauncherActivity extends Activity {
     /** Notify JS of voice session state changes. */
     private void notifyVoiceState(String state, String detail) {
         if (webView == null) return;
-        String detailJs = detail != null ? "'" + detail.replace("'", "\\'") + "'" : "null";
+        String jsonState = org.json.JSONObject.quote(state);
+        String jsonDetail = detail != null ? org.json.JSONObject.quote(detail) : "null";
         mainHandler.post(() -> webView.evaluateJavascript(
-                "if(typeof onVoiceState==='function') onVoiceState('" + state + "'," + detailJs + ");",
+                "if(typeof onVoiceState==='function') onVoiceState(" + jsonState + "," + jsonDetail + ");",
                 null));
     }
 
     /** Notify JS of partial recognition results for live display. */
     private void notifyVoicePartial(String partial) {
         if (webView == null) return;
-        String escaped = partial.replace("'", "\\'");
+        String jsonPartial = org.json.JSONObject.quote(partial);
         mainHandler.post(() -> webView.evaluateJavascript(
-                "if(typeof onVoicePartial==='function') onVoicePartial('" + escaped + "');",
+                "if(typeof onVoicePartial==='function') onVoicePartial(" + jsonPartial + ");",
                 null));
     }
 
