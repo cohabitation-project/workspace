@@ -130,7 +130,10 @@
     }
   }
 
-  // ── Search routing ─────────────────────────────────────────
+  // ── Unified input routing ───────────────────────────────────
+  // Input from search bar, voice, or intelligence goes through here.
+  // Commands are routed deterministically first; unmatched input
+  // falls through to search in the active scope.
   var searchInput = $('#search-input');
 
   function executeSearch(query) {
@@ -149,10 +152,42 @@
     searchInput.value = '';
   }
 
+  // Try command routing first, fall through to search
+  async function handleInput(text) {
+    if (!text) return;
+
+    // Preview: does the command router recognize this?
+    var preview = window.AnomalyCommand ? window.AnomalyCommand.preview(text) : [];
+    var anyRecognized = preview.some(function (p) { return p.recognized; });
+
+    if (anyRecognized && window.AnomalyCommand) {
+      var result = await window.AnomalyCommand.run(text);
+      searchInput.value = '';
+
+      // Show brief feedback in the search placeholder
+      if (result.success) {
+        var msg = result.steps.map(function (s) {
+          if (s.queued) return s.message;
+          if (s.success) return s.text;
+          return s.text + ' (failed)';
+        }).join('; ');
+        searchInput.placeholder = msg;
+      } else {
+        var errorMsg = result.steps[0] ? result.steps[0].error || result.steps[0].hint || 'Not understood' : 'Not understood';
+        searchInput.placeholder = errorMsg;
+      }
+      setTimeout(function () { searchInput.placeholder = 'Search Cohabitation...'; }, 3000);
+      return;
+    }
+
+    // No command match — fall through to search
+    executeSearch(text);
+  }
+
   searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      executeSearch(searchInput.value.trim());
+      handleInput(searchInput.value.trim());
     }
   });
 
@@ -261,10 +296,11 @@
     }
   });
 
-  // Voice result callback from native
+  // Voice result callback from native — routes through unified input
   window.onVoiceResult = function (text) {
+    if (!text || !text.trim()) return;
     searchInput.value = text;
-    searchInput.focus();
+    handleInput(text.trim());
   };
 
   // ── Quick links ────────────────────────────────────────────
