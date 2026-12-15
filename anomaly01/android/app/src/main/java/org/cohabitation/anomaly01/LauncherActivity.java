@@ -515,7 +515,7 @@ public class LauncherActivity extends Activity {
                     java.util.ArrayList<String> matches = results.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION);
                     if (matches != null && !matches.isEmpty()) {
-                        routeVoiceUtterance(matches.get(0));
+                        deliverToTranscript(matches.get(0));
                     } else {
                         scheduleVoiceRestart();
                     }
@@ -643,31 +643,36 @@ public class LauncherActivity extends Activity {
     }
 
     /**
-     * Route a recognized utterance through the JS command router.
-     * Checks for session control commands first (stop, cancel, done).
+     * Deliver a recognized utterance to the JS transcript accumulator.
+     * During a voice session, text is ONLY accumulated — never executed.
+     * Execution happens only when the user taps "Done" then "Execute".
      */
-    private void routeVoiceUtterance(String utterance) {
+    private void deliverToTranscript(String utterance) {
         if (utterance == null || webView == null) return;
         String lower = utterance.toLowerCase().trim();
 
-        // Session control: "stop listening", "that's all", "done", "never mind"
+        // Session control: "done" finalizes, "cancel" aborts
+        if (lower.equals("done") || lower.equals("that's all") ||
+            lower.equals("i'm done") || lower.equals("finish")) {
+            // Trigger the Done button in JS
+            mainHandler.post(() -> webView.evaluateJavascript(
+                    "if(typeof finishListening==='function') finishListening();", null));
+            return;
+        }
         if (lower.matches("(?:stop|quit|exit)\\s*(?:listening)?") ||
-            lower.equals("done") || lower.equals("that's all") ||
             lower.equals("never mind") || lower.equals("cancel")) {
-            stopVoiceSession();
-            speak("Voice session ended");
+            mainHandler.post(() -> webView.evaluateJavascript(
+                    "if(typeof cancelVoice==='function') cancelVoice();", null));
             return;
         }
 
-        // Pause listening while routing (prevents TTS re-recognition)
-        if (speechRecognizer != null) {
-            try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
-        }
+        // Deliver text to the JS transcript accumulator — no execution
+        String jsonText = org.json.JSONObject.quote(utterance);
+        mainHandler.post(() -> webView.evaluateJavascript(
+                "if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
+                null));
 
-        // Route through the internal command path
-        dispatchInternalCommand(utterance);
-
-        // Schedule restart via central method
+        // Continue listening for more
         scheduleVoiceRestart();
     }
 

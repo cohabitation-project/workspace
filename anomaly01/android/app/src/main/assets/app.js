@@ -320,19 +320,30 @@
 
   var voicePhase = 'idle'; // idle → listening → understanding → executing
   var voiceTranscript = '';
+  var voiceGeneration = 0; // guards against stale callbacks
+  var voiceExecuted = false; // prevents double execution
 
-  // Voice result callback from native (one-shot recognizer)
+  // Transcript accumulator — called from native during listening phase.
+  // This is the ONLY way speech enters the system during a voice session.
+  // It NEVER executes anything.
+  window.appendTranscript = function (text) {
+    if (!text || !text.trim()) return;
+    if (voicePhase !== 'listening') return; // ignore stale callbacks
+    voiceTranscript += (voiceTranscript ? '. ' : '') + text.trim();
+    updateTranscriptUI();
+  };
+
+  // Voice result callback from native (one-shot recognizer, e.g. onActivityResult)
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
     if (voicePhase === 'listening') {
-      // Accumulate into transcript
-      voiceTranscript += (voiceTranscript ? '. ' : '') + text.trim();
-      updateTranscriptUI();
-    } else {
-      // Legacy path: direct input
+      window.appendTranscript(text);
+    } else if (voicePhase === 'idle') {
+      // Not in a voice session — route to search bar
       searchInput.value = text;
       handleInput(text.trim(), 'search');
     }
+    // Ignore if understanding/executing — stale callback
   };
 
   window.onVoiceState = function (state) {
@@ -399,17 +410,19 @@
     if (voicePhase !== 'idle') return;
     voicePhase = 'listening';
     voiceTranscript = '';
+    voiceExecuted = false;
+    voiceGeneration++;
     showTranscriptOverlay();
     updateTranscriptUI();
 
-    // Start the voice session (continuous listening)
     if (API.isNative) {
       callNativeIfAvailable('startVoiceSession', {});
     }
   }
 
-  function finishListening() {
-    // Phase: listening → understanding
+  // Exposed on window so native Java can call it via evaluateJavascript
+  window.finishListening = function finishListening() {
+    if (voicePhase !== 'listening') return;
     voicePhase = 'understanding';
     callNativeIfAvailable('stopVoiceSession', {});
 
@@ -421,7 +434,8 @@
 
     if (!voiceTranscript.trim()) {
       if (statusEl) statusEl.textContent = 'No speech detected.';
-      setTimeout(cancelVoice, 1500);
+      var gen = voiceGeneration;
+      setTimeout(function () { if (gen === voiceGeneration) cancelVoice(); }, 1500);
       return;
     }
 
@@ -431,20 +445,27 @@
     var doneBtn = document.getElementById('voice-done');
 
     if (plan.length > 0 && plan.some(function (p) { return p.recognized; })) {
-      // Show the parsed plan for confirmation
-      var planHTML = '<div style="font-weight:600;margin-bottom:8px;">Plan:</div>';
-      plan.forEach(function (step, idx) {
-        var icon = step.recognized ? '\u2713' : '\u2717';
-        var color = step.recognized ? '#50fa7b' : '#ff6666';
-        var cap = step.parsed && step.parsed.capability ? ' \u2192 ' + step.parsed.capability : '';
-        planHTML += '<div style="color:' + color + ';margin:4px 0;">' +
-          icon + ' ' + (idx + 1) + '. ' + step.text + cap + '</div>';
-      });
+      // Show the parsed plan for confirmation (safe text rendering)
       if (planEl) {
-        planEl.innerHTML = planHTML;
+        planEl.textContent = '';
+        var heading = document.createElement('div');
+        heading.style.fontWeight = '600';
+        heading.style.marginBottom = '8px';
+        heading.textContent = 'Plan:';
+        planEl.appendChild(heading);
+
+        plan.forEach(function (step, idx) {
+          var line = document.createElement('div');
+          line.style.color = step.recognized ? '#50fa7b' : '#ff6666';
+          line.style.margin = '4px 0';
+          var cap = step.parsed && step.parsed.capability ? ' \u2192 ' + step.parsed.capability : '';
+          line.textContent = (step.recognized ? '\u2713 ' : '\u2717 ') +
+            (idx + 1) + '. ' + step.text + cap;
+          planEl.appendChild(line);
+        });
         planEl.style.display = 'block';
       }
-      if (statusEl) statusEl.textContent = 'Ready to execute. Tap Done to proceed.';
+      if (statusEl) statusEl.textContent = 'Review the plan. Tap Execute to proceed.';
       if (doneBtn) {
         doneBtn.textContent = 'Execute';
         doneBtn.onclick = function () { executeVoicePlan(); };
@@ -453,57 +474,74 @@
       // Nothing recognized — offer search fallback
       if (statusEl) statusEl.textContent = 'Not recognized as commands.';
       if (planEl) {
-        planEl.innerHTML = '<div>Could not understand as commands. Search instead?</div>';
+        planEl.textContent = 'Could not understand as commands. Search instead?';
         planEl.style.display = 'block';
       }
       if (doneBtn) {
         doneBtn.textContent = 'Search';
+        var savedTranscript = voiceTranscript.trim();
         doneBtn.onclick = function () {
           cancelVoice();
-          executeSearch(voiceTranscript.trim());
+          executeSearch(savedTranscript);
         };
       }
     }
-  }
+  };
 
   async function executeVoicePlan() {
+    if (voicePhase !== 'understanding' || voiceExecuted) return;
+    voiceExecuted = true; // prevent double execution
     voicePhase = 'executing';
+    var gen = voiceGeneration;
+
     var statusEl = document.getElementById('voice-status');
     if (statusEl) statusEl.textContent = 'Executing...';
 
+    var doneBtn = document.getElementById('voice-done');
+    if (doneBtn) doneBtn.disabled = true;
+
     var result = await window.AnomalyCommand.run(voiceTranscript);
 
-    // Show results
+    // Check generation — cancel may have fired during execution
+    if (gen !== voiceGeneration) return;
+
+    // Show results (safe text rendering)
     var planEl = document.getElementById('voice-plan');
     if (planEl && result.steps) {
-      var html = '<div style="font-weight:600;margin-bottom:8px;">Results:</div>';
+      planEl.textContent = '';
+      var heading = document.createElement('div');
+      heading.style.fontWeight = '600';
+      heading.style.marginBottom = '8px';
+      heading.textContent = 'Results:';
+      planEl.appendChild(heading);
+
       result.steps.forEach(function (step) {
-        var icon = step.success ? '\u2713' : '\u2717';
-        var color = step.success ? '#50fa7b' : '#ff6666';
+        var line = document.createElement('div');
+        line.style.color = step.success ? '#50fa7b' : '#ff6666';
+        line.style.margin = '4px 0';
         var detail = '';
         if (step.result && step.result.launched) detail = ' \u2192 Launched ' + step.result.launched;
         else if (step.result && step.result.opened) detail = ' \u2192 Opened ' + step.result.opened;
         else if (step.result && step.result.page) detail = ' \u2192 ' + step.result.page;
         else if (step.error) detail = ' \u2192 ' + step.error;
-        html += '<div style="color:' + color + ';margin:4px 0;">' +
-          icon + ' ' + step.text + detail + '</div>';
+        line.textContent = (step.success ? '\u2713 ' : '\u2717 ') + step.text + detail;
+        planEl.appendChild(line);
       });
-      planEl.innerHTML = html;
     }
 
     if (statusEl) statusEl.textContent = result.success ? 'Complete.' : 'Some steps failed.';
-
-    // Auto-close after showing results
-    setTimeout(cancelVoice, 3000);
+    setTimeout(function () { if (gen === voiceGeneration) cancelVoice(); }, 3000);
   }
 
-  function cancelVoice() {
+  window.cancelVoice = function cancelVoice() {
+    voiceGeneration++; // invalidate all pending callbacks
     voicePhase = 'idle';
     voiceTranscript = '';
+    voiceExecuted = false;
     callNativeIfAvailable('stopVoiceSession', {});
     var overlay = document.getElementById('voice-overlay');
     if (overlay) overlay.remove();
-  }
+  };
 
   // Mic button: tap opens voice transcript overlay
   var voiceBtn = $('#btn-voice');
