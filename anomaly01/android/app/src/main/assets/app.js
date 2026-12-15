@@ -75,19 +75,6 @@
       currentScope = tab.dataset.scope;
       $$('.scope-tab').forEach(function (t) { t.classList.remove('active'); });
       tab.classList.add('active');
-      var localScope = $('#local-scope');
-      if (currentScope === 'local') {
-        localScope.classList.add('visible');
-      } else {
-        localScope.classList.remove('visible');
-      }
-    });
-  });
-
-  $$('.local-pill').forEach(function (pill) {
-    pill.addEventListener('click', function () {
-      $$('.local-pill').forEach(function (p) { p.classList.remove('active'); });
-      pill.classList.add('active');
     });
   });
 
@@ -326,101 +313,206 @@
   $('#btn-camera').addEventListener('click', openCameraChooser);
   $('#cam-cancel').addEventListener('click', closeCameraChooser);
 
-  // ── Voice input (opt-in with manual fallback) ──────────────
-  $('#btn-voice').addEventListener('click', function () {
-    if (API.isNative) {
-      if (window.Anomaly && window.Anomaly.startVoiceInput) {
-        window.Anomaly.startVoiceInput();
-      } else {
-        callNativeIfAvailable('startVoiceInput', {});
-      }
-    } else {
-      searchInput.focus();
-      searchInput.placeholder = 'Voice requires the native app';
-      setTimeout(function () { searchInput.placeholder = 'Search...'; }, 2000);
-    }
-  });
+  // ── Voice: Listen → Understand → Execute ───────────────────
+  // Three distinct phases. Listening accumulates a full transcript.
+  // Understanding parses it into a plan. Execution runs sequentially
+  // only after the user confirms.
 
-  // Voice result callback from native (one-shot mode)
+  var voicePhase = 'idle'; // idle → listening → understanding → executing
+  var voiceTranscript = '';
+
+  // Voice result callback from native (one-shot recognizer)
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
-    searchInput.value = text;
-    handleInput(text.trim());
+    if (voicePhase === 'listening') {
+      // Accumulate into transcript
+      voiceTranscript += (voiceTranscript ? '. ' : '') + text.trim();
+      updateTranscriptUI();
+    } else {
+      // Legacy path: direct input
+      searchInput.value = text;
+      handleInput(text.trim(), 'search');
+    }
   };
 
-  // ── Continuous voice session ──────────────────────────────
-  var voiceState = 'idle';
-
-  // Voice state indicator (shown below search bar during session)
-  var voiceIndicator = document.createElement('div');
-  voiceIndicator.id = 'voice-indicator';
-  voiceIndicator.style.cssText = 'display:none;text-align:center;padding:6px 12px;' +
-    'margin:4px 24px;border-radius:20px;font-size:0.75rem;color:#8cf;' +
-    'background:rgba(108,140,255,0.12);border:1px solid rgba(108,140,255,0.2);';
-  var intelSelector = $('#intel-selector');
-  if (intelSelector) intelSelector.parentNode.insertBefore(voiceIndicator, intelSelector);
-
-  window.onVoiceState = function (state, detail) {
-    voiceState = state;
-    if (state === 'idle') {
-      voiceIndicator.style.display = 'none';
-    } else {
-      voiceIndicator.style.display = 'block';
-      var labels = {
-        listening: '\uD83C\uDF99\uFE0F Listening...',
-        hearing: '\uD83C\uDF99\uFE0F Hearing you...',
-        processing: '\u23F3 Processing...',
-        error: '\u26A0 ' + (detail || 'Error'),
-        unavailable: detail || 'Voice unavailable'
-      };
-      voiceIndicator.textContent = labels[state] || state;
+  window.onVoiceState = function (state) {
+    if (voicePhase === 'listening') {
+      var statusEl = document.getElementById('voice-status');
+      if (statusEl) {
+        if (state === 'listening') statusEl.textContent = 'Listening...';
+        else if (state === 'hearing') statusEl.textContent = 'Hearing you...';
+        else if (state === 'processing') statusEl.textContent = 'Processing...';
+      }
     }
   };
 
   window.onVoicePartial = function (partial) {
-    if (voiceState !== 'idle') {
-      voiceIndicator.textContent = '\uD83C\uDF99\uFE0F ' + partial;
+    if (voicePhase === 'listening') {
+      var partialEl = document.getElementById('voice-partial');
+      if (partialEl) partialEl.textContent = partial;
     }
   };
 
-  // Start continuous voice session on long-press of voice button
-  var voiceBtn = $('#btn-voice');
-  var voiceLongPress = null;
+  // Transcript overlay UI
+  function showTranscriptOverlay() {
+    var existing = document.getElementById('voice-overlay');
+    if (existing) existing.remove();
 
-  voiceBtn.addEventListener('click', function () {
-    if (voiceState !== 'idle') {
-      // Already in session — stop
-      callNativeIfAvailable('stopVoiceSession', {});
+    var overlay = document.createElement('div');
+    overlay.id = 'voice-overlay';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;' +
+      'background:rgba(10,10,20,0.95);display:flex;flex-direction:column;padding:24px;' +
+      'font-family:inherit;color:#e0e0e8;';
+
+    overlay.innerHTML =
+      '<div style="font-size:1.1rem;font-weight:600;margin-bottom:16px;">Voice Command</div>' +
+      '<div id="voice-status" style="font-size:0.8rem;color:#8cf;margin-bottom:12px;">Listening...</div>' +
+      '<div id="voice-partial" style="font-size:0.85rem;color:#aaa;min-height:20px;margin-bottom:8px;font-style:italic;"></div>' +
+      '<div id="voice-transcript" style="flex:1;font-size:1rem;line-height:1.6;padding:16px;' +
+        'border-radius:12px;background:rgba(108,140,255,0.08);border:1px solid rgba(108,140,255,0.2);' +
+        'overflow-y:auto;min-height:80px;white-space:pre-wrap;"></div>' +
+      '<div id="voice-plan" style="display:none;margin-top:12px;padding:12px;border-radius:12px;' +
+        'background:rgba(80,250,120,0.08);border:1px solid rgba(80,250,120,0.2);font-size:0.85rem;"></div>' +
+      '<div style="display:flex;gap:12px;margin-top:16px;">' +
+        '<button id="voice-done" style="flex:1;padding:14px;border-radius:12px;border:1px solid #8cf;' +
+          'background:rgba(108,140,255,0.15);color:#8cf;font-size:1rem;font-weight:600;cursor:pointer;">Done</button>' +
+        '<button id="voice-cancel" style="flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,100,100,0.3);' +
+          'background:rgba(255,100,100,0.08);color:#f88;font-size:1rem;cursor:pointer;">Cancel</button>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    document.getElementById('voice-done').addEventListener('click', function () {
+      finishListening();
+    });
+    document.getElementById('voice-cancel').addEventListener('click', function () {
+      cancelVoice();
+    });
+  }
+
+  function updateTranscriptUI() {
+    var el = document.getElementById('voice-transcript');
+    if (el) el.textContent = voiceTranscript || '(speak your instructions)';
+  }
+
+  function startVoiceFlow() {
+    if (voicePhase !== 'idle') return;
+    voicePhase = 'listening';
+    voiceTranscript = '';
+    showTranscriptOverlay();
+    updateTranscriptUI();
+
+    // Start the voice session (continuous listening)
+    if (API.isNative) {
+      callNativeIfAvailable('startVoiceSession', {});
+    }
+  }
+
+  function finishListening() {
+    // Phase: listening → understanding
+    voicePhase = 'understanding';
+    callNativeIfAvailable('stopVoiceSession', {});
+
+    var statusEl = document.getElementById('voice-status');
+    if (statusEl) statusEl.textContent = 'Understanding...';
+
+    var partialEl = document.getElementById('voice-partial');
+    if (partialEl) partialEl.textContent = '';
+
+    if (!voiceTranscript.trim()) {
+      if (statusEl) statusEl.textContent = 'No speech detected.';
+      setTimeout(cancelVoice, 1500);
       return;
     }
-    // Single tap = one-shot (existing behavior)
-    if (API.isNative) {
-      if (window.Anomaly && window.Anomaly.startVoiceInput) {
-        window.Anomaly.startVoiceInput();
-      } else {
-        callNativeIfAvailable('startVoiceInput', {});
+
+    // Parse the full transcript into a plan
+    var plan = window.AnomalyCommand ? window.AnomalyCommand.preview(voiceTranscript) : [];
+    var planEl = document.getElementById('voice-plan');
+    var doneBtn = document.getElementById('voice-done');
+
+    if (plan.length > 0 && plan.some(function (p) { return p.recognized; })) {
+      // Show the parsed plan for confirmation
+      var planHTML = '<div style="font-weight:600;margin-bottom:8px;">Plan:</div>';
+      plan.forEach(function (step, idx) {
+        var icon = step.recognized ? '\u2713' : '\u2717';
+        var color = step.recognized ? '#50fa7b' : '#ff6666';
+        var cap = step.parsed && step.parsed.capability ? ' \u2192 ' + step.parsed.capability : '';
+        planHTML += '<div style="color:' + color + ';margin:4px 0;">' +
+          icon + ' ' + (idx + 1) + '. ' + step.text + cap + '</div>';
+      });
+      if (planEl) {
+        planEl.innerHTML = planHTML;
+        planEl.style.display = 'block';
+      }
+      if (statusEl) statusEl.textContent = 'Ready to execute. Tap Done to proceed.';
+      if (doneBtn) {
+        doneBtn.textContent = 'Execute';
+        doneBtn.onclick = function () { executeVoicePlan(); };
+      }
+    } else {
+      // Nothing recognized — offer search fallback
+      if (statusEl) statusEl.textContent = 'Not recognized as commands.';
+      if (planEl) {
+        planEl.innerHTML = '<div>Could not understand as commands. Search instead?</div>';
+        planEl.style.display = 'block';
+      }
+      if (doneBtn) {
+        doneBtn.textContent = 'Search';
+        doneBtn.onclick = function () {
+          cancelVoice();
+          executeSearch(voiceTranscript.trim());
+        };
       }
     }
-  });
+  }
 
-  voiceBtn.addEventListener('mousedown', function () {
-    voiceLongPress = setTimeout(function () {
-      voiceLongPress = null;
-      // Long press = continuous session
-      callNativeIfAvailable('startVoiceSession', {});
-    }, 600);
-  });
-  voiceBtn.addEventListener('mouseup', function () {
-    if (voiceLongPress) { clearTimeout(voiceLongPress); voiceLongPress = null; }
-  });
-  voiceBtn.addEventListener('touchstart', function () {
-    voiceLongPress = setTimeout(function () {
-      voiceLongPress = null;
-      callNativeIfAvailable('startVoiceSession', {});
-    }, 600);
-  }, { passive: true });
-  voiceBtn.addEventListener('touchend', function () {
-    if (voiceLongPress) { clearTimeout(voiceLongPress); voiceLongPress = null; }
+  async function executeVoicePlan() {
+    voicePhase = 'executing';
+    var statusEl = document.getElementById('voice-status');
+    if (statusEl) statusEl.textContent = 'Executing...';
+
+    var result = await window.AnomalyCommand.run(voiceTranscript);
+
+    // Show results
+    var planEl = document.getElementById('voice-plan');
+    if (planEl && result.steps) {
+      var html = '<div style="font-weight:600;margin-bottom:8px;">Results:</div>';
+      result.steps.forEach(function (step) {
+        var icon = step.success ? '\u2713' : '\u2717';
+        var color = step.success ? '#50fa7b' : '#ff6666';
+        var detail = '';
+        if (step.result && step.result.launched) detail = ' \u2192 Launched ' + step.result.launched;
+        else if (step.result && step.result.opened) detail = ' \u2192 Opened ' + step.result.opened;
+        else if (step.result && step.result.page) detail = ' \u2192 ' + step.result.page;
+        else if (step.error) detail = ' \u2192 ' + step.error;
+        html += '<div style="color:' + color + ';margin:4px 0;">' +
+          icon + ' ' + step.text + detail + '</div>';
+      });
+      planEl.innerHTML = html;
+    }
+
+    if (statusEl) statusEl.textContent = result.success ? 'Complete.' : 'Some steps failed.';
+
+    // Auto-close after showing results
+    setTimeout(cancelVoice, 3000);
+  }
+
+  function cancelVoice() {
+    voicePhase = 'idle';
+    voiceTranscript = '';
+    callNativeIfAvailable('stopVoiceSession', {});
+    var overlay = document.getElementById('voice-overlay');
+    if (overlay) overlay.remove();
+  }
+
+  // Mic button: tap opens voice transcript overlay
+  var voiceBtn = $('#btn-voice');
+  voiceBtn.addEventListener('click', function () {
+    if (voicePhase !== 'idle') {
+      cancelVoice();
+      return;
+    }
+    startVoiceFlow();
   });
 
   // ── Quick links ────────────────────────────────────────────
