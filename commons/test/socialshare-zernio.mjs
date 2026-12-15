@@ -10,6 +10,8 @@ import path from 'node:path';
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'shz-'));
 Object.assign(process.env, { ZERNIO_API_URL: 'http://zernio.invalid/api', ZERNIO_API_KEY: 'sk_test', COMMONS_STEWARDS: 'h_steward', FFMPEG: '/nonexistent/ffmpeg', FFPROBE: '/nonexistent/ffprobe' });
 for (const k of ['BUFFER_API_KEY', 'BUFFER_CHANNEL_IDS', 'ZERNIO_ACCOUNT_IDS', 'ZERNIO_PROFILE_ID']) delete process.env[k];
+// The operator names the accounts (required since 2026-12-15); these two are the ones every case below expects.
+const NAMED = 'acc_tt,acc_yt'; process.env.ZERNIO_ACCOUNT_IDS = NAMED;
 const store = await import('../lib/store.mjs'); store.init(D);
 const images = await import('../lib/images.mjs'); images.init(D);
 const videos = await import('../lib/videos.mjs'); videos.init(D);
@@ -113,14 +115,56 @@ test('ZERNIO_ACCOUNT_IDS narrows which accounts are used (members\' own accounts
     const q = await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
     assert.deepEqual(f.calls.find((c) => c.method === 'POST').body.platforms.map((p) => p.accountId), ['acc_yt']);
     assert.equal(q.status, 'shared');
-  } finally { delete process.env.ZERNIO_ACCOUNT_IDS; }
+  } finally { process.env.ZERNIO_ACCOUNT_IDS = NAMED; }
+});
+
+test('with no ZERNIO_ACCOUNT_IDS nothing goes to Zernio, and the receipt names the setting (no silent zero)', async () => {
+  delete process.env.ZERNIO_ACCOUNT_IDS;
+  try {
+    const f = fakeZernio(() => { throw new Error('must not post'); });
+    const q = await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
+    assert.ok(!f.calls.some((c) => c.method === 'POST'));
+    assert.equal(q.results.length, 1); assert.match(q.results[0].error, /ZERNIO_ACCOUNT_IDS is not set/); assert.match(q.results[0].error, /4 listed/);
+    assert.equal(q.status, 'failed', 'a refused leg is not a sent one');
+    const html = feedv2.shareQueuePage(steward, [], share.status(), share.recent(steward));
+    assert.match(html.split('Recently sent')[1], /ZERNIO_ACCOUNT_IDS is not set/, 'the page shows why');
+  } finally { process.env.ZERNIO_ACCOUNT_IDS = NAMED; }
+});
+
+test('the live answer shape (Dec 15: { accounts: [{ _id, profileId: { _id } }] }, no status field) is read, and a named account is used', async () => {
+  const live = [
+    { _id: '6b_tt', platform: 'tiktok', username: 'cohabitationproject', isActive: true, profileId: { _id: 'pf_1', name: 'Default' } },
+    { _id: '6b_yt', platform: 'youtube', username: 'Cohabitation', isActive: true, profileId: { _id: 'pf_1', name: 'Default' } },
+  ];
+  Object.assign(process.env, { ZERNIO_ACCOUNT_IDS: '6b_tt,6b_yt', ZERNIO_PROFILE_ID: 'pf_1' });
+  try {
+    const calls = [];
+    const f = async (url, opts = {}) => { calls.push({ method: opts.method || 'GET', body: opts.body ? JSON.parse(opts.body) : null }); return url.includes('/v1/accounts') ? res(200, { accounts: live }) : posted(JSON.parse(opts.body)); };
+    const q = await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
+    assert.deepEqual(calls.find((c) => c.method === 'POST').body.platforms.map((p) => p.accountId).sort(), ['6b_tt', '6b_yt']);
+    assert.equal(q.status, 'shared');
+  } finally { process.env.ZERNIO_ACCOUNT_IDS = NAMED; delete process.env.ZERNIO_PROFILE_ID; }
+});
+
+test('a named account that is missing, disconnected, or needs reconnecting gets its own line; the rest still go', async () => {
+  process.env.ZERNIO_ACCOUNT_IDS = 'acc_tt,acc_off,acc_gone';
+  try {
+    const f = fakeZernio((b) => posted(b));
+    const q = await share.share(steward, videoPost().id, 'https://cohabi.org', { fetchImpl: f });
+    assert.deepEqual(f.calls.find((c) => c.method === 'POST').body.platforms.map((p) => p.accountId), ['acc_tt']);
+    const off = q.results.find((r) => r.account === 'acc_off'); const gone = q.results.find((r) => r.account === 'acc_gone');
+    assert.match(off.error, /disconnected/); assert.match(gone.error, /didn't list it/);
+    assert.equal(q.status, 'partly', 'one sent and two refused is not "every channel"');
+  } finally { process.env.ZERNIO_ACCOUNT_IDS = NAMED; }
 });
 
 test('status says Zernio is on and Buffer is not; the queue page says where yes sends it', () => {
   const s = share.status();
   assert.equal(s.connected, true); assert.equal(s.zernio, true); assert.equal(s.buffer, false); assert.equal(s.provider, 'zernio');
   const html = feedv2.shareQueuePage(steward, [], s, []);
-  assert.match(html, /every account connected in Zernio/);
+  assert.match(html, /the 2 Zernio accounts named on the server/);
+  delete process.env.ZERNIO_ACCOUNT_IDS;
+  try { assert.match(feedv2.shareQueuePage(steward, [], share.status(), []), /none is named in ZERNIO_ACCOUNT_IDS/); } finally { process.env.ZERNIO_ACCOUNT_IDS = NAMED; }
 });
 
 test('a post\'s own page carries a link card (Open Graph): the maker, the words, the picture or video, the post\'s address', () => {
