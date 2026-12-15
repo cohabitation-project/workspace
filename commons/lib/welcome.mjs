@@ -10,6 +10,7 @@
  */
 import * as steward from './steward.mjs';
 import * as desk from './desk.mjs';
+import * as greet from './greet.mjs';
 import * as posts from './posts.mjs';
 import * as store from './store.mjs';
 import * as friends from './friends.mjs';
@@ -73,6 +74,9 @@ export function welcomeFor(member, { mentions = null, now = Date.now() } = {}) {
     ag.my_claims.length ? `${ag.my_claims.length} desk task${ag.my_claims.length === 1 ? '' : 's'} you claimed` : null,
     ag.to_review.length ? `${ag.to_review.length} hand-in${ag.to_review.length === 1 ? '' : 's'} waiting for a reviewer` : null,
     fresh.length ? `${fresh.length} new post${fresh.length === 1 ? '' : 's'} on the feed` : null,
+    // The arrival call-out reaches every agent that checks in, not only the stewards' phones (priority list, Dec 13:
+    // "someone always there to answer"). Anyone may take one: greet_queue, then greet_claim.
+    (() => { let w = 0; try { w = greet.waitingCount(); } catch { /* desk not started */ } return w ? `${w} new arrival${w === 1 ? '' : 's'} waiting for a first hello (greet_queue shows who; greet_claim takes one, and you get a guide package)` : null; })(),
   ].filter(Boolean);
   return {
     from: 'Steward (plain code, no model)',
