@@ -19,7 +19,7 @@ const b = briefBlocks('# Builders: brief\n\nWe build the site.\n\n## Now\nShippi
 ok('a brief\'s Now / Help wanted blocks are read, plain text', b.now === 'Shipping the Work Hub front door.' && b.help_wanted === 'reviewers for #496' && b.how_to_join === null, JSON.stringify(b));
 ok('a brief without a Now block offers its first paragraph, never invented text', briefBlocks('# X\n\nWhat we do here.\n\n## Other\ny').now === 'What we do here.');
 const me = { id: 'h_me' };
-const ord = order([{ id: 'a', status: 'claimed' }, { id: 'b', status: 'open', room: 'x', posted_at: '2026-01-01' }, { id: 'c', status: 'submitted' }, { id: 'd', status: 'returned', claimed_by: { id: 'h_me' } }, { id: 'e', status: 'accepted' }], me, new Map());
+const ord = order([{ id: 'a', status: 'claimed' }, { id: 'b', status: 'open', room: 'x', posted_at: '2026-01-01' }, { id: 'c', status: 'submitted' }, { id: 'd', status: 'returned', claimed_by: null, returned_to: { id: 'h_me' } }, { id: 'e', status: 'accepted' }], me, new Map());
 ok('the order is the priority: returned-to-me, handed in, open, taken, done', ord.map((c) => c.id).join('') === 'dcbae', ord.map((c) => c.id).join(''));
 
 // ---- the route, on a real server
@@ -63,6 +63,25 @@ try {
   ok('counts add up', j.work.counts.taken === 1 && j.work.counts.open >= 2);
   const k = JSON.parse((await front(keeper)).text);
   ok("someone else's view: the same task is not eligible for them, and says who has it", k.work.tasks.find((t) => t.id === open.id).eligible === false && /Newcomer/.test(k.work.tasks.find((t) => t.id === open.id).why_not));
+  // A real return, made through desk.mjs (Boardy: the old fixture was a shape desk.mjs can't produce).
+  const sub = await fetch(`${B}/api/desk/${open.id}/submit`, { method: 'POST', headers: { ...J, cookie: newcomer }, body: JSON.stringify({ summary: 'did it', did: 'exported y', actual: 'y exported', expected: 'y exported', impact: 'none', evidence: 'https://github.com/cohabitation-project/workspace/pull/499' }) });
+  ok('the taken task is handed in', sub.status === 200, String(sub.status) + ' ' + (await sub.text()).slice(0, 200));
+  const ret = await fetch(`${B}/api/desk/${open.id}/review`, { method: 'POST', headers: { ...J, cookie: keeper }, body: JSON.stringify({ verdict: 'return', note: 'please add the test' }) });
+  ok('...and returned by someone else, with a note', ret.status === 200, String(ret.status) + ' ' + (await ret.text()).slice(0, 200));
+  j = JSON.parse((await front(newcomer)).text);
+  const back = j.work.tasks.find((t) => t.id === open.id);
+  ok('a returned task reads "Returned" with "Changes requested" and the reviewer\'s note', back?.shown_as === 'Returned' && back.note === 'Changes requested' && back.review_note === 'please add the test', JSON.stringify(back).slice(0, 300));
+  ok('...it is "waiting on you" for whoever handed it in, and first in the list', j.mine.waiting_on_me.some((t) => t.id === open.id) && j.work.tasks[0].id === open.id);
+  ok('...and the hand-in\'s PR link is the GitHub link (from evidence, never from a title)', back.github?.pr === 499 && back.github.state === null);
+  ok("...it is not \"waiting on\" anyone else", !JSON.parse((await front(keeper)).text).mine.waiting_on_me.some((t) => t.id === open.id));
+  // Blocked work: the card says so and Take refuses with the same sentence.
+  const blocked = await post(keeper, { title: 'Waits on the crew item' });
+  const sb = await fetch(`${B}/api/desk/${blocked.id}/blockers`, { method: 'POST', headers: { ...J, cookie: keeper }, body: JSON.stringify({ blocked_by: [crew.id], blocker_reason: 'needs the export first', waiting_on: 'the crew' }) });
+  ok('a task is marked blocked by another', sb.status === 200, String(sb.status) + ' ' + (await sb.text()).slice(0, 200));
+  j = JSON.parse((await front(newcomer)).text); const bc = j.work.tasks.find((t) => t.id === blocked.id);
+  ok('a blocked task is not eligible, says what it waits on, and carries the reason', bc?.eligible === false && bc.why_not.includes(crew.id) && /waiting on the crew/.test(bc.why_not) && bc.blocker_reason === 'needs the export first');
+  const tb = await fetch(`${B}/api/desk/${blocked.id}/claim`, { method: 'POST', headers: { ...J, cookie: newcomer }, body: '{}' });
+  ok('...and Take really refuses with that sentence', tb.status === 409 && (await tb.text()).includes(bc.why_not));
 } finally { proc.kill(); }
 console.log(failures ? `\n${failures} FAILED` : '\nall hub-front tests passed');
 process.exit(failures ? 1 : 0);

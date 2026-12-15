@@ -199,6 +199,11 @@ export function claimRefusal(member, t, { trustedRunner = false } = {}) {
   // for humans is never taken by the one who asked it.
   if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) return { status: 403, why: 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room' };
   if (t.for_humans && t.posted_by?.id === member.id) return { status: 403, why: 'this is your own request for humans: someone else takes it' };
+  // Blocked work waits (Boardy, #471 and #492/#499 reads): the crew picker already skipped it, but a claim by id took
+  // it anyway, so a Work Hub card would have offered Take on something that can't start yet. Only unfinished
+  // blockers count: one that was accepted or closed no longer holds anything up.
+  const waits = (t.blocked_by || []).filter((id) => { const b = tasks.find((x) => x.id === id); return b && !['accepted', 'closed'].includes(b.status); });
+  if (waits.length) return { status: 409, why: `this waits on ${waits.join(', ')}${t.waiting_on ? ` (waiting on ${t.waiting_on})` : ''}: take it once that's done` };
   const pre = hooks.claimPrecheck ? hooks.claimPrecheck(t, member) : null;
   if (pre) return { status: pre.status || 403, why: pre.why };
   return null;

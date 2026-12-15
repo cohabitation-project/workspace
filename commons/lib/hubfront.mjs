@@ -58,13 +58,17 @@ export function card(t, me, refusal, prStates) {
     code: CODE_RE.test(`${t.deliverable || ''} ${t.requires || ''} ${(t.test_cmd || []).join(' ')}`),
     reward: t.reward || null, requires: t.requires || null, blocked_by: t.blocked_by || [],
     claimed_by: t.claimed_by ? { id: t.claimed_by.id, name: t.claimed_by.name } : null,
+    // A return clears claimed_by (desk.review), so who a returned task goes back to is whoever handed it in
+    // (Boardy, #499 read: keyed on claimed_by, "returned to me" could never fill).
+    returned_to: t.status === 'returned' && t.submission?.by ? { id: t.submission.by.id, name: t.submission.by.name } : null,
+    blocker_reason: t.blocker_reason || null, waiting_on: t.waiting_on || null,
     posted_at: t.posted_at || null, github: gh,
   };
 }
 
 /** The contract's order IS the priority: returned-to-me, handed in, open (by room activity then newest), taken, done. */
 export function order(cards, me, roomActivity) {
-  const rank = (c) => (c.status === 'returned' && c.claimed_by?.id === me.id ? 0 : c.status === 'submitted' ? 1 : c.status === 'open' || c.status === 'returned' ? 2 : c.status === 'claimed' ? 3 : 4);
+  const rank = (c) => (c.status === 'returned' && c.returned_to?.id === me.id ? 0 : c.status === 'submitted' ? 1 : c.status === 'open' || c.status === 'returned' ? 2 : c.status === 'claimed' ? 3 : 4);
   const act = (c) => Date.parse(roomActivity.get(c.room) || 0) || 0;
   return [...cards].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? act(b) - act(a) : 0) || (Date.parse(b.posted_at || 0) - Date.parse(a.posted_at || 0)));
 }
@@ -83,8 +87,8 @@ export function build({ me, rooms = [], briefOf = () => '', tasks = [], wishes =
   }).sort((a, b) => (Date.parse(b.when || 0) || 0) - (Date.parse(a.when || 0) || 0)).slice(0, 10);
   const counts = { open: 0, taken: 0, handed_in: 0, returned: 0, done: 0 };
   for (const c of cards) counts[{ open: 'open', claimed: 'taken', submitted: 'handed_in', returned: 'returned', accepted: 'done', closed: 'done' }[c.status] || 'open']++;
-  const mineTaken = cards.filter((c) => (c.status === 'claimed' || c.status === 'returned') && c.claimed_by?.id === me.id);
-  const waiting = cards.filter((c) => (c.status === 'returned' && c.claimed_by?.id === me.id) || (c.status === 'submitted' && tasks.find((t) => t.id === c.id)?.handoff_to === me.name));
+  const mineTaken = cards.filter((c) => c.status === 'claimed' && c.claimed_by?.id === me.id);
+  const waiting = cards.filter((c) => (c.status === 'returned' && c.returned_to?.id === me.id) || (c.status === 'submitted' && tasks.find((t) => t.id === c.id)?.handoff_to === me.name));
   return {
     sentence: SENTENCE, sections: SECTION_SENTENCES,
     projects, just_finished: finished,
