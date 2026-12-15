@@ -323,21 +323,38 @@ public class AnomalyBridge {
     // ── URL & Camera ────────────────────────────────────────────────
 
     /**
-     * Opens a URL in the system browser via ACTION_VIEW.
-     * External web content is isolated from the privileged WebView bridge.
+     * Opens a URL using Chrome Custom Tabs for Cohabitation URLs (shared cookie
+     * jar = persistent login), or ACTION_VIEW for external sites.
+     * External web content is ALWAYS isolated from the privileged WebView bridge.
      */
     @JavascriptInterface
     public void openUrl(String url) {
         if (url == null || url.isEmpty()) return;
-        // Only allow http/https URLs
         if (!url.startsWith("http://") && !url.startsWith("https://")) return;
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (Exception e) {
-            // No browser available
-        }
+
+        activity.runOnUiThread(() -> {
+            try {
+                android.net.Uri uri = android.net.Uri.parse(url);
+
+                // Use Custom Tabs for cohabi.org — shares Chrome's cookie jar
+                // so the user stays signed in across all Cohabitation apps
+                if (uri.getHost() != null && uri.getHost().endsWith("cohabi.org")) {
+                    androidx.browser.customtabs.CustomTabsIntent customTab =
+                            new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                                    .setShowTitle(true)
+                                    .setShareState(androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON)
+                                    .build();
+                    customTab.launchUrl(activity, uri);
+                } else {
+                    // External URLs via regular browser
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                }
+            } catch (Exception e) {
+                // Browser not available
+            }
+        });
     }
 
     /**
