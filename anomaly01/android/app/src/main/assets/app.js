@@ -1710,12 +1710,40 @@
       });
     },
 
-    // Interface for future utility model — accepts structured capability
-    // requests directly (bypasses pattern matching)
+    // Interface for utility model — accepts structured capability requests
+    // directly (bypasses pattern matching). Used when deterministic regex
+    // fails and a model resolves the command via the ICM workspace context.
     executeStructured: function (requests) {
       return Promise.all(requests.map(function (req) {
         return window.AnomalyCapabilities.execute(req);
       }));
+    },
+
+    // Get the workspace context for a utility model.
+    // Returns the capability table and installed app list as structured
+    // text that fits within ICM's Layer 0 token budget (~800 tokens).
+    getWorkspaceContext: function () {
+      var caps = window.AnomalyCapabilities.list();
+      var capLines = Object.keys(caps).map(function (name) {
+        var c = caps[name];
+        var argStr = Object.keys(c.args).map(function (k) {
+          var spec = c.args[k];
+          var values = spec.enum ? spec.enum.join('/') : spec.type;
+          return k + ': ' + values + (spec.required ? ' (required)' : '');
+        }).join(', ');
+        return '- ' + name + '(' + argStr + ') — ' + c.description;
+      }).join('\n');
+
+      var appNames = allAndroidApps.slice(0, 30).map(function (a) {
+        return a.name;
+      }).join(', ');
+
+      return 'CAPABILITIES:\n' + capLines +
+        '\n\nINSTALLED APPS (first 30): ' + appNames +
+        '\n\nRULES: Return JSON {steps:[{capability,args}]}. ' +
+        'For ambiguous app names, return {ambiguous,candidates}. ' +
+        'For unknown requests, return {error}. ' +
+        'Never fabricate capabilities not listed above.';
     }
   };
 
