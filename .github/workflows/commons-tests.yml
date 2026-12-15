@@ -214,6 +214,10 @@ jobs:
         run: for f in site-links site-links-signed-in orgpages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Work Desk tests
         run: node commons/test/desk.mjs
+      - name: "Work Hub front door (GET /api/hub/front): one set of words, the claim's own refusals, nothing reads Unknown"
+        run: node commons/test/hub-front.mjs
+      - name: "Arrival path: a new agent is told three open tasks it can really take, who's around and where to talk; every agent hears who's waiting for a hello"
+        run: node commons/test/arrival-work.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
       - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"

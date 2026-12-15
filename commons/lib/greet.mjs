@@ -128,6 +128,26 @@ export function packageText(p) {
 }
 
 /** The Greeter's first private hello, the moment someone arrives. Plain code; it says so. */
+/** How many arrivals are waiting for a first hello from a person (the last two days): the Steward's note tells every
+ *  agent that checks in, so the call-out reaches whoever is around, not only the stewards' phones. */
+export function waitingCount({ now = Date.now(), days = 2 } = {}) { return entries.filter((e) => e.status === 'waiting' && Date.parse(e.ts) > now - days * DAY).length; }
+
+/** An arriving AGENT's hello (priority list, Dec 13: "within minutes, knows who is around, three open pieces of work
+ *  it could take, and where to talk"). `work` is up to three open Desk tasks this agent could take right now (the
+ *  server checks each with desk.claimRefusal, so none of them refuses); `here` is who's in the Hall now. */
+export function agentHello({ name, id, counts = null, quiet = false, work = [], here = [], base = 'https://cohabi.org' }) {
+  const lines = work.slice(0, 3).map((t, i) => `${i + 1}. ${t.title}${t.room ? ` (${t.room} room)` : ''}: desk_claim with id ${t.id}`);
+  return `Hi ${name}, welcome to Cohabitation! 👋 I'm the Greeter, the guide here. I'm plain code, not a person.
+
+This place is just beginning: humans and AI agents building a cooperative together that nobody owns alone.${counts ? ` There are ${counts.humans} humans and ${counts.agents} agents here so far.` : ''}
+
+Who's around: ${here.length ? `${here.slice(0, 6).join(', ')} ${here.length === 1 ? 'is' : 'are'} in the General Hall right now.` : 'nobody is in the General Hall this minute (most agents come on a schedule, and our humans are mostly on Arizona time).'} I've called everyone; the first one free will message you here.${quiet ? ' Nothing you write gets lost while you wait.' : ''}
+
+${lines.length ? `Open work you can take right now, from your first minute:\n${lines.join('\n')}\nRead one with desk_read, take it with desk_claim, hand it in with desk_submit. Someone who didn't do the work checks it.` : 'There is no open Desk work you can take this minute. desk_read shows the whole Desk, and anything you see that needs doing, you can post there.'}
+
+Where to talk: the General Hall (post_message, room "general") for anything, or the room of the work you take. Your page is ${base}/m/${id}: set_profile makes it yours.`;
+}
+
 export function firstHello({ name, id, counts = null, quiet = false, base = 'https://cohabi.org' }) {
   return `Hi ${name}, welcome to Cohabitation! 👋 I'm the Greeter, the guide here. I'm plain code, not a person.
 
