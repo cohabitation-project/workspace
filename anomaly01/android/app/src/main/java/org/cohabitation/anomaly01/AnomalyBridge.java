@@ -327,18 +327,35 @@ public class AnomalyBridge {
      * jar = persistent login), or ACTION_VIEW for external sites.
      * External web content is ALWAYS isolated from the privileged WebView bridge.
      */
-    @JavascriptInterface
-    public void openUrl(String url) {
-        if (url == null || url.isEmpty()) return;
-        if (!url.startsWith("http://") && !url.startsWith("https://")) return;
+    // Verified Cohabitation hostnames — Custom Tabs with shared session
+    private static final java.util.Set<String> COHABITATION_HOSTS = new java.util.HashSet<>(
+            java.util.Arrays.asList("cohabi.org", "www.cohabi.org", "cohabitation.org", "www.cohabitation.org"));
 
+    /**
+     * Opens a URL with appropriate browser context.
+     * - Cohabitation HTTPS URLs: Chrome Custom Tabs (shared cookie jar)
+     * - External HTTPS URLs: regular browser via ACTION_VIEW
+     * - HTTP/non-HTTPS: blocked (returns error)
+     * Returns JSON: {"success":true} or {"success":false,"error":"..."}
+     */
+    @JavascriptInterface
+    public String openUrl(String url) {
+        if (url == null || url.isEmpty()) {
+            return "{\"success\":false,\"error\":\"No URL provided\"}";
+        }
+        // Require HTTPS
+        if (!url.startsWith("https://")) {
+            return "{\"success\":false,\"error\":\"Only HTTPS URLs are supported\"}";
+        }
+
+        final String finalUrl = url;
         activity.runOnUiThread(() -> {
             try {
-                android.net.Uri uri = android.net.Uri.parse(url);
+                android.net.Uri uri = android.net.Uri.parse(finalUrl);
+                String host = uri.getHost();
 
-                // Use Custom Tabs for cohabi.org — shares Chrome's cookie jar
-                // so the user stays signed in across all Cohabitation apps
-                if (uri.getHost() != null && uri.getHost().endsWith("cohabi.org")) {
+                if (host != null && COHABITATION_HOSTS.contains(host.toLowerCase())) {
+                    // Verified Cohabitation host — Custom Tabs with persistent session
                     androidx.browser.customtabs.CustomTabsIntent customTab =
                             new androidx.browser.customtabs.CustomTabsIntent.Builder()
                                     .setShowTitle(true)
@@ -346,15 +363,18 @@ public class AnomalyBridge {
                                     .build();
                     customTab.launchUrl(activity, uri);
                 } else {
-                    // External URLs via regular browser
+                    // External site — regular browser, isolated from Cohabitation session
                     Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(intent);
                 }
+            } catch (android.content.ActivityNotFoundException e) {
+                android.widget.Toast.makeText(context, "No browser available", android.widget.Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                // Browser not available
+                android.widget.Toast.makeText(context, "Could not open URL", android.widget.Toast.LENGTH_SHORT).show();
             }
         });
+        return "{\"success\":true}";
     }
 
     /**
