@@ -411,7 +411,9 @@ public class LauncherActivity extends Activity {
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleCommandIntent(intent);
+        // No external command processing — the HOME activity does not accept
+        // command extras from external callers. Test commands use
+        // dispatchInternalCommand() via the bridge or instrumentation.
     }
 
     @Override
@@ -421,52 +423,31 @@ public class LauncherActivity extends Activity {
             webView.evaluateJavascript(
                     "if(typeof refreshAll==='function') refreshAll();", null);
         }
-        handleCommandIntent(getIntent());
     }
 
-    /** Maximum command length to prevent abuse. */
-    private static final int MAX_COMMAND_LENGTH = 500;
-
     /**
-     * Accept commands via intent extras. Debug builds only — restricted
-     * by ApplicationInfo.FLAG_DEBUGGABLE check. Length-bounded and
-     * waits for page readiness before dispatch.
+     * Internal-only command dispatch. Package-private: callable only from
+     * AnomalyBridge (same package) or instrumentation tests. NOT reachable
+     * from external intents. Length-bounded with page readiness check.
      */
-    private void handleCommandIntent(android.content.Intent intent) {
-        if (intent == null || webView == null) return;
-        String command = intent.getStringExtra("command");
-        if (command == null || command.isEmpty()) return;
+    static final int MAX_COMMAND_LENGTH = 500;
 
-        // Only accept command extras in debug builds
-        boolean isDebug = (0 != (getApplicationInfo().flags &
-                android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE));
-        if (!isDebug) {
-            intent.removeExtra("command");
-            return;
-        }
+    void dispatchInternalCommand(String command) {
+        if (command == null || command.isEmpty() || webView == null) return;
+        if (command.length() > MAX_COMMAND_LENGTH) return;
 
-        // Length guard
-        if (command.length() > MAX_COMMAND_LENGTH) {
-            intent.removeExtra("command");
-            return;
-        }
-
-        // Clear the extra so it doesn't re-fire on rotation
-        intent.removeExtra("command");
         String jsonCommand = org.json.JSONObject.quote(command);
         String js = "if(typeof handleInput==='function') handleInput(" + jsonCommand + ",'command');";
 
-        // Wait for page readiness, not a fixed timer
         if (pageReady) {
             mainHandler.post(() -> webView.evaluateJavascript(js, null));
         } else {
-            // Poll until ready, with timeout
             final int[] attempts = {0};
             Runnable checkReady = new Runnable() {
                 @Override public void run() {
                     if (pageReady) {
                         webView.evaluateJavascript(js, null);
-                    } else if (attempts[0]++ < 20) { // 20 * 250ms = 5s max
+                    } else if (attempts[0]++ < 20) {
                         mainHandler.postDelayed(this, 250);
                     }
                 }
@@ -493,9 +474,13 @@ public class LauncherActivity extends Activity {
 
         voiceSessionActive = true;
         voiceShouldRestart = true;
+        isListening = false;
         voiceSessionGeneration++;
         // Cancel any pending restarts from a previous session
-        mainHandler.removeCallbacksAndMessages("voice_restart");
+        if (pendingRestart != null) {
+            mainHandler.removeCallbacks(pendingRestart);
+            pendingRestart = null;
+        }
         notifyVoiceState("listening", null);
 
         if (speechRecognizer == null) {
@@ -514,32 +499,26 @@ public class LauncherActivity extends Activity {
                 }
                 @Override
                 public void onError(int error) {
-                    final int gen = voiceSessionGeneration;
+                    isListening = false;
                     if (error == SpeechRecognizer.ERROR_NO_MATCH ||
                         error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-                        if (voiceShouldRestart && gen == voiceSessionGeneration) {
-                            mainHandler.postDelayed(() -> {
-                                if (gen == voiceSessionGeneration) startListening();
-                            }, 300);
-                        }
+                        // Natural pause — schedule restart
+                        scheduleVoiceRestart();
                     } else {
                         notifyVoiceState("error", "Recognition error: " + error);
-                        if (voiceShouldRestart && gen == voiceSessionGeneration) {
-                            mainHandler.postDelayed(() -> {
-                                if (gen == voiceSessionGeneration) startListening();
-                            }, 1000);
-                        }
+                        scheduleVoiceRestart();
                     }
                 }
                 @Override
                 public void onResults(Bundle results) {
+                    isListening = false;
                     java.util.ArrayList<String> matches = results.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION);
                     if (matches != null && !matches.isEmpty()) {
-                        String utterance = matches.get(0);
-                        routeVoiceUtterance(utterance);
+                        routeVoiceUtterance(matches.get(0));
+                    } else {
+                        scheduleVoiceRestart();
                     }
-                    // Auto-restart is handled by routeVoiceUtterance after TTS delay
                 }
                 @Override
                 public void onPartialResults(Bundle partialResults) {
@@ -560,22 +539,37 @@ public class LauncherActivity extends Activity {
                 ttsReady = (status == TextToSpeech.SUCCESS);
                 if (ttsReady) {
                     tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
-                        @Override public void onStart(String utteranceId) {}
+                        @Override public void onStart(String utteranceId) {
+                            // TTS is speaking — cancel fallback timer, we'll
+                            // restart after onDone instead
+                            if (pendingRestart != null) {
+                                mainHandler.removeCallbacks(pendingRestart);
+                                pendingRestart = null;
+                            }
+                        }
                         @Override public void onDone(String utteranceId) {
-                            // TTS finished — safe to restart listening
-                            if (voiceShouldRestart) {
-                                final int gen = voiceSessionGeneration;
-                                mainHandler.postDelayed(() -> {
-                                    if (gen == voiceSessionGeneration) startListening();
-                                }, 300);
+                            // TTS finished — restart listening now (replaces
+                            // the cancelled fallback timer)
+                            final int gen = voiceSessionGeneration;
+                            if (voiceShouldRestart && gen == voiceSessionGeneration) {
+                                mainHandler.post(() -> {
+                                    if (gen == voiceSessionGeneration) {
+                                        isListening = false;
+                                        startListening();
+                                    }
+                                });
                             }
                         }
                         @Override public void onError(String utteranceId) {
-                            if (voiceShouldRestart) {
-                                final int gen = voiceSessionGeneration;
-                                mainHandler.postDelayed(() -> {
-                                    if (gen == voiceSessionGeneration) startListening();
-                                }, 300);
+                            // TTS failed — restart listening
+                            final int gen = voiceSessionGeneration;
+                            if (voiceShouldRestart && gen == voiceSessionGeneration) {
+                                mainHandler.post(() -> {
+                                    if (gen == voiceSessionGeneration) {
+                                        isListening = false;
+                                        startListening();
+                                    }
+                                });
                             }
                         }
                     });
@@ -584,8 +578,12 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    private boolean isListening = false;
+    private Runnable pendingRestart = null;
+
     private void startListening() {
-        if (!voiceSessionActive || speechRecognizer == null) return;
+        if (!voiceSessionActive || speechRecognizer == null || isListening) return;
+        isListening = true;
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -595,8 +593,34 @@ public class LauncherActivity extends Activity {
         try {
             speechRecognizer.startListening(intent);
         } catch (Exception e) {
-            android.util.Log.e("Anomaly01-Voice", "startListening failed", e);
+            isListening = false;
         }
+    }
+
+    /**
+     * Central restart scheduler. All restart paths (TTS onDone, recognition
+     * onError, fallback timer) funnel through here. Cancels any pending
+     * restart before scheduling a new one. Generation-checked.
+     */
+    private void scheduleVoiceRestart() {
+        if (!voiceShouldRestart) return;
+        final int gen = voiceSessionGeneration;
+
+        // Cancel any existing pending restart
+        if (pendingRestart != null) {
+            mainHandler.removeCallbacks(pendingRestart);
+        }
+
+        // TTS onDone will call this again with a shorter delay.
+        // This fallback ensures we restart even without TTS.
+        pendingRestart = () -> {
+            pendingRestart = null;
+            if (gen == voiceSessionGeneration && voiceShouldRestart) {
+                isListening = false;
+                startListening();
+            }
+        };
+        mainHandler.postDelayed(pendingRestart, 3000);
     }
 
     /**
@@ -605,7 +629,13 @@ public class LauncherActivity extends Activity {
     void stopVoiceSession() {
         voiceSessionActive = false;
         voiceShouldRestart = false;
+        isListening = false;
         voiceSessionGeneration++; // invalidate all pending callbacks
+        // Cancel any pending restart
+        if (pendingRestart != null) {
+            mainHandler.removeCallbacks(pendingRestart);
+            pendingRestart = null;
+        }
         if (speechRecognizer != null) {
             try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
         }
@@ -634,24 +664,11 @@ public class LauncherActivity extends Activity {
             try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
         }
 
-        // Route through the same handleInput path as typed commands
-        String jsonUtterance = org.json.JSONObject.quote(utterance);
-        webView.evaluateJavascript(
-                "if(typeof handleInput==='function') handleInput(" + jsonUtterance + ",'command');",
-                null);
+        // Route through the internal command path
+        dispatchInternalCommand(utterance);
 
-        // Restart is driven by TTS OnUtteranceProgressListener.onDone()
-        // when spoken feedback is produced. Fall back to a timer for
-        // commands that don't trigger TTS or when TTS is unavailable.
-        if (voiceShouldRestart) {
-            final int gen = voiceSessionGeneration;
-            mainHandler.postDelayed(() -> {
-                // Only restart if TTS hasn't already restarted us
-                if (gen == voiceSessionGeneration && voiceShouldRestart) {
-                    startListening();
-                }
-            }, 3000);
-        }
+        // Schedule restart via central method
+        scheduleVoiceRestart();
     }
 
     /**

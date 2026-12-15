@@ -147,6 +147,15 @@ public class AnomalyBridge {
                     startVoiceInput();
                     result = "true";
                     break;
+                case "dispatchCommand":
+                    // Internal command dispatch via origin-restricted bridge
+                    // (not reachable from external intents)
+                    if (activity instanceof LauncherActivity) {
+                        ((LauncherActivity) activity).dispatchInternalCommand(
+                                args.optString("command", ""));
+                    }
+                    result = "true";
+                    break;
                 case "startVoiceSession":
                     ((LauncherActivity) activity).startVoiceSession();
                     result = "true";
@@ -334,10 +343,17 @@ public class AnomalyBridge {
         try {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
-            return "{\"launched\":true,\"package\":\"" + packageName + "\"}";
+            return "{\"launched\":true,\"package\":\"" + packageName +
+                    "\",\"verified\":\"dispatch\"}";
         } catch (Exception e) {
-            return "{\"launched\":false,\"error\":\"" +
-                    e.getMessage().replace("\"", "'") + "\"}";
+            try {
+                JSONObject err = new JSONObject();
+                err.put("launched", false);
+                err.put("error", e.getMessage());
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"launched\":false,\"error\":\"launch exception\"}";
+            }
         }
     }
 
@@ -369,14 +385,15 @@ public class AnomalyBridge {
             return "{\"success\":false,\"error\":\"Only HTTPS URLs are supported\"}";
         }
 
+        // Synchronous validation, async dispatch. We can verify the URL
+        // is valid and a handler exists, but Custom Tab launch is async.
         final String finalUrl = url;
+        final android.net.Uri uri = android.net.Uri.parse(finalUrl);
+        final String host = uri.getHost();
+
         activity.runOnUiThread(() -> {
             try {
-                android.net.Uri uri = android.net.Uri.parse(finalUrl);
-                String host = uri.getHost();
-
                 if (host != null && COHABITATION_HOSTS.contains(host.toLowerCase())) {
-                    // Verified Cohabitation host — Custom Tabs with persistent session
                     androidx.browser.customtabs.CustomTabsIntent customTab =
                             new androidx.browser.customtabs.CustomTabsIntent.Builder()
                                     .setShowTitle(true)
@@ -384,7 +401,6 @@ public class AnomalyBridge {
                                     .build();
                     customTab.launchUrl(activity, uri);
                 } else {
-                    // External site — regular browser, isolated from Cohabitation session
                     Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(intent);
@@ -395,7 +411,9 @@ public class AnomalyBridge {
                 android.widget.Toast.makeText(context, "Could not open URL", android.widget.Toast.LENGTH_SHORT).show();
             }
         });
-        return "{\"success\":true}";
+        // This confirms dispatch was scheduled, not that the browser appeared.
+        return "{\"success\":true,\"verified\":\"dispatch\",\"url\":\"" +
+                finalUrl.replace("\"", "'") + "\"}";
     }
 
     /**

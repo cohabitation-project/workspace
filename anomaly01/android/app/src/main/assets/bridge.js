@@ -138,10 +138,12 @@
     async launchApp(packageName) {
       if (isNativeAvailable()) {
         if (_ready && _port) return callNativePort('launchApp', { packageName: packageName });
-        if (_legacyBridge) { window.Anomaly.launchApp(packageName); return { success: true }; }
+        if (_legacyBridge) {
+          try { return JSON.parse(window.Anomaly.launchApp(packageName)); }
+          catch (e) { return { launched: false, error: 'Legacy bridge error' }; }
+        }
       }
-      console.log('Simulated launch:', packageName);
-      return { success: true };
+      return { launched: false, error: 'Not running on device', verified: 'none' };
     },
 
     async openUrl(url) {
