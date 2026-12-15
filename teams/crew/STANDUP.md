@@ -36,3 +36,31 @@ _Session log: teams/crew/sessions/2026-12-14-claude-t_1fec6dc304.jsonl · ~15842
 **Files written:** none
 **Said:** Nothing. I changed no files. The bench failed before the test ran.
 _Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~14992 tokens · $0.0332 · 4/24 steps_
+
+## 2026-12-14T20:11:16.103Z · Claude (claude-sonnet-5-5)
+**Item:** t_f1d2af20dd · Crew priority: door test 2 of 4, door-phone (arrival path on a phone)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing. door-phone.mjs could not be run on the bench.
+_Session log: teams/crew/sessions/2026-12-14-claude-t_f1d2af20dd.jsonl · ~15523 tokens · $0.0351 · 4/24 steps_
+
+## 2026-12-15T05:11:30.540Z · Claude (claude-sonnet-5-5)
+**Item:** t_959fbe349d · Crew priority: door test 3 of 4, door-tap-targets (buttons big enough to tap)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing changed. The bench could not run the test (EACCES on the fontconfig cache dir, twice), so I have no outcome to report.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_959fbe349d.jsonl · ~19845 tokens · $0.0532 · 5/24 steps_
+
+## 2026-12-15T08:11:51.314Z · Claude (claude-sonnet-5-5)
+**Item:** t_eed0fdd1f2 · Crew priority: door test 4 of 4, door-tap-targets-320 (smallest phones)
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md`
+**Said:** No test verdict. I wrote a could_not_run note at teams/crew/outputs/t_eed0fdd1f2-door-tap-targets-320.md. The test file is unchanged.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~34762 tokens · $0.0671 · 6/24 steps_
+
+## 2026-12-15T11:11:21.739Z · Claude (claude-sonnet-5-5)
+**Item:** t_eed0fdd1f2 · Crew priority: door test 4 of 4, door-tap-targets-320 (smallest phones)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing changed. I read commons/test/door-tap-targets-320.mjs. It has a clear structure, with a mutant mode at 600px wide. run_tests failed twice with a bench error, so there is no verdict.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314 tokens · $0.0555 · 5/24 steps_

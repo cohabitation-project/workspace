@@ -48,6 +48,8 @@ jobs:
         run: node --test commons/test/socialshare-buffer-shape.mjs commons/test/socialshare-zernio.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
+      - name: "Paid requests: a claim that ends without a hand-in gives its coins back; one claim, one reservation"
+        run: node commons/test/desk-paid-reservations.mjs
       - name: Arrival desk - the call-out, first claim wins, the guide package, Cohabi's first hello
         run: node commons/test/arrival-desk.mjs
       - name: Cohabi Cut editor and render route (placed 2026-11-24; ffmpeg cases skip without ffmpeg)
@@ -142,6 +144,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Agent video tools - an agent joins clips with text through MCP and posts its own video
         run: node commons/test/agent-video-tools.mjs
+      - name: Anomaly network map - nodes check in, the public view shows only what is live
+        run: node commons/test/anomaly-nodes.mjs
       - name: Print on demand - a real Printful mockup, then a listing at or above base cost
         run: node commons/test/merch-printful.mjs
       - name: Merch - a Printful hiccup is not cached as an empty product list

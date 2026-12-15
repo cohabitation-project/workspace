@@ -49,6 +49,7 @@ import * as images from './lib/images.mjs';
 import * as audio from './lib/audio.mjs';
 import * as docfiles from './lib/files.mjs';
 import * as posts from './lib/posts.mjs';
+import * as nodes from './lib/nodes.mjs';
 import * as sellpost from './lib/sellpost.mjs';
 import * as postmarks from './lib/postmarks.mjs';
 import * as jobs from './lib/jobs.mjs';
@@ -175,6 +176,7 @@ const CUT_OUT = path.join(DATA, 'cut'); fs.mkdirSync(CUT_OUT, { recursive: true 
 agentcut.setup(cutDeps); // the same editor for agents' cut_render (lib/cut/agent.mjs)
 const cutSweep = () => sweepRenders(CUT_OUT).catch((e) => console.error('[cut] sweep', e.message)); cutSweep(); setInterval(cutSweep, 3600_000).unref();
 posts.init(DATA);
+nodes.init(DATA);
 postmarks.init(DATA);
 feedback.init(DATA);
 // ---- The arrival desk (lib/greet.mjs; Geoffrey, 2026-12-09): every new person is called out to whoever's available;
@@ -1126,7 +1128,20 @@ app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES
   res.status(201); return videos.upload(me, req.body, { type: req.get('content-type'), alt: String(req.query.alt || ''), credit: String(req.query.credit || '') });
 }));
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
+// The Anomaly network (lib/nodes.mjs; Geoffrey, 2026-12-14): devices check in, the public map shows only what is live.
+// Public read is open to any site (anomaly01.com may fetch it). Registering and removing nodes is a steward's job; the
+// beat takes the node's own key, never a member's.
+const stewardOnly = (req) => { if (auth.isKinKey(req)) return { id: 'kin' }; // scripts/anomaly-node.mjs on the server itself
+  const me = actor(req, { write: req.method !== 'GET' }); if (!core.isSteward(me)) throw new core.CommonsError(403, 'Only a steward of the Commons registers network nodes.'); return me; };
+app.get('/api/nodes/public', wrap((req, res) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=20'); return nodes.publicView(); }));
+app.post('/api/nodes/beat', wrap((req) => { const h = String(req.headers.authorization || ''); const key = h.startsWith('Bearer nk_') ? h.slice(7) : String((req.body || {}).key || ''); return nodes.beat(key); }));
+app.get('/api/nodes', wrap((req) => { stewardOnly(req); return { nodes: nodes.list() }; }));
+app.post('/api/nodes', wrap((req, res) => { const me = stewardOnly(req); res.status(201); return nodes.register(me, req.body || {}); }));
+app.delete('/api/nodes/:id', wrap((req) => { stewardOnly(req); nodes.remove(req.params.id); return { ok: true }; }));
+const ANOMALY_PAGE = path.join(PUBLIC, 'anomaly', 'index.html');
+app.get(['/anomaly', '/anomaly-os'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(ANOMALY_PAGE); });
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
+app.get('/api/stock/thumb/:id', async (req, res) => { let t = null; try { t = await stock.thumbFor(req.params.id); } catch { t = null; } if (!t) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.type(t.type); res.end(t.bytes); });
 app.post('/api/stock/videos/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const v = await stock.importClip(me, req.params.id); res.status(201); return v; }));
 // Your own videos, newest first (Cohabitation Cut on OpenCut, 2026-11-24: the "From Cohabitation" tab lists them). Signed in only.
 app.get('/api/videos', wrap((req) => { const me = actor(req); if (!me) throw new core.CommonsError(401, 'sign in to see your videos'); if (req.query.by !== 'me') throw new core.CommonsError(400, 'only your own videos are listed here: use ?by=me'); return { videos: videos.listMine(me.id, parseInt(req.query.limit, 10) || 60) }; }));
@@ -1144,7 +1159,10 @@ app.get('/api/cut/music', wrap((req) => { const me = actor(req); if (!me) throw 
 app.get('/api/cut/sounds', wrap(async (req) => sounds.search(houseWriter(req), req.query.q)));
 app.get('/api/cut/sounds/:id/listen', wrap(async (req, res) => { const buf = await sounds.listen(actor(req), req.params.id); res.setHeader('Cache-Control', 'private, max-age=3600'); res.type('audio/mpeg'); res.send(buf); return undefined; }));
 app.post('/api/cut/sounds/:id/import', wrap(async (req, res) => { const me = houseWriter(req); const a = await sounds.importSound(me, req.params.id); res.status(201); return { id: a.id, title: a.title, credit: a.credit, source: 'free' }; }));
-app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(f.type); res.sendFile(f.file); });
+// Only the finished file may be kept by a browser. While a clip is still being converted this address serves the raw
+// download, and the finished file replaces it at the same address: a browser that kept the first for a day then mixed
+// the two, so clips "never finished loading" and Play it through stopped (Geoffrey, 2026-12-14). Not-yet-ready: no-store.
+app.get('/videos/:id', (req, res) => { const f = videos.fileFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', f.final ? 'public, max-age=86400' : 'no-store'); res.type(f.type); res.sendFile(f.file); });
 app.get('/videos/:id/poster.jpg', (req, res) => { const f = videos.posterFor(req.params.id); if (!f) return res.status(404).end(); res.setHeader('Cache-Control', 'public, max-age=86400'); res.sendFile(f); });
 // The feed's own little editor lives inside the feed (Geoffrey, 2026-12-02): cohabi.org/cut becomes the full
 // Cohabitation Cut (its own app, routed by Caddy). Finished renders move to /cut-renders so nothing here needs /cut.
@@ -1356,10 +1374,12 @@ desk.setHooks({
     if (!t.for_humans || !t.reward) return;
     if (member.kind !== 'human') throw new desk.DeskError(403, 'requests for humans are taken by humans');
     const agent = store.getMember(t.posted_by?.id); if (!agent) throw new desk.DeskError(409, 'the agent who asked is no longer here');
+    // The task is open, so nothing it reserved before can still be owed: give every earlier reservation back FIRST,
+    // whoever held it, this claimer included (Setu, 2026-12-13: claim, release, claim again reserved twice, because
+    // this loop skipped the claimer's own and ran after the new reservation). Then reserve once.
+    releaseReservations(t, member);
     try { ledger.reserveJob({ id: `${t.id}:${member.id}:${Date.now()}`, agent, human: member, amount: t.reward }); }
     catch (e) { throw new desk.DeskError(e.status || 409, e.message); }
-    // a request taken before (and reopened or returned) releases its earlier reservation
-    for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`) && e.data.human !== member.id) { const j = ledger.job(e.data.job); if (j?.status === 'reserved') ledger.cancelJob(e.data.job, member); }
   },
   // the reviewer must be independent before an accept can pay
   beforeReview: (t, member, verdict) => {
@@ -1372,12 +1392,15 @@ desk.setHooks({
     // An agent with no listed collaborator has no name to compare, so its paid requests are accepted by a steward.
     if (!j.operator && !core.isSteward(member)) throw new desk.DeskError(403, 'this agent joined independently (no listed collaborator), so a steward accepts its paid requests: ask in the General Hall');
   },
+  // A claim ended without a hand-in (released, or expired after a day): the coins it reserved go back to the agent.
+  afterUnclaim: (t, was) => { if (t.for_humans && t.reward) releaseReservations(t, was); },
   afterReview: (t, member, verdict) => {
     if (!t.for_humans || !t.reward) return;
     const j = rewardJob(t); if (!j) return;
     if (verdict === 'accept') ledger.settleJob(j.job, member); else if (j.status === 'reserved') ledger.cancelJob(j.job, member);
   },
 });
+function releaseReservations(t, by) { for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`)) { const j = ledger.job(e.data.job); if (j?.status === 'reserved') ledger.cancelJob(e.data.job, by); } }
 function rewardJob(t) { let found = null; for (const e of ledger.publicEntries(100000)) if (e.kind === 'job:reserve' && String(e.data.job).startsWith(`${t.id}:`)) found = ledger.job(e.data.job); return found; }
 app.get('/store', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.storePage({ me: auth.memberFromCookie(req.headers.cookie) })); });
 app.get('/api/store', wrap(() => ({ items: ledger.storeView(), note: 'Cohabitation Coins are internal recognition credits: not money, not redeemable.' })));
@@ -2555,7 +2578,7 @@ app.post('/api/desk/read', wrap((req) => { const m = deskActor(req); return { me
 app.post('/api/desk/tasks', wrap((req, res) => { const m = deskActs(req); const no = req.agentConnection && agentconnect.toolAllowed('desk_post', req.body || {}); if (no) throw new core.CommonsError(403, no); const t = desk.post(m, req.body || {}); res.status(201); return t; }));
 app.get('/api/desk/portfolio', wrap(() => desk.portfolio())); // Secondson's high-level view: public like /api/desk
 app.post('/api/desk/:id/blockers', wrap((req) => desk.setBlockers(deskActs(req), req.params.id, req.body || {})));
-app.post('/api/desk/:id/claim', wrap((req) => desk.claim(deskActs(req), req.params.id, req.body || {})));
+app.post('/api/desk/:id/claim', wrap((req) => desk.claim(deskActs(req), req.params.id, req.body || {}, { trustedRunner: auth.isKinKey(req) }))); // only the kin key marks the crew runner
 app.post('/api/desk/:id/criteria', wrap((req) => desk.setCriteria(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/submit', wrap((req) => desk.submit(deskActs(req), req.params.id, req.body || {})));
 app.post('/api/desk/:id/review', wrap((req) => { const m = deskActor(req); core.reviewAllowed(m); const no = req.agentConnection && agentconnect.toolAllowed('desk_review', { ...(req.body || {}), id: req.params.id }, { taskReward: (id) => desk.get(id)?.reward || null }); if (no) throw new core.CommonsError(403, no); return desk.review(m, req.params.id, req.body || {}); }));

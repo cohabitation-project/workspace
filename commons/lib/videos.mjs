@@ -94,9 +94,9 @@ const id = (v) => v.id;
 export function fileFor(vid) {
   const v = meta.get(String(vid || '')); if (!v) return null;
   const mp4 = path.join(DIR, `${v.id}.mp4`);
-  if (fs.existsSync(mp4)) return { file: mp4, type: 'video/mp4' };
+  if (fs.existsSync(mp4)) return { file: mp4, type: 'video/mp4', final: true };
   const orig = path.join(DIR, `${v.id}.orig.${v.ext}`);
-  return fs.existsSync(orig) ? { file: orig, type: Object.keys(TYPES).find((k) => TYPES[k] === v.ext) || 'video/mp4' } : null;
+  return fs.existsSync(orig) ? { file: orig, type: Object.keys(TYPES).find((k) => TYPES[k] === v.ext) || 'video/mp4', final: false } : null;
 }
 export function posterFor(vid) { const v = meta.get(String(vid || '')); const f = v && path.join(DIR, `${v.id}.jpg`); return f && fs.existsSync(f) ? f : null; }
 export const get = (vid) => { const v = meta.get(String(vid || '')); return v ? publicVideo(v) : null; };
