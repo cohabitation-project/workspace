@@ -280,10 +280,19 @@
       if (_legacyBridge && window.Anomaly.speak) { window.Anomaly.speak(text); return; }
     },
 
-    async composeSms(to, text) {
-      if (_ready && _port) return callNativePort('composeSms', { to: to, text: text || '' });
+    async resolveContact(name) {
+      if (_ready && _port) return callNativePort('resolveContact', { name: name });
+      if (_legacyBridge && window.Anomaly.resolveContact) {
+        try { return JSON.parse(window.Anomaly.resolveContact(name)); }
+        catch (e) { return { matches: [], count: 0 }; }
+      }
+      return { matches: [], count: 0, error: 'Not running on device' };
+    },
+
+    async composeSms(phoneNumber, text) {
+      if (_ready && _port) return callNativePort('composeSms', { phoneNumber: phoneNumber, text: text || '' });
       if (_legacyBridge && window.Anomaly.composeSms) {
-        try { return JSON.parse(window.Anomaly.composeSms(to, text || '')); }
+        try { return JSON.parse(window.Anomaly.composeSms(phoneNumber, text || '')); }
         catch (e) { return { success: false, error: 'SMS bridge error' }; }
       }
       return { success: false, error: 'Not running on device' };

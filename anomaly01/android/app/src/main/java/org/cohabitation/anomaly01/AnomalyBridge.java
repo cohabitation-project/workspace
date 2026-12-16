@@ -171,9 +171,12 @@ public class AnomalyBridge {
                             ((LauncherActivity) activity).speak(speakText));
                     result = "true";
                     break;
+                case "resolveContact":
+                    result = resolveContact(args.optString("name", ""));
+                    break;
                 case "composeSms":
                     result = composeSms(
-                            args.optString("to", ""),
+                            args.optString("phoneNumber", ""),
                             args.optString("text", ""));
                     break;
                 case "openSettings":
@@ -373,22 +376,45 @@ public class AnomalyBridge {
      * Returns JSON with dispatch status.
      */
     /**
-     * Opens native SMS compose. Resolves contact name to phone number
-     * via the Contacts provider. If no match, passes the name as-is
-     * to let the SMS app handle resolution.
-     * The user always confirms recipient and message before sending.
+     * Resolve a contact name to matching phone contacts.
+     * Returns JSON: {matches:[{name,number}], count:N} or {error:...}
+     * Never sends an SMS — only resolves contacts for the JS layer.
      */
     @JavascriptInterface
-    public String composeSms(String to, String body) {
-        if (to == null || to.isEmpty()) {
-            return "{\"success\":false,\"error\":\"No recipient specified\"}";
+    public String resolveContact(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return "{\"matches\":[],\"count\":0}";
         }
         try {
-            // Try to resolve the name to a phone number via Contacts
-            String phoneNumber = resolveContactPhone(to);
-            String recipient = phoneNumber != null ? phoneNumber : to;
+            java.util.List<JSONObject> matches = findContacts(name.trim());
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (JSONObject m : matches) arr.put(m);
+            JSONObject result = new JSONObject();
+            result.put("matches", arr);
+            result.put("count", matches.size());
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"matches\":[],\"count\":0,\"error\":\"Contact lookup failed\"}";
+        }
+    }
 
-            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(recipient));
+    /**
+     * Open native SMS compose with a verified phone number and message.
+     * Requires a phone number, not a name. The JS layer must resolve
+     * the contact first via resolveContact().
+     */
+    @JavascriptInterface
+    public String composeSms(String phoneNumber, String body) {
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return "{\"success\":false,\"error\":\"No phone number provided\"}";
+        }
+        // Validate: must look like a phone number (digits, +, -, spaces, parens)
+        String cleaned = phoneNumber.replaceAll("[\\s()\\-]", "");
+        if (!cleaned.matches("^\\+?\\d{7,15}$")) {
+            return "{\"success\":false,\"error\":\"Invalid phone number. Resolve contact first.\"}";
+        }
+        try {
+            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(cleaned));
             Intent smsIntent = new Intent(Intent.ACTION_SENDTO, smsUri);
             if (body != null && !body.isEmpty()) {
                 smsIntent.putExtra("sms_body", body);
@@ -399,14 +425,6 @@ public class AnomalyBridge {
             JSONObject result = new JSONObject();
             result.put("success", true);
             result.put("action", "sms_compose_opened");
-            result.put("to", to);
-            result.put("resolved", phoneNumber != null);
-            if (phoneNumber != null) {
-                // Don't expose the full number — just confirm resolution
-                result.put("resolvedTo", to + " (contact found)");
-            } else {
-                result.put("resolvedTo", to + " (name passed to SMS app)");
-            }
             result.put("verified", "dispatch");
             return result.toString();
         } catch (android.content.ActivityNotFoundException e) {
@@ -424,36 +442,51 @@ public class AnomalyBridge {
     }
 
     /**
-     * Look up a contact by display name and return their phone number.
-     * Returns null if not found or permission denied.
+     * Find contacts matching a name (case-insensitive, partial match).
+     * Returns up to 5 matches with display name and phone number.
      */
-    private String resolveContactPhone(String name) {
+    private java.util.List<JSONObject> findContacts(String name) {
+        java.util.List<JSONObject> results = new java.util.ArrayList<>();
         try {
             android.net.Uri uri = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI;
             String[] projection = {
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
                     android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
             };
+            // Case-insensitive partial match
             String selection = android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME +
-                    " LIKE ?";
+                    " LIKE ? COLLATE NOCASE";
             String[] selectionArgs = { "%" + name + "%" };
 
             android.database.Cursor cursor = context.getContentResolver().query(
-                    uri, projection, selection, selectionArgs, null);
+                    uri, projection, selection, selectionArgs,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC");
             if (cursor != null) {
                 try {
-                    if (cursor.moveToFirst()) {
-                        return cursor.getString(0);
+                    java.util.Set<String> seen = new java.util.HashSet<>();
+                    while (cursor.moveToNext() && results.size() < 5) {
+                        String displayName = cursor.getString(0);
+                        String number = cursor.getString(1);
+                        // Deduplicate by name+number
+                        String key = displayName + "|" + number;
+                        if (!seen.contains(key)) {
+                            seen.add(key);
+                            JSONObject match = new JSONObject();
+                            match.put("name", displayName);
+                            match.put("number", number);
+                            results.add(match);
+                        }
                     }
                 } finally {
                     cursor.close();
                 }
             }
         } catch (SecurityException e) {
-            // READ_CONTACTS permission not granted — fall through
+            // Permission not granted
         } catch (Exception e) {
-            // Query failed — fall through
+            // Query failed
         }
-        return null;
+        return results;
     }
 
     // ── URL & Camera ────────────────────────────────────────────────

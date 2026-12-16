@@ -1617,33 +1617,86 @@
     },
 
     'sms.compose': {
-      description: 'Open native SMS compose with recipient and message pre-filled',
+      description: 'Open native SMS compose with verified phone number',
       args: {
         to: { type: 'string', required: true },
         text: { type: 'string', required: false }
       },
       authorization: 'none',
       execute: async function (args) {
+        var spokenName = args.to;
+        var messageBody = args.text || '';
+
+        // Step 1: Check remembered associations (localStorage)
+        var remembered = null;
         try {
-          var nativeResult = await API.composeSms(args.to, args.text || '');
-          if (!nativeResult || nativeResult.success === false) {
+          var saved = localStorage.getItem('sms_assoc_' + spokenName.toLowerCase());
+          if (saved) remembered = JSON.parse(saved);
+        } catch (e) {}
+
+        if (remembered && remembered.number) {
+          // Use remembered association
+          var smsResult = await API.composeSms(remembered.number, messageBody);
+          if (smsResult && smsResult.success) {
             return {
-              success: false,
-              error: (nativeResult && nativeResult.error) || 'SMS compose failed',
-              to: args.to
+              success: true,
+              action: 'sms_compose_opened',
+              to: remembered.contactName,
+              spokenAs: spokenName,
+              messageBody: messageBody,
+              verified: 'dispatch',
+              note: 'SMS to ' + remembered.contactName + ' (remembered).'
             };
           }
-          return {
-            success: true,
-            action: 'sms_compose_opened',
-            to: args.to,
-            messageBody: args.text || '',
-            verified: 'dispatch',
-            note: 'SMS compose opened. Confirm recipient and send.'
-          };
-        } catch (e) {
-          return { success: false, error: 'SMS not available: ' + e.message };
         }
+
+        // Step 2: Resolve through Android contacts
+        var contacts = await API.resolveContact(spokenName);
+
+        if (!contacts || contacts.count === 0) {
+          return {
+            success: false,
+            error: 'No contact found matching "' + spokenName + '". ' +
+              'Add them to your contacts or say their phone number.',
+            to: spokenName,
+            action: 'contact_not_found'
+          };
+        }
+
+        if (contacts.count === 1) {
+          // Unique match — use it and offer to remember
+          var contact = contacts.matches[0];
+          var smsResult = await API.composeSms(contact.number, messageBody);
+          if (smsResult && smsResult.success) {
+            // Remember this association
+            try {
+              localStorage.setItem('sms_assoc_' + spokenName.toLowerCase(),
+                JSON.stringify({ contactName: contact.name, number: contact.number }));
+            } catch (e) {}
+            return {
+              success: true,
+              action: 'sms_compose_opened',
+              to: contact.name,
+              spokenAs: spokenName,
+              messageBody: messageBody,
+              verified: 'dispatch',
+              note: 'SMS to ' + contact.name + '. Association remembered.'
+            };
+          }
+          return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
+        }
+
+        // Multiple matches — disambiguation needed
+        var names = contacts.matches.map(function (c) { return c.name; });
+        return {
+          success: false,
+          action: 'contact_ambiguous',
+          to: spokenName,
+          messageBody: messageBody,
+          candidates: names,
+          error: 'Multiple contacts match "' + spokenName + '": ' +
+            names.join(', ') + '. Please be more specific.'
+        };
       }
     },
 
