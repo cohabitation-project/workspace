@@ -319,19 +319,22 @@
   // only after the user confirms.
 
   var voicePhase = 'idle'; // idle → listening → understanding → executing
-  var voiceTranscript = '';
-  var voiceGeneration = 0; // guards against stale callbacks
-  var voiceExecuted = false; // prevents double execution
+  var voiceInstructions = []; // each recognition cycle produces one instruction
+  var voiceGeneration = 0;
+  var voiceExecuted = false;
 
-  // Transcript accumulator — called from native during listening phase.
-  // This is the ONLY way speech enters the system during a voice session.
-  // It NEVER executes anything.
+  // Transcript accumulator — each finalized recognition result is stored
+  // as a separate instruction. The full transcript is the join of all.
   window.appendTranscript = function (text) {
     if (!text || !text.trim()) return;
-    if (voicePhase !== 'listening') return; // ignore stale callbacks
-    voiceTranscript += (voiceTranscript ? '. ' : '') + text.trim();
+    if (voicePhase !== 'listening') return;
+    voiceInstructions.push(text.trim());
     updateTranscriptUI();
   };
+
+  function getFullTranscript() {
+    return voiceInstructions.join('. ');
+  }
 
   // Voice result callback from native (one-shot recognizer, e.g. onActivityResult)
   window.onVoiceResult = function (text) {
@@ -403,13 +406,24 @@
 
   function updateTranscriptUI() {
     var el = document.getElementById('voice-transcript');
-    if (el) el.textContent = voiceTranscript || '(speak your instructions)';
+    if (!el) return;
+    el.textContent = '';
+    if (voiceInstructions.length === 0) {
+      el.textContent = '(speak your instructions)';
+      return;
+    }
+    voiceInstructions.forEach(function (instr, idx) {
+      var line = document.createElement('div');
+      line.style.margin = '4px 0';
+      line.textContent = '[' + (idx + 1) + '] ' + instr;
+      el.appendChild(line);
+    });
   }
 
   function startVoiceFlow() {
     if (voicePhase !== 'idle') return;
     voicePhase = 'listening';
-    voiceTranscript = '';
+    voiceInstructions = [];
     voiceExecuted = false;
     voiceGeneration++;
     showTranscriptOverlay();
@@ -432,7 +446,7 @@
     var partialEl = document.getElementById('voice-partial');
     if (partialEl) partialEl.textContent = '';
 
-    if (!voiceTranscript.trim()) {
+    if (!getFullTranscript().trim()) {
       if (statusEl) statusEl.textContent = 'No speech detected.';
       var gen = voiceGeneration;
       setTimeout(function () { if (gen === voiceGeneration) cancelVoice(); }, 1500);
@@ -440,7 +454,7 @@
     }
 
     // Parse the full transcript into objectives using the session controller
-    var session = window.AnomalySession.parseFromTranscript(voiceTranscript);
+    var session = window.AnomalySession.parseFromTranscript(getFullTranscript());
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
 
@@ -455,6 +469,16 @@
           (session.objectives.length > 1 ? 's' : '') + '):';
         planEl.appendChild(heading);
 
+        // Over-limit warning
+        if (session.overLimit) {
+          var warn = document.createElement('div');
+          warn.style.color = '#ffb86c';
+          warn.style.marginBottom = '8px';
+          warn.textContent = session.overLimitCount + ' objectives detected. ' +
+            'Consider splitting into multiple sessions for reliability.';
+          planEl.appendChild(warn);
+        }
+
         session.objectives.forEach(function (obj) {
           var objLine = document.createElement('div');
           objLine.style.margin = '8px 0 2px';
@@ -467,10 +491,13 @@
             var opLine = document.createElement('div');
             opLine.style.marginLeft = '16px';
             opLine.style.fontSize = '0.85em';
-            var icon = op.capability ? '\u2713' : (op.requiresHuman ? '\u270B' : '\u2717');
-            var color = op.capability ? '#50fa7b' : (op.requiresHuman ? '#ffb86c' : '#ff6666');
+            // Pre-execution: use neutral icons, not green checkmarks
+            var icon, color;
+            if (op.requiresHuman) { icon = '\u270B'; color = '#ffb86c'; }
+            else if (op.capability) { icon = '\u2022'; color = '#8cf'; } // ready, not completed
+            else { icon = '\u2717'; color = '#ff6666'; } // unsupported
             opLine.style.color = color;
-            var detail = op.capability ? ' \u2192 ' + op.capability : '';
+            var detail = op.capability ? ' \u2192 ' + op.capability : ' (not yet supported)';
             if (op.requiresHuman) detail = ' (requires your input)';
             if (op.requiresAuth) detail += ' [authenticated]';
             opLine.textContent = '  ' + icon + ' ' + op.description + detail;
@@ -491,7 +518,7 @@
           doneBtn.onclick = function () { executeVoicePlan(); };
         }
       } else {
-        if (statusEl) statusEl.textContent = 'All objectives require your input or are unrecognized.';
+        if (statusEl) statusEl.textContent = 'No executable operations. All require your input or are unsupported.';
         if (doneBtn) {
           doneBtn.textContent = 'Close';
           doneBtn.onclick = function () { cancelVoice(); };
@@ -505,7 +532,7 @@
       }
       if (doneBtn) {
         doneBtn.textContent = 'Search';
-        var savedTranscript = voiceTranscript.trim();
+        var savedTranscript = getFullTranscript().trim();
         doneBtn.onclick = function () {
           cancelVoice();
           executeSearch(savedTranscript);
@@ -546,10 +573,12 @@
         var objLine = document.createElement('div');
         objLine.style.margin = '8px 0 2px';
         objLine.style.fontWeight = '500';
-        var statusIcon = { completed: '\u2713', failed: '\u2717',
+        var statusIcon = { completed: '\u2713', dispatched: '\u2192',
+          failed: '\u2717', unsupported: '\u2298',
           skipped: '\u23ED', waiting_human: '\u270B' }[obj.status] || '\u2026';
-        var statusColor = { completed: '#50fa7b', failed: '#ff6666',
-          skipped: '#888', waiting_human: '#ffb86c' }[obj.status] || '#aaa';
+        var statusColor = { completed: '#50fa7b', dispatched: '#8cf',
+          failed: '#ff6666', unsupported: '#888',
+          skipped: '#666', waiting_human: '#ffb86c' }[obj.status] || '#aaa';
         objLine.style.color = statusColor;
         objLine.textContent = statusIcon + ' ' + obj.id + '. ' + obj.description;
         planEl.appendChild(objLine);
@@ -558,10 +587,12 @@
           var opLine = document.createElement('div');
           opLine.style.marginLeft = '16px';
           opLine.style.fontSize = '0.85em';
-          var opIcon = { completed: '\u2713', failed: '\u2717',
+          var opIcon = { completed: '\u2713', dispatched: '\u2192',
+            failed: '\u2717', unsupported: '\u2298',
             waiting_human: '\u270B', pending: '\u2022' }[op.status] || '\u2022';
-          opLine.style.color = op.status === 'completed' ? '#50fa7b' :
-            (op.status === 'failed' ? '#ff6666' : '#888');
+          opLine.style.color = { completed: '#50fa7b', dispatched: '#8cf',
+            failed: '#ff6666', unsupported: '#888',
+            waiting_human: '#ffb86c' }[op.status] || '#888';
           var detail = '';
           if (op.result && op.result.launched) detail = ' \u2192 ' + op.result.launched;
           else if (op.result && op.result.opened) detail = ' \u2192 ' + op.result.opened;
@@ -573,12 +604,25 @@
       });
     }
 
-    var completed = session.objectives.filter(function (o) { return o.status === 'completed'; }).length;
+    var counts = { completed: 0, dispatched: 0, unsupported: 0, failed: 0, skipped: 0, waiting: 0 };
+    session.objectives.forEach(function (o) {
+      if (o.status === 'completed') counts.completed++;
+      else if (o.status === 'dispatched') counts.dispatched++;
+      else if (o.status === 'unsupported') counts.unsupported++;
+      else if (o.status === 'failed') counts.failed++;
+      else if (o.status === 'skipped') counts.skipped++;
+      else if (o.status === 'waiting_human') counts.waiting++;
+    });
     var total = session.objectives.length;
     if (statusEl) {
-      statusEl.textContent = completed + '/' + total + ' objectives completed. ' +
-        (session.status === 'waiting_human' ? 'Some require your input.' :
-         session.status === 'complete' ? 'All done.' : 'Partial completion.');
+      var parts = [];
+      if (counts.completed) parts.push(counts.completed + ' completed');
+      if (counts.dispatched) parts.push(counts.dispatched + ' dispatched (not yet verified)');
+      if (counts.unsupported) parts.push(counts.unsupported + ' unsupported');
+      if (counts.failed) parts.push(counts.failed + ' failed');
+      if (counts.skipped) parts.push(counts.skipped + ' skipped');
+      if (counts.waiting) parts.push(counts.waiting + ' awaiting your input');
+      statusEl.textContent = parts.join(', ') + '.';
     }
 
     // Don't auto-close — let user review results
@@ -590,9 +634,9 @@
   }
 
   window.cancelVoice = function cancelVoice() {
-    voiceGeneration++; // invalidate all pending callbacks
+    voiceGeneration++;
     voicePhase = 'idle';
-    voiceTranscript = '';
+    voiceInstructions = [];
     voiceExecuted = false;
     callNativeIfAvailable('stopVoiceSession', {});
     var overlay = document.getElementById('voice-overlay');
@@ -2114,27 +2158,53 @@
               break; // fail-closed within objective
             }
           } else {
-            // Non-capability operation (e.g. notification, reminder)
-            op.status = 'completed';
-            op.result = { note: 'No capability mapped — requires implementation' };
+            // No capability mapped — mark as unsupported, not completed
+            op.status = 'unsupported';
+            op.error = 'No capability available for this operation';
+            allOpsSucceeded = false;
+            break;
           }
         }
 
-        obj.status = allOpsSucceeded ? 'completed' :
-          (obj.status === 'waiting_human' ? 'waiting_human' : 'failed');
-        if (!allOpsSucceeded && obj.status === 'failed') {
+        // Determine objective status from its operations
+        var anyUnsupported = obj.operations.some(function (op) { return op.status === 'unsupported'; });
+        var anyFailed = obj.operations.some(function (op) { return op.status === 'failed'; });
+        if (obj.status === 'waiting_human') {
+          // keep waiting_human
+        } else if (anyUnsupported) {
+          obj.status = 'unsupported';
+          obj.error = 'Contains operations without available capabilities';
+        } else if (anyFailed) {
+          obj.status = 'failed';
           obj.error = 'One or more operations failed';
+        } else if (allOpsSucceeded) {
+          // Check: did we actually verify completion, or just dispatch?
+          var allVerified = obj.operations.every(function (op) {
+            return op.result && op.result.verified !== 'dispatch';
+          });
+          obj.status = allVerified ? 'completed' : 'dispatched';
         }
       }
 
-      // Session complete
-      var allDone = session.objectives.every(function (o) {
-        return o.status === 'completed' || o.status === 'skipped';
-      });
+      // Session status — only 'complete' if ALL objectives truly completed
+      var trueCompleted = session.objectives.filter(function (o) { return o.status === 'completed'; }).length;
+      var dispatched = session.objectives.filter(function (o) { return o.status === 'dispatched'; }).length;
       var anyWaiting = session.objectives.some(function (o) {
         return o.status === 'waiting_human';
       });
-      session.status = allDone ? 'complete' : (anyWaiting ? 'waiting_human' : 'partial');
+      var anyUnsupported = session.objectives.some(function (o) {
+        return o.status === 'unsupported';
+      });
+
+      if (trueCompleted === session.objectives.length) {
+        session.status = 'complete';
+      } else if (anyWaiting) {
+        session.status = 'waiting_human';
+      } else if (dispatched > 0 && trueCompleted + dispatched === session.objectives.length) {
+        session.status = 'dispatched';
+      } else {
+        session.status = 'partial';
+      }
 
       return session;
     },
@@ -2215,12 +2285,13 @@
         }
       });
 
-      // Limit to 4 objectives
+      // Warn on over-limit but preserve all — never silently discard
+      var session = this.create(objectives);
       if (objectives.length > 4) {
-        objectives = objectives.slice(0, 4);
+        session.overLimit = true;
+        session.overLimitCount = objectives.length;
       }
-
-      return this.create(objectives);
+      return session;
     }
   };
 
@@ -2364,6 +2435,74 @@
     console.log('CMD_TEST: ' + (histOk ? 'PASS' : 'FAIL') + ' history (' + history.length + ' entries)');
 
     console.log('CMD_TEST: SUMMARY ' + rPassed + '/' + (rPassed + rFailed) + ' passed');
+
+    // ── Session Controller Dry-Run ──────────────────────────
+    var S = window.AnomalySession;
+    if (!S) { console.log('SESSION_TEST: FAIL — AnomalySession not defined'); return; }
+    var sPassed = 0;
+    var sFailed = 0;
+
+    // Parse Geoffrey's four acceptance objectives
+    var transcript = 'Send Aletheia a message requesting that she share the frontend plans with Setu. ' +
+      'Then notify Setu that Aletheia has been asked to send those plans. ' +
+      'Create a reminder to text Alex at 2 PM. ' +
+      'Prepare a selected song for publication on the marketplace';
+    var session = S.parseFromTranscript(transcript);
+
+    // Test 1: Four objectives parsed
+    var t1 = session.objectives.length >= 4;
+    if (t1) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t1 ? 'PASS' : 'FAIL') + ' objectives=' + session.objectives.length);
+
+    // Test 2: Objective 2 depends on objective 1
+    var obj2 = session.objectives[1];
+    var t2 = obj2 && obj2.dependsOn === 1;
+    if (t2) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t2 ? 'PASS' : 'FAIL') + ' obj2.dependsOn=' + (obj2 ? obj2.dependsOn : 'none'));
+
+    // Test 3: Messaging objectives have commons.message capability
+    var obj1 = session.objectives[0];
+    var t3 = obj1 && obj1.operations[0] && obj1.operations[0].capability === 'commons.message';
+    if (t3) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t3 ? 'PASS' : 'FAIL') + ' obj1.cap=' +
+      (obj1 && obj1.operations[0] ? obj1.operations[0].capability : 'none'));
+
+    // Test 4: Reminder objective has no capability (unsupported)
+    var obj3 = session.objectives[2];
+    var t4 = obj3 && obj3.operations[0] && !obj3.operations[0].capability;
+    if (t4) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t4 ? 'PASS' : 'FAIL') + ' obj3 (reminder) unsupported=' + t4);
+
+    // Test 5: Session status is planning, not complete
+    var t5 = session.status === 'planning';
+    if (t5) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t5 ? 'PASS' : 'FAIL') + ' status=' + session.status);
+
+    // Test 6: No silent discard — over-limit preserved
+    var bigTranscript = 'Open ChatGPT. Open camera. Go to settings. Open Market. Open Feed. Check battery';
+    var bigSession = S.parseFromTranscript(bigTranscript);
+    var t6 = bigSession.objectives.length >= 5 && bigSession.overLimit === true;
+    if (t6) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t6 ? 'PASS' : 'FAIL') + ' over-limit preserved=' +
+      bigSession.objectives.length + ' overLimit=' + bigSession.overLimit);
+
+    // Test 7: Approve then execute the ORIGINAL 4-objective session
+    var session4 = S.parseFromTranscript(transcript);
+    S.approve();
+    var result = await S.execute();
+    var obj3Result = result.objectives[2];
+    var t7 = obj3Result && obj3Result.status !== 'completed';
+    if (t7) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t7 ? 'PASS' : 'FAIL') + ' reminder status=' +
+      (obj3Result ? obj3Result.status : 'missing') + ' (must not be completed)');
+
+    // Test 8: Session status is not 'complete' (has unsupported/dispatched)
+    var t8 = result.status !== 'complete';
+    if (t8) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t8 ? 'PASS' : 'FAIL') + ' session.status=' + result.status +
+      ' (must not be complete)');
+
+    console.log('SESSION_TEST: SUMMARY ' + sPassed + '/' + (sPassed + sFailed) + ' passed');
   }
 
   // Start
