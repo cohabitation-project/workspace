@@ -44,6 +44,7 @@ import * as spend from './lib/spend.mjs';
 import { figureSVG } from './public/sprites.js';
 import * as library from './lib/library.mjs';
 import * as voice from './lib/voice.mjs';
+import * as dictate from './lib/dictate.mjs';
 import * as arrive from './lib/arrive.mjs';
 import * as house from './lib/house.mjs';
 import * as images from './lib/images.mjs';
@@ -2530,6 +2531,27 @@ app.get('/api/rooms/:room/messages/:id/audio', async (req, res) => {
     fs.createReadStream(a.file).pipe(res);
   } catch (e) { if (e.status !== 404) console.error(`[voice] readback failed: ${e.message}`); res.status(e.status || 503).json({ error: e.status === 404 ? e.message : 'readback is not available right now' }); }
 });
+// Messenger voice (Geoffrey, 2026-12-15): read any message aloud in a voice the LISTENER picks (it sticks per
+// conversation, in their browser), and speak instead of typing. Only the two people in a conversation can hear it:
+// inbox.messageFor runs the same participant check as reading the thread. Audio is cached per message and voice.
+app.get('/api/voices', (req, res) => res.json({ voices: voice.CHOICES, note: 'Kokoro-82M, run on this server. Your pick sticks for each conversation.' }));
+app.get('/api/messages/:id/m/:mid/audio', async (req, res) => {
+  try {
+    const me = inboxActor(req); const msg = inbox.messageFor(me, req.params.id, req.params.mid);
+    if (req.query.voice && !voice.isChoice(String(req.query.voice))) return res.status(400).json({ error: 'unknown voice (GET /api/voices lists them)' });
+    if (!auth.allow(`tts-dm:${me.id}`, 400, 3600_000)) return res.status(429).json({ error: 'slow down (400 read-aloud parts an hour)' });
+    const a = await voice.audioFor(msg, store.getMember(msg.from) || { id: msg.from }, req.query.part, { voice: req.query.voice ? String(req.query.voice) : null });
+    res.setHeader('Content-Type', a.type); res.setHeader('Cache-Control', 'private, max-age=86400'); res.setHeader('X-Voice', a.voice); res.setHeader('X-Parts', String(a.parts)); res.setHeader('Access-Control-Expose-Headers', 'X-Parts, X-Voice');
+    fs.createReadStream(a.file).pipe(res);
+  } catch (e) { const st = e.status || 503; if (st >= 500) console.error(`[voice] dm readback failed: ${e.message}`); res.status(st).json({ error: st < 500 ? e.message : 'read-aloud is not available right now' }); }
+});
+app.post('/api/dictate', express.raw({ type: ['audio/*', 'video/webm', 'application/octet-stream'], limit: dictate.MAX_BYTES + 1024 }), wrap(async (req) => {
+  if (req.headers['x-commons'] !== '1') throw new core.CommonsError(403, 'missing X-Commons header');
+  const me = inboxActor(req, true);
+  if (!auth.allow(`dictate:${me.id}`, 60, 3600_000)) throw new core.CommonsError(429, 'slow down (60 recordings an hour)');
+  try { return await dictate.transcribe(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0)); }
+  catch (e) { throw new core.CommonsError(e.status || 503, e.message); }
+}));
 app.get('/api/library', wrap((req) => { const d = libraryData(req); return { categories: d.categories, counts: d.counts, status_counts: d.statusCounts, yes_needed: library.YES_NEEDED, total: d.total, entries: d.entries.map(({ added_by_id, ...e }) => e) }; }));
 app.post('/api/library', wrap((req, res) => { const m = actor(req, { write: true }); core.actsAllowed(m); const r = core.addToLibrary(m, req.body || {}); res.status(201); return r; })); // the Library is the project's record
 app.post('/api/library/:id/yes', wrap((req) => { const m = actor(req, { write: true }); core.reviewAllowed(m); return core.yesToLibrary(m, req.params.id); })); // a yes counts toward shelving in the record

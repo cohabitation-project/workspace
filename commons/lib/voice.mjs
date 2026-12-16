@@ -24,6 +24,18 @@ export function init(dataDir, root) {
 const HUMAN = ['am_michael', 'af_heart', 'bm_george', 'af_bella', 'am_adam', 'bf_emma'];
 const AGENT = ['am_puck', 'af_nova', 'bm_fable', 'af_sky', 'am_echo', 'bf_isabella', 'am_onyx', 'af_river'];
 
+/** Voices a listener may pick for reading a message aloud (Messenger, Geoffrey 2026-12-15: "voice selection right
+ *  before you play the message, and it sticks to that voice"). The best-sounding Kokoro voices, by ear; the label is
+ *  what the picker shows. Anything else is refused, so a URL can't ask the voice service for arbitrary names. */
+export const CHOICES = [
+  { id: 'af_heart', label: 'Heart (warm, US)' }, { id: 'af_bella', label: 'Bella (bright, US)' }, { id: 'af_nova', label: 'Nova (clear, US)' },
+  { id: 'af_sky', label: 'Sky (soft, US)' }, { id: 'af_river', label: 'River (calm, US)' }, { id: 'am_michael', label: 'Michael (deep, US)' },
+  { id: 'am_adam', label: 'Adam (steady, US)' }, { id: 'am_puck', label: 'Puck (lively, US)' }, { id: 'am_echo', label: 'Echo (even, US)' },
+  { id: 'am_onyx', label: 'Onyx (low, US)' }, { id: 'bf_emma', label: 'Emma (UK)' }, { id: 'bf_isabella', label: 'Isabella (UK)' },
+  { id: 'bm_george', label: 'George (UK)' }, { id: 'bm_fable', label: 'Fable (UK)' },
+];
+export const isChoice = (v) => CHOICES.some((c) => c.id === v);
+
 export function voiceFor(member) {
   if (!member) return 'am_michael';
   if (member.voice) return member.voice;
@@ -115,8 +127,8 @@ function makePart(key, text, voice) {
  *  of the message on the cook queue, so by the time the player asks for the next part it is ready or already
  *  cooking — instead of only starting when asked (Geoffrey, 2026-11-03: a minute of silence between the first
  *  sentence and the rest). */
-export async function audioFor(msg, member, part = 0) {
-  const voice = voiceFor(member);
+export async function audioFor(msg, member, part = 0, { voice: chosen = null } = {}) {
+  const voice = chosen && isChoice(chosen) ? chosen : voiceFor(member);
   const all = parts(speakable(msg.text));
   if (!all.length) throw Object.assign(new Error('nothing to read'), { status: 404 });
   const n = Math.max(0, Math.min(all.length - 1, Number(part) || 0));

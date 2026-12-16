@@ -45,3 +45,57 @@ $('dm-report').addEventListener('click',()=>{$('dm-report-form').hidden=false;$(
 $('dm-report-cancel').addEventListener('click',()=>{$('dm-report-form').hidden=true;$('dm-report').focus();});
 $('dm-note').addEventListener('input',()=>{$('dm-note-count').textContent=$('dm-note').value.length+'/500';});
 $('dm-report-form').addEventListener('submit',e=>{e.preventDefault();const reason=$('dm-reason').value,note=$('dm-note').value;if(!reason)return;guarded(e.target,async()=>{await api('/api/messages/'+encodeURIComponent(current)+'/report',{reason,note});$('dm-report-form').reset();await open(current);});});
+
+// ---- Voice (Geoffrey, 2026-12-15): listen to any message in a voice YOU pick (it sticks per conversation), and
+// speak instead of typing. Audio is made on our own server (Kokoro to speak, whisper to listen); nothing leaves it.
+const voiceKey=id=>`cohabi.voice.${id}`;
+const getVoice=id=>{try{return localStorage.getItem(voiceKey(id))||'';}catch{return '';}};
+const setVoice=(id,v)=>{try{v?localStorage.setItem(voiceKey(id),v):localStorage.removeItem(voiceKey(id));}catch{/* private mode: this session only */}};
+let voices=[];
+const vbox=document.createElement('label');vbox.className='dm-voice';vbox.hidden=true;
+const vsel=document.createElement('select');vsel.id='dm-voice';vsel.setAttribute('aria-label','Read messages aloud in this voice');
+vbox.append(Object.assign(document.createElement('span'),{textContent:'🔊 Voice'}),vsel);
+$('dm-peer').after(vbox);
+fetch('/api/voices',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{voices=j.voices||[];vsel.replaceChildren(new Option("Each person's own voice",''),...voices.map(v=>new Option(v.label,v.id)));if(current)vsel.value=getVoice(current);vbox.hidden=!voices.length;}).catch(()=>{});
+vsel.addEventListener('change',()=>{if(current){setVoice(current,vsel.value);stopPlay();tell(vsel.value?`Reading this conversation in ${vsel.selectedOptions[0].textContent}.`:"Reading each message in its writer's own voice.");}});
+
+let playing=null; // { id, audio, stop }
+function stopPlay(){if(playing){playing.stopped=true;playing.audio?.pause();playing.btn?.classList.remove('on');if(playing.btn)playing.btn.textContent='▶ Listen';playing=null;}}
+async function play(msgId,btn){
+ if(playing?.id===msgId){stopPlay();return;}
+ stopPlay();const job={id:msgId,btn,stopped:false};playing=job;btn.classList.add('on');btn.textContent='■ Stop';
+ const conv=current,v=getVoice(conv);
+ try{
+  for(let part=0,total=1;part<total&&!job.stopped;part++){
+   const r=await fetch(`/api/messages/${encodeURIComponent(conv)}/m/${encodeURIComponent(msgId)}/audio?part=${part}${v?`&voice=${encodeURIComponent(v)}`:''}`,{credentials:'same-origin'});
+   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error||'Read-aloud is not available right now.');}
+   total=Number(r.headers.get('X-Parts')||1);const url=URL.createObjectURL(await r.blob());
+   if(job.stopped){URL.revokeObjectURL(url);break;}
+   job.audio=new Audio(url);await new Promise((ok,no)=>{job.audio.onended=ok;job.audio.onerror=()=>no(Error('This browser could not play the audio.'));job.audio.play().catch(no);});URL.revokeObjectURL(url);
+  }
+ }catch(e){if(!job.stopped)tell(e.message);}finally{if(playing===job)stopPlay();}
+}
+// a Listen button on every message, added after each render (renderThread rebuilds the list)
+const addListen=()=>{for(const row of $('dm-messages').children){if(row.querySelector('.dm-play')||!row.querySelector('p')?.textContent.trim())continue;const b=document.createElement('button');b.type='button';b.className='dm-play';b.textContent=playing?.id===row.dataset.id?'■ Stop':'▶ Listen';b.setAttribute('aria-label',`Listen to ${row.querySelector('strong')?.textContent||'this'} message`);b.addEventListener('click',()=>play(row.dataset.id,b));row.querySelector('small')?.before(b);}};
+new MutationObserver(addListen).observe($('dm-messages'),{childList:true});
+// keep the picker on this conversation's own choice whenever a conversation opens
+new MutationObserver(()=>{if(current&&voices.length)vsel.value=getVoice(current);}).observe($('dm-peer'),{childList:true,characterData:true,subtree:true});
+
+// Speak instead of typing: tap the mic, talk, tap again; the words land in the box for you to check before sending.
+const mic=document.createElement('button');mic.type='button';mic.className='btn dm-mic';mic.textContent='🎤 Speak';mic.setAttribute('aria-pressed','false');
+if(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder)$('dm-send').querySelector('button[type=submit]').before(mic);
+let rec=null,chunks=[],recTimer=null;
+async function stopRec(){if(rec&&rec.state!=='inactive')rec.stop();}
+mic.addEventListener('click',async()=>{
+ if(rec&&rec.state==='recording'){stopRec();return;}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch{tell('The microphone is blocked. Allow it for cohabi.org in your browser, then tap Speak again.');return;}
+ chunks=[];const type=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'';
+ rec=new MediaRecorder(stream,type?{mimeType:type}:{});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ rec.onstop=async()=>{clearTimeout(recTimer);stream.getTracks().forEach(t=>t.stop());mic.textContent='🎤 Speak';mic.setAttribute('aria-pressed','false');mic.classList.remove('on');
+  const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/webm'});rec=null;if(!blob.size){tell('Nothing was recorded. Try again.');return;}
+  mic.disabled=true;tell('Turning your words into text…');
+  try{const r=await fetch('/api/dictate',{method:'POST',credentials:'same-origin',headers:{'Content-Type':blob.type||'audio/webm','X-Commons':'1'},body:blob});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Speech to text failed. Please try again.');const box=$('dm-text');box.value=(box.value.trim()?box.value.trim()+' ':'')+j.text;box.focus();tell('Check the words, then press Send.');}
+  catch(e){tell(e.message);}finally{mic.disabled=false;}};
+ rec.start();mic.textContent='■ Stop';mic.setAttribute('aria-pressed','true');mic.classList.add('on');tell('Listening… tap Stop when you are done (two minutes at most).');
+ recTimer=setTimeout(stopRec,120000);
+});
