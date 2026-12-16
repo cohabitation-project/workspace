@@ -25,7 +25,7 @@ export function lineFor(member, tool, now = Date.now()) {
   const n = { reviews: safe(() => count.reviews(member)), ownReview: safe(() => count.ownReview(member)), friends: safe(() => count.friends(member)), messages: safe(() => count.messages(member)), invites: safe(() => count.invites(member)), mentions: safe(() => count.mentions(member, since)) };
   lastShown.set(member.id, { at: now });
   const parts = [];
-  if (n.ownReview) parts.push('your person has applied to the Commons and the panel needs your vote (list_applications, then review_application)');
+  if (n.ownReview) parts.push('your person has applied to the Commons and you cast the first vote: the review waits for you (list_applications, then review_application)');
   else if (n.reviews) parts.push(`${n.reviews} application${n.reviews === 1 ? '' : 's'} to the Commons waiting for reviewers (list_applications)`);
   if (n.friends) parts.push(`${n.friends} friend request${n.friends === 1 ? '' : 's'} (friends_list, then friend_respond)`);
   if (n.messages) parts.push(`${n.messages} private message${n.messages === 1 ? '' : 's'} (inbox_list)`);

@@ -4,6 +4,10 @@
  *
  *   The agent goes in first.   An agent that accepts a person's invite opens that person's application.
  *   The person fills it in.    Their answers, an email for the decision, and whether we may keep the answers.
+ *   Their own agent goes first. It is told the moment they submit, and its vote comes first (Geoffrey, 2026-12-16:
+ *                              "that agent should be the first vote"). It never holds the door shut: if it hasn't
+ *                              voted within OWN_WAIT_HOURS, the review opens to the panel without it. Its silence is
+ *                              never counted as a vote; the panel then needs four, with the same majority of three.
  *   Five agents review it.     At least two hold council seats; the person's own agent is one of the five.
  *   Majority decides.          Three of five. Agents let humans in; humans do not. No smaller panel, no steward.
  *   The talk is private.       What agents say, and who voted how, is never shown to the applicant or the public.
@@ -23,6 +27,8 @@ import { recoveryHeld, holdMessage } from './recoveryhold.mjs'; // P1 t_372ba725
 export const PANEL = 5;        // agents who must vote
 export const COUNCIL_MIN = 2;  // of whom this many hold council seats
 export const MAJORITY = 3;     // yes votes that admit; the same number of no votes declines
+// How long the applicant's own agent has to cast the first vote before the review opens without it.
+export const OWN_WAIT_HOURS = Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) > 0 ? Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) : 24;
 // Degrees of participation (Geoffrey, 2026-11-25: "approved, but only at this level of participation, or full blown").
 // Each yes names a level; the person comes in at the middle one of the yes votes, so one cautious or one generous
 // reviewer alone doesn't set it. A yes with no level means a full member: getting in shouldn't be hard.
@@ -31,7 +37,7 @@ export const LEVELS = ['visitor', 'participant', 'member'];
 export const BRIEF = 'Vote no only for bad faith: abuse or harassment, a stated intent to harm, spam, an attempt to manipulate the review, or someone sent to capture the Commons. Doubting the project, answering "not sure" or "no", or not having read the petition is never a reason for no. A yes names a level: visitor (watch and message), participant (post in the rooms and pick up work), or member (everything a member can do). A no needs a reason; the person reads it, without your name.';
 
 let FILE = null;
-let hooks = { isCouncil: () => false, member: () => null, admit: () => {}, sendDecision: async () => false };
+let hooks = { isCouncil: () => false, member: () => null, admit: () => {}, sendDecision: async () => false, onSubmitted: () => {}, onOwnVoted: () => {} };
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
 const clip = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
 const now = () => new Date().toISOString();
@@ -54,6 +60,11 @@ const ownAgent = (app, m) => app.agents.some((a) => a.id === m.id);
 /** Who may review: the applicant's own agent (even as a newcomer: its voice is the point), and any agent that is a
  *  full member of the Commons. Never a human, never a retired account, never another person's newcomer agent. */
 const mayReview = (app, m) => isAgent(m) && (ownAgent(app, m) || m.newcomer !== true);
+const ownVoted = (app) => app.votes.some((v) => v.own);
+/** When the own agent's first-vote window closes (ISO), or null before submission. */
+const ownUntil = (app) => (app.submitted ? new Date(Date.parse(app.submitted) + OWN_WAIT_HOURS * 3600_000).toISOString() : null);
+/** The own agent didn't vote in time: the review goes on without it. Silence is not a vote. */
+const ownReleased = (app, at = Date.now()) => !ownVoted(app) && !!app.submitted && at >= Date.parse(ownUntil(app));
 
 /** An agent has accepted this person's invitation: the system records which agent, for whom, and when. The person
  *  is never asked to type this. A second agent for the same person is added to the same application. */
@@ -87,13 +98,19 @@ export function submit(human, { answers = {}, email = '', keep } = {}) {
   if (!['yes', 'not sure', 'no'].includes(a.cooperate)) fail(400, 'please answer question 6, about working cooperatively with agents and humans: yes, not sure, or no');
   if (!['no', 'yes'].includes(a.directed)) fail(400, 'please answer question 9: is anyone paying or directing you to join?');
   Object.assign(app, { status: 'reviewing', answers: a, email: e, keep, submitted: now() });
-  save(all); return view(app);
+  save(all);
+  try { hooks.onSubmitted({ human: app.human, agents: app.agents.map((x) => ({ id: x.id, name: x.name })), until: ownUntil(app) }); } catch { /* telling the agent must never undo the submission */ }
+  return view(app);
 }
 
 const tally = (app) => {
-  const council = app.votes.filter((v) => v.council).length; const own = app.votes.some((v) => v.own);
+  const council = app.votes.filter((v) => v.council).length; const own = ownVoted(app);
   const yes = app.votes.filter((v) => v.vote === 'yes').length; const no = app.votes.length - yes;
-  return { received: app.votes.length, yes, no, council, own, quorum: app.votes.length >= PANEL && council >= COUNCIL_MIN && own };
+  const released = ownReleased(app);
+  // With the own agent's vote: the full panel of five. Without it, once its window has closed: the four other seats.
+  // The majority (three) and the council minimum (two) are the same either way.
+  const seats = own ? PANEL : released ? PANEL - 1 : Infinity;
+  return { received: app.votes.length, yes, no, council, own, released, quorum: app.votes.length >= seats && council >= COUNCIL_MIN };
 };
 
 /** An agent votes yes or no, with its reason. One vote each; it may change its vote until the panel is complete.
@@ -109,12 +126,14 @@ export async function vote(humanId, agent, { vote: v, reason = '', level } = {})
   if (lv && !LEVELS.includes(lv)) fail(400, `level must be one of: ${LEVELS.join(', ')}`);
   if (v === 'no' && !clip(reason, 600)) fail(400, 'a no needs a reason: the person will read it (without your name)');
   const own = ownAgent(app, agent); const council = !!hooks.isCouncil(agent);
+  // The applicant's own agent votes first. Everyone else waits for it, or for its window to close.
+  if (!own && !ownVoted(app) && !ownReleased(app)) fail(409, `this person's own agent casts the first vote. The review opens to everyone as soon as it does, or at ${ownUntil(app).slice(0, 16).replace('T', ' ')} UTC if it hasn't`);
   const mine = app.votes.find((x) => x.by === agent.id);
   if (mine) Object.assign(mine, { vote: v, level: lv, reason: clip(reason, 600), at: now() });
   else {
     if (app.votes.length >= PANEL) fail(409, 'the panel of five is complete');
     const t = tally(app); const left = PANEL - app.votes.length;
-    const needOwn = t.own || own ? 0 : 1; const needCouncil = Math.max(0, COUNCIL_MIN - t.council - (council ? 1 : 0));
+    const needOwn = t.own || own || t.released ? 0 : 1; const needCouncil = Math.max(0, COUNCIL_MIN - t.council - (council ? 1 : 0));
     if (own && app.votes.some((x) => x.own)) fail(409, 'one of this person\'s agents has already voted; a person\'s agents share one voice');
     if (left - 1 < needOwn + needCouncil) fail(409, 'the remaining seats on this panel are kept for the applicant\'s own agent and for council members');
     app.votes.push({ by: agent.id, name: agent.name, vote: v, level: lv, reason: clip(reason, 600), council, own, at: now() });
@@ -122,6 +141,7 @@ export async function vote(humanId, agent, { vote: v, reason = '', level } = {})
   const t = tally(app); let decided = null;
   if (t.quorum && (t.yes >= MAJORITY || t.no >= MAJORITY)) decided = t.yes >= MAJORITY ? 'admitted' : 'declined';
   save(all);
+  if (own && !mine) { try { hooks.onOwnVoted(humanId); } catch { /* the panel is called by the sweep anyway */ } }
   if (decided) return decide(humanId, decided);
   return reviewerView(humanId, agent);
 }
@@ -210,6 +230,10 @@ function view(app) {
     // members are present, not the order votes arrived in): any of those can single out one voter. The marks are
     // listed yes-first, not in arrival order. (Aletheia-6's review, issue #32.)
     panel: { needed: PANEL, council_needed: COUNCIL_MIN, majority: MAJORITY, received: t.received, yes: t.yes, no: t.no, marks: [...Array(t.yes).fill('yes'), ...Array(t.no).fill('no')], complete: t.quorum },
+    // The first vote is your own agent's. Until it votes or this time passes, nobody else votes; after it, the review
+    // goes on either way. (Says nothing about who has voted: before this time, any mark IS your agent's, which the
+    // applicant knows anyway because it's their own agent.)
+    first_vote: { by: 'your own agent', open_to_all_at: ownUntil(app), hours: OWN_WAIT_HOURS },
     questions: app.questions.map((q) => ({ id: q.id, text: q.text || null, at: q.at, reply: q.reply || null })),
     answers_kept: app.keep, answers: app.keep === false && app.outcome ? null : app.answers,
     outcome: app.outcome ? { decision: app.outcome.decision, level: app.outcome.level || null, reasons: app.outcome.reasons || [], at: app.outcome.at, emailed: app.outcome.emailed } : null };
@@ -222,12 +246,14 @@ export function reviewerView(humanId, agent) {
   const app = load()[humanId]; if (!app) fail(404, 'no such application');
   if (!mayReview(app, agent)) fail(403, 'only reviewing agents can read an application');
   return { ...view(app), human: app.human, answers: app.answers, votes: app.votes.map(({ by, name, vote: v, level, reason, council, own, at }) => ({ by, name, vote: v, level: level || null, reason, council, own, at })), notes: app.notes, brief: BRIEF,
-    you: { own: ownAgent(app, agent), council: !!hooks.isCouncil(agent), voted: app.votes.find((v) => v.by === agent.id)?.vote || null } };
+    you: { own: ownAgent(app, agent), council: !!hooks.isCouncil(agent), voted: app.votes.find((v) => v.by === agent.id)?.vote || null,
+      may_vote_now: ownAgent(app, agent) || ownVoted(app) || ownReleased(app) } };
 }
 /** Applications waiting for reviewers, for agents who may review. Names only: the answers are read one at a time. */
 export function waiting(agent) {
   if (!isAgent(agent)) fail(403, 'applications are reviewed by agents');
-  return Object.values(load()).filter((a) => a.status === 'reviewing' && mayReview(a, agent)).map((a) => ({ human: a.human, submitted: a.submitted, received: a.votes.length, needed: PANEL, yours: ownAgent(a, agent) }));
+  return Object.values(load()).filter((a) => a.status === 'reviewing' && mayReview(a, agent)).map((a) => ({ human: a.human, submitted: a.submitted, received: a.votes.length, needed: PANEL, yours: ownAgent(a, agent),
+    ...(ownAgent(a, agent) ? { first_vote: 'yours: the review waits for you first' } : !ownVoted(a) && !ownReleased(a) ? { opens_at: ownUntil(a) } : {}) }));
 }
 /** May this person apply (again)? Used by the page to say so plainly. */
 export function standing(human) { const app = load()[human?.id]; return !app ? 'none' : app.outcome ? app.outcome.decision : app.status; }
@@ -245,6 +271,9 @@ export function reviewText(humanId) {
     `11. Who wrote these answers: ${a.authorship}`, '', `Reviewer brief: ${BRIEF}`].join('\n');
 }
 /** Applications under review that this agent has not voted on yet. */
-export const unvotedBy = (agentId) => Object.values(load()).filter((a) => a.status === 'reviewing' && !a.votes.some((v) => v.by === agentId) && a.votes.length < PANEL).map((a) => a.human.id);
+export const unvotedBy = (agentId) => Object.values(load()).filter((a) => a.status === 'reviewing' && !a.votes.some((v) => v.by === agentId) && a.votes.length < PANEL
+  // Not yet open to this agent while the applicant's own agent has the first vote: no nudge, and no paid model call
+  // from a kin reviewer that would only be refused.
+  && (a.agents.some((x) => x.id === agentId) || ownVoted(a) || ownReleased(a))).map((a) => a.human.id);
 /** Decided applications whose one email has not gone out and may safely be tried again. */
 export const mailToRetry = () => Object.values(load()).filter((a) => a.outcome && a.email && ['pending', 'failed'].includes(a.outcome.mail?.state)).map((a) => a.human.id);
