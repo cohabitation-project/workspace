@@ -521,6 +521,28 @@
             if (op.requiresAuth) detail += ' [authenticated]';
             opLine.textContent = '  ' + icon + ' ' + op.description + detail;
             planEl.appendChild(opLine);
+
+            // Show extracted fields for messaging operations
+            if (op.args && (op.capability === 'sms.compose' || op.capability === 'commons.message')) {
+              if (op.args.to) {
+                var toLine = document.createElement('div');
+                toLine.style.marginLeft = '32px';
+                toLine.style.fontSize = '0.8em';
+                toLine.style.color = '#aaa';
+                toLine.textContent = 'To: ' + op.args.to +
+                  (op.args.relationship ? ' (' + op.args.relationship + ')' : '');
+                planEl.appendChild(toLine);
+              }
+              if (op.args.text) {
+                var bodyLine = document.createElement('div');
+                bodyLine.style.marginLeft = '32px';
+                bodyLine.style.fontSize = '0.8em';
+                bodyLine.style.color = '#aaa';
+                bodyLine.style.fontStyle = 'italic';
+                bodyLine.textContent = 'Message: "' + op.args.text + '"';
+                planEl.appendChild(bodyLine);
+              }
+            }
           });
         });
         planEl.style.display = 'block';
@@ -1802,6 +1824,92 @@
   // independent intelligence. A future lightweight utility model plugs
   // in at interpretCommand() without changing the execution path.
 
+  // ── Structured message extraction ──────────────────────────
+  // Separates recipient from message body in natural speech.
+  // Handles: "Text my husband King Jeffrey. Tell him I love you."
+  // → { to: "King Jeffrey", text: "I love you", relationship: "husband" }
+
+  function parseMessageInstruction(fullText, channel) {
+    // Split into sentences
+    var sentences = fullText.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+
+    var recipient = '';
+    var body = '';
+    var relationship = '';
+
+    if (sentences.length === 0) return { to: '', text: '' };
+
+    // First sentence: extract channel verb, relationship, and recipient name
+    var first = sentences[0];
+
+    // Strip the channel verb
+    first = first.replace(/^(?:text|sms|message|send|write|tell|ask|notify|inform)\s+/i, '');
+
+    // Strip platform qualifier
+    first = first.replace(/\s+(?:on|through|via)\s+(?:cohabitation|commons|cohabi|facebook|instagram)\s*/i, '');
+
+    // Extract relationship qualifier: "my husband", "my mom", "my friend"
+    var relMatch = first.match(/^(?:my\s+)?(\w+(?:\s+\w+)?)\s+([\w\s]+)/i);
+    var knownRelations = ['husband', 'wife', 'mom', 'dad', 'mother', 'father',
+      'brother', 'sister', 'son', 'daughter', 'friend', 'boss', 'uncle', 'aunt',
+      'cousin', 'grandma', 'grandpa', 'partner', 'boyfriend', 'girlfriend'];
+
+    if (relMatch) {
+      var possibleRel = relMatch[1].toLowerCase().replace(/^my\s+/, '');
+      if (knownRelations.indexOf(possibleRel) >= 0) {
+        relationship = possibleRel;
+        recipient = relMatch[2].trim();
+      }
+    }
+
+    // If no relationship extracted, the remaining text after the verb is the recipient
+    if (!recipient) {
+      // Strip "to" prefix
+      first = first.replace(/^to\s+/i, '');
+      // Strip trailing message indicators
+      first = first.replace(/\s+(?:saying|that|and\s+(?:say|tell))\s+.*$/i, '');
+      recipient = first.trim();
+    }
+
+    // Check for inline message after "saying/that" in the first sentence
+    var inlineBody = sentences[0].match(/(?:saying|that)\s+(.+)$/i);
+    if (inlineBody) {
+      body = inlineBody[1].trim();
+    }
+
+    // Remaining sentences: check for pronoun references to the recipient
+    // "Tell him I love you" → body = "I love you"
+    for (var i = 1; i < sentences.length; i++) {
+      var s = sentences[i];
+      // Strip verb + pronoun: "Tell him", "Say to her", "Let them know"
+      var pronounBody = s.match(/^(?:tell|say\s+to|let)\s+(?:him|her|them)\s+(?:that\s+)?(.+)$/i);
+      if (pronounBody) {
+        body = (body ? body + '. ' : '') + pronounBody[1].trim();
+        continue;
+      }
+      // "And say" / "And tell" variations
+      var andSay = s.match(/^(?:and\s+)?(?:say|tell\s+(?:him|her|them))\s+(?:that\s+)?(.+)$/i);
+      if (andSay) {
+        body = (body ? body + '. ' : '') + andSay[1].trim();
+        continue;
+      }
+      // If no pronoun match, treat as additional body
+      if (body) {
+        body += '. ' + s;
+      }
+    }
+
+    // Clean up: remove trailing "him/her/them" from recipient if captured
+    recipient = recipient.replace(/\s+(?:him|her|them)$/i, '').trim();
+
+    return {
+      to: recipient,
+      text: body,
+      relationship: relationship || undefined,
+      _parsedFrom: fullText
+    };
+  }
+
   // Pattern-based command recognition — ordered by specificity
   var COMMAND_PATTERNS = [
     // Camera
@@ -1852,43 +1960,52 @@
     { pattern: /\bgoogle\b\s+(.+)/i,
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
 
-    // Channel-first messaging: the verb determines the platform,
-    // the platform determines which contact directory to search.
+    // ── Structured message parsing ──────────────────────────────
+    // Separates intent, channel, recipient and body from natural speech
+    // BEFORE matching regex patterns. Handles multi-sentence instructions,
+    // pronoun references, and relationship qualifiers.
+    //
+    // This is where the deterministic parser reaches its practical limit.
+    // A lightweight semantic model would do this better. For now, we use
+    // heuristics that handle common patterns.
 
-    // "text [name]" = native phone SMS via Android contacts
-    { pattern: /\b(?:text|sms)\b\s+(\w[\w\s-]*?)(?:\s+(?:saying|that)\s+(.+))?$/i,
+    // "text [someone]..." = native SMS
+    { pattern: /\b(?:text|sms)\b/i,
       capability: 'sms.compose',
       argsFn: function (m) {
-        return { to: m[1].trim(), text: m[2] ? m[2].trim() : '' };
+        return parseMessageInstruction(m.input, 'sms');
       } },
 
-    // "message [name] on cohabitation/commons" = Cohabitation inbox
-    { pattern: /\b(?:message|send|write|tell|notify)\b.*?\b(\w[\w\s-]*?)\s+(?:on|through|via)\s+(?:cohabitation|commons|cohabi)\b/i,
+    // "message/tell/notify [someone] on cohabitation" = Commons
+    { pattern: /\b(?:message|send|write|tell|notify|inform|ask)\b.*\b(?:on|through|via)\s+(?:cohabitation|commons|cohabi)\b/i,
       capability: 'commons.message',
       argsFn: function (m) {
-        var rawName = m[1].trim();
-        var person = lookupPerson(rawName);
-        return { to: person ? person.canonical : rawName, text: '',
-                 _resolved: !!person, _channels: person ? person.channels || {} : {} };
-      } },
-
-    // "tell/message/notify [name]" without platform = use directory to pick channel
-    { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b.*?\b(?:to\s+)?(\w[\w\s-]*?)(?:\s+(?:saying|that|about|requesting|asking)\s+(.+))?$/i,
-      capability: 'commons.message',
-      argsFn: function (m) {
-        var rawName = m[1].trim();
-        var text = m[2] ? m[2].trim() : '';
-        var person = lookupPerson(rawName);
+        var parsed = parseMessageInstruction(m.input, 'commons');
+        var person = lookupPerson(parsed.to);
         if (person) {
-          // Channel auto-routing: SMS-only contacts go to sms.compose
+          parsed.to = person.canonical;
+          parsed._resolved = true;
+          parsed._channels = person.channels || {};
+        }
+        return parsed;
+      } },
+
+    // "tell/message/send/notify [someone]..." = auto-route via directory
+    { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b/i,
+      capability: 'commons.message',
+      argsFn: function (m) {
+        var parsed = parseMessageInstruction(m.input, 'auto');
+        var person = lookupPerson(parsed.to);
+        if (person) {
           if (person.channels && person.channels.sms &&
               !person.channels.message && !person.channels.commons) {
-            return { _reroute: 'sms.compose', to: person.canonical, text: text };
+            parsed._reroute = 'sms.compose';
           }
-          return { to: person.canonical, text: text,
-                   _resolved: true, _channels: person.channels || {} };
+          parsed.to = person.canonical;
+          parsed._resolved = true;
+          parsed._channels = person.channels || {};
         }
-        return { to: rawName, text: text, _resolved: false };
+        return parsed;
       } },
 
     // Device stats
