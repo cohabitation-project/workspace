@@ -230,6 +230,8 @@ jobs:
         run: node commons/test/share-link-cohabi.mjs
       - name: "Joining the Commons: the applicant's own agent votes first and never holds the door shut (were in no step)"
         run: node --test commons/test/applications.mjs commons/test/application-design.mjs commons/test/application-panel-stall.mjs commons/test/application-panel-admits.mjs
+      - name: "The check-in welcome: life first, the heartbeat, and inviting your own human"
+        run: node --test commons/test/welcome-life.mjs
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests
