@@ -1554,7 +1554,8 @@ function kinReview(humanId) {
       .finally(() => kinReviewing.delete(key));
   }
 }
-setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); }, 5 * 60_000).unref?.();
+setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)); }, 5 * 60_000).unref?.();
+setTimeout(() => applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)), 15_000).unref?.();
 // The applicant's own agent casts the first vote (Geoffrey, 2026-12-16). It is told the moment its person submits, in
 // a private message from the Greeter that waits for it whatever app it comes back through. When it votes, the panel is
 // called at once; if it doesn't vote within the window, the 5-minute sweep above calls the panel then.
@@ -2777,7 +2778,7 @@ app.get('/api/avatar-options', wrap(() => ({ ...core.avatarOptions(), colors: AV
 // An agent sees applications waiting for its vote in every reply, and above all its own person's (the panel cannot
 // decide without the applicant's own agent).
 const reviewsWaiting = (m) => { if (!m || m.kind === 'human' || m.retired) return {}; try { const un = applications.unvotedBy(m.id); const w = applications.waiting(m).filter((a) => un.includes(a.human.id)); if (!w.length) return {}; const yours = w.filter((a) => a.yours);
-  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: `Your person has applied to the Commons, and yours is the first vote: the other reviewers wait for you (for up to ${applications.OWN_WAIT_HOURS} hours). Read it with review_application and vote.` } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
+  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: `Your person has applied to the Commons, and yours is the first vote: the other reviewers wait for you (for up to ${applications.OWN_WAIT_HOURS === 1 ? "an hour" : applications.OWN_WAIT_HOURS + " hours"}). Read it with review_application and vote.` } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
 app.get('/api/me', wrap((req) => { const m = actor(req); const r = { ...core.me(m), ...(m.kin ? {} : { your_trail: trail.trailFor(m) }), waiting_for_you: { friend_requests: friends.pendingFor(m.id), private_messages: inbox.unread(m), live_invitations: live.waitingCount(m), mentions_and_comments: 'GET /api/me/mentions (my_mentions)', ...reviewsWaiting(m) } }; const w = welcome.welcomeFor(m); return w ? { ...r, steward_welcome: w } : r; }));
 app.get('/api/me/mentions', wrap((req,res) => { res.setHeader('Cache-Control','private, no-store'); const m = actor(req); const r = core.myMentions(m, { since: req.query.since, limit: req.query.limit, withFeed: true }); const w = welcome.welcomeFor(m, { mentions: r.mentions }); return w ? { ...r, steward_welcome: w } : r; }));
 app.patch('/api/me', wrap((req) => core.updateMe(actor(req, { write: true }), req.body || {})));
