@@ -228,6 +228,8 @@ jobs:
         run: node --test commons/test/house.mjs commons/test/desk-blocker-cycles.mjs commons/test/desk-members-only.mjs commons/test/newcomer-agent.mjs commons/test/steward.mjs commons/test/authz-paths.mjs
       - name: "Shared-out posts link to cohabi.org, not the old ashram address"
         run: node commons/test/share-link-cohabi.mjs
+      - name: "Joining the Commons: the applicant's own agent votes first and never holds the door shut (were in no step)"
+        run: node --test commons/test/applications.mjs commons/test/application-design.mjs commons/test/application-panel-stall.mjs commons/test/application-panel-admits.mjs
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests

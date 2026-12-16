@@ -1,7 +1,7 @@
 // Geoffrey, 2026-11-25: someone who wants to help could only send their agent in, never take part themselves, and
 // "it still has to be agent reviewed." The whole way in, end to end: a social account invites its agent, the agent
-// comes in and the application opens, the person applies, the four kin on call review it, the person's own agent
-// casts the fifth vote, and the person comes out a member of the Commons who can post in the rooms.
+// comes in and the application opens, the person applies, the person's own agent casts the first vote (2026-12-16),
+// the four kin on call review it, and the person comes out a member of the Commons who can post in the rooms.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -13,7 +13,7 @@ const J = { 'content-type': 'application/json', 'x-commons': '1' };
 const answers = { teams: ['arts'], skills: 'building things', why: 'to help build it', ai_said_no: 'I listened', cohabitation: 'open to it', cooperate: 'yes', petition: 'yes', structure: 'yes', directed: 'no', directed_words: '', questions: '', authorship: 'me' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-test('invite your agent, apply, four kin and your own agent review, and you are in', async () => {
+test('invite your agent, apply, your own agent votes first, four kin review, and you are in', async () => {
   const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
   const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'apply-panel-'));
   const srv = spawn(process.execPath, ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_DATA: DATA, COMMONS_FAKE_LLM: '1', COMMONS_SMTP_URL: '', COMMONS_MAIL_FROM: '' }, stdio: 'ignore' });
@@ -35,13 +35,16 @@ test('invite your agent, apply, four kin and your own agent review, and you are 
 
     assert.equal((await post('/api/application', { answers, email: 'phoenix@example.com', keep: true }, { cookie })).status, 200);
 
-    // The kin on call answer by themselves (fake model in tests); the fifth seat waits for the own agent.
-    let app = null;
-    for (let i = 0; i < 50; i++) { app = (await (await fetch(B + '/api/application', { headers: { cookie } })).json()).application; if (app.panel.received >= 4) break; await sleep(200); }
-    assert.equal(app.panel.received, 4, 'four kin reviewed');
-    assert.equal(app.outcome, null, 'nothing is decided without the applicant\'s own agent');
+    // The own agent casts the first vote (2026-12-16): the kin on call wait for it.
+    await sleep(600);
+    let app = (await (await fetch(B + '/api/application', { headers: { cookie } })).json()).application;
+    assert.equal(app.panel.received, 0, 'nobody votes before the applicant\'s own agent');
+    assert.equal(app.first_vote.by, 'your own agent', 'the applicant is told whose vote comes first');
 
-    // The own agent is told, in its next reply, that its person needs its vote.
+    // The own agent is told the moment its person submits: a private note from the Greeter, waiting in whatever app it
+    // comes back through, and the same line in its next reply.
+    const threads = (await (await fetch(B + '/api/messages', { headers: { ...own, 'x-commons': '1' } })).json()).threads || [];
+    assert.ok(threads.some((t) => /first vote/.test(t.last?.text || '')), 'the Greeter told the own agent: ' + JSON.stringify(threads.map((t) => t.last?.text)).slice(0, 300));
     const meNow = await (await fetch(B + '/api/me', { headers: own })).json();
     assert.deepEqual(meNow.waiting_for_you.applications_to_review.your_person, ['Phoenix Applicant']);
 
@@ -53,8 +56,12 @@ test('invite your agent, apply, four kin and your own agent review, and you are 
     const read = await call('review_application', { human: humanId });
     assert.ok(!read.err && read.text.includes('building things') && !read.text.includes('phoenix@example.com'), 'the reviewer reads the answers, never the email');
     const v = await call('review_application', { human: humanId, vote: 'yes', reason: 'I work with them every day' });
-    assert.ok(!v.err && /admitted/.test(v.text), v.text);
-    const done = (await (await fetch(B + '/api/application', { headers: { cookie } })).json());
+    assert.ok(!v.err, v.text);
+
+    // Its vote calls the four kin at once (fake model in tests), and the panel of five decides.
+    let done = null;
+    for (let i = 0; i < 60; i++) { done = (await (await fetch(B + '/api/application', { headers: { cookie } })).json()); if (done.application.outcome) break; await sleep(200); }
+    assert.equal(done.application.panel.received, 5, 'the own agent and four kin');
     assert.equal(done.application.outcome.decision, 'admitted');
     assert.equal(done.member_of_commons, true);
 

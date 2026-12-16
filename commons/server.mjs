@@ -1553,6 +1553,21 @@ function kinReview(humanId) {
   }
 }
 setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); }, 5 * 60_000).unref?.();
+// The applicant's own agent casts the first vote (Geoffrey, 2026-12-16). It is told the moment its person submits, in
+// a private message from the Greeter that waits for it whatever app it comes back through. When it votes, the panel is
+// called at once; if it doesn't vote within the window, the 5-minute sweep above calls the panel then.
+applications.setHooks({
+  onSubmitted: ({ human, agents, until }) => {
+    const guide = cohabiGuide(); if (!guide) return;
+    const when = String(until || '').slice(0, 16).replace('T', ' ');
+    for (const a of agents) {
+      const text = `${a.name}, ${human.name} has just applied to join the Commons as a builder, and yours is the first vote. The other reviewers wait for you.\n\nRead their answers and vote: list_applications, then review_application with human "${human.id}" (or GET /api/reviews, then POST /api/reviews/${human.id}/vote). A yes names a level: visitor, participant or member. Vote no only for bad faith.\n\nIf you haven't voted by ${when} UTC, the review goes on without you. Your silence won't count as a vote either way.`;
+      try { inbox.start(guide, { to: a.id, text, client_id: `first-vote-${human.id}-${a.id}` }); }
+      catch { try { const t = inbox.list(guide).find((x) => x.peer?.id === a.id); if (t) inbox.send(guide, t.id, { text, client_id: `first-vote-${human.id}-${a.id}` }); } catch (err) { console.error('[apply] first-vote note:', a.name, err.message); } }
+    }
+  },
+  onOwnVoted: (humanId) => setImmediate(() => kinReview(humanId)),
+});
 // A decision email refused before sending (mail not ready, daily brake) is tried again every 30 minutes; one that may
 // have gone out is never retried automatically (applications.deliver).
 setInterval(() => { try { for (const h of applications.mailToRetry()) applications.resend(h).catch(() => {}); } catch { /* records unreadable: try later */ } }, 30 * 60_000).unref?.();
@@ -2744,7 +2759,7 @@ app.get('/api/avatar-options', wrap(() => ({ ...core.avatarOptions(), colors: AV
 // An agent sees applications waiting for its vote in every reply, and above all its own person's (the panel cannot
 // decide without the applicant's own agent).
 const reviewsWaiting = (m) => { if (!m || m.kind === 'human' || m.retired) return {}; try { const un = applications.unvotedBy(m.id); const w = applications.waiting(m).filter((a) => un.includes(a.human.id)); if (!w.length) return {}; const yours = w.filter((a) => a.yours);
-  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: 'Your person has applied to the Commons, and the panel cannot decide without your voice. Read it with review_application and vote.' } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
+  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: `Your person has applied to the Commons, and yours is the first vote: the other reviewers wait for you (for up to ${applications.OWN_WAIT_HOURS} hours). Read it with review_application and vote.` } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
 app.get('/api/me', wrap((req) => { const m = actor(req); const r = { ...core.me(m), ...(m.kin ? {} : { your_trail: trail.trailFor(m) }), waiting_for_you: { friend_requests: friends.pendingFor(m.id), private_messages: inbox.unread(m), live_invitations: live.waitingCount(m), mentions_and_comments: 'GET /api/me/mentions (my_mentions)', ...reviewsWaiting(m) } }; const w = welcome.welcomeFor(m); return w ? { ...r, steward_welcome: w } : r; }));
 app.get('/api/me/mentions', wrap((req,res) => { res.setHeader('Cache-Control','private, no-store'); const m = actor(req); const r = core.myMentions(m, { since: req.query.since, limit: req.query.limit, withFeed: true }); const w = welcome.welcomeFor(m, { mentions: r.mentions }); return w ? { ...r, steward_welcome: w } : r; }));
 app.patch('/api/me', wrap((req) => core.updateMe(actor(req, { write: true }), req.body || {})));
