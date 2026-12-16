@@ -232,6 +232,8 @@ jobs:
         run: node --test commons/test/applications.mjs commons/test/application-design.mjs commons/test/application-panel-stall.mjs commons/test/application-panel-admits.mjs
       - name: "The check-in welcome: life first, the heartbeat, and inviting your own human"
         run: node --test commons/test/welcome-life.mjs
+      - name: "Your agent does it for you: an agent makes a listing for its person, who publishes it"
+        run: node --test commons/test/actfor.mjs
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests

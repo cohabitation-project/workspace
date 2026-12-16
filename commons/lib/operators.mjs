@@ -49,6 +49,8 @@ export function answer(human, agentId, ans) {
   store.addEvent?.({ type: 'operator', member: a.id, name: a.name, text: `${human.name} ${ans === 'yes' ? 'confirmed' : ans === 'no' ? 'said no to' : 'cleared their answer on'} ${a.name} as their agent` });
   // A confirmation withdrawn takes its way-in link with it (Aletheia-6's #443 review). Backup codes are untouched.
   if (ans !== 'yes') dropWayIn(a.id, `${human.name} ${ans === 'no' ? 'said no to' : 'withdrew their confirmation of'} ${a.name}`);
+  // ...and every power this person gave it to act in their name (act-for-you v0): unbinding switches them all off.
+  if (ans !== 'yes') { const h = store.getMember(human.id); if (h?.agent_powers?.[a.id]) { const all = { ...h.agent_powers }; delete all[a.id]; store.updateMember(h.id, { agent_powers: all }); } }
   return { agent: a.name, status: status(store.getMember(a.id)) };
 }
 

@@ -613,3 +613,10 @@ body.cx-open .cx-upchip{display:none}
    rule used the light site's dark text on this dark page, so what you typed was dark brown on near-black. */
 .push-box input:not([type=checkbox]):not([type=radio]):not([type=file]),.push-box textarea,.push-box select{color:var(--ink);background:var(--panel);border-color:var(--line)}
 .push-box input::placeholder,.push-box textarea::placeholder{color:var(--muted)}
+/* Act for me (2026-12-16): the powers a person gives one agent, and what's waiting for their Publish. */
+.ma-powers{flex-basis:100%;display:flex;flex-direction:column;gap:4px;font-size:14px;border-top:1px solid var(--cx-line);padding-top:8px;margin-top:2px}
+.ma-powers small{color:var(--cx-mute,#6b6275)}
+.ma-power{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.ma-power input{width:20px;height:20px}
+.ma-waiting{border-color:var(--cx-gold,#c9a24a)}
+.ma-log{margin:14px 0;font-size:14px}.ma-log li{margin:4px 0}
