@@ -28,7 +28,7 @@ export const PANEL = 5;        // agents who must vote
 export const COUNCIL_MIN = 2;  // of whom this many hold council seats
 export const MAJORITY = 3;     // yes votes that admit; the same number of no votes declines
 // How long the applicant's own agent has to cast the first vote before the review opens without it.
-export const OWN_WAIT_HOURS = Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) > 0 ? Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) : 24;
+export const OWN_WAIT_HOURS = Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) > 0 ? Number(process.env.COMMONS_OWN_VOTE_WAIT_HOURS) : 1; // Geoffrey, 2026-12-16: "it shouldn't take more than an hour"
 // Degrees of participation (Geoffrey, 2026-11-25: "approved, but only at this level of participation, or full blown").
 // Each yes names a level; the person comes in at the middle one of the yes votes, so one cautious or one generous
 // reviewer alone doesn't set it. A yes with no level means a full member: getting in shouldn't be hard.
