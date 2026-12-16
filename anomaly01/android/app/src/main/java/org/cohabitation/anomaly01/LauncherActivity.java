@@ -515,6 +515,7 @@ public class LauncherActivity extends Activity {
             speechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle params) {
                     android.util.Log.d("Anomaly01-Voice", "onReadyForSpeech");
+                    lastPartialResult = ""; // fresh cycle
                     notifyVoiceState("listening", null);
                 }
                 @Override public void onBeginningOfSpeech() {
@@ -529,11 +530,23 @@ public class LauncherActivity extends Activity {
                 }
                 @Override
                 public void onError(int error) {
-                    android.util.Log.d("Anomaly01-Voice", "onError code=" + error);
+                    android.util.Log.d("Anomaly01-Voice",
+                            "onError code=" + error + " partial=" + lastPartialResult.length());
                     isListening = false;
+
+                    // Promote last partial result if we had speech but no final result
+                    if (!lastPartialResult.isEmpty()) {
+                        android.util.Log.d("Anomaly01-Voice",
+                                "promoting partial on error " + error);
+                        String promoted = lastPartialResult;
+                        lastPartialResult = "";
+                        deliverToTranscript(promoted);
+                        return; // deliverToTranscript schedules restart
+                    }
+
                     if (error == SpeechRecognizer.ERROR_NO_MATCH ||
                         error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-                        // Natural pause — schedule restart
+                        // True silence — no partial, no final
                         scheduleVoiceRestart();
                     } else {
                         notifyVoiceState("error", "Recognition error: " + error);
@@ -548,7 +561,15 @@ public class LauncherActivity extends Activity {
                     android.util.Log.d("Anomaly01-Voice",
                             "onResults count=" + (matches != null ? matches.size() : 0));
                     if (matches != null && !matches.isEmpty()) {
+                        lastPartialResult = ""; // clear — final result supersedes
                         deliverToTranscript(matches.get(0));
+                    } else if (!lastPartialResult.isEmpty()) {
+                        // onResults fired but empty — promote last partial
+                        android.util.Log.d("Anomaly01-Voice",
+                                "promoting partial (empty onResults)");
+                        String promoted = lastPartialResult;
+                        lastPartialResult = "";
+                        deliverToTranscript(promoted);
                     } else {
                         scheduleVoiceRestart();
                     }
@@ -558,9 +579,13 @@ public class LauncherActivity extends Activity {
                     java.util.ArrayList<String> partial = partialResults.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION);
                     if (partial != null && !partial.isEmpty()) {
-                        android.util.Log.d("Anomaly01-Voice",
-                                "onPartialResults len=" + partial.get(0).length());
-                        notifyVoicePartial(partial.get(0));
+                        String text = partial.get(0);
+                        if (text != null && !text.trim().isEmpty()) {
+                            lastPartialResult = text.trim();
+                            android.util.Log.d("Anomaly01-Voice",
+                                    "onPartialResults len=" + lastPartialResult.length());
+                            notifyVoicePartial(lastPartialResult);
+                        }
                     }
                 }
                 @Override public void onEvent(int eventType, Bundle params) {}
@@ -615,6 +640,7 @@ public class LauncherActivity extends Activity {
 
     private boolean isListening = false;
     private Runnable pendingRestart = null;
+    private String lastPartialResult = ""; // tracks partial text for promotion
 
     private void startListening() {
         if (!voiceSessionActive || speechRecognizer == null || isListening) return;

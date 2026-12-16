@@ -328,8 +328,15 @@
   window.appendTranscript = function (text) {
     if (!text || !text.trim()) return;
     if (voicePhase !== 'listening') return;
-    voiceInstructions.push(text.trim());
+    // Prevent duplicates — don't add if identical to the last instruction
+    var trimmed = text.trim();
+    if (voiceInstructions.length > 0 &&
+        voiceInstructions[voiceInstructions.length - 1] === trimmed) return;
+    voiceInstructions.push(trimmed);
     updateTranscriptUI();
+    // Clear the live partial display — this instruction is now committed
+    var partialEl = document.getElementById('voice-partial');
+    if (partialEl) partialEl.textContent = '';
   };
 
   function getFullTranscript() {
