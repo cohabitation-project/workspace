@@ -1848,18 +1848,16 @@
     // Strip platform qualifier
     first = first.replace(/\s+(?:on|through|via)\s+(?:cohabitation|commons|cohabi|facebook|instagram)\s*/i, '');
 
-    // Extract relationship qualifier: "my husband", "my mom", "my friend"
-    var relMatch = first.match(/^(?:my\s+)?(\w+(?:\s+\w+)?)\s+([\w\s]+)/i);
+    // Extract relationship qualifier: "my husband [Name]", "my mom [Name]"
     var knownRelations = ['husband', 'wife', 'mom', 'dad', 'mother', 'father',
       'brother', 'sister', 'son', 'daughter', 'friend', 'boss', 'uncle', 'aunt',
       'cousin', 'grandma', 'grandpa', 'partner', 'boyfriend', 'girlfriend'];
+    var relPattern = new RegExp('^(?:my\\s+)(' + knownRelations.join('|') + ')\\s+(.+)', 'i');
+    var relMatch = first.match(relPattern);
 
     if (relMatch) {
-      var possibleRel = relMatch[1].toLowerCase().replace(/^my\s+/, '');
-      if (knownRelations.indexOf(possibleRel) >= 0) {
-        relationship = possibleRel;
-        recipient = relMatch[2].trim();
-      }
+      relationship = relMatch[1].toLowerCase();
+      first = relMatch[2].trim(); // remaining text is the name
     }
 
     // If no relationship extracted, the remaining text after the verb is the recipient
@@ -2701,32 +2699,56 @@
       var resolution = resolveReferences(transcript);
       var resolvedText = resolution.resolved;
 
-      // Split on sentence boundaries and objective markers
+      // Step 2: Group sentences into objective blocks.
+      // Follow-up sentences with pronoun references or "and say/tell"
+      // belong to the preceding messaging objective, not a new one.
       var sentences = resolvedText.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-      var objectives = [];
-      var currentObj = null;
+      var blocks = []; // each block is { sentences: [...], dependsOn: N|null }
 
       sentences.forEach(function (sentence) {
         if (!sentence) return;
+
         // Check for dependency markers
         var dependsOn = null;
         if (/^(?:after|once|when)\s+(?:that|this|it|the previous)/i.test(sentence)) {
-          dependsOn = objectives.length; // depends on the previous objective
+          dependsOn = blocks.length;
           sentence = sentence.replace(/^(?:after|once|when)\s+(?:that|this|it|the previous)\s*,?\s*/i, '');
         }
         if (/^then\s*/i.test(sentence)) {
-          dependsOn = objectives.length;
+          dependsOn = blocks.length;
           sentence = sentence.replace(/^then\s*/i, '');
         }
 
-        // Try to parse as a command
-        var parsed = parseCommand(sentence);
+        // Check if this sentence is a follow-up to the previous block:
+        // - Starts with pronoun reference: "Tell him/her/them..."
+        // - Starts with "And say/tell..."
+        // - Starts with "Say/Let them know..."
+        var isFollowUp = blocks.length > 0 &&
+          /^(?:(?:and\s+)?(?:tell|say|let)\s+(?:him|her|them)|and\s+(?:say|tell|ask|let))\b/i.test(sentence);
+
+        if (isFollowUp && !dependsOn) {
+          // Merge into the previous block
+          blocks[blocks.length - 1].sentences.push(sentence);
+        } else {
+          // New objective block
+          blocks.push({ sentences: [sentence], dependsOn: dependsOn });
+        }
+      });
+
+      // Step 3: Parse each block as a single instruction
+      var objectives = [];
+
+      blocks.forEach(function (block) {
+        var fullText = block.sentences.join('. ');
+        var dependsOn = block.dependsOn;
+
+        // Parse the full grouped instruction
+        var parsed = parseCommand(fullText);
         if (parsed && parsed.capability) {
-          // Create an objective with a single operation
           objectives.push({
-            description: sentence,
+            description: fullText,
             operations: [{
-              description: sentence,
+              description: fullText,
               capability: parsed.capability,
               args: parsed.args,
               requiresHuman: false,
@@ -2736,7 +2758,7 @@
           });
         } else if (parsed && parsed.ambiguous) {
           objectives.push({
-            description: sentence,
+            description: fullText,
             operations: [{
               description: 'Resolve: ' + parsed.error,
               capability: null,
@@ -2746,11 +2768,10 @@
             dependsOn: dependsOn
           });
         } else {
-          // Unrecognized — create as a human-required objective
           objectives.push({
-            description: sentence,
+            description: fullText,
             operations: [{
-              description: sentence,
+              description: fullText,
               capability: null,
               args: {},
               requiresHuman: true
@@ -2980,6 +3001,53 @@
     if (t8) sPassed++; else sFailed++;
     console.log('SESSION_TEST: ' + (t8 ? 'PASS' : 'FAIL') + ' session.status=' + result.status +
       ' (must not be complete)');
+
+    // ── Message grouping regression tests ──────────────────────
+    // Test the exact two-sentence instruction from physical testing
+
+    // Test 9: "Text my husband King Jeffrey. Tell him I love you." → ONE objective
+    var smsSession = S.parseFromTranscript(
+      'Text my husband King Jeffrey. Tell him I love you.');
+    var t9 = smsSession.objectives.length === 1;
+    if (t9) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t9 ? 'PASS' : 'FAIL') +
+      ' sms grouping: objectives=' + smsSession.objectives.length + ' (expected 1)');
+
+    // Test 10: The single objective has sms.compose capability
+    var smsObj = smsSession.objectives[0];
+    var smsOp = smsObj ? smsObj.operations[0] : null;
+    var t10 = smsOp && smsOp.capability === 'sms.compose';
+    if (t10) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t10 ? 'PASS' : 'FAIL') +
+      ' sms capability=' + (smsOp ? smsOp.capability : 'none'));
+
+    // Test 11: Recipient is "King Jeffrey" (not the whole instruction)
+    var smsArgs = smsOp ? smsOp.args : {};
+    var t11 = smsArgs.to && smsArgs.to.indexOf('King') >= 0 &&
+              smsArgs.to.indexOf('love') < 0;
+    if (t11) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t11 ? 'PASS' : 'FAIL') +
+      ' sms to=' + JSON.stringify(smsArgs.to) + ' (must contain King, not love)');
+
+    // Test 12: Message body contains "I love you"
+    var t12 = smsArgs.text && smsArgs.text.toLowerCase().indexOf('love') >= 0;
+    if (t12) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t12 ? 'PASS' : 'FAIL') +
+      ' sms body=' + JSON.stringify(smsArgs.text) + ' (must contain love)');
+
+    // Test 13: Relationship is "husband"
+    var t13 = smsArgs.relationship === 'husband';
+    if (t13) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t13 ? 'PASS' : 'FAIL') +
+      ' sms relationship=' + JSON.stringify(smsArgs.relationship));
+
+    // Test 14: Mixed instruction — SMS + app launch = TWO objectives
+    var mixedSession = S.parseFromTranscript(
+      'Text Alex saying hello. Open ChatGPT.');
+    var t14 = mixedSession.objectives.length === 2;
+    if (t14) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t14 ? 'PASS' : 'FAIL') +
+      ' mixed objectives=' + mixedSession.objectives.length + ' (expected 2)');
 
     console.log('SESSION_TEST: SUMMARY ' + sPassed + '/' + (sPassed + sFailed) + ' passed');
   }
