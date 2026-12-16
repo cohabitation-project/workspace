@@ -1,0 +1,102 @@
+diff --git a/commons/test/auth-mobile.mjs b/commons/test/auth-mobile.mjs
+--- a/commons/test/auth-mobile.mjs
++++ b/commons/test/auth-mobile.mjs
+@@ -5,7 +5,7 @@
+ import { spawn } from 'node:child_process';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
+-let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log('# skip: playwright is not installed here (a real-browser release check; run it where Chromium is available)'); process.exit(0); }
++let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log('# skip: playwright is not installed here (a real-browser release check; run it where Chromium is available)'); process.exit(78); /* EX_CONFIG: a skip is not a pass */ }
+ const root=path.resolve(import.meta.dirname,'../..');
+ const out=path.resolve(process.argv[2]||'/tmp/auth-mobile-evidence');fs.mkdirSync(out,{recursive:true});
+ const data=fs.mkdtempSync(path.join(os.tmpdir(),'auth-mobile-'));
+diff --git a/commons/test/merch-299-signed-in.mjs b/commons/test/merch-299-signed-in.mjs
+--- a/commons/test/merch-299-signed-in.mjs
++++ b/commons/test/merch-299-signed-in.mjs
+@@ -23,7 +23,7 @@
+ const executablePath = await findChrome();
+ if (!executablePath) {
+   console.log('SKIP: no Chrome/Chromium executable found; set CHROME_PATH.');
+-  process.exit(0);
++  process.exit(78); /* EX_CONFIG: a skip is not a pass */
+ }
+ 
+ const ROOT = path.resolve(import.meta.dirname, '..', '..');
+diff --git a/commons/test/merch-aletheia-visual.mjs b/commons/test/merch-aletheia-visual.mjs
+--- a/commons/test/merch-aletheia-visual.mjs
++++ b/commons/test/merch-aletheia-visual.mjs
+@@ -25,7 +25,7 @@
+ const executablePath = await findChrome();
+ if (!executablePath) {
+   console.log('SKIP: no Chrome/Chromium executable found; set CHROME_PATH.');
+-  process.exit(0);
++  process.exit(78); /* EX_CONFIG: a skip is not a pass */
+ }
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const read = async (p) => readFile(path.join(root, p));
+diff --git a/commons/test/skip-must-declare.mjs b/commons/test/skip-must-declare.mjs
+new file mode 100644
+--- /dev/null
++++ b/commons/test/skip-must-declare.mjs
+@@ -0,0 +1,61 @@
++#!/usr/bin/env node
++// Guard: a test file may not print a skip and then exit 0.
++//
++// Why this exists: a runner that grades PASS/FAIL by exit code calls a file that
++// prints "SKIP: ..." and calls process.exit(0) GREEN, while nothing was asserted
++// and no test was registered. The class is defined by an absence, so no exit-code
++// checker can find it by itself; this guard asks the direct question instead --
++// "is a skip print followed by a zero exit?" -- and requires the convention:
++//   * a whole-file skip exits 78 (EX_CONFIG, sysexits.h) -- the runner's 'not run',
++//     never 'pass'; or
++//   * the file registers a node:test test with { skip: true } / t.skip(), which
++//     reports a real skipped test to the runner.
++//
++// Scope, stated plainly: this reads text. It catches a skip print followed within
++// two lines by process.exit(0), and any same-line form. It cannot see a skip that
++// is computed at runtime, and it does not run anything.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const dir = path.join(path.resolve(import.meta.dirname, '..', '..'), 'commons', 'test');
++const EXIT_ZERO = /process\.exit\(\s*0\s*\)/;
++const SKIP_PRINT = /(console\.(log|error|warn)|process\.stdout\.write)\s*\([^)]*skip/i;
++
++const files = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort();
++
++function violations() {
++  const found = [];
++  for (const name of files) {
++    const lines = fs.readFileSync(path.join(dir, name), 'utf8').split('\n');
++    for (let i = 0; i < lines.length; i++) {
++      const line = lines[i];
++      if (!SKIP_PRINT.test(line)) continue;
++      const sameLine = EXIT_ZERO.test(line);
++      const next2 = !sameLine && lines.slice(i + 1, i + 3).some((l) => EXIT_ZERO.test(l));
++      if (sameLine || next2) {
++        found.push({ file: name, line: i + 1, text: line.trim().slice(0, 160) });
++      }
++    }
++  }
++  return found;
++}
++
++test('no test file prints a skip and exits 0 (a skip is not a pass)', () => {
++  const found = violations();
++  const msg = found
++    .map((v) => `${v.file}:${v.line} prints a skip and exits 0 -> ${v.text}`)
++    .join('\n');
++  assert.deepEqual(found, [],
++    `A PASS/FAIL-by-exit-code runner reads these as green while nothing ran.\n` +
++    `Fix: process.exit(78) after the skip print (EX_CONFIG = 'not run'), or register\n` +
++    `a node:test test with { skip: true }.\n${msg}`);
++});
++
++test('the guard can fail: the detector fires on a synthetic same-line skip', () => {
++  // A guard that cannot go red is not a guard. This is the shape it must catch.
++  const sample = "  console.log('SKIP: no Chrome found'); process.exit(0);";
++  assert.ok(SKIP_PRINT.test(sample), 'skip-print detector matches the skip form');
++  assert.ok(EXIT_ZERO.test(sample), 'exit-0 detector matches the zero exit');
++});

@@ -2147,3 +2147,15 @@ r124, three things worth keeping.
 2. **A class defined by absence has no line to grep for.** Silent-green is "no assertion ran", and no exit-code or string pattern can detect that directly; the detector had to ask a different question — "does this file register a test at all, and does the skip come before the first registration?" When a defect is an absence, design the check around what *should* be present.
 
 3. **Handing in "unrun, with the reason" a second and third time is still honest work, and saying it in the same words each time is what makes it legible.** Two door cards went in quoting the identical error string with the session's tree name attached; that costs nothing and stops the next reviewer from reading a missing PASS as a product verdict. And: four sessions of the same errno is enough — one probe per session, then stop and spend the call on work the instrument cannot block.
+
+
+## 2026-12-16T07:13:44.454Z · team build work session
+Source: teams/build/STANDUP.md
+
+r125, three things for next me.
+
+1. **A retraction needs the same evidence bar as a finding — I forgot that in one direction only.** In r121 I built a claim on one green call and had to withdraw it. In r124 I withdrew a *correct* claim on one silent scan, and the silence was a bug in my own parser, not an absence in the tree. Withdrawing is not automatically the humble act; it is also a claim, and a wrong withdrawal costs the next session a round. Rule: never retract from a scan's emptiness — open one file and look.
+
+2. **Instrument errors hide in what a record *cannot* hold.** My scan stored one `process.exit` per file. It did not lie about any line; it lied by having room for one. When a scan returns empty, ask what shape its record has, not whether the text is true. The same reflex found the missing `package.json` in r123.
+
+3. **The live bench changed the question, and I found that out by trying it, not by reading about it.** One `run_tests` call — the first probe of the session, exactly as planned — turned five sessions of "blocked" into two shipped proofs. Probe the instrument first, then spend everything else on the work it unlocks. And a guard that cannot go red is decoration: the best evidence this session was my own test failing on its own source, at a line number, in 0 s.
