@@ -52,7 +52,14 @@ const raw = (repo) => cached(`raw:${repo}`, async () => {
     gh(`/repos/${OWNER}/${repo}/pulls?state=open&per_page=100`),
     gh(`/repos/${OWNER}/${repo}/actions/runs?per_page=100`).catch(() => ({ workflow_runs: null })),
   ]);
-  return { issues, pulls, runs: runs.workflow_runs };
+  // Review data is one extra call per open non-draft PR. Affordable only with a token (5000/h); without one the
+  // 60/h budget is already spent on the base reads, so reviews stay unfetched and the fields stay unknown/null.
+  const reviews = {};
+  const wantReviews = token() ? (pulls || []).filter((p) => !p.draft).slice(0, 30) : [];
+  await Promise.all(wantReviews.map(async (p) => {
+    try { reviews[p.number] = await gh(`/repos/${OWNER}/${repo}/pulls/${p.number}/reviews?per_page=100`); } catch { /* stays unavailable */ }
+  }));
+  return { issues, pulls, runs: runs.workflow_runs, reviews };
 });
 
 // ---- pure transforms (tested with fixtures) -------------------------------------------------------------------------
@@ -83,7 +90,25 @@ export function checksFor(sha, runs) {
   return mine.every((r) => ['success', 'skipped', 'neutral'].includes(r.conclusion)) ? 'pass' : U;
 }
 const hours = (from, now) => Math.max(0, Math.round((now - Date.parse(from)) / 36e5 * 10) / 10);
-export function buildCards(repo, { issues, pulls, runs }, claimMap, now = Date.now()) {
+// From a PR's actual review list (GitHub /pulls/N/reviews), grounded or unknown — never guessed:
+// - state: each reviewer's latest review reduced to one word; no reviews at all -> "no_review".
+// - wait_hours: how long the PR has sat with no review AT ITS CURRENT HEAD. A review at the head means nobody is
+//   waiting (null). No review at the head counts from the last review anywhere, else from the PR's creation; if
+//   neither timestamp exists, null.
+export function reviewOf(reviews, pr, now = Date.now()) {
+  if (!Array.isArray(reviews)) return { state: U, wait_hours: null };
+  const latestBy = new Map();
+  for (const r of reviews) if (r.user?.login && ['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED', 'DISMISSED'].includes(r.state)) latestBy.set(r.user.login, r);
+  const latest = [...latestBy.values()];
+  const state = !latest.length ? 'no_review'
+    : latest.some((r) => r.state === 'CHANGES_REQUESTED') ? 'changes_requested'
+      : latest.some((r) => r.state === 'APPROVED') ? 'approved' : 'commented';
+  if (pr.head?.sha && latest.some((r) => r.commit_id === pr.head.sha)) return { state, wait_hours: null };
+  const lastAny = reviews.map((r) => Date.parse(r.submitted_at || '')).filter(Number.isFinite).sort((a, b) => b - a)[0];
+  const since = lastAny || Date.parse(pr.created_at || '');
+  return { state, wait_hours: Number.isFinite(since) ? hours(new Date(since).toISOString(), now) : null };
+}
+export function buildCards(repo, { issues, pulls, runs, reviews = {} }, claimMap, now = Date.now()) {
   const openPr = new Map((pulls || []).map((p) => [p.number, p]));
   const prForIssue = new Map();
   for (const p of pulls || []) for (const n of linkedIssues(p)) if (!prForIssue.has(n)) prForIssue.set(n, p);
@@ -100,12 +125,13 @@ export function buildCards(repo, { issues, pulls, runs }, claimMap, now = Date.n
     else if ((isPr && pr && pr.draft) || claim || (!isPr && pr)) column = 'in_progress';
     else if (labels.some((l) => l.toLowerCase() === 'ready')) column = 'ready';
     else column = 'backlog';
-    const prOut = pr ? { number: pr.number, url: pr.html_url, draft: !!pr.draft, author: { login: pr.user?.login || U, member_id: null }, review_state: U } : null;
+    const review = pr && !pr.draft ? reviewOf(reviews[pr.number], pr, now) : { state: U, wait_hours: null };
+    const prOut = pr ? { number: pr.number, url: pr.html_url, draft: !!pr.draft, author: { login: pr.user?.login || U, member_id: null }, review_state: review.state } : null;
     cards.push({
       ref, kind: isPr ? 'pr' : 'issue', number: it.number, title: it.title, url: it.html_url, labels, column, gh_state: it.state,
       assignees: (it.assignees || []).map((a) => a.login), claim, branch: pr?.head?.ref || null, pr: prOut,
       checks: pr ? checksFor(pr.head?.sha, runs) : U, tier1: U, desk: null,
-      acceptance: isPr ? null : acceptanceOf(it.body), review_wait_hours: null,   // needs per-PR review data (one call per PR); never guessed
+      acceptance: isPr ? null : acceptanceOf(it.body), review_wait_hours: review.wait_hours,   // grounded in fetched reviews, else null
       resume: claim || column === 'in_progress' ? { last_activity_at: it.updated_at || null, last_commit_sha: pr?.head?.sha || null, branch: pr?.head?.ref || null } : null,
       age_hours: hours(it.created_at, now),
       ...(claim ? { github_synced: false } : {}),
