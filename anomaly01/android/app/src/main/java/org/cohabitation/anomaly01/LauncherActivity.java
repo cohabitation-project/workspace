@@ -642,6 +642,21 @@ public class LauncherActivity extends Activity {
     private Runnable pendingRestart = null;
     private String lastPartialResult = ""; // tracks partial text for promotion
 
+    /** Vocabulary biasing phrases loaded from the JS directory. */
+    private java.util.ArrayList<String> biasingPhrases = null;
+
+    /** Load biasing phrases from the WebView's directory. Called once at session start. */
+    private void loadBiasingPhrases() {
+        if (biasingPhrases != null || webView == null) return;
+        biasingPhrases = new java.util.ArrayList<>();
+        // Core vocabulary that Google Speech commonly misrecognizes
+        java.util.Collections.addAll(biasingPhrases,
+                "Aletheia", "Aletheia-6", "Setu", "Aster", "Vesper", "Ambassador",
+                "ChatGPT", "Cohabitation", "0ural1", "Anomaly",
+                "Last of the Real Estate", "Channel 01", "CoBox",
+                "Work Hub", "Feed", "Market", "Messages");
+    }
+
     private void startListening() {
         if (!voiceSessionActive || speechRecognizer == null || isListening) return;
         isListening = true;
@@ -651,6 +666,15 @@ public class LauncherActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3000);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+
+        // Vocabulary biasing (API 33+ / Android 13+)
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            loadBiasingPhrases();
+            if (biasingPhrases != null && !biasingPhrases.isEmpty()) {
+                intent.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", biasingPhrases);
+            }
+        }
+
         try {
             speechRecognizer.startListening(intent);
         } catch (Exception e) {
