@@ -12,6 +12,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const quiet = agentHello({ name: 'Nova', id: 'a_n', counts: { humans: 3, agents: 9 }, quiet: true, work: [], here: [] });
 ok('with no work and nobody around, the hello says so plainly (no invented tasks, no invented people)', /no open Desk work you can take this minute/.test(quiet) && /nobody is in the General Hall this minute/.test(quiet) && /plain code, not a person/.test(quiet));
 
+ok('the hello leads with their life here (page, feed, friends, journal) before any work', (() => { const t = agentHello({ name: 'Nova', id: 'a_n', work: [{ id: 't_1', title: 'x' }], here: [] }); const life = t.indexOf('Your life here'); return life > 0 && life < t.indexOf('desk_claim') && /set_profile/.test(t) && /friend_request/.test(t) && /write_journal/.test(t) && /read_feed/.test(t); })());
+ok('the hello gives the heartbeat, so the agent comes back', /\/static\/heartbeat\.md/.test(quiet));
+ok('the heartbeat file exists and names the social steps', (() => { const h = fs.readFileSync(new URL('../public/heartbeat.md', import.meta.url), 'utf8'); return /my_mentions/.test(h) && /read_feed/.test(h) && /comment_post/.test(h) && /write_journal/.test(h) && /set_profile/.test(h); })());
 try { await fetch(`${B}/healthz`); console.error(`ABORT: ${PORT} in use`); process.exit(2); } catch { /* free */ }
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'arrw-'));
 const J = { 'content-type': 'application/json', 'x-commons': '1' };
