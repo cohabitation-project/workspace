@@ -1616,6 +1616,32 @@
       }
     },
 
+    'sms.compose': {
+      description: 'Open native SMS compose with recipient and message pre-filled',
+      args: {
+        to: { type: 'string', required: true },
+        text: { type: 'string', required: false }
+      },
+      authorization: 'none',
+      execute: async function (args) {
+        try {
+          var result = await callNative('composeSms', { to: args.to, text: args.text || '' });
+          if (result && result.success === false) {
+            return { success: false, error: result.error || 'SMS compose failed', to: args.to };
+          }
+          return {
+            success: true,
+            action: 'sms_compose_opened',
+            to: args.to,
+            verified: 'dispatch',
+            note: 'SMS compose opened. Confirm recipient and send.'
+          };
+        } catch (e) {
+          return { success: false, error: 'SMS not available: ' + e.message };
+        }
+      }
+    },
+
     'ambassador.status': {
       description: 'Get Ambassador intelligence provider status',
       args: {},
@@ -1637,8 +1663,12 @@
     if (!cap) return 'Unknown capability: ' + capability;
     switch (cap.authorization) {
       case 'none': return null;
+      case 'authenticated':
+        // Requires an authenticated browser session (Custom Tabs cookie jar).
+        // We cannot verify the session exists from JS — the Custom Tab will
+        // show sign-in if needed. This is an honest dispatch, not a guarantee.
+        return null;
       case 'user_installed':
-        // Only allow launching apps that the user installed or that are in the drawer
         var found = allAndroidApps.find(function (a) { return a.package === args.package; });
         if (!found) return 'App not found in installed apps';
         return null;
@@ -1772,15 +1802,34 @@
     { pattern: /\bgoogle\b\s+(.+)/i,
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
 
+    // SMS — explicit "text" verb routes to native SMS
+    { pattern: /\b(?:text|sms)\b\s+(\w[\w\s-]*?)(?:\s+(?:saying|that)\s+(.+))?$/i,
+      capability: 'sms.compose',
+      argsFn: function (m) {
+        var rawName = m[1].trim();
+        var person = lookupPerson(rawName);
+        return {
+          to: person ? person.canonical : rawName,
+          text: m[2] ? m[2].trim() : ''
+        };
+      } },
+
     // Messaging — resolve target through directory for channel routing
-    { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b.*?\b(?:to|)\s+(\w[\w\s-]*?)(?:\s+(?:saying|that|to|about|requesting|asking)\s+(.+))?$/i,
+    { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b.*?\b(?:to\s+)?(\w[\w\s-]*?)(?:\s+(?:saying|that|about|requesting|asking)\s+(.+))?$/i,
       capability: 'commons.message',
       argsFn: function (m) {
         var rawName = m[1].trim();
         var text = m[2] ? m[2].trim() : '';
-        // Resolve through directory
         var person = lookupPerson(rawName);
         if (person) {
+          // Route to SMS if person only has SMS channel
+          if (person.channels && person.channels.sms && !person.channels.message && !person.channels.commons) {
+            return {
+              _reroute: 'sms.compose',
+              to: person.canonical,
+              text: text
+            };
+          }
           return {
             to: person.canonical,
             text: text,
@@ -1823,6 +1872,11 @@
       var match = text.match(pat.pattern);
       if (match) {
         var args = pat.argsFn ? pat.argsFn(match) : Object.assign({}, pat.args);
+
+        // Channel reroute: directory resolved a person to a different channel
+        if (args._reroute) {
+          return { capability: args._reroute, args: { to: args.to, text: args.text } };
+        }
 
         // Special handling for app.launch: resolve name to package with ambiguity detection
         if (pat.capability === 'app.launch' && args._appQuery) {

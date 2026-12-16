@@ -171,6 +171,11 @@ public class AnomalyBridge {
                             ((LauncherActivity) activity).speak(speakText));
                     result = "true";
                     break;
+                case "composeSms":
+                    result = composeSms(
+                            args.optString("to", ""),
+                            args.optString("text", ""));
+                    break;
                 case "openSettings":
                     openSettings();
                     result = "true";
@@ -356,6 +361,43 @@ public class AnomalyBridge {
                 return err.toString();
             } catch (JSONException je) {
                 return "{\"launched\":false,\"error\":\"launch exception\"}";
+            }
+        }
+    }
+
+    // ── SMS ─────────────────────────────────────────────────────────
+
+    /**
+     * Opens the native SMS compose activity with recipient and message pre-filled.
+     * The user confirms and sends — we never send automatically.
+     * Returns JSON with dispatch status.
+     */
+    @JavascriptInterface
+    public String composeSms(String to, String body) {
+        if (to == null || to.isEmpty()) {
+            return "{\"success\":false,\"error\":\"No recipient specified\"}";
+        }
+        try {
+            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(to));
+            Intent smsIntent = new Intent(Intent.ACTION_SENDTO, smsUri);
+            if (body != null && !body.isEmpty()) {
+                smsIntent.putExtra("sms_body", body);
+            }
+            smsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(smsIntent);
+            return "{\"success\":true,\"action\":\"sms_compose_opened\"," +
+                    "\"to\":" + org.json.JSONObject.quote(to) + "," +
+                    "\"verified\":\"dispatch\"}";
+        } catch (android.content.ActivityNotFoundException e) {
+            return "{\"success\":false,\"error\":\"No SMS app available\"}";
+        } catch (Exception e) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("success", false);
+                err.put("error", e.getMessage());
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"success\":false,\"error\":\"SMS compose failed\"}";
             }
         }
     }

@@ -280,6 +280,15 @@
       if (_legacyBridge && window.Anomaly.speak) { window.Anomaly.speak(text); return; }
     },
 
+    async composeSms(to, text) {
+      if (_ready && _port) return callNativePort('composeSms', { to: to, text: text || '' });
+      if (_legacyBridge && window.Anomaly.composeSms) {
+        try { return JSON.parse(window.Anomaly.composeSms(to, text || '')); }
+        catch (e) { return { success: false, error: 'SMS bridge error' }; }
+      }
+      return { success: false, error: 'Not running on device' };
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };
