@@ -439,42 +439,68 @@
       return;
     }
 
-    // Parse the full transcript into a plan
-    var plan = window.AnomalyCommand ? window.AnomalyCommand.preview(voiceTranscript) : [];
+    // Parse the full transcript into objectives using the session controller
+    var session = window.AnomalySession.parseFromTranscript(voiceTranscript);
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
 
-    if (plan.length > 0 && plan.some(function (p) { return p.recognized; })) {
-      // Show the parsed plan for confirmation (safe text rendering)
+    if (session.objectives.length > 0) {
+      // Render the objective plan (safe text rendering)
       if (planEl) {
         planEl.textContent = '';
         var heading = document.createElement('div');
         heading.style.fontWeight = '600';
         heading.style.marginBottom = '8px';
-        heading.textContent = 'Plan:';
+        heading.textContent = 'Plan (' + session.objectives.length + ' objective' +
+          (session.objectives.length > 1 ? 's' : '') + '):';
         planEl.appendChild(heading);
 
-        plan.forEach(function (step, idx) {
-          var line = document.createElement('div');
-          line.style.color = step.recognized ? '#50fa7b' : '#ff6666';
-          line.style.margin = '4px 0';
-          var cap = step.parsed && step.parsed.capability ? ' \u2192 ' + step.parsed.capability : '';
-          line.textContent = (step.recognized ? '\u2713 ' : '\u2717 ') +
-            (idx + 1) + '. ' + step.text + cap;
-          planEl.appendChild(line);
+        session.objectives.forEach(function (obj) {
+          var objLine = document.createElement('div');
+          objLine.style.margin = '8px 0 2px';
+          objLine.style.fontWeight = '500';
+          var depNote = obj.dependsOn ? ' (after #' + obj.dependsOn + ')' : '';
+          objLine.textContent = obj.id + '. ' + obj.description + depNote;
+          planEl.appendChild(objLine);
+
+          obj.operations.forEach(function (op) {
+            var opLine = document.createElement('div');
+            opLine.style.marginLeft = '16px';
+            opLine.style.fontSize = '0.85em';
+            var icon = op.capability ? '\u2713' : (op.requiresHuman ? '\u270B' : '\u2717');
+            var color = op.capability ? '#50fa7b' : (op.requiresHuman ? '#ffb86c' : '#ff6666');
+            opLine.style.color = color;
+            var detail = op.capability ? ' \u2192 ' + op.capability : '';
+            if (op.requiresHuman) detail = ' (requires your input)';
+            if (op.requiresAuth) detail += ' [authenticated]';
+            opLine.textContent = '  ' + icon + ' ' + op.description + detail;
+            planEl.appendChild(opLine);
+          });
         });
         planEl.style.display = 'block';
       }
-      if (statusEl) statusEl.textContent = 'Review the plan. Tap Execute to proceed.';
-      if (doneBtn) {
-        doneBtn.textContent = 'Execute';
-        doneBtn.onclick = function () { executeVoicePlan(); };
+
+      var hasCapabilities = session.objectives.some(function (o) {
+        return o.operations.some(function (op) { return op.capability; });
+      });
+
+      if (hasCapabilities) {
+        if (statusEl) statusEl.textContent = 'Review the plan. Tap Execute to proceed.';
+        if (doneBtn) {
+          doneBtn.textContent = 'Execute';
+          doneBtn.onclick = function () { executeVoicePlan(); };
+        }
+      } else {
+        if (statusEl) statusEl.textContent = 'All objectives require your input or are unrecognized.';
+        if (doneBtn) {
+          doneBtn.textContent = 'Close';
+          doneBtn.onclick = function () { cancelVoice(); };
+        }
       }
     } else {
-      // Nothing recognized — offer search fallback
-      if (statusEl) statusEl.textContent = 'Not recognized as commands.';
+      if (statusEl) statusEl.textContent = 'Could not identify objectives.';
       if (planEl) {
-        planEl.textContent = 'Could not understand as commands. Search instead?';
+        planEl.textContent = 'No actionable objectives found in transcript.';
         planEl.style.display = 'block';
       }
       if (doneBtn) {
@@ -490,24 +516,25 @@
 
   async function executeVoicePlan() {
     if (voicePhase !== 'understanding' || voiceExecuted) return;
-    voiceExecuted = true; // prevent double execution
+    voiceExecuted = true;
     voicePhase = 'executing';
     var gen = voiceGeneration;
 
     var statusEl = document.getElementById('voice-status');
-    if (statusEl) statusEl.textContent = 'Executing...';
+    if (statusEl) statusEl.textContent = 'Executing objectives...';
 
     var doneBtn = document.getElementById('voice-done');
     if (doneBtn) doneBtn.disabled = true;
 
-    var result = await window.AnomalyCommand.run(voiceTranscript);
+    // Approve and execute the session
+    window.AnomalySession.approve();
+    var session = await window.AnomalySession.execute();
 
-    // Check generation — cancel may have fired during execution
     if (gen !== voiceGeneration) return;
 
-    // Show results (safe text rendering)
+    // Render results (safe text rendering)
     var planEl = document.getElementById('voice-plan');
-    if (planEl && result.steps) {
+    if (planEl && session.objectives) {
       planEl.textContent = '';
       var heading = document.createElement('div');
       heading.style.fontWeight = '600';
@@ -515,22 +542,51 @@
       heading.textContent = 'Results:';
       planEl.appendChild(heading);
 
-      result.steps.forEach(function (step) {
-        var line = document.createElement('div');
-        line.style.color = step.success ? '#50fa7b' : '#ff6666';
-        line.style.margin = '4px 0';
-        var detail = '';
-        if (step.result && step.result.launched) detail = ' \u2192 Launched ' + step.result.launched;
-        else if (step.result && step.result.opened) detail = ' \u2192 Opened ' + step.result.opened;
-        else if (step.result && step.result.page) detail = ' \u2192 ' + step.result.page;
-        else if (step.error) detail = ' \u2192 ' + step.error;
-        line.textContent = (step.success ? '\u2713 ' : '\u2717 ') + step.text + detail;
-        planEl.appendChild(line);
+      session.objectives.forEach(function (obj) {
+        var objLine = document.createElement('div');
+        objLine.style.margin = '8px 0 2px';
+        objLine.style.fontWeight = '500';
+        var statusIcon = { completed: '\u2713', failed: '\u2717',
+          skipped: '\u23ED', waiting_human: '\u270B' }[obj.status] || '\u2026';
+        var statusColor = { completed: '#50fa7b', failed: '#ff6666',
+          skipped: '#888', waiting_human: '#ffb86c' }[obj.status] || '#aaa';
+        objLine.style.color = statusColor;
+        objLine.textContent = statusIcon + ' ' + obj.id + '. ' + obj.description;
+        planEl.appendChild(objLine);
+
+        obj.operations.forEach(function (op) {
+          var opLine = document.createElement('div');
+          opLine.style.marginLeft = '16px';
+          opLine.style.fontSize = '0.85em';
+          var opIcon = { completed: '\u2713', failed: '\u2717',
+            waiting_human: '\u270B', pending: '\u2022' }[op.status] || '\u2022';
+          opLine.style.color = op.status === 'completed' ? '#50fa7b' :
+            (op.status === 'failed' ? '#ff6666' : '#888');
+          var detail = '';
+          if (op.result && op.result.launched) detail = ' \u2192 ' + op.result.launched;
+          else if (op.result && op.result.opened) detail = ' \u2192 ' + op.result.opened;
+          else if (op.result && op.result.note) detail = ' \u2192 ' + op.result.note;
+          else if (op.error) detail = ' \u2192 ' + op.error;
+          opLine.textContent = '  ' + opIcon + ' ' + op.description + detail;
+          planEl.appendChild(opLine);
+        });
       });
     }
 
-    if (statusEl) statusEl.textContent = result.success ? 'Complete.' : 'Some steps failed.';
-    setTimeout(function () { if (gen === voiceGeneration) cancelVoice(); }, 3000);
+    var completed = session.objectives.filter(function (o) { return o.status === 'completed'; }).length;
+    var total = session.objectives.length;
+    if (statusEl) {
+      statusEl.textContent = completed + '/' + total + ' objectives completed. ' +
+        (session.status === 'waiting_human' ? 'Some require your input.' :
+         session.status === 'complete' ? 'All done.' : 'Partial completion.');
+    }
+
+    // Don't auto-close — let user review results
+    if (doneBtn) {
+      doneBtn.disabled = false;
+      doneBtn.textContent = 'Close';
+      doneBtn.onclick = function () { cancelVoice(); };
+    }
   }
 
   window.cancelVoice = function cancelVoice() {
@@ -1959,6 +2015,214 @@
       }, 1000);
     }
   });
+
+  // ── Objective Session Controller ────────────────────────────
+  // Interprets human objectives, decomposes into operations,
+  // manages dependencies, and verifies completion.
+  // This is the orchestration layer above the command router.
+
+  window.AnomalySession = {
+    _session: null,
+
+    // Create a new session from parsed objectives
+    create: function (objectives) {
+      var session = {
+        id: 'sess_' + Date.now(),
+        created: Date.now(),
+        status: 'planning', // planning → approved → executing → complete
+        objectives: objectives.map(function (obj, idx) {
+          return {
+            id: idx + 1,
+            description: obj.description,
+            operations: (obj.operations || []).map(function (op, opIdx) {
+              return {
+                id: (idx + 1) + '.' + (opIdx + 1),
+                description: op.description,
+                capability: op.capability || null,
+                args: op.args || {},
+                type: op.type || 'capability',
+                requiresHuman: op.requiresHuman || false,
+                requiresAuth: op.requiresAuth || false,
+                status: 'pending',
+                result: null,
+                error: null
+              };
+            }),
+            dependsOn: obj.dependsOn || null,
+            status: 'pending',
+            error: null
+          };
+        })
+      };
+      this._session = session;
+      return session;
+    },
+
+    // Get the current session
+    current: function () { return this._session; },
+
+    // Execute the approved session sequentially with dependency awareness
+    execute: async function () {
+      var session = this._session;
+      if (!session || session.status !== 'approved') {
+        return { error: 'No approved session to execute' };
+      }
+      session.status = 'executing';
+
+      for (var i = 0; i < session.objectives.length; i++) {
+        var obj = session.objectives[i];
+
+        // Check dependency
+        if (obj.dependsOn) {
+          var dep = session.objectives.find(function (o) { return o.id === obj.dependsOn; });
+          if (dep && dep.status !== 'completed') {
+            obj.status = 'skipped';
+            obj.error = 'Dependency (objective ' + obj.dependsOn + ') not completed';
+            continue;
+          }
+        }
+
+        obj.status = 'executing';
+
+        // Execute operations sequentially
+        var allOpsSucceeded = true;
+        for (var j = 0; j < obj.operations.length; j++) {
+          var op = obj.operations[j];
+
+          // Check for human interaction requirement
+          if (op.requiresHuman) {
+            op.status = 'waiting_human';
+            obj.status = 'waiting_human';
+            // Cannot proceed automatically — report and pause
+            allOpsSucceeded = false;
+            break;
+          }
+
+          op.status = 'executing';
+
+          // Execute via the capability system
+          if (op.capability) {
+            var capResult = await window.AnomalyCapabilities.execute({
+              capability: op.capability,
+              args: op.args
+            });
+            op.result = capResult;
+            op.status = capResult.success ? 'completed' : 'failed';
+            if (!capResult.success) {
+              op.error = capResult.error || 'Operation failed';
+              allOpsSucceeded = false;
+              break; // fail-closed within objective
+            }
+          } else {
+            // Non-capability operation (e.g. notification, reminder)
+            op.status = 'completed';
+            op.result = { note: 'No capability mapped — requires implementation' };
+          }
+        }
+
+        obj.status = allOpsSucceeded ? 'completed' :
+          (obj.status === 'waiting_human' ? 'waiting_human' : 'failed');
+        if (!allOpsSucceeded && obj.status === 'failed') {
+          obj.error = 'One or more operations failed';
+        }
+      }
+
+      // Session complete
+      var allDone = session.objectives.every(function (o) {
+        return o.status === 'completed' || o.status === 'skipped';
+      });
+      var anyWaiting = session.objectives.some(function (o) {
+        return o.status === 'waiting_human';
+      });
+      session.status = allDone ? 'complete' : (anyWaiting ? 'waiting_human' : 'partial');
+
+      return session;
+    },
+
+    // Approve the session for execution
+    approve: function () {
+      if (this._session) this._session.status = 'approved';
+      return this._session;
+    },
+
+    // Cancel the session
+    cancel: function () {
+      if (this._session) this._session.status = 'cancelled';
+      var cancelled = this._session;
+      this._session = null;
+      return cancelled;
+    },
+
+    // Parse objectives from voice transcript using command patterns
+    // This is the bridge between the transcript and the session controller
+    parseFromTranscript: function (transcript) {
+      // Split on sentence boundaries and objective markers
+      var sentences = transcript.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var objectives = [];
+      var currentObj = null;
+
+      sentences.forEach(function (sentence) {
+        if (!sentence) return;
+        // Check for dependency markers
+        var dependsOn = null;
+        if (/^(?:after|once|when)\s+(?:that|this|it|the previous)/i.test(sentence)) {
+          dependsOn = objectives.length; // depends on the previous objective
+          sentence = sentence.replace(/^(?:after|once|when)\s+(?:that|this|it|the previous)\s*,?\s*/i, '');
+        }
+        if (/^then\s*/i.test(sentence)) {
+          dependsOn = objectives.length;
+          sentence = sentence.replace(/^then\s*/i, '');
+        }
+
+        // Try to parse as a command
+        var parsed = parseCommand(sentence);
+        if (parsed && parsed.capability) {
+          // Create an objective with a single operation
+          objectives.push({
+            description: sentence,
+            operations: [{
+              description: sentence,
+              capability: parsed.capability,
+              args: parsed.args,
+              requiresHuman: false,
+              requiresAuth: parsed.capability === 'commons.message'
+            }],
+            dependsOn: dependsOn
+          });
+        } else if (parsed && parsed.ambiguous) {
+          objectives.push({
+            description: sentence,
+            operations: [{
+              description: 'Resolve: ' + parsed.error,
+              capability: null,
+              args: {},
+              requiresHuman: true
+            }],
+            dependsOn: dependsOn
+          });
+        } else {
+          // Unrecognized — create as a human-required objective
+          objectives.push({
+            description: sentence,
+            operations: [{
+              description: sentence,
+              capability: null,
+              args: {},
+              requiresHuman: true
+            }],
+            dependsOn: dependsOn
+          });
+        }
+      });
+
+      // Limit to 4 objectives
+      if (objectives.length > 4) {
+        objectives = objectives.slice(0, 4);
+      }
+
+      return this.create(objectives);
+    }
+  };
 
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
