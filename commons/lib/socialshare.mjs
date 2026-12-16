@@ -46,6 +46,9 @@ export const status = () => ({ provider: bufferOn() && zernioOn() ? 'buffer+zern
 const imgUrl = (im, base) => { if (!im) return null; const u = typeof im === 'string' ? `/images/${im}` : (im.url || (im.id ? `/images/${im.id}` : '')); return u ? (/^https?:/.test(u) ? u : base + u) : null; };
 
 /** The author asks for one of their own feed posts to be shared on Cohabitation's channels. */
+/** The address a person sees: the old ashram host becomes cohabi.org (same rule as core.linkBase). */
+export const personLink = (base) => (/\/\/ashram\.lastoftherealestate\.com\/?$/i.test(String(base || '')) ? 'https://cohabi.org' : String(base || '').replace(/\/+$/, ''));
+
 export function request(member, postId, base) {
   if (!member) fail(401, 'sign in first');
   const p = posts.get(postId); if (!p) fail(404, 'no such post');
@@ -53,7 +56,10 @@ export function request(member, postId, base) {
   if (queue.some((q) => q.post === p.id && !['declined', 'failed'].includes(q.status))) fail(409, 'already shared, or already asked');
   // The link goes to the post itself (Geoffrey, 2026-12-08: "the link is to my profile not to the video or content I'm
   // posting"), and the post's own video or pictures go with it, so people see the work where it's shared.
-  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${base}/p/${p.id}`;
+  // The link people see says cohabi.org, never the old ashram.lastoftherealestate.com (Geoffrey, 2026-12-15: Ash's
+  // shares on X still pointed there, because the server's public address is still the old one). Media links stay on
+  // `base`: the services fetch those, and the old address answers machines without Cloudflare in the way.
+  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${personLink(base)}/p/${p.id}`;
   // posts.get() already hands back the video as an object ({ id, url, ready, ... }); looking that up again by id
   // found nothing, so from Dec 8 to Dec 13 no share carried its video (found while testing Zernio, 2026-12-13).
   const v = p.video ? (typeof p.video === 'object' ? (p.video.id ? videos.get(p.video.id) : null) : videos.get(p.video)) : null;
