@@ -157,15 +157,18 @@ public class AnomalyBridge {
                     result = "true";
                     break;
                 case "startVoiceSession":
-                    ((LauncherActivity) activity).startVoiceSession();
+                    // SpeechRecognizer MUST be created on the main thread
+                    activity.runOnUiThread(() -> ((LauncherActivity) activity).startVoiceSession());
                     result = "true";
                     break;
                 case "stopVoiceSession":
-                    ((LauncherActivity) activity).stopVoiceSession();
+                    activity.runOnUiThread(() -> ((LauncherActivity) activity).stopVoiceSession());
                     result = "true";
                     break;
                 case "speak":
-                    ((LauncherActivity) activity).speak(args.optString("text", ""));
+                    final String speakText = args.optString("text", "");
+                    activity.runOnUiThread(() ->
+                            ((LauncherActivity) activity).speak(speakText));
                     result = "true";
                     break;
                 case "openSettings":
