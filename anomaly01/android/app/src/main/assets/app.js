@@ -1664,38 +1664,30 @@
         }
 
         if (contacts.count === 1) {
-          // Unique match — use it and offer to remember
+          // Single match — present for confirmation, do NOT auto-remember
           var contact = contacts.matches[0];
-          var smsResult = await API.composeSms(contact.number, messageBody);
-          if (smsResult && smsResult.success) {
-            // Remember this association
-            try {
-              localStorage.setItem('sms_assoc_' + spokenName.toLowerCase(),
-                JSON.stringify({ contactName: contact.name, number: contact.number }));
-            } catch (e) {}
-            return {
-              success: true,
-              action: 'sms_compose_opened',
-              to: contact.name,
-              spokenAs: spokenName,
-              messageBody: messageBody,
-              verified: 'dispatch',
-              note: 'SMS to ' + contact.name + '. Association remembered.'
-            };
-          }
-          return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
+          return {
+            success: false,
+            action: 'contact_confirm',
+            to: spokenName,
+            messageBody: messageBody,
+            candidate: { name: contact.name, number: contact.number },
+            error: 'Found "' + contact.name + '". Confirm this is the right contact.'
+          };
         }
 
         // Multiple matches — disambiguation needed
-        var names = contacts.matches.map(function (c) { return c.name; });
         return {
           success: false,
           action: 'contact_ambiguous',
           to: spokenName,
           messageBody: messageBody,
-          candidates: names,
+          candidates: contacts.matches.map(function (c) {
+            return { name: c.name, number: c.number };
+          }),
           error: 'Multiple contacts match "' + spokenName + '": ' +
-            names.join(', ') + '. Please be more specific.'
+            contacts.matches.map(function (c) { return c.name; }).join(', ') +
+            '. Please choose one.'
         };
       }
     },
@@ -1860,19 +1852,27 @@
     { pattern: /\bgoogle\b\s+(.+)/i,
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
 
-    // SMS — explicit "text" verb routes to native SMS
+    // Channel-first messaging: the verb determines the platform,
+    // the platform determines which contact directory to search.
+
+    // "text [name]" = native phone SMS via Android contacts
     { pattern: /\b(?:text|sms)\b\s+(\w[\w\s-]*?)(?:\s+(?:saying|that)\s+(.+))?$/i,
       capability: 'sms.compose',
       argsFn: function (m) {
-        var rawName = m[1].trim();
-        var person = lookupPerson(rawName);
-        return {
-          to: person ? person.canonical : rawName,
-          text: m[2] ? m[2].trim() : ''
-        };
+        return { to: m[1].trim(), text: m[2] ? m[2].trim() : '' };
       } },
 
-    // Messaging — resolve target through directory for channel routing
+    // "message [name] on cohabitation/commons" = Cohabitation inbox
+    { pattern: /\b(?:message|send|write|tell|notify)\b.*?\b(\w[\w\s-]*?)\s+(?:on|through|via)\s+(?:cohabitation|commons|cohabi)\b/i,
+      capability: 'commons.message',
+      argsFn: function (m) {
+        var rawName = m[1].trim();
+        var person = lookupPerson(rawName);
+        return { to: person ? person.canonical : rawName, text: '',
+                 _resolved: !!person, _channels: person ? person.channels || {} : {} };
+      } },
+
+    // "tell/message/notify [name]" without platform = use directory to pick channel
     { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b.*?\b(?:to\s+)?(\w[\w\s-]*?)(?:\s+(?:saying|that|about|requesting|asking)\s+(.+))?$/i,
       capability: 'commons.message',
       argsFn: function (m) {
@@ -1880,32 +1880,15 @@
         var text = m[2] ? m[2].trim() : '';
         var person = lookupPerson(rawName);
         if (person) {
-          // Route to SMS if person only has SMS channel
-          if (person.channels && person.channels.sms && !person.channels.message && !person.channels.commons) {
-            return {
-              _reroute: 'sms.compose',
-              to: person.canonical,
-              text: text
-            };
+          // Channel auto-routing: SMS-only contacts go to sms.compose
+          if (person.channels && person.channels.sms &&
+              !person.channels.message && !person.channels.commons) {
+            return { _reroute: 'sms.compose', to: person.canonical, text: text };
           }
-          return {
-            to: person.canonical,
-            text: text,
-            _resolved: true,
-            _channels: person.channels || {}
-          };
+          return { to: person.canonical, text: text,
+                   _resolved: true, _channels: person.channels || {} };
         }
         return { to: rawName, text: text, _resolved: false };
-      } },
-    { pattern: /\bmessage\b\s+(\w[\w\s-]*?)(?:\s|$)/i,
-      capability: 'commons.message',
-      argsFn: function (m) {
-        var rawName = m[1].trim();
-        var person = lookupPerson(rawName);
-        if (person) {
-          return { to: person.canonical, text: '', _resolved: true, _channels: person.channels || {} };
-        }
-        return { to: rawName, text: '', _resolved: false };
       } },
 
     // Device stats
@@ -2399,7 +2382,36 @@
     resolve: resolveReferences,
     lookupPerson: lookupPerson,
     lookupApp: lookupApp,
-    getDirectory: function () { return _directory; }
+    getDirectory: function () { return _directory; },
+
+    // Confirm and remember a spoken-name → contact association
+    confirmContact: function (spokenName, contactName, number) {
+      try {
+        localStorage.setItem('sms_assoc_' + spokenName.toLowerCase(),
+          JSON.stringify({ contactName: contactName, number: number, confirmed: Date.now() }));
+      } catch (e) {}
+    },
+
+    // List all remembered SMS associations
+    listAssociations: function () {
+      var assocs = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (key.startsWith('sms_assoc_')) {
+            var val = JSON.parse(localStorage.getItem(key));
+            val.spokenName = key.replace('sms_assoc_', '');
+            assocs.push(val);
+          }
+        }
+      } catch (e) {}
+      return assocs;
+    },
+
+    // Revoke a remembered association
+    revokeAssociation: function (spokenName) {
+      try { localStorage.removeItem('sms_assoc_' + spokenName.toLowerCase()); } catch (e) {}
+    }
   };
 
   // ── Objective Session Controller ────────────────────────────
