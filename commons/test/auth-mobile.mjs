@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
-let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log('# skip: playwright is not installed here (a real-browser release check; run it where Chromium is available)'); process.exit(0); }
+let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log('# skip: playwright is not installed here (a real-browser release check; run it where Chromium is available)'); process.exit(78); /* EX_CONFIG: a skip is not a pass */ }
 const root=path.resolve(import.meta.dirname,'../..');
 const out=path.resolve(process.argv[2]||'/tmp/auth-mobile-evidence');fs.mkdirSync(out,{recursive:true});
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'auth-mobile-'));

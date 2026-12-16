@@ -23,7 +23,7 @@ async function findChrome() {
 const executablePath = await findChrome();
 if (!executablePath) {
   console.log('SKIP: no Chrome/Chromium executable found; set CHROME_PATH.');
-  process.exit(0);
+  process.exit(78); /* EX_CONFIG: a skip is not a pass */
 }
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
