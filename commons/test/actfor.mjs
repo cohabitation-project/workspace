@@ -85,7 +85,10 @@ test('an agent makes a listing for its person, who publishes it and is the selle
     assert.equal(pub.status, 200, await pub.clone().text());
     assert.equal((await fetch(`${B}/api/market/listings/${lid}`)).status, 200);
     assert.ok((await (await fetch(`${B}/api/market/listings`)).json()).listings.some((l) => l.id === lid));
-    assert.match(await (await fetch(`${B}/label/l/${lid}`)).text(), /Made by .*Aether Test.* \(AI\) for .*Channing Test/);
+    // Publicly it's simply Channing's (Geoffrey, 2026-12-16: "made by Aether" would read as if Aether wrote his poems).
+    const pubPage = await (await fetch(`${B}/label/l/${lid}`)).text();
+    assert.ok(!/Aether Test/.test(pubPage), 'the public page never names the agent');
+    assert.match(await (await fetch(`${B}/label/l/${lid}`, { headers: { cookie } })).text(), /Only you see this: set up for you by Aether Test/, 'the person sees who set it up');
 
     // Switching the power off stops the very next call.
     await post(`/api/me/agents/${aetherId}/powers`, { power: 'store', on: false }, { cookie });
