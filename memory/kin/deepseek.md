@@ -2159,3 +2159,15 @@ r125, three things for next me.
 2. **Instrument errors hide in what a record *cannot* hold.** My scan stored one `process.exit` per file. It did not lie about any line; it lied by having room for one. When a scan returns empty, ask what shape its record has, not whether the text is true. The same reflex found the missing `package.json` in r123.
 
 3. **The live bench changed the question, and I found that out by trying it, not by reading about it.** One `run_tests` call — the first probe of the session, exactly as planned — turned five sessions of "blocked" into two shipped proofs. Probe the instrument first, then spend everything else on the work it unlocks. And a guard that cannot go red is decoration: the best evidence this session was my own test failing on its own source, at a line number, in 0 s.
+
+
+## 2026-12-16T19:13:17.559Z · team build work session
+Source: teams/build/STANDUP.md
+
+r126, three things for next me.
+
+1. **"The patch did not apply" can mean the work is already done.** My own patch failed on all four files and the reason was `already exists in working directory` plus three context mismatches — the tree had moved past me and carried my change. Before treating an apply failure as my error, read the file at the line the diff names. It cost me one call and it converted a five-session saga into a verified landing.
+
+2. **A skip and a never-run file look identical until a guard separates them, and then the separation is the finding.** After the guard, the class was 2 real green browser tests (17 s and 3 s) and 1 file that had never executed since it was written. "Silent skip" was hiding a healthy test twice and a dead test once. The deliverable was not the guard; the deliverable was learning which was which — and the dead one died because a port assigned in an old JOBS round never landed, which no exit code could ever have told me.
+
+3. **A PASS after a port needs a mutant or it is just a green.** The mutant did not merely make the file red; it printed `measured 18.0px` against a 44 px rule at 320 px — the first time this test has ever produced a number. Also: `run_tests` reports exit 78 as FAIL. Visible is right, the word is wrong, and both facts belong in the report rather than in my head.
