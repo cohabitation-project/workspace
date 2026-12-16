@@ -1543,27 +1543,75 @@
     },
 
     'commons.message': {
-      description: 'Send a message to a Commons participant via the inbox API',
+      description: 'Send a message to a Commons participant',
       args: {
         to: { type: 'string', required: true },
-        text: { type: 'string', required: true }
+        text: { type: 'string', required: false }
       },
       authorization: 'authenticated',
       execute: async function (args) {
-        // This capability opens the messaging UI with the recipient pre-filled.
-        // The actual send goes through Custom Tabs → cohabi.org/cobox
-        // where the user's session cookie handles authentication.
-        // We do NOT send messages directly from the launcher — that would
-        // require storing a bearer token, which is a security blocker.
-        var url = 'https://cohabi.org/cobox?to=' + encodeURIComponent(args.to) +
-                  '&text=' + encodeURIComponent(args.text);
-        openExternal(url);
+        // Resolve the recipient through the directory
+        var person = lookupPerson(args.to);
+        var channels = args._channels || (person ? person.channels : null);
+
+        if (!channels) {
+          return {
+            success: false,
+            error: 'Unknown recipient: ' + args.to + '. Not found in directory.',
+            to: args.to
+          };
+        }
+
+        // Route through the appropriate channel
+        if (channels.message && channels.message.api) {
+          // Has a direct messaging API path — use Custom Tabs with session cookie
+          // The user's authenticated browser session handles authorization
+          var url = 'https://cohabi.org/cobox?to=' + encodeURIComponent(args.to);
+          if (args.text) url += '&text=' + encodeURIComponent(args.text);
+          openExternal(url);
+          return {
+            success: true,
+            action: 'compose_opened',
+            to: person ? person.canonical : args.to,
+            channel: 'commons_inbox',
+            verified: 'dispatch',
+            note: 'Message compose opened. User confirms send.'
+          };
+        } else if (channels.commons && channels.commons.room) {
+          // Has a Commons room — open the room in Custom Tabs
+          var roomUrl = 'https://cohabi.org/r/' + channels.commons.room;
+          openExternal(roomUrl);
+          return {
+            success: true,
+            action: 'room_opened',
+            to: person ? person.canonical : args.to,
+            channel: 'commons_room',
+            room: channels.commons.room,
+            verified: 'dispatch',
+            note: 'Room opened. Post your message there.'
+          };
+        } else if (channels.local && channels.local.bridge) {
+          // Local bridge (Ambassador) — route through the bridge
+          return {
+            success: false,
+            error: 'Direct messaging to ' + args.to + ' requires the Ambassador bridge. Use the chat interface.',
+            to: args.to,
+            channel: 'local_bridge'
+          };
+        } else if (channels.sms) {
+          // SMS — open the SMS compose intent
+          return {
+            success: false,
+            error: 'SMS messaging not yet implemented. Contact ' + args.to + ' manually.',
+            to: args.to,
+            channel: 'sms'
+          };
+        }
+
         return {
-          success: true,
-          action: 'opened_messenger',
-          to: args.to,
-          verified: 'dispatch',
-          note: 'Message compose opened in browser. User confirms send.'
+          success: false,
+          error: 'No messaging channel available for ' + args.to,
+          to: args.to
         };
       }
     },
@@ -1724,15 +1772,34 @@
     { pattern: /\bgoogle\b\s+(.+)/i,
       capability: 'search.execute', argsFn: function (m) { return { query: m[1].trim(), scope: 'www' }; } },
 
-    // Messaging
-    { pattern: /\b(?:send|write|message)\b.*\bto\b\s+(\S+)\b(?:\s+(?:saying|that)\s+(.+))?/i,
+    // Messaging — resolve target through directory for channel routing
+    { pattern: /\b(?:send|write|message|tell|ask|notify|inform)\b.*?\b(?:to|)\s+(\w[\w\s-]*?)(?:\s+(?:saying|that|to|about|requesting|asking)\s+(.+))?$/i,
       capability: 'commons.message',
       argsFn: function (m) {
-        return { to: m[1].trim(), text: m[2] ? m[2].trim() : '' };
+        var rawName = m[1].trim();
+        var text = m[2] ? m[2].trim() : '';
+        // Resolve through directory
+        var person = lookupPerson(rawName);
+        if (person) {
+          return {
+            to: person.canonical,
+            text: text,
+            _resolved: true,
+            _channels: person.channels || {}
+          };
+        }
+        return { to: rawName, text: text, _resolved: false };
       } },
-    { pattern: /\bmessage\b\s+(\S+)/i,
+    { pattern: /\bmessage\b\s+(\w[\w\s-]*?)(?:\s|$)/i,
       capability: 'commons.message',
-      argsFn: function (m) { return { to: m[1].trim(), text: '' }; } },
+      argsFn: function (m) {
+        var rawName = m[1].trim();
+        var person = lookupPerson(rawName);
+        if (person) {
+          return { to: person.canonical, text: '', _resolved: true, _channels: person.channels || {} };
+        }
+        return { to: rawName, text: '', _resolved: false };
+      } },
 
     // Device stats
     { pattern: /\b(?:battery|storage|ram|memory|cpu)\b.*\b(?:status|level|how much|check)\b/i,
@@ -2130,42 +2197,60 @@
     _aliasIndex.sort(function (a, b) { return b.alias.length - a.alias.length; });
   }
 
-  // Resolve references in text. Returns { resolved, original, references }
+  // Context-aware reference resolution. Does NOT do global word replacement.
+  // Instead, identifies references in context and returns annotations.
+  // The original text is preserved; resolution metadata guides the parser.
   function resolveReferences(text) {
     if (!_aliasIndex.length || !text) return { resolved: text, original: text, references: [] };
 
-    var resolved = text;
-    var lower = text.toLowerCase();
     var references = [];
+    var lower = text.toLowerCase();
 
     _aliasIndex.forEach(function (entry) {
       var idx = lower.indexOf(entry.alias);
       while (idx >= 0) {
-        // Check word boundaries (don't match partial words)
         var before = idx === 0 || /[\s,.:;!?]/.test(lower[idx - 1]);
         var after = idx + entry.alias.length >= lower.length ||
                     /[\s,.:;!?]/.test(lower[idx + entry.alias.length]);
-        if (before && after && entry.alias !== entry.canonical.toLowerCase()) {
-          // Replace in resolved text, preserving case of canonical
-          var original = resolved.substring(idx, idx + entry.alias.length);
-          resolved = resolved.substring(0, idx) + entry.canonical +
-                     resolved.substring(idx + entry.alias.length);
-          lower = resolved.toLowerCase();
+        if (before && after) {
           references.push({
-            original: original,
+            original: text.substring(idx, idx + entry.alias.length),
             canonical: entry.canonical,
             category: entry.category,
+            position: idx,
             entry: entry.entry
           });
         }
-        idx = lower.indexOf(entry.alias, idx + entry.canonical.length);
+        idx = lower.indexOf(entry.alias, idx + entry.alias.length);
       }
     });
+
+    // Deduplicate: keep longest match at each position
+    references.sort(function (a, b) { return a.position - b.position || b.original.length - a.original.length; });
+    var deduped = [];
+    var lastEnd = -1;
+    references.forEach(function (ref) {
+      if (ref.position >= lastEnd) {
+        deduped.push(ref);
+        lastEnd = ref.position + ref.original.length;
+      }
+    });
+
+    // Build resolved text by applying canonical names
+    var resolved = text;
+    // Apply replacements in reverse order to preserve positions
+    for (var i = deduped.length - 1; i >= 0; i--) {
+      var ref = deduped[i];
+      if (ref.original.toLowerCase() !== ref.canonical.toLowerCase()) {
+        resolved = resolved.substring(0, ref.position) + ref.canonical +
+                   resolved.substring(ref.position + ref.original.length);
+      }
+    }
 
     return {
       resolved: resolved,
       original: text,
-      references: references
+      references: deduped
     };
   }
 
