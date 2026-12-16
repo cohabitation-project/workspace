@@ -5,6 +5,9 @@
     <!-- Internet for future network features (normal permission, no user prompt) -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Microphone for voice commands (SpeechRecognizer requires this) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!--
         Declare which packages we need to query on Android 11+.
         This replaces QUERY_ALL_PACKAGES with a targeted declaration:

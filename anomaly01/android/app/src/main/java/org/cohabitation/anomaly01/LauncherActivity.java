@@ -408,6 +408,22 @@ public class LauncherActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_RECORD_AUDIO) {
+            if (grantResults.length > 0 &&
+                    grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                // Permission granted — start the voice session
+                startVoiceSession();
+            } else {
+                Toast.makeText(this, "Microphone permission required for voice commands",
+                        Toast.LENGTH_SHORT).show();
+                notifyVoiceState("unavailable", "Microphone permission denied");
+            }
+        }
+    }
+
+    @Override
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
@@ -464,11 +480,22 @@ public class LauncherActivity extends Activity {
      * Each utterance is routed through handleInput() — same path as typed input.
      * Called from JS via: callNativeIfAvailable('startVoiceSession', {})
      */
+    private static final int PERMISSION_REQUEST_RECORD_AUDIO = 100;
+
     void startVoiceSession() {
         if (voiceSessionActive) return;
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, "Speech recognition not available", Toast.LENGTH_SHORT).show();
             notifyVoiceState("unavailable", "Speech recognition not available on this device");
+            return;
+        }
+
+        // Check and request RECORD_AUDIO permission
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{android.Manifest.permission.RECORD_AUDIO},
+                    PERMISSION_REQUEST_RECORD_AUDIO);
             return;
         }
 
@@ -487,18 +514,22 @@ public class LauncherActivity extends Activity {
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
             speechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle params) {
+                    android.util.Log.d("Anomaly01-Voice", "onReadyForSpeech");
                     notifyVoiceState("listening", null);
                 }
                 @Override public void onBeginningOfSpeech() {
+                    android.util.Log.d("Anomaly01-Voice", "onBeginningOfSpeech");
                     notifyVoiceState("hearing", null);
                 }
                 @Override public void onRmsChanged(float rmsdB) {}
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() {
+                    android.util.Log.d("Anomaly01-Voice", "onEndOfSpeech");
                     notifyVoiceState("processing", null);
                 }
                 @Override
                 public void onError(int error) {
+                    android.util.Log.d("Anomaly01-Voice", "onError code=" + error);
                     isListening = false;
                     if (error == SpeechRecognizer.ERROR_NO_MATCH ||
                         error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
@@ -514,6 +545,8 @@ public class LauncherActivity extends Activity {
                     isListening = false;
                     java.util.ArrayList<String> matches = results.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION);
+                    android.util.Log.d("Anomaly01-Voice",
+                            "onResults count=" + (matches != null ? matches.size() : 0));
                     if (matches != null && !matches.isEmpty()) {
                         deliverToTranscript(matches.get(0));
                     } else {
@@ -525,6 +558,8 @@ public class LauncherActivity extends Activity {
                     java.util.ArrayList<String> partial = partialResults.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION);
                     if (partial != null && !partial.isEmpty()) {
+                        android.util.Log.d("Anomaly01-Voice",
+                                "onPartialResults len=" + partial.get(0).length());
                         notifyVoicePartial(partial.get(0));
                     }
                 }
