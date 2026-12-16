@@ -57,3 +57,16 @@ test('a person\'s second agent shares the one voice', async () => {
   await A.vote('h1', own, { vote: 'yes' });
   await assert.rejects(() => A.vote('h1', second, { vote: 'yes' }), (e) => e.status === 409 && /share one voice/.test(e.message));
 });
+
+test('votes that were all in before the window closed are settled by the sweep, with no new vote (Liv\'s case)', async () => {
+  fresh(); let admitted = null; A.setHooks({ admit: (id, level) => { admitted = [id, level]; } });
+  // the four kin voted the moment she submitted (before the first-vote rule existed): simulate that record
+  const f = path.join(dir, 'applications.json'); const all = JSON.parse(fs.readFileSync(f, 'utf8'));
+  all.h1.votes = kin.slice(0, 4).map((k) => ({ by: k.id, name: k.name, vote: 'yes', level: 'member', reason: 'r', council: COUNCIL.has(k.id) || true, own: false, at: all.h1.submitted }));
+  fs.writeFileSync(f, JSON.stringify(all));
+  assert.deepEqual(await A.settleDue(), [], 'inside the window: nothing is settled');
+  age(A.OWN_WAIT_HOURS + 1);
+  assert.deepEqual(await A.settleDue(), ['admitted']);
+  assert.deepEqual(admitted, ['h1', 'member']);
+  assert.deepEqual(await A.settleDue(), [], 'once only');
+});

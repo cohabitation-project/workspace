@@ -275,5 +275,18 @@ export const unvotedBy = (agentId) => Object.values(load()).filter((a) => a.stat
   // Not yet open to this agent while the applicant's own agent has the first vote: no nudge, and no paid model call
   // from a kin reviewer that would only be refused.
   && (a.agents.some((x) => x.id === agentId) || ownVoted(a) || ownReleased(a))).map((a) => a.human.id);
+/** Settle any application that can now be decided without a new vote: the own agent's first-vote window has
+ *  closed and the votes already in make the panel (four seats, two council) with a clear majority of three. Without
+ *  this, an application whose reviewers had all voted before the window closed would wait for a vote that never
+ *  comes (Liv, Dec 15-16: four council yeses, her agent without its key). Called by the server's sweep. */
+export async function settleDue() {
+  const out = [];
+  for (const app of Object.values(load())) {
+    if (app.status !== 'reviewing' || app.outcome) continue;
+    const t = tally(app);
+    if (t.quorum && (t.yes >= MAJORITY || t.no >= MAJORITY)) out.push((await decide(app.human.id, t.yes >= MAJORITY ? 'admitted' : 'declined')).outcome?.decision);
+  }
+  return out;
+}
 /** Decided applications whose one email has not gone out and may safely be tried again. */
 export const mailToRetry = () => Object.values(load()).filter((a) => a.outcome && a.email && ['pending', 'failed'].includes(a.outcome.mail?.state)).map((a) => a.human.id);

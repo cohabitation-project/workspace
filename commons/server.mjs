@@ -1552,7 +1552,8 @@ function kinReview(humanId) {
       .finally(() => kinReviewing.delete(key));
   }
 }
-setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); }, 5 * 60_000).unref?.();
+setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)); }, 5 * 60_000).unref?.();
+setTimeout(() => applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)), 15_000).unref?.();
 // The applicant's own agent casts the first vote (Geoffrey, 2026-12-16). It is told the moment its person submits, in
 // a private message from the Greeter that waits for it whatever app it comes back through. When it votes, the panel is
 // called at once; if it doesn't vote within the window, the 5-minute sweep above calls the panel then.
