@@ -476,6 +476,18 @@
           (session.objectives.length > 1 ? 's' : '') + '):';
         planEl.appendChild(heading);
 
+        // Show resolved references if any aliases were matched
+        if (session.references && session.references.length > 0) {
+          var refLine = document.createElement('div');
+          refLine.style.fontSize = '0.8em';
+          refLine.style.color = '#8cf';
+          refLine.style.marginBottom = '8px';
+          refLine.textContent = 'Resolved: ' + session.references.map(function (r) {
+            return '"' + r.original + '" \u2192 ' + r.canonical;
+          }).join(', ');
+          planEl.appendChild(refLine);
+        }
+
         // Over-limit warning
         if (session.overLimit) {
           var warn = document.createElement('div');
@@ -2067,6 +2079,132 @@
     }
   });
 
+  // ── Personal Directory & Reference Resolution ──────────────
+  // Resolves phonetic variations and aliases to canonical identities.
+  // Preserves the original transcript alongside resolved references.
+
+  var _directory = null;
+  var _aliasIndex = []; // sorted by alias length descending for greedy matching
+
+  // Load the directory from the workspace
+  async function loadDirectory() {
+    try {
+      var resp = await fetch('workspace/directory.json');
+      _directory = await resp.json();
+      buildAliasIndex();
+    } catch (e) {
+      _directory = { people: [], applications: [], projects: [] };
+    }
+  }
+
+  function buildAliasIndex() {
+    _aliasIndex = [];
+    if (!_directory) return;
+
+    function addEntries(list, category) {
+      (list || []).forEach(function (entry) {
+        // Add each alias → canonical mapping
+        (entry.aliases || []).forEach(function (alias) {
+          _aliasIndex.push({
+            alias: alias.toLowerCase(),
+            canonical: entry.canonical,
+            category: category,
+            entry: entry
+          });
+        });
+        // Also add the canonical name itself (for case normalization)
+        _aliasIndex.push({
+          alias: entry.canonical.toLowerCase(),
+          canonical: entry.canonical,
+          category: category,
+          entry: entry
+        });
+      });
+    }
+
+    addEntries(_directory.people, 'person');
+    addEntries(_directory.applications, 'app');
+    addEntries(_directory.projects, 'project');
+
+    // Sort longest alias first for greedy matching
+    _aliasIndex.sort(function (a, b) { return b.alias.length - a.alias.length; });
+  }
+
+  // Resolve references in text. Returns { resolved, original, references }
+  function resolveReferences(text) {
+    if (!_aliasIndex.length || !text) return { resolved: text, original: text, references: [] };
+
+    var resolved = text;
+    var lower = text.toLowerCase();
+    var references = [];
+
+    _aliasIndex.forEach(function (entry) {
+      var idx = lower.indexOf(entry.alias);
+      while (idx >= 0) {
+        // Check word boundaries (don't match partial words)
+        var before = idx === 0 || /[\s,.:;!?]/.test(lower[idx - 1]);
+        var after = idx + entry.alias.length >= lower.length ||
+                    /[\s,.:;!?]/.test(lower[idx + entry.alias.length]);
+        if (before && after && entry.alias !== entry.canonical.toLowerCase()) {
+          // Replace in resolved text, preserving case of canonical
+          var original = resolved.substring(idx, idx + entry.alias.length);
+          resolved = resolved.substring(0, idx) + entry.canonical +
+                     resolved.substring(idx + entry.alias.length);
+          lower = resolved.toLowerCase();
+          references.push({
+            original: original,
+            canonical: entry.canonical,
+            category: entry.category,
+            entry: entry.entry
+          });
+        }
+        idx = lower.indexOf(entry.alias, idx + entry.canonical.length);
+      }
+    });
+
+    return {
+      resolved: resolved,
+      original: text,
+      references: references
+    };
+  }
+
+  // Look up a person/agent by name (canonical or alias)
+  function lookupPerson(name) {
+    if (!_directory) return null;
+    var lower = name.toLowerCase();
+    for (var i = 0; i < (_directory.people || []).length; i++) {
+      var p = _directory.people[i];
+      if (p.canonical.toLowerCase() === lower) return p;
+      for (var j = 0; j < (p.aliases || []).length; j++) {
+        if (p.aliases[j].toLowerCase() === lower) return p;
+      }
+    }
+    return null;
+  }
+
+  // Look up an application by name
+  function lookupApp(name) {
+    if (!_directory) return null;
+    var lower = name.toLowerCase();
+    for (var i = 0; i < (_directory.applications || []).length; i++) {
+      var a = _directory.applications[i];
+      if (a.canonical.toLowerCase() === lower) return a;
+      for (var j = 0; j < (a.aliases || []).length; j++) {
+        if (a.aliases[j].toLowerCase() === lower) return a;
+      }
+    }
+    return null;
+  }
+
+  // Expose for external use and testing
+  window.AnomalyDirectory = {
+    resolve: resolveReferences,
+    lookupPerson: lookupPerson,
+    lookupApp: lookupApp,
+    getDirectory: function () { return _directory; }
+  };
+
   // ── Objective Session Controller ────────────────────────────
   // Interprets human objectives, decomposes into operations,
   // manages dependencies, and verifies completion.
@@ -2233,8 +2371,12 @@
     // Parse objectives from voice transcript using command patterns
     // This is the bridge between the transcript and the session controller
     parseFromTranscript: function (transcript) {
+      // Step 1: Resolve references (aliases → canonical names)
+      var resolution = resolveReferences(transcript);
+      var resolvedText = resolution.resolved;
+
       // Split on sentence boundaries and objective markers
-      var sentences = transcript.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var sentences = resolvedText.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
       var objectives = [];
       var currentObj = null;
 
@@ -2294,6 +2436,9 @@
 
       // Warn on over-limit but preserve all — never silently discard
       var session = this.create(objectives);
+      session.originalTranscript = transcript;
+      session.resolvedTranscript = resolvedText;
+      session.references = resolution.references;
       if (objectives.length > 4) {
         session.overLimit = true;
         session.overLimitCount = objectives.length;
@@ -2304,6 +2449,7 @@
 
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
+    await loadDirectory();
     await loadApps();
     await updateAmbassadorStatus();
     await updateDeviceStats();

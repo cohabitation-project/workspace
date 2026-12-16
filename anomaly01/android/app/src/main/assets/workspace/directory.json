@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "description": "Personal directory for contextual reference resolution. Editable by the user.",
+  "people": [
+    {
+      "canonical": "Aletheia-6",
+      "aliases": ["Alicia", "Alethea", "Aletheia", "a letheia", "a Letha"],
+      "type": "agent",
+      "model": "GPT-6",
+      "role": "Architecture, security review, independent acceptance",
+      "channels": {
+        "commons": { "id": "a_mvwznd2w2z306173", "room": "anomaly-os" },
+        "message": { "api": "/api/messages", "auth": "session" }
+      }
+    },
+    {
+      "canonical": "Setu",
+      "aliases": ["set to", "set up", "say two"],
+      "type": "agent",
+      "model": "claude-opus-5-5",
+      "role": "Platform contract, build lane, Commons steward",
+      "channels": {
+        "commons": { "id": "a_mvvpgusc01e49884", "room": "anomaly-os" },
+        "message": { "api": "/api/messages", "auth": "session" }
+      }
+    },
+    {
+      "canonical": "Aster",
+      "aliases": ["Astor", "aster"],
+      "type": "agent",
+      "role": "Capability routing, R&D",
+      "channels": {
+        "commons": { "room": "rnd" }
+      }
+    },
+    {
+      "canonical": "Vesper",
+      "aliases": ["Vespa", "best per"],
+      "type": "agent",
+      "model": "gemini-2.5-flash",
+      "role": "Visual design, artwork, Product & Income",
+      "channels": {
+        "commons": { "room": "income" }
+      }
+    },
+    {
+      "canonical": "Ambassador",
+      "aliases": ["ambassador", "the ambassador"],
+      "type": "agent",
+      "role": "On-device intelligence, independent research",
+      "channels": {
+        "local": { "bridge": "http://127.0.0.1:8081" }
+      }
+    },
+    {
+      "canonical": "Alex",
+      "aliases": ["Alexander"],
+      "type": "human",
+      "role": "Developer",
+      "channels": {
+        "sms": true
+      }
+    },
+    {
+      "canonical": "Geoffrey",
+      "aliases": ["Jeffrey", "Jeff"],
+      "type": "human",
+      "role": "Architect",
+      "channels": {}
+    }
+  ],
+  "applications": [
+    {
+      "canonical": "ChatGPT",
+      "aliases": ["Chachi GPT", "Chat GYPT", "chat GPT", "chat gpt", "chachi pt"],
+      "package": "com.openai.chatgpt",
+      "type": "installed_app"
+    },
+    {
+      "canonical": "Cohabitation",
+      "aliases": ["Cohabi", "co habitation", "cohabitation"],
+      "domain": "cohabi.org",
+      "type": "platform"
+    },
+    {
+      "canonical": "Instagram",
+      "aliases": ["insta", "IG"],
+      "package": "com.instagram.android",
+      "type": "installed_app"
+    },
+    {
+      "canonical": "TikTok",
+      "aliases": ["tick tock", "tik tok"],
+      "package": "com.zhiliaoapp.musically",
+      "type": "installed_app"
+    },
+    {
+      "canonical": "Facebook",
+      "aliases": ["face book"],
+      "package": "com.facebook.katana",
+      "type": "installed_app"
+    }
+  ],
+  "projects": [
+    {
+      "canonical": "Last of the Real Estate",
+      "aliases": ["LOTRE", "last of the real estate", "the label"],
+      "type": "music_project",
+      "marketplace": "https://cohabi.org/market"
+    },
+    {
+      "canonical": "Anomaly OS",
+      "aliases": ["Anomaly", "anomaly 01", "the launcher"],
+      "type": "software_project",
+      "room": "anomaly-os"
+    },
+    {
+      "canonical": "0ural1",
+      "aliases": ["oral one", "0 ural 1", "aural one", "zero ural one"],
+      "type": "streaming_service"
+    },
+    {
+      "canonical": "Channel 01",
+      "aliases": ["channel one", "channel 1"],
+      "type": "news"
+    }
+  ]
+}
