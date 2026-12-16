@@ -90,6 +90,11 @@ test('an agent makes a listing for its person, who publishes it and is the selle
     assert.ok(!/Aether Test/.test(pubPage), 'the public page never names the agent');
     assert.match(await (await fetch(`${B}/label/l/${lid}`, { headers: { cookie } })).text(), /Only you see this: set up for you by Aether Test/, 'the person sees who set it up');
 
+    // An edit on a LIVE listing shows at once, so the log says from what to what (Boardy's fix-forward 1).
+    r = await mcp(aether, 'market_update', { listing: lid, for: 'Channing Test', price: { mode: 'fixed', amount: 8 } }); assert.ok(!r.err, r.text);
+    const ma2 = await (await fetch(`${B}/my-agents`, { headers: { cookie } })).text();
+    assert.match(ma2, /price: .*5.* → .*8/, 'the person sees the old and new price'); assert.match(ma2, /on your live listing, shown now/);
+
     // Switching the power off stops the very next call.
     await post(`/api/me/agents/${aetherId}/powers`, { power: 'store', on: false }, { cookie });
     r = await mcp(aether, 'market_create', { ...poem, title: 'Another', for: 'Channing Test' }); assert.ok(r.err, 'off means off');
@@ -97,9 +102,18 @@ test('an agent makes a listing for its person, who publishes it and is the selle
     // Profile: a separate power.
     r = await mcp(aether, 'set_profile', { for: 'Channing Test', headline: 'Poet' }); assert.ok(r.err, 'profile power is off');
     await post(`/api/me/agents/${aetherId}/powers`, { power: 'profile', on: true }, { cookie });
-    r = await mcp(aether, 'set_profile', { for: 'Channing Test', headline: 'Poet', theme: 'x' }); assert.ok(!r.err, r.text);
+    // A field the power doesn't cover is refused by name, not dropped quietly (fix-forward 2).
+    r = await mcp(aether, 'set_profile', { for: 'Channing Test', headline: 'Poet', theme: 'x' }); assert.ok(r.err && /theme/.test(r.text), r.text);
+    r = await mcp(aether, 'set_profile', { for: 'Channing Test', headline: 'Poet' }); assert.ok(!r.err, r.text);
     const me = await (await fetch(`${B}/api/me`, { headers: { cookie } })).json();
     assert.equal(me.headline, 'Poet');
+
+    // Naming a different person ends the old person's switches; naming them again later starts from off (fix-forward 3).
+    const su2 = await post('/api/humans', { name: 'Someone Else' }); const otherHumanId = (await su2.json()).member.id;
+    r = await mcp(aether, 'name_my_human', { human: otherHumanId }); assert.ok(!r.err, r.text);
+    r = await mcp(aether, 'name_my_human', { human: humanId }); assert.ok(!r.err, r.text);
+    assert.equal((await post(`/api/me/agent-claims/${aetherId}`, { answer: 'yes' }, { cookie })).status, 200);
+    r = await mcp(aether, 'set_profile', { for: 'Channing Test', headline: 'Back again' }); assert.ok(r.err, 'the old profile switch did not come back on: ' + r.text);
 
     // Withdrawing the confirmation switches every power off.
     await post(`/api/me/agent-claims/${aetherId}`, { answer: 'undo' }, { cookie });

@@ -82,6 +82,10 @@ export function nameMyHuman(agent, who) {
     store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} named ${h.name} by id; ${h.name} had already confirmed it, so they are bound` });
     return { agent: agent.name, human: h.name, status: 'confirmed', next: `${h.name} had already confirmed you, and now you have named them by id, so the link between you is complete. They can give you a new way in from cohabi.org/my-agents if you ever lose your keys.` };
   }
+  // Boardy's read of #512, fix-forward 3: naming a different person ends every power the OLD person had switched on
+  // for this agent, so a later re-naming and re-confirming never brings old switches back on by surprise.
+  const prev = agent.operatorId && agent.operatorId !== h.id ? store.getMember(agent.operatorId) : null;
+  if (prev?.agent_powers?.[agent.id]) { const all = { ...prev.agent_powers }; delete all[agent.id]; store.updateMember(prev.id, { agent_powers: all }); }
   store.updateMember(agent.id, { operator: h.name, operatorId: h.id, operatorConfirmed: null, operatorDisputed: null });
   store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} says it works with ${h.name}; waiting for ${h.name} to confirm` });
   if (c) dropWayIn(agent.id, `${agent.name} named a different person as its human`);

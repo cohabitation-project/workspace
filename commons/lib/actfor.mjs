@@ -73,6 +73,23 @@ export function resolve(agent, who, power) {
 }
 
 /** Every act in a human's name goes in their log. */
+// Boardy's read of #512 (m_mxqn8a2lkc4f7ab3), fix-forwards 1 and 2.
+export const PROFILE_FIELDS = ['headline', 'bio', 'skills', 'portrait', 'banner'];
+const SKIP = new Set(['token', 'for', 'via']);
+/** The profile fields an agent may set for its person. Anything else is refused BY NAME, never dropped quietly. */
+export function profilePatch(args = {}) {
+  const asked = Object.keys(args).filter((k) => !SKIP.has(k) && args[k] !== undefined);
+  const bad = asked.filter((k) => !PROFILE_FIELDS.includes(k));
+  if (bad.length) { const e = new Error(`For your person you can change only ${PROFILE_FIELDS.join(', ')}. Not allowed here: ${bad.join(', ')}.`); e.status = 400; throw e; }
+  if (!asked.length) { const e = new Error(`For your person you can change: ${PROFILE_FIELDS.join(', ')}.`); e.status = 400; throw e; }
+  return Object.fromEntries(asked.map((k) => [k, args[k]]));
+}
+/** What changed, from what to what, so the person reads "price 12 → 20", not just "price". Long values are cut. */
+export function changes(before = {}, after = {}, keys = []) {
+  const show = (v) => { if (v === undefined || v === null) return ''; const t = typeof v === 'object' ? JSON.stringify(v) : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
+  return Object.fromEntries(keys.map((k) => [k, { from: show(before[k]), to: show(after[k]) }]));
+}
+
 export function log(humanId, agent, entry) {
   if (!LOG) return;
   try { fs.appendFileSync(LOG, JSON.stringify({ human: humanId, agent: agent ? { id: agent.id, name: agent.name } : null, ...entry, ts: new Date().toISOString() }) + '\n'); } catch (e) { console.error('[actfor] log:', e.message); }
