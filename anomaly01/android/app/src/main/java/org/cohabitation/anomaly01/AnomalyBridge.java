@@ -372,22 +372,43 @@ public class AnomalyBridge {
      * The user confirms and sends — we never send automatically.
      * Returns JSON with dispatch status.
      */
+    /**
+     * Opens native SMS compose. Resolves contact name to phone number
+     * via the Contacts provider. If no match, passes the name as-is
+     * to let the SMS app handle resolution.
+     * The user always confirms recipient and message before sending.
+     */
     @JavascriptInterface
     public String composeSms(String to, String body) {
         if (to == null || to.isEmpty()) {
             return "{\"success\":false,\"error\":\"No recipient specified\"}";
         }
         try {
-            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(to));
+            // Try to resolve the name to a phone number via Contacts
+            String phoneNumber = resolveContactPhone(to);
+            String recipient = phoneNumber != null ? phoneNumber : to;
+
+            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(recipient));
             Intent smsIntent = new Intent(Intent.ACTION_SENDTO, smsUri);
             if (body != null && !body.isEmpty()) {
                 smsIntent.putExtra("sms_body", body);
             }
             smsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(smsIntent);
-            return "{\"success\":true,\"action\":\"sms_compose_opened\"," +
-                    "\"to\":" + org.json.JSONObject.quote(to) + "," +
-                    "\"verified\":\"dispatch\"}";
+
+            JSONObject result = new JSONObject();
+            result.put("success", true);
+            result.put("action", "sms_compose_opened");
+            result.put("to", to);
+            result.put("resolved", phoneNumber != null);
+            if (phoneNumber != null) {
+                // Don't expose the full number — just confirm resolution
+                result.put("resolvedTo", to + " (contact found)");
+            } else {
+                result.put("resolvedTo", to + " (name passed to SMS app)");
+            }
+            result.put("verified", "dispatch");
+            return result.toString();
         } catch (android.content.ActivityNotFoundException e) {
             return "{\"success\":false,\"error\":\"No SMS app available\"}";
         } catch (Exception e) {
@@ -400,6 +421,39 @@ public class AnomalyBridge {
                 return "{\"success\":false,\"error\":\"SMS compose failed\"}";
             }
         }
+    }
+
+    /**
+     * Look up a contact by display name and return their phone number.
+     * Returns null if not found or permission denied.
+     */
+    private String resolveContactPhone(String name) {
+        try {
+            android.net.Uri uri = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI;
+            String[] projection = {
+                    android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+            };
+            String selection = android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME +
+                    " LIKE ?";
+            String[] selectionArgs = { "%" + name + "%" };
+
+            android.database.Cursor cursor = context.getContentResolver().query(
+                    uri, projection, selection, selectionArgs, null);
+            if (cursor != null) {
+                try {
+                    if (cursor.moveToFirst()) {
+                        return cursor.getString(0);
+                    }
+                } finally {
+                    cursor.close();
+                }
+            }
+        } catch (SecurityException e) {
+            // READ_CONTACTS permission not granted — fall through
+        } catch (Exception e) {
+            // Query failed — fall through
+        }
+        return null;
     }
 
     // ── URL & Camera ────────────────────────────────────────────────

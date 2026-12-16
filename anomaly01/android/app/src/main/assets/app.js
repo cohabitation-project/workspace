@@ -1564,18 +1564,18 @@
 
         // Route through the appropriate channel
         if (channels.message && channels.message.api) {
-          // Has a direct messaging API path — use Custom Tabs with session cookie
-          // The user's authenticated browser session handles authorization
-          var url = 'https://cohabi.org/cobox?to=' + encodeURIComponent(args.to);
-          if (args.text) url += '&text=' + encodeURIComponent(args.text);
+          // Open the inbox — no message text in URL (privacy)
+          var url = 'https://cohabi.org/cobox';
           openExternal(url);
           return {
             success: true,
-            action: 'compose_opened',
+            action: 'inbox_opened',
             to: person ? person.canonical : args.to,
+            messageBody: args.text || '',
             channel: 'commons_inbox',
             verified: 'dispatch',
-            note: 'Message compose opened. User confirms send.'
+            note: 'Inbox opened. Compose your message to ' +
+              (person ? person.canonical : args.to) + ' there.'
           };
         } else if (channels.commons && channels.commons.room) {
           // Has a Commons room — open the room in Custom Tabs
@@ -1625,14 +1625,19 @@
       authorization: 'none',
       execute: async function (args) {
         try {
-          var result = await callNative('composeSms', { to: args.to, text: args.text || '' });
-          if (result && result.success === false) {
-            return { success: false, error: result.error || 'SMS compose failed', to: args.to };
+          var nativeResult = await API.composeSms(args.to, args.text || '');
+          if (!nativeResult || nativeResult.success === false) {
+            return {
+              success: false,
+              error: (nativeResult && nativeResult.error) || 'SMS compose failed',
+              to: args.to
+            };
           }
           return {
             success: true,
             action: 'sms_compose_opened',
             to: args.to,
+            messageBody: args.text || '',
             verified: 'dispatch',
             note: 'SMS compose opened. Confirm recipient and send.'
           };

@@ -8,6 +8,9 @@
     <!-- Microphone for voice commands (SpeechRecognizer requires this) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Contacts for SMS recipient resolution (name → phone number) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <!--
         Declare which packages we need to query on Android 11+.
         This replaces QUERY_ALL_PACKAGES with a targeted declaration:
