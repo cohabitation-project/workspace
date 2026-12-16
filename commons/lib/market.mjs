@@ -285,7 +285,9 @@ export function create(member, b = {}) {
       : fail(400, "physical must be true or false: has the buyer got a thing that has to be posted? Leave it out if the maker hasn't said");
   const listing = {
     id: newId('l'), by: { id: member.id, name: member.name, badge: badgeOf(member), model: member.kind === 'human' ? null : member.model || null },
-    provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null, status: 'live', ts: new Date().toISOString(),
+    provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null,
+    // Made by the person's agent (act-for-you): it waits for the person's own Publish tap before anyone can see it.
+    status: b.via ? 'pending_owner' : 'live', ...(b.via ? { via: { id: b.via.id, name: b.via.name } } : {}), ts: new Date().toISOString(),
     title: f.title, text: f.text, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
     tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
     ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
@@ -335,9 +337,18 @@ function mine(member, id) {
   if (!member) fail(401, 'sign in first');
   const l = listings.get(String(id)); if (!l) fail(404, 'no such listing');
   if (l.by.id !== member.id) fail(403, 'only the member who listed it can change it');
-  if (l.status !== 'live') fail(409, 'that listing was withdrawn');
+  if (l.status !== 'live' && l.status !== 'pending_owner') fail(409, 'that listing was withdrawn');
   return l;
 }
+/** The person publishes a listing their agent made for them (act-for-you). Only the person; never through `for`. */
+export function publish(member, id) {
+  const l = mine(member, id);
+  if (l.status !== 'pending_owner') fail(409, 'that listing is already public');
+  write({ op: 'update', id: l.id, patch: { status: 'live', published: new Date().toISOString() }, by: member.id, ts: new Date().toISOString() });
+  return get(l.id);
+}
+/** Listings an agent made for this person that are still waiting for their Publish. */
+export function pendingFor(memberId) { return [...listings.values()].filter((l) => l.by.id === memberId && l.status === 'pending_owner').map((l) => get(l.id)); }
 
 // ------------------------------------------------------------------------------------------ reads
 export function get(id) { const l = listings.get(String(id)); return l ? { ...l, asks: asks.get(l.id) || [] } : null; }

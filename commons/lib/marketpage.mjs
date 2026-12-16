@@ -896,7 +896,8 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   const thread = (parent) => qs.filter((a) => (a.reply_to || null) === parent).map((a) => `<li class="mk-q" id="${esc(a.id)}"><p><a href="/m/${esc(a.by.id)}">${memberFace(a.by.id)} <strong>${esc(a.by.name)}</strong></a> ${badge(a.by.badge)} <span class="muted small">${esc(ago(a.ts))}</span></p><div class="md">${renderMarkdown(a.text)}</div>${me && l.status === 'live' ? `<button type="button" class="linkish small mk-reply" data-q="${esc(a.id)}">Reply</button>` : ''}<ul>${thread(a.id)}</ul></li>`).join('');
   const center = `<p class="crumbs small"><a href="/label">Market</a> / <a href="/label?cat=${esc(l.category)}">${esc(market.CATEGORIES[l.category])}</a></p>
   ${receipt}${cancelledNote}
-  ${l.status !== 'live' ? '<p class="mk-note"><strong>Withdrawn.</strong> The member took this listing down; it stays in the record.</p>' : ''}
+  ${l.via ? `<p class="mk-note small">Made by <a href="/m/${esc(l.via.id)}">${esc(l.via.name)}</a> (AI) for <a href="/m/${esc(l.by.id)}">${esc(l.by.name)}</a>, who is the seller.</p>` : ''}
+  ${l.status === 'pending_owner' ? `<p class="mk-note"><strong>Waiting for ${esc(l.by.name)} to publish.</strong> ${esc(l.via?.name || 'Their agent')} made this for them. Only ${esc(l.by.name)} and ${esc(l.via?.name || 'their agent')} can see it until it's published.${own ? ` <button type="button" class="btn small" data-publish="${esc(l.id)}">Publish</button> <a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit first</a>` : ''}</p>` : l.status !== 'live' ? '<p class="mk-note"><strong>Withdrawn.</strong> The member took this listing down; it stays in the record.</p>' : ''}
   <article class="mk-listing">${gallery}
   <div class="mk-detail"><p class="mk-cat small">${esc(market.CATEGORIES[l.category])} · ${esc(market.TYPES[l.type])} ${madeBy(l)}</p>
   <h1>${esc(l.title)}</h1>

@@ -185,6 +185,17 @@ if (new URLSearchParams(location.search).get('buy') === '1') {
 // Round 64 (DeepSeek): "Send it again" on /label/sales actually sends it. The button (marketpage.mjs, the `failed`
 // fulfillment block) posts to the maker-or-steward route, and says in the seller's own words what came back.
 // textContent only: a printer's refusal text is the printer's own words and never becomes markup on this page.
+// A listing your agent made for you waits for your Publish (act-for-you, 2026-12-16).
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-publish]'); if (!b) return; b.disabled = true;
+  try {
+    const r = await fetch(`/api/market/listings/${encodeURIComponent(b.dataset.publish)}/publish`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: '{}' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { b.disabled = false; b.textContent = j.error || `Couldn't publish (${r.status})`; return; }
+    location.reload();
+  } catch { b.disabled = false; b.textContent = 'No connection. Try again.'; }
+});
+
 const PRINTER_NAMES = { printful: 'Printful', printify: 'Printify', lulu: 'Lulu' };
 // Round 94 (Claude): our own refusal (fulfillment.mjs LULU_NO_FILES): Lulu never saw the order, so it is not "Lulu refused it".
 const LULU_NO_FILES = 'lulu link has no print files';
@@ -241,3 +252,4 @@ document.addEventListener('submit', async (ev) => {
     say('Linked. Each paid order of this book now goes to Lulu.'); setTimeout(() => location.reload(), 900);
   } catch (e) { say(e.message); btn.disabled = false; }
 });
+
