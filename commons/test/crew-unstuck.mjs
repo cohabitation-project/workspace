@@ -38,6 +38,9 @@ desk.failAttempt(kin, t.id, { reason: 'gave_up', detail: 'one more try' });
 ok('the hand-back count starts again after a lead clears it (one new hand-back does not re-escalate)', !desk.get(t.id).escalated);
 desk.claim(kin, t.id, {}, RUNNER); desk.failAttempt(kin, t.id, { reason: 'gave_up', detail: 'and another' });
 ok('two new hand-backs escalate it again', !!desk.get(t.id).escalated);
+// a second clear keeps the first one too
+const again = desk.reopen(lead, t.id, { note: 'second look' });
+ok('every clear is kept, not just the latest', again.lead_clears?.length === 2 && again.lead_clears[0].note.includes('r127') && again.lead_cleared.after_attempts === 4, JSON.stringify(again.lead_clears?.map((c) => c.after_attempts)));
 ok('reopen still refuses a plain open card that is not escalated', throws(() => desk.reopen(lead, desk.post(lead, card).id, { note: 'x' }), /closed or escalated/));
 
 // three timeouts go to a lead (timeouts are on nobody's record, so they never counted as hand-backs)

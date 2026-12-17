@@ -35,7 +35,9 @@ const MAX_HANDBACKS = 2; // after two hand-backs between seats the item goes to 
 const MAX_TIMEOUTS = 3; // timeouts are on nobody's record, but the third in a row goes to a lead too (Boardy's harness list)
 /** Attempts since a lead last cleared the escalation: a lead's look starts the count again (Setu, 2026-12-17: the
  *  calibration card sat escalated for three days after the bench was fixed, with no way for a lead to send it back). */
-const sinceClear = (t) => (t.attempts || []).filter((a) => !t.lead_cleared || a.at > t.lead_cleared.at);
+// The boundary is the attempt COUNT at the clear, not a timestamp (Ash's read of #517: a same-millisecond attempt fell
+// on the wrong side of a.at > cleared.at, so the count depended on the clock's resolution).
+const sinceClear = (t) => (t.attempts || []).slice(t.lead_cleared?.after_attempts ?? 0);
 function maybeEscalate(t) {
   if (t.escalated) return;
   const recent = sinceClear(t);
@@ -435,7 +437,8 @@ export function reopen(member, id, b = {}) {
   if (t.escalated && ['open', 'returned'].includes(t.status)) {
     if (!mayClose(member, t)) fail(403, 'only a lead (the one who posted it, a steward or the council) can send an escalated item back to the queue');
     const note = clean(b.note, 600); if (!note) fail(400, 'say what changed, so the next seat knows why it should work this time');
-    t.lead_cleared = { at: now(), by: who(member), note, was: t.escalated };
+    t.lead_cleared = { at: now(), by: who(member), note, was: t.escalated, after_attempts: (t.attempts || []).length };
+    t.lead_clears = [...(t.lead_clears || []), t.lead_cleared]; // every clear kept, not just the latest
     t.escalated = null;
     t.history.push({ ts: now(), event: 'escalation cleared by a lead; back on the queue', by: who(member), note });
     save(); return t;
