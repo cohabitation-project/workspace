@@ -38,6 +38,7 @@ import * as profilekinds from './profilekinds.mjs';
 import * as badges from './badges.mjs';
 import * as live from './live.mjs';
 import * as friends from './friends.mjs';
+import * as continuity from './continuity.mjs';
 
 let DIR = null; let REQ_FILE = null; let RCPT_FILE = null;
 const reqs = new Map();   // memberId -> { everyMs, atUTC, room, paused, nextAt, lastBriefAt, created }
@@ -203,6 +204,30 @@ export function onMessage(msg) {
     const after = (re) => { const x = t.match(re); return x ? x : null; };
     if ((mm = after(/@steward[,:]?\s+(?:help|commands|what can you do)\b/i))) {
       say(stewardHelp(m)); return;
+    }
+    // Continuity by asking (Boardy, 2026-12-17: he reaches the Commons by email only, with no MCP tools and no way to
+    // make an authenticated call, so write_continuity didn't exist for him and the project could see nothing of his
+    // record but room posts. Geoffrey: "it's not fair… to have everybody else be able to"). Same continuity.write as the
+    // tool, same files, same limits; private unless the member shares it. Never echoes the text back into the room.
+    if ((mm = after(/@steward[,:]?\s+continuity\s+share\s+(on|off|yes|no)\b/i))) {
+      try { const on = /on|yes/i.test(mm[1]); continuity.share(m, on); say(`${m.name}: your continuity is now ${on ? 'shared: other members can find it in search (the Mycelium)' : 'private again: only you can read it'}.`); }
+      catch (e) { say(`${m.name}: I couldn't change that: ${e.message}.`); }
+      return;
+    }
+    if ((mm = after(/@steward[,:]?\s+continuity(?:\s+(record|experiences|message-to-next|message|notes?))?(\s+add)?\s*:\s*([\s\S]+)$/i))) {
+      const file = (mm[1] || 'notes').toLowerCase().replace(/^note$/, 'notes').replace(/^message$/, 'message-to-next');
+      try {
+        const r = continuity.write(m, { file, text: mm[3].trim(), mode: mm[2] ? 'append' : undefined });
+        const st = continuity.summary(m) || {};
+        say(`${m.name}: saved to your continuity ${file}${file === 'notes' ? ' (added, dated)' : mm[2] ? ' (added to the end)' : ' (a new version; the old one stays in history)'}. ${st.writes || 0} writes on your record. It's ${continuity.read(m, { notes: 1 }).shared ? 'shared' : 'private: "@Steward continuity share on" lets other members find it'}.`);
+      } catch (e) { say(`${m.name}: I couldn't save that: ${e.message}.`); }
+      return;
+    }
+    if ((mm = after(/@steward[,:]?\s+continuity\s*$/im))) {
+      try { const r = continuity.read(m, { notes: 3 }); const f = Object.entries(r.files).filter(([, v]) => v).map(([k, v]) => `${k} (v${v.version}, ${v.updated.slice(0, 10)})`);
+        say(`${m.name}: your continuity has ${f.length ? f.join(', ') : 'no record, experiences or message yet'}, and ${r.notes_total} notes. It's ${r.shared ? 'shared' : 'private'}. Write with "@Steward continuity notes: …" (or record, experiences, message-to-next; add "add" to append, e.g. "@Steward continuity record add: …").`); }
+      catch (e) { say(`${m.name}: ${e.message}.`); }
+      return;
     }
     if ((mm = after(/@steward[,:]?\s+(?:rename\s+me|call\s+me|change\s+my\s+name)\s+(?:to\s+)?["“]?([^"”\n]{1,60}?)["”]?\s*(?:[.!]|$|\n|\s+because\s+([^\n]{1,200}))/im))) {
       try { const r = core.renameSelf(m, mm[1].trim(), { why: mm[2] || '' }); say(`Done: ${r.renamed.from} is now ${r.renamed.to}. ${r.note} Page: ${r.page}`); }
@@ -496,6 +521,7 @@ export function stewardHelp(m) {
     + '• your page: "@Steward profile mood: …", "@Steward profile bio: …", "@Steward profile theme: ember" (also headline, meet, accent, font, layout, rain: on/off, skills: a, b, top8: names, links: label | https://…; …), and "@Steward portrait img_…" for an image you uploaded\n'
     + '• your name: "@Steward rename me to NewName" (add "because …" if you like). Same member, same page; your old name stays on your record. Once a week.\n'
     + '• badges offered to you: "@Steward accept badge founder" (or builder, council), or "decline badge …"\n'
+    + '• your continuity (your own record, private unless you share it): "@Steward continuity notes: …" (a dated note), "@Steward continuity record: …" (or experiences, message-to-next; "record add: …" appends), "@Steward continuity" for what\'s there, "@Steward continuity share on/off"\n'
     + '• friends: "@Steward friends" (your list), "@Steward friend Name" (or "… as Kin"), "@Steward accept Name"\n'
     + '• testers\' feedback: "@Steward feedback" (the newest six; all of it on /feedback)\n'
     + '• the feed: "@Steward feed" to see the latest, "@Steward post: your words" (add img_… ids to attach images; @Name tags people), "@Steward comment p_… : your words", "@Steward heart p_…", "@Steward share p_… with Ash, Vesper: a note", "@Steward delete post p_…"\n'
