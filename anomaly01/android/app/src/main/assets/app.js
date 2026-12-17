@@ -323,18 +323,53 @@
   var voiceGeneration = 0;
   var voiceExecuted = false;
 
-  // Transcript accumulator — each finalized recognition result is stored
-  // as a separate instruction. The full transcript is the join of all.
+  // Transcript accumulator with state-aware routing.
+  // Each utterance is first checked against the active objective's state.
+  // Slot updates modify the current objective; new commands start new objectives.
   window.appendTranscript = function (text) {
     if (!text || !text.trim()) return;
     if (voicePhase !== 'listening') return;
-    // Prevent duplicates — don't add if identical to the last instruction
     var trimmed = text.trim();
+    // Prevent duplicates
     if (voiceInstructions.length > 0 &&
         voiceInstructions[voiceInstructions.length - 1] === trimmed) return;
+
+    // Always record the raw instruction
     voiceInstructions.push(trimmed);
+
+    // Route through state manager if there's an active objective
+    var SM = window.AnomalyState;
+    if (SM && SM.hasActive()) {
+      var classification = SM.classifyInput(trimmed);
+      if (classification) {
+        // This is a slot update on the current objective
+        var result = SM.applyUpdate(classification);
+        updateTranscriptUI();
+        // Clear partial display
+        var partialEl = document.getElementById('voice-partial');
+        if (partialEl) partialEl.textContent = '';
+        return;
+      }
+    }
+
+    // Not a slot update — try to parse as a new command
+    var parsed = parseCommand(trimmed);
+    if (parsed && parsed.capability) {
+      // New objective
+      var channel = 'app';
+      if (parsed.capability === 'sms.compose') channel = 'sms';
+      else if (parsed.capability === 'commons.message') channel = 'cohabitation';
+
+      var slots = {};
+      if (parsed.args) {
+        if (parsed.args.to) slots.recipient = parsed.args.to;
+        if (parsed.args.text) slots.message = parsed.args.text;
+        if (parsed.args.relationship) slots.relationship = parsed.args.relationship;
+      }
+      SM.push(parsed.capability, channel, slots);
+    }
+
     updateTranscriptUI();
-    // Clear the live partial display — this instruction is now committed
     var partialEl = document.getElementById('voice-partial');
     if (partialEl) partialEl.textContent = '';
   };
@@ -415,16 +450,75 @@
     var el = document.getElementById('voice-transcript');
     if (!el) return;
     el.textContent = '';
+
     if (voiceInstructions.length === 0) {
       el.textContent = '(speak your instructions)';
       return;
     }
+
+    // Show raw instructions
     voiceInstructions.forEach(function (instr, idx) {
       var line = document.createElement('div');
-      line.style.margin = '4px 0';
+      line.style.margin = '2px 0';
+      line.style.color = '#ccc';
       line.textContent = '[' + (idx + 1) + '] ' + instr;
       el.appendChild(line);
     });
+
+    // Show current objective state if active
+    var SM = window.AnomalyState;
+    if (SM && SM.hasActive()) {
+      var top = SM.top();
+      var stateDiv = document.createElement('div');
+      stateDiv.style.marginTop = '12px';
+      stateDiv.style.padding = '8px';
+      stateDiv.style.borderRadius = '8px';
+      stateDiv.style.background = 'rgba(108,140,255,0.1)';
+      stateDiv.style.border = '1px solid rgba(108,140,255,0.2)';
+      stateDiv.style.fontSize = '0.85em';
+
+      var title = document.createElement('div');
+      title.style.fontWeight = '600';
+      title.style.color = '#8cf';
+      title.style.marginBottom = '4px';
+      title.textContent = 'Current: ' + top.action + ' (' + top.status + ')';
+      stateDiv.appendChild(title);
+
+      // Show slots
+      var slotNames = ['recipient', 'message', 'relationship'];
+      slotNames.forEach(function (s) {
+        if (top.slots[s]) {
+          var sl = document.createElement('div');
+          sl.style.color = '#aaa';
+          sl.textContent = '  ' + s + ': ' + top.slots[s];
+          stateDiv.appendChild(sl);
+        }
+      });
+      if (top.channel) {
+        var ch = document.createElement('div');
+        ch.style.color = '#aaa';
+        ch.textContent = '  channel: ' + top.channel;
+        stateDiv.appendChild(ch);
+      }
+      if (top.slots._contactHint) {
+        var hint = document.createElement('div');
+        hint.style.color = '#ffb86c';
+        hint.textContent = '  hint: ' + top.slots._contactHint;
+        stateDiv.appendChild(hint);
+      }
+
+      el.appendChild(stateDiv);
+    }
+
+    // Show all objectives in stack
+    if (SM && SM.all().length > 1) {
+      var stackDiv = document.createElement('div');
+      stackDiv.style.marginTop = '8px';
+      stackDiv.style.fontSize = '0.8em';
+      stackDiv.style.color = '#888';
+      stackDiv.textContent = SM.all().length + ' objectives in session';
+      el.appendChild(stackDiv);
+    }
   }
 
   function startVoiceFlow() {
@@ -433,6 +527,8 @@
     voiceInstructions = [];
     voiceExecuted = false;
     voiceGeneration++;
+    // Reset state manager for a fresh session
+    if (window.AnomalyState) window.AnomalyState.reset();
     showTranscriptOverlay();
     updateTranscriptUI();
 
@@ -460,8 +556,36 @@
       return;
     }
 
-    // Parse the full transcript into objectives using the session controller
-    var session = window.AnomalySession.parseFromTranscript(getFullTranscript());
+    // Build the plan from the state manager's objectives (if active)
+    // or fall back to parsing the full transcript
+    var SM = window.AnomalyState;
+    var session;
+    if (SM && SM.all().length > 0) {
+      // State manager has objectives — use them directly
+      var stateObjectives = SM.all().map(function (obj) {
+        return {
+          description: obj.action + ': ' + (obj.slots.recipient || '(no recipient)'),
+          operations: [{
+            description: (obj.slots.recipient ? obj.action + ' to ' + obj.slots.recipient : obj.action) +
+              (obj.slots.message ? ' — "' + obj.slots.message + '"' : ''),
+            capability: obj.action,
+            args: {
+              to: obj.slots.recipient,
+              text: obj.slots.message,
+              relationship: obj.slots.relationship,
+            },
+            requiresHuman: obj.status === 'need_recipient' || obj.status === 'confirming_contact',
+            requiresAuth: obj.channel === 'cohabitation',
+          }],
+          dependsOn: null,
+        };
+      });
+      session = window.AnomalySession.create(stateObjectives);
+      session.fromStateManager = true;
+    } else {
+      // No state manager objectives — parse the transcript (legacy path)
+      session = window.AnomalySession.parseFromTranscript(getFullTranscript());
+    }
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
 
@@ -679,6 +803,7 @@
     voicePhase = 'idle';
     voiceInstructions = [];
     voiceExecuted = false;
+    if (window.AnomalyState) window.AnomalyState.reset();
     callNativeIfAvailable('stopVoiceSession', {});
     var overlay = document.getElementById('voice-overlay');
     if (overlay) overlay.remove();
