@@ -109,13 +109,18 @@ export function runTests({ files, patch = null, root = DEFAULT_ROOT, timeoutS = 
   const list = (Array.isArray(files) ? files : String(files || '').split(/[\s,]+/)).filter(Boolean).map(safeTestPath);
   if (!list.length) throw new Error('name at least one test file');
   if (list.length > 6) throw new Error('six test files at most per call');
+  // Every run names itself (the Desk's evidence rule asks for head SHA, run id and test_cmd, and run_tests gave none:
+  // the calibration card t_304b815a2e could not be met from the output alone, Dec 14).
+  const run_id = 'bench-' + new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 7);
+  let head = null; try { head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { /* no git here */ }
+  const ids = { run_id, head, test_cmd: list };
   const bench = prepare({ root, patch });
   try {
-    if (bench.applied === false) return { applied: false, verdict: 'could_not_run', evidence: 'the patch did not apply', error: `the patch did not apply: ${bench.applyError}`, results: [], all_pass: false };
+    if (bench.applied === false) return { ...ids, applied: false, verdict: 'could_not_run', evidence: 'the patch did not apply', error: `the patch did not apply: ${bench.applyError}`, results: [], all_pass: false };
     const budget = Math.max(30, Math.min(600, timeoutS)); const each = Math.max(20, Math.floor(budget / list.length));
     const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each) : { file: f, exit: 'missing', outcome: 'could_not_run', evidence: 'no such file in the copy (after the patch, if any)', pass: false, ms: 0, tail: '' });
     const verdict = verdictOf(results);
-    return { applied: bench.applied, skipped_large_files: bench.skipped, results, verdict, all_pass: verdict === 'passed' };
+    return { ...ids, applied: bench.applied, skipped_large_files: bench.skipped, results, verdict, all_pass: verdict === 'passed' };
   } finally { cleanup(bench.dir); }
 }
 
@@ -136,10 +141,11 @@ export function cleanup(dir) {
 /** One line per file, for a session's context. */
 export function summarize(r) {
   const LABEL = { passed: 'PASS', failed: 'FAIL', timeout: 'TIMEOUT', could_not_run: 'COULD NOT RUN' };
-  if (r.applied === false) return `COULD NOT RUN: ${r.error}\nVerdict: could_not_run (nothing was tested; this says nothing about your change)`;
+  const id = r.run_id ? `Run ${r.run_id} · head ${r.head || 'unknown'} · test_cmd: ${(r.test_cmd || []).join(' ')}\n` : '';
+  if (r.applied === false) return `${id}COULD NOT RUN: ${r.error}\nVerdict: could_not_run (nothing was tested; this says nothing about your change)`;
   const lines = r.results.map((x) => `${LABEL[x.outcome] || x.outcome} ${x.file} (${x.evidence}, ${Math.round(x.ms / 1000)} s)${x.pass ? '' : '\n' + x.tail}`);
   const note = r.verdict === 'could_not_run' ? ' (the bench could not run everything; this is not a verdict on your change: say so in your hand-in)' : r.verdict === 'timeout' ? ' (a time limit, not a verdict on your change)' : '';
-  return lines.join('\n') + `\nVerdict: ${r.verdict}${note}` + (r.applied ? '\n(with your patch applied to a fresh copy)' : '');
+  return id + lines.join('\n') + `\nVerdict: ${r.verdict}${note}` + (r.applied ? '\n(with your patch applied to a fresh copy)' : '');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
