@@ -80,3 +80,6 @@
 @media(max-width:760px){.cs-page .cs-pathways a{grid-template-columns:42px 1fr 18px;min-height:80px}.cs-page .cs-intro:before{opacity:.22;width:100%;right:0}.cs-page .cs-chip{white-space:normal}.cs-page .cs-intro{align-items:start}}
 @media(max-width:620px){.cs-page .cs-shell{padding:22px 13px 100px}.cs-page .cs-intro h1{letter-spacing:-1.2px}.cs-page .cs-body h2{font-size:29px}.cs-page .cs-stepper{padding:17px 12px}.cs-page .cs-pathways a{padding:13px}.cs-page .cs-work{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){.cs-page .cs-pathways a{transition:none}}
+
+/* Page first (2026-12-17): the finish screen's "what to add first" choices are links styled as the step options. */
+.cs-page .cs-addfirst a.cs-option{text-decoration:none;color:inherit;display:block}
