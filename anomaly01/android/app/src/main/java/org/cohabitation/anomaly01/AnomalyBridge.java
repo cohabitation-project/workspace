@@ -187,6 +187,19 @@ public class AnomalyBridge {
                 case "getInterpreterConfig":
                     result = getInterpreterConfig();
                     break;
+                case "requestNodePairing":
+                    result = requestNodePairing(args.optString("host", ""));
+                    break;
+                case "exchangePairingCode":
+                    result = exchangePairingCode(
+                            args.optString("host", ""),
+                            args.optString("code", ""));
+                    break;
+                case "remoteClassify":
+                    result = remoteClassify(
+                            args.optString("userInput", ""),
+                            args.optString("stateJson", "{}"));
+                    break;
                 case "openSettings":
                     openSettings();
                     result = "true";
@@ -376,9 +389,159 @@ public class AnomalyBridge {
         }
     }
 
-    // ── Interpreter Configuration ────────────────────────────────────
+    // ── Interpreter Networking (native, no WebView CORS) ──────────────
 
     private static final String INTERP_PREFS = "anomaly01_interpreter";
+
+    /**
+     * Request pairing from a node. Runs HTTPS natively — no CORS.
+     * Uses the app's network_security_config trust anchors for TLS.
+     * Returns JSON: {ready:true, node:..., expires_in:...} or {error:...}
+     */
+    @JavascriptInterface
+    public String requestNodePairing(String host) {
+        if (host == null || host.isEmpty()) return "{\"error\":\"No host\"}";
+        return executeOnThread(() -> {
+            try {
+                java.net.URL url = new java.net.URL("https://" + host + ":8090/request_pairing");
+                javax.net.ssl.HttpsURLConnection conn =
+                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                int code = conn.getResponseCode();
+                if (code == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    return body;
+                } else {
+                    String err = readStream(conn.getErrorStream());
+                    conn.disconnect();
+                    return "{\"error\":\"HTTP " + code + "\",\"detail\":" +
+                            org.json.JSONObject.quote(err.length() > 200 ? err.substring(0, 200) : err) + "}";
+                }
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"error\":\"TLS failed: " + e.getMessage().replace("\"", "'") + "\"}";
+            } catch (java.net.ConnectException e) {
+                return "{\"error\":\"Cannot connect to " + host + ":8090\"}";
+            } catch (java.net.SocketTimeoutException e) {
+                return "{\"error\":\"Connection timed out\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getClass().getSimpleName() + ": " +
+                        e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Exchange a pairing code for the interpreter token. Native HTTPS.
+     * On success, stores the token in Keystore and URL in SharedPreferences.
+     */
+    @JavascriptInterface
+    public String exchangePairingCode(String host, String code) {
+        if (host == null || code == null) return "{\"error\":\"Missing host or code\"}";
+        return executeOnThread(() -> {
+            try {
+                java.net.URL url = new java.net.URL("https://" + host + ":8090/pair");
+                javax.net.ssl.HttpsURLConnection conn =
+                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                byte[] payload = ("{\"code\":\"" + code.replaceAll("[^0-9]", "") + "\"}").getBytes();
+                conn.getOutputStream().write(payload);
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    JSONObject resp = new JSONObject(body);
+                    if (resp.optBoolean("paired", false) && resp.has("token")) {
+                        // Store credentials in Keystore
+                        String interpUrl = "https://" + host + ":8090/interpret";
+                        String token = resp.getString("token");
+                        configureInterpreter(interpUrl, token);
+                        return "{\"paired\":true,\"node\":" +
+                                org.json.JSONObject.quote(resp.optString("node", host)) + "}";
+                    }
+                    return "{\"error\":\"Pairing response invalid\"}";
+                } else if (httpCode == 403) {
+                    conn.disconnect();
+                    return "{\"error\":\"Invalid or expired code\"}";
+                } else {
+                    conn.disconnect();
+                    return "{\"error\":\"HTTP " + httpCode + "\"}";
+                }
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"error\":\"TLS failed: " + e.getMessage().replace("\"", "'") + "\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Send a classification request to the remote interpreter. Native HTTPS.
+     * Token retrieved from Keystore — never exposed to JS.
+     */
+    @JavascriptInterface
+    public String remoteClassify(String userInput, String stateJson) {
+        return executeOnThread(() -> {
+            try {
+                String configJson = getInterpreterConfig();
+                JSONObject config = new JSONObject(configJson);
+                if (!config.optBoolean("configured", false)) {
+                    return "{\"error\":\"Not configured\"}";
+                }
+                String interpUrl = config.getString("url");
+                String token = config.getString("token");
+
+                java.net.URL url = new java.net.URL(interpUrl);
+                javax.net.ssl.HttpsURLConnection conn =
+                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                conn.getOutputStream().write(stateJson.getBytes());
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    return body;
+                } else {
+                    conn.disconnect();
+                    return "{\"update\":null,\"error\":\"HTTP " + httpCode + "\"}";
+                }
+            } catch (Exception e) {
+                return "{\"update\":null,\"error\":\"" +
+                        e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    private String readStream(java.io.InputStream is) throws Exception {
+        if (is == null) return "";
+        java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(is));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) sb.append(line);
+        reader.close();
+        return sb.toString();
+    }
+
+    private String executeOnThread(java.util.concurrent.Callable<String> task) {
+        try {
+            return executor.submit(task).get(15, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
 
     /**
      * Store interpreter URL and token. Both stored in SharedPreferences

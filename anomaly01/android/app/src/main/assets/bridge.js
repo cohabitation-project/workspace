@@ -299,6 +299,21 @@
       return { configured: false };
     },
 
+    async requestNodePairing(host) {
+      if (_ready && _port) return callNativePort('requestNodePairing', { host: host });
+      return { error: 'Not native' };
+    },
+
+    async exchangePairingCode(host, code) {
+      if (_ready && _port) return callNativePort('exchangePairingCode', { host: host, code: code });
+      return { error: 'Not native' };
+    },
+
+    async remoteClassify(userInput, stateJson) {
+      if (_ready && _port) return callNativePort('remoteClassify', { userInput: userInput, stateJson: stateJson });
+      return { update: null, error: 'Not native' };
+    },
+
     async composeSms(phoneNumber, text) {
       if (_ready && _port) return callNativePort('composeSms', { phoneNumber: phoneNumber, text: text || '' });
       if (_legacyBridge && window.Anomaly.composeSms) {

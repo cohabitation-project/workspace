@@ -341,25 +341,16 @@
       this.check();
     },
 
-    // Check if the remote interpreter is reachable
+    // Check if the remote interpreter is reachable (via native HTTPS)
     check: async function () {
       if (!_remoteInterpreter.url) {
         _remoteInterpreter.available = false;
         return false;
       }
       try {
-        var resp = await fetch(_remoteInterpreter.url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + _remoteInterpreter.token
-          },
-          body: JSON.stringify({
-            currentState: {}, userInput: '', permittedUpdates: []
-          }),
-          signal: AbortSignal.timeout(3000)
-        });
-        _remoteInterpreter.available = resp.ok || resp.status === 400;
+        // Use native bridge — no CORS, proper cert validation
+        var result = await API.remoteClassify('', '{"currentState":{},"userInput":"","permittedUpdates":[]}');
+        _remoteInterpreter.available = result && !result.error;
         _remoteInterpreter.lastCheck = Date.now();
       } catch (e) {
         _remoteInterpreter.available = false;
@@ -367,25 +358,16 @@
       return _remoteInterpreter.available;
     },
 
-    // Classify via remote interpreter
+    // Classify via remote interpreter (native HTTPS, credentials in Keystore)
     classify: async function (currentState, userInput, permittedUpdates) {
-      if (!_remoteInterpreter.available || !_remoteInterpreter.url) return null;
+      if (!_remoteInterpreter.available) return null;
       try {
-        var resp = await fetch(_remoteInterpreter.url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + _remoteInterpreter.token
-          },
-          body: JSON.stringify({
-            currentState: currentState,
-            userInput: userInput,
-            permittedUpdates: permittedUpdates
-          }),
-          signal: AbortSignal.timeout(5000)
+        var stateJson = JSON.stringify({
+          currentState: currentState,
+          userInput: userInput,
+          permittedUpdates: permittedUpdates
         });
-        if (!resp.ok) return null;
-        var result = await resp.json();
+        var result = await API.remoteClassify(userInput, stateJson);
         if (result && result.update) {
           result._source = 'remote';
           return result;
@@ -1322,91 +1304,75 @@
     pairingFlow.style.display = 'none';
   });
 
+  var _pairingHost = '';
+
   async function startNodePairing() {
     var host = pairingInput.value.trim();
     if (!host) return;
-    var baseUrl = 'https://' + host + ':8090';
+    _pairingHost = host;
 
-    pairingStep.textContent = 'Requesting pairing code from ' + host + '...';
+    pairingStep.textContent = 'Connecting to ' + host + '...';
     pairingConfirm.style.display = 'none';
 
-    try {
-      // Request a pairing code from the Dell
-      // Using fetch with self-signed cert — Android WebView may reject this.
-      // Fall back to the native bridge for HTTPS with cert pinning.
-      var resp = await fetch(baseUrl + '/request_pairing', {
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      var data = await resp.json();
+    // Native HTTPS request — no WebView CORS, proper cert validation
+    var result = await API.requestNodePairing(host);
 
-      if (!data.ready) throw new Error('Node not ready');
+    if (result && result.error) {
+      // Show the specific error from the native layer
+      pairingStep.textContent = result.error;
+      pairingConfirm.style.display = 'block';
+      pairingConfirm.textContent = 'Retry';
+      pairingConfirm.onclick = startNodePairing;
+      return;
+    }
 
-      // The Dell displays the code on its console/journal.
-      // The phone never receives the code — the user reads it
-      // from the Dell's screen and types it here.
+    if (result && result.ready) {
+      // The Dell generated a code on its console.
+      // The phone never receives it — user reads it from the Dell.
       pairingStep.textContent = 'A pairing code is displayed on ' +
-        (data.node || 'the device') + '.\n\n' +
-        'Check the device screen or run:\n' +
-        'journalctl --user -u anomaly-interpreter -n 5\n\n' +
-        'Enter that code here:';
+        (result.node || host) + '.\n\n' +
+        'Read the code from that device and enter it here:';
       pairingInput.value = '';
       pairingInput.placeholder = 'Enter code from device';
       pairingInput.style.display = 'block';
       pairingConfirm.style.display = 'block';
       pairingConfirm.textContent = 'Pair';
       pairingConfirm.onclick = function () {
-        confirmNodePairing(baseUrl, pairingInput.value.trim());
+        confirmNodePairing(pairingInput.value.trim());
       };
-    } catch (e) {
-      pairingStep.textContent = 'Could not reach ' + host + '.\nCheck the device is on and connected to the same network.';
+    } else {
+      pairingStep.textContent = 'Unexpected response from ' + host + '.';
       pairingConfirm.style.display = 'block';
       pairingConfirm.textContent = 'Retry';
       pairingConfirm.onclick = startNodePairing;
     }
   }
 
-  async function confirmNodePairing(baseUrl, code) {
+  async function confirmNodePairing(code) {
     if (!code || code.length < 4) {
       pairingStep.textContent = 'Please enter the pairing code.';
       return;
     }
 
-    pairingStep.textContent = 'Exchanging pairing code...';
+    pairingStep.textContent = 'Verifying code...';
     pairingConfirm.style.display = 'none';
 
-    try {
-      var resp = await fetch(baseUrl + '/pair', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code }),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!resp.ok) throw new Error('Invalid code');
-      var data = await resp.json();
+    // Native HTTPS exchange — credentials stored in Keystore by Java
+    var result = await API.exchangePairingCode(_pairingHost, code);
 
-      if (data.paired && data.token) {
-        // Store credentials in Android Keystore
-        var storeResult = await API.configureInterpreter(data.url || baseUrl + '/interpret', data.token);
-        if (storeResult && storeResult.success) {
-          // Configure the interpreter client
-          window.AnomalyInterpreter.configure(data.url || baseUrl + '/interpret', data.token);
-          pairingStep.textContent = 'Paired with ' + (data.node || 'remote node') + '.';
-          setTimeout(function () {
-            pairingFlow.style.display = 'none';
-            updateInterpreterStatus();
-          }, 1500);
-        } else {
-          pairingStep.textContent = 'Pairing succeeded but credential storage failed.';
-        }
-      } else {
-        pairingStep.textContent = 'Pairing failed. Try again.';
-      }
-    } catch (e) {
-      pairingStep.textContent = 'Invalid or expired code. Request a new one.';
+    if (result && result.paired) {
+      pairingStep.textContent = 'Paired with ' + (result.node || _pairingHost) + '.';
+      // Refresh interpreter status
+      setTimeout(function () {
+        pairingFlow.style.display = 'none';
+        updateInterpreterStatus();
+      }, 1500);
+    } else {
+      var errMsg = (result && result.error) || 'Pairing failed';
+      pairingStep.textContent = errMsg + '.\nRequest a new code and try again.';
       pairingConfirm.style.display = 'block';
-      pairingConfirm.textContent = 'Retry';
-      pairingConfirm.onclick = function () { startNodePairing(); };
+      pairingConfirm.textContent = 'Request New Code';
+      pairingConfirm.onclick = startNodePairing;
     }
   }
 
