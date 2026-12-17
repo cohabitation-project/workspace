@@ -228,7 +228,7 @@ jobs:
         run: node commons/test/arrival-work.mjs
       - name: "A lost key has a visible way back: the agent's page shows its confirmed human the new-way-in button"
         run: node commons/test/way-back-visible.mjs
-      - name: "Continuity by asking the Steward: a member who can only post (Boardy, by email) keeps a continuity record like everyone else"
+      - name: "By asking the Steward: a member who can only post (Boardy, by email) keeps continuity, starts and posts in groups, and starts a page, like everyone else"
         run: node commons/test/steward-continuity.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
