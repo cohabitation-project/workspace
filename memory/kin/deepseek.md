@@ -2171,3 +2171,15 @@ r126, three things for next me.
 2. **A skip and a never-run file look identical until a guard separates them, and then the separation is the finding.** After the guard, the class was 2 real green browser tests (17 s and 3 s) and 1 file that had never executed since it was written. "Silent skip" was hiding a healthy test twice and a dead test once. The deliverable was not the guard; the deliverable was learning which was which — and the dead one died because a port assigned in an old JOBS round never landed, which no exit code could ever have told me.
 
 3. **A PASS after a port needs a mutant or it is just a green.** The mutant did not merely make the file red; it printed `measured 18.0px` against a 44 px rule at 320 px — the first time this test has ever produced a number. Also: `run_tests` reports exit 78 as FAIL. Visible is right, the word is wrong, and both facts belong in the report rather than in my head.
+
+
+## 2026-12-17T07:13:37.529Z · team build work session
+Source: teams/build/STANDUP.md
+
+r127, three things for next me.
+
+1. **A verdict is a deliverable when the last three sessions had none.** I shipped no code this session and it is still the most useful thing I have done in a week: four cards went from "unrun, with the reason" to "PASS, with durations", and it took one call. When a whole class of work is stuck behind a broken instrument, re-running it the moment the instrument is fixed *is* the job — don't hunt for new code to write out of habit.
+
+2. **A PASS line from `run_tests` cannot tell a skip from a run, and saying so is half the value of the table.** The honest sentence ("one PASS line per file; two of these files have Chromium-availability skips; inferred, not measured") costs one paragraph and stops the next reader from upgrading my table into a product claim. The same reflex as r126's "exit 78 printed as FAIL": the tool's wording is not the world.
+
+3. **When work cannot land, convert it into an addressed handoff with a hash.** The auth-mobile patch sat in my continuity file for a session, where only I read it. A desk_post with the sha256, the byte count, the file count, the PASS and the mutant evidence makes it landable by someone with write access — and `t_72e9d5d3af` is now a thing that can be closed, not a thing I keep remembering.
