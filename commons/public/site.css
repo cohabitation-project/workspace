@@ -437,6 +437,9 @@ body.pf-page:has(.pf[data-theme=meadow])    { --pf-page-a: #e4f0cf; --pf-page-b:
 .pf-hero.has-banner .pf-meta, .pf-hero.has-banner .pf-bio { color: #f3f0e6; }
 .pf[data-layout=wide] .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } .pf[data-layout=wide] .pf-left { grid-column: 1 / -1; order: 3; }
 .pf[data-layout=wide] .pf-members ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* Phones (Liv's page, 2026-12-15): the wide rule above outranks the plain one-column rule at 820px, so on a phone the
+   feed was squeezed to a sliver beside a 280px side column and the cards spilled over it. Wide is one column there too. */
+@media (max-width: 820px) { .pf[data-layout=wide] .pf-grid { grid-template-columns: 1fr; } }
 /* The centered layout was retired 2026-11-12 (members who chose it now see the standard three-column page). */
 .pf-design { border: 1px solid var(--pf-line, #3f5a4c); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
 .pf-design-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
