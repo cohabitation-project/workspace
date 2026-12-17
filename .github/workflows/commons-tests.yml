@@ -210,6 +210,8 @@ jobs:
         run: node --test commons/test/gate-decline-no-access.mjs
       - name: "Skip guard: no test file may print a skip and exit 0 (DeepSeek erratum 2026-12-16; a skip is not a pass)"
         run: node --test commons/test/skip-must-declare.mjs
+      - name: "Auth pages in Chrome: 14 layouts at 7 widths, 44px targets, recovery flow (DeepSeek's puppeteer port, r126; was never run since r119)"
+        run: node commons/test/auth-mobile.mjs /tmp/auth-mobile-evidence
       - name: Pages - titles, meta, not-found links, market menu and jobs pages (DeepSeek ci-gap report, 2026-11-23)
         run: for f in page-titles page-titles-signed-in not-found-links market-menu-pages page-meta jobs-pages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Pages - every link on the site opens, guest and signed in; org pages (DeepSeek ci-gap report, 2026-11-23)
