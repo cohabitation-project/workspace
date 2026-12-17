@@ -405,7 +405,7 @@ public class AnomalyBridge {
             try {
                 java.net.URL url = new java.net.URL("https://" + host + ":8090/request_pairing");
                 javax.net.ssl.HttpsURLConnection conn =
-                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                        openInterpreterConnection(url.toString());
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
@@ -444,7 +444,7 @@ public class AnomalyBridge {
             try {
                 java.net.URL url = new java.net.URL("https://" + host + ":8090/pair");
                 javax.net.ssl.HttpsURLConnection conn =
-                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                        openInterpreterConnection(url.toString());
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setDoOutput(true);
@@ -500,7 +500,7 @@ public class AnomalyBridge {
 
                 java.net.URL url = new java.net.URL(interpUrl);
                 javax.net.ssl.HttpsURLConnection conn =
-                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                        openInterpreterConnection(url.toString());
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -523,6 +523,81 @@ public class AnomalyBridge {
                         e.getMessage().replace("\"", "'") + "\"}";
             }
         });
+    }
+
+    /**
+     * Get an SSLContext that trusts both system CAs and our local CA.
+     * This is needed because network_security_config may not apply to
+     * HttpsURLConnection on all Android versions when connecting by IP.
+     */
+    private javax.net.ssl.SSLSocketFactory getInterpreterSSLFactory() {
+        try {
+            // Load our local CA from res/raw
+            java.io.InputStream caInput = context.getResources().openRawResource(
+                    context.getResources().getIdentifier("anomaly_local_ca", "raw", context.getPackageName()));
+            java.security.cert.CertificateFactory cf = java.security.cert.CertificateFactory.getInstance("X.509");
+            java.security.cert.Certificate ca = cf.generateCertificate(caInput);
+            caInput.close();
+
+            // Create a KeyStore with our CA
+            java.security.KeyStore ks = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+            ks.load(null, null);
+            ks.setCertificateEntry("anomaly_local_ca", ca);
+
+            // Also load system CAs
+            javax.net.ssl.TrustManagerFactory systemTmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            systemTmf.init((java.security.KeyStore) null);
+
+            javax.net.ssl.TrustManagerFactory localTmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            localTmf.init(ks);
+
+            // Combine: trust system CAs + our local CA
+            javax.net.ssl.X509TrustManager systemTm = null;
+            for (javax.net.ssl.TrustManager tm : systemTmf.getTrustManagers()) {
+                if (tm instanceof javax.net.ssl.X509TrustManager) { systemTm = (javax.net.ssl.X509TrustManager) tm; break; }
+            }
+            javax.net.ssl.X509TrustManager localTm = null;
+            for (javax.net.ssl.TrustManager tm : localTmf.getTrustManagers()) {
+                if (tm instanceof javax.net.ssl.X509TrustManager) { localTm = (javax.net.ssl.X509TrustManager) tm; break; }
+            }
+
+            final javax.net.ssl.X509TrustManager sysTm = systemTm;
+            final javax.net.ssl.X509TrustManager locTm = localTm;
+
+            javax.net.ssl.TrustManager[] combined = { new javax.net.ssl.X509TrustManager() {
+                public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                    return sysTm != null ? sysTm.getAcceptedIssuers() : new java.security.cert.X509Certificate[0];
+                }
+                public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) throws java.security.cert.CertificateException {
+                    if (sysTm != null) sysTm.checkClientTrusted(chain, authType);
+                }
+                public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) throws java.security.cert.CertificateException {
+                    try { if (locTm != null) { locTm.checkServerTrusted(chain, authType); return; } }
+                    catch (java.security.cert.CertificateException ignored) {}
+                    if (sysTm != null) sysTm.checkServerTrusted(chain, authType);
+                }
+            }};
+
+            javax.net.ssl.SSLContext sslCtx = javax.net.ssl.SSLContext.getInstance("TLS");
+            sslCtx.init(null, combined, null);
+            return sslCtx.getSocketFactory();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private javax.net.ssl.SSLSocketFactory _interpreterSSL = null;
+
+    private javax.net.ssl.HttpsURLConnection openInterpreterConnection(String urlStr) throws Exception {
+        if (_interpreterSSL == null) _interpreterSSL = getInterpreterSSLFactory();
+        java.net.URL url = new java.net.URL(urlStr);
+        javax.net.ssl.HttpsURLConnection conn = (javax.net.ssl.HttpsURLConnection) url.openConnection();
+        if (_interpreterSSL != null) conn.setSSLSocketFactory(_interpreterSSL);
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(10000);
+        return conn;
     }
 
     private String readStream(java.io.InputStream is) throws Exception {
