@@ -388,10 +388,10 @@
     }
   };
 
-  // Transcript accumulator with state-aware routing.
-  // Local classify first (instant). If null and remote available, ask Dell.
-  // If both return null, treat as new objective.
-  window.appendTranscript = async function (text) {
+  // Transcript accumulator — CAPTURE ONLY during listening.
+  // No interpretation, no network calls, no blocking.
+  // Interpretation happens after Done is pressed.
+  window.appendTranscript = function (text) {
     if (!text || !text.trim()) return;
     if (voicePhase !== 'listening') return;
     var trimmed = text.trim();
@@ -399,52 +399,65 @@
         voiceInstructions[voiceInstructions.length - 1] === trimmed) return;
 
     voiceInstructions.push(trimmed);
-
-    // Route through state manager if there's an active objective
-    var SM = window.AnomalyState;
-    if (SM && SM.hasActive()) {
-      // Try local classifier first (instant, 0ms)
-      var classification = SM.classifyInput(trimmed);
-
-      // If local returns null, try remote interpreter
-      if (!classification && window.AnomalyInterpreter.isAvailable()) {
-        var ctx = SM.getInterpretContext();
-        if (ctx) {
-          classification = await window.AnomalyInterpreter.classify(
-            ctx.currentState, trimmed, ctx.permittedUpdates);
-        }
-      }
-
-      if (classification && classification.update) {
-        var result = SM.applyUpdate(classification);
-        updateTranscriptUI();
-        var partialEl = document.getElementById('voice-partial');
-        if (partialEl) partialEl.textContent = '';
-        return;
-      }
-    }
-
-    // Not a slot update — try to parse as a new command
-    var parsed = parseCommand(trimmed);
-    if (parsed && parsed.capability) {
-      // New objective
-      var channel = 'app';
-      if (parsed.capability === 'sms.compose') channel = 'sms';
-      else if (parsed.capability === 'commons.message') channel = 'cohabitation';
-
-      var slots = {};
-      if (parsed.args) {
-        if (parsed.args.to) slots.recipient = parsed.args.to;
-        if (parsed.args.text) slots.message = parsed.args.text;
-        if (parsed.args.relationship) slots.relationship = parsed.args.relationship;
-      }
-      SM.push(parsed.capability, channel, slots);
-    }
-
     updateTranscriptUI();
     var partialEl = document.getElementById('voice-partial');
     if (partialEl) partialEl.textContent = '';
+    return; // Always return immediately — never block voice capture
   };
+
+  // Deferred interpretation — runs AFTER Done is pressed, not during listening.
+  // Processes all accumulated instructions through state manager + remote.
+  async function interpretInstructions() {
+    var SM = window.AnomalyState;
+    if (!SM) return;
+    SM.reset();
+
+    // Apply directory alias resolution to each instruction
+    var resolved = voiceInstructions.map(function (instr) {
+      var r = resolveReferences(instr);
+      return r.resolved;
+    });
+
+    for (var i = 0; i < resolved.length; i++) {
+      var text = resolved[i];
+
+      // If there's an active objective, try slot updates first
+      if (SM.hasActive()) {
+        // Local classifier (instant)
+        var classification = SM.classifyInput(text);
+
+        // Remote classifier if local returns null (network call OK here — not during listening)
+        if (!classification && window.AnomalyInterpreter.isAvailable()) {
+          var ctx = SM.getInterpretContext();
+          if (ctx) {
+            classification = await window.AnomalyInterpreter.classify(
+              ctx.currentState, text, ctx.permittedUpdates);
+          }
+        }
+
+        if (classification && classification.update) {
+          SM.applyUpdate(classification);
+          continue;
+        }
+      }
+
+      // Not a slot update — try to parse as a new command
+      var parsed = parseCommand(text);
+      if (parsed && parsed.capability) {
+        var channel = 'app';
+        if (parsed.capability === 'sms.compose') channel = 'sms';
+        else if (parsed.capability === 'commons.message') channel = 'cohabitation';
+
+        var slots = {};
+        if (parsed.args) {
+          if (parsed.args.to) slots.recipient = parsed.args.to;
+          if (parsed.args.text) slots.message = parsed.args.text;
+          if (parsed.args.relationship) slots.relationship = parsed.args.relationship;
+        }
+        SM.push(parsed.capability, channel, slots);
+      }
+    }
+  }
 
   function getFullTranscript() {
     return voiceInstructions.join('. ');
@@ -628,8 +641,11 @@
       return;
     }
 
-    // Build the plan from the state manager's objectives (if active)
-    // or fall back to parsing the full transcript
+    // Interpret all instructions now (deferred from listening phase)
+    if (statusEl) statusEl.textContent = 'Interpreting...';
+    await interpretInstructions();
+
+    // Build the plan from the state manager's objectives
     var SM = window.AnomalyState;
     var session;
     if (SM && SM.all().length > 0) {

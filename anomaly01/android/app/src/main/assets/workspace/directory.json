@@ -4,7 +4,7 @@
   "people": [
     {
       "canonical": "Aletheia-6",
-      "aliases": ["Alicia", "Alethea", "Aletheia", "a letheia", "a Letha"],
+      "aliases": ["Alicia", "Alethea", "Aletheia", "a letheia", "a Letha", "Telethia", "telethia", "to Letha", "Alesia", "Alicia 6"],
       "type": "agent",
       "model": "GPT-6",
       "role": "Architecture, security review, independent acceptance",
@@ -72,7 +72,7 @@
   "applications": [
     {
       "canonical": "ChatGPT",
-      "aliases": ["Chachi GPT", "Chat GYPT", "chat GPT", "chat gpt", "chachi pt"],
+      "aliases": ["Chachi GPT", "Chat GYPT", "chat GPT", "chat gpt", "chachi pt", "ShotGPT", "shot GPT", "shot gpt", "Chad GPT", "chatgpt", "ChatGBT"],
       "package": "com.openai.chatgpt",
       "type": "installed_app"
     },
