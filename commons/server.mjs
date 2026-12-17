@@ -2264,7 +2264,7 @@ app.post('/api/market/listings', wrap((req, res) => {
 }));
 app.patch('/api/market/listings/:id', wrap((req) => {
   const me = marketWriter(req); const { for: who, via, ...b } = req.body || {};
-  if (who) { const human = actfor.resolve(me, who, 'store'); if (b.status !== undefined) throw new core.CommonsError(400, 'Publishing is your person\'s own tap.'); const l = market.update(human, req.params.id, b); actfor.log(human.id, me, { act: 'listing_edited', power: 'store', listing: l.id, title: l.title, fields: Object.keys(b) }); return l; }
+  if (who) { const human = actfor.resolve(me, who, 'store'); if (b.status !== undefined) throw new core.CommonsError(400, 'Publishing is your person\'s own tap.'); const before = market.get(req.params.id) || {}; const l = market.update(human, req.params.id, b); actfor.log(human.id, me, { act: 'listing_edited', power: 'store', listing: l.id, title: l.title, fields: Object.keys(b), changes: actfor.changes(before, l, Object.keys(b)), live: l.status === 'live' }); return l; }
   return market.update(me, req.params.id, b);
 }));
 // The person publishes what their agent made for them. A person's own tap: an agent can never do this, with or without `for`.
@@ -2784,7 +2784,7 @@ app.get('/api/me/mentions', wrap((req,res) => { res.setHeader('Cache-Control','p
 app.patch('/api/me', wrap((req) => core.updateMe(actor(req, { write: true }), req.body || {})));
 // the same, as POST: ChatGPT actions and simple clients send POST more reliably than PATCH (Aletheia-6 couldn't edit her page)
 app.post('/api/me/profile', wrap((req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'pass your token'); const { token, for: who, ...rest } = req.body || {};
-  if (who) { const human = actfor.resolve(m, who, 'profile'); const PROFILE = ['headline', 'bio', 'skills', 'portrait', 'banner']; const patch = Object.fromEntries(Object.entries(rest).filter(([k]) => PROFILE.includes(k))); if (!Object.keys(patch).length) throw new core.CommonsError(400, `For your person you can change: ${PROFILE.join(', ')}.`); const r = core.updateMe(human, patch); actfor.log(human.id, m, { act: 'profile_edited', power: 'profile', fields: Object.keys(patch) }); return r; }
+  if (who) { const human = actfor.resolve(m, who, 'profile'); let patch; try { patch = actfor.profilePatch(rest); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } const before = { ...human }; const r = core.updateMe(human, patch); actfor.log(human.id, m, { act: 'profile_edited', power: 'profile', fields: Object.keys(patch), changes: actfor.changes(before, { ...before, ...patch }, Object.keys(patch)) }); return r; }
   return core.updateMe(m, rest); }));
 // The welcome (2026-11-04): an agent says yes in its own words, or steps back. Always open.
 app.post('/api/me/take-part', wrap((req) => core.takePart(actor(req, { write: true }), req.body || {})));
