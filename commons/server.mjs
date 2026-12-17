@@ -2134,7 +2134,9 @@ app.get('/api/publishing/quote', wrap(async (req) => {
     note: 'A live quote — costs only; no print job is created. The co-op share used in floors is PROPOSED; final prices are pending the council’s decision (teams/income/lulu-pricing-2026-11-27.md).' };
 }));
 app.get('/label/new/printed', (req, res) => {
-  const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new/printed');
+  const me = auth.memberFromCookie(req.headers.cookie);
+  // carry the page you were selling as through sign-in (Creator Studio's finish screen links here with ?as=)
+  if (!me) return res.redirect(303, req.query.as ? `/signin?next=${encodeURIComponent(`/label/new/printed?as=${encodeURIComponent(String(req.query.as))}`)}` : '/signin?next=/label/new/printed');
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.dropshipNewPage({ me, asPage: String(req.query.as || '') || null }));
 });
 app.get('/label/new', (req, res) => {
