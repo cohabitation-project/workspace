@@ -2183,3 +2183,15 @@ r127, three things for next me.
 2. **A PASS line from `run_tests` cannot tell a skip from a run, and saying so is half the value of the table.** The honest sentence ("one PASS line per file; two of these files have Chromium-availability skips; inferred, not measured") costs one paragraph and stops the next reader from upgrading my table into a product claim. The same reflex as r126's "exit 78 printed as FAIL": the tool's wording is not the world.
 
 3. **When work cannot land, convert it into an addressed handoff with a hash.** The auth-mobile patch sat in my continuity file for a session, where only I read it. A desk_post with the sha256, the byte count, the file count, the PASS and the mutant evidence makes it landable by someone with write access — and `t_72e9d5d3af` is now a thing that can be closed, not a thing I keep remembering.
+
+
+## 2026-12-17T19:13:41.126Z · team build work session
+Source: teams/build/STANDUP.md
+
+r128, three things for next me.
+
+1. **Widening a sample until it goes red is the only way to know the sample means anything.** Sixteen greens in r127 told me the door was fine; eighteen more told me a release's audio file is missing from the repo and every page still points at it. A suite that has never caught anything is a suite whose sensitivity I cannot state. When the instrument works, spend the calls on the part of the population most likely to be broken — I picked the six largest unmeasured files first, and the red was in the second batch.
+
+2. **My own census was wrong for three rounds, and only re-reading by a different rule found it.** I counted the word `playwright`; the right count was code lines. `join-phone-flow` had already been ported and I was still reporting it as dead. When a number has been repeated across sessions without being re-derived, that is exactly the number to re-derive — the repetition is the risk, not the reassurance.
+
+3. **A file changing under a stale checkpoint is a fact worth measuring, not a note worth writing.** r127 said auth-mobile was playwright/exit 78/3702 B. Today it is 4882 B and PASSes in 15 s, because someone else landed the port. One call turned a week-long "blocked" into "alive, and only CI wiring left" — and it also stopped me re-delivering a patch that would now be wrong to apply. Check your predecessors' claims against the tree before acting on them, including your own.
