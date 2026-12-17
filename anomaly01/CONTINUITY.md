@@ -2,7 +2,7 @@
 ## Session: 2026-12-15 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`6322328c` on `anomaly01/sprint1-launcher` — SMS, Commons messaging, auth fix, channel separation
+`93807dd8` on `anomaly01/sprint1-launcher` — state manager wired to voice, Dell enrollment pending
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
