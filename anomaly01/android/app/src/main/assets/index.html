@@ -945,6 +945,48 @@ body {
       <p style="font-size:0.7rem;color:var(--text-faint);margin-top:6px;">Encrypted credential in Android Keystore. Never leaves this device.</p>
     </div>
 
+    <!-- Intelligence Providers -->
+    <div class="card" id="intel-providers-card">
+      <div class="card-title">Intelligence Providers</div>
+
+      <!-- Local (Ambassador) -->
+      <div class="setting-row">
+        <span class="label">Ambassador (local)</span>
+        <span class="value" id="intel-amb-status" style="font-size:0.75rem;">—</span>
+      </div>
+
+      <!-- Remote Interpreter -->
+      <div class="setting-row">
+        <span class="label">Remote Interpreter</span>
+        <span class="value" id="intel-remote-status" style="font-size:0.75rem;">not configured</span>
+      </div>
+      <div id="intel-remote-details" style="display:none;padding:8px 0;">
+        <div class="setting-row">
+          <span class="label" style="font-size:0.75rem;">Node</span>
+          <span class="value" id="intel-remote-url" style="font-size:0.7rem;">—</span>
+        </div>
+        <div class="setting-row">
+          <span class="label" style="font-size:0.75rem;">Mode</span>
+          <span class="value" id="intel-remote-mode" style="font-size:0.7rem;">—</span>
+        </div>
+      </div>
+
+      <button class="btn btn-accent" id="btn-pair-node" style="margin-top:8px;">Connect a Device</button>
+      <button class="btn hidden" id="btn-unpair-node" style="background:#555;margin-top:4px;">Disconnect</button>
+
+      <!-- Pairing overlay (hidden by default) -->
+      <div id="pairing-flow" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(108,140,255,0.08);border:1px solid rgba(108,140,255,0.2);">
+        <div id="pairing-step" style="font-size:0.85rem;color:var(--text);margin-bottom:8px;"></div>
+        <input type="text" id="pairing-code-input" placeholder="Enter pairing code" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:1rem;margin-bottom:8px;display:none;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-accent" id="btn-pairing-confirm" style="flex:1;display:none;">Confirm</button>
+          <button class="btn" id="btn-pairing-cancel" style="flex:1;background:#555;">Cancel</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.65rem;color:var(--text-faint);margin-top:8px;">Credentials stored in Android Keystore. All connections encrypted.</p>
+    </div>
+
     <!-- Device -->
     <div class="card">
       <div class="card-title">Device</div>

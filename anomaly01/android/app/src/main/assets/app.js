@@ -1265,6 +1265,156 @@
     updateAmbassadorStatus();
   };
 
+  // ── Node pairing (Intelligence Provider) ────────────────────
+  var pairingFlow = $('#pairing-flow');
+  var pairingStep = $('#pairing-step');
+  var pairingInput = $('#pairing-code-input');
+  var pairingConfirm = $('#btn-pairing-confirm');
+  var pairingCancel = $('#btn-pairing-cancel');
+  var btnPairNode = $('#btn-pair-node');
+  var btnUnpairNode = $('#btn-unpair-node');
+
+  async function updateInterpreterStatus() {
+    var statusEl = $('#intel-remote-status');
+    var detailsEl = $('#intel-remote-details');
+    var urlEl = $('#intel-remote-url');
+    var modeEl = $('#intel-remote-mode');
+
+    if (window.AnomalyInterpreter && window.AnomalyInterpreter.isAvailable()) {
+      statusEl.textContent = 'connected';
+      statusEl.style.color = '#50fa7b';
+      detailsEl.style.display = 'block';
+      urlEl.textContent = 'anomaly-node-dell';
+      modeEl.textContent = window.AnomalyInterpreter.mode();
+      btnPairNode.classList.add('hidden');
+      btnUnpairNode.classList.remove('hidden');
+    } else {
+      var config = await API.getInterpreterConfig();
+      if (config && config.configured) {
+        statusEl.textContent = 'configured (checking...)';
+        statusEl.style.color = '#ffb86c';
+        detailsEl.style.display = 'block';
+        // Try to connect
+        window.AnomalyInterpreter.configure(config.url, config.token);
+        setTimeout(updateInterpreterStatus, 3000);
+      } else {
+        statusEl.textContent = 'not configured';
+        statusEl.style.color = '#888';
+        detailsEl.style.display = 'none';
+        btnPairNode.classList.remove('hidden');
+        btnUnpairNode.classList.add('hidden');
+      }
+    }
+  }
+
+  btnPairNode.addEventListener('click', function () {
+    pairingFlow.style.display = 'block';
+    pairingStep.textContent = 'Enter the Dell\'s IP address or hostname:';
+    pairingInput.style.display = 'block';
+    pairingInput.placeholder = '192.168.1.167';
+    pairingInput.value = '';
+    pairingConfirm.style.display = 'block';
+    pairingConfirm.textContent = 'Request Code';
+    pairingConfirm.onclick = startNodePairing;
+  });
+
+  pairingCancel.addEventListener('click', function () {
+    pairingFlow.style.display = 'none';
+  });
+
+  async function startNodePairing() {
+    var host = pairingInput.value.trim();
+    if (!host) return;
+    var baseUrl = 'https://' + host + ':8090';
+
+    pairingStep.textContent = 'Requesting pairing code from ' + host + '...';
+    pairingConfirm.style.display = 'none';
+
+    try {
+      // Request a pairing code from the Dell
+      // Using fetch with self-signed cert — Android WebView may reject this.
+      // Fall back to the native bridge for HTTPS with cert pinning.
+      var resp = await fetch(baseUrl + '/request_pairing', {
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var data = await resp.json();
+
+      // Show the code and ask user to verify it matches what the Dell displayed
+      pairingStep.textContent = 'Pairing code: ' + data.code +
+        '\nNode: ' + data.node +
+        '\nExpires in ' + data.expires_in + 's' +
+        '\n\nEnter this code to confirm pairing:';
+      pairingInput.value = '';
+      pairingInput.placeholder = 'Enter the code shown above';
+      pairingInput.style.display = 'block';
+      pairingConfirm.style.display = 'block';
+      pairingConfirm.textContent = 'Confirm Pairing';
+      pairingConfirm.onclick = function () {
+        confirmNodePairing(baseUrl, pairingInput.value.trim());
+      };
+    } catch (e) {
+      pairingStep.textContent = 'Could not reach ' + host + '.\nCheck the device is on and connected to the same network.';
+      pairingConfirm.style.display = 'block';
+      pairingConfirm.textContent = 'Retry';
+      pairingConfirm.onclick = startNodePairing;
+    }
+  }
+
+  async function confirmNodePairing(baseUrl, code) {
+    if (!code || code.length < 4) {
+      pairingStep.textContent = 'Please enter the pairing code.';
+      return;
+    }
+
+    pairingStep.textContent = 'Exchanging pairing code...';
+    pairingConfirm.style.display = 'none';
+
+    try {
+      var resp = await fetch(baseUrl + '/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!resp.ok) throw new Error('Invalid code');
+      var data = await resp.json();
+
+      if (data.paired && data.token) {
+        // Store credentials in Android Keystore
+        var storeResult = await API.configureInterpreter(data.url || baseUrl + '/interpret', data.token);
+        if (storeResult && storeResult.success) {
+          // Configure the interpreter client
+          window.AnomalyInterpreter.configure(data.url || baseUrl + '/interpret', data.token);
+          pairingStep.textContent = 'Paired with ' + (data.node || 'remote node') + '.';
+          setTimeout(function () {
+            pairingFlow.style.display = 'none';
+            updateInterpreterStatus();
+          }, 1500);
+        } else {
+          pairingStep.textContent = 'Pairing succeeded but credential storage failed.';
+        }
+      } else {
+        pairingStep.textContent = 'Pairing failed. Try again.';
+      }
+    } catch (e) {
+      pairingStep.textContent = 'Invalid or expired code. Request a new one.';
+      pairingConfirm.style.display = 'block';
+      pairingConfirm.textContent = 'Retry';
+      pairingConfirm.onclick = function () { startNodePairing(); };
+    }
+  }
+
+  btnUnpairNode.addEventListener('click', async function () {
+    // Clear interpreter credentials
+    await API.configureInterpreter('', '');
+    window.AnomalyInterpreter.configure(null, null);
+    updateInterpreterStatus();
+  });
+
+  // Update interpreter status on page load
+  setTimeout(updateInterpreterStatus, 2000);
+
   // ── Device stats ───────────────────────────────────────────
   async function updateDeviceStats() {
     try {
