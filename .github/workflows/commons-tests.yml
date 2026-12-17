@@ -230,6 +230,8 @@ jobs:
         run: node commons/test/way-back-visible.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
+      - name: "Crew unstuck: a lead sends an escalated card back with a note, three timeouts go to a lead, no_tool_call has its own reason, run_tests names its run (Setu, 2026-12-17)"
+        run: node commons/test/crew-unstuck.mjs
       - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"
         run: node --test commons/test/house.mjs commons/test/desk-blocker-cycles.mjs commons/test/desk-members-only.mjs commons/test/newcomer-agent.mjs commons/test/steward.mjs commons/test/authz-paths.mjs
       - name: "Shared-out posts link to cohabi.org, not the old ashram address"

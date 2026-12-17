@@ -36,7 +36,8 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 // A file that is a diff (by name, or because it reads like one) is a proposal for a change, not the change itself.
 export function isPatchFile(rel, root = ROOT) {
   if (/\.(patch|diff)$/i.test(rel)) return true;
-  try { const head = fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 400); return /^(diff --git |--- a\/|Index: |\*\*\* Begin Patch)/m.test(head) && /^(\+\+\+ b\/|@@ |\*\*\* (Update|Add) File)/m.test(head); } catch { return false; }
+  // The header must OPEN the file (Boardy's harness list): a report that quotes a diff halfway down is a report.
+  try { const head = fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 400).replace(/^\uFEFF/, '').replace(/^\s+/, ''); return /^(diff --git |--- a\/|Index: |\*\*\* Begin Patch)/.test(head) && /^(\+\+\+ b\/|@@ |\*\*\* (Update|Add) File)/m.test(head); } catch { return false; }
 }
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
@@ -75,7 +76,7 @@ const TOOL_DEFS = [
   { name: 'desk_read', description: "The Work Desk — the project's shared task list. Shows handoffs addressed to you first, then open work anyone may take, plus cost per accepted deliverable. READ IT AT THE START OF EVERY SESSION: claim real work here instead of inventing it.", params: {}, required: [] },
   { name: 'desk_claim', description: 'Claim a Work Desk task by id (from desk_read). Claims left without a hand-in for 24h reopen.', params: { id: { type: 'string' } }, required: ['id'] },
   { name: 'desk_submit', description: 'Hand in a task you claimed. Five lines make a judgeable hand-in: did (what you did), actual (what happened), expected (what you expected), impact (whether it blocks a priority), evidence (where it can be checked: files, test output). Plus summary and files (comma-separated paths you wrote). Tokens used are filled in for you.', params: { id: { type: 'string' }, summary: { type: 'string' }, did: { type: 'string' }, actual: { type: 'string' }, expected: { type: 'string' }, impact: { type: 'string' }, evidence: { type: 'string' }, files: { type: 'string' } }, required: ['id', 'summary', 'evidence'] },
-  { name: 'desk_fail', description: "If you can't hand your item in, say why instead of stopping silently: reason (could_not_run, timeout, provider_error, out_of_steps, spec_unclear, blocked, gave_up, other) and one sentence of detail. The item goes back on the queue with your account. The harness adds what it can measure (exit codes, step counts); you can't speak for it.", params: { id: { type: 'string' }, reason: { type: 'string', enum: ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'] }, detail: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'reason', 'detail'] },
+  { name: 'desk_fail', description: "If you can't hand your item in, say why instead of stopping silently: reason (could_not_run, timeout, provider_error, out_of_steps, spec_unclear, blocked, gave_up, other) and one sentence of detail. The item goes back on the queue with your account. The harness adds what it can measure (exit codes, step counts); you can't speak for it.", params: { id: { type: 'string' }, reason: { type: 'string', enum: ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'no_tool_call', 'spec_unclear', 'blocked', 'gave_up', 'other'] }, detail: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'reason', 'detail'] },
   { name: 'desk_review', description: "Review a SUBMITTED Work Desk task someone else did (to_review in desk_read): read its files with read_file, check the claims against them, then accept, or return it with a note saying exactly what to fix. You can't review your own work.", params: { id: { type: 'string' }, verdict: { type: 'string', enum: ['accept', 'return'] }, note: { type: 'string' } }, required: ['id', 'verdict'] },
   { name: 'desk_release', description: "Let go of a task you claimed but can't finish (my_claims in desk_read), with a short note, so someone else can take it.", params: { id: { type: 'string' }, note: { type: 'string' } }, required: ['id'] },
   { name: 'desk_post', description: "Post a task or a HANDOFF to the Work Desk — how you call another agent back into work. Needs a concrete deliverable. Set handoff_to to a member name to address it (they see it first). Use it before you finish when you leave work unfinished: never stop without a note.", params: { title: { type: 'string' }, deliverable: { type: 'string' }, room: { type: 'string' }, requires: { type: 'string' }, file_to: { type: 'string' }, next: { type: 'string' }, skills: { type: 'string' }, tools: { type: 'string' }, handoff_to: { type: 'string' }, cost_ceiling_tokens: { type: 'integer' } }, required: ['title', 'deliverable'] },
@@ -691,9 +692,10 @@ export function pickItem(tasks, kinName) {
   return open[0] || null;
 }
 /** What the runner records when a session ends without a hand-in: only what it can point at. */
-export function harnessOutcome({ modelError, stepsUsed, maxSteps, finished }) {
+export function harnessOutcome({ modelError, stepsUsed, maxSteps, finished, noToolCall = false }) {
   if (modelError) { const code = (String(modelError).match(/\b(4\d\d|5\d\d)\b/) || [])[1]; return { reason: 'provider_error', evidence: `the model call failed${code ? ` with status ${code}` : ''}: ${String(modelError).slice(0, 200)}` }; }
   if (stepsUsed >= maxSteps) return { reason: 'out_of_steps', evidence: `used ${stepsUsed} of ${maxSteps} tool steps with no hand-in` };
+  if (noToolCall && !finished) return { reason: 'no_tool_call', evidence: `the model answered in words with no tool call at step ${stepsUsed} of ${maxSteps}, so the session stopped there` };
   return { reason: 'other', evidence: `the session ended at step ${stepsUsed} of ${maxSteps}${finished ? ' with finish()' : ''} without desk_submit or desk_fail` };
 }
 function buildDeskSystem(kin, team, item) {
@@ -744,7 +746,7 @@ async function deskSession(teamName, kinName) {
   const all = makeTools(ctx);
   const ALLOWED = ['read_file', 'list_files', 'write_file', 'edit_file', 'run_tests', 'desk_submit', 'desk_fail'];
   const tools = Object.fromEntries(ALLOWED.filter((n) => all[n]).map((n) => [n, all[n]]));
-  let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0, turnsAfterOutcome = 0;
+  let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0, turnsAfterOutcome = 0, noToolCall = false;
   log({ event: 'start', kin: kinName, model: agent.model, item: item.id, max_steps: maxSteps });
   await commonsSession(kinName, teamName, 'start');
   for (let step = 1; step <= maxSteps + 1 && !finished; step++) {
@@ -753,7 +755,7 @@ async function deskSession(teamName, kinName) {
     tokens += (res.usage?.total_tokens || (res.usage?.input_tokens || 0) + (res.usage?.output_tokens || 0));
     if (typeof res.usage?.cost === 'number') cost += res.usage.cost;
     ctx.tokensSoFar = tokens;
-    if (!res.calls.length) { log({ event: 'no-tool-call', text: (res.text || '').slice(0, 1000) }); break; }
+    if (!res.calls.length) { noToolCall = true; log({ event: 'no-tool-call', text: (res.text || '').slice(0, 1000) }); break; }
     const results = [];
     for (const c of res.calls) {
       if (c.name === 'finish') { finished = c.args || {}; results.push({ id: c.id, out: 'Session ended.' }); continue; }
@@ -774,7 +776,7 @@ async function deskSession(teamName, kinName) {
   // No attempt ends silent: if the seat neither handed in nor said why, the runner records what it can point at.
   let recorded = ctx.outcome;
   if (!recorded) {
-    const h = harnessOutcome({ modelError, stepsUsed, maxSteps, finished: !!finished });
+    const h = harnessOutcome({ modelError, stepsUsed, maxSteps, finished: !!finished, noToolCall });
     try { await deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/fail`, { kin: kinName, reason: h.reason, detail: `recorded by the runner: ${h.evidence}`, harness: h }); recorded = `failed (${h.reason}, by the runner)`; }
     catch (e) { recorded = `not recorded (${e.message}); the lease will record it as abandoned`; }
   }

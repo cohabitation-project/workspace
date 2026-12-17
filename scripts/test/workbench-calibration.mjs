@@ -60,7 +60,7 @@ const kinPatch = path.join(ROOT, 'teams', 'build', 'outputs', `calibration-${pro
 fs.mkdirSync(path.dirname(kinPatch), { recursive: true }); fs.writeFileSync(kinPatch, BAD);
 const before = fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8');
 let viaTool = ''; try { viaTool = await tools.run_tests({ files: TARGET, patch: path.relative(ROOT, kinPatch) }); } finally { fs.rmSync(kinPatch, { force: true }); }
-ok("through the session tool, the kin's bad patch reads FAIL, and the real tree is untouched", /^FAIL commons\/test\/json-not-a-page\.mjs \(exit 1/.test(viaTool) && /Verdict: failed/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
+ok("through the session tool, the kin's bad patch reads FAIL with the run id, head and test_cmd named, and the real tree is untouched", /^Run bench-\S+ · head [0-9a-f]{7,40} · test_cmd: commons\/test\/json-not-a-page\.mjs$/m.test(viaTool) && /^FAIL commons\/test\/json-not-a-page\.mjs \(exit 1/m.test(viaTool) && /Verdict: failed/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
 let outside = false; try { await tools.run_tests({ files: TARGET, patch: '../etc/x.patch' }); } catch { outside = true; }
 ok('a patch from outside teams/ is refused', outside);
 
