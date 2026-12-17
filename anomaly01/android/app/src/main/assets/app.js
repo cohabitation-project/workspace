@@ -454,9 +454,78 @@
           if (parsed.args.text) slots.message = parsed.args.text;
           if (parsed.args.relationship) slots.relationship = parsed.args.relationship;
         }
+
+        // Contact-aware recipient resolution for SMS
+        if (channel === 'sms' && slots.recipient) {
+          var contactResult = await resolveRecipientFromContacts(slots.recipient);
+          if (contactResult) {
+            slots.recipient = contactResult.recipient;
+            if (contactResult.extraText) {
+              // Text that was incorrectly captured as part of the name
+              slots.message = (contactResult.extraText +
+                (slots.message ? '. ' + slots.message : '')).trim();
+            }
+            if (contactResult.contacts) {
+              slots._contacts = contactResult.contacts;
+            }
+            if (contactResult.status) {
+              slots._contactStatus = contactResult.status;
+            }
+          }
+        }
+
         SM.push(parsed.capability, channel, slots);
       }
     }
+  }
+
+  /**
+   * Resolve a recipient name against the Android contact database.
+   * Tries progressively shorter prefixes of the extracted name until
+   * a contact match is found. Returns the matched name and any
+   * remaining text that was incorrectly captured as the name.
+   */
+  async function resolveRecipientFromContacts(rawRecipient) {
+    if (!rawRecipient || !API.resolveContact) return null;
+
+    // Try the full name first
+    var contacts = await API.resolveContact(rawRecipient);
+    if (contacts && contacts.count > 0) {
+      return {
+        recipient: rawRecipient,
+        contacts: contacts.matches,
+        status: contacts.count === 1 ? 'resolved' : 'ambiguous',
+        extraText: ''
+      };
+    }
+
+    // No match — try progressively shorter prefixes
+    // "Eli Tell him I love you" → try "Eli Tell him I love", "Eli Tell him I",
+    // ... "Eli Tell", "Eli"
+    var words = rawRecipient.split(/\s+/);
+    for (var len = Math.min(words.length - 1, 4); len >= 1; len--) {
+      var prefix = words.slice(0, len).join(' ');
+      contacts = await API.resolveContact(prefix);
+      if (contacts && contacts.count > 0) {
+        var remainder = words.slice(len).join(' ');
+        // Clean the remainder — strip leading "tell him/her", "and", etc.
+        remainder = remainder.replace(/^(?:tell\s+(?:him|her|them)\s*(?:that\s*)?|and\s+|saying\s+|that\s+)/i, '').trim();
+        return {
+          recipient: prefix,
+          contacts: contacts.matches,
+          status: contacts.count === 1 ? 'resolved' : 'ambiguous',
+          extraText: remainder
+        };
+      }
+    }
+
+    // No contact found at any prefix length
+    return {
+      recipient: rawRecipient,
+      contacts: [],
+      status: 'not_found',
+      extraText: ''
+    };
   }
 
   function getFullTranscript() {
