@@ -323,29 +323,119 @@
   var voiceGeneration = 0;
   var voiceExecuted = false;
 
+  // ── Remote Interpreter Client ───────────────────────────────
+  var _remoteInterpreter = {
+    url: null,     // Set by configure()
+    token: null,
+    available: false,
+    lastCheck: 0,
+  };
+
+  window.AnomalyInterpreter = {
+    // Configure the remote interpreter endpoint
+    configure: function (url, token) {
+      _remoteInterpreter.url = url;
+      _remoteInterpreter.token = token;
+      _remoteInterpreter.available = false;
+      // Test connectivity
+      this.check();
+    },
+
+    // Check if the remote interpreter is reachable
+    check: async function () {
+      if (!_remoteInterpreter.url) {
+        _remoteInterpreter.available = false;
+        return false;
+      }
+      try {
+        var resp = await fetch(_remoteInterpreter.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + _remoteInterpreter.token
+          },
+          body: JSON.stringify({
+            currentState: {}, userInput: '', permittedUpdates: []
+          }),
+          signal: AbortSignal.timeout(3000)
+        });
+        _remoteInterpreter.available = resp.ok || resp.status === 400;
+        _remoteInterpreter.lastCheck = Date.now();
+      } catch (e) {
+        _remoteInterpreter.available = false;
+      }
+      return _remoteInterpreter.available;
+    },
+
+    // Classify via remote interpreter
+    classify: async function (currentState, userInput, permittedUpdates) {
+      if (!_remoteInterpreter.available || !_remoteInterpreter.url) return null;
+      try {
+        var resp = await fetch(_remoteInterpreter.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + _remoteInterpreter.token
+          },
+          body: JSON.stringify({
+            currentState: currentState,
+            userInput: userInput,
+            permittedUpdates: permittedUpdates
+          }),
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!resp.ok) return null;
+        var result = await resp.json();
+        if (result && result.update) {
+          result._source = 'remote';
+          return result;
+        }
+        return null;
+      } catch (e) {
+        _remoteInterpreter.available = false;
+        return null;
+      }
+    },
+
+    mode: function () {
+      return _remoteInterpreter.available ? 'remote' : 'local';
+    },
+
+    isAvailable: function () {
+      return _remoteInterpreter.available;
+    }
+  };
+
   // Transcript accumulator with state-aware routing.
-  // Each utterance is first checked against the active objective's state.
-  // Slot updates modify the current objective; new commands start new objectives.
-  window.appendTranscript = function (text) {
+  // Local classify first (instant). If null and remote available, ask Dell.
+  // If both return null, treat as new objective.
+  window.appendTranscript = async function (text) {
     if (!text || !text.trim()) return;
     if (voicePhase !== 'listening') return;
     var trimmed = text.trim();
-    // Prevent duplicates
     if (voiceInstructions.length > 0 &&
         voiceInstructions[voiceInstructions.length - 1] === trimmed) return;
 
-    // Always record the raw instruction
     voiceInstructions.push(trimmed);
 
     // Route through state manager if there's an active objective
     var SM = window.AnomalyState;
     if (SM && SM.hasActive()) {
+      // Try local classifier first (instant, 0ms)
       var classification = SM.classifyInput(trimmed);
-      if (classification) {
-        // This is a slot update on the current objective
+
+      // If local returns null, try remote interpreter
+      if (!classification && window.AnomalyInterpreter.isAvailable()) {
+        var ctx = SM.getInterpretContext();
+        if (ctx) {
+          classification = await window.AnomalyInterpreter.classify(
+            ctx.currentState, trimmed, ctx.permittedUpdates);
+        }
+      }
+
+      if (classification && classification.update) {
         var result = SM.applyUpdate(classification);
         updateTranscriptUI();
-        // Clear partial display
         var partialEl = document.getElementById('voice-partial');
         if (partialEl) partialEl.textContent = '';
         return;
@@ -3184,6 +3274,15 @@
     await updateAmbassadorStatus();
     await updateDeviceStats();
     startWallpaperUpdates();
+
+    // Configure remote interpreter from stored settings
+    try {
+      var interpUrl = localStorage.getItem('interpreter_url');
+      var interpToken = localStorage.getItem('interpreter_token');
+      if (interpUrl && interpToken) {
+        window.AnomalyInterpreter.configure(interpUrl, interpToken);
+      }
+    } catch (e) {}
   }
 
   window.refreshAll = function () {
