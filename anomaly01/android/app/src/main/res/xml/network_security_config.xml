@@ -10,4 +10,14 @@
         <domain includeSubdomains="false">127.0.0.1</domain>
         <domain includeSubdomains="false">localhost</domain>
     </domain-config>
+    <!-- Trust our local CA for LAN interpreter nodes.
+         This enables TLS certificate validation (not disabling it)
+         for devices signed by the Anomaly OS Local CA. -->
+    <domain-config>
+        <domain includeSubdomains="false">192.168.1.167</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/anomaly_local_ca" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

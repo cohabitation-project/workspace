@@ -1340,16 +1340,21 @@
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       var data = await resp.json();
 
-      // Show the code and ask user to verify it matches what the Dell displayed
-      pairingStep.textContent = 'Pairing code: ' + data.code +
-        '\nNode: ' + data.node +
-        '\nExpires in ' + data.expires_in + 's' +
-        '\n\nEnter this code to confirm pairing:';
+      if (!data.ready) throw new Error('Node not ready');
+
+      // The Dell displays the code on its console/journal.
+      // The phone never receives the code — the user reads it
+      // from the Dell's screen and types it here.
+      pairingStep.textContent = 'A pairing code is displayed on ' +
+        (data.node || 'the device') + '.\n\n' +
+        'Check the device screen or run:\n' +
+        'journalctl --user -u anomaly-interpreter -n 5\n\n' +
+        'Enter that code here:';
       pairingInput.value = '';
-      pairingInput.placeholder = 'Enter the code shown above';
+      pairingInput.placeholder = 'Enter code from device';
       pairingInput.style.display = 'block';
       pairingConfirm.style.display = 'block';
-      pairingConfirm.textContent = 'Confirm Pairing';
+      pairingConfirm.textContent = 'Pair';
       pairingConfirm.onclick = function () {
         confirmNodePairing(baseUrl, pairingInput.value.trim());
       };
