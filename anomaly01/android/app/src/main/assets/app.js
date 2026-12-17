@@ -2794,6 +2794,264 @@
     }
   };
 
+  // ── Objective State Manager ─────────────────────────────────
+  // LIFO flow stack with slot tracking. Clarifications and corrections
+  // update existing objectives instead of creating new commands.
+  //
+  // Architecture: state stays local, only update classification can
+  // travel to any interpreter (regex, local model, remote node).
+  // Same interface: { currentState, userInput, permittedUpdates } → { update, value }
+
+  window.AnomalyState = (function () {
+    var _stack = [];    // LIFO objective stack
+    var _nextId = 1;
+    var _history = [];  // completed/cancelled objectives
+
+    // Permitted slot updates per objective status
+    var PERMITTED_UPDATES = {
+      composing: ['recipient', 'message', 'channel', 'cancel', 'confirm', 'contact_hint'],
+      need_recipient: ['recipient', 'contact_hint', 'cancel'],
+      confirming_contact: ['recipient', 'contact_hint', 'cancel', 'confirm'],
+      ready: ['confirm', 'cancel', 'recipient', 'message', 'channel'],
+      waiting_human: ['confirm', 'cancel'],
+      executing: ['cancel'],
+    };
+
+    function createObjective(action, channel, slots) {
+      return {
+        id: 'obj_' + (_nextId++),
+        action: action,         // send_sms, send_message, open_app, set_reminder, etc.
+        channel: channel,       // sms, cohabitation, app, etc.
+        status: 'composing',
+        slots: Object.assign({
+          recipient: '',
+          message: '',
+          relationship: '',
+          resolved_number: '',   // for SMS: verified phone number
+          resolved_id: '',       // for Commons: member ID
+        }, slots || {}),
+        created: Date.now(),
+        updates: [],             // audit trail of all slot changes
+      };
+    }
+
+    return {
+      // Push a new objective onto the stack
+      push: function (action, channel, slots) {
+        var obj = createObjective(action, channel, slots);
+        // Determine initial status from slots
+        if (!obj.slots.recipient && (action === 'send_sms' || action === 'send_message')) {
+          obj.status = 'need_recipient';
+        }
+        _stack.push(obj);
+        return obj;
+      },
+
+      // Get the top objective (the one being worked on)
+      top: function () {
+        return _stack.length > 0 ? _stack[_stack.length - 1] : null;
+      },
+
+      // Get all objectives in the stack
+      all: function () {
+        return _stack.slice();
+      },
+
+      // Get the state snapshot for an interpreter
+      // This is what travels to regex/local model/remote node
+      getInterpretContext: function () {
+        var top = this.top();
+        if (!top) return null;
+        return {
+          currentState: {
+            id: top.id,
+            action: top.action,
+            channel: top.channel,
+            status: top.status,
+            slots: top.slots,
+          },
+          permittedUpdates: PERMITTED_UPDATES[top.status] || [],
+        };
+      },
+
+      // Apply a slot update to the top objective
+      // Returns { applied: true/false, objective, field, oldValue, newValue }
+      applyUpdate: function (update) {
+        var top = this.top();
+        if (!top) return { applied: false, error: 'No active objective' };
+
+        var permitted = PERMITTED_UPDATES[top.status] || [];
+        if (permitted.indexOf(update.update) < 0) {
+          return {
+            applied: false,
+            error: 'Update "' + update.update + '" not permitted in status "' + top.status + '"',
+            permitted: permitted,
+          };
+        }
+
+        var result = { applied: true, objective: top.id, field: update.update };
+
+        switch (update.update) {
+          case 'recipient':
+            result.oldValue = top.slots.recipient;
+            top.slots.recipient = update.value;
+            result.newValue = update.value;
+            // Clear resolved contact when recipient changes
+            top.slots.resolved_number = '';
+            top.slots.resolved_id = '';
+            if (top.status === 'need_recipient') top.status = 'composing';
+            if (top.status === 'confirming_contact') top.status = 'composing';
+            break;
+
+          case 'message':
+            result.oldValue = top.slots.message;
+            top.slots.message = update.value;
+            result.newValue = update.value;
+            break;
+
+          case 'channel':
+            result.oldValue = top.channel;
+            top.channel = update.value;
+            result.newValue = update.value;
+            break;
+
+          case 'contact_hint':
+            // Hint for narrowing contact search, doesn't replace recipient
+            result.hint = update.value;
+            top.slots._contactHint = update.value;
+            if (top.status !== 'confirming_contact') top.status = 'confirming_contact';
+            break;
+
+          case 'confirm':
+            if (top.status === 'confirming_contact') {
+              // Confirm the contact — mark ready for execution
+              top.status = 'ready';
+            } else if (top.status === 'ready' || top.status === 'composing') {
+              top.status = 'ready';
+            }
+            break;
+
+          case 'cancel':
+            top.status = 'cancelled';
+            _history.push(_stack.pop());
+            result.cancelled = true;
+            break;
+
+          default:
+            return { applied: false, error: 'Unknown update: ' + update.update };
+        }
+
+        // Record in audit trail
+        top.updates.push({
+          ts: Date.now(),
+          update: update.update,
+          value: update.value,
+          oldValue: result.oldValue,
+        });
+
+        return result;
+      },
+
+      // Classify user input against the current objective state.
+      // This is the deterministic (regex) interpreter for slot updates.
+      // Returns { update, value } or null if not a slot update.
+      classifyInput: function (text) {
+        var top = this.top();
+        if (!top) return null;
+        var lower = text.toLowerCase().trim();
+
+        // Cancel patterns
+        if (/^(?:cancel|never\s*mind|stop|don'?t\s+send|forget\s+it)/i.test(lower)) {
+          return { update: 'cancel' };
+        }
+
+        // Confirm patterns
+        if (/^(?:yes|yeah|yep|confirm|send\s+it|go\s+ahead|ok|okay|do\s+it)/i.test(lower)) {
+          return { update: 'confirm' };
+        }
+
+        // Channel change
+        var chMatch = lower.match(/(?:on|via|through|using)\s+(cohabitation|commons|sms|text|phone|facebook|instagram)/i);
+        if (chMatch) {
+          var ch = chMatch[1].toLowerCase();
+          if (ch === 'text' || ch === 'phone') ch = 'sms';
+          if (ch === 'commons') ch = 'cohabitation';
+          return { update: 'channel', value: ch };
+        }
+
+        // Contact hint: "starts with M", "the one from work", "surname is Cooper"
+        if (top.status === 'confirming_contact' || top.status === 'need_recipient') {
+          var hintMatch = lower.match(/(?:starts?\s+with|begins?\s+with|last\s+name|surname|from\s+\w+|the\s+(?:first|second|third|last)\s+one)\s*(.*)/i);
+          if (hintMatch) {
+            return { update: 'contact_hint', value: text.trim() };
+          }
+          // Ordinal selection from candidates
+          if (/^(?:the\s+)?(?:first|second|third|1st|2nd|3rd|one|two|three)\b/i.test(lower)) {
+            return { update: 'contact_hint', value: text.trim() };
+          }
+        }
+
+        // Recipient correction: "no, [name]", "actually [name]", "I meant [name]"
+        // Match on lowercase but extract from original text to preserve case
+        var corrMatch = text.trim().match(/^(?:no\s*,?\s*|actually\s*,?\s*|I\s+meant?\s+|not\s+\w+\s*,?\s*)(.+)/i);
+        if (corrMatch && (top.status === 'composing' || top.status === 'confirming_contact')) {
+          var corrected = corrMatch[1].replace(/\s*instead\s*$/i, '').trim();
+          if (corrected.length > 0 && corrected.length < 50) {
+            return { update: 'recipient', value: corrected };
+          }
+        }
+
+        // Bare name when we need a recipient
+        if (top.status === 'need_recipient' && lower.length < 40 && /^[\w\s'-]+$/.test(lower)) {
+          return { update: 'recipient', value: text.trim() };
+        }
+
+        // Message body addition: "say/tell him/her [text]"
+        var bodyMatch = lower.match(/^(?:(?:and\s+)?(?:say|tell)\s+(?:him|her|them)\s+(?:that\s+)?)(.*)/i);
+        if (bodyMatch && bodyMatch[1]) {
+          return { update: 'message', value: bodyMatch[1].trim() };
+        }
+
+        // Not a slot update — might be a new objective
+        return null;
+      },
+
+      // Complete the top objective (move to history)
+      complete: function (result) {
+        var top = this.top();
+        if (!top) return null;
+        top.status = 'completed';
+        top.result = result;
+        _history.push(_stack.pop());
+        return top;
+      },
+
+      // Fail the top objective
+      fail: function (error) {
+        var top = this.top();
+        if (!top) return null;
+        top.status = 'failed';
+        top.error = error;
+        _history.push(_stack.pop());
+        return top;
+      },
+
+      // Get history
+      history: function () { return _history.slice(); },
+
+      // Clear everything
+      reset: function () {
+        _stack = [];
+        _history = [];
+      },
+
+      // Check if we have an active objective
+      hasActive: function () {
+        return _stack.length > 0 && _stack[_stack.length - 1].status !== 'cancelled';
+      },
+    };
+  })();
+
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
     await loadDirectory();
@@ -3050,6 +3308,90 @@
       ' mixed objectives=' + mixedSession.objectives.length + ' (expected 2)');
 
     console.log('SESSION_TEST: SUMMARY ' + sPassed + '/' + (sPassed + sFailed) + ' passed');
+
+    // ── Objective State Manager Tests ──────────────────────────
+    var SM = window.AnomalyState;
+    if (!SM) { console.log('STATE_TEST: FAIL — AnomalyState not defined'); return; }
+    SM.reset();
+    var smP = 0, smF = 0;
+
+    function smCheck(name, cond) {
+      if (cond) { smP++; } else { smF++; }
+      console.log('STATE_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
+    }
+
+    // 1. Push an SMS objective
+    var smsObj = SM.push('send_sms', 'sms', { recipient: 'Alex', message: 'hello' });
+    smCheck('push SMS', smsObj && smsObj.id && smsObj.status === 'composing');
+
+    // 2. Top returns the active objective
+    smCheck('top is active', SM.top() === smsObj);
+
+    // 3. Classify "don't send that" → cancel
+    var c1 = SM.classifyInput("don't send that");
+    smCheck('classify cancel', c1 && c1.update === 'cancel');
+
+    // 4. Don't apply the cancel — test other updates first
+    // Classify "actually, message Aster instead" → recipient correction
+    var c2 = SM.classifyInput("actually, Aster instead");
+    smCheck('classify correction', c2 && c2.update === 'recipient' && c2.value === 'Aster');
+
+    // 5. Apply the correction
+    var r2 = SM.applyUpdate(c2);
+    smCheck('apply correction', r2.applied && SM.top().slots.recipient === 'Aster');
+
+    // 6. Classify "yes send it" → confirm
+    var c3 = SM.classifyInput("yes send it");
+    smCheck('classify confirm', c3 && c3.update === 'confirm');
+
+    // 7. Apply confirm → status becomes ready
+    SM.applyUpdate(c3);
+    smCheck('status ready', SM.top().status === 'ready');
+
+    // 8. Cancel is still permitted in ready state
+    var c4 = SM.classifyInput("cancel");
+    smCheck('classify cancel in ready', c4 && c4.update === 'cancel');
+    SM.applyUpdate(c4);
+    smCheck('cancelled', !SM.hasActive());
+    smCheck('in history', SM.history().length === 1);
+
+    // 9. New objective with no recipient
+    var smsObj2 = SM.push('send_sms', 'sms', { message: "I'll be late" });
+    smCheck('need_recipient status', smsObj2.status === 'need_recipient');
+
+    // 10. Bare name when need_recipient
+    var c5 = SM.classifyInput("King Jeffrey");
+    smCheck('bare name as recipient', c5 && c5.update === 'recipient' && c5.value === 'King Jeffrey');
+    SM.applyUpdate(c5);
+    smCheck('recipient set', SM.top().slots.recipient === 'King Jeffrey');
+    smCheck('status composing', SM.top().status === 'composing');
+
+    // 11. Message body via pronoun
+    var c6 = SM.classifyInput("tell him I love you");
+    smCheck('pronoun body', c6 && c6.update === 'message' && c6.value.indexOf('love') >= 0);
+
+    // 12. Channel change
+    var c7 = SM.classifyInput("send that on Cohabitation instead");
+    smCheck('channel change', c7 && c7.update === 'channel' && c7.value === 'cohabitation');
+
+    // 13. Contact hint
+    SM.top().status = 'confirming_contact';
+    var c8 = SM.classifyInput("the one that starts with M");
+    smCheck('contact hint', c8 && c8.update === 'contact_hint');
+
+    // 14. Permitted update enforcement
+    SM.top().status = 'executing';
+    var c9 = SM.applyUpdate({ update: 'recipient', value: 'Nobody' });
+    smCheck('blocked in executing', !c9.applied);
+
+    // 15. getInterpretContext produces valid context
+    SM.top().status = 'composing';
+    var ctx = SM.getInterpretContext();
+    smCheck('context has state', ctx && ctx.currentState && ctx.currentState.action === 'send_sms');
+    smCheck('context has permitted', ctx && ctx.permittedUpdates && ctx.permittedUpdates.length > 0);
+
+    SM.reset();
+    console.log('STATE_TEST: SUMMARY ' + smP + '/' + (smP + smF) + ' passed');
   }
 
   // Start
