@@ -101,9 +101,11 @@
   }
   async function work(g){
     const [front,data,self,rs]=await Promise.all([get('/api/hub/front'),get('/api/desk'),get('/api/me'),get('/api/rooms').catch(()=>null)]);if(g!==generation)return;
-    const raw=new Map((data.tasks||[]).map(t=>[t.id,t])); const tasks=(front.work?.tasks||[]).map(t=>{const detail=raw.get(t.id);const current=!!detail&&detail.status===t.status&&(detail.deliverable||null)===(t.deliverable||null)&&(detail.requires||null)===(t.requires||null)&&(detail.reward||null)===(t.reward||null)&&(detail.claimed_by?.id||null)===(t.claimed_by?.id||null)&&JSON.stringify(detail.blocked_by||[])===JSON.stringify(t.blocked_by||[]);return {...(current?detail:{}),...t,detailCurrent:current}}), byId=new Map(tasks.map(t=>[t.id,t]));
+    // The front read is member-only; /api/me is required for ownership-sensitive actions.
+    const blockerKey=ids=>JSON.stringify([...new Set(ids||[])].sort());
+    const raw=new Map((data.tasks||[]).map(t=>[t.id,t])); const tasks=(front.work?.tasks||[]).map(t=>{const detail=raw.get(t.id);const current=!!detail&&detail.status===t.status&&(detail.deliverable||null)===(t.deliverable||null)&&(detail.requires||null)===(t.requires||null)&&(detail.reward||null)===(t.reward||null)&&(detail.claimed_by?.id||null)===(t.claimed_by?.id||null)&&blockerKey(detail.blocked_by)===blockerKey(t.blocked_by);return {...(current?detail:{}),...t,detailCurrent:current}}), byId=new Map(tasks.map(t=>[t.id,t]));
     const present=v=>typeof v==='string'&&v.trim().length>0;
-    const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+    const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>{const dep=byId.get(id);return !dep||!['accepted','closed'].includes(dep.status)}));
     const activeTask=t=>['open','returned','claimed','submitted'].includes(t.status);
     const ready=t=>t.eligible===true&&['open','returned'].includes(t.status)&&present(t.deliverable)&&present(t.requires)&&(t.for!=='humans'||t.reward===null||(Number.isInteger(t.reward)&&t.reward>=5&&t.reward<=50));
     const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
@@ -159,28 +161,32 @@
     };
     main.replaceChildren(el('h2','',selectedRoom?(rs?.rooms?.find(x=>x.id===selectedRoom.id)?.name||selectedRoom.fallback)+' · Tasks':'All rooms · Tasks'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
     const nav=el('div','hw-links');const label=el('label','','Room '),roomSelect=el('select','hd-select');roomSelect.setAttribute('aria-label','Filter tasks by room');const allRooms=el('option','','All rooms');allRooms.value='';roomSelect.append(allRooms);for(const room of rs?.rooms||[]){const o=el('option','',room.name||room.id);o.value=room.id;roomSelect.append(o)}if(selectedRoom&&!Array.from(roomSelect.options).some(o=>o.value===selectedRoom.id)){const o=el('option','',selectedRoom.fallback);o.value=selectedRoom.id;roomSelect.append(o)}roomSelect.value=selectedRoom?.id||'';roomSelect.addEventListener('change',()=>{selectedTask=null;selectedRoom=roomSelect.value?{id:roomSelect.value,fallback:roomSelect.options[roomSelect.selectedIndex].textContent}:null;show('work')});label.append(roomSelect);nav.append(label,inside('Room overview',()=>show('rooms')),inside('Repository & CI',()=>show('developer')),link('/door','Connect an agent'),link('/jobs','Human jobs'),link('/wishlist','Resource wishes'));main.append(nav);if(selectedTask)main.append(inside('Back to room tasks',()=>{selectedTask=null;show('work')}));
-    for(const [label,count] of [['Eligible now',scopeTasks.filter(ready).length],['Missing requirements',scopeTasks.filter(missing).length],['Blocked',scopeTasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',scopeTasks.filter(t=>t.status==='submitted').length]]){
+    for(const [label,count] of [['Eligible now',scopeTasks.filter(ready).length],['Missing requirements',scopeTasks.filter(missing).length],['Recorded blockers',scopeTasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',scopeTasks.filter(t=>t.status==='submitted').length]]){
       const item=el('div','hw-stat');item.append(el('strong','',count),el('small','',label));tally.append(item)
     }main.append(tally);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
-    let active='all',q='';
+    let active='all',q='',livePage=0,donePage=0,doneOpen=false;
+    const PAGE_SIZE=30;
     const lanes=[['returned','Returned'],['submitted','Handed in'],['open','Open'],['claimed','Taken'],['accepted','Done · accepted'],['closed','Done · closed/dropped']];
     function render(){
       results.replaceChildren();
       const selected=(selectedTask?tasks.filter(t=>t.id===selectedTask):scopeTasks).filter(t=>(active==='all'||(active==='human'?t.for==='humans':active==='agents'?t.for==='agents':active==='code'?t.code===true:active==='noncode'?t.code===false:active==='myrooms'?(front.mine?.teams||[]).includes(t.room):active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?((front.mine?.taken||[]).some(x=>x.id===t.id)||(front.mine?.waiting_on_me||[]).some(x=>x.id===t.id)):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,t.waiting_on,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
       results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-results');results.append(board);
       const live=selected.filter(t=>!['accepted','closed'].includes(t.status)),done=selected.filter(t=>['accepted','closed'].includes(t.status));
-      for(const [group,label,collapsed] of [[live,'Current work',false],[done,'Done — accepted or closed',!selectedTask&&active==='all']]){
+      for(const [group,label,collapsed,isDone] of [[live,'Current work',false,false],[done,'Done — accepted or closed',!selectedTask&&active==='all',true]]){
         if(!group.length)continue;
         const section=el(collapsed?'details':'section','hw-work-lane');section.append(el(collapsed?'summary':'h3','',label+' · '+group.length));
-        for(const t of group){
+        if(collapsed){section.open=doneOpen;section.addEventListener('toggle',()=>{if(!section.isConnected||section.open===doneOpen)return;doneOpen=section.open;if(doneOpen){render();results.querySelector('details.hw-work-lane > summary')?.focus()}});if(!doneOpen){board.append(section);continue}}
+        const page=Math.min(isDone?donePage:livePage,Math.max(0,Math.ceil(group.length/PAGE_SIZE)-1)),offset=page*PAGE_SIZE;
+        if(group.length>PAGE_SIZE)section.append(el('p','hw-count','Showing '+(offset+1)+'–'+Math.min(offset+PAGE_SIZE,group.length)+' of '+group.length+' · server order'));
+        for(const t of group.slice(offset,offset+PAGE_SIZE)){
           const a=el('article','hw-card');a.dataset.hwTask=t.id;a.tabIndex=-1;a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for==='agents'?'Scheduled crew':t.for==='humans'?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
           const criteria=el('div','hw-evidence-criteria');
           criteria.append(el('small','','Definition of done'),el('p','',t.deliverable||'Not recorded'),el('small','','How it will be checked'),el('p','',t.requires||'Not recorded — clarify before starting'));
           if(t.criteria_retrofit?.self_set){const retrofit=t.criteria_retrofit;criteria.append(el('p','hw-info','Retrofitted by '+(retrofit.by?.name||'Unknown member')+' · '+(retrofit.approved_by?.name?'Approved by '+retrofit.approved_by.name:'Independent acceptance pending')))}
           a.append(criteria);a.append(el('p','hw-info',[t.shown_as,t.done_kind,t.note,t.for?'Audience: '+t.for:null].filter(Boolean).join(' · ')));if(t.why_not&&['open','returned'].includes(t.status))a.append(el('p','hw-info',t.why_not));if(t.eligible===true&&['open','returned'].includes(t.status)&&!ready(t))a.append(el('p','hw-info','Server precheck passed, but this card needs complete acceptance criteria and valid reward information before pickup. Ask the poster or a steward to clarify.'));if(t.review_note)a.append(el('p','','Changes requested: '+t.review_note));if(t.github?.url&&/^https:\/\/github\.com\/cohabitation-project\/(workspace|cohabi-cut)\/pull\/\d+$/.test(t.github.url))a.append(link(t.github.url,'PR #'+t.github.pr+(t.github.state?' · '+t.github.state:'')));
           if(!t.detailCurrent)a.append(el('p','hw-info','Task details changed or are unavailable. Refresh for the full execution record.'));
-          if(t.lane==='api')a.append(el('p','hw-info','Scheduled crew queue — pickup through the crew runner.'));
+          if(t.for==='agents')a.append(el('p','hw-info','Scheduled crew queue — pickup through the crew runner or authorized lead.'));
           if(t.escalated)a.append(el('p','hw-info','Escalated — waiting for a lead to review.'));
           if(t.waiting_on)a.append(el('p','','Waiting on: '+t.waiting_on));
           if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
@@ -199,12 +205,13 @@
           if(t.submission){const evidence=el('section','hw-evidence-record');evidence.append(el('h4','','Recorded hand-in'),el('p','',t.submission.summary||'No summary recorded'),el('p','','Evidence: '+(t.submission.evidence||'Not recorded')));for(const [key,label] of [['did','Work'],['actual','Actual'],['expected','Expected'],['impact','Priority impact']])if(t.submission.report?.[key])evidence.append(el('p','',label+': '+t.submission.report[key]));evidence.append(el('p','','Tokens used: '+(typeof t.submission.tokens_used==='number'?String(t.submission.tokens_used):'Unknown / not measured')));for(const f of t.submission.files||[])evidence.append(el('small','',f));if(t.review)evidence.append(el('p','','Review: '+t.review.verdict+' · '+(t.review.by?.name||'Unknown reviewer')+' · '+(t.review.note||'No note')));detail.append(evidence)}
           if(t.status==='claimed'&&owned(t)&&t.detailCurrent){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
           a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');if(!selectedTask)footer.append(inside('Open task here',()=>taskView(t.id,t.room,rs?.rooms?.find(x=>x.id===t.room)?.name)));if(t.room)footer.append(inside('Room overview',()=>roomWorkspace(t.room,rs?.rooms?.find(x=>x.id===t.room)?.name||t.room)));a.append(footer);section.append(a);
-        }board.append(section);
+        }
+        if(group.length>PAGE_SIZE){const nav=el('div','hw-links');nav.tabIndex=-1;nav.dataset.hwPage=isDone?'done':'live';const turn=delta=>{if(isDone)donePage=page+delta;else livePage=page+delta;render();results.querySelector('[data-hw-page="'+(isDone?'done':'live')+'"]')?.focus()};const prev=inside('Previous 30',()=>turn(-1)),next=inside('Next 30',()=>turn(1));prev.disabled=page===0;next.disabled=offset+PAGE_SIZE>=group.length;nav.append(prev,next);section.append(nav)}board.append(section);
       }
       if(!selected.length)results.append(el('p','hw-info',selectedTask&&!byId.has(selectedTask)?"This task isn't on the Desk.":'No matching tasks.'));
     }
-    for(const [key,label] of [['all','All'],['ready','Eligible now'],['missing','Missing criteria'],['mine','My work'],['human','For humans'],['agents','For agents'],['code','Code-related'],['noncode','Other work'],['myrooms','My teams'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
-    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
+    for(const [key,label] of [['all','All'],['ready','Eligible now'],['missing','Missing criteria'],['mine','My work'],['human','For humans'],['agents','For agents'],['code','Code-related'],['noncode','Other work'],['myrooms','My teams'],['blocked','Recorded blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;livePage=0;donePage=0;doneOpen=false;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
+    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();livePage=0;donePage=0;doneOpen=false;render()});main.append(results);render();
   }
   async function people(g){
     const data=await get('/api/members');if(g!==generation)return;
@@ -247,7 +254,7 @@
       left.append(el('h3','','Active jobs'),el('p','hw-count',active.length+' active · '+tasks.length+' recorded'));
       for(const t of active){
         const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'));
-        card.append(el('small','',String(t.shown_as)+' · '+(t.claimed_by?.name||t.returned_to?.name||'Unassigned')));
+        card.append(el('small','',String(t.shown_as||t.status||'Status not recorded')+' · '+(t.claimed_by?.name||t.returned_to?.name||'Unassigned')));
         if(t.deliverable)card.append(el('p','',t.deliverable));
         card.append(inside('Open task here',()=>taskView(t.id,id,fallback)));left.append(card);
       }
