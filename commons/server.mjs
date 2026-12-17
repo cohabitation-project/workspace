@@ -67,6 +67,7 @@ import * as labelperms from './lib/labelperms.mjs';
 import { marketSongs, marketSongTracks } from './lib/cut/market-songs.mjs';
 import { handleCutRender } from './lib/cut/route.mjs';
 import { makeCutDeps } from './lib/cut/wire.mjs';
+import * as agentcut from './lib/cut/agent.mjs';
 import { sweepRenders } from './lib/cut/cleanup.mjs';
 import * as groups from './lib/groups.mjs';
 import * as market from './lib/market.mjs';
@@ -174,6 +175,7 @@ docfiles.init(DATA);
 const VARIANTS = await variants.init(DATA); // { images, audio }: which lighter copies this machine can make
 videos.init(DATA);
 const CUT_OUT = path.join(DATA, 'cut'); fs.mkdirSync(CUT_OUT, { recursive: true }); const cutDeps = makeCutDeps({ videos, audio, outDir: CUT_OUT, log: (m) => console.error('[cut]', m) });
+agentcut.setup(cutDeps); // the same editor for agents' cut_render (lib/cut/agent.mjs)
 const cutSweep = () => sweepRenders(CUT_OUT).catch((e) => console.error('[cut] sweep', e.message)); cutSweep(); setInterval(cutSweep, 3600_000).unref();
 posts.init(DATA);
 nodes.init(DATA);
