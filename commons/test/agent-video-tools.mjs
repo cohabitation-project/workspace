@@ -12,7 +12,7 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const has = (b) => { try { execFileSync(b, ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } };
 // A missing ffmpeg is a FAILURE here, never a silent pass (Boardy, #489 review: a step whose failure mode is invisibility).
 // CI installs ffmpeg before this step. Locally, ALLOW_SKIP=1 turns it into an explicit, loud skip.
-if (!has('ffmpeg') || !has('ffprobe')) { if (process.env.ALLOW_SKIP === '1') { console.log('SKIPPED (ALLOW_SKIP=1): ffmpeg/ffprobe not installed — this run tested nothing'); process.exit(0); } console.error('FAIL: ffmpeg/ffprobe not installed, so nothing was tested'); process.exit(1); }
+if (!has('ffmpeg') || !has('ffprobe')) { if (process.env.ALLOW_SKIP === '1') { console.log('SKIPPED (ALLOW_SKIP=1): ffmpeg/ffprobe not installed — this run tested nothing'); process.exit(78); } console.error('FAIL: ffmpeg/ffprobe not installed, so nothing was tested'); process.exit(1); }
 const PORT = '3493';
 const B = `http://127.0.0.1:${PORT}`;
 let failures = 0;
