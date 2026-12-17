@@ -179,6 +179,14 @@ public class AnomalyBridge {
                             args.optString("phoneNumber", ""),
                             args.optString("text", ""));
                     break;
+                case "configureInterpreter":
+                    result = configureInterpreter(
+                            args.optString("url", ""),
+                            args.optString("token", ""));
+                    break;
+                case "getInterpreterConfig":
+                    result = getInterpreterConfig();
+                    break;
                 case "openSettings":
                     openSettings();
                     result = "true";
@@ -366,6 +374,102 @@ public class AnomalyBridge {
                 return "{\"launched\":false,\"error\":\"launch exception\"}";
             }
         }
+    }
+
+    // ── Interpreter Configuration ────────────────────────────────────
+
+    private static final String INTERP_PREFS = "anomaly01_interpreter";
+
+    /**
+     * Store interpreter URL and token. Both stored in SharedPreferences
+     * with the token encrypted via the same Keystore-backed AES-256-GCM
+     * pattern used for Ambassador credentials. URL is validated HTTPS-only.
+     */
+    @JavascriptInterface
+    public String configureInterpreter(String url, String token) {
+        if (url == null || url.isEmpty() || token == null || token.isEmpty()) {
+            return "{\"success\":false,\"error\":\"URL and token required\"}";
+        }
+        if (!url.startsWith("https://")) {
+            return "{\"success\":false,\"error\":\"HTTPS required\"}";
+        }
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(INTERP_PREFS, android.content.Context.MODE_PRIVATE);
+
+            // Encrypt token using Android Keystore
+            javax.crypto.SecretKey key = getOrCreateInterpreterKey();
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key);
+            byte[] iv = cipher.getIV();
+            byte[] encrypted = cipher.doFinal(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            prefs.edit()
+                    .putString("url", url)
+                    .putString("token_enc", android.util.Base64.encodeToString(encrypted, android.util.Base64.NO_WRAP))
+                    .putString("token_iv", android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP))
+                    .apply();
+            return "{\"success\":true}";
+        } catch (Exception e) {
+            return "{\"success\":false,\"error\":\"Storage failed\"}";
+        }
+    }
+
+    /**
+     * Get interpreter config. Token is decrypted from Keystore.
+     * Never exposes the token in logs or error messages.
+     */
+    @JavascriptInterface
+    public String getInterpreterConfig() {
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(INTERP_PREFS, android.content.Context.MODE_PRIVATE);
+            String url = prefs.getString("url", "");
+            String encB64 = prefs.getString("token_enc", "");
+            String ivB64 = prefs.getString("token_iv", "");
+
+            if (url.isEmpty() || encB64.isEmpty()) {
+                return "{\"configured\":false}";
+            }
+
+            javax.crypto.SecretKey key = getOrCreateInterpreterKey();
+            byte[] iv = android.util.Base64.decode(ivB64, android.util.Base64.NO_WRAP);
+            byte[] enc = android.util.Base64.decode(encB64, android.util.Base64.NO_WRAP);
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key,
+                    new javax.crypto.spec.GCMParameterSpec(128, iv));
+            String token = new String(cipher.doFinal(enc), java.nio.charset.StandardCharsets.UTF_8);
+
+            JSONObject result = new JSONObject();
+            result.put("configured", true);
+            result.put("url", url);
+            result.put("token", token);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"configured\":false}";
+        }
+    }
+
+    private static final String INTERP_KEYSTORE_ALIAS = "anomaly01_interpreter_key";
+
+    private javax.crypto.SecretKey getOrCreateInterpreterKey() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (ks.containsAlias(INTERP_KEYSTORE_ALIAS)) {
+            return ((java.security.KeyStore.SecretKeyEntry)
+                    ks.getEntry(INTERP_KEYSTORE_ALIAS, null)).getSecretKey();
+        }
+        javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(
+                android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        kg.init(new android.security.keystore.KeyGenParameterSpec.Builder(
+                INTERP_KEYSTORE_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT |
+                android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return kg.generateKey();
     }
 
     // ── SMS ─────────────────────────────────────────────────────────

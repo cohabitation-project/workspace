@@ -289,6 +289,16 @@
       return { matches: [], count: 0, error: 'Not running on device' };
     },
 
+    async configureInterpreter(url, token) {
+      if (_ready && _port) return callNativePort('configureInterpreter', { url: url, token: token });
+      return { success: false, error: 'Not native' };
+    },
+
+    async getInterpreterConfig() {
+      if (_ready && _port) return callNativePort('getInterpreterConfig', {});
+      return { configured: false };
+    },
+
     async composeSms(phoneNumber, text) {
       if (_ready && _port) return callNativePort('composeSms', { phoneNumber: phoneNumber, text: text || '' });
       if (_legacyBridge && window.Anomaly.composeSms) {

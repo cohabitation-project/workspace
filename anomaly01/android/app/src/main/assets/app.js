@@ -3275,12 +3275,11 @@
     await updateDeviceStats();
     startWallpaperUpdates();
 
-    // Configure remote interpreter from stored settings
+    // Configure remote interpreter from Keystore-backed storage
     try {
-      var interpUrl = localStorage.getItem('interpreter_url');
-      var interpToken = localStorage.getItem('interpreter_token');
-      if (interpUrl && interpToken) {
-        window.AnomalyInterpreter.configure(interpUrl, interpToken);
+      var config = await API.getInterpreterConfig();
+      if (config && config.configured && config.url && config.token) {
+        window.AnomalyInterpreter.configure(config.url, config.token);
       }
     } catch (e) {}
   }
