@@ -623,7 +623,7 @@
   }
 
   // Exposed on window so native Java can call it via evaluateJavascript
-  window.finishListening = function finishListening() {
+  window.finishListening = async function finishListening() {
     if (voicePhase !== 'listening') return;
     voicePhase = 'understanding';
     callNativeIfAvailable('stopVoiceSession', {});
