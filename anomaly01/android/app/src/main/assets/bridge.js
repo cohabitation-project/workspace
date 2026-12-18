@@ -329,6 +329,11 @@
       return { available: false };
     },
 
+    async getSmsStatus(messageId) {
+      if (_ready && _port) return callNativePort('getSmsStatus', { messageId: messageId });
+      return { status: 'unknown' };
+    },
+
     async composeSms(phoneNumber, text) {
       if (_ready && _port) return callNativePort('composeSms', { phoneNumber: phoneNumber, text: text || '' });
       if (_legacyBridge && window.Anomaly.composeSms) {

@@ -2278,20 +2278,36 @@
           // Try direct sending first (if opt-in enabled and SIM ready)
           var directStatus = await API.getDirectSmsStatus();
           if (directStatus && directStatus.available) {
-            var msgId = 'sms_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            // Stable objective ID — based on recipient + timestamp, not random
+            var SM = window.AnomalyState;
+            var objId = SM && SM.top() ? SM.top().id : 'obj_' + Date.now();
+            var msgId = objId + '_sms';
+
             var directResult = await API.sendSmsDirect(args.resolved_number, messageBody, msgId);
             if (directResult && directResult.success) {
+              // Poll for actual sent/delivered status
+              var finalStatus = 'submitted';
+              for (var poll = 0; poll < 10; poll++) {
+                await new Promise(function (r) { setTimeout(r, 500); });
+                var check = await API.getSmsStatus(msgId);
+                if (check && check.status && check.status !== 'submitted' && check.status !== 'submitting') {
+                  finalStatus = check.status;
+                  break;
+                }
+              }
               return {
-                success: true,
-                action: 'sms_sent',
+                success: finalStatus === 'sent' || finalStatus === 'delivered',
+                action: 'sms_' + finalStatus,
                 to: spokenName,
                 messageBody: messageBody,
                 messageId: msgId,
-                verified: 'sending',
-                note: 'SMS submitted to carrier.'
+                verified: finalStatus,
+                note: finalStatus === 'delivered' ? 'SMS delivered.' :
+                      finalStatus === 'sent' ? 'SMS sent. Delivery pending.' :
+                      finalStatus.startsWith('failed') ? 'SMS failed: ' + finalStatus.split(':')[1] :
+                      'SMS submitted. Status: ' + finalStatus
               };
             }
-            // Direct failed — fall through to composer
             if (directResult && !directResult.fallback) {
               return { success: false, error: directResult.error || 'Direct send failed' };
             }

@@ -186,6 +186,9 @@ public class AnomalyBridge {
                 case "getDirectSmsStatus":
                     result = getDirectSmsStatus();
                     break;
+                case "getSmsStatus":
+                    result = getSmsStatus(args.optString("messageId", ""));
+                    break;
                 case "composeSms":
                     result = composeSms(
                             args.optString("phoneNumber", ""),
@@ -846,8 +849,32 @@ public class AnomalyBridge {
     // ── Direct SMS Sending ────────────────────────────────────────────
 
     private static final String SMS_PREFS = "anomaly01_sms";
-    private final java.util.Set<String> _sentMessageIds = java.util.Collections.synchronizedSet(
-            new java.util.HashSet<>());
+    // Persistent duplicate prevention — stored in SharedPreferences
+    private java.util.Set<String> _sentMessageIds = null;
+
+    private java.util.Set<String> getSentIds() {
+        if (_sentMessageIds == null) {
+            _sentMessageIds = new java.util.HashSet<>(
+                    context.getSharedPreferences(SMS_PREFS, 0)
+                            .getStringSet("sent_ids", new java.util.HashSet<>()));
+        }
+        return _sentMessageIds;
+    }
+
+    private void recordSentId(String id) {
+        getSentIds().add(id);
+        // Keep only last 100 to prevent unbounded growth
+        if (_sentMessageIds.size() > 100) {
+            java.util.Iterator<String> it = _sentMessageIds.iterator();
+            while (_sentMessageIds.size() > 50 && it.hasNext()) { it.next(); it.remove(); }
+        }
+        context.getSharedPreferences(SMS_PREFS, 0).edit()
+                .putStringSet("sent_ids", _sentMessageIds).apply();
+    }
+
+    // Track SMS send/deliver status per messageId
+    private final java.util.Map<String, String> _smsStatus = java.util.Collections.synchronizedMap(
+            new java.util.HashMap<>());
 
     /**
      * Send an SMS directly using SmsManager. Requires SEND_SMS permission.
@@ -860,59 +887,103 @@ public class AnomalyBridge {
      */
     @JavascriptInterface
     public String sendSmsDirect(String phoneNumber, String body, String messageId) {
-        // Duplicate prevention
-        if (messageId != null && _sentMessageIds.contains(messageId)) {
+        // Duplicate prevention (persistent across sessions)
+        if (messageId != null && getSentIds().contains(messageId)) {
             return "{\"success\":false,\"error\":\"Message already sent\",\"duplicate\":true}";
         }
 
-        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+        if (phoneNumber == null || phoneNumber.trim().isEmpty())
             return "{\"success\":false,\"error\":\"No phone number\"}";
-        }
         String cleaned = phoneNumber.replaceAll("[\\s()\\-]", "");
-        if (!cleaned.matches("^\\+?\\d{7,15}$")) {
+        if (!cleaned.matches("^\\+?\\d{7,15}$"))
             return "{\"success\":false,\"error\":\"Invalid phone number\"}";
-        }
-        if (body == null || body.trim().isEmpty()) {
+        if (body == null || body.trim().isEmpty())
             return "{\"success\":false,\"error\":\"No message body\"}";
-        }
 
-        // Check SEND_SMS permission
         if (context.checkSelfPermission(android.Manifest.permission.SEND_SMS)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            return "{\"success\":false,\"error\":\"SEND_SMS permission not granted\",\"needsPermission\":true}";
-        }
+                != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            return "{\"success\":false,\"error\":\"SEND_SMS permission required\",\"needsPermission\":true}";
 
-        // Check if direct sending is enabled (opt-in setting)
         boolean directEnabled = context.getSharedPreferences(SMS_PREFS, 0)
                 .getBoolean("direct_send_enabled", false);
-        if (!directEnabled) {
+        if (!directEnabled)
             return "{\"success\":false,\"error\":\"Direct SMS not enabled\",\"needsOptIn\":true}";
-        }
 
         try {
             android.telephony.SmsManager sms = android.telephony.SmsManager.getDefault();
+            final String msgId = messageId != null ? messageId : "sms_" + System.currentTimeMillis();
+            final String recipient = cleaned;
+            final String msgBody = body;
 
-            // Check SIM/service availability
-            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager)
-                    context.getSystemService(android.content.Context.TELEPHONY_SERVICE);
-            if (tm == null || tm.getSimState() != android.telephony.TelephonyManager.SIM_STATE_READY) {
-                return "{\"success\":false,\"error\":\"SIM not ready. Use external composer instead.\",\"fallback\":true}";
-            }
+            _smsStatus.put(msgId, "submitting");
 
-            // Create PendingIntents for sent and delivered tracking
-            android.content.Intent sentIntent = new android.content.Intent("ANOMALY_SMS_SENT");
-            sentIntent.putExtra("messageId", messageId);
+            // Register sent callback
+            android.content.BroadcastReceiver sentReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(android.content.Context ctx, android.content.Intent intent) {
+                    int resultCode = getResultCode();
+                    if (resultCode == android.app.Activity.RESULT_OK) {
+                        _smsStatus.put(msgId, "sent");
+                        // Write to SMS content provider for conversation history
+                        try {
+                            android.content.ContentValues values = new android.content.ContentValues();
+                            values.put("address", recipient);
+                            values.put("body", msgBody);
+                            values.put("date", System.currentTimeMillis());
+                            values.put("read", 1);
+                            values.put("type", 2); // 2 = sent
+                            ctx.getContentResolver().insert(
+                                    android.net.Uri.parse("content://sms/sent"), values);
+                        } catch (Exception ignored) {
+                            // May fail if not default SMS app — not critical
+                        }
+                    } else {
+                        String reason;
+                        switch (resultCode) {
+                            case android.telephony.SmsManager.RESULT_ERROR_GENERIC_FAILURE:
+                                reason = "generic_failure"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_NO_SERVICE:
+                                reason = "no_service"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_RADIO_OFF:
+                                reason = "radio_off"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_NULL_PDU:
+                                reason = "null_pdu"; break;
+                            default: reason = "error_" + resultCode;
+                        }
+                        _smsStatus.put(msgId, "failed:" + reason);
+                    }
+                    try { ctx.unregisterReceiver(this); } catch (Exception ignored) {}
+                }
+            };
+
+            // Register delivered callback
+            android.content.BroadcastReceiver deliveredReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(android.content.Context ctx, android.content.Intent intent) {
+                    if (getResultCode() == android.app.Activity.RESULT_OK) {
+                        _smsStatus.put(msgId, "delivered");
+                    }
+                    try { ctx.unregisterReceiver(this); } catch (Exception ignored) {}
+                }
+            };
+
+            String sentAction = "ANOMALY_SMS_SENT_" + msgId;
+            String deliveredAction = "ANOMALY_SMS_DELIVERED_" + msgId;
+
+            context.registerReceiver(sentReceiver, new android.content.IntentFilter(sentAction),
+                    android.content.Context.RECEIVER_NOT_EXPORTED);
+            context.registerReceiver(deliveredReceiver, new android.content.IntentFilter(deliveredAction),
+                    android.content.Context.RECEIVER_NOT_EXPORTED);
+
             android.app.PendingIntent sentPI = android.app.PendingIntent.getBroadcast(
-                    context, messageId.hashCode(), sentIntent,
-                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
-
-            android.content.Intent deliveredIntent = new android.content.Intent("ANOMALY_SMS_DELIVERED");
-            deliveredIntent.putExtra("messageId", messageId);
+                    context, msgId.hashCode(),
+                    new android.content.Intent(sentAction),
+                    android.app.PendingIntent.FLAG_IMMUTABLE);
             android.app.PendingIntent deliveredPI = android.app.PendingIntent.getBroadcast(
-                    context, messageId.hashCode() + 1, deliveredIntent,
-                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                    context, msgId.hashCode() + 1,
+                    new android.content.Intent(deliveredAction),
+                    android.app.PendingIntent.FLAG_IMMUTABLE);
 
-            // Handle multi-part messages
             java.util.ArrayList<String> parts = sms.divideMessage(body);
             if (parts.size() == 1) {
                 sms.sendTextMessage(cleaned, null, body, sentPI, deliveredPI);
@@ -926,19 +997,18 @@ public class AnomalyBridge {
                 sms.sendMultipartTextMessage(cleaned, null, parts, sentPIs, deliveredPIs);
             }
 
-            // Mark as sent to prevent duplicates
-            if (messageId != null) _sentMessageIds.add(messageId);
+            // Mark as sent persistently
+            recordSentId(msgId);
+            _smsStatus.put(msgId, "submitted");
 
             JSONObject result = new JSONObject();
             result.put("success", true);
-            result.put("action", "sms_sent");
-            result.put("messageId", messageId);
+            result.put("action", "sms_submitted");
+            result.put("messageId", msgId);
             result.put("parts", parts.size());
-            result.put("verified", "sending");
-            result.put("note", "Message submitted to carrier. Delivery confirmation pending.");
+            result.put("verified", "submitted");
+            result.put("note", "Submitted to carrier. Check status with getSmsStatus.");
             return result.toString();
-        } catch (SecurityException e) {
-            return "{\"success\":false,\"error\":\"SMS permission denied\"}";
         } catch (Exception e) {
             try {
                 JSONObject err = new JSONObject();
@@ -947,9 +1017,17 @@ public class AnomalyBridge {
                 err.put("fallback", true);
                 return err.toString();
             } catch (JSONException je) {
-                return "{\"success\":false,\"error\":\"SMS send failed\",\"fallback\":true}";
+                return "{\"success\":false,\"error\":\"SMS failed\",\"fallback\":true}";
             }
         }
+    }
+
+    /** Check the actual send/delivery status of a message. */
+    @JavascriptInterface
+    public String getSmsStatus(String messageId) {
+        String status = _smsStatus.getOrDefault(messageId, "unknown");
+        return "{\"messageId\":" + org.json.JSONObject.quote(messageId) +
+                ",\"status\":" + org.json.JSONObject.quote(status) + "}";
     }
 
     /**
