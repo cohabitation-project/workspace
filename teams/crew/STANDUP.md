@@ -78,3 +78,10 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_f87dcb8495.jsonl · ~65623
 **Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
 **Said:** Report at teams/crew/outputs/t_304b815a2e-calibration.md. It quotes run bench-20261218051057-w4d3k, head 688c385dadb8557d8dc426a30fc9974c89d932af, test_cmd scripts/test/workbench-calibration.mjs. The run returned FAIL with 5 red checks. The item was handed back with desk_fail (could_not_run).
 _Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~22191 tokens · $0.0733 · 4/24 steps_
+
+## 2026-12-18T08:11:29.038Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** No pass. I wrote a findings report at teams/crew/outputs/t_304b815a2e-calibration.md and recorded desk_fail (could_not_run). run_tests bench-20261218081059-xe34s, head 567eda512986c04c9ef11a43f10e6d9a0edcd11a, returned FAIL with 5 red checks.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~21537 tokens · $0.0627 · 4/24 steps_
