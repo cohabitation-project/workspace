@@ -62,7 +62,7 @@ const TOOL_DEFS = [
   { name: 'read_file', description: 'Read a repository file (up to ~20k chars from offset).', params: { path: { type: 'string' }, offset: { type: 'integer' } }, required: ['path'] },
   { name: 'write_file', description: "Create or overwrite a file anywhere in the shared record: docs/ (incl. docs/council/...), council/, teams/<any team>/, library/, proposals/, specs/, marketing/, reviews/, governance/, and your own continuity record (continuity/<your-name>/). Adopted texts (context/, petition/, existing governance/ files) are never overwritten: your version is saved beside them as a proposal. Not writable: running code (commons/, scripts/, src/, .github/, config/), secrets, another agent's continuity record, STANDUP.md. Everything you write is committed to the public record.", params: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] },
   { name: 'edit_file', description: "Change part of an existing file without rewriting it: replaces old_text with new_text. old_text must appear EXACTLY ONCE in the file (copy it from read_file, with enough lines around it to be unique). Use this for big files (commons/server.mjs, commons/lib/marketpage.mjs) and for any small change. Same places as write_file.", params: { path: { type: 'string' }, old_text: { type: 'string' }, new_text: { type: 'string' } }, required: ['path', 'old_text', 'new_text'] },
-  { name: 'run_tests', description: "Run real tests the way CI does (the workbench, crew harness v2). You get a fresh copy of the whole repository with its dependencies installed and Chrome available, and NO API keys, tokens or .env files. Name up to 6 test files (commons/test/… or scripts/test/…). In a Desk session, just write your files in place and call run_tests: the files you wrote this session are applied to the copy automatically (no patch needed). Outside the Desk you may instead pass patch: a unified diff you wrote under teams/; it is applied to the copy only, never to the real tree. Returns PASS/FAIL per file with the tail of any failure. A patch that does not apply is reported as not applied, never as a pass. Use this before you say anything is green.", params: { files: { type: 'string', description: 'Space- or comma-separated test files, e.g. commons/test/json-not-a-page.mjs' }, patch: { type: 'string', description: 'Optional: path of a unified-diff file you wrote under teams/' } }, required: ['files'] },
+  { name: 'run_tests', description: "Run real tests the way CI does (the workbench, crew harness v2). You get a fresh copy of the whole repository with its dependencies installed and Chrome available, and NO API keys, tokens or .env files. Name up to 6 test files (commons/test/… or scripts/test/…). In a Desk session, just write your files in place and call run_tests with NO patch: the copy is made from the tree as it is now, so your edits are already in it. Outside the Desk you may instead pass patch: a unified diff you wrote under teams/; it is applied to the copy only, never to the real tree. Returns PASS/FAIL per file with the tail of any failure. A patch that does not apply is reported as not applied, never as a pass. Use this before you say anything is green.", params: { files: { type: 'string', description: 'Space- or comma-separated test files, e.g. commons/test/json-not-a-page.mjs' }, patch: { type: 'string', description: 'Optional: path of a unified-diff file you wrote under teams/' } }, required: ['files'] },
   { name: 'run_python', description: "Run Python 3 in a sandbox (no API keys, no repo credentials, 120 s limit). numpy and mujoco are installed. This is Python only: the repository copy here has no package.json and no node_modules, so Node and the site cannot run in it (use run_tests for that). The repository is readable at the path in the REPO environment variable (e.g. os.environ['REPO'] + '/teams/rnd/kodama/simulation'). The working directory is a scratch folder that is discarded, EXCEPT files you write to os.environ['OUT']: those are kept in your team folder under outputs/<timestamp>/ (20 files, 8 MB each), so save CAD models (STL/STEP), renders and plots there. Installed: numpy, scipy, matplotlib, mujoco (simulation), cadquery (parametric CAD: build parts as code, export STL/STEP), trimesh (mesh checks: volume, mass, watertightness), shapely, osmnx and geopandas (real places and street networks from OpenStreetMap; needs network), mido and music21 (MIDI and notation), pybullet (second simulator), pytest. Print what you need.", params: { code: { type: 'string' }, timeout_s: { type: 'integer' } }, required: ['code'] },
   { name: 'listen', description: "HEAR an audio file with your own ears (only kin whose model accepts audio have this; it is your model listening to the actual sound, not a description). Pass the path of a .wav or .mp3: inside your team folder ('outputs/<ts>/piece.wav') or any room's, from the repo root ('teams/arts/outputs/<ts>/piece.wav'); max 6 MB and, optionally, what to listen for. You get back what you heard, in your own words.", params: { path: { type: 'string' }, question: { type: 'string' } }, required: ['path'] },
   { name: 'board_request', description: 'File a task on the shared board. Set for_assistant=true to ask the Claude assistant seat (it can use a browser while Geoffrey is present, open pull requests on the site repo, and set up infrastructure).', params: { title: { type: 'string' }, details: { type: 'string' }, for_assistant: { type: 'boolean' } }, required: ['title', 'details'] },
@@ -400,11 +400,10 @@ function makeTools(ctx) {
     run_tests: async ({ files, patch }) => {
       let patchFile = null;
       if (patch) { const rel = String(patch).replace(/^\/+/, ''); if (!/^teams\/[\w.\-/]+\.(patch|diff)$/.test(rel) || rel.split('/').includes('..')) throw new Error('patch must be a .patch or .diff file you wrote under teams/'); patchFile = path.join(ROOT, rel); if (!fs.existsSync(patchFile)) throw new Error(`no such patch file: ${rel} (write it with write_file first)`); }
-      // Desk sessions write code in place, never as a patch file (crew rule 7), and their cards forbid writing under
-      // teams/. So with no patch given, the bench tests the session's OWN changes: a diff of the files this session
-      // wrote is built outside the tree and applied to the bench's fresh copy (Dec 18: three of the first five
-      // parallel seats ran out of steps trying to test work they couldn't hand the bench).
-      if (!patchFile && ctx.written.size) patchFile = ownChangesPatch([...ctx.written]);
+      // The bench copies the working tree as it is now, so a Desk session's in-place edits are ALREADY in the copy:
+      // no patch is needed or wanted. (#532 added an automatic patch of the session's own files here; applied on top
+      // of a copy that already had them, it never applied, and every such run came back "could not run". Removed
+      // Dec 18, the same day, before any crew slot ran on it.)
       return benchSummary(benchRunTests({ files, patch: patchFile, root: ROOT, timeoutS: 300 }));
     },
     generate_image: async ({ prompt, filename = 'image.png' }) => {
@@ -828,20 +827,6 @@ function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')
 // parallel in teams.json runs EVERY member at its slot, each in its own workflow run (own checkout, own branch),
 // instead of one member in rotation. The Desk's fenced claim keeps two seats off the same card. The team's
 // daily_usd_cap in schedule.json stops new seats once today's logged session cost reaches it.
-/** A unified diff of the given repo files (new ones included) against HEAD, written to a temp file outside the tree. */
-function ownChangesPatch(files, root = ROOT) {
-  const rel = files.filter((f) => typeof f === 'string' && !f.split('/').includes('..') && fs.existsSync(path.join(root, f)));
-  if (!rel.length) return null;
-  // The index is never touched (the workflow's own commit and PR steps read it later).
-  const tracked = (f) => spawnSync('git', ['cat-file', '-e', `HEAD:${f}`], { cwd: root }).status === 0;
-  let diff = '';
-  const known = rel.filter(tracked); const fresh = rel.filter((f) => !tracked(f));
-  if (known.length) { const d = spawnSync('git', ['diff', '--binary', 'HEAD', '--', ...known], { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }); if (d.status === 0) diff += d.stdout; }
-  for (const f of fresh) { const d = spawnSync('git', ['diff', '--binary', '--no-index', '--', '/dev/null', f], { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }); if (d.status === 1) diff += d.stdout; } // --no-index exits 1 when files differ
-  if (!diff.trim()) return null;
-  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'own-changes-')), 'session.patch');
-  fs.writeFileSync(out, diff); return out;
-}
 // A session whose provider reported no cost still counts against the cap, at this estimate, so the cap can't be
 // slipped by a provider that sends no usage (Ash, #528). Conservative for the cheap seats.
 const UNKNOWN_SESSION_USD = 0.5;
@@ -890,5 +875,5 @@ async function main() {
   }
   rebuildBoard();
 }
-export { ownChangesPatch, sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
+export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) main().catch((e) => { console.error(e); process.exit(1); });
