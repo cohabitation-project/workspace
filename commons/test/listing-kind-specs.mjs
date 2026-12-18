@@ -68,7 +68,10 @@ test('booted server: ?kind= survives sign-in and preselects; the specs ride alon
     // Drive the switch in a browser-like page (Ash, #527): arrive preselected on a FILLED spec, switch to an empty
     // one, and everything (heading, hidden fields, label words) goes back to the default, not to the first kind's.
     const { JSDOM } = await import('jsdom');
-    const filled = { ...forBrowser(), service: { heading: 'Offer your skill', intro: 'Packages and delivery time.', hide: ['ship_mode'], labels: { link: 'Portfolio link' }, priceModes: ['packages', 'quote'], agentSteps: ['Ask what they offer.'] } };
+    // Both specs are set here, so this check doesn't depend on which real specs happen to be filled in (the first
+    // OpenCode worker run caught that it did: filling `made` broke it, Dec 18).
+    const empty = { heading: '', intro: '', hide: [], labels: {}, priceModes: [], agentSteps: [] };
+    const filled = { ...forBrowser(), made: empty, service: { heading: 'Offer your skill', intro: 'Packages and delivery time.', hide: ['ship_mode'], labels: { link: 'Portfolio link' }, priceModes: ['packages', 'quote'], agentSteps: ['Ask what they offer.'] } };
     const page = html.replace(/(<script type="application\/json" id="ls-kinds">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify(filled)}$2`)
       .replace(/id="ls-kindhead" data-default="([^"]*)">[^<]*</, 'id="ls-kindhead" data-default="$1">Offer your skill<');
     const dom = new JSDOM(page, { url: `${B}/label/new?kind=service`, runScripts: 'outside-only', pretendToBeVisual: true });
