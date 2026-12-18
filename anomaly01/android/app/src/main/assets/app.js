@@ -341,20 +341,13 @@
       this.check();
     },
 
-    // Check if the remote interpreter is reachable (via native HTTPS)
-    check: async function () {
-      if (!_remoteInterpreter.url) {
-        _remoteInterpreter.available = false;
-        return false;
-      }
-      try {
-        // Use native bridge — no CORS, proper cert validation
-        var result = await API.remoteClassify('', '{"currentState":{},"userInput":"","permittedUpdates":[]}');
-        _remoteInterpreter.available = result && !result.error;
-        _remoteInterpreter.lastCheck = Date.now();
-      } catch (e) {
-        _remoteInterpreter.available = false;
-      }
+    // Check if the remote interpreter is reachable.
+    // Does NOT block the bridge — just marks available based on
+    // whether configure() was called with valid credentials.
+    // Actual connectivity is verified on first classify call.
+    check: function () {
+      _remoteInterpreter.available = !!(_remoteInterpreter.url && _remoteInterpreter.token);
+      _remoteInterpreter.lastCheck = Date.now();
       return _remoteInterpreter.available;
     },
 
@@ -1543,12 +1536,10 @@
     } else {
       var config = await API.getInterpreterConfig();
       if (config && config.configured) {
-        statusEl.textContent = 'configured (checking...)';
-        statusEl.style.color = '#ffb86c';
-        detailsEl.style.display = 'block';
-        // Try to connect
         window.AnomalyInterpreter.configure(config.url, config.token);
-        setTimeout(updateInterpreterStatus, 3000);
+        statusEl.textContent = window.AnomalyInterpreter.isAvailable() ? 'configured' : 'not connected';
+        statusEl.style.color = window.AnomalyInterpreter.isAvailable() ? '#8cf' : '#ffb86c';
+        detailsEl.style.display = 'block';
       } else {
         statusEl.textContent = 'not configured';
         statusEl.style.color = '#888';
