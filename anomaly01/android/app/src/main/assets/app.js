@@ -450,19 +450,37 @@
 
         // Contact-aware recipient resolution for SMS
         if (channel === 'sms' && slots.recipient) {
-          var contactResult = await resolveRecipientFromContacts(slots.recipient);
-          if (contactResult) {
-            slots.recipient = contactResult.recipient;
-            if (contactResult.extraText) {
-              // Text that was incorrectly captured as part of the name
-              slots.message = (contactResult.extraText +
-                (slots.message ? '. ' + slots.message : '')).trim();
-            }
-            if (contactResult.contacts) {
-              slots._contacts = contactResult.contacts;
-            }
-            if (contactResult.status) {
-              slots._contactStatus = contactResult.status;
+          // Check remembered associations FIRST
+          var remembered = null;
+          try {
+            var saved = localStorage.getItem('sms_assoc_' + slots.recipient.toLowerCase());
+            if (saved) remembered = JSON.parse(saved);
+          } catch (e) {}
+
+          if (remembered && remembered.number) {
+            // Use remembered contact — no disambiguation needed
+            slots.recipient = remembered.contactName;
+            slots.resolved_number = remembered.number;
+            slots._contactStatus = 'resolved';
+          } else {
+            // Resolve through Android contacts
+            var contactResult = await resolveRecipientFromContacts(slots.recipient);
+            if (contactResult) {
+              slots.recipient = contactResult.recipient;
+              if (contactResult.extraText) {
+                slots.message = (contactResult.extraText +
+                  (slots.message ? '. ' + slots.message : '')).trim();
+              }
+              if (contactResult.contacts) {
+                slots._contacts = contactResult.contacts;
+              }
+              if (contactResult.status) {
+                slots._contactStatus = contactResult.status;
+              }
+              // Single match — resolve immediately
+              if (contactResult.status === 'resolved' && contactResult.contacts.length === 1) {
+                slots.resolved_number = contactResult.contacts[0].number;
+              }
             }
           }
         }
@@ -2285,31 +2303,31 @@
 
             var directResult = await API.sendSmsDirect(args.resolved_number, messageBody, msgId);
             if (directResult && directResult.success) {
-              // Poll for actual sent/delivered status
-              var finalStatus = 'submitted';
-              for (var poll = 0; poll < 10; poll++) {
-                await new Promise(function (r) { setTimeout(r, 500); });
-                var check = await API.getSmsStatus(msgId);
-                if (check && check.status && check.status !== 'submitted' && check.status !== 'submitting') {
-                  finalStatus = check.status;
-                  break;
-                }
-              }
+              // Brief check for immediate callback (1 second)
+              await new Promise(function (r) { setTimeout(r, 1000); });
+              var check = await API.getSmsStatus(msgId);
+              var finalStatus = (check && check.status) || 'submitted';
+
+              // Submitted/sent/delivered are all success states
+              var isOk = !finalStatus.startsWith('failed');
               return {
-                success: finalStatus === 'sent' || finalStatus === 'delivered',
-                action: 'sms_' + finalStatus,
+                success: isOk,
+                action: 'sms_direct',
                 to: spokenName,
                 messageBody: messageBody,
                 messageId: msgId,
                 verified: finalStatus,
                 note: finalStatus === 'delivered' ? 'SMS delivered.' :
-                      finalStatus === 'sent' ? 'SMS sent. Delivery pending.' :
-                      finalStatus.startsWith('failed') ? 'SMS failed: ' + finalStatus.split(':')[1] :
-                      'SMS submitted. Status: ' + finalStatus
+                      finalStatus === 'sent' ? 'SMS sent to carrier.' :
+                      finalStatus === 'submitted' ? 'SMS submitted to carrier.' :
+                      'SMS failed: ' + finalStatus.replace('failed:', '')
               };
             }
-            if (directResult && !directResult.fallback) {
-              return { success: false, error: directResult.error || 'Direct send failed' };
+            // Direct send returned an error
+            if (directResult && directResult.fallback) {
+              // Carrier issue — fall back to composer
+            } else {
+              return { success: false, error: directResult ? directResult.error : 'Direct send failed' };
             }
           }
           // Fallback: open external SMS composer
@@ -2317,11 +2335,11 @@
           if (smsResult && smsResult.success) {
             return {
               success: true,
-              action: 'sms_compose_opened',
+              action: 'sms_compose',
               to: spokenName,
               messageBody: messageBody,
               verified: 'dispatch',
-              note: 'SMS composer opened for ' + spokenName + '.'
+              note: 'SMS composer opened.'
             };
           }
           return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
