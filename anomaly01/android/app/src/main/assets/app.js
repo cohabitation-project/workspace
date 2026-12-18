@@ -528,6 +528,149 @@
     };
   }
 
+  // ── Reusable clarification picker ──────────────────────────
+  // Shows selectable cards for ambiguous entities (contacts, apps, agents).
+  // Suspends the objective until the user chooses.
+
+  function showContactPicker(objective, planEl, statusEl, doneBtn) {
+    var contacts = objective.slots._contacts || [];
+    var recipientName = objective.slots.recipient || 'this contact';
+
+    if (statusEl) statusEl.textContent = 'Which ' + recipientName + ' did you mean?';
+
+    // Build picker UI inside the plan area
+    var pickerDiv = document.createElement('div');
+    pickerDiv.style.cssText = 'margin-top:12px;';
+
+    var title = document.createElement('div');
+    title.style.cssText = 'font-size:0.85rem;color:#8cf;margin-bottom:8px;';
+    title.textContent = contacts.length + ' contacts match "' + recipientName + '":';
+    pickerDiv.appendChild(title);
+
+    contacts.forEach(function (contact, idx) {
+      var card = document.createElement('div');
+      card.style.cssText = 'padding:12px;margin:6px 0;border-radius:10px;' +
+        'background:rgba(108,140,255,0.08);border:1px solid rgba(108,140,255,0.15);' +
+        'cursor:pointer;display:flex;justify-content:space-between;align-items:center;';
+
+      var info = document.createElement('div');
+      var nameEl = document.createElement('div');
+      nameEl.style.cssText = 'font-size:0.95rem;color:#e0e0e8;';
+      nameEl.textContent = (idx + 1) + '. ' + contact.name;
+      info.appendChild(nameEl);
+
+      var numEl = document.createElement('div');
+      numEl.style.cssText = 'font-size:0.75rem;color:#888;margin-top:2px;';
+      // Mask the middle of the phone number for privacy
+      var num = contact.number || '';
+      if (num.length > 6) {
+        numEl.textContent = num.substring(0, 3) + '****' + num.substring(num.length - 4);
+      } else {
+        numEl.textContent = num;
+      }
+      info.appendChild(numEl);
+      card.appendChild(info);
+
+      var selectBtn = document.createElement('div');
+      selectBtn.style.cssText = 'color:#8cf;font-size:0.8rem;';
+      selectBtn.textContent = 'Select';
+      card.appendChild(selectBtn);
+
+      card.addEventListener('click', function () {
+        selectContact(objective, contact, planEl, statusEl, doneBtn);
+      });
+
+      // Highlight on touch
+      card.addEventListener('touchstart', function () { card.style.borderColor = '#8cf'; }, { passive: true });
+      card.addEventListener('touchend', function () { card.style.borderColor = 'rgba(108,140,255,0.15)'; }, { passive: true });
+
+      pickerDiv.appendChild(card);
+    });
+
+    // "Remember this contact" option (shown after selection, not before)
+    planEl.appendChild(pickerDiv);
+
+    // Update Done button to allow cancel
+    if (doneBtn) {
+      doneBtn.textContent = 'Cancel';
+      doneBtn.onclick = function () { cancelVoice(); };
+    }
+  }
+
+  function selectContact(objective, contact, planEl, statusEl, doneBtn) {
+    // Bind the selected contact to the objective
+    objective.slots.recipient = contact.name;
+    objective.slots.resolved_number = contact.number;
+    objective.slots._contactStatus = 'resolved';
+    objective.slots._contacts = [contact];
+    objective.status = 'composing';
+
+    // Show confirmation with Remember option
+    if (statusEl) statusEl.textContent = 'Selected: ' + contact.name;
+
+    // Re-render the plan with the resolved contact
+    if (planEl) {
+      planEl.textContent = '';
+      var SM = window.AnomalyState;
+      if (SM) {
+        SM.all().forEach(function (obj) {
+          var line = document.createElement('div');
+          line.style.margin = '6px 0';
+          line.textContent = obj.action + ' to ' + obj.slots.recipient +
+            (obj.slots.message ? ' — "' + obj.slots.message + '"' : '');
+          planEl.appendChild(line);
+
+          if (obj.slots.resolved_number) {
+            var numLine = document.createElement('div');
+            numLine.style.cssText = 'margin-left:16px;font-size:0.8em;color:#50fa7b;';
+            var num = obj.slots.resolved_number;
+            numLine.textContent = '\u2713 ' + obj.slots.recipient +
+              ' (' + num.substring(0, 3) + '****' + num.substring(num.length - 4) + ')';
+            planEl.appendChild(numLine);
+          }
+        });
+
+        // Check for more ambiguous objectives
+        var moreAmbiguous = SM.all().filter(function (o) {
+          return o.slots._contactStatus === 'ambiguous';
+        });
+        if (moreAmbiguous.length > 0) {
+          showContactPicker(moreAmbiguous[0], planEl, statusEl, doneBtn);
+          return;
+        }
+      }
+
+      // Offer "Remember" option
+      var rememberDiv = document.createElement('div');
+      rememberDiv.style.cssText = 'margin-top:12px;padding:10px;border-radius:8px;' +
+        'background:rgba(80,250,120,0.06);border:1px solid rgba(80,250,120,0.15);' +
+        'display:flex;justify-content:space-between;align-items:center;';
+      var remLabel = document.createElement('div');
+      remLabel.style.cssText = 'font-size:0.8rem;color:#aaa;';
+      remLabel.textContent = 'Remember "' + objective.slots.recipient + '" for next time?';
+      rememberDiv.appendChild(remLabel);
+      var remBtn = document.createElement('div');
+      remBtn.style.cssText = 'color:#50fa7b;font-size:0.8rem;cursor:pointer;padding:4px 8px;';
+      remBtn.textContent = 'Remember';
+      remBtn.addEventListener('click', function () {
+        window.AnomalyDirectory.confirmContact(
+          objective.slots.recipient, contact.name, contact.number);
+        remBtn.textContent = '\u2713 Saved';
+        remBtn.style.color = '#888';
+      });
+      rememberDiv.appendChild(remBtn);
+      planEl.appendChild(rememberDiv);
+
+      planEl.style.display = 'block';
+    }
+
+    // Show Execute button
+    if (doneBtn) {
+      doneBtn.textContent = 'Execute';
+      doneBtn.onclick = function () { executeVoicePlan(); };
+    }
+  }
+
   function getFullTranscript() {
     return voiceInstructions.join('. ');
   }
@@ -833,7 +976,21 @@
         return o.operations.some(function (op) { return op.capability; });
       });
 
-      if (hasCapabilities) {
+      // Check for ambiguous contacts that need resolution before execution
+      var ambiguousObjs = [];
+      var SM2 = window.AnomalyState;
+      if (SM2) {
+        SM2.all().forEach(function (obj) {
+          if (obj.slots._contactStatus === 'ambiguous' && obj.slots._contacts) {
+            ambiguousObjs.push(obj);
+          }
+        });
+      }
+
+      if (ambiguousObjs.length > 0) {
+        // Show contact disambiguation UI
+        showContactPicker(ambiguousObjs[0], planEl, statusEl, doneBtn);
+      } else if (hasCapabilities) {
         if (statusEl) statusEl.textContent = 'Review the plan. Tap Execute to proceed.';
         if (doneBtn) {
           doneBtn.textContent = 'Execute';
