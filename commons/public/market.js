@@ -38,10 +38,12 @@ if (form) {
   let SPECS = {}; try { SPECS = JSON.parse(document.getElementById('ls-kinds')?.textContent || '{}'); } catch { /* no specs */ }
   const head = document.getElementById('ls-kindhead'); const intro = document.getElementById('ls-kindintro');
   const agent = document.getElementById('ls-agent'); const steps = document.getElementById('ls-agentsteps');
-  const orig = { head: head ? head.textContent : '', labels: new Map() };
+  const orig = { head: head ? (head.dataset.default || head.textContent) : '', labels: new Map() }; // default heading comes from the server as itself, not the preselected kind's
   const WHOLE = { ship_mode: 'fieldset.mk-ship', images: 'fieldset.mk-imgs' }; // these hide as a block
   const fieldBox = (n) => { if (WHOLE[n]) return form.querySelector(WHOLE[n]); const el = form.querySelector(`[name=${n}]`); return el ? el.closest('label') || el.closest('fieldset') : null; };
   const labelText = (n) => { const lab = form.querySelector(`[name=${n}]`)?.closest('label'); return lab && lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild : null; };
+  // Label words are put back per field, to what they were just before this spec changed them (so kindSync's own
+  // wording survives), and only on fields a spec actually changed.
   const specSync = () => {
     const sp = SPECS[kindNow()] || {};
     if (head) head.textContent = sp.heading || orig.head;
@@ -49,9 +51,9 @@ if (form) {
     if (agent && steps) { steps.replaceChildren(...(sp.agentSteps || []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); agent.hidden = !(sp.agentSteps || []).length; }
     form.querySelectorAll('[data-spec-hidden]').forEach((el) => { el.hidden = false; el.removeAttribute('data-spec-hidden'); });
     for (const n of sp.hide || []) { const box = fieldBox(n); if (box && !box.hidden) { box.hidden = true; box.setAttribute('data-spec-hidden', ''); } }
-    for (const [n, node] of orig.labels) node.textContent = n;
+    for (const [, { node, was }] of orig.labels) node.textContent = was;
     orig.labels.clear();
-    for (const [n, t] of Object.entries(sp.labels || {})) { const node = labelText(n); if (node) { orig.labels.set(node.textContent, node); node.textContent = t + ' '; } }
+    for (const [n, t] of Object.entries(sp.labels || {})) { const node = labelText(n); if (node) { orig.labels.set(n, { node, was: node.textContent }); node.textContent = t + ' '; } }
     const modes = sp.priceModes || []; const sel = form.querySelector('[name=price_mode]');
     if (sel) { [...sel.options].forEach((o) => { o.hidden = modes.length > 0 && !modes.includes(o.value); }); if (modes.length && !modes.includes(sel.value) && !form.dataset.id) sel.value = modes[0]; }
   };

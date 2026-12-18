@@ -39,7 +39,7 @@ test('the browser applies hide, labels and price choices, and puts them back on 
 test('the form renders a filled spec\'s heading, intro and agent steps, escaped, and carries the specs as data', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'lib', 'marketpage.mjs'), 'utf8');
   assert.match(src, /const pick = !l && listingKinds\.SPECS\[kind\] \? kind : ''/, 'only a real kind is preselected');
-  assert.match(src, /id="ls-kindhead">\$\{esc\(spec\?\.heading/, 'heading escaped');
+  assert.match(src, /id="ls-kindhead" data-default="[^"]*">\$\{esc\(spec\?\.heading/, 'heading escaped, with the default heading carried as data-default');
   assert.match(src, /id="ls-kindintro"[^>]*>\$\{esc\(spec\?\.intro/, 'intro escaped');
   assert.match(src, /<li>\$\{esc\(t\)\}<\/li>/, 'agent steps escaped');
   assert.match(src, /JSON\.stringify\(listingKinds\.forBrowser\(\)\)\.replace\(\/<\/g, '\\\\u003c'\)/, 'no raw < can close the data script');
@@ -65,6 +65,29 @@ test('booted server: ?kind= survives sign-in and preselects; the specs ride alon
     const data = html.match(/<script type="application\/json" id="ls-kinds">([\s\S]*?)<\/script>/);
     assert.ok(data, 'the specs ride along as data');
     assert.deepEqual(JSON.parse(data[1]), forBrowser());
+    // Drive the switch in a browser-like page (Ash, #527): arrive preselected on a FILLED spec, switch to an empty
+    // one, and everything (heading, hidden fields, label words) goes back to the default, not to the first kind's.
+    const { JSDOM } = await import('jsdom');
+    const filled = { ...forBrowser(), service: { heading: 'Offer your skill', intro: 'Packages and delivery time.', hide: ['ship_mode'], labels: { link: 'Portfolio link' }, priceModes: ['packages', 'quote'], agentSteps: ['Ask what they offer.'] } };
+    const page = html.replace(/(<script type="application\/json" id="ls-kinds">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify(filled)}$2`)
+      .replace(/id="ls-kindhead" data-default="([^"]*)">[^<]*</, 'id="ls-kindhead" data-default="$1">Offer your skill<');
+    const dom = new JSDOM(page, { url: `${B}/label/new?kind=service`, runScripts: 'outside-only', pretendToBeVisual: true });
+    const w = dom.window; w.fetch = async () => ({ ok: true, json: async () => ({}) });
+    w.eval(fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'market.js'), 'utf8'));
+    const $ = (sel) => w.document.querySelector(sel);
+    const linkWords = () => $('[name=link]')?.closest('label')?.firstChild?.textContent || '';
+    const defaultHead = $('#ls-kindhead').dataset.default;
+    assert.ok(defaultHead, 'the default heading reaches the browser as itself');
+    assert.equal($('#ls-kindhead').textContent, 'Offer your skill');
+    assert.equal($('fieldset.mk-ship')?.hidden, true, 'the service spec hides shipping');
+    assert.match(linkWords(), /^Portfolio link/, 'the service spec words the link field');
+    assert.equal($('#ls-agent').hidden, false, 'agent steps show');
+    const made = $('[name=kind][value=made]'); made.checked = true; made.dispatchEvent(new w.Event('change', { bubbles: true }));
+    assert.equal($('#ls-kindhead').textContent, defaultHead, 'switching to an empty spec puts the DEFAULT heading back');
+    assert.equal($('#ls-agent').hidden, true, 'no agent steps for an empty spec');
+    assert.doesNotMatch(linkWords(), /^Portfolio link/, 'the link field gets its own words back');
+    assert.ok(!$('[data-spec-hidden]'), 'nothing stays hidden by the service spec');
+    dom.window.close();
     const other = await (await send('GET', '/label/new?kind=printed', null, cookie)).text();
     assert.doesNotMatch(other, /name="kind" value="[a-z]+" checked/, 'drop-ship or an unknown kind preselects nothing');
   } finally { srv.kill(); }
