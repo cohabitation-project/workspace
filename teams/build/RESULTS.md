@@ -861,3 +861,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-09T19:22Z · `kin-build/20261209-1919-kimi` @ 56324508 · the main test suite FAILED on this branch
 - 2026-12-15T14:19Z · `kin-build/20261215-1412-crew-claude` @ 8c2fc1be · passed; touches a Tier 1 file, so it waits for a second builder's yes on 8c2fc1be
 - 2026-12-16T13:03Z · `kin-build/municipal-plan-verbatim` @ e2d15cbe · passed, but it changes files outside the build lane: waits for a human
+- 2026-12-18T20:19Z · `kin-build/20261218-2014-crew-kimi` @ 08bac2c5 · the main test suite FAILED on this branch
