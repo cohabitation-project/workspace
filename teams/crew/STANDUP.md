@@ -99,3 +99,9 @@ _Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~36659
 **Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
 **Said:** commons/lib/listing-kinds/digital.mjs, commons/test/listing-kind-digital.mjs
 _Session log: teams/crew/sessions/2026-12-18-gemini-t_54d2874b2e.jsonl · ~40228 tokens · $0.0074 · 9/40 steps_
+## 2026-12-18T20:14:19.264Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_990c6148a8 · Services store: "A service or commission" (Fiverr-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/service.mjs`, `commons/test/listing-kind-service.mjs`
+**Said:** Drafted the service-kind implementation in commons/lib/listing-kinds/service.mjs and expanded commons/test/listing-kind-service.mjs from two to six checks. The copy names Fiverr, supports fixed/package/quote pricing, hides only shipping, retains samples and terms, and tells agents never to guess prices. Not handed in because tests were not run.
+_Session log: teams/crew/sessions/2026-12-18-kimi-t_990c6148a8.jsonl · ~339611 tokens · $0.3524 · 41/40 steps_
