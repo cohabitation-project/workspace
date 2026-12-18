@@ -1,0 +1,48 @@
+# Smoke check (Setu, Dec 18): does each crew seat's model answer through OpenCode's headless mode?
+# Runs only on this throwaway branch. Five one-word prompts; a few cents. Never merged.
+name: Crew OpenCode smoke
+on:
+  push:
+    branches: [setu/crew-opencode-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g opencode-ai@1.19.6
+      - name: Ask each seat's model for one word
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          set +e
+          mkdir -p /tmp/smoke && cd /tmp/smoke && git init -q
+          cat > opencode.json <<'JSON'
+          { "$schema": "https://opencode.ai/config.json",
+            "permission": { "webfetch": "deny", "bash": "deny", "edit": "allow" },
+            "provider": { "openrouter": { "models": {
+              "deepseek/deepseek-v4.1-flash-1017": {}, "google/gemini-3.1-flash-lite": {},
+              "moonshotai/kimi-k3.1-pro": {}, "openai/gpt-6-luna": {} } } } }
+          JSON
+          for m in openrouter/deepseek/deepseek-v4.1-flash-1017 openrouter/google/gemini-3.1-flash-lite openrouter/moonshotai/kimi-k3.1-pro openrouter/openai/gpt-6-luna anthropic/claude-sonnet-5-5; do
+            echo "=================== $m"
+            timeout 120 opencode run --auto --format json -m "$m" "Create a file named hello.txt containing exactly the word OK, then reply with the single word DONE." > out.json 2> err.txt
+            echo "exit=$? lines=$(wc -l < out.json) hello=$(cat hello.txt 2>/dev/null | head -c 20)"; rm -f hello.txt
+            # event shapes only: type names, and any cost/token fields (no prompts, no keys)
+            node -e '
+              const fs=require("fs");const L=fs.readFileSync("out.json","utf8").split("\n").filter(Boolean);
+              const types={};let cost=0,tok=null,text="";
+              for(const l of L){let e;try{e=JSON.parse(l)}catch{continue}
+                const k=e.type+(e.part&&e.part.type?"/"+e.part.type:"");types[k]=(types[k]||0)+1;
+                if(e.part&&typeof e.part.cost==="number"){cost+=e.part.cost;tok=e.part.tokens}
+                if(e.part&&e.part.type==="text"&&e.part.text)text=e.part.text}
+              console.log("events",JSON.stringify(types));console.log("cost",cost,"tokens",JSON.stringify(tok));console.log("last text:",text.slice(0,80));
+              const s=L.find(l=>l.includes("step-finish")||l.includes("step_finish"));if(s)console.log("sample step-finish:",s.slice(0,500));
+            '
+            head -c 600 err.txt
+          done
+          exit 0
