@@ -72,7 +72,12 @@ ok('only files under commons/test or scripts/test run', refused === 5);
 const fake = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-root-'));
 const SECRET = 'calib-secret-' + Math.random().toString(36).slice(2);
 fs.writeFileSync(path.join(fake, 'package.json'), '{"type":"module"}');
-fs.writeFileSync(path.join(fake, '.env'), `ANTHROPIC_API_KEY=${SECRET}\n`); fs.chmodSync(path.join(fake, '.env'), 0o600);
+// Mode 0: even a same-user plain read gets EACCES. In the session sandbox this whole test already runs as nobody
+// (the outer bench dropped us there), so a 0600 file WE create is owned by nobody and readable by the probe — an
+// artifact of the nesting, not a bench fault: the real runner's .env belongs to another user. 0o000 keeps the check
+// meaningful in both worlds. (Known limit: a same-user adversary could chmod it back; the result's ran_as names the
+// mode so a certifier can see which world a run was in.)
+fs.writeFileSync(path.join(fake, '.env'), `ANTHROPIC_API_KEY=${SECRET}\n`); fs.chmodSync(path.join(fake, '.env'), 0o000);
 fs.mkdirSync(path.join(fake, 'data')); fs.writeFileSync(path.join(fake, 'data', 'members.json'), SECRET);
 fs.mkdirSync(path.join(fake, 'scripts', 'test'), { recursive: true });
 fs.writeFileSync(path.join(fake, 'scripts', 'test', 'probe.mjs'), `import fs from 'node:fs';
