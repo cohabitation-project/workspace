@@ -823,11 +823,14 @@ function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')
 // parallel in teams.json runs EVERY member at its slot, each in its own workflow run (own checkout, own branch),
 // instead of one member in rotation. The Desk's fenced claim keeps two seats off the same card. The team's
 // daily_usd_cap in schedule.json stops new seats once today's logged session cost reaches it.
+// A session whose provider reported no cost still counts against the cap, at this estimate, so the cap can't be
+// slipped by a provider that sends no usage (Ash, #528). Conservative for the cheap seats.
+const UNKNOWN_SESSION_USD = 0.5;
 function spentToday(team, now = new Date()) {
   const dir = path.join(ROOT, 'teams', team, 'sessions'); const day = now.toISOString().slice(0, 10); let usd = 0;
   let files = []; try { files = fs.readdirSync(dir).filter((f) => f.startsWith(day) && f.endsWith('.jsonl')); } catch { return 0; }
   for (const f of files) for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) {
-    if (!line.includes('"end"')) continue; try { const e = JSON.parse(line); if (e.event === 'end' && typeof e.cost_usd === 'number') usd += e.cost_usd; } catch { /* partial line */ }
+    if (!line.includes('"end"')) continue; try { const e = JSON.parse(line); if (e.event === 'end') usd += typeof e.cost_usd === 'number' ? e.cost_usd : UNKNOWN_SESSION_USD; } catch { /* partial line */ }
   }
   return Math.round(usd * 10000) / 10000;
 }

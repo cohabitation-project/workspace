@@ -43,14 +43,35 @@ logf('deepseek', 0.42); logf('gemini', 0.08); fs.writeFileSync(path.join(W, 'tea
 ok('logged session costs add up, a torn line is skipped', m.spentToday('crew', at) === 2, String(m.spentToday('crew', at)));
 fs.writeFileSync(path.join(W, 'teams', 'crew', 'sessions', `2030-01-01-claude-t_z.jsonl`), '{"event":"end","cost_usd":50}\n');
 ok("yesterday's spend doesn't count today", m.spentToday('crew', at) === 2);
+fs.writeFileSync(path.join(W, 'teams', 'crew', 'sessions', `${day}-gpt-t_n.jsonl`), '{"event":"end","cost_usd":null}\n');
+ok('a session with no reported cost still counts (estimate)', m.spentToday('crew', at) === 2.5, String(m.spentToday('crew', at)));
 logf('gpt', 8);
 ok('at the cap: over, so no new seats', m.overCap('crew', at), String(m.spentToday('crew', at)));
 
 // The workflow dispatches only clean "team kin" lines, never a log line.
 const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'team-work.yml'), 'utf8');
-ok('the workflow fans out with --fan-out and dispatches one run per seat', /team-agent\.mjs --fan-out \| grep -E '\^\[a-z\]\[a-z0-9-\]\* \[A-Za-z0-9-\]\+\$' \| while read -r team kin; do\s+gh workflow run team-work\.yml --ref main -f team="\$team" -f kin="\$kin"/.test(wf));
+ok('the workflow fans out with --fan-out and dispatches one run per seat', /team-agent\.mjs --fan-out \| grep -E '\^\[a-z\]\[a-z0-9-\]\* \[A-Za-z0-9-\]\+\$' \|\| true/.test(wf) && /gh workflow run team-work\.yml --ref main -f team="\$team" -f kin="\$kin"/.test(wf));
 ok('each seat has its own concurrency group (team and kin)', /group: team-work-\$\{\{ inputs\.team \|\| 'all' \}\}-\$\{\{ inputs\.kin \|\| 'scheduled' \}\}/.test(wf));
 ok('the cap message goes to stderr, so it is never dispatched', /console\.error\(`\[team-agent\] \$\{team\}: today's cap/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'team-agent.mjs'), 'utf8')));
+// The launch step must stay green when nobody launches (Ash, #528): run its exact shell under bash -eo pipefail
+// with a runner that prints nothing, then with two seats and a dispatch that fails for one.
+const step = wf.match(/- name: Launch parallel teams[\s\S]*?run: \|\n([\s\S]*?)\n\n/);
+ok('found the launch step', !!step);
+if (step) {
+  const body = step[1].split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-bin-'));
+  const runStep = (fanout, ghFailFor = '') => {
+    fs.writeFileSync(path.join(bin, 'node'), `#!/bin/sh\nprintf '%s' "${fanout}"\necho '[team-agent] crew: cap message on stderr' >&2\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/sh\ncase "$*" in *"kin=${ghFailFor || '__none__'}"*) exit 1;; esac\necho "dispatched $*"\n`, { mode: 0o755 });
+    try { return { code: 0, out: execFileSync('bash', ['-eo', 'pipefail', '-c', body], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) }; }
+    catch (e) { return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') }; }
+  };
+  const empty = runStep('');
+  ok('no seats this hour: the step is green and says so', empty.code === 0 && /no parallel seats/.test(empty.out), JSON.stringify(empty));
+  const two = runStep('crew DeepSeek\ncrew Gemini\n', 'Gemini');
+  ok('two seats: both dispatched, a failed one is a named warning, the step stays green', two.code === 0 && /launched crew \/ DeepSeek/.test(two.out) && /::warning::could not launch crew \/ Gemini/.test(two.out), JSON.stringify(two));
+  fs.rmSync(bin, { recursive: true, force: true });
+}
 // fan-out output is only seat lines (stderr carries the rest)
 let out = ''; try { out = fan(); } catch (e) { out = String(e.stdout || ''); }
 ok('--fan-out prints only "team kin" lines (or nothing)', out.split('\n').filter(Boolean).every((l) => /^[a-z][a-z0-9-]* [A-Za-z0-9-]+$/.test(l)), out.slice(0, 200));
