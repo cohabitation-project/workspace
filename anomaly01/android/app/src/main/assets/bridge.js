@@ -314,6 +314,21 @@
       return { update: null, error: 'Not native' };
     },
 
+    async sendSmsDirect(phoneNumber, body, messageId) {
+      if (_ready && _port) return callNativePort('sendSmsDirect', { phoneNumber: phoneNumber, body: body, messageId: messageId });
+      return { success: false, error: 'Not native' };
+    },
+
+    async setDirectSmsEnabled(enabled) {
+      if (_ready && _port) return callNativePort('setDirectSmsEnabled', { enabled: enabled });
+      return { enabled: false };
+    },
+
+    async getDirectSmsStatus() {
+      if (_ready && _port) return callNativePort('getDirectSmsStatus', {});
+      return { available: false };
+    },
+
     async composeSms(phoneNumber, text) {
       if (_ready && _port) return callNativePort('composeSms', { phoneNumber: phoneNumber, text: text || '' });
       if (_legacyBridge && window.Anomaly.composeSms) {

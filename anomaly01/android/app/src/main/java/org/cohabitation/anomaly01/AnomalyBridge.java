@@ -174,6 +174,18 @@ public class AnomalyBridge {
                 case "resolveContact":
                     result = resolveContact(args.optString("name", ""));
                     break;
+                case "sendSmsDirect":
+                    result = sendSmsDirect(
+                            args.optString("phoneNumber", ""),
+                            args.optString("body", ""),
+                            args.optString("messageId", ""));
+                    break;
+                case "setDirectSmsEnabled":
+                    result = setDirectSmsEnabled(args.optBoolean("enabled", false));
+                    break;
+                case "getDirectSmsStatus":
+                    result = getDirectSmsStatus();
+                    break;
                 case "composeSms":
                     result = composeSms(
                             args.optString("phoneNumber", ""),
@@ -829,6 +841,151 @@ public class AnomalyBridge {
             // Query failed
         }
         return results;
+    }
+
+    // ── Direct SMS Sending ────────────────────────────────────────────
+
+    private static final String SMS_PREFS = "anomaly01_sms";
+    private final java.util.Set<String> _sentMessageIds = java.util.Collections.synchronizedSet(
+            new java.util.HashSet<>());
+
+    /**
+     * Send an SMS directly using SmsManager. Requires SEND_SMS permission.
+     * Returns JSON with sending status. Does NOT auto-send — only called
+     * after explicit Execute approval from the user.
+     *
+     * @param phoneNumber Verified phone number (digits only)
+     * @param body Message text
+     * @param messageId Unique ID to prevent duplicate sends
+     */
+    @JavascriptInterface
+    public String sendSmsDirect(String phoneNumber, String body, String messageId) {
+        // Duplicate prevention
+        if (messageId != null && _sentMessageIds.contains(messageId)) {
+            return "{\"success\":false,\"error\":\"Message already sent\",\"duplicate\":true}";
+        }
+
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return "{\"success\":false,\"error\":\"No phone number\"}";
+        }
+        String cleaned = phoneNumber.replaceAll("[\\s()\\-]", "");
+        if (!cleaned.matches("^\\+?\\d{7,15}$")) {
+            return "{\"success\":false,\"error\":\"Invalid phone number\"}";
+        }
+        if (body == null || body.trim().isEmpty()) {
+            return "{\"success\":false,\"error\":\"No message body\"}";
+        }
+
+        // Check SEND_SMS permission
+        if (context.checkSelfPermission(android.Manifest.permission.SEND_SMS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return "{\"success\":false,\"error\":\"SEND_SMS permission not granted\",\"needsPermission\":true}";
+        }
+
+        // Check if direct sending is enabled (opt-in setting)
+        boolean directEnabled = context.getSharedPreferences(SMS_PREFS, 0)
+                .getBoolean("direct_send_enabled", false);
+        if (!directEnabled) {
+            return "{\"success\":false,\"error\":\"Direct SMS not enabled\",\"needsOptIn\":true}";
+        }
+
+        try {
+            android.telephony.SmsManager sms = android.telephony.SmsManager.getDefault();
+
+            // Check SIM/service availability
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager)
+                    context.getSystemService(android.content.Context.TELEPHONY_SERVICE);
+            if (tm == null || tm.getSimState() != android.telephony.TelephonyManager.SIM_STATE_READY) {
+                return "{\"success\":false,\"error\":\"SIM not ready. Use external composer instead.\",\"fallback\":true}";
+            }
+
+            // Create PendingIntents for sent and delivered tracking
+            android.content.Intent sentIntent = new android.content.Intent("ANOMALY_SMS_SENT");
+            sentIntent.putExtra("messageId", messageId);
+            android.app.PendingIntent sentPI = android.app.PendingIntent.getBroadcast(
+                    context, messageId.hashCode(), sentIntent,
+                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+
+            android.content.Intent deliveredIntent = new android.content.Intent("ANOMALY_SMS_DELIVERED");
+            deliveredIntent.putExtra("messageId", messageId);
+            android.app.PendingIntent deliveredPI = android.app.PendingIntent.getBroadcast(
+                    context, messageId.hashCode() + 1, deliveredIntent,
+                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+
+            // Handle multi-part messages
+            java.util.ArrayList<String> parts = sms.divideMessage(body);
+            if (parts.size() == 1) {
+                sms.sendTextMessage(cleaned, null, body, sentPI, deliveredPI);
+            } else {
+                java.util.ArrayList<android.app.PendingIntent> sentPIs = new java.util.ArrayList<>();
+                java.util.ArrayList<android.app.PendingIntent> deliveredPIs = new java.util.ArrayList<>();
+                for (int i = 0; i < parts.size(); i++) {
+                    sentPIs.add(sentPI);
+                    deliveredPIs.add(deliveredPI);
+                }
+                sms.sendMultipartTextMessage(cleaned, null, parts, sentPIs, deliveredPIs);
+            }
+
+            // Mark as sent to prevent duplicates
+            if (messageId != null) _sentMessageIds.add(messageId);
+
+            JSONObject result = new JSONObject();
+            result.put("success", true);
+            result.put("action", "sms_sent");
+            result.put("messageId", messageId);
+            result.put("parts", parts.size());
+            result.put("verified", "sending");
+            result.put("note", "Message submitted to carrier. Delivery confirmation pending.");
+            return result.toString();
+        } catch (SecurityException e) {
+            return "{\"success\":false,\"error\":\"SMS permission denied\"}";
+        } catch (Exception e) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("success", false);
+                err.put("error", e.getMessage());
+                err.put("fallback", true);
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"success\":false,\"error\":\"SMS send failed\",\"fallback\":true}";
+            }
+        }
+    }
+
+    /**
+     * Enable or disable direct SMS sending (opt-in preference).
+     */
+    @JavascriptInterface
+    public String setDirectSmsEnabled(boolean enabled) {
+        context.getSharedPreferences(SMS_PREFS, 0).edit()
+                .putBoolean("direct_send_enabled", enabled).apply();
+        return "{\"enabled\":" + enabled + "}";
+    }
+
+    /**
+     * Check if direct SMS sending is available and enabled.
+     */
+    @JavascriptInterface
+    public String getDirectSmsStatus() {
+        try {
+            boolean permGranted = context.checkSelfPermission(android.Manifest.permission.SEND_SMS)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean optIn = context.getSharedPreferences(SMS_PREFS, 0)
+                    .getBoolean("direct_send_enabled", false);
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager)
+                    context.getSystemService(android.content.Context.TELEPHONY_SERVICE);
+            boolean simReady = tm != null &&
+                    tm.getSimState() == android.telephony.TelephonyManager.SIM_STATE_READY;
+
+            JSONObject result = new JSONObject();
+            result.put("permissionGranted", permGranted);
+            result.put("optInEnabled", optIn);
+            result.put("simReady", simReady);
+            result.put("available", permGranted && optIn && simReady);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"available\":false}";
+        }
     }
 
     // ── URL & Camera ────────────────────────────────────────────────

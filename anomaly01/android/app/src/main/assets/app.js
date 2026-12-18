@@ -1656,6 +1656,32 @@
   // Update interpreter status on page load
   setTimeout(updateInterpreterStatus, 2000);
 
+  // ── Direct SMS toggle ─────────────────────────────────────
+  var directSmsToggle = $('#toggle-direct-sms');
+  var directSmsSlider = $('#direct-sms-slider');
+  var directSmsStatus = $('#direct-sms-status');
+
+  async function updateDirectSmsUI() {
+    var status = await API.getDirectSmsStatus();
+    if (directSmsToggle) directSmsToggle.checked = status.optInEnabled || false;
+    if (directSmsSlider) directSmsSlider.style.background = (status.optInEnabled ? '#50fa7b' : '#555');
+    if (directSmsStatus) {
+      var parts = [];
+      parts.push('Permission: ' + (status.permissionGranted ? 'granted' : 'not granted'));
+      parts.push('SIM: ' + (status.simReady ? 'ready' : 'not ready'));
+      parts.push('Status: ' + (status.available ? 'available' : 'unavailable'));
+      directSmsStatus.textContent = parts.join(' · ');
+    }
+  }
+
+  if (directSmsToggle) {
+    directSmsToggle.addEventListener('change', async function () {
+      await API.setDirectSmsEnabled(directSmsToggle.checked);
+      updateDirectSmsUI();
+    });
+  }
+  setTimeout(updateDirectSmsUI, 2500);
+
   // ── Device stats ───────────────────────────────────────────
   async function updateDeviceStats() {
     try {
@@ -2257,8 +2283,29 @@
         var messageBody = args.text || '';
 
         // Step 0: Use the resolved phone number if already bound to THIS objective
-        // (set by the contact picker, passed through args — not from SM.top())
         if (args.resolved_number) {
+          // Try direct sending first (if opt-in enabled and SIM ready)
+          var directStatus = await API.getDirectSmsStatus();
+          if (directStatus && directStatus.available) {
+            var msgId = 'sms_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            var directResult = await API.sendSmsDirect(args.resolved_number, messageBody, msgId);
+            if (directResult && directResult.success) {
+              return {
+                success: true,
+                action: 'sms_sent',
+                to: spokenName,
+                messageBody: messageBody,
+                messageId: msgId,
+                verified: 'sending',
+                note: 'SMS submitted to carrier.'
+              };
+            }
+            // Direct failed — fall through to composer
+            if (directResult && !directResult.fallback) {
+              return { success: false, error: directResult.error || 'Direct send failed' };
+            }
+          }
+          // Fallback: open external SMS composer
           var smsResult = await API.composeSms(args.resolved_number, messageBody);
           if (smsResult && smsResult.success) {
             return {
@@ -2267,7 +2314,7 @@
               to: spokenName,
               messageBody: messageBody,
               verified: 'dispatch',
-              note: 'SMS to ' + spokenName + ' (contact selected).'
+              note: 'SMS composer opened for ' + spokenName + '.'
             };
           }
           return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };

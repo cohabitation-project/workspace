@@ -11,6 +11,9 @@
     <!-- Contacts for SMS recipient resolution (name → phone number) -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- SMS sending (opt-in direct messaging within Anomaly OS) -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+
     <!--
         Declare which packages we need to query on Android 11+.
         This replaces QUERY_ALL_PACKAGES with a targeted declaration:
