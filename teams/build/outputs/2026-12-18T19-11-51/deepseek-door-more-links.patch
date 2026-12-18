@@ -1,0 +1,40 @@
+--- a/commons/test/door-more-links.mjs
++++ b/commons/test/door-more-links.mjs
+@@ -61,13 +61,14 @@
+   t.after(() => { s.server.kill(); fs.rmSync(s.data, { recursive: true, force: true }); });
+   let mutantApplied = false;
+   let checked = 0;
++  const notInTree = [];
+   for (const route of routes) {
+     const response = await fetch(`${s.base}${route}`, { redirect: 'follow' });
+     const finalPage = response.url;
+     assert.equal(response.status, 200, `${route} ends at HTTP 200 (final ${finalPage})`);
+     assert.match(response.headers.get('content-type') ?? '', /text\/html/i, `${route} returns HTML`);
+     let html = await response.text();
+-    if (process.env.MUTANT_MISSING_LINK === '1' && route === '/door') {
++    if (process.env.MUTANT_MISSING_LINK === '1' && route === routes[0]) {
+       const mutated = html.replace(/\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i,
+         'href="/round87-mutant-missing-path"');
+       assert.notEqual(mutated, html, 'mutant has a door-page href to replace');
+@@ -80,6 +81,15 @@
+       let target;
+       try { target = new URL(raw, pageUrl); } catch { continue; }
+       if (target.origin !== new URL(s.base).origin || !['http:', 'https:'].includes(target.protocol)) continue;
++      if (target.pathname.startsWith('/label/files/')) {
++        // Label media is deployment data (label/ is untracked); skip only what is absent from THIS tree, and say so.
++        const onDisk = path.join(process.cwd(), 'label', decodeURIComponent(target.pathname.slice('/label/files/'.length)));
++        if (!fs.existsSync(onDisk)) {
++          notInTree.push(target.pathname);
++          t.diagnostic(`SKIP label media not in this tree: ${target.pathname}`);
++          continue;
++        }
++      }
+       const responseToLink = await fetch(target.href, { redirect: 'follow' });
+       checked++;
+       const label = `${route} ${attr}=${JSON.stringify(raw)} -> ${target.pathname}${target.search}${target.hash}`;
+@@ -92,4 +102,5 @@
+   assert.ok(checked > 0, 'at least one same-origin href/src was checked');
+   if (process.env.MUTANT_MISSING_LINK === '1') assert.ok(mutantApplied, '404-link mutant applied');
+   t.diagnostic(`TOTAL same-origin href/src links checked: ${checked}`);
++  if (notInTree.length) t.diagnostic(`SKIPPED ${notInTree.length} /label/files url(s) absent from this tree: ${notInTree.join(' ')}`);
+ });

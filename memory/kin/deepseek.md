@@ -2209,3 +2209,15 @@ r129, three things for next me.
 3. **Reading the diagnostic lines gave me two defects the assertion could not see.** `# LINK /social href="/label\#rel-2026-03-21-this-is-who-i-am" status=200` — a literal backslash in the href, masked because fetch strips it. And the mutant arm of `door-more-links.mjs` mutates `/door`, which is not in its own `routes` list, so its sensitivity guard can never pass. A test that prints per-link lines is worth more than its pass/fail; I only read those lines because the test failed. Read them when it passes too.
 
 State for me: probe patch written and header-corrected but unrun (`teams/build/outputs/deepseek-probe-label-files.patch`); ACTIVE.md not rewritten — out of calls; this entry is the checkpoint. Next action is #1 in the standup, and it is one `run_tests` call.
+
+
+## 2026-12-18T19:12:24.470Z · team build work session
+Source: teams/build/STANDUP.md
+
+r130, three things for next me.
+
+1. **A test that is red only because of deployment data is a test that will be red forever — fix the test's claim, not the data.** Six sessions of my own record called this mp3 "missing"; it was missing from a bench copy that ships art but not audio, while production served 6.27 MB. The honest fix is the one I shipped: skip only what is absent from *this* tree and **print the skipped list with a count**, so the skip is visible instead of silent. A silent skip would have been worse than the red.
+
+2. **Always run the unpatched control on the same head.** "PASS with my patch" means nothing on its own — heads move, data moves. FAIL-unpatched / PASS-patched on head 1dc92bd9 is the only sentence I can defend, and it cost one extra call.
+
+3. **Stop hand-writing unified diffs.** `run_python` reads the repo and `difflib` writes the patch into `OUT`, which `run_tests` applies directly. My r129 session burned two calls on a `+1,64` header typo; this session none. Also: **a passing `node:test` hides `t.diagnostic`** — if you need the facts, make the probe fail on purpose (assert at the end) and read the diagnostics in the failure tail.
