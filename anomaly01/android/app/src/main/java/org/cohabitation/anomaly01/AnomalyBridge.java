@@ -189,6 +189,9 @@ public class AnomalyBridge {
                 case "getSmsStatus":
                     result = getSmsStatus(args.optString("messageId", ""));
                     break;
+                case "clearSentIds":
+                    result = clearSentIds();
+                    break;
                 case "composeSms":
                     result = composeSms(
                             args.optString("phoneNumber", ""),
@@ -1020,6 +1023,19 @@ public class AnomalyBridge {
                 return "{\"success\":false,\"error\":\"SMS failed\",\"fallback\":true}";
             }
         }
+    }
+
+    /** Clear stale sent IDs. Preserves other SMS preferences. */
+    @JavascriptInterface
+    public String clearSentIds() {
+        _sentMessageIds = null;
+        android.content.SharedPreferences prefs = context.getSharedPreferences(SMS_PREFS, 0);
+        boolean directEnabled = prefs.getBoolean("direct_send_enabled", false);
+        prefs.edit()
+                .putStringSet("sent_ids", new java.util.HashSet<>())
+                .putBoolean("direct_send_enabled", directEnabled)
+                .apply();
+        return "{\"cleared\":true}";
     }
 
     /** Check the actual send/delivery status of a message. */

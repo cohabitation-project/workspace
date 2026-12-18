@@ -329,6 +329,11 @@
       return { available: false };
     },
 
+    async clearSentIds() {
+      if (_ready && _port) return callNativePort('clearSentIds', {});
+      return { cleared: false };
+    },
+
     async getSmsStatus(messageId) {
       if (_ready && _port) return callNativePort('getSmsStatus', { messageId: messageId });
       return { status: 'unknown' };

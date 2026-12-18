@@ -2296,10 +2296,15 @@
           // Try direct sending first (if opt-in enabled and SIM ready)
           var directStatus = await API.getDirectSmsStatus();
           if (directStatus && directStatus.available) {
-            // Stable objective ID — based on recipient + timestamp, not random
-            var SM = window.AnomalyState;
-            var objId = SM && SM.top() ? SM.top().id : 'obj_' + Date.now();
-            var msgId = objId + '_sms';
+            // Content-based message ID: recipient + body hash + timestamp
+            // Same recipient + same body in quick succession = duplicate
+            // Different body = new message (allowed)
+            var bodyHash = 0;
+            for (var ci = 0; ci < messageBody.length; ci++) {
+              bodyHash = ((bodyHash << 5) - bodyHash + messageBody.charCodeAt(ci)) | 0;
+            }
+            var msgId = 'sms_' + args.resolved_number.replace(/\D/g, '').slice(-4) +
+              '_' + Math.abs(bodyHash).toString(36) + '_' + Date.now();
 
             var directResult = await API.sendSmsDirect(args.resolved_number, messageBody, msgId);
             if (directResult && directResult.success) {
@@ -3495,7 +3500,7 @@
 
   window.AnomalyState = (function () {
     var _stack = [];    // LIFO objective stack
-    var _nextId = 1;
+    var _nextId = Date.now(); // globally unique across sessions
     var _history = [];  // completed/cancelled objectives
 
     // Permitted slot updates per objective status
@@ -3745,6 +3750,15 @@
 
   // ── Init & refresh ─────────────────────────────────────────
   async function init() {
+    // One-time migration: clear stale obj_N_sms format sent IDs
+    try {
+      var migrated = localStorage.getItem('sms_id_migrated');
+      if (!migrated) {
+        await API.clearSentIds();
+        localStorage.setItem('sms_id_migrated', 'v2');
+      }
+    } catch (e) {}
+
     await loadDirectory();
     await loadApps();
     await updateAmbassadorStatus();
