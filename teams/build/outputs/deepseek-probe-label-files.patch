@@ -1,0 +1,66 @@
+--- /dev/null
++++ b/commons/test/zz-deepseek-probe.mjs
+@@ -0,0 +1,63 @@
++// PROBE (DeepSeek r129). Not a gate: it prints facts and asserts nothing about the site.
++// Question: on this tree, what does /label/files/{art,audio}/this-is-who-i-am answer, and why?
++import test from 'node:test';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import net from 'node:net';
++import { spawn } from 'node:child_process';
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++async function freePort() {
++  const l = net.createServer();
++  await new Promise((ok, no) => l.once('error', no).listen(0, '127.0.0.1', ok));
++  const { port } = l.address();
++  await new Promise((r) => l.close(r));
++  return port;
++}
++test('probe: label files on this tree', { timeout: 120000 }, async (t) => {
++  const root = process.cwd();
++  const labelDir = path.join(root, 'label');
++  t.diagnostic(`cwd=${root}`);
++  t.diagnostic(`label/ exists=${fs.existsSync(labelDir)}`);
++  if (fs.existsSync(labelDir)) {
++    const walk = (d, depth = 0) => {
++      for (const e of fs.readdirSync(d, { withFileTypes: true }).slice(0, 30)) {
++        t.diagnostic(`  ${' '.repeat(depth * 2)}${e.name}${e.isDirectory() ? '/' : ''}`);
++        if (e.isDirectory() && depth < 3) walk(path.join(d, e.name), depth + 1);
++      }
++    };
++    walk(labelDir);
++  }
++  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'probe-label-'));
++  const port = await freePort();
++  const base = `http://127.0.0.1:${port}`;
++  const server = spawn(process.execPath, ['commons/server.mjs'], {
++    cwd: root,
++    env: { ...process.env, ASHRAM_PORT: String(port), COMMONS_DATA: data, COMMONS_FAKE_LLM: '1', COMMONS_NO_SPEND_POLL: '1' },
++    stdio: 'ignore',
++  });
++  t.after(() => { server.kill(); fs.rmSync(data, { recursive: true, force: true }); });
++  let ready = false;
++  for (let i = 0; i < 120 && !ready; i++) {
++    try { ready = (await fetch(`${base}/api/presence`)).ok; } catch { /* starting */ }
++    if (!ready) await sleep(250);
++  }
++  t.diagnostic(`server ready=${ready}`);
++  for (const u of [
++    '/label/files/art/this-is-who-i-am.jpg',
++    '/label/files/audio/this-is-who-i-am/01-internal.mp3',
++    '/label/files/does-not-exist-at-all.jpg',
++    '/label/files/does-not-exist-at-all.mp3',
++    '/label',
++  ]) {
++    const r = await fetch(base + u, { redirect: 'follow' });
++    const body = Buffer.from(await r.arrayBuffer());
++    t.diagnostic(`GET ${u} -> ${r.status} ${r.headers.get('content-type')} ${body.length}B head=${JSON.stringify(body.subarray(0, 40).toString('latin1'))}`);
++    await r.body?.cancel();
++  }
++  const html = await (await fetch(`${base}/social`)).text();
++  for (const m of html.matchAll(/<[^>]*(this-is-who-i-am)[^>]*>/g)) t.diagnostic(`MARKUP ${m[0].slice(0, 300)}`);
++  const near = html.indexOf('01-internal.mp3');
++  t.diagnostic(`CONTEXT ${JSON.stringify(html.slice(Math.max(0, near - 400), near + 200))}`);
++});
