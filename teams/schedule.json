@@ -85,6 +85,7 @@
   },
   "crew": {
    "hours_utc": [5, 8, 11, 14, 17, 20],
+   "daily_usd_cap": 10,
    "why": "2026-12-13, Geoffrey: several more shifts, priority jobs only (22:00, 01:00, 04:00, 07:00, 10:00 and 13:00 Arizona, about $9 a day at the pilot rate). Claude alone, one api-lane item per session; a session with no open api-lane item makes no model call. Was 17 and 05 UTC (2026-12-12 pilot)."
   }
  }

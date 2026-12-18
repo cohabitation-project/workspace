@@ -728,6 +728,7 @@ function buildDeskSystem(kin, team, item) {
 async function deskSession(teamName, kinName) {
   const agent = roster().find((a) => a.name === kinName);
   if (!agent) throw new Error(`${kinName} is not on the roster`);
+  if (overCap(teamName)) { console.log(`[team-agent] ${teamName}/${kinName}: today's cap is reached ($${spentToday(teamName)} logged); no model call made`); return; }
   const cfg = commonsConfig(); if (!cfg) { console.log(`[team-agent] ${teamName}: desk mode needs COMMONS_URL and COMMONS_KIN_KEY`); return; }
   const { tasks } = await deskApi(cfg, '/api/desk/read', { kin: kinName });
   const pick = pickItem(tasks || [], kinName);
@@ -804,11 +805,12 @@ function latestSlot(hours, now) {
   }
   return best;
 }
-function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')) {
+function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}'), { parallel = false } = {}) {
   const sched = JSON.parse(read('teams/schedule.json') || '{}'); const cap = sched.max_sessions_per_team_per_day || 4;
   const due = [];
   for (const [team, t] of Object.entries(TEAMS())) {
     const s = sched.teams?.[team]; if (!s || !(t.members || []).length) continue;
+    if (!!t.parallel !== parallel) continue; // parallel teams launch through fanOut, one run per member
     const slot = latestSlot((s.hours_utc || []).slice(0, cap), now); if (!slot) continue;
     const last = state[team] ? new Date(state[team]) : null;
     if (last && last >= slot) continue;
@@ -816,6 +818,31 @@ function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')
     due.push(team);
   }
   return due;
+}
+// Parallel teams (Geoffrey, 2026-12-18: "the orchestration cannot test one agent at a time"): a team marked
+// parallel in teams.json runs EVERY member at its slot, each in its own workflow run (own checkout, own branch),
+// instead of one member in rotation. The Desk's fenced claim keeps two seats off the same card. The team's
+// daily_usd_cap in schedule.json stops new seats once today's logged session cost reaches it.
+function spentToday(team, now = new Date()) {
+  const dir = path.join(ROOT, 'teams', team, 'sessions'); const day = now.toISOString().slice(0, 10); let usd = 0;
+  let files = []; try { files = fs.readdirSync(dir).filter((f) => f.startsWith(day) && f.endsWith('.jsonl')); } catch { return 0; }
+  for (const f of files) for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) {
+    if (!line.includes('"end"')) continue; try { const e = JSON.parse(line); if (e.event === 'end' && typeof e.cost_usd === 'number') usd += e.cost_usd; } catch { /* partial line */ }
+  }
+  return Math.round(usd * 10000) / 10000;
+}
+const capOf = (team) => Number(JSON.parse(read('teams/schedule.json') || '{}').teams?.[team]?.daily_usd_cap) || null;
+function overCap(team, now = new Date()) { const cap = capOf(team); return cap ? spentToday(team, now) >= cap : false; }
+/** The parallel teams due now, each with every member to launch. Records the slot (so --due skips them). */
+function fanOut(now = new Date()) {
+  const out = [];
+  for (const team of dueTeams(now, undefined, { parallel: true })) {
+    const members = TEAMS()[team].members.filter((m) => roster().some((a) => a.name === m));
+    if (overCap(team, now)) { console.error(`[team-agent] ${team}: today's cap of $${capOf(team)} is reached ($${spentToday(team, now)} logged); no seats launched.`); if (!DRY) recordSession(team, now); continue; }
+    if (!DRY) recordSession(team, now);
+    out.push({ team, kins: members });
+  }
+  return out;
 }
 function recordSession(team, when = new Date()) {
   const state = JSON.parse(read(STATE_FILE) || '{}'); state[team] = when.toISOString();
@@ -829,6 +856,8 @@ function nextMember(team) {
 
 async function main() {
   if (!active() && !DRY) { console.log('[team-agent] delegations/team-tools.json is not active; nothing to do.'); return; }
+  // --fan-out: print one "team kin" line per seat a parallel team launches now (the workflow dispatches each).
+  if (args.includes('--fan-out')) { for (const { team, kins } of fanOut()) for (const k of kins) console.log(`${team} ${k}`); return; }
   const teamsToRun = args.includes('--due') ? dueTeams() : [opt('team')].filter(Boolean);
   if (!teamsToRun.length) { console.log('[team-agent] no team due (every scheduled slot in the last 6 hours has had its session).'); return; }
   for (const team of teamsToRun) {
@@ -839,5 +868,5 @@ async function main() {
   }
   rebuildBoard();
 }
-export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem };
+export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) main().catch((e) => { console.error(e); process.exit(1); });

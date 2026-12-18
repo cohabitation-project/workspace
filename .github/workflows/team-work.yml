@@ -56,6 +56,20 @@ jobs:
           echo "teams=$due" >> "$GITHUB_OUTPUT"
           echo "due: ${due:-none}"
 
+      # Parallel teams (Geoffrey, 2026-12-18): a team marked "parallel" in teams/teams.json launches EVERY member at
+      # its slot, each as its own run of this workflow (own checkout, own kin-build/ branch, own concurrency group),
+      # instead of one member in rotation. The Desk's fenced claim keeps them on different cards; the team's
+      # daily_usd_cap in teams/schedule.json stops launches once today's logged cost reaches it. A GITHUB_TOKEN may
+      # start workflow_dispatch runs. Only "team kin" lines are dispatched; any other output is ignored.
+      - name: Launch parallel teams (one run per member)
+        if: github.event_name != 'workflow_dispatch' || inputs.team == 'due'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/team-agent.mjs --fan-out | grep -E '^[a-z][a-z0-9-]* [A-Za-z0-9-]+$' | while read -r team kin; do
+            gh workflow run team-work.yml --ref main -f team="$team" -f kin="$kin" && echo "launched $team / $kin"
+          done
+
       - name: Cached tool builds (the PyBullet wheel takes ~3 min to build; built once, then reused)
         uses: actions/cache@v4
         with:

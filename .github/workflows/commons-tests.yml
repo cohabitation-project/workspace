@@ -256,6 +256,8 @@ jobs:
         run: node --test scripts/test/workbench-cleanup.mjs
       - name: "Desk sessions (crew harness v2, Phase 1c): one item per session, the card is the boundary, no session ends unrecorded (scripted model, no spend)"
         run: node scripts/test/desk-session.mjs
+      - name: "Parallel crew (Dec 18): every member launches at its slot, each its own run, stopped at the team's daily dollar cap"
+        run: node scripts/test/crew-parallel.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
 
