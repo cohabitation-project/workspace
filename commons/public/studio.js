@@ -36,10 +36,10 @@
   const ADD_FIRST = {
     band: [['A song or album', 'Your music, priced per song or album.', (id) => `/label/new?cat=music&as=${encodeURIComponent(id)}`], DROPSHIP],
     label: [['A release', 'A song or album from your label.', (id) => `/label/new?cat=music&as=${encodeURIComponent(id)}`], DROPSHIP],
-    artist: [DROPSHIP, ['Something I make and ship', 'An original piece or a handmade good you send yourself.', (id) => `/label/new?cat=art&as=${encodeURIComponent(id)}`]],
-    writing: [['A book printed on demand', 'Printed by Lulu and shipped to each buyer. Shows what printing costs before you set a price.', () => '/label/publish'], ['Writing to read or download', 'An ebook, a poem, a zine.', (id) => `/label/new?cat=writing&as=${encodeURIComponent(id)}`], DROPSHIP],
-    software: [['An app or tool', 'Free, paid or pay what you want.', (id) => `/label/new?cat=software&as=${encodeURIComponent(id)}`], DROPSHIP],
-    business: [['A service', 'What you offer, with packages and delivery time.', (id) => `/label/new?cat=services&as=${encodeURIComponent(id)}`], DROPSHIP],
+    artist: [DROPSHIP, ['Something I make and ship', 'An original piece or a handmade good you send yourself.', (id) => `/label/new?cat=art&kind=made&as=${encodeURIComponent(id)}`]],
+    writing: [['A book printed on demand', 'Printed by Lulu and shipped to each buyer. Shows what printing costs before you set a price.', () => '/label/publish'], ['Writing to read or download', 'An ebook, a poem, a zine.', (id) => `/label/new?cat=writing&kind=digital&as=${encodeURIComponent(id)}`], DROPSHIP],
+    software: [['An app or tool', 'Free, paid or pay what you want.', (id) => `/label/new?cat=software&kind=digital&as=${encodeURIComponent(id)}`], DROPSHIP],
+    business: [['A service', 'What you offer, with packages and delivery time.', (id) => `/label/new?cat=services&kind=service&as=${encodeURIComponent(id)}`], DROPSHIP],
   };
   const addFirst = (kind, pageId) => (ADD_FIRST[kind] || [DROPSHIP]).map(([title, desc, href]) => ({ title, desc, href: href(pageId) }));
   const LABELS = ['You', 'Your page', 'Bring your work', 'About', 'Look', 'Publish'];

@@ -2149,7 +2149,7 @@ app.get('/label/new', (req, res) => {
     // nothing to carry: the same exact destination as before (market-maker-pages-answer pins it)
     return res.redirect(303, qs.size ? `/signin?next=${encodeURIComponent(`/label/new?${qs}`)}` : '/signin?next=/label/new');
   }
-  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));
+  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null, kind: String(req.query.kind || '') || null }));
 });
 // ---- band, artist and business pages (2026-11-07): run by members, from their own login
 // Creator Studio (Aletheia-6's design, PR #167): the guided way to make a page. The one-screen form stays at /page/new/simple.

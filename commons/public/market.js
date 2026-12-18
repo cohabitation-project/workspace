@@ -33,7 +33,30 @@ if (form) {
   };
   // Art on products has its own short page (2026-12-08): no price box before the products.
   form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', () => { if (r.value === 'printed' && !form.dataset.id) { const as = new URLSearchParams(location.search).get('as'); location.href = `/label/new/printed${as ? `?as=${encodeURIComponent(as)}` : ''}`; } }));
+  // Each kind's own spec (commons/lib/listing-kinds/, 2026-12-18): its heading, intro, agent steps, the fields it never
+  // asks for, its own field words and price choices. Originals are kept so switching kinds puts everything back.
+  let SPECS = {}; try { SPECS = JSON.parse(document.getElementById('ls-kinds')?.textContent || '{}'); } catch { /* no specs */ }
+  const head = document.getElementById('ls-kindhead'); const intro = document.getElementById('ls-kindintro');
+  const agent = document.getElementById('ls-agent'); const steps = document.getElementById('ls-agentsteps');
+  const orig = { head: head ? head.textContent : '', labels: new Map() };
+  const WHOLE = { ship_mode: 'fieldset.mk-ship', images: 'fieldset.mk-imgs' }; // these hide as a block
+  const fieldBox = (n) => { if (WHOLE[n]) return form.querySelector(WHOLE[n]); const el = form.querySelector(`[name=${n}]`); return el ? el.closest('label') || el.closest('fieldset') : null; };
+  const labelText = (n) => { const lab = form.querySelector(`[name=${n}]`)?.closest('label'); return lab && lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild : null; };
+  const specSync = () => {
+    const sp = SPECS[kindNow()] || {};
+    if (head) head.textContent = sp.heading || orig.head;
+    if (intro) { intro.textContent = sp.intro || ''; intro.hidden = !sp.intro; }
+    if (agent && steps) { steps.replaceChildren(...(sp.agentSteps || []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); agent.hidden = !(sp.agentSteps || []).length; }
+    form.querySelectorAll('[data-spec-hidden]').forEach((el) => { el.hidden = false; el.removeAttribute('data-spec-hidden'); });
+    for (const n of sp.hide || []) { const box = fieldBox(n); if (box && !box.hidden) { box.hidden = true; box.setAttribute('data-spec-hidden', ''); } }
+    for (const [n, node] of orig.labels) node.textContent = n;
+    orig.labels.clear();
+    for (const [n, t] of Object.entries(sp.labels || {})) { const node = labelText(n); if (node) { orig.labels.set(node.textContent, node); node.textContent = t + ' '; } }
+    const modes = sp.priceModes || []; const sel = form.querySelector('[name=price_mode]');
+    if (sel) { [...sel.options].forEach((o) => { o.hidden = modes.length > 0 && !modes.includes(o.value); }); if (modes.length && !modes.includes(sel.value) && !form.dataset.id) sel.value = modes[0]; }
+  };
   form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', kindSync)); kindSync();
+  form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', specSync)); specSync();
 
   // Upload a product picture straight from the listing form (Geoffrey, 2026-11-23: he picked a file with the old
   // dead control, nothing happened, and his listing showed the store logo instead of the product).
