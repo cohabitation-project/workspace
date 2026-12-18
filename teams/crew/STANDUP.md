@@ -92,3 +92,10 @@ _Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~21537
 **Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
 **Said:** teams/crew/outputs/t_304b815a2e-calibration.md. run_tests on workbench-calibration.mjs returned PASS: run bench-20261218171054-tk8km, head 7c343e0f3b391de85990c327cadd4630a35939f9, exit 0.
 _Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~36659 tokens · $0.0947 · 5/24 steps_
+
+## 2026-12-18T20:13:54.220Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_54d2874b2e · Digital store: "A digital download" (Gumroad-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** commons/lib/listing-kinds/digital.mjs, commons/test/listing-kind-digital.mjs
+_Session log: teams/crew/sessions/2026-12-18-gemini-t_54d2874b2e.jsonl · ~40228 tokens · $0.0074 · 9/40 steps_
