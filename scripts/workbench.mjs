@@ -21,6 +21,16 @@ const SKIP = /(^|\/)(\.git|\.env[^/]*|node_modules|data)(\/|$)/;
 // The only variables a test may see. Everything else in this process (API keys, tokens) stays out.
 const PASS_THROUGH = ['CHROME_PATH', 'CHROME_BIN'];
 
+/** The uid/gid of user nobody, looked up once; false when there is no such user. */
+let NOBODY = null;
+function nobodyIds() {
+  if (NOBODY === null) {
+    try { NOBODY = { uid: parseInt(execFileSync('id', ['-u', 'nobody']).toString(), 10), gid: parseInt(execFileSync('id', ['-g', 'nobody']).toString(), 10) }; }
+    catch { NOBODY = false; }
+  }
+  return NOBODY;
+}
+
 /** A test file must be a plain path under commons/test or scripts/test, ending .mjs/.js: nothing else runs. */
 export function safeTestPath(f) {
   const p = String(f || '').trim();
@@ -74,6 +84,9 @@ const ENV_FAILURE = [
   { re: /ERR_MODULE_NOT_FOUND[^\n]*Cannot find package '([^'.\/][^']*)'/, why: (m) => `an installed package is missing: ${m[1]}` },
   { re: /Cannot find package '([^'.\/][^']*)' imported from/, why: (m) => `an installed package is missing: ${m[1]}` },
   { re: /\b(EACCES|EPERM)\b[^\n]*/, why: (m) => `permission error in the bench: ${m[0].slice(0, 160)}` },
+  // "sudo: I'm sorry nobody…" / "nobody is not in the sudoers file": the bench could not drop to the test user,
+  // so the test never ran. That is a bench fault, never a verdict on the change (4 sessions read it as FAIL, Dec 14–18).
+  { re: /^sudo: .{0,160}|^\s*nobody is not in the sudoers file/m, why: (m) => `the bench could not switch to user nobody (${m[0].trim().slice(0, 160)})` },
 ];
 export function classify(res, out) {
   if (res.error && res.error.code !== 'ETIMEDOUT') return { outcome: 'could_not_run', evidence: `the process could not start (${res.error.code || res.error.message})` };
@@ -83,11 +96,26 @@ export function classify(res, out) {
   return { outcome: 'failed', evidence: `exit ${res.status}` };
 }
 
-function runOne(repo, dir, file, timeoutS) {
-  const env = benchEnv(dir); const t0 = Date.now(); let res;
-  if (process.getuid && process.getuid() === 0) {
-    const uid = parseInt(execFileSync('id', ['-u', 'nobody']).toString(), 10), gid = parseInt(execFileSync('id', ['-g', 'nobody']).toString(), 10);
+/** How this process can reach the test user: 'setuid' (we are root), 'self' (we ARE nobody already — the session
+ *  sandbox runs the bench's own tests this way, and nobody cannot sudo), or 'sudo' (an ordinary user, e.g. CI). */
+export function benchUser() {
+  const n = nobodyIds();
+  if (process.getuid && n && process.getuid() === 0) return 'setuid';
+  if (process.getuid && n && process.getuid() === n.uid) return 'self';
+  return 'sudo';
+}
+
+function runOne(repo, dir, file, timeoutS, head) {
+  const env = benchEnv(dir); if (head) env.BENCH_HEAD = head; const t0 = Date.now(); let res;
+  const mode = benchUser();
+  if (mode === 'setuid') {
+    const { uid, gid } = nobodyIds();
     res = spawnSync(process.execPath, [file], { cwd: repo, env, uid, gid, timeout: timeoutS * 1000, encoding: 'utf8', maxBuffer: 8e6 });
+  } else if (mode === 'self') {
+    // Already user nobody: there is no lower user to switch to, and nobody may not sudo ("I'm sorry nobody",
+    // 4 consecutive sandbox sessions, Dec 14–18, card t_304b815a2e). Spawning directly keeps the same isolation:
+    // the process is already the test user, and env here is the stripped benchEnv, never this process's own.
+    res = spawnSync(process.execPath, [file], { cwd: repo, env, timeout: timeoutS * 1000, encoding: 'utf8', maxBuffer: 8e6 });
   } else {
     res = spawnSync('sudo', ['-n', '-u', 'nobody', 'env', '-i', ...Object.entries(env).map(([k, v]) => `${k}=${v}`), process.execPath, file], { cwd: repo, timeout: timeoutS * 1000, encoding: 'utf8', maxBuffer: 8e6 });
   }
@@ -113,12 +141,15 @@ export function runTests({ files, patch = null, root = DEFAULT_ROOT, timeoutS = 
   // the calibration card t_304b815a2e could not be met from the output alone, Dec 14).
   const run_id = 'bench-' + new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 7);
   let head = null; try { head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { /* no git here */ }
-  const ids = { run_id, head, test_cmd: list };
+  // A bench copy has no .git, so a run started INSIDE a bench (the calibration pair) reported head: null and could not
+  // meet the Desk's evidence rule. The outer run hands its head down as BENCH_HEAD; take it when git has no answer.
+  if (!head && /^[0-9a-f]{7,40}$/.test(process.env.BENCH_HEAD || '')) head = process.env.BENCH_HEAD;
+  const ids = { run_id, head, test_cmd: list, ran_as: `nobody (${benchUser()})` };
   const bench = prepare({ root, patch });
   try {
     if (bench.applied === false) return { ...ids, applied: false, verdict: 'could_not_run', evidence: 'the patch did not apply', error: `the patch did not apply: ${bench.applyError}`, results: [], all_pass: false };
     const budget = Math.max(30, Math.min(600, timeoutS)); const each = Math.max(20, Math.floor(budget / list.length));
-    const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each) : { file: f, exit: 'missing', outcome: 'could_not_run', evidence: 'no such file in the copy (after the patch, if any)', pass: false, ms: 0, tail: '' });
+    const results = list.map((f) => fs.existsSync(path.join(bench.repo, f)) ? runOne(bench.repo, bench.dir, f, each, head) : { file: f, exit: 'missing', outcome: 'could_not_run', evidence: 'no such file in the copy (after the patch, if any)', pass: false, ms: 0, tail: '' });
     const verdict = verdictOf(results);
     return { ...ids, applied: bench.applied, skipped_large_files: bench.skipped, results, verdict, all_pass: verdict === 'passed' };
   } finally { cleanup(bench.dir); }
