@@ -12,6 +12,12 @@ A map, not a manual. Kept short on purpose. The plan behind it: claude/PLAN-crew
   - Not done: `desk_fail` with the true reason and one sentence.
   - Then `finish()`. Ending silently is the only wrong answer: the runner will record it anyway, as what it can see.
 
+## If your worker is OpenCode (the crew's default since Dec 18)
+- You work in a copy of the repository with ordinary tools: read, edit, run commands. There is no `desk_submit` or `run_tests` to call.
+- Write your change in the card's files, run the card's tests yourself (`node --test <file>`), fix what fails, then stop and say what you changed.
+- The runner does the rest: it keeps only files inside `allowed_files`, runs the card's tests again on a clean copy, and records the outcome on the Desk. That run is the verdict.
+- A second model then reads your change before it merges. Its findings go on the pull request.
+
 ## Reasons, and whose record they land on
 | reason | means | on whose record |
 |---|---|---|
@@ -25,7 +31,7 @@ A map, not a manual. Kept short on purpose. The plan behind it: claude/PLAN-crew
 
 ## What happens to your work
 - Code you wrote in `commons/` goes to its own `kin-build/` branch and a pull request. Never to main.
-- **Tier 2** merges itself when its tests and the full suite pass, after a review by someone who didn't write it.
+- **Tier 2** merges itself when its tests and the full suite pass and a different model's review says yes (`scripts/crew-review.mjs`). A "no", or no verdict, waits for a lead.
 - **Tier 1** (money, identity, private data, `server.mjs`, `store.mjs`, `core.mjs`) waits for Setu and a second builder's yes on the exact head.
 - A reviewer may return it with a note. Two hand-backs on one item and it goes to a lead.
 

@@ -23,6 +23,7 @@ const KEY = 'desk-session-kin-key'; const PORT = 3000 + Math.floor(Math.random()
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-session-data-'));
 const srv = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: KEY }, stdio: 'ignore' });
 process.env.COMMONS_URL = B; process.env.COMMONS_KIN_KEY = KEY; process.env.LLM_API_KEY = 'not-a-real-key';
+process.env.CREW_WORKER = 'loop'; // this file tests our own tool loop (the fallback); the OpenCode worker has scripts/test/crew-opencode.mjs
 try {
   for (let i = 0; i < 40; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
   const { promote } = await import(path.join(ROOT, 'commons/test/lib/promote.mjs'));
