@@ -111,3 +111,9 @@ _Session log: teams/crew/sessions/2026-12-18-kimi-t_990c6148a8.jsonl · ~339611 
 **Files written:** `commons/lib/listing-kinds/book.mjs`, `commons/test/listing-kind-book.mjs`
 **Said:** Filled commons/lib/listing-kinds/book.mjs and added seller-visible assertions in commons/test/listing-kind-book.mjs. These remain partial/unverified because the required test patch could not be placed within allowed_files.
 _Session log: teams/crew/sessions/2026-12-18-gpt-t_dd31473227.jsonl · ~477029 tokens · $0.0197 · 40/40 steps_
+## 2026-12-18T20:15:38.894Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ad081a24b1 · Handmade store: "Something I make and ship" (Etsy-style)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing shipped for t_ad081a24b1: no files written, no diff, no test run. The session's steps went into reading the form and its rules, and the budget ran out before any edit.
+_Session log: teams/crew/sessions/2026-12-18-deepseek-t_ad081a24b1.jsonl · ~800385 tokens · $0.0356 · 41/40 steps_
