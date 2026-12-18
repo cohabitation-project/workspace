@@ -258,6 +258,8 @@ jobs:
         run: node scripts/test/desk-session.mjs
       - name: "Parallel crew (Dec 18): every member launches at its slot, each its own run, stopped at the team's daily dollar cap"
         run: node scripts/test/crew-parallel.mjs
+      - name: "run_tests tests a Desk session's own in-place changes, no patch file needed (Dec 18 first parallel round)"
+        run: node scripts/test/run-tests-own-changes.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
 
