@@ -316,7 +316,7 @@ jobs:
           elif [ "$own" != "pass" ]; then verdict="its own tests FAILED:$failed"
           elif echo "$files" | grep -Evq '^commons/(lib|public|test)/|^commons/server\.mjs$'; then verdict="passed, but it changes files outside the build lane: waits for a human"
           elif echo "$files" | grep -Eq '^commons/(lib/(checkout|stripe|agentconnect|auth[^/]*|ledger|mail|wallet[^/]*|payments?|coins?|operators|invites|store|core|mydata|fulfillment)\.mjs|server\.mjs)$'; then verdict="passed; touches a Tier 1 file, so it waits for a second builder's yes on $H"
-          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" = "no" ]; then verdict="passed its tests, but the reviewer (a different model) said no: waits for a lead. Findings are on the pull request"
+          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" = "no" ]; then verdict="passed its tests, but the reviewer (a different model) said no: waits for a lead. Its findings are on the next line"
           elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" != "yes" ]; then verdict="passed its tests, but no reviewer verdict was available: waits for a lead"
           else verdict="MERGED"; fi
           # The reviewer's words go on the pull request either way, so the next reader starts from them.
@@ -331,5 +331,10 @@ jobs:
           fi
           git fetch -q origin main && git switch -q -C results origin/main
           printf -- "- %s · \`%s\` @ %s · %s\n" "$(date -u +%Y-%m-%dT%H:%MZ)" "$B" "$H" "$verdict" >> teams/build/RESULTS.md
+          # The reviewer's verdict and findings are recorded here as well as on the pull request, so a comment that
+          # failed to post never leaves the lead with nothing to read (Boardy, #534).
+          if [ -s /tmp/review.json ]; then
+            node -e 'let r;try{r=JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop())}catch{r={verdict:"unavailable",findings:["the review output could not be read"]}};const f=(r.findings||[]).map(x=>String(x).replace(/\s+/g," ").slice(0,300));console.log("  - review by "+(r.reviewer||"no reviewer")+": "+String(r.verdict).toUpperCase()+(f.length?" · "+f.join(" · "):""))' >> teams/build/RESULTS.md
+          fi
           git add teams/build/RESULTS.md && git commit -q -m "Build lane result: $B" && for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
           [ "$verdict" = "MERGED" ] && gh workflow run commons-tests.yml --ref main || true

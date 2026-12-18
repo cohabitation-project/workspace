@@ -771,6 +771,9 @@ async function deskSession(teamName, kinName) {
     // OpenCode does the work in a copy; the runner keeps only the card's files, runs the card's tests on the bench,
     // and records the outcome itself. The model's own claim is never the verdict.
     const r = runOpencode({ root: ROOT, item, agent, log });
+    // Refused (no separate user to run as): nothing ran and nothing was copied. This session uses the loop instead.
+    if (r.refused) log({ event: 'worker-fallback', to: 'loop', why: r.why });
+    else {
     for (const f of r.kept) ctx.written.add(f);
     ctx.tokensSoFar = r.tokens;
     const post = (p, body) => deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/${p}`, { kin: kinName, ...body });
@@ -800,6 +803,7 @@ async function deskSession(teamName, kinName) {
     ctx.outcome = recorded;
     await wrapUp({ recorded, tokens: r.tokens, cost: r.cost_usd || 0, stepsUsed: r.steps, said: r.text });
     return;
+    }
   }
   for (let step = 1; step <= maxSteps + 1 && !finished; step++) {
     if (step === maxSteps + 1) { const n = `You are out of tool steps. Call desk_fail (reason out_of_steps) or desk_submit for ${item.id}, then finish().`; if (agent.provider === 'anthropic') messages.anthropic.push({ role: 'user', content: n }); else messages.openai.push({ role: 'user', content: n }); }

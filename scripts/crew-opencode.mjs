@@ -11,6 +11,7 @@
  *      are copied in so tests can run. OpenCode works there, never in the real tree.
  *   2. OpenCode runs headless as an unprivileged user with a scrubbed environment: only its model key. It cannot read
  *      the runner's other secrets (the Commons key, the GitHub token). Web fetches and pushes are denied in its config.
+ *      If there is no separate unprivileged user to run as, the worker is refused and the session uses the old loop.
  *   3. Afterwards the runner, not the model, decides what counts: only files inside the card's allowed_files are
  *      copied back into the real tree. Anything else it touched is listed and dropped.
  *   4. The runner then runs the card's tests on the bench (fresh copy, no secrets) and records the outcome on the
@@ -90,18 +91,23 @@ export function makeWorkCopy(root) {
 }
 
 /** Files the worker changed or created, split by the card's boundary. Compares the copy with the real tree. */
-export function collectChanges(root, W, allowed) {
+export function collectChanges(root, W, allowed, forbidden = []) {
   const kept = [], dropped = [];
+  // Forbidden wins over allowed, with the same folder rule the loop's write guard uses (Ash and Boardy, #534):
+  // a card that allows a folder and forbids a file inside it must not get that file back.
+  const isForbidden = (rel) => (forbidden || []).some((f) => rel === f || rel.startsWith(f.endsWith('/') ? f : f + '/'));
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (SKIP.has(e.name) || e.isSymbolicLink()) continue;
+      if (SKIP.has(e.name)) continue;
       const abs = path.join(dir, e.name); const rel = path.relative(W, abs).split(path.sep).join('/');
+      // A link is never followed or copied. One the worker made is named, so the log shows it.
+      if (e.isSymbolicLink()) { let was = false; try { was = fs.lstatSync(path.join(root, rel)).isSymbolicLink(); } catch { /* new */ } if (!was) dropped.push(`${rel} (a link, never copied)`); continue; }
       if (e.isDirectory()) { walk(abs); continue; }
       if (!e.isFile() || rel === 'opencode.json' || rel === 'AGENTS.md') continue;
       const orig = path.join(root, rel);
       let same = false; try { same = fs.existsSync(orig) && fs.statSync(orig).size === fs.statSync(abs).size && fs.readFileSync(orig).equals(fs.readFileSync(abs)); } catch { /* treat as changed */ }
       if (same) continue;
-      (inAllowed(rel, allowed) ? kept : dropped).push(rel);
+      (inAllowed(rel, allowed) && !isForbidden(rel) ? kept : dropped).push(rel);
     }
   };
   walk(W);
@@ -123,14 +129,16 @@ export function readEvents(ndjson) {
   return { cost_usd: sawCost ? Math.round(cost * 10000) / 10000 : null, tokens, text: text.slice(0, 1200), steps, error };
 }
 
-/** How to become the unprivileged user: the same three cases as the bench. */
-function runAs() {
+/**
+ * How the worker is kept away from the runner's files: 'sudo' (become user nobody), 'nobody' (already that user), or
+ * 'none'. 'none' is a refusal, not a fallback (Boardy's hold on #534): a scrubbed environment does not hide the
+ * checkout's .env from a shell running as the runner's own user, so without the separate user the worker does not run.
+ */
+export function isolation() {
   let nobody = null; try { const l = fs.readFileSync('/etc/passwd', 'utf8').split('\n').find((x) => x.startsWith('nobody:')); if (l) nobody = Number(l.split(':')[2]); } catch { /* no passwd */ }
-  if (nobody === null || !process.getuid) return 'self';
-  if (process.getuid() === nobody) return 'self';
-  // On the Actions runner sudo needs no password. Where it isn't there (a laptop, a test), the worker runs as the
-  // caller, still with the scrubbed environment.
-  return spawnSync('sudo', ['-n', '-u', 'nobody', 'true']).status === 0 ? 'sudo' : 'self';
+  if (nobody === null || !process.getuid) return 'none';
+  if (process.getuid() === nobody) return 'nobody';
+  return spawnSync('sudo', ['-n', '-u', 'nobody', 'true']).status === 0 ? 'sudo' : 'none';
 }
 
 /**
@@ -138,6 +146,12 @@ function runAs() {
  * Files inside the card's boundary are already copied into the real tree when this returns.
  */
 export function runOpencode({ root, item, agent, log = () => {}, bin = process.env.OPENCODE_BIN || 'opencode' }) {
+  const mode = isolation();
+  if (mode === 'none') {
+    const why = 'no separate unprivileged user on this machine (sudo -n -u nobody is not available), so the worker was not started';
+    log({ event: 'opencode-refused', isolation: mode, why });
+    return { ok: false, refused: true, why, kept: [], dropped: [], cost_usd: 0, tokens: 0, steps: 0, text: '', error: '', timedOut: false };
+  }
   const W = makeWorkCopy(root);
   fs.writeFileSync(path.join(W, 'opencode.json'), JSON.stringify(opencodeConfig(agent), null, 2));
   let agentsDoc = ''; try { agentsDoc = fs.readFileSync(path.join(root, 'docs', 'crew', 'AGENTS.md'), 'utf8'); } catch { /* none */ }
@@ -150,15 +164,14 @@ export function runOpencode({ root, item, agent, log = () => {}, bin = process.e
   const env = { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), XDG_DATA_HOME: path.join(home, '.local/share'), XDG_CACHE_HOME: path.join(home, '.cache'), LANG: 'C.UTF-8', CI: '1', OPENCODE_DISABLE_AUTOUPDATE: '1', ...keyEnv };
   const minutes = MINUTES_BY_SIZE[item.size] || 10;
   const ocArgs = ['run', '--auto', '--format', 'json', '-m', opencodeModel(agent), '--dir', W, prompt];
-  const mode = runAs();
   const [cmd, args] = mode === 'sudo'
     ? ['sudo', ['-n', '-u', 'nobody', 'env', '-i', ...Object.entries(env).map(([k, v]) => `${k}=${v}`), bin, ...ocArgs]]
     : [bin, ocArgs];
-  log({ event: 'opencode-start', model: opencodeModel(agent), minutes, as: mode === 'sudo' ? 'nobody' : 'self', version: OPENCODE_VERSION });
+  log({ event: 'opencode-start', model: opencodeModel(agent), minutes, as: 'nobody', isolation: mode, version: OPENCODE_VERSION });
   const r = spawnSync(cmd, args, { cwd: W, env: mode === 'sudo' ? { PATH: env.PATH } : env, encoding: 'utf8', timeout: minutes * 60 * 1000, killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 });
   const timedOut = r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGKILL';
   const ev = readEvents(r.stdout);
-  const { kept, dropped } = collectChanges(root, W, item.allowed_files || []);
+  const { kept, dropped } = collectChanges(root, W, item.allowed_files || [], item.forbidden_files || []);
   for (const rel of kept) { const dst = path.join(root, rel); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(path.join(W, rel), dst); }
   const error = r.error && !timedOut ? String(r.error.message).slice(0, 300) : (r.status ? (ev.error || String(r.stderr || '').slice(-400)) : '');
   log({ event: 'opencode-end', exit: r.status, timed_out: timedOut, kept, dropped: dropped.slice(0, 20), cost_usd: ev.cost_usd, tokens: ev.tokens, said: ev.text.slice(0, 400), error: String(error).slice(0, 400) });

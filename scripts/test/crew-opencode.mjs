@@ -3,7 +3,8 @@
 // the runner owes whatever the model does: the worker gets only its model key; only the card's files come back; the
 // bench, not the model, gives the verdict; the Desk records the outcome; the cost is logged for the daily cap.
 // Run: node scripts/test/crew-opencode.mjs
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { buildPrompt, opencodeConfig, opencodeModel, readEvents, collectChanges } from '../crew-opencode.mjs';
 
@@ -104,6 +105,33 @@ try {
   fs.writeFileSync(path.join(Bd, 'x', 'y', 'new.txt'), 'n'); fs.writeFileSync(path.join(Bd, 'other.txt'), 'o'); fs.writeFileSync(path.join(Bd, 'opencode.json'), '{}');
   const cc = collectChanges(A, Bd, ['x/y/']);
   ok('collectChanges keeps what is inside the card, drops the rest, ignores its own config', cc.kept.join() === 'x/y/new.txt' && cc.dropped.join() === 'other.txt', JSON.stringify(cc));
+
+  // Forbidden wins over allowed (Ash and Boardy on #534): a folder is allowed, a file inside it is forbidden.
+  fs.writeFileSync(path.join(Bd, 'x', 'y', 'secret.mjs'), 'no'); fs.mkdirSync(path.join(Bd, 'x', 'y', 'keep-out')); fs.writeFileSync(path.join(Bd, 'x', 'y', 'keep-out', 'deep.txt'), 'no');
+  const cf = collectChanges(A, Bd, ['x/y/'], ['x/y/secret.mjs', 'x/y/keep-out/']);
+  ok('a forbidden file inside an allowed folder is dropped, and so is everything under a forbidden folder', cf.kept.join() === 'x/y/new.txt' && cf.dropped.includes('x/y/secret.mjs') && cf.dropped.includes('x/y/keep-out/deep.txt'), JSON.stringify(cf));
+  ok('the same call without the forbidden list would have kept them (so the check above can fail)', collectChanges(A, Bd, ['x/y/']).kept.includes('x/y/secret.mjs'));
+  fs.symlinkSync('/etc/passwd', path.join(Bd, 'x', 'y', 'link.txt'));
+  const cl = collectChanges(A, Bd, ['x/y/'], []);
+  ok('a link the worker made is never copied, and is named in what was dropped', !cl.kept.some((k) => /link/.test(k)) && cl.dropped.some((d) => /^x\/y\/link\.txt \(a link/.test(d)), JSON.stringify(cl));
+  ok('the runner passes the card\'s forbidden_files to the filter', /collectChanges\(root, W, item\.allowed_files \|\| \[\], item\.forbidden_files \|\| \[\]\)/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'crew-opencode.mjs'), 'utf8')));
+
+  // No separate user to run as: the worker is refused, nothing runs, nothing is copied (Boardy's hold on #534).
+  // A child process whose PATH holds node and nothing else has no sudo, which is the case being tested.
+  if (process.getuid && process.getuid() !== 65534) {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'nosudo-')); fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+    const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'tree-')); fs.writeFileSync(path.join(tree, 'a.txt'), 'a'); fs.writeFileSync(path.join(tree, '.env'), 'SECRET=1');
+    const marker = path.join(tree, 'worker-ran');
+    const fake = path.join(bin, 'opencode'); fs.writeFileSync(fake, `#!${process.execPath}\nrequire('fs').writeFileSync(${JSON.stringify(marker)}, 'ran');\n`, { mode: 0o755 });
+    const code = `import { isolation, runOpencode } from ${JSON.stringify(path.join(ROOT, 'scripts', 'crew-opencode.mjs'))}; const logs = []; const r = runOpencode({ root: ${JSON.stringify(tree)}, item: { id: 't', size: 'S', allowed_files: ['a.txt'], test_cmd: [] }, agent: { provider: 'openrouter', model: 'x/y', keyEnv: 'OPENROUTER_API_KEY' }, log: (e) => logs.push(e), bin: ${JSON.stringify(fake)} }); console.log(JSON.stringify({ iso: isolation(), r, logs }));`;
+    const out = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env: { PATH: bin, OPENROUTER_API_KEY: 'k' }, encoding: 'utf8' });
+    let j = {}; try { j = JSON.parse(out.stdout.trim().split('\n').pop()); } catch { /* shown below */ }
+    ok('with no sudo, isolation is "none" and the worker is refused with the reason', j.iso === 'none' && j.r?.refused === true && j.r?.ok === false && /sudo -n -u nobody is not available/.test(j.r?.why || ''), (out.stdout + out.stderr).slice(0, 400));
+    ok('refused means the worker never started and nothing was kept', !fs.existsSync(marker) && j.r?.kept?.length === 0 && j.logs?.some((e) => e.event === 'opencode-refused' && e.isolation === 'none') && !j.logs?.some((e) => e.event === 'opencode-start'), JSON.stringify(j.logs || []).slice(0, 300));
+  }
+  const ta = fs.readFileSync(path.join(ROOT, 'scripts', 'team-agent.mjs'), 'utf8');
+  ok('a refused worker sends the session to the loop, and the log says why', /if \(r\.refused\) log\(\{ event: 'worker-fallback', to: 'loop', why: r\.why \}\);\n    else \{/.test(ta));
+  ok('there is no "run as myself" mode left in the worker', !/'self'/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'crew-opencode.mjs'), 'utf8')));
 } finally { srv.kill(); try { fs.rmSync(W, { recursive: true, force: true }); } catch { /* temp */ } }
 
 const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'team-work.yml'), 'utf8');
