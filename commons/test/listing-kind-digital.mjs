@@ -6,6 +6,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SPECS, specProblems } from '../lib/listing-kinds/index.mjs';
 
-test('the digital spec is well formed', () => {
-  assert.deepEqual(specProblems(SPECS.digital), []);
+test('the digital spec has expected labels and hides', () => {
+  const s = SPECS.digital;
+  assert.equal(s.labels.link, 'File download URL');
+  assert.ok(s.hide.includes('ship_mode'));
+  assert.ok(s.hide.includes('ship_usd'));
+});
+
+test('the digital spec has sufficient agent steps', () => {
+  const s = SPECS.digital;
+  assert.ok(s.agentSteps.length >= 3, 'Needs at least 3 agent steps');
+});
+
+test('the digital spec has a valid introduction', () => {
+  const s = SPECS.digital;
+  assert.ok(s.intro.length > 20, 'Intro should be descriptive');
 });

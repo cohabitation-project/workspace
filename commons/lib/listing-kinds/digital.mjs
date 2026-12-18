@@ -18,10 +18,21 @@
  */
 export default {
   kind: 'digital',
-  heading: '',
-  intro: '',
-  hide: [],
-  labels: {},
-  priceModes: [],
-  agentSteps: [],
+  heading: 'Create a digital download',
+  intro: 'Sell files directly to your customers. Once your listing is live, buyers receive a secure download link immediately after purchase.',
+  hide: ['ship_mode', 'ship_usd', 'made_by', 'coop_give'],
+  labels: {
+    link: 'File download URL',
+    price_amount: 'Price (or pay-what-you-want)',
+    license: 'Usage terms or license'
+  },
+  priceModes: ['fixed', 'donation', 'free'],
+  agentSteps: [
+    '1. Ask the creator for the title and a short description of the file.',
+    '2. Request the direct download URL (e.g., from a secure hosting service).',
+    '3. Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
+    '4. Confirm the usage license or copyright terms to display to customers.',
+    '5. Upload or link any preview images for the product listing.',
+    '6. Never guess the price or licensing terms; confirm these details directly with the creator.'
+  ],
 };
