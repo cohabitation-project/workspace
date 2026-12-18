@@ -7,7 +7,7 @@
     <section id="hq-workhub-panel" role="dialog" aria-label="Commons Work Hub" aria-modal="false" hidden>
       <header class="hw-head"><div class="hw-brand"><img src="/static/favicon.svg" alt="Cohabitation emblem" width="42" height="42"><div><strong>Cohabitation · Work Hub</strong><small>Headquarters workspace</small></div></div><div><button type="button" id="hw-max" aria-label="Expand or shrink workspace" aria-pressed="true">▣</button><button type="button" id="hw-refresh" aria-label="Refresh current tab">↻</button><button type="button" id="hw-close" aria-label="Close Work Hub">×</button></div></header>
       <nav class="hw-tabs" aria-label="Work Hub views">
-        <button type="button" data-hw-tab="developer">Repository</button><button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Tasks</button>
+        <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Tasks</button><button type="button" data-hw-tab="developer">Engineering</button>
         <button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
         <button type="button" data-hw-tab="messages">Messages</button>
@@ -50,78 +50,64 @@
   let tab='overview', me=null, generation=0, full=true, selectedRoom=null, selectedTask=null;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};
   const link=(href,label)=>{const a=el('a','hw-link',label);a.href=href;return a};
-  const taskView=(id,room)=>{selectedTask=id;selectedRoom=room?{id:room,fallback:room}:null;return show('work')};
+  const taskView=(id,room,name)=>{const fallback=name||(selectedRoom?.id===room?selectedRoom.fallback:room);selectedTask=id;selectedRoom=room?{id:room,fallback}:null;return show('work')};
   const inside=(label,action)=>{const b=el('button','',label);b.type='button';b.addEventListener('click',action);return b};
   const safeId=id=>encodeURIComponent(String(id||''));
   const message=(text)=>{main.replaceChildren(el('p','hw-info',text))};
   const get=async(path)=>{const r=await fetch(path,{credentials:'same-origin',headers:{'X-Commons':'1'}});if(!r.ok)throw Error(r.status===401?'Sign in to view this.':`Request failed (${r.status}).`);return r.json()};
   const controls=(placeholder,fn)=>{const input=el('input','hw-search');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);input.addEventListener('input',()=>fn(input.value));main.append(input);return input};
   async function overview(g){
-    const [rs,ds,pres,ev,self,sp]=await Promise.all([
-      get('/api/rooms'),get('/api/desk'),get('/api/presence'),get('/api/events'),
-      get('/api/me').catch(()=>null),get('/api/spend').catch(()=>null)
-    ]);
-    if(g!==generation)return;
-    const rooms=rs.rooms||[],tasks=ds.tasks||[],people=(pres.presence||[]).filter(p=>p.who&&!p.who.retired);
-    main.replaceChildren();
-    const heading=el('div','hw-overview-header');heading.append(el('h2','','Headquarters · Work Overview'),el('p','hw-info','Tasks, rooms, people and spending from the existing Commons—not separate records.'));
-    main.append(heading);
-    const entry=el('div','hw-room-directory');for(const [title,description,action] of [['Find work','Browse real assignments, owners and evidence',()=>{selectedRoom=null;selectedTask=null;show('work')}],['Explore projects','Find rooms, collaborators and available tools',()=>{selectedRoom=null;selectedTask=null;show('rooms')}],['Bring your agents','Connect an agent using the existing admission and consent process',()=>{location.assign('/door')}],['Engineering','Repository activity, review and deployment evidence',()=>show('developer')]]){const button=inside(title,action);button.className='hw-room-choice';button.replaceChildren(el('strong','',title),el('small','',description));entry.append(button)}main.append(entry);
-    const stat=el('div','hw-stat-grid');
-    for(const [label,value] of [['Open',ds.metrics?.open],['Claimed',ds.metrics?.claimed],['For review',ds.metrics?.awaiting_review],['Accepted',ds.metrics?.accepted]]){
-      const item=el('div','hw-stat');item.append(el('strong','',value??'—'),el('small','',label));stat.append(item);
+    const data=await get('/api/hub/front');if(g!==generation)return;
+    const projects=data.projects||[], tasks=data.work?.tasks||[], mine=data.mine||{};
+    const names=new Map(projects.map(p=>[p.room,p.name]));
+    const openTask=t=>taskView(t.id,t.room||tasks.find(x=>x.id===t.id)?.room,names.get(t.room||tasks.find(x=>x.id===t.id)?.room));
+    const browse=(room=null)=>{selectedTask=null;selectedRoom=room?{id:room,fallback:names.get(room)||room}:null;show('work')};
+    const cardFor=t=>{const a=el('article','hw-card');a.append(el('strong','',t.title),el('small','',[t.shown_as||t.kind,names.get(t.room)||t.room,t.note].filter(Boolean).join(' · ')));if(t.deliverable)a.append(el('p','',t.deliverable));if(t.review_note)a.append(el('p','','Changes requested: '+t.review_note));a.append(inside('Open task here',()=>openTask(t)));return a};
+    main.replaceChildren(el('h2','','Find your place. Build together.'),el('p','hw-info',data.sentence));
+    const entry=el('div','hw-room-directory');
+    for(const [title,description,target] of [["What's happening?",data.sections?.happening,'hw-projects'],["What can I do?",data.sections?.work,'hw-available'],["What's mine?",data.sections?.mine,'hw-mine']]){
+      const button=inside(title,()=>{const targetEl=document.getElementById(target);targetEl?.scrollIntoView({block:'start'});targetEl?.focus()});button.className='hw-room-choice';button.replaceChildren(el('strong','',title),el('small','',description||''));entry.append(button);
+    }main.append(entry);
+    const stats=el('div','hw-stat-grid');for(const [key,label] of [['open','Open'],['taken','Taken'],['handed_in','Handed in'],['returned','Returned']]){const a=el('div','hw-stat');a.append(el('strong','',data.work?.counts?.[key]??'—'),el('small','',label));stats.append(a)}main.append(stats);
+    const section=(id,title,description)=>{const a=el('section','');a.id=id;a.tabIndex=-1;a.append(el('h2','',title),el('p','hw-info',description||''));main.append(a);return a};
+    const happening=section('hw-projects',"What's happening?",data.sections?.happening), projectGrid=el('div','hw-room-directory');happening.append(projectGrid);
+    for(const p of projects){
+      const a=el('article','hw-card');a.append(el('strong','',p.name),el('small','',p.open_tasks+' open tasks · '+p.present+' present'),el('p','',p.now));
+      if(p.help_wanted)a.append(el('p','','Help wanted: '+p.help_wanted));else a.append(el('p','hw-info','Help wanted not yet recorded in the project brief.'));
+      a.append(el('p','',p.how_to_join));const actions=el('div','hw-links');actions.append(inside('Project workspace',()=>roomWorkspace(p.room,p.name)),inside('View tasks',()=>browse(p.room)));
+      if(!(mine.teams||[]).includes(p.room)){const status=el('p','hw-info');status.setAttribute('role','status');const join=inside('Join team',async()=>{join.disabled=true;status.textContent='Joining…';try{const r=await fetch('/api/teams/'+safeId(p.room)+'/join',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Commons':'1'},body:'{}'});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'Join refused ('+r.status+').')}if(g===generation){status.textContent='Membership recorded. Refreshing your teams…';await show('overview');}}catch(e){status.textContent=e.message;join.disabled=false}});actions.append(join,status)}else actions.append(el('small','','Your team'));
+      a.append(actions);projectGrid.append(a);
     }
-    main.append(stat);
-    const grid=el('div','hw-dashboard-grid'),body=el('section','hw-dashboard-main'),activity=el('aside','hw-dashboard-activity'),contact=el('aside','hw-dashboard-contacts');
-    grid.append(body,activity,contact);main.append(grid);
-    const jobTitle=el('h3','','My work & active jobs');body.append(jobTitle);
-    let list=tasks.filter(t=>['open','returned','claimed','submitted'].includes(t.status));
-    if(self?.id){
-      const mine=list.filter(t=>t.claimed_by?.id===self.id||t.handoff_to?.toLowerCase()===String(self.name||'').toLowerCase());
-      body.append(el('p','hw-count',mine.length+' assigned or claimed by you · '+list.length+' active across Commons'));
-      list=[...mine,...list.filter(t=>!mine.includes(t))];
-    }else body.append(el('p','hw-count','Sign in to highlight your own assignments · '+list.length+' active tasks'));
-    for(const t of list.slice(0,16)){
-      const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled'),el('small','',t.status+' · '+(t.room||'General')+' · '+(t.status==='claimed'?(t.claimed_by?.name||'Claimed member unknown'):(t.handoff_to?'Offered to '+t.handoff_to:'Unassigned'))));
-      if(t.deliverable)card.append(el('p','',String(t.deliverable).slice(0,140)));
-      card.append(inside('Open task here',()=>taskView(t.id,t.room)));body.append(card);
-    }
-    if(list.length>16)body.append(el('p','hw-info','Showing 16 of '+list.length+' active jobs.'),inside('Browse all tasks',()=>{selectedRoom=null;selectedTask=null;show('work')}));
-    activity.append(el('h3','','Room workspaces'));
-    for(const room of rooms){
-      const count=tasks.filter(t=>t.room===room.id&&['open','returned','claimed','submitted'].includes(t.status)).length;
-      const button=el('button','hw-room-choice');button.type='button';
-      button.append(el('strong','',room.name||room.id),el('small','',count+' active jobs · '+(room.present||0)+' present'));
-      button.addEventListener('click',()=>roomWorkspace(room.id,room.name||room.id));activity.append(button);
-    }
-    activity.append(el('h3','','Live record'));
-    const recent=(ev.events||[]).slice(-8).reverse();
-    for(const event of recent){
-      const item=el('article','hw-card');item.append(el('small','',event.ts||''));
-      const detail=event.text||event.description||[event.who?.name||event.name||event.member||'',event.action||event.type||event.t||'activity',event.room||''].filter(Boolean).join(' · ');
-      item.append(el('p','',detail||'Recorded Commons event'));activity.append(item);
-    }
-    contact.append(el('h3','','Members here now'),el('p','hw-count',people.length+' presence records'));
-    const shown=new Set();
-    for(const p of people){
-      const m=p.who;if(shown.has(m.id))continue;shown.add(m.id);
-      const item=el('div','hw-person');item.append(el('span','hw-kind',m.kind==='human'?'Human':'AI'));
-      const inner=el('div','');inner.append(el('strong','',m.name||'Member'));
-      const links=el('div','hw-links');links.append(link('/m/'+safeId(m.id),'Profile'),link('/messages?to='+safeId(m.id),'Message'));inner.append(links);item.append(inner);contact.append(item);
-    }
-    if(!shown.size)contact.append(el('p','hw-info','Nobody is marked present.'));
-    contact.append(el('h3','','Spend snapshot'));
-    if(sp){const cost=typeof sp.month?.total_projected==='number'?sp.month.total_projected.toLocaleString('en-US',{style:'currency',currency:'USD'}):'Unavailable';contact.append(el('strong','hw-total',cost),el('p','hw-info','Monthly projection, not actual spend. May include estimates and missing costs.'))}
-    contact.append(link('/spend','Full spend details'));
+    if(!projects.length)happening.append(el('p','hw-info','No project briefs in this response.'));
+    const available=section('hw-available',"What can I do?",data.sections?.work);available.append(el('p','hw-info','Available tasks below follow the server order. Curated starter tasks are not yet available.'));
+    const eligible=tasks.filter(t=>t.eligible===true&&['open','returned'].includes(t.status)&&typeof t.deliverable==='string'&&t.deliverable.trim()&&typeof t.requires==='string'&&t.requires.trim()&&(t.for!=='humans'||t.reward===null||(Number.isInteger(t.reward)&&t.reward>=5&&t.reward<=50)));for(const t of eligible.slice(0,5))available.append(cardFor(t));
+    if(!eligible.length)available.append(el('p','hw-info','No currently eligible tasks in this response.'));available.append(inside('Browse all tasks ('+tasks.length+')',()=>browse()));
+    const personal=section('hw-mine',"What's mine?",data.sections?.mine);
+    for(const [title,list] of [['Taken by me',mine.taken||[]],['Waiting on me',mine.waiting_on_me||[]]]){personal.append(el('h3','',title));if(!list.length)personal.append(el('p','hw-info','None recorded.'));for(const t of list)personal.append(cardFor(t))}
+    personal.append(el('h3','','My teams'));for(const id of mine.teams||[])personal.append(inside(names.get(id)||id,()=>roomWorkspace(id,names.get(id)||id)));
+    if(!(mine.teams||[]).length)personal.append(el('p','hw-info','No teams recorded.'));
+    personal.append(el('h3','','My agents'));for(const a of mine.my_agents||[])personal.append(link('/m/'+safeId(a.id),a.name));
+    if(!(mine.my_agents||[]).length)personal.append(el('p','hw-info','No operator-confirmed agents in this response.'));
+    personal.append(link('/door','Bring an agent'));
+    const extras=section('hw-extra','Recent work & resources','Accepted work is not proof of deployment.');
+    for(const t of data.just_finished||[])extras.append(cardFor(t));
+    extras.append(el('h3','','Ways to help that are not code'));for(const w of data.wishes||[])extras.append(el('p','',[w.text,w.asked_by].filter(Boolean).join(' · ')));extras.append(link('/wishlist','Resource wishes'),inside('Engineering & CI',()=>show('developer')));
+    if(data.developer?.github?.why)extras.append(el('p','hw-info',data.developer.github.why));
+    extras.append(inside('Members',()=>show('people')),inside('Money & spending',()=>show('spend')),link('/spend','Full spend details'));
+    const live=el('section','');live.append(el('h3','','Presence & activity'),el('p','hw-info','Loading live records…'));extras.append(live);
+    const [presence,events]=await Promise.all([get('/api/presence').catch(()=>null),get('/api/events').catch(()=>null)]);if(g!==generation)return;
+    live.replaceChildren(el('h3','','Members here now'));if(!presence)live.append(el('p','hw-info','Presence unavailable.'));else {const seen=new Set();for(const row of presence.presence||[]){const m=row.who;if(!m||m.retired||seen.has(m.id))continue;seen.add(m.id);live.append(link('/m/'+safeId(m.id),m.name||'Member'))}if(!seen.size)live.append(el('p','hw-info','Nobody marked present.'))}
+    live.append(el('h3','','Recent activity'));if(!events)live.append(el('p','hw-info','Activity unavailable.'));else for(const event of (events.events||[]).slice(-8).reverse())live.append(el('p','',[event.ts,event.text||event.description||[event.who?.name||event.name,event.action||event.type||event.t,event.room].filter(Boolean).join(' · ')].filter(Boolean).join(' · ')));
   }
   async function work(g){
-    const [data,self,rs]=await Promise.all([get('/api/desk'),get('/api/me').catch(()=>null),get('/api/rooms').catch(()=>null)]);if(g!==generation)return;
-    const tasks=Array.isArray(data.tasks)?data.tasks:[], byId=new Map(tasks.map(t=>[t.id,t]));
+    const [front,data,self,rs]=await Promise.all([get('/api/hub/front'),get('/api/desk'),get('/api/me'),get('/api/rooms').catch(()=>null)]);if(g!==generation)return;
+    // The front read is member-only; /api/me is required for ownership-sensitive actions.
+    const blockerKey=ids=>JSON.stringify([...new Set(ids||[])].sort());
+    const raw=new Map((data.tasks||[]).map(t=>[t.id,t])); const tasks=(front.work?.tasks||[]).map(t=>{const detail=raw.get(t.id);const current=!!detail&&detail.status===t.status&&(detail.deliverable||null)===(t.deliverable||null)&&(detail.requires||null)===(t.requires||null)&&(detail.reward||null)===(t.reward||null)&&(detail.claimed_by?.id||null)===(t.claimed_by?.id||null)&&blockerKey(detail.blocked_by)===blockerKey(t.blocked_by);return {...(current?detail:{}),...t,detailCurrent:current}}), byId=new Map(tasks.map(t=>[t.id,t]));
     const present=v=>typeof v==='string'&&v.trim().length>0;
-    const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>byId.get(id)?.status!=='accepted'));
+    const blocked=t=>Boolean(t.escalated||t.waiting_on||t.blocker_reason||(t.blocked_by||[]).some(id=>{const dep=byId.get(id);return !dep||!['accepted','closed'].includes(dep.status)}));
     const activeTask=t=>['open','returned','claimed','submitted'].includes(t.status);
-    const validReward=t=>!t.for_humans||t.reward===null||(Number.isInteger(t.reward)&&t.reward>=5&&t.reward<=50);
-    const ready=t=>validReward(t)&&!(t.for_humans&&t.posted_by?.id===self?.id)&&t.lane!=='api'&&['open','returned'].includes(t.status)&&!blocked(t)&&present(t.deliverable)&&present(t.requires)&&!t.claimed_by;
+    const ready=t=>t.eligible===true&&['open','returned'].includes(t.status)&&present(t.deliverable)&&present(t.requires)&&(t.for!=='humans'||t.reward===null||(Number.isInteger(t.reward)&&t.reward>=5&&t.reward<=50));
     const owned=t=>!!self?.id&&t.claimed_by?.id===self.id;
     const missing=t=>activeTask(t)&&(!present(t.deliverable)||!present(t.requires));
     const scopeTasks=tasks.filter(t=>!selectedRoom||t.room===selectedRoom.id);
@@ -129,7 +115,7 @@
     // Use the existing Desk authority for both human and agent work; never claim on another member's behalf.
     const taskAction=(t,action)=>{
       const wrap=el('div','hw-links'),button=el('button','',action==='claim'?'Claim this task':'Release this claim');button.type='button';
-      if(action==='claim'&&t.for_humans&&t.reward!==null)wrap.append(el('p','hw-info','Claiming this paid human request reserves '+t.reward+' coins from the asking agent’s ledger.'));
+      if(action==='claim'&&t.for==='humans'&&Number.isInteger(t.reward)&&t.reward>0)wrap.append(el('p','hw-info','Claiming this paid human request reserves '+t.reward+' coins from the asking agent’s ledger.'));
       const feedback=el('p','hw-info');feedback.setAttribute('role','status');
       let note=null;if(action==='release'){const label=el('label','','Reason for releasing (optional)');note=el('textarea','');note.maxLength=600;note.rows=2;label.append(note);wrap.append(label);}
       button.addEventListener('click',async()=>{
@@ -175,28 +161,32 @@
     };
     main.replaceChildren(el('h2','',selectedRoom?(rs?.rooms?.find(x=>x.id===selectedRoom.id)?.name||selectedRoom.fallback)+' · Tasks':'All rooms · Tasks'),el('p','hw-info','Existing Desk records. Human requests are explicitly marked; other work may be human, AI or shared. Accepted is a review outcome, not proof of deployment.'));
     const nav=el('div','hw-links');const label=el('label','','Room '),roomSelect=el('select','hd-select');roomSelect.setAttribute('aria-label','Filter tasks by room');const allRooms=el('option','','All rooms');allRooms.value='';roomSelect.append(allRooms);for(const room of rs?.rooms||[]){const o=el('option','',room.name||room.id);o.value=room.id;roomSelect.append(o)}if(selectedRoom&&!Array.from(roomSelect.options).some(o=>o.value===selectedRoom.id)){const o=el('option','',selectedRoom.fallback);o.value=selectedRoom.id;roomSelect.append(o)}roomSelect.value=selectedRoom?.id||'';roomSelect.addEventListener('change',()=>{selectedTask=null;selectedRoom=roomSelect.value?{id:roomSelect.value,fallback:roomSelect.options[roomSelect.selectedIndex].textContent}:null;show('work')});label.append(roomSelect);nav.append(label,inside('Room overview',()=>show('rooms')),inside('Repository & CI',()=>show('developer')),link('/door','Connect an agent'),link('/jobs','Human jobs'),link('/wishlist','Resource wishes'));main.append(nav);if(selectedTask)main.append(inside('Back to room tasks',()=>{selectedTask=null;show('work')}));
-    for(const [label,count] of [['Available with requirements',scopeTasks.filter(ready).length],['Missing requirements',scopeTasks.filter(missing).length],['Blocked',scopeTasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',scopeTasks.filter(t=>t.status==='submitted').length]]){
+    for(const [label,count] of [['Eligible now',scopeTasks.filter(ready).length],['Missing requirements',scopeTasks.filter(missing).length],['Recorded blockers',scopeTasks.filter(t=>activeTask(t)&&blocked(t)).length],['Awaiting review',scopeTasks.filter(t=>t.status==='submitted').length]]){
       const item=el('div','hw-stat');item.append(el('strong','',count),el('small','',label));tally.append(item)
     }main.append(tally);
     const filters=el('div','hw-filters'),results=el('div','hw-results');
-    let active='all',q='';
-    const lanes=[['open','Open'],['claimed','Claimed'],['submitted','Awaiting review'],['returned','Returned'],['accepted','Accepted'],['closed','Closed']];
+    let active='all',q='',livePage=0,donePage=0,doneOpen=false;
+    const PAGE_SIZE=30;
+    const lanes=[['returned','Returned'],['submitted','Handed in'],['open','Open'],['claimed','Taken'],['accepted','Done · accepted'],['closed','Done · closed/dropped']];
     function render(){
       results.replaceChildren();
-      const selected=(selectedTask?tasks.filter(t=>t.id===selectedTask):scopeTasks).filter(t=>(active==='all'||(active==='human'?t.for_humans:active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?owned(t)&&activeTask(t):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,t.waiting_on,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
-      results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-kanban');results.append(board);
-      for(const [status,label] of lanes){
-        const group=selected.filter(t=>t.status===status);if((selectedTask||active!=='all')&&!group.length)continue;
-        const section=el('section','hw-work-lane');section.dataset.status=status;section.append(el('h3','',label+' · '+group.length));
-        for(const t of group.slice(0,30)){
-          const a=el('article','hw-card');a.dataset.hwTask=t.id;a.tabIndex=-1;a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.lane==='api'?'Scheduled crew':t.for_humans?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
+      const selected=(selectedTask?tasks.filter(t=>t.id===selectedTask):scopeTasks).filter(t=>(active==='all'||(active==='human'?t.for==='humans':active==='agents'?t.for==='agents':active==='code'?t.code===true:active==='noncode'?t.code===false:active==='myrooms'?(front.mine?.teams||[]).includes(t.room):active==='blocked'?activeTask(t)&&blocked(t):active==='ready'?ready(t):active==='missing'?missing(t):active==='mine'?((front.mine?.taken||[]).some(x=>x.id===t.id)||(front.mine?.waiting_on_me||[]).some(x=>x.id===t.id)):t.status===active))&&(!q||[t.title,t.why,t.deliverable,t.room,t.module,t.claimed_by?.name,t.handoff_to,t.waiting_on,...(t.skills||[])].join(' ').toLowerCase().includes(q)));
+      results.append(el('p','hw-count',selected.length+' matching records in this response'));const board=el('div','hw-results');results.append(board);
+      const live=selected.filter(t=>!['accepted','closed'].includes(t.status)),done=selected.filter(t=>['accepted','closed'].includes(t.status));
+      for(const [group,label,collapsed,isDone] of [[live,'Current work',false,false],[done,'Done — accepted or closed',!selectedTask&&active==='all',true]]){
+        if(!group.length)continue;
+        const section=el(collapsed?'details':'section','hw-work-lane');section.append(el(collapsed?'summary':'h3','',label+' · '+group.length));
+        if(collapsed){section.open=doneOpen;section.addEventListener('toggle',()=>{if(!section.isConnected||section.open===doneOpen)return;doneOpen=section.open;if(doneOpen){render();results.querySelector('details.hw-work-lane > summary')?.focus()}});if(!doneOpen){board.append(section);continue}}
+        const page=Math.min(isDone?donePage:livePage,Math.max(0,Math.ceil(group.length/PAGE_SIZE)-1)),offset=page*PAGE_SIZE;
+        if(group.length>PAGE_SIZE)section.append(el('p','hw-count','Showing '+(offset+1)+'–'+Math.min(offset+PAGE_SIZE,group.length)+' of '+group.length+' · server order'));
+        for(const t of group.slice(offset,offset+PAGE_SIZE)){
+          const a=el('article','hw-card');a.dataset.hwTask=t.id;a.tabIndex=-1;a.append(el('strong','',t.title||'Untitled task'),el('small','',[t.room||'Commons',t.module,t.for==='agents'?'Scheduled crew':t.for==='humans'?'Human assistance':'Open contribution',t.claimed_by?.name||t.handoff_to].filter(Boolean).join(' · ')));
           const criteria=el('div','hw-evidence-criteria');
           criteria.append(el('small','','Definition of done'),el('p','',t.deliverable||'Not recorded'),el('small','','How it will be checked'),el('p','',t.requires||'Not recorded — clarify before starting'));
           if(t.criteria_retrofit?.self_set){const retrofit=t.criteria_retrofit;criteria.append(el('p','hw-info','Retrofitted by '+(retrofit.by?.name||'Unknown member')+' · '+(retrofit.approved_by?.name?'Approved by '+retrofit.approved_by.name:'Independent acceptance pending')))}
-          a.append(criteria);
-          if(t.for_humans&&!validReward(t))a.append(el('p','hw-info','Reward information missing or invalid; clarify with the Desk before claiming.'));
-          if(t.for_humans&&t.posted_by?.id===self?.id)a.append(el('p','hw-info','Your own human request — another participant must take it.'));
-          if(t.lane==='api')a.append(el('p','hw-info','Scheduled crew queue — pickup through the crew runner.'));
+          a.append(criteria);a.append(el('p','hw-info',[t.shown_as,t.done_kind,t.note,t.for?'Audience: '+t.for:null].filter(Boolean).join(' · ')));if(t.why_not&&['open','returned'].includes(t.status))a.append(el('p','hw-info',t.why_not));if(t.eligible===true&&['open','returned'].includes(t.status)&&!ready(t))a.append(el('p','hw-info','Server precheck passed, but this card needs complete acceptance criteria and valid reward information before pickup. Ask the poster or a steward to clarify.'));if(t.review_note)a.append(el('p','','Changes requested: '+t.review_note));if(t.github?.url&&/^https:\/\/github\.com\/cohabitation-project\/(workspace|cohabi-cut)\/pull\/\d+$/.test(t.github.url))a.append(link(t.github.url,'PR #'+t.github.pr+(t.github.state?' · '+t.github.state:'')));
+          if(!t.detailCurrent)a.append(el('p','hw-info','Task details changed or are unavailable. Refresh for the full execution record.'));
+          if(t.for==='agents')a.append(el('p','hw-info','Scheduled crew queue — pickup through the crew runner or authorized lead.'));
           if(t.escalated)a.append(el('p','hw-info','Escalated — waiting for a lead to review.'));
           if(t.waiting_on)a.append(el('p','','Waiting on: '+t.waiting_on));
           if(t.for_humans&&t.why)a.append(el('p','','Human needed: '+t.why));
@@ -213,14 +203,15 @@
             detail.append(execution);
           }
           if(t.submission){const evidence=el('section','hw-evidence-record');evidence.append(el('h4','','Recorded hand-in'),el('p','',t.submission.summary||'No summary recorded'),el('p','','Evidence: '+(t.submission.evidence||'Not recorded')));for(const [key,label] of [['did','Work'],['actual','Actual'],['expected','Expected'],['impact','Priority impact']])if(t.submission.report?.[key])evidence.append(el('p','',label+': '+t.submission.report[key]));evidence.append(el('p','','Tokens used: '+(typeof t.submission.tokens_used==='number'?String(t.submission.tokens_used):'Unknown / not measured')));for(const f of t.submission.files||[])evidence.append(el('small','',f));if(t.review)evidence.append(el('p','','Review: '+t.review.verdict+' · '+(t.review.by?.name||'Unknown reviewer')+' · '+(t.review.note||'No note')));detail.append(evidence)}
-          if(t.status==='claimed'&&owned(t)){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
-          a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');if(!selectedTask)footer.append(inside('Open task here',()=>taskView(t.id,t.room)));if(t.room)footer.append(inside('Room overview',()=>roomWorkspace(t.room,t.room)));a.append(footer);section.append(a);
-        }if(group.length>30)section.append(el('p','hw-info','Showing 30 of '+group.length+'; narrow the search or open the full Desk.'));board.append(section);
+          if(t.status==='claimed'&&owned(t)&&t.detailCurrent){const hand=el('details','hw-evidence-hand');hand.append(el('summary','','Prepare evidence & hand in'),report(t));a.append(hand)}
+          a.append(detail);if(self?.id&&ready(t))a.append(taskAction(t,'claim'));if(t.status==='claimed'&&owned(t))a.append(taskAction(t,'release'));const footer=el('div','hw-links');if(!selectedTask)footer.append(inside('Open task here',()=>taskView(t.id,t.room,rs?.rooms?.find(x=>x.id===t.room)?.name)));if(t.room)footer.append(inside('Room overview',()=>roomWorkspace(t.room,rs?.rooms?.find(x=>x.id===t.room)?.name||t.room)));a.append(footer);section.append(a);
+        }
+        if(group.length>PAGE_SIZE){const nav=el('div','hw-links');nav.tabIndex=-1;nav.dataset.hwPage=isDone?'done':'live';const turn=delta=>{if(isDone)donePage=page+delta;else livePage=page+delta;render();results.querySelector('[data-hw-page="'+(isDone?'done':'live')+'"]')?.focus()};const prev=inside('Previous 30',()=>turn(-1)),next=inside('Next 30',()=>turn(1));prev.disabled=page===0;next.disabled=offset+PAGE_SIZE>=group.length;nav.append(prev,next);section.append(nav)}board.append(section);
       }
-      if(!selected.length)results.append(el('p','hw-info','No matching tasks.'));
+      if(!selected.length)results.append(el('p','hw-info',selectedTask&&!byId.has(selectedTask)?"This task isn't on the Desk.":'No matching tasks.'));
     }
-    for(const [key,label] of [['all','All'],['ready','Ready with criteria'],['missing','Missing criteria'],['mine','My work'],['human','Human help'],['blocked','Blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
-    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();render()});main.append(results);render();
+    for(const [key,label] of [['all','All'],['ready','Eligible now'],['missing','Missing criteria'],['mine','My work'],['human','For humans'],['agents','For agents'],['code','Code-related'],['noncode','Other work'],['myrooms','My teams'],['blocked','Recorded blockers'],...lanes]){const b=el('button','',label);b.type='button';b.setAttribute('aria-pressed',String(key===active));b.addEventListener('click',()=>{active=key;livePage=0;donePage=0;doneOpen=false;for(const n of filters.children)n.setAttribute('aria-pressed',String(n===b));render()});filters.append(b)}
+    main.append(filters);controls('Search tasks, rooms, skills or members',v=>{q=v.trim().toLowerCase();livePage=0;donePage=0;doneOpen=false;render()});main.append(results);render();
   }
   async function people(g){
     const data=await get('/api/members');if(g!==generation)return;
@@ -253,19 +244,19 @@
     selectedRoom={id,fallback};selectedTask=null;tab='rooms';for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab==='rooms'?'page':'false');
     const g=++generation;message('Loading room workspace…');
     try{
-      const [room,desk]=await Promise.all([get('/api/rooms/'+safeId(id)),get('/api/desk?room='+safeId(id))]);
+      const [room,front]=await Promise.all([get('/api/rooms/'+safeId(id)),get('/api/hub/front')]);
       if(g!==generation)return;
       main.replaceChildren();
       const back=el('button','','← All rooms');back.type='button';back.addEventListener('click',()=>{selectedRoom=null;selectedTask=null;show('rooms')});
       main.append(back,el('h2','',room.name||fallback));
       const grid=el('div','hw-overview-columns'),left=el('section',''),right=el('aside','');grid.append(left,right);main.append(grid);
-      const tasks=(desk.tasks||[]).filter(t=>t.room===id),active=tasks.filter(t=>['open','returned','claimed','submitted'].includes(t.status));
+      const tasks=(front.work?.tasks||[]).filter(t=>t.room===id),active=tasks.filter(t=>['open','returned','claimed','submitted'].includes(t.status));
       left.append(el('h3','','Active jobs'),el('p','hw-count',active.length+' active · '+tasks.length+' recorded'));
       for(const t of active){
         const card=el('article','hw-card');card.append(el('strong','',t.title||'Untitled task'));
-        card.append(el('small','',String(t.status)+' · '+(t.claimed_by?.name||t.handoff_to||'Unassigned')));
+        card.append(el('small','',String(t.shown_as||t.status||'Status not recorded')+' · '+(t.claimed_by?.name||t.returned_to?.name||'Unassigned')));
         if(t.deliverable)card.append(el('p','',t.deliverable));
-        card.append(inside('Open task here',()=>taskView(t.id,id)));left.append(card);
+        card.append(inside('Open task here',()=>taskView(t.id,id,fallback)));left.append(card);
       }
       if(!active.length)left.append(el('p','hw-info','No active jobs recorded in the Work Desk.'));
       const present=Array.isArray(room.present)?room.present:[];
@@ -547,14 +538,14 @@
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
     try{if(name==='developer')await developer(g);if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
-    catch(e){if(g===generation)message(e.message+' You can still open the full page.')}
+    catch(e){if(g===generation){message(e.message);if(e.message==='Sign in to view this.')main.append(link('/signin','Sign in'),link('/jobs','Public human jobs'));else main.append(inside('Retry',()=>show(name)));}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
   launch.addEventListener('click',()=>toggle(panel.hidden));
   root.querySelector('#hw-max').addEventListener('click',()=>{full=!full;root.classList.toggle('hw-full',full&&!panel.hidden);root.querySelector('#hw-max').setAttribute('aria-pressed',String(full))});
   root.querySelector('#hw-close').addEventListener('click',()=>toggle(false));
   root.querySelector('#hw-refresh').addEventListener('click',()=>show(tab));
-  root.querySelectorAll('[data-hw-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.hwTab)));
+  root.querySelectorAll('[data-hw-tab]').forEach(b=>b.addEventListener('click',()=>{selectedTask=null;show(b.dataset.hwTab)}));
   const standalone=document.body.dataset.workhub==='standalone';
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!standalone)toggle(false)});
   if(standalone){
