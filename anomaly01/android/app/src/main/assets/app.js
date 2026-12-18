@@ -1032,7 +1032,30 @@
     var doneBtn = document.getElementById('voice-done');
     if (doneBtn) doneBtn.disabled = true;
 
-    // Approve and execute the session
+    // Rebuild session from the state manager's CURRENT state
+    // (which includes resolved contacts from the picker)
+    var SM = window.AnomalyState;
+    if (SM && SM.all().length > 0) {
+      var freshObjectives = SM.all().map(function (obj) {
+        return {
+          description: obj.action + ': ' + (obj.slots.recipient || '(no recipient)'),
+          operations: [{
+            description: obj.action + ' to ' + (obj.slots.recipient || '?'),
+            capability: obj.action,
+            args: {
+              to: obj.slots.recipient,
+              text: obj.slots.message,
+              relationship: obj.slots.relationship,
+            },
+            requiresHuman: false,
+            requiresAuth: obj.channel === 'cohabitation',
+          }],
+          dependsOn: null,
+        };
+      });
+      window.AnomalySession.create(freshObjectives);
+    }
+
     window.AnomalySession.approve();
     var session = await window.AnomalySession.execute();
 
@@ -2227,6 +2250,27 @@
         var spokenName = args.to;
         var messageBody = args.text || '';
 
+        // Step 0: Check if the objective already has a resolved phone number
+        // (set by the contact picker during the plan review phase)
+        var SM = window.AnomalyState;
+        if (SM && SM.hasActive()) {
+          var top = SM.top();
+          if (top && top.slots.resolved_number) {
+            var smsResult = await API.composeSms(top.slots.resolved_number, messageBody);
+            if (smsResult && smsResult.success) {
+              return {
+                success: true,
+                action: 'sms_compose_opened',
+                to: top.slots.recipient,
+                messageBody: messageBody,
+                verified: 'dispatch',
+                note: 'SMS to ' + top.slots.recipient + ' (contact selected).'
+              };
+            }
+            return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
+          }
+        }
+
         // Step 1: Check remembered associations (localStorage)
         var remembered = null;
         try {
@@ -2235,7 +2279,6 @@
         } catch (e) {}
 
         if (remembered && remembered.number) {
-          // Use remembered association
           var smsResult = await API.composeSms(remembered.number, messageBody);
           if (smsResult && smsResult.success) {
             return {
@@ -2256,38 +2299,34 @@
         if (!contacts || contacts.count === 0) {
           return {
             success: false,
-            error: 'No contact found matching "' + spokenName + '". ' +
-              'Add them to your contacts or say their phone number.',
-            to: spokenName,
-            action: 'contact_not_found'
+            error: 'No contact found matching "' + spokenName + '".',
+            to: spokenName
           };
         }
 
         if (contacts.count === 1) {
-          // Single match — present for confirmation, do NOT auto-remember
+          // Single match — use it
           var contact = contacts.matches[0];
-          return {
-            success: false,
-            action: 'contact_confirm',
-            to: spokenName,
-            messageBody: messageBody,
-            candidate: { name: contact.name, number: contact.number },
-            error: 'Found "' + contact.name + '". Confirm this is the right contact.'
-          };
+          var smsResult = await API.composeSms(contact.number, messageBody);
+          if (smsResult && smsResult.success) {
+            return {
+              success: true,
+              action: 'sms_compose_opened',
+              to: contact.name,
+              messageBody: messageBody,
+              verified: 'dispatch',
+              note: 'SMS to ' + contact.name + '.'
+            };
+          }
+          return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
         }
 
-        // Multiple matches — disambiguation needed
+        // Multiple matches — should have been resolved by the picker already
         return {
           success: false,
           action: 'contact_ambiguous',
           to: spokenName,
-          messageBody: messageBody,
-          candidates: contacts.matches.map(function (c) {
-            return { name: c.name, number: c.number };
-          }),
-          error: 'Multiple contacts match "' + spokenName + '": ' +
-            contacts.matches.map(function (c) { return c.name; }).join(', ') +
-            '. Please choose one.'
+          error: 'Multiple contacts match "' + spokenName + '". Select one first.'
         };
       }
     },
