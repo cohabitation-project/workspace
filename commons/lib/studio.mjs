@@ -2,9 +2,10 @@
  * Creator Studio: the guided way to make a band, artist, business or label page (Aletheia-6's design, PR #167,
  * docs/design/prototypes/creator-studio-guided-wizard-a6-2026-11-16.html). Built 2026-11-16 on Geoffrey's yes.
  *
- * Six steps on the shared Cohabitation header: you, your page, bring your work, about, look (with a logo), and publish,
- * with getting paid inside the last step. Nothing is saved until "Create my page"; then the browser uses the
- * same APIs as everything else (POST /api/pages, PATCH /api/pages/:id, POST /api/images, POST /api/market/listings,
+ * Six steps on the shared Cohabitation header: you, your page, bring your work, about, look (with a logo), and publish.
+ * Page first, then what you sell (Geoffrey, 2026-12-17): the studio makes only the page; its finish screen opens the
+ * right listing flow for the first thing to add. Nothing is saved until "Create my page"; then the browser uses the
+ * same APIs as everything else (POST /api/pages, PATCH /api/pages/:id, POST /api/images,
  * POST /api/posts), so identity, permissions and the page owner all come from the signed-in session.
  *
  * Changed from the prototype, on purpose:
@@ -57,11 +58,11 @@ ${appHeader(me, 'market')}
     <aside class="cs-previewpanel" aria-label="Live preview of your page">
       <div class="cs-panetitle"><strong>Your page, as you build it</strong><span>Live preview</span></div>
       <div class="cs-device"><div class="cs-store">
-        <div class="cs-banner" id="cs-banner"><span class="cs-symbol" id="cs-symbol" aria-hidden="true">♫</span><img id="cs-logo" class="cs-logo" alt="" hidden></div>
-        <div class="cs-inner"><p class="cs-badge" id="cs-kindlabel">Band / musician</p><h3 id="cs-pname">Your band</h3><p class="cs-headline" id="cs-phead"></p><p id="cs-pbio">A little about your creative world will appear here.</p>
+        <div class="cs-banner" id="cs-banner"><span class="cs-symbol" id="cs-symbol" aria-hidden="true">✦</span><img id="cs-logo" class="cs-logo" alt="" hidden></div>
+        <div class="cs-inner"><p class="cs-badge" id="cs-kindlabel">Pick what you are creating</p><h3 id="cs-pname">Your page</h3><p class="cs-headline" id="cs-phead"></p><p id="cs-pbio">A little about your creative world will appear here.</p>
           <div class="cs-chips"><span>About</span><span>Work</span><span>Shop</span><span>Updates</span></div>
           <p class="cs-seclabel">Featured work</p>
-          <div class="cs-items"><div class="cs-item"><div class="cs-art" id="cs-itemart" aria-hidden="true">♫</div><b id="cs-itemtitle">Your first creation</b><span id="cs-itemprice">Coming soon</span></div>
+          <div class="cs-items"><div class="cs-item"><div class="cs-art" id="cs-itemart" aria-hidden="true">✦</div><b id="cs-itemtitle">Your first creation</b><span id="cs-itemprice">Added after your page is made</span></div>
           <div class="cs-item"><div class="cs-art cs-art2" aria-hidden="true">✧</div><b>More from your studio</b><span>Add it any time</span></div></div></div>
         <div class="cs-prefoot"><span>On Cohabitation</span><span>✦ Share · Follow</span></div></div></div>
       <p class="cs-note">A preview. The pictures are placeholders until you add your own.</p>

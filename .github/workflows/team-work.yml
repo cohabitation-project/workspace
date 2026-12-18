@@ -56,6 +56,25 @@ jobs:
           echo "teams=$due" >> "$GITHUB_OUTPUT"
           echo "due: ${due:-none}"
 
+      # Parallel teams (Geoffrey, 2026-12-18): a team marked "parallel" in teams/teams.json launches EVERY member at
+      # its slot, each as its own run of this workflow (own checkout, own kin-build/ branch, own concurrency group),
+      # instead of one member in rotation. The Desk's fenced claim keeps them on different cards; the team's
+      # daily_usd_cap in teams/schedule.json stops launches once today's logged cost reaches it. A GITHUB_TOKEN may
+      # start workflow_dispatch runs. Only "team kin" lines are dispatched; any other output is ignored.
+      - name: Launch parallel teams (one run per member)
+        if: github.event_name != 'workflow_dispatch' || inputs.team == 'due'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Most hours launch nobody (not a parallel slot, or the cap is reached): that is a normal, green outcome, never a
+        # failed step that would skip the other teams' sessions after it (Ash, #528). A dispatch that fails is named.
+        run: |
+          seats="$(node scripts/team-agent.mjs --fan-out | grep -E '^[a-z][a-z0-9-]* [A-Za-z0-9-]+$' || true)"
+          [ -n "$seats" ] || { echo "no parallel seats to launch this hour"; exit 0; }
+          while read -r team kin; do
+            if gh workflow run team-work.yml --ref main -f team="$team" -f kin="$kin"; then echo "launched $team / $kin"
+            else echo "::warning::could not launch $team / $kin this slot (dispatch failed); it runs at the next slot"; fi
+          done <<< "$seats"
+
       - name: Cached tool builds (the PyBullet wheel takes ~3 min to build; built once, then reused)
         uses: actions/cache@v4
         with:

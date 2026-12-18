@@ -29,9 +29,25 @@ const API_LEASE_MS = Number(process.env.COMMONS_TEST_DESK_LEASE_MS || 0) || 3600
 //   could_not_run / timeout / provider_error are evidenced facts about the bench or the model provider, on NOBODY's record;
 //   out_of_steps is its own bucket: it says the item was too big, which is what the pilot measures;
 //   spec_unclear / blocked / gave_up / other are the seat's own account.
-export const FAIL_REASONS = ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'];
+export const FAIL_REASONS = ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'no_tool_call', 'spec_unclear', 'blocked', 'gave_up', 'other'];
 export const ON_NOBODYS_RECORD = ['could_not_run', 'timeout', 'provider_error'];
 const MAX_HANDBACKS = 2; // after two hand-backs between seats the item goes to a lead (Setu or Boardy)
+const MAX_TIMEOUTS = 3; // timeouts are on nobody's record, but the third in a row goes to a lead too (Boardy's harness list)
+/** Attempts since a lead last cleared the escalation: a lead's look starts the count again (Setu, 2026-12-17: the
+ *  calibration card sat escalated for three days after the bench was fixed, with no way for a lead to send it back). */
+// The boundary is the attempt COUNT at the clear, not a timestamp (Ash's read of #517: a same-millisecond attempt fell
+// on the wrong side of a.at > cleared.at, so the count depended on the clock's resolution).
+const sinceClear = (t) => (t.attempts || []).slice(t.lead_cleared?.after_attempts ?? 0);
+function maybeEscalate(t) {
+  if (t.escalated) return;
+  const recent = sinceClear(t);
+  const handbacks = recent.filter((x) => !x.on_nobodys_record).length;
+  const timeouts = recent.filter((x) => x.reason === 'timeout').length;
+  const why = handbacks >= MAX_HANDBACKS ? `${handbacks} hand-backs` : timeouts >= MAX_TIMEOUTS ? `${timeouts} timeouts` : null;
+  if (!why) return;
+  t.escalated = { at: now(), after: handbacks, ...(timeouts >= MAX_TIMEOUTS ? { timeouts } : {}), to: 'a lead (Setu or Boardy)' };
+  t.history.push({ ts: now(), event: `escalated to a lead after ${why}`, by: null });
+}
 const STATUSES = ['open', 'claimed', 'submitted', 'accepted', 'returned', 'closed'];
 let FILE = null;
 let tasks = [];
@@ -67,11 +83,7 @@ function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', record
   t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
   unclaimed(t, was, `attempt ${outcome}`);
-  const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
-  if (handbacks >= MAX_HANDBACKS && !t.escalated) {
-    t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' };
-    t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null });
-  }
+  maybeEscalate(t);
   return a;
 }
 
@@ -358,8 +370,7 @@ export function review(member, id, b = {}) {
     t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
     if (t.lane) { // a crew item: a return is a hand-back too, and counts toward the limit
       t.attempts = [...(t.attempts || []), { at: now(), by: t.submission?.by || null, outcome: 'returned', reason: 'returned_by_review', detail: note.slice(0, 600), evidence: '', recorded_by: 'reviewer', on_nobodys_record: false }];
-      const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
-      if (handbacks >= MAX_HANDBACKS && !t.escalated) { t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' }; t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null }); }
+      maybeEscalate(t);
     }
   }
   t.history.push({ ts: now(), event: verdict === 'accept' ? 'accepted' : 'returned', by: who(member), note });
@@ -421,7 +432,18 @@ export function close(member, id, b = {}) {
 }
 export function reopen(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
-  if (t.status !== 'closed') fail(409, `only a closed task can be reopened (this one is ${t.status})`);
+  // An escalated item is the lead's to look at; reopening it is the lead saying "looked, try again". The note is
+  // required (what changed), the attempts stay on the record, and the hand-back count starts again from here.
+  if (t.escalated && ['open', 'returned'].includes(t.status)) {
+    if (!mayClose(member, t)) fail(403, 'only a lead (the one who posted it, a steward or the council) can send an escalated item back to the queue');
+    const note = clean(b.note, 600); if (!note) fail(400, 'say what changed, so the next seat knows why it should work this time');
+    t.lead_cleared = { at: now(), by: who(member), note, was: t.escalated, after_attempts: (t.attempts || []).length };
+    t.lead_clears = [...(t.lead_clears || []), t.lead_cleared]; // every clear kept, not just the latest
+    t.escalated = null;
+    t.history.push({ ts: now(), event: 'escalation cleared by a lead; back on the queue', by: who(member), note });
+    save(); return t;
+  }
+  if (t.status !== 'closed') fail(409, `only a closed or escalated task can be reopened (this one is ${t.status})`);
   if (!mayClose(member, t)) fail(403, 'only the one who posted it, a steward or the council can reopen a task');
   t.status = 'open'; t.history.push({ ts: now(), event: 'reopened', by: who(member), note: clean(b.note, 600) });
   delete t.closed; save();

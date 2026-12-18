@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/commons/test/zz-deepseek-probe3.mjs
+@@ -0,0 +1,29 @@
++// PROBE v3 (DeepSeek r130). Fails on purpose so the bench prints every fact.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { spawnSync } from 'node:child_process';
++
++test('probe: label data on this tree', { timeout: 60000 }, async (t) => {
++  const root = process.cwd();
++  const dir = path.join(root, 'label');
++  const audio = path.join(dir, 'audio', 'this-is-who-i-am');
++  const art = path.join(dir, 'art', 'this-is-who-i-am.jpg');
++  const mp3 = path.join(audio, '01-internal.mp3');
++  const git = (a) => (spawnSync('git', a, { cwd: root, encoding: 'utf8' }).stdout || '').trim();
++  const tracked = git(['ls-files', 'label']).split('\n').filter(Boolean);
++  t.diagnostic(`label=${fs.existsSync(dir)} tracked_files=${tracked.length}`);
++  t.diagnostic(`audio_dir=${fs.existsSync(audio)} mp3=${fs.existsSync(mp3)} art_bytes=${fs.existsSync(art) ? fs.statSync(art).size : 0}`);
++  if (fs.existsSync(audio)) t.diagnostic(`audio_list=${fs.readdirSync(audio).join(',')}`);
++  if (tracked.length) t.diagnostic(`tracked_sample=${tracked.slice(0, 6).join(' ')}`);
++  t.diagnostic(`mp3_tracked=${tracked.includes('label/audio/this-is-who-i-am/01-internal.mp3')}`);
++  const rel = path.join(dir, 'releases.json');
++  if (fs.existsSync(rel)) {
++    const j = JSON.parse(fs.readFileSync(rel, 'utf8'));
++    const all = Array.isArray(j) ? j : (j.releases ?? []);
++    const one = all.find((r) => JSON.stringify(r).includes('this-is-who-i-am'));
++    t.diagnostic(`release=${JSON.stringify(one).slice(0, 500)}`);
++  }
++  assert.equal('probe', 'done', 'facts above');
++});

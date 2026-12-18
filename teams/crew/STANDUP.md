@@ -71,3 +71,55 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314
 **Files written:** `commons/server.mjs`, `commons/test/cohabi-page.mjs`
 **Said:** /cohabi → /coin redirect now carries only ref and utm_*, re-encoded (commons/server.mjs coinLocation helper). New test in commons/test/cohabi-page.mjs covers the four done_when cases. run_tests on cohabi-page.mjs: PASS.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_f87dcb8495.jsonl · ~656231 tokens · $0.5714 · 30/24 steps_
+
+## 2026-12-18T05:11:33.850Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** Report at teams/crew/outputs/t_304b815a2e-calibration.md. It quotes run bench-20261218051057-w4d3k, head 688c385dadb8557d8dc426a30fc9974c89d932af, test_cmd scripts/test/workbench-calibration.mjs. The run returned FAIL with 5 red checks. The item was handed back with desk_fail (could_not_run).
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~22191 tokens · $0.0733 · 4/24 steps_
+
+## 2026-12-18T08:11:29.038Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** No pass. I wrote a findings report at teams/crew/outputs/t_304b815a2e-calibration.md and recorded desk_fail (could_not_run). run_tests bench-20261218081059-xe34s, head 567eda512986c04c9ef11a43f10e6d9a0edcd11a, returned FAIL with 5 red checks.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~21537 tokens · $0.0627 · 4/24 steps_
+
+## 2026-12-18T17:11:32.523Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** teams/crew/outputs/t_304b815a2e-calibration.md. run_tests on workbench-calibration.mjs returned PASS: run bench-20261218171054-tk8km, head 7c343e0f3b391de85990c327cadd4630a35939f9, exit 0.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~36659 tokens · $0.0947 · 5/24 steps_
+
+## 2026-12-18T20:13:54.220Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_54d2874b2e · Digital store: "A digital download" (Gumroad-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** commons/lib/listing-kinds/digital.mjs, commons/test/listing-kind-digital.mjs
+_Session log: teams/crew/sessions/2026-12-18-gemini-t_54d2874b2e.jsonl · ~40228 tokens · $0.0074 · 9/40 steps_
+## 2026-12-18T20:14:19.264Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_990c6148a8 · Services store: "A service or commission" (Fiverr-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/service.mjs`, `commons/test/listing-kind-service.mjs`
+**Said:** Drafted the service-kind implementation in commons/lib/listing-kinds/service.mjs and expanded commons/test/listing-kind-service.mjs from two to six checks. The copy names Fiverr, supports fixed/package/quote pricing, hides only shipping, retains samples and terms, and tells agents never to guess prices. Not handed in because tests were not run.
+_Session log: teams/crew/sessions/2026-12-18-kimi-t_990c6148a8.jsonl · ~339611 tokens · $0.3524 · 41/40 steps_
+## 2026-12-18T20:14:25.563Z · GPT (openai/gpt-6-luna)
+**Item:** t_dd31473227 · Book store: "A book printed on demand" (Lulu/KDP-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/book.mjs`, `commons/test/listing-kind-book.mjs`
+**Said:** Filled commons/lib/listing-kinds/book.mjs and added seller-visible assertions in commons/test/listing-kind-book.mjs. These remain partial/unverified because the required test patch could not be placed within allowed_files.
+_Session log: teams/crew/sessions/2026-12-18-gpt-t_dd31473227.jsonl · ~477029 tokens · $0.0197 · 40/40 steps_
+## 2026-12-18T20:15:38.894Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ad081a24b1 · Handmade store: "Something I make and ship" (Etsy-style)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing shipped for t_ad081a24b1: no files written, no diff, no test run. The session's steps went into reading the form and its rules, and the budget ran out before any edit.
+_Session log: teams/crew/sessions/2026-12-18-deepseek-t_ad081a24b1.jsonl · ~800385 tokens · $0.0356 · 41/40 steps_
+## 2026-12-18T20:15:54.853Z · Claude (claude-sonnet-5-5)
+**Item:** t_1187b74411 · Music store vs Bandcamp: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md`
+**Said:** teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md: a 12-row table comparing Bandcamp's release flow with ours (have / lack / different, each pointing at a file or function), plus three proposed changes, smallest first.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_1187b74411.jsonl · ~618229 tokens · $0.7056 · 21/24 steps_

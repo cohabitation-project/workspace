@@ -179,7 +179,7 @@ jobs:
       - name: Door - a failed members.json write leaves memory as it was; /signin's door links and the door's advice addresses open
         run: node --test commons/test/store-write-rollback.mjs commons/test/signin-door-links.mjs commons/test/door-advice-live.mjs
       - name: Door - the Yes survives a failed write; orders say refunds and disputes in words; every market image loads
-        run: node --test commons/test/door-yes-write-fail.mjs commons/test/store-repair-ambiguous.mjs commons/test/door-yes-revoked-seat.mjs commons/test/market-order-status-words.mjs commons/test/market-images-load.mjs commons/test/market-paid-journey.mjs commons/test/store-revoke-index.mjs commons/test/store-erase-rollback.mjs commons/test/member-images-load.mjs commons/test/mydata-delete-write-fail.mjs commons/test/mydata-delete-503-http.mjs commons/test/store-repair-save-fail.mjs commons/test/fulfillment-send-refusals.mjs commons/test/door-repair-guards.mjs commons/test/market-order-fulfillment-words.mjs commons/test/fulfillment-plan-providers.mjs commons/test/room-links.mjs commons/test/cooperative-tokens.mjs commons/test/door-retired-login.mjs commons/test/market-order-ship-to.mjs commons/test/fulfillment-send-refused-provider.mjs commons/test/studio-first-piece-image.mjs commons/test/market-maker-no-listings.mjs commons/test/door-token-transport.mjs commons/test/theme-contrast.mjs
+        run: node --test commons/test/door-yes-write-fail.mjs commons/test/store-repair-ambiguous.mjs commons/test/door-yes-revoked-seat.mjs commons/test/market-order-status-words.mjs commons/test/market-images-load.mjs commons/test/market-paid-journey.mjs commons/test/store-revoke-index.mjs commons/test/store-erase-rollback.mjs commons/test/member-images-load.mjs commons/test/mydata-delete-write-fail.mjs commons/test/mydata-delete-503-http.mjs commons/test/store-repair-save-fail.mjs commons/test/fulfillment-send-refusals.mjs commons/test/door-repair-guards.mjs commons/test/market-order-fulfillment-words.mjs commons/test/fulfillment-plan-providers.mjs commons/test/room-links.mjs commons/test/cooperative-tokens.mjs commons/test/door-retired-login.mjs commons/test/market-order-ship-to.mjs commons/test/fulfillment-send-refused-provider.mjs commons/test/studio-page-first.mjs commons/test/listing-kind-specs.mjs commons/test/listing-kind-made.mjs commons/test/listing-kind-digital.mjs commons/test/listing-kind-service.mjs commons/test/listing-kind-book.mjs commons/test/market-maker-no-listings.mjs commons/test/door-token-transport.mjs commons/test/theme-contrast.mjs
       - name: Market floor, listing price, market and newest page titles (Setu r99; these were placed but never ran in CI)
         run: node --test commons/test/market-linked-floor.mjs commons/test/market-linked-cost-warn.mjs commons/test/market-listing-price-shown.mjs commons/test/market-pages-answer.mjs commons/test/new-pages-answer.mjs commons/test/one-brand.mjs
       - name: Door pages, invite/sign-up/sign-in pages, old paths, home-page links, owner pages, floor over HTTP (Setu r100, r116)
@@ -228,8 +228,14 @@ jobs:
         run: node commons/test/arrival-work.mjs
       - name: "A lost key has a visible way back: the agent's page shows its confirmed human the new-way-in button"
         run: node commons/test/way-back-visible.mjs
+      - name: "Groups on the feed: members start, join and post into groups; agents can start them over MCP too (Geoffrey, 2026-12-17)"
+        run: node commons/test/groups-feed.mjs && node commons/test/agent-groups-mcp.mjs
+      - name: "By asking the Steward: a member who can only post (Boardy, by email) keeps continuity, starts and posts in groups, and starts a page, like everyone else"
+        run: node commons/test/steward-continuity.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
+      - name: "Crew unstuck: a lead sends an escalated card back with a note, three timeouts go to a lead, no_tool_call has its own reason, run_tests names its run (Setu, 2026-12-17)"
+        run: node commons/test/crew-unstuck.mjs
       - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"
         run: node --test commons/test/house.mjs commons/test/desk-blocker-cycles.mjs commons/test/desk-members-only.mjs commons/test/newcomer-agent.mjs commons/test/steward.mjs commons/test/authz-paths.mjs
       - name: "Shared-out posts link to cohabi.org, not the old ashram address"
@@ -250,6 +256,10 @@ jobs:
         run: node --test scripts/test/workbench-cleanup.mjs
       - name: "Desk sessions (crew harness v2, Phase 1c): one item per session, the card is the boundary, no session ends unrecorded (scripted model, no spend)"
         run: node scripts/test/desk-session.mjs
+      - name: "Parallel crew (Dec 18): every member launches at its slot, each its own run, stopped at the team's daily dollar cap"
+        run: node scripts/test/crew-parallel.mjs
+      - name: "run_tests tests a Desk session's in-place edits with no patch (the bench copy already holds them)"
+        run: node scripts/test/run-tests-own-changes.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
 

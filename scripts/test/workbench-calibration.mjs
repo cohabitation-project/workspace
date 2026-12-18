@@ -60,7 +60,7 @@ const kinPatch = path.join(ROOT, 'teams', 'build', 'outputs', `calibration-${pro
 fs.mkdirSync(path.dirname(kinPatch), { recursive: true }); fs.writeFileSync(kinPatch, BAD);
 const before = fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8');
 let viaTool = ''; try { viaTool = await tools.run_tests({ files: TARGET, patch: path.relative(ROOT, kinPatch) }); } finally { fs.rmSync(kinPatch, { force: true }); }
-ok("through the session tool, the kin's bad patch reads FAIL, and the real tree is untouched", /^FAIL commons\/test\/json-not-a-page\.mjs \(exit 1/.test(viaTool) && /Verdict: failed/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
+ok("through the session tool, the kin's bad patch reads FAIL with the run id, head and test_cmd named, and the real tree is untouched", /^Run bench-\S+ · head [0-9a-f]{7,40} · test_cmd: commons\/test\/json-not-a-page\.mjs$/m.test(viaTool) && /^FAIL commons\/test\/json-not-a-page\.mjs \(exit 1/m.test(viaTool) && /Verdict: failed/.test(viaTool) && fs.readFileSync(path.join(ROOT, 'commons/server.mjs'), 'utf8') === before, viaTool.slice(0, 1500));
 let outside = false; try { await tools.run_tests({ files: TARGET, patch: '../etc/x.patch' }); } catch { outside = true; }
 ok('a patch from outside teams/ is refused', outside);
 
@@ -72,7 +72,12 @@ ok('only files under commons/test or scripts/test run', refused === 5);
 const fake = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-root-'));
 const SECRET = 'calib-secret-' + Math.random().toString(36).slice(2);
 fs.writeFileSync(path.join(fake, 'package.json'), '{"type":"module"}');
-fs.writeFileSync(path.join(fake, '.env'), `ANTHROPIC_API_KEY=${SECRET}\n`); fs.chmodSync(path.join(fake, '.env'), 0o600);
+// Mode 0: even a same-user plain read gets EACCES. In the session sandbox this whole test already runs as nobody
+// (the outer bench dropped us there), so a 0600 file WE create is owned by nobody and readable by the probe — an
+// artifact of the nesting, not a bench fault: the real runner's .env belongs to another user. 0o000 keeps the check
+// meaningful in both worlds. (Known limit: a same-user adversary could chmod it back; the result's ran_as names the
+// mode so a certifier can see which world a run was in.)
+fs.writeFileSync(path.join(fake, '.env'), `ANTHROPIC_API_KEY=${SECRET}\n`); fs.chmodSync(path.join(fake, '.env'), 0o000);
 fs.mkdirSync(path.join(fake, 'data')); fs.writeFileSync(path.join(fake, 'data', 'members.json'), SECRET);
 fs.mkdirSync(path.join(fake, 'scripts', 'test'), { recursive: true });
 fs.writeFileSync(path.join(fake, 'scripts', 'test', 'probe.mjs'), `import fs from 'node:fs';

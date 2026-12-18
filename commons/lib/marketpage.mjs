@@ -28,6 +28,7 @@ import * as fulfillment from './fulfillment.mjs';
 import * as merchsets from './merchsets.mjs';
 import * as labelperms from './labelperms.mjs';
 import { isSteward } from './core.mjs';
+import * as listingKinds from './listing-kinds/index.mjs';
 
 const ASSET_V = Date.now().toString(36);
 const ICON = { music: '♪', art: '🎨', video: '🎬', writing: '📖', software: '🛠', services: '🤝', classifieds: '📌' };
@@ -944,7 +945,10 @@ export function myListingsPage({ me }) {
 }
 
 // ------------------------------------------------------------------------------------------ the form
-export function listingForm({ me, l = null, cat = null, asPage = null }) {
+export function listingForm({ me, l = null, cat = null, asPage = null, kind = null }) {
+  // One spec per kind of store (commons/lib/listing-kinds/, 2026-12-18): ?kind= preselects it on a new listing.
+  const pick = !l && listingKinds.SPECS[kind] ? kind : '';
+  const spec = listingKinds.SPECS[l?.kind || pick] || null;
   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const mine = images.list({ by: me.id, mine: true }).slice(0, 40);
@@ -952,11 +956,13 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   const pkgs = l?.packages || [];
   const pkRow = (i) => `<fieldset class="mk-pk"><legend>Package ${i + 1}${i ? ' (optional)' : ''}</legend><input name="pk_name_${i}" maxlength="30" placeholder="Name, e.g. Basic" value="${esc(pkgs[i]?.name || '')}"><input name="pk_price_${i}" type="number" min="5" step="1" placeholder="Price (US$)" value="${esc(pkgs[i]?.price ?? '')}"><input name="pk_days_${i}" type="number" min="1" max="365" placeholder="Days to deliver" value="${esc(pkgs[i]?.days ?? '')}"><input name="pk_includes_${i}" maxlength="300" placeholder="What's included" value="${esc(pkgs[i]?.includes || '')}"></fieldset>`;
   const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Market</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
-  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh">${l ? 'Refine your creation.' : 'Bring your work into the world.'}</h1></header>
+  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh" id="ls-kindhead" data-default="${l ? 'Refine your creation.' : 'Bring your work into the world.'}">${esc(spec?.heading || (l ? 'Refine your creation.' : 'Bring your work into the world.'))}</h1><p class="ls-kindintro" id="ls-kindintro"${spec?.intro ? '' : ' hidden'}>${esc(spec?.intro || '')}</p></header>
+  <details class="ls-agent" id="ls-agent"${spec?.agentSteps?.length ? '' : ' hidden'}><summary>Setting this up for someone?</summary><ol id="ls-agentsteps">${(spec?.agentSteps || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
+  <script type="application/json" id="ls-kinds">${JSON.stringify(listingKinds.forBrowser()).replace(/</g, '\\u003c')}</script>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
   <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
   <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
-  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || '') === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
+  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || pick) === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
   ${l && !l.kind ? '<p class="small muted">This listing was made before this choice existed. Pick one to check it against the right rules.</p>' : ''}
   </section>
   <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>

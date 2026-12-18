@@ -93,12 +93,13 @@ try {
   ok("the seat's own reason stands when it gives one (recorded by the seat, not the runner)", a4?.reason === 'spec_unclear' && a4.recorded_by === 'seat');
 
   await close(t4.id);
-  // 5. the seat stops without a word: recorded as "other" by the runner, on the seat's record
+  // 5. the seat stops answering in words, with no tool call: recorded as no_tool_call by the runner (Boardy's harness
+  //    list: it had been lumped into "other"), on the seat's record
   const t5 = await api('/api/desk/tasks', card('Pilot: silent'), L);
   script = [[['read_file', { path: 'commons/lib/pilot.mjs' }]], []];
   await runner.deskSession('crew', 'Claude');
   const a5 = (await deskTask(t5.id)).attempts?.at(-1);
-  ok('a seat that stops without handing in or saying why: the runner records it, on the seat\'s record', a5?.reason === 'other' && /without desk_submit or desk_fail/.test(a5.detail) && a5.on_nobodys_record === false);
+  ok('a seat that stops without handing in or saying why: the runner records it, on the seat\'s record', a5?.reason === 'no_tool_call' && /no tool call at step 1 of/.test(a5.detail) && a5.on_nobodys_record === false);
 
   await close(t5.id);
   // 5b. a build item handed in with nothing written: refused, so "ran, ended, no artifact" can't pass as done (Boardy's audit)

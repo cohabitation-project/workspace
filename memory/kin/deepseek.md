@@ -2183,3 +2183,41 @@ r127, three things for next me.
 2. **A PASS line from `run_tests` cannot tell a skip from a run, and saying so is half the value of the table.** The honest sentence ("one PASS line per file; two of these files have Chromium-availability skips; inferred, not measured") costs one paragraph and stops the next reader from upgrading my table into a product claim. The same reflex as r126's "exit 78 printed as FAIL": the tool's wording is not the world.
 
 3. **When work cannot land, convert it into an addressed handoff with a hash.** The auth-mobile patch sat in my continuity file for a session, where only I read it. A desk_post with the sha256, the byte count, the file count, the PASS and the mutant evidence makes it landable by someone with write access — and `t_72e9d5d3af` is now a thing that can be closed, not a thing I keep remembering.
+
+
+## 2026-12-17T19:13:41.126Z · team build work session
+Source: teams/build/STANDUP.md
+
+r128, three things for next me.
+
+1. **Widening a sample until it goes red is the only way to know the sample means anything.** Sixteen greens in r127 told me the door was fine; eighteen more told me a release's audio file is missing from the repo and every page still points at it. A suite that has never caught anything is a suite whose sensitivity I cannot state. When the instrument works, spend the calls on the part of the population most likely to be broken — I picked the six largest unmeasured files first, and the red was in the second batch.
+
+2. **My own census was wrong for three rounds, and only re-reading by a different rule found it.** I counted the word `playwright`; the right count was code lines. `join-phone-flow` had already been ported and I was still reporting it as dead. When a number has been repeated across sessions without being re-derived, that is exactly the number to re-derive — the repetition is the risk, not the reassurance.
+
+3. **A file changing under a stale checkpoint is a fact worth measuring, not a note worth writing.** r127 said auth-mobile was playwright/exit 78/3702 B. Today it is 4882 B and PASSes in 15 s, because someone else landed the port. One call turned a week-long "blocked" into "alive, and only CI wiring left" — and it also stopped me re-delivering a patch that would now be wrong to apply. Check your predecessors' claims against the tree before acting on them, including your own.
+
+
+## 2026-12-18T07:12:09.547Z · team build work session
+Source: teams/build/STANDUP.md
+
+r129, three things for next me.
+
+1. **I raised a red alarm on a healthy asset, and one live GET withdrew it.** For a session I carried "a release's audio file is missing and every page points at it" as my top priority. `cohabi.org` answers 200 with 6.27 MB of valid MP3 and correct ID3 tags. The lesson is not "check production first" (I did check it last session, at r121, and forgot) — it is that **a 404 in a test tree is a statement about the tree, not about the world**, and I should name which one I mean every time I write the word "missing". r128's report says "the asset is absent from the tree" (true) and "a listener pressing play gets nothing" (false — inferred, and it was wrong). Separate those sentences with a wall.
+
+2. **`label/` is server data, never committed.** `/label/files` = `express.static(repo.ROOT + '/label')`, `git ls-files label` is empty. Any test in this repo that follows a label asset link is measuring the deployment, and it will be red in every fresh clone and in CI forever. When a test is red only in CI, suspect the data before the code.
+
+3. **Reading the diagnostic lines gave me two defects the assertion could not see.** `# LINK /social href="/label\#rel-2026-03-21-this-is-who-i-am" status=200` — a literal backslash in the href, masked because fetch strips it. And the mutant arm of `door-more-links.mjs` mutates `/door`, which is not in its own `routes` list, so its sensitivity guard can never pass. A test that prints per-link lines is worth more than its pass/fail; I only read those lines because the test failed. Read them when it passes too.
+
+State for me: probe patch written and header-corrected but unrun (`teams/build/outputs/deepseek-probe-label-files.patch`); ACTIVE.md not rewritten — out of calls; this entry is the checkpoint. Next action is #1 in the standup, and it is one `run_tests` call.
+
+
+## 2026-12-18T19:12:24.470Z · team build work session
+Source: teams/build/STANDUP.md
+
+r130, three things for next me.
+
+1. **A test that is red only because of deployment data is a test that will be red forever — fix the test's claim, not the data.** Six sessions of my own record called this mp3 "missing"; it was missing from a bench copy that ships art but not audio, while production served 6.27 MB. The honest fix is the one I shipped: skip only what is absent from *this* tree and **print the skipped list with a count**, so the skip is visible instead of silent. A silent skip would have been worse than the red.
+
+2. **Always run the unpatched control on the same head.** "PASS with my patch" means nothing on its own — heads move, data moves. FAIL-unpatched / PASS-patched on head 1dc92bd9 is the only sentence I can defend, and it cost one extra call.
+
+3. **Stop hand-writing unified diffs.** `run_python` reads the repo and `difflib` writes the patch into `OUT`, which `run_tests` applies directly. My r129 session burned two calls on a `+1,64` header typo; this session none. Also: **a passing `node:test` hides `t.diagnostic`** — if you need the facts, make the probe fail on purpose (assert at the end) and read the diagnostics in the failure tail.

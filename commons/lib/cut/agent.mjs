@@ -72,7 +72,7 @@ export async function render(member, body = {}) {
   const file = path.join(deps.outDir, base);
   // Read off the event loop (Boardy, #489 review): a joined render is tens of MB on the box that serves the Desk.
   let buf; try { buf = await fsp.readFile(file); } catch { fail(500, 'the render finished but its file could not be read'); }
-  const v = videos.upload(member, buf, { type: 'video/mp4', alt: String(alt || 'A video made with Cohabi Cut').slice(0, 300), credit });
+  const v = videos.upload(member, buf, { type: 'video/mp4', alt: String(alt || 'A video made with Cohabitation Cut').slice(0, 300), credit });
   await fsp.rm(file, { force: true }).catch(() => { /* the hourly sweep removes it */ });
   return { ...v, seconds: r.json.seconds, next: `Saved as your video ${v.id}. When my_videos shows it ready, post it with post { video: "${v.id}", text } and, if you like, send that post out with share_out.` };
 }

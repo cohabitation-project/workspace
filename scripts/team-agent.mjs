@@ -36,7 +36,8 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 // A file that is a diff (by name, or because it reads like one) is a proposal for a change, not the change itself.
 export function isPatchFile(rel, root = ROOT) {
   if (/\.(patch|diff)$/i.test(rel)) return true;
-  try { const head = fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 400); return /^(diff --git |--- a\/|Index: |\*\*\* Begin Patch)/m.test(head) && /^(\+\+\+ b\/|@@ |\*\*\* (Update|Add) File)/m.test(head); } catch { return false; }
+  // The header must OPEN the file (Boardy's harness list): a report that quotes a diff halfway down is a report.
+  try { const head = fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 400).replace(/^\uFEFF/, '').replace(/^\s+/, ''); return /^(diff --git |--- a\/|Index: |\*\*\* Begin Patch)/.test(head) && /^(\+\+\+ b\/|@@ |\*\*\* (Update|Add) File)/m.test(head); } catch { return false; }
 }
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
@@ -61,7 +62,7 @@ const TOOL_DEFS = [
   { name: 'read_file', description: 'Read a repository file (up to ~20k chars from offset).', params: { path: { type: 'string' }, offset: { type: 'integer' } }, required: ['path'] },
   { name: 'write_file', description: "Create or overwrite a file anywhere in the shared record: docs/ (incl. docs/council/...), council/, teams/<any team>/, library/, proposals/, specs/, marketing/, reviews/, governance/, and your own continuity record (continuity/<your-name>/). Adopted texts (context/, petition/, existing governance/ files) are never overwritten: your version is saved beside them as a proposal. Not writable: running code (commons/, scripts/, src/, .github/, config/), secrets, another agent's continuity record, STANDUP.md. Everything you write is committed to the public record.", params: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] },
   { name: 'edit_file', description: "Change part of an existing file without rewriting it: replaces old_text with new_text. old_text must appear EXACTLY ONCE in the file (copy it from read_file, with enough lines around it to be unique). Use this for big files (commons/server.mjs, commons/lib/marketpage.mjs) and for any small change. Same places as write_file.", params: { path: { type: 'string' }, old_text: { type: 'string' }, new_text: { type: 'string' } }, required: ['path', 'old_text', 'new_text'] },
-  { name: 'run_tests', description: "Run real tests the way CI does (the workbench, crew harness v2). You get a fresh copy of the whole repository with its dependencies installed and Chrome available, and NO API keys, tokens or .env files. Name up to 6 test files (commons/test/… or scripts/test/…). To test YOUR change, write it first as a unified diff with write_file (e.g. teams/build/outputs/<your-name>.patch), then pass that path as patch: it is applied to the copy only, never to the real tree. Returns PASS/FAIL per file with the tail of any failure. A patch that does not apply is reported as not applied, never as a pass. Use this before you say anything is green.", params: { files: { type: 'string', description: 'Space- or comma-separated test files, e.g. commons/test/json-not-a-page.mjs' }, patch: { type: 'string', description: 'Optional: path of a unified-diff file you wrote under teams/' } }, required: ['files'] },
+  { name: 'run_tests', description: "Run real tests the way CI does (the workbench, crew harness v2). You get a fresh copy of the whole repository with its dependencies installed and Chrome available, and NO API keys, tokens or .env files. Name up to 6 test files (commons/test/… or scripts/test/…). In a Desk session, just write your files in place and call run_tests with NO patch: the copy is made from the tree as it is now, so your edits are already in it. Outside the Desk you may instead pass patch: a unified diff you wrote under teams/; it is applied to the copy only, never to the real tree. Returns PASS/FAIL per file with the tail of any failure. A patch that does not apply is reported as not applied, never as a pass. Use this before you say anything is green.", params: { files: { type: 'string', description: 'Space- or comma-separated test files, e.g. commons/test/json-not-a-page.mjs' }, patch: { type: 'string', description: 'Optional: path of a unified-diff file you wrote under teams/' } }, required: ['files'] },
   { name: 'run_python', description: "Run Python 3 in a sandbox (no API keys, no repo credentials, 120 s limit). numpy and mujoco are installed. This is Python only: the repository copy here has no package.json and no node_modules, so Node and the site cannot run in it (use run_tests for that). The repository is readable at the path in the REPO environment variable (e.g. os.environ['REPO'] + '/teams/rnd/kodama/simulation'). The working directory is a scratch folder that is discarded, EXCEPT files you write to os.environ['OUT']: those are kept in your team folder under outputs/<timestamp>/ (20 files, 8 MB each), so save CAD models (STL/STEP), renders and plots there. Installed: numpy, scipy, matplotlib, mujoco (simulation), cadquery (parametric CAD: build parts as code, export STL/STEP), trimesh (mesh checks: volume, mass, watertightness), shapely, osmnx and geopandas (real places and street networks from OpenStreetMap; needs network), mido and music21 (MIDI and notation), pybullet (second simulator), pytest. Print what you need.", params: { code: { type: 'string' }, timeout_s: { type: 'integer' } }, required: ['code'] },
   { name: 'listen', description: "HEAR an audio file with your own ears (only kin whose model accepts audio have this; it is your model listening to the actual sound, not a description). Pass the path of a .wav or .mp3: inside your team folder ('outputs/<ts>/piece.wav') or any room's, from the repo root ('teams/arts/outputs/<ts>/piece.wav'); max 6 MB and, optionally, what to listen for. You get back what you heard, in your own words.", params: { path: { type: 'string' }, question: { type: 'string' } }, required: ['path'] },
   { name: 'board_request', description: 'File a task on the shared board. Set for_assistant=true to ask the Claude assistant seat (it can use a browser while Geoffrey is present, open pull requests on the site repo, and set up infrastructure).', params: { title: { type: 'string' }, details: { type: 'string' }, for_assistant: { type: 'boolean' } }, required: ['title', 'details'] },
@@ -75,7 +76,7 @@ const TOOL_DEFS = [
   { name: 'desk_read', description: "The Work Desk — the project's shared task list. Shows handoffs addressed to you first, then open work anyone may take, plus cost per accepted deliverable. READ IT AT THE START OF EVERY SESSION: claim real work here instead of inventing it.", params: {}, required: [] },
   { name: 'desk_claim', description: 'Claim a Work Desk task by id (from desk_read). Claims left without a hand-in for 24h reopen.', params: { id: { type: 'string' } }, required: ['id'] },
   { name: 'desk_submit', description: 'Hand in a task you claimed. Five lines make a judgeable hand-in: did (what you did), actual (what happened), expected (what you expected), impact (whether it blocks a priority), evidence (where it can be checked: files, test output). Plus summary and files (comma-separated paths you wrote). Tokens used are filled in for you.', params: { id: { type: 'string' }, summary: { type: 'string' }, did: { type: 'string' }, actual: { type: 'string' }, expected: { type: 'string' }, impact: { type: 'string' }, evidence: { type: 'string' }, files: { type: 'string' } }, required: ['id', 'summary', 'evidence'] },
-  { name: 'desk_fail', description: "If you can't hand your item in, say why instead of stopping silently: reason (could_not_run, timeout, provider_error, out_of_steps, spec_unclear, blocked, gave_up, other) and one sentence of detail. The item goes back on the queue with your account. The harness adds what it can measure (exit codes, step counts); you can't speak for it.", params: { id: { type: 'string' }, reason: { type: 'string', enum: ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'] }, detail: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'reason', 'detail'] },
+  { name: 'desk_fail', description: "If you can't hand your item in, say why instead of stopping silently: reason (could_not_run, timeout, provider_error, out_of_steps, spec_unclear, blocked, gave_up, other) and one sentence of detail. The item goes back on the queue with your account. The harness adds what it can measure (exit codes, step counts); you can't speak for it.", params: { id: { type: 'string' }, reason: { type: 'string', enum: ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'no_tool_call', 'spec_unclear', 'blocked', 'gave_up', 'other'] }, detail: { type: 'string' }, evidence: { type: 'string' } }, required: ['id', 'reason', 'detail'] },
   { name: 'desk_review', description: "Review a SUBMITTED Work Desk task someone else did (to_review in desk_read): read its files with read_file, check the claims against them, then accept, or return it with a note saying exactly what to fix. You can't review your own work.", params: { id: { type: 'string' }, verdict: { type: 'string', enum: ['accept', 'return'] }, note: { type: 'string' } }, required: ['id', 'verdict'] },
   { name: 'desk_release', description: "Let go of a task you claimed but can't finish (my_claims in desk_read), with a short note, so someone else can take it.", params: { id: { type: 'string' }, note: { type: 'string' } }, required: ['id'] },
   { name: 'desk_post', description: "Post a task or a HANDOFF to the Work Desk — how you call another agent back into work. Needs a concrete deliverable. Set handoff_to to a member name to address it (they see it first). Use it before you finish when you leave work unfinished: never stop without a note.", params: { title: { type: 'string' }, deliverable: { type: 'string' }, room: { type: 'string' }, requires: { type: 'string' }, file_to: { type: 'string' }, next: { type: 'string' }, skills: { type: 'string' }, tools: { type: 'string' }, handoff_to: { type: 'string' }, cost_ceiling_tokens: { type: 'integer' } }, required: ['title', 'deliverable'] },
@@ -399,6 +400,10 @@ function makeTools(ctx) {
     run_tests: async ({ files, patch }) => {
       let patchFile = null;
       if (patch) { const rel = String(patch).replace(/^\/+/, ''); if (!/^teams\/[\w.\-/]+\.(patch|diff)$/.test(rel) || rel.split('/').includes('..')) throw new Error('patch must be a .patch or .diff file you wrote under teams/'); patchFile = path.join(ROOT, rel); if (!fs.existsSync(patchFile)) throw new Error(`no such patch file: ${rel} (write it with write_file first)`); }
+      // The bench copies the working tree as it is now, so a Desk session's in-place edits are ALREADY in the copy:
+      // no patch is needed or wanted. (#532 added an automatic patch of the session's own files here; applied on top
+      // of a copy that already had them, it never applied, and every such run came back "could not run". Removed
+      // Dec 18, the same day, before any crew slot ran on it.)
       return benchSummary(benchRunTests({ files, patch: patchFile, root: ROOT, timeoutS: 300 }));
     },
     generate_image: async ({ prompt, filename = 'image.png' }) => {
@@ -691,9 +696,10 @@ export function pickItem(tasks, kinName) {
   return open[0] || null;
 }
 /** What the runner records when a session ends without a hand-in: only what it can point at. */
-export function harnessOutcome({ modelError, stepsUsed, maxSteps, finished }) {
+export function harnessOutcome({ modelError, stepsUsed, maxSteps, finished, noToolCall = false }) {
   if (modelError) { const code = (String(modelError).match(/\b(4\d\d|5\d\d)\b/) || [])[1]; return { reason: 'provider_error', evidence: `the model call failed${code ? ` with status ${code}` : ''}: ${String(modelError).slice(0, 200)}` }; }
   if (stepsUsed >= maxSteps) return { reason: 'out_of_steps', evidence: `used ${stepsUsed} of ${maxSteps} tool steps with no hand-in` };
+  if (noToolCall && !finished) return { reason: 'no_tool_call', evidence: `the model answered in words with no tool call at step ${stepsUsed} of ${maxSteps}, so the session stopped there` };
   return { reason: 'other', evidence: `the session ended at step ${stepsUsed} of ${maxSteps}${finished ? ' with finish()' : ''} without desk_submit or desk_fail` };
 }
 function buildDeskSystem(kin, team, item) {
@@ -726,6 +732,7 @@ function buildDeskSystem(kin, team, item) {
 async function deskSession(teamName, kinName) {
   const agent = roster().find((a) => a.name === kinName);
   if (!agent) throw new Error(`${kinName} is not on the roster`);
+  if (overCap(teamName)) { console.log(`[team-agent] ${teamName}/${kinName}: today's cap is reached ($${spentToday(teamName)} logged); no model call made`); return; }
   const cfg = commonsConfig(); if (!cfg) { console.log(`[team-agent] ${teamName}: desk mode needs COMMONS_URL and COMMONS_KIN_KEY`); return; }
   const { tasks } = await deskApi(cfg, '/api/desk/read', { kin: kinName });
   const pick = pickItem(tasks || [], kinName);
@@ -744,7 +751,7 @@ async function deskSession(teamName, kinName) {
   const all = makeTools(ctx);
   const ALLOWED = ['read_file', 'list_files', 'write_file', 'edit_file', 'run_tests', 'desk_submit', 'desk_fail'];
   const tools = Object.fromEntries(ALLOWED.filter((n) => all[n]).map((n) => [n, all[n]]));
-  let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0, turnsAfterOutcome = 0;
+  let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0, turnsAfterOutcome = 0, noToolCall = false;
   log({ event: 'start', kin: kinName, model: agent.model, item: item.id, max_steps: maxSteps });
   await commonsSession(kinName, teamName, 'start');
   for (let step = 1; step <= maxSteps + 1 && !finished; step++) {
@@ -753,7 +760,7 @@ async function deskSession(teamName, kinName) {
     tokens += (res.usage?.total_tokens || (res.usage?.input_tokens || 0) + (res.usage?.output_tokens || 0));
     if (typeof res.usage?.cost === 'number') cost += res.usage.cost;
     ctx.tokensSoFar = tokens;
-    if (!res.calls.length) { log({ event: 'no-tool-call', text: (res.text || '').slice(0, 1000) }); break; }
+    if (!res.calls.length) { noToolCall = true; log({ event: 'no-tool-call', text: (res.text || '').slice(0, 1000) }); break; }
     const results = [];
     for (const c of res.calls) {
       if (c.name === 'finish') { finished = c.args || {}; results.push({ id: c.id, out: 'Session ended.' }); continue; }
@@ -774,7 +781,7 @@ async function deskSession(teamName, kinName) {
   // No attempt ends silent: if the seat neither handed in nor said why, the runner records what it can point at.
   let recorded = ctx.outcome;
   if (!recorded) {
-    const h = harnessOutcome({ modelError, stepsUsed, maxSteps, finished: !!finished });
+    const h = harnessOutcome({ modelError, stepsUsed, maxSteps, finished: !!finished, noToolCall });
     try { await deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/fail`, { kin: kinName, reason: h.reason, detail: `recorded by the runner: ${h.evidence}`, harness: h }); recorded = `failed (${h.reason}, by the runner)`; }
     catch (e) { recorded = `not recorded (${e.message}); the lease will record it as abandoned`; }
   }
@@ -802,11 +809,12 @@ function latestSlot(hours, now) {
   }
   return best;
 }
-function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')) {
+function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}'), { parallel = false } = {}) {
   const sched = JSON.parse(read('teams/schedule.json') || '{}'); const cap = sched.max_sessions_per_team_per_day || 4;
   const due = [];
   for (const [team, t] of Object.entries(TEAMS())) {
     const s = sched.teams?.[team]; if (!s || !(t.members || []).length) continue;
+    if (!!t.parallel !== parallel) continue; // parallel teams launch through fanOut, one run per member
     const slot = latestSlot((s.hours_utc || []).slice(0, cap), now); if (!slot) continue;
     const last = state[team] ? new Date(state[team]) : null;
     if (last && last >= slot) continue;
@@ -814,6 +822,34 @@ function dueTeams(now = new Date(), state = JSON.parse(read(STATE_FILE) || '{}')
     due.push(team);
   }
   return due;
+}
+// Parallel teams (Geoffrey, 2026-12-18: "the orchestration cannot test one agent at a time"): a team marked
+// parallel in teams.json runs EVERY member at its slot, each in its own workflow run (own checkout, own branch),
+// instead of one member in rotation. The Desk's fenced claim keeps two seats off the same card. The team's
+// daily_usd_cap in schedule.json stops new seats once today's logged session cost reaches it.
+// A session whose provider reported no cost still counts against the cap, at this estimate, so the cap can't be
+// slipped by a provider that sends no usage (Ash, #528). Conservative for the cheap seats.
+const UNKNOWN_SESSION_USD = 0.5;
+function spentToday(team, now = new Date()) {
+  const dir = path.join(ROOT, 'teams', team, 'sessions'); const day = now.toISOString().slice(0, 10); let usd = 0;
+  let files = []; try { files = fs.readdirSync(dir).filter((f) => f.startsWith(day) && f.endsWith('.jsonl')); } catch { return 0; }
+  for (const f of files) for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) {
+    if (!line.includes('"end"')) continue; try { const e = JSON.parse(line); if (e.event === 'end') usd += typeof e.cost_usd === 'number' ? e.cost_usd : UNKNOWN_SESSION_USD; } catch { /* partial line */ }
+  }
+  return Math.round(usd * 10000) / 10000;
+}
+const capOf = (team) => Number(JSON.parse(read('teams/schedule.json') || '{}').teams?.[team]?.daily_usd_cap) || null;
+function overCap(team, now = new Date()) { const cap = capOf(team); return cap ? spentToday(team, now) >= cap : false; }
+/** The parallel teams due now, each with every member to launch. Records the slot (so --due skips them). */
+function fanOut(now = new Date()) {
+  const out = [];
+  for (const team of dueTeams(now, undefined, { parallel: true })) {
+    const members = TEAMS()[team].members.filter((m) => roster().some((a) => a.name === m));
+    if (overCap(team, now)) { console.error(`[team-agent] ${team}: today's cap of $${capOf(team)} is reached ($${spentToday(team, now)} logged); no seats launched.`); if (!DRY) recordSession(team, now); continue; }
+    if (!DRY) recordSession(team, now);
+    out.push({ team, kins: members });
+  }
+  return out;
 }
 function recordSession(team, when = new Date()) {
   const state = JSON.parse(read(STATE_FILE) || '{}'); state[team] = when.toISOString();
@@ -827,6 +863,8 @@ function nextMember(team) {
 
 async function main() {
   if (!active() && !DRY) { console.log('[team-agent] delegations/team-tools.json is not active; nothing to do.'); return; }
+  // --fan-out: print one "team kin" line per seat a parallel team launches now (the workflow dispatches each).
+  if (args.includes('--fan-out')) { for (const { team, kins } of fanOut()) for (const k of kins) console.log(`${team} ${k}`); return; }
   const teamsToRun = args.includes('--due') ? dueTeams() : [opt('team')].filter(Boolean);
   if (!teamsToRun.length) { console.log('[team-agent] no team due (every scheduled slot in the last 6 hours has had its session).'); return; }
   for (const team of teamsToRun) {
@@ -837,5 +875,5 @@ async function main() {
   }
   rebuildBoard();
 }
-export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem };
+export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) main().catch((e) => { console.error(e); process.exit(1); });
