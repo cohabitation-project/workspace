@@ -1032,21 +1032,26 @@
     var doneBtn = document.getElementById('voice-done');
     if (doneBtn) doneBtn.disabled = true;
 
-    // Rebuild session from the state manager's CURRENT state
-    // (which includes resolved contacts from the picker)
+    // Rebuild session from the state manager's CURRENT state.
+    // Each objective carries its own resolved_number — no cross-contamination.
     var SM = window.AnomalyState;
     if (SM && SM.all().length > 0) {
       var freshObjectives = SM.all().map(function (obj) {
+        var opArgs = {
+          to: obj.slots.recipient,
+          text: obj.slots.message,
+          relationship: obj.slots.relationship,
+        };
+        // Bind resolved phone number to THIS objective's args
+        if (obj.slots.resolved_number) {
+          opArgs.resolved_number = obj.slots.resolved_number;
+        }
         return {
           description: obj.action + ': ' + (obj.slots.recipient || '(no recipient)'),
           operations: [{
             description: obj.action + ' to ' + (obj.slots.recipient || '?'),
             capability: obj.action,
-            args: {
-              to: obj.slots.recipient,
-              text: obj.slots.message,
-              relationship: obj.slots.relationship,
-            },
+            args: opArgs,
             requiresHuman: false,
             requiresAuth: obj.channel === 'cohabitation',
           }],
@@ -2243,32 +2248,29 @@
       description: 'Open native SMS compose with verified phone number',
       args: {
         to: { type: 'string', required: true },
-        text: { type: 'string', required: false }
+        text: { type: 'string', required: false },
+        resolved_number: { type: 'string', required: false }
       },
       authorization: 'none',
       execute: async function (args) {
         var spokenName = args.to;
         var messageBody = args.text || '';
 
-        // Step 0: Check if the objective already has a resolved phone number
-        // (set by the contact picker during the plan review phase)
-        var SM = window.AnomalyState;
-        if (SM && SM.hasActive()) {
-          var top = SM.top();
-          if (top && top.slots.resolved_number) {
-            var smsResult = await API.composeSms(top.slots.resolved_number, messageBody);
-            if (smsResult && smsResult.success) {
-              return {
-                success: true,
-                action: 'sms_compose_opened',
-                to: top.slots.recipient,
-                messageBody: messageBody,
-                verified: 'dispatch',
-                note: 'SMS to ' + top.slots.recipient + ' (contact selected).'
-              };
-            }
-            return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
+        // Step 0: Use the resolved phone number if already bound to THIS objective
+        // (set by the contact picker, passed through args — not from SM.top())
+        if (args.resolved_number) {
+          var smsResult = await API.composeSms(args.resolved_number, messageBody);
+          if (smsResult && smsResult.success) {
+            return {
+              success: true,
+              action: 'sms_compose_opened',
+              to: spokenName,
+              messageBody: messageBody,
+              verified: 'dispatch',
+              note: 'SMS to ' + spokenName + ' (contact selected).'
+            };
           }
+          return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
         }
 
         // Step 1: Check remembered associations (localStorage)
