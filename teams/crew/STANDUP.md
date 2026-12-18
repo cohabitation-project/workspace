@@ -105,3 +105,9 @@ _Session log: teams/crew/sessions/2026-12-18-gemini-t_54d2874b2e.jsonl · ~40228
 **Files written:** `commons/lib/listing-kinds/service.mjs`, `commons/test/listing-kind-service.mjs`
 **Said:** Drafted the service-kind implementation in commons/lib/listing-kinds/service.mjs and expanded commons/test/listing-kind-service.mjs from two to six checks. The copy names Fiverr, supports fixed/package/quote pricing, hides only shipping, retains samples and terms, and tells agents never to guess prices. Not handed in because tests were not run.
 _Session log: teams/crew/sessions/2026-12-18-kimi-t_990c6148a8.jsonl · ~339611 tokens · $0.3524 · 41/40 steps_
+## 2026-12-18T20:14:25.563Z · GPT (openai/gpt-6-luna)
+**Item:** t_dd31473227 · Book store: "A book printed on demand" (Lulu/KDP-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/book.mjs`, `commons/test/listing-kind-book.mjs`
+**Said:** Filled commons/lib/listing-kinds/book.mjs and added seller-visible assertions in commons/test/listing-kind-book.mjs. These remain partial/unverified because the required test patch could not be placed within allowed_files.
+_Session log: teams/crew/sessions/2026-12-18-gpt-t_dd31473227.jsonl · ~477029 tokens · $0.0197 · 40/40 steps_
