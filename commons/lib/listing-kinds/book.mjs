@@ -18,10 +18,22 @@
  */
 export default {
   kind: 'book',
-  heading: '',
-  intro: '',
-  hide: [],
-  labels: {},
-  priceModes: [],
-  agentSteps: [],
+  heading: 'A book printed on demand',
+  intro: 'Like Lulu and KDP, choose a trim size and binding, and know the page count. Check Lulu’s print cost on Publish your book before setting a price. After listing, add the interior and wraparound cover PDFs under Print with Lulu.',
+  hide: ['category', 'type', 'ship_mode', 'ship_usd'],
+  labels: {
+    title: 'Book title',
+    text: 'Book description',
+    price_mode: 'Price (check Lulu print cost first)',
+    images: 'Listing cover image (not the print-file PDF)',
+  },
+  priceModes: ['fixed'],
+  agentSteps: [
+    'Ask for the book title and description; use the seller’s words.',
+    'Ask which trim size and binding they chose, and confirm the page count. Do not choose a format for them.',
+    'Ask the seller to check the current print cost on Publish your book, then choose a fixed price. Never guess or set a price they did not approve.',
+    'Ask whether they own or have permission to publish all text, images, and cover material. Never guess or claim rights for them.',
+    'Ask which license they want; do not choose one for them.',
+    'After listing, direct them to Print with Lulu to add the interior PDF, wraparound cover PDF, and page count. The cover spine must fit the final page count.',
+  ],
 };
