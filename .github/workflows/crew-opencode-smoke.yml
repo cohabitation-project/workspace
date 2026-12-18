@@ -1,5 +1,6 @@
-# Smoke check (Setu, Dec 18): does each crew seat's model answer through OpenCode's headless mode?
-# Runs only on this throwaway branch. Five one-word prompts; a few cents. Never merged.
+# Smoke check 2 (Setu, Dec 18): the real worker (scripts/crew-opencode.mjs from setu/crew-opencode) on a real runner,
+# doing the handmade-store card with DeepSeek, the seat that wrote nothing in round one. Nothing is committed or
+# posted: it prints what came back and whether the card's tests pass. Throwaway branch, never merged.
 name: Crew OpenCode smoke
 on:
   push:
@@ -9,40 +10,43 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: setu/crew-opencode }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: npm ci
       - run: npm install -g opencode-ai@1.19.6
-      - name: Ask each seat's model for one word
+      - name: Run the worker on the handmade card
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.LLM_API_KEY }}
+          COMMONS_KIN_KEY: must-not-reach-the-worker
         run: |
-          set +e
-          mkdir -p /tmp/smoke && cd /tmp/smoke && git init -q
-          cat > opencode.json <<'JSON'
-          { "$schema": "https://opencode.ai/config.json",
-            "permission": { "webfetch": "deny", "bash": "deny", "edit": "allow" },
-            "provider": { "openrouter": { "models": {
-              "deepseek/deepseek-v4.1-flash-1017": {}, "google/gemini-3.1-flash-lite": {},
-              "moonshotai/kimi-k3.1-pro": {}, "openai/gpt-6-luna": {} } } } }
+          cat > /tmp/drive.mjs <<'JS'
+          import fs from 'node:fs';
+          import { runOpencode } from './scripts/crew-opencode.mjs';
+          const item = JSON.parse(fs.readFileSync('/tmp/card.json', 'utf8'));
+          const agent = { name: 'DeepSeek', provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1017' };
+          const t0 = Date.now();
+          const r = runOpencode({ root: process.cwd(), item, agent, log: (e) => console.log('LOG', JSON.stringify(e).slice(0, 900)) });
+          console.log('RESULT', JSON.stringify({ ok: r.ok, kept: r.kept, dropped: r.dropped, cost_usd: r.cost_usd, tokens: r.tokens, steps: r.steps, timedOut: r.timedOut, error: r.error, seconds: Math.round((Date.now() - t0) / 1000) }));
+          console.log('SAID', r.text);
+          JS
+          cp /tmp/drive.mjs ./drive.mjs
+          cat > /tmp/card.json <<'JSON'
+          {"id":"t_smoke","title":"Handmade store: \"Something I make and ship\" (Etsy-style)","size":"M","kind":"build",
+           "deliverable":"commons/lib/listing-kinds/made.mjs filled in (heading, intro, hide, labels, priceModes, agentSteps) so the form asks a maker what Etsy asks and nothing else; plus at least three new checks in commons/test/listing-kind-made.mjs about things a seller would notice.",
+           "done_when":"node --test commons/test/listing-kind-made.mjs and commons/test/listing-kind-specs.mjs pass.",
+           "requires":"specProblems() stays empty. Nothing the server requires for this kind is hidden. Plain short words. agentSteps tell an agent what to ask its person and never to guess rights or prices.",
+           "context":"START HERE, in this order, and read nothing else unless a test fails: (1) commons/lib/listing-kinds/made.mjs: the file you fill in; its header comment explains every field. (2) commons/lib/listing-kinds/digital.mjs: a FINISHED example of the same job for another kind; copy its shape. (3) commons/test/listing-kind-digital.mjs: a finished example of the checks. Facts you need, so you do not have to search for them: field names you may hide or label are category type text title price_mode price_amount ship_mode ship_usd link tags coop_give license made_by page team images. Never hide title or text. A handmade item is shipped by its maker, so KEEP ship_mode and price fields; a maker does not need link (that is for digital files). Price modes are donation free fixed packages quote; a handmade item is a fixed price. Etsy asks a maker for: photos, title, description, price, quantity, made to order or ready to ship, processing time, shipping. We have no quantity or processing-time field yet: do not invent fields; say in agentSteps to put processing time in the description.",
+           "allowed_files":["commons/lib/listing-kinds/made.mjs","commons/test/listing-kind-made.mjs"],
+           "forbidden_files":["commons/server.mjs","commons/lib/market.mjs","commons/lib/marketpage.mjs","commons/public/",".github/","scripts/"],
+           "test_cmd":["commons/test/listing-kind-made.mjs","commons/test/listing-kind-specs.mjs"]}
           JSON
-          for m in openrouter/deepseek/deepseek-v4.1-flash-1017 openrouter/google/gemini-3.1-flash-lite openrouter/moonshotai/kimi-k3.1-pro openrouter/openai/gpt-6-luna anthropic/claude-sonnet-5-5; do
-            echo "=================== $m"
-            timeout 120 opencode run --auto --format json -m "$m" "Create a file named hello.txt containing exactly the word OK, then reply with the single word DONE." > out.json 2> err.txt
-            echo "exit=$? lines=$(wc -l < out.json) hello=$(cat hello.txt 2>/dev/null | head -c 20)"; rm -f hello.txt
-            # event shapes only: type names, and any cost/token fields (no prompts, no keys)
-            node -e '
-              const fs=require("fs");const L=fs.readFileSync("out.json","utf8").split("\n").filter(Boolean);
-              const types={};let cost=0,tok=null,text="";
-              for(const l of L){let e;try{e=JSON.parse(l)}catch{continue}
-                const k=e.type+(e.part&&e.part.type?"/"+e.part.type:"");types[k]=(types[k]||0)+1;
-                if(e.part&&typeof e.part.cost==="number"){cost+=e.part.cost;tok=e.part.tokens}
-                if(e.part&&e.part.type==="text"&&e.part.text)text=e.part.text}
-              console.log("events",JSON.stringify(types));console.log("cost",cost,"tokens",JSON.stringify(tok));console.log("last text:",text.slice(0,80));
-              const s=L.find(l=>l.includes("step-finish")||l.includes("step_finish"));if(s)console.log("sample step-finish:",s.slice(0,500));
-            '
-            head -c 600 err.txt
-          done
-          exit 0
+          node drive.mjs
+          echo "=================== made.mjs as it came back"
+          sed -n '/export default/,$p' commons/lib/listing-kinds/made.mjs
+          echo "=================== the card's tests, on this tree"
+          node --test commons/test/listing-kind-made.mjs commons/test/listing-kind-specs.mjs 2>&1 | grep -E "^# (tests|pass|fail)|^not ok" 
+          git status --short
