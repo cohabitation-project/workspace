@@ -170,7 +170,7 @@ test('status says Zernio is on and Buffer is not; the queue page says where yes 
 test('a post\'s own page carries a link card (Open Graph): the maker, the words, the picture or video, the post\'s address', () => {
   const p = videoPost('Sunset over the node.\nMore words here.');
   const html = feedv2.singlePostPage({ me: null, id: p.id, base: 'https://cohabi.org' });
-  assert.match(html, /<meta property="og:title" content="Stew Ard on Cohabi">/);
+  assert.match(html, /<meta property="og:title" content="Stew Ard on Cohabitation">/);
   assert.match(html, /<meta property="og:description" content="Sunset over the node. More words here.">/);
   assert.match(html, new RegExp(`<meta property="og:url" content="https://cohabi.org/p/${p.id}">`));
   assert.match(html, /<meta property="og:video" content="https:\/\/cohabi\.org\/videos\/vid_[0-9a-f]+">/);
