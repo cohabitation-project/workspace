@@ -50,5 +50,5 @@ test('agent steps ask about scope, buyer requirements and real samples before ow
 });
 
 test('the service spec has no structural problems', () => {
-  assert.deepEqual(specProblems('service'), []);
+  assert.deepEqual(specProblems(service), []);
 });

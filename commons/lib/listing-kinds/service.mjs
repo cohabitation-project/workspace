@@ -7,6 +7,7 @@
 // change them. Read docs/crew/AGENTS.md before editing. Generic checks (heading not the default, every label real,
 // every priceMode in PRICES) are in commons/test/listing-kind-specs.mjs — keep them green when you edit.
 export default {
+  kind: 'service',
   heading: 'Offer a service or commission.',
   intro: 'Like a Fiverr gig: give your service a clear title, say what the buyer gets, and set your terms. Choose a set price, a quote, or one to three packages. Each package needs a name, price, delivery days and what’s included. Add links or pictures of past work if they help.',
   // applyKind always rejects shipping for a service. A demo link, portfolio pictures, licence terms and attribution
