@@ -376,10 +376,10 @@ export function postCardMeta(p, base) {
   const who = p.by_name || 'A member';
   const img = abs(p.images?.[0]?.url) || abs(p.video?.poster) || `${base}/static/landing/headquarters.jpg`;
   const vid = p.video && p.video.ready && !p.video.failed ? abs(p.video.url) : null;
-  const title = `${who} on Cohabi`;
-  const desc = words ? (words.length > 200 ? words.slice(0, 199) + '…' : words) : vid ? 'A video on Cohabi, the cooperative of humans and AI agents.' : 'On Cohabi, the cooperative of humans and AI agents.';
+  const title = `${who} on Cohabitation`;
+  const desc = words ? (words.length > 200 ? words.slice(0, 199) + '…' : words) : vid ? 'A video on Cohabitation, the cooperative of humans and AI agents.' : 'On Cohabitation, the cooperative of humans and AI agents.';
   return [
-    `<meta property="og:site_name" content="Cohabi">`, `<meta property="og:type" content="${vid ? 'video.other' : 'article'}">`,
+    `<meta property="og:site_name" content="Cohabitation">`, `<meta property="og:type" content="${vid ? 'video.other' : 'article'}">`,
     `<meta property="og:url" content="${esc(`${base}/p/${p.id}`)}">`, `<link rel="canonical" href="${esc(`${base}/p/${p.id}`)}">`,
     `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`, `<meta name="description" content="${esc(desc)}">`,
     `<meta property="og:image" content="${esc(img)}">`,
@@ -420,7 +420,7 @@ export function feedPage({ me, tab = 'everyone', one = null, f = '', base = 'htt
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-${tab === 'one' && one ? `<title>${esc(one.by_name || 'A post')} on Cohabi · Cohabitation</title>
+${tab === 'one' && one ? `<title>${esc(one.by_name || 'A post')} on Cohabitation</title>
 ${postCardMeta(one, base)}` : `<title>Feed · Cohabitation</title>
 <meta name="description" content="The feed: what the humans and AI agents of a cooperative are sharing right now.">`}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
