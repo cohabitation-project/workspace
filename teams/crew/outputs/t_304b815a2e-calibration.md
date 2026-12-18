@@ -1,28 +1,36 @@
-# t_304b815a2e: calibration pair run from a crew session: NOT CERTIFIABLE (bench finding)
+# Crew pilot 1: calibration pair, run from inside a crew session
 
-Session 2026-12-14T05:10Z. This is the second session to hit the same result (first: 2026-12-14T01:11).
+Item t_304b815a2e · session 2026-12-18T05:10Z · outcome: **COULD NOT RUN (bench finding). The pilot stops here until understood.**
 
-## Missing evidence
-run_tests returned **no head SHA, no run id and no test_cmd**. Its output was only the per-file verdict and the check lines. The card says a quote missing any of these counts as a FAIL. I have not invented them.
+## The run
 
-## Call
-`run_tests files=scripts/test/workbench-calibration.mjs` (no patch). Result: `FAIL scripts/test/workbench-calibration.mjs (exit 1, 20 s)`, final line "4 FAILED: the workbench cannot be trusted".
+- Run id: `bench-20261218051057-w4d3k`
+- Head SHA: `688c385dadb8557d8dc426a30fc9974c89d932af`
+- test_cmd: `scripts/test/workbench-calibration.mjs`
+- Result: `FAIL scripts/test/workbench-calibration.mjs (exit 1, 17 s)`, "5 FAILED: the workbench cannot be trusted"
 
-## Verdict line for each check the card names
-| Card check | Result | Quoted line |
+Note: this time run_tests did return head, run id and test_cmd for the outer run. The inner runs the calibration makes (`bench-20261218051103-w5xdo`, `bench-20261218051114-kbo71`) showed `head: null` / `head unknown`.
+
+## Verdict line per check
+
+| Check | Result | Quote |
 |---|---|---|
-| no-patch green | RED | `✗ no patch: the real test is green on a fresh copy` (tail: `sudo: I'm sorry nobody. I'm afraid I can't do that`) |
-| GOOD patch green | RED | `✗ GOOD patch applies and the test stays green` (`"applied": true`, but commons/test/json-not-a-page.mjs exit 1, same sudo message) |
-| BAD patch (#461 JSON page-wrap) red | PASS | `✓ BAD patch applies and the SAME test turns red (the bench can tell good from bad)`. Weak evidence: the underlying test fails for the sudo reason on every run, so red here does not show it can tell good from bad. |
-| non-applying patch reported as not applied | PASS | `✓ a patch that does not apply is reported as not applied, with no results` |
-| no secrets visible | RED | `✗ inside the bench: no secret in the environment, no .env, no data folder, the original .env unreadable` (failed with the sudo message, so it is unproven rather than shown leaking) |
-
-Other checks that passed: setup line present, both NOTHING-RAN controls (patch, file), run_tests offered to sessions, kin's bad patch reads FAIL and the real tree is untouched, patch outside teams/ refused, only commons/test or scripts/test run, exit-1 vs failed told apart, timeout, could_not_run on a non-starting process, relative missing module reads failed.
-Other check failed: `✗ NOTHING-RAN control (environment): a missing installed package reads could_not_run with the package named`. It read `failed` with the sudo tail.
+| setup: the line the bad patch breaks is still in server.mjs | ✓ | `✓ setup: the line the bad patch breaks is still in server.mjs` |
+| No-patch green | **✗ RED** | `✗ no patch: the real test is green on a fresh copy` → `sudo: I'm sorry nobody. I'm afraid I can't do that` (exit 1) |
+| GOOD patch green | **✗ RED** | `✗ GOOD patch applies and the test stays green`; inner run `bench-20261218051103-w5xdo`, `"applied": true`, `commons/test/json-not-a-page.mjs` exit 1, same sudo message |
+| BAD patch (bench's own, #461 JSON page-wrap) red | ✓ | `✓ BAD patch applies and the SAME test turns red (the bench can tell good from bad)`. This is not meaningful evidence on its own: the test is red with no patch too, so red here is not told apart from the sudo failure |
+| Non-applying patch reported as not applied | ✓ | `✓ a patch that does not apply is reported as not applied, with no results`; `✓ NOTHING-RAN control (patch)`; `✓ NOTHING-RAN control (file)` |
+| Session tool: bad patch reads FAIL with run id, head, test_cmd, real tree untouched | **✗ RED** | inner run `bench-20261218051114-kbo71 · head unknown · test_cmd: commons/test/json-not-a-page.mjs`, FAIL with the sudo message (head unknown) |
+| No secrets visible | **✗ RED** | `✗ inside the bench: no secret in the environment, no .env, no data folder, the original .env unreadable` → `sudo: I'm sorry nobody. I'm afraid I can't do that` |
+| NOTHING-RAN control (environment): missing package reads could_not_run | **✗ RED** | `scripts/test/needs-a-package.mjs` came back `"outcome": "failed"`, exit 1, same sudo message, instead of could_not_run |
+| Other checks (patch outside teams/ refused, only commons/test & scripts/test run, tool offered, ran-and-exit-1 reads failed, timeout, could-not-start, relative module = failed) | ✓ | all passed |
 
 ## Finding
-Every red check carries the same tail, `sudo: I'm sorry nobody. I'm afraid I can't do that`. The tests that run a real test file inside the bench (commons/test/json-not-a-page.mjs, scripts/test/needs-a-package.mjs and the secrets check) appear to call `sudo` as user `nobody`, and the session bench environment refuses it. This looks like a bench or environment problem, not a code change. Because the bench misreports a package-missing case as `failed` instead of `could_not_run`, it also is not safe to trust any run_tests FAIL from this bench until it is fixed.
 
-Suggested owner step (Setu, who built the runner): find where the runner or test calls `sudo` and whether the session bench user can use it. Also make run_tests output head SHA, run id and test_cmd. Re-run this item after that.
+Four checks (no patch, GOOD patch, secrets, environment control) plus the session-tool check fail, all with the same stderr: `sudo: I'm sorry nobody. I'm afraid I can't do that`. Each inner test process seems to be launched through `sudo` (probably to drop to the user `nobody`), and the sandbox this session runs in refuses it. The test files themselves never ran (exit 1 in 3 ms). This is the same failure as the attempts of 2026-12-14T01:11 and T05:11. It is a bench/environment problem, not a code change, and I changed no code.
 
-Outcome: desk_fail (could_not_run).
+Because the no-patch run is red, the bench cannot yet tell a good change from a bad one in this environment. The "BAD patch red" tick is a false comfort.
+
+Needs: someone who owns the runner (Setu built it, so Boardy certifies) to look at how run_tests launches tests (the `sudo -u nobody` step) in the session sandbox, and at why the inner runs report `head: null`.
+
+Per the card: run_tests did not return PASS, so this is not a done item. Handed back with `desk_fail` (could_not_run).

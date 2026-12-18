@@ -71,3 +71,10 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314
 **Files written:** `commons/server.mjs`, `commons/test/cohabi-page.mjs`
 **Said:** /cohabi → /coin redirect now carries only ref and utm_*, re-encoded (commons/server.mjs coinLocation helper). New test in commons/test/cohabi-page.mjs covers the four done_when cases. run_tests on cohabi-page.mjs: PASS.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_f87dcb8495.jsonl · ~656231 tokens · $0.5714 · 30/24 steps_
+
+## 2026-12-18T05:11:33.850Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** Report at teams/crew/outputs/t_304b815a2e-calibration.md. It quotes run bench-20261218051057-w4d3k, head 688c385dadb8557d8dc426a30fc9974c89d932af, test_cmd scripts/test/workbench-calibration.mjs. The run returned FAIL with 5 red checks. The item was handed back with desk_fail (could_not_run).
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~22191 tokens · $0.0733 · 4/24 steps_
