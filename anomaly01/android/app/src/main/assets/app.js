@@ -3500,7 +3500,12 @@
 
   window.AnomalyState = (function () {
     var _stack = [];    // LIFO objective stack
-    var _nextId = Date.now(); // globally unique across sessions
+    function uuid() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
     var _history = [];  // completed/cancelled objectives
 
     // Permitted slot updates per objective status
@@ -3515,7 +3520,7 @@
 
     function createObjective(action, channel, slots) {
       return {
-        id: 'obj_' + (_nextId++),
+        id: uuid(),
         action: action,         // send_sms, send_message, open_app, set_reminder, etc.
         channel: channel,       // sms, cohabitation, app, etc.
         status: 'composing',
