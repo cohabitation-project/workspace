@@ -159,3 +159,9 @@ _Session log: teams/crew/sessions/2026-12-19-gpt-t_fa40495ac7.jsonl · ~105029 t
 
 - **Change in `commons/lib/marketpage.mjs`:** a new exported `discoLine(r, a)` builds the line and escapes it like its neighbours. It uses `priceShort(a)` and counts from `files`, or from `tracks` when there are no files. It says "1 track" or "N tracks", and shows no count when there is nothing to count. It is used on the artist page and in the label pag
 _Session log: teams/crew/sessions/2026-12-19-claude-t_63a47df4b5.jsonl · ~807902 tokens · $0.3083 · OpenCode, 22 model steps_
+## 2026-12-19T20:15:50.968Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_6bea26195d · Print-on-demand store vs Printful/Redbubble: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/printed-vs-print-on-demand.md`
+**Said:** Created `teams/crew/outputs/printed-vs-print-on-demand.md` with the nine-step Printful/Redbubble comparison, verified repo file/function references, and three smallest-first proposals with sizes, tiers, and exact file lists. No code was changed.
+_Session log: teams/crew/sessions/2026-12-19-kimi-t_6bea26195d.jsonl · ~2718716 tokens · $0.7054 · OpenCode, 28 model steps_

@@ -1,0 +1,56 @@
+# Print-on-demand store vs Printful/Redbubble: a step-by-step comparison
+
+Item t_6bea26195d · research only, no code changed · written 2026-12-19.
+
+**How to read this.**
+- The Printful/Redbubble column is **general knowledge of their usual seller flows, not a live check**. I did not open either service, and the exact controls vary by product and by which service a seller uses.
+- Every **we have** below names a repo file and a function that exists in it. I checked `commons/lib/printful.mjs`, `merchsets.mjs`, `marketpage.mjs`, `fulfillment.mjs`, `checkout.mjs`, `commons/public/dropship-new.js`, `merch-panel-aletheia.js`, and the four tests named in the task. I read only `commons/server.mjs:2130-2180` for the entry route.
+
+**Our actual path is two stages.** `/label/new/printed` calls `dropshipNewPage()` (`commons/server.mjs:2136-2141`). That page collects the art and makes an ordinary listing; `dropship-new.js` then sends the maker to `/label/l/<id>/products`. `productsPage()` in `commons/lib/marketpage.mjs` loads the product designer. This matters because the standalone `POST /api/merch/listings` route tested as retired in `merch-printful.mjs` is **not** the current way to publish: the current designer saves per-product drafts and calls each product's approve endpoint.
+
+## The table
+
+| # | Seller step on a print-on-demand shop | Typical Printful/Redbubble flow (general knowledge) | Us | Where in the repo, and the difference |
+|---|---|---|---|---|
+| 1 | **Pick a product** | Choose a blank shirt, mug, print, or other product from a catalogue. | **We have** | `products()` in `commons/lib/printful.mjs` reads a curated Printful catalogue and returns only usable, in-stock products. `panel()` in `commons/lib/merchsets.mjs` gives them to the designer, whose `pick()` in `commons/public/merch-panel-aletheia.js` selects one. The default is eight product types (tee, hoodie, mug, poster, canvas, tote, sticker, phone), not the supplier's whole catalogue. |
+| 2 | **Upload artwork** | Upload a design inside the product designer, or reuse one from a media library. | **We do differently** | We start **art first**, before product choice. `dropshipNewPage()` in `commons/lib/marketpage.mjs` offers an upload or previous uploads; the file handler in `commons/public/dropship-new.js` posts to `/api/images`, and its submit handler creates the artwork listing before entering the designer. `mine()` in `commons/lib/merchsets.mjs` requires that listing to belong to the maker and contain art. |
+| 3 | **Place it** | Choose a print area, then scale and move the art; many products also allow rotation or cropping. | **We have** (one print area per product) | `positionFor()` in `commons/lib/printful.mjs` turns scale/x/y/aspect into exact print coordinates. `saveDraft()` in `commons/lib/merchsets.mjs` saves scale, x/y, 90-degree rotation and supported cover-cropping; `editor()` in `merch-panel-aletheia.js` supplies dragging and controls. The limitation is placement: `products()` returns known `print_areas`, but the designer still prints only the product's preselected `placement` (normally front/default), not a seller-chosen back or sleeve. |
+| 4 | **Choose variants and sizes** | Enable the colours and sizes to sell, often as individual variants. | **We do differently** | `kindOf()`, `chosen()` and `saveDraft()` in `commons/lib/merchsets.mjs` implement two models. For colour products, the maker chooses colours and **every size in each chosen colour** is offered. For size-only products such as wall art, the maker chooses individual sizes. The controls are in `editor()` in `merch-panel-aletheia.js`. So variants exist, but apparel does not yet have independent size selection. |
+| 5 | **See the base cost** | Show the supplier's item cost, often varying by size, before the seller prices it. | **We have** | `products()` in `commons/lib/printful.mjs` supplies variant prices and `base_from`. More usefully in the current designer, `money()` in `commons/lib/merchsets.mjs` returns each selected size's Printful cost, buyer price, card fee, co-op cut and estimated maker earnings; `panel()` supplies each size's price. `rows()` and `editor()` in `merch-panel-aletheia.js` show that breakdown live. Shipping, tax and additional charges are expressly not included. |
+| 6 | **Set a retail price** | Set a customer price or margin, with a warning if it does not cover cost. | **We have** | The price input is in `editor()` in `commons/public/merch-panel-aletheia.js`. `saveDraft()` and the private `checkFloor()` in `commons/lib/merchsets.mjs` reject a price that earns nothing; `floor()` accounts for Printful cost and fees across every offered size. Larger-size production upcharges are added to what the buyer pays. This is current merch-set pricing, not the retired standalone `/api/merch/listings` pricing path. |
+| 7 | **Generate mock-up images** | Generate product/variant images, inspect them, and attach them to the product listing. | **We have** | `requestPhoto()` in `commons/lib/merchsets.mjs` queues a real Printful mockup; `tick()` starts/polls it and stores the returned image in our image library through `printful.queueMockup()` and `printful.taskResult()` (`commons/lib/printful.mjs`). The designer displays it in `editor()`. One gap: `approve()` currently requires the current mockup for only the **first offered option**; other colour/size photos can still be queued when the product is published. |
+| 8 | **Publish** | Make the configured product visible and buyable in the seller's shop. | **We have** (publish to our listing) | `approve()` in `commons/lib/merchsets.mjs` freshly rechecks product/cost, enforces the price floor, requires the first current mockup, and changes the product from draft to approved. `view()` hides non-approved products from buyers, while `merchRow()` in `commons/lib/marketpage.mjs` renders approved products and their prices. Buy buttons are separately gated by `checkout.paymentsOpen()`, so publishing a product is not the same as opening real sales. |
+| 9 | **What happens when an order comes in** | Take payment and delivery details, send the order and print file to the supplier, then print and ship it. | **We do differently** (wired, but real payment/fulfilment is gated off) | `buySpec()`/`printFile()` in `commons/lib/merchsets.mjs` resolve the approved variant, price, placement and original art. `plan()` in `commons/lib/fulfillment.mjs` builds Printful's `/orders` request; `send()` adds the print file and posts only when `paymentsOpen()` is true, the order is paid, the address is valid and Printful is connected. `sendToPrinter()` in `commons/lib/checkout.mjs` records success or failure. As shipped, `paymentsOpen()` keeps real orders closed; these functions and tests are not evidence of a completed live customer order. |
+
+## Short version
+
+The design-and-publish flow is substantially present: product choice, art upload, positioning, variants, live costs, retail pricing, real mockups and approval all have named implementations. The main seller-flow differences are our art-first listing, all-sizes-per-colour rule, single preselected print area, and approval after only the first option's mockup is ready. The larger operational difference is that real payment and supplier submission remain gated rather than a live end-to-end order today.
+
+## Three proposed changes, smallest first
+
+### 1. Require a current mockup for every offered option before approval (small)
+
+- **Why:** the normal seller expectation is to inspect the product images before publishing. Our `approve()` checks only the first selected colour/size, then publishes while the other photos are made in the background (rows 7–8).
+- **What:** make `view()` set `ready_to_approve` only when every offered option has a photo at the current `posKey()`, and make `approve()` enforce the same condition. Update the designer's disabled state and its “photos … being made” message so the UI says exactly what remains.
+- **Size and tier:** **Small; Tier 2.** Two guard/copy changes plus a focused test. It needs **neither `commons/server.mjs` nor money code**: it reuses the existing photo and approve endpoints and does not alter prices or checkout.
+- **Exact files:** `commons/lib/merchsets.mjs`; `commons/public/merch-panel-aletheia.js`; new `commons/test/merch-approve-all-photos.mjs`.
+
+### 2. Let apparel makers choose sizes independently within each colour (medium)
+
+- **Why:** Printful-style variant selection lets a seller omit an unsuitable or unprofitable size. Our colour branch automatically offers every size (row 4).
+- **What:** keep colour selection, add a size selector for colour products, store the chosen sizes, and make `chosen()`, `view()`, `buySpec()`, `money()` and `floor()` operate on that exact colour/size set. Preserve the existing size-only behaviour for posters and canvas.
+- **Size and tier:** **Medium; Tier 1.** It touches offer validation, buyer variant selection and per-size price/floor calculations, so it is **money code**. It does not need a new route or `commons/server.mjs`: the existing draft request already has a `sizes` field; the colour branch currently discards it.
+- **Exact files:** `commons/lib/merchsets.mjs`; `commons/public/merch-panel-aletheia.js`; new `commons/test/merch-variant-selection.mjs`.
+
+### 3. Let the maker choose one alternate supported print placement (large)
+
+- **Why:** the catalogue already tells us about front, back and sleeve areas, but we print only the preselected front/default (row 3). A Printful seller commonly expects to choose where the design goes.
+- **What:** for products with known geometry and template support, offer one placement per product draft (for example front **or** back, not simultaneous multi-print). Carry that choice through positioning, mockup generation, approval, `buySpec()` and `printFile()`, and recheck supplier cost and the price floor for the chosen placement before approval. Keep products without reliable geometry unavailable rather than inventing a preview.
+- **Size and tier:** **Large; Tier 1.** It crosses catalogue data, saved design state, mockups and fulfilment. It needs **`commons/server.mjs`** to accept and propagate the placement explicitly at the existing product routes, and placement-dependent supplier cost means the **money/floor code** must also be checked or changed.
+- **Exact files:** `commons/server.mjs`; `commons/lib/printful.mjs`; `commons/lib/merchsets.mjs`; `commons/public/merch-panel-aletheia.js`; new `commons/test/merch-placement.mjs`; extend `commons/test/merch-printful-order.mjs` to pin the selected placement in the order's print-file entry.
+
+## What I did not check
+
+- I did not open Printful or Redbubble live; their side is general knowledge, not a current product audit.
+- I did not run a browser, call the real Printful API, or make a real payment/order. Current-flow statements above come from the implementation and its stand-in-Printful tests.
+- Apart from the specified `/label/new/printed` entry at `commons/server.mjs:2136-2141`, I did not verify API route registrations in `commons/server.mjs`. The client endpoints are identified from the functions that call them, not claimed as a fresh route audit.
