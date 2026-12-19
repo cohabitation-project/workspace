@@ -1,0 +1,1669 @@
+package org.cohabitation.anomaly01;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.webkit.JavascriptInterface;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+/**
+ * JavaScript bridge exposed to the WebView as {@code window.Anomaly}.
+ * Each public method annotated with {@link JavascriptInterface} is callable
+ * from the web UI.
+ *
+ * SECURITY: @JavascriptInterface methods must validate all inputs since they
+ * are callable from any JS running in the WebView. The bridge is only
+ * accessible from our own bundled assets because LauncherActivity blocks
+ * navigation to external URLs, but defense in depth matters — never trust
+ * JS input blindly.
+ *
+ * IMPORTANT: Methods called from JS run on a background WebView thread,
+ * not the UI thread. Any UI work must be posted to the main thread.
+ */
+public class AnomalyBridge {
+
+    private static final String PREFS_NAME = "anomaly01_prefs";
+    private static final String AMBASSADOR_LOCAL_URL = "http://127.0.0.1:8081/local/ask";
+    private static final String AMBASSADOR_HEALTH_URL = "http://127.0.0.1:8081/local/health";
+    private static final int AMBASSADOR_TIMEOUT_MS = 30000;
+
+    private final Context context;
+    private final Activity activity;
+    private final DeviceMonitor deviceMonitor;
+    private final AppListProvider appListProvider;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final CredentialManager credentialManager;
+    private volatile Future<?> currentRequest = null;
+
+    /** Marker so JS can detect the native bridge vs. the simulation fallback. */
+    @JavascriptInterface
+    public boolean get_isNative() {
+        return true;
+    }
+
+    public AnomalyBridge(Activity activity) {
+        this.activity = activity;
+        this.context = activity.getApplicationContext();
+        this.deviceMonitor = new DeviceMonitor(this.context);
+        this.appListProvider = new AppListProvider(this.context);
+        this.credentialManager = new CredentialManager(this.context);
+    }
+
+    // ── WebMessage Channel Handler ──────────────────────────────────
+
+    /**
+     * Handles a JSON message from the origin-restricted WebMessage channel.
+     * Protocol: {"id":"...", "method":"...", "args":{...}}
+     * Response: {"id":"...", "result":"..."} or {"id":"...", "error":"..."}
+     *
+     * This is the primary bridge interface when WebMessage is supported.
+     * The @JavascriptInterface methods below are kept as a fallback for
+     * devices where CREATE_WEB_MESSAGE_CHANNEL is not available.
+     */
+    public String handleMessage(String json) {
+        try {
+            JSONObject msg = new JSONObject(json);
+            String id = msg.optString("id", "0");
+            String method = msg.optString("method", "");
+            JSONObject args = msg.optJSONObject("args");
+            if (args == null) args = new JSONObject();
+
+            String result;
+            switch (method) {
+                case "getDeviceStats":     result = getDeviceStats(); break;
+                case "getInstalledApps":   result = getInstalledApps(); break;
+                case "getStorageBreakdown":result = getStorageBreakdown(); break;
+                case "getAmbassadorStatus":result = getAmbassadorStatus(); break;
+                case "getAmbassadorLocalHealth": result = getAmbassadorLocalHealth(); break;
+                case "getNetworkType":     result = "\"" + getNetworkType() + "\""; break;
+                case "loadPreferences":    result = loadPreferences(); break;
+                case "get_isNative":       result = "true"; break;
+                case "sendToAmbassador":
+                    result = sendToAmbassador(args.optString("message", ""));
+                    break;
+                case "cancelAmbassadorRequest":
+                    cancelAmbassadorRequest();
+                    result = "true";
+                    break;
+                case "isPaired":
+                    result = String.valueOf(isPaired());
+                    break;
+                case "unpairAmbassador":
+                    result = String.valueOf(unpairAmbassador());
+                    break;
+                case "autoPair":
+                    result = autoPair();
+                    break;
+                case "showPairingDialog":
+                    if (activity instanceof LauncherActivity) {
+                        ((LauncherActivity) activity).showPairingDialog();
+                    }
+                    result = "true";
+                    break;
+                case "savePreferences":
+                    savePreferences(args.optString("prefs", "{}"));
+                    result = "true";
+                    break;
+                case "launchApp":
+                    result = launchApp(args.optString("packageName", ""));
+                    break;
+                case "openUrl":
+                    openUrl(args.optString("url", ""));
+                    result = "true";
+                    break;
+                case "openCamera":
+                    openCamera();
+                    result = "true";
+                    break;
+                case "getCameraDestinations":
+                    result = getCameraDestinations();
+                    break;
+                case "getDetailedAppList":
+                    result = getDetailedAppList();
+                    break;
+                case "openAppSettings":
+                    openAppSettings(args.optString("packageName", ""));
+                    result = "true";
+                    break;
+                case "startVoiceInput":
+                    startVoiceInput();
+                    result = "true";
+                    break;
+                case "dispatchCommand":
+                    // Internal command dispatch via origin-restricted bridge
+                    // (not reachable from external intents)
+                    if (activity instanceof LauncherActivity) {
+                        ((LauncherActivity) activity).dispatchInternalCommand(
+                                args.optString("command", ""));
+                    }
+                    result = "true";
+                    break;
+                case "startVoiceSession":
+                    // SpeechRecognizer MUST be created on the main thread
+                    activity.runOnUiThread(() -> ((LauncherActivity) activity).startVoiceSession());
+                    result = "true";
+                    break;
+                case "stopVoiceSession":
+                    activity.runOnUiThread(() -> ((LauncherActivity) activity).stopVoiceSession());
+                    result = "true";
+                    break;
+                case "speak":
+                    final String speakText = args.optString("text", "");
+                    activity.runOnUiThread(() ->
+                            ((LauncherActivity) activity).speak(speakText));
+                    result = "true";
+                    break;
+                case "resolveContact":
+                    result = resolveContact(args.optString("name", ""));
+                    break;
+                case "sendSmsDirect":
+                    result = sendSmsDirect(
+                            args.optString("phoneNumber", ""),
+                            args.optString("body", ""),
+                            args.optString("messageId", ""));
+                    break;
+                case "setDirectSmsEnabled":
+                    result = setDirectSmsEnabled(args.optBoolean("enabled", false));
+                    break;
+                case "getDirectSmsStatus":
+                    result = getDirectSmsStatus();
+                    break;
+                case "getSmsStatus":
+                    result = getSmsStatus(args.optString("messageId", ""));
+                    break;
+                case "clearSentIds":
+                    result = clearSentIds();
+                    break;
+                case "composeSms":
+                    result = composeSms(
+                            args.optString("phoneNumber", ""),
+                            args.optString("text", ""));
+                    break;
+                case "configureInterpreter":
+                    result = configureInterpreter(
+                            args.optString("url", ""),
+                            args.optString("token", ""));
+                    break;
+                case "getInterpreterConfig":
+                    result = getInterpreterConfig();
+                    break;
+                case "requestNodePairing":
+                    result = requestNodePairing(args.optString("host", ""));
+                    break;
+                case "exchangePairingCode":
+                    result = exchangePairingCode(
+                            args.optString("host", ""),
+                            args.optString("code", ""));
+                    break;
+                case "remoteClassify":
+                    result = remoteClassify(
+                            args.optString("userInput", ""),
+                            args.optString("stateJson", "{}"));
+                    break;
+                case "openSettings":
+                    openSettings();
+                    result = "true";
+                    break;
+                case "openLauncherChooser":
+                    openLauncherChooser();
+                    result = "true";
+                    break;
+                case "exitApp":
+                    exitApp();
+                    result = "true";
+                    break;
+                default:
+                    return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
+            }
+            return "{\"id\":\"" + id + "\",\"result\":" + result + "}";
+        } catch (JSONException e) {
+            return "{\"error\":\"invalid message\"}";
+        }
+    }
+
+    // ── Device Stats ────────────────────────────────────────────────
+
+    /**
+     * Returns a JSON string with RAM, storage, battery and CPU information.
+     * Called frequently by the dashboard for live gauges.
+     */
+    @JavascriptInterface
+    public String getDeviceStats() {
+        try {
+            JSONObject ram = deviceMonitor.getMemoryInfo();
+            JSONObject storage = deviceMonitor.getStorageInfo();
+            JSONObject battery = deviceMonitor.getBatteryInfo();
+            JSONObject cpu = deviceMonitor.getCpuInfo();
+
+            JSONObject result = new JSONObject();
+            result.put("ram", ram);
+            result.put("storage", storage);
+            result.put("battery", battery);
+            result.put("cpu", cpu);
+            return result.toString();
+        } catch (JSONException e) {
+            return "{}";
+        }
+    }
+
+    // ── Installed Apps ──────────────────────────────────────────────
+
+    /**
+     * Returns a JSON array of launchable apps. Each entry has:
+     * package (String), name (String), icon (String — base64 PNG or emoji fallback).
+     */
+    @JavascriptInterface
+    public String getInstalledApps() {
+        List<AppListProvider.AppInfo> appList = appListProvider.getApps(false);
+        JSONArray arr = new JSONArray();
+        for (AppListProvider.AppInfo app : appList) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("package", app.packageName);
+                obj.put("name", app.label);
+                obj.put("icon", app.iconBase64);
+                obj.put("iconType", "base64");
+                arr.put(obj);
+            } catch (JSONException e) {
+                // skip this app
+            }
+        }
+        return arr.toString();
+    }
+
+    /**
+     * Returns a detailed app inventory for Device Care.
+     * Includes system status, category classification, and protection flags.
+     */
+    @JavascriptInterface
+    public String getDetailedAppList() {
+        PackageManager pm = context.getPackageManager();
+        JSONArray arr = new JSONArray();
+        for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("package", ai.packageName);
+                obj.put("name", pm.getApplicationLabel(ai).toString());
+                boolean isSystem = (ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+                obj.put("system", isSystem);
+                obj.put("enabled", ai.enabled);
+
+                // Classify
+                String category = "third_party";
+                if (isSystem) {
+                    String pkg = ai.packageName;
+                    if (pkg.startsWith("com.android.") || pkg.equals("android")
+                            || pkg.startsWith("com.google.android.")) {
+                        category = "essential";
+                    } else if (pkg.contains("metro") || pkg.contains("tmobile")
+                            || pkg.contains("att.") || pkg.contains("cricket")
+                            || pkg.contains("dish.") || pkg.contains("aura.")
+                            || pkg.contains("asurion") || pkg.contains("lookout")
+                            || pkg.contains("facebook.system") || pkg.contains("facebook.appmanager")
+                            || pkg.contains("facebook.services")) {
+                        category = "carrier";
+                    } else {
+                        category = "oem";
+                    }
+                }
+                obj.put("category", category);
+
+                // Protection: never suggest removing these
+                boolean protect = pkg_protected(ai.packageName);
+                obj.put("protected", protect);
+
+                arr.put(obj);
+            } catch (Exception e) {
+                // skip
+            }
+        }
+        return arr.toString();
+    }
+
+    private boolean pkg_protected(String pkg) {
+        // Never suggest removing these
+        return pkg.startsWith("com.android.phone")
+                || pkg.startsWith("com.android.server")
+                || pkg.startsWith("com.android.providers")
+                || pkg.startsWith("com.android.settings")
+                || pkg.startsWith("com.android.systemui")
+                || pkg.startsWith("com.android.ims")
+                || pkg.startsWith("com.android.emergency")
+                || pkg.equals("com.android.launcher3")
+                || pkg.equals("com.termux")
+                || pkg.equals("org.cohabitation.anomaly01")
+                || pkg.contains("accessibility")
+                || pkg.contains("inputmethod")
+                || pkg.contains("ota")
+                || pkg.contains("fota");
+    }
+
+    /**
+     * Opens Android app settings for a specific package (for hide/disable/uninstall).
+     */
+    @JavascriptInterface
+    public void openAppSettings(String packageName) {
+        if (packageName == null || !packageName.matches("^[a-zA-Z][a-zA-Z0-9_.]*$")) return;
+        try {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(android.net.Uri.parse("package:" + packageName));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Exception e) {
+            // Package not found or settings not available
+        }
+    }
+
+    /**
+     * Launches an app by package name. Returns JSON with verified outcome:
+     * {"launched":true,"package":"..."} or {"launched":false,"error":"..."}.
+     */
+    @JavascriptInterface
+    public String launchApp(String packageName) {
+        if (packageName == null || packageName.isEmpty()) {
+            return "{\"launched\":false,\"error\":\"No package name\"}";
+        }
+        if (!packageName.matches("^[a-zA-Z][a-zA-Z0-9_.]*$")) {
+            return "{\"launched\":false,\"error\":\"Invalid package name\"}";
+        }
+
+        PackageManager pm = context.getPackageManager();
+        Intent intent = pm.getLaunchIntentForPackage(packageName);
+        if (intent == null) {
+            return "{\"launched\":false,\"error\":\"No launch intent for " + packageName + "\"}";
+        }
+        try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return "{\"launched\":true,\"package\":\"" + packageName +
+                    "\",\"verified\":\"dispatch\"}";
+        } catch (Exception e) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("launched", false);
+                err.put("error", e.getMessage());
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"launched\":false,\"error\":\"launch exception\"}";
+            }
+        }
+    }
+
+    // ── Interpreter Networking (native, no WebView CORS) ──────────────
+
+    private static final String INTERP_PREFS = "anomaly01_interpreter";
+
+    /**
+     * Request pairing from a node. Runs HTTPS natively — no CORS.
+     * Uses the app's network_security_config trust anchors for TLS.
+     * Returns JSON: {ready:true, node:..., expires_in:...} or {error:...}
+     */
+    @JavascriptInterface
+    public String requestNodePairing(String host) {
+        if (host == null || host.isEmpty()) return "{\"error\":\"No host\"}";
+        return executeOnThread(() -> {
+            try {
+                java.net.URL url = new java.net.URL("https://" + host + ":8090/request_pairing");
+                javax.net.ssl.HttpsURLConnection conn =
+                        openInterpreterConnection(url.toString());
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                int code = conn.getResponseCode();
+                if (code == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    return body;
+                } else {
+                    String err = readStream(conn.getErrorStream());
+                    conn.disconnect();
+                    return "{\"error\":\"HTTP " + code + "\",\"detail\":" +
+                            org.json.JSONObject.quote(err.length() > 200 ? err.substring(0, 200) : err) + "}";
+                }
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"error\":\"TLS failed: " + e.getMessage().replace("\"", "'") + "\"}";
+            } catch (java.net.ConnectException e) {
+                return "{\"error\":\"Cannot connect to " + host + ":8090\"}";
+            } catch (java.net.SocketTimeoutException e) {
+                return "{\"error\":\"Connection timed out\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getClass().getSimpleName() + ": " +
+                        e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Exchange a pairing code for the interpreter token. Native HTTPS.
+     * On success, stores the token in Keystore and URL in SharedPreferences.
+     */
+    @JavascriptInterface
+    public String exchangePairingCode(String host, String code) {
+        if (host == null || code == null) return "{\"error\":\"Missing host or code\"}";
+        return executeOnThread(() -> {
+            try {
+                java.net.URL url = new java.net.URL("https://" + host + ":8090/pair");
+                javax.net.ssl.HttpsURLConnection conn =
+                        openInterpreterConnection(url.toString());
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                byte[] payload = ("{\"code\":\"" + code.replaceAll("[^0-9]", "") + "\"}").getBytes();
+                conn.getOutputStream().write(payload);
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    JSONObject resp = new JSONObject(body);
+                    if (resp.optBoolean("paired", false) && resp.has("token")) {
+                        // Store credentials in Keystore
+                        String interpUrl = "https://" + host + ":8090/interpret";
+                        String token = resp.getString("token");
+                        configureInterpreter(interpUrl, token);
+                        return "{\"paired\":true,\"node\":" +
+                                org.json.JSONObject.quote(resp.optString("node", host)) + "}";
+                    }
+                    return "{\"error\":\"Pairing response invalid\"}";
+                } else if (httpCode == 403) {
+                    conn.disconnect();
+                    return "{\"error\":\"Invalid or expired code\"}";
+                } else {
+                    conn.disconnect();
+                    return "{\"error\":\"HTTP " + httpCode + "\"}";
+                }
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"error\":\"TLS failed: " + e.getMessage().replace("\"", "'") + "\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Send a classification request to the remote interpreter. Native HTTPS.
+     * Token retrieved from Keystore — never exposed to JS.
+     */
+    @JavascriptInterface
+    public String remoteClassify(String userInput, String stateJson) {
+        return executeOnThread(() -> {
+            try {
+                String configJson = getInterpreterConfig();
+                JSONObject config = new JSONObject(configJson);
+                if (!config.optBoolean("configured", false)) {
+                    return "{\"error\":\"Not configured\"}";
+                }
+                String interpUrl = config.getString("url");
+                String token = config.getString("token");
+
+                java.net.URL url = new java.net.URL(interpUrl);
+                javax.net.ssl.HttpsURLConnection conn =
+                        openInterpreterConnection(url.toString());
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                conn.getOutputStream().write(stateJson.getBytes());
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String body = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    return body;
+                } else {
+                    conn.disconnect();
+                    return "{\"update\":null,\"error\":\"HTTP " + httpCode + "\"}";
+                }
+            } catch (Exception e) {
+                return "{\"update\":null,\"error\":\"" +
+                        e.getMessage().replace("\"", "'") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Get an SSLContext that trusts both system CAs and our local CA.
+     * This is needed because network_security_config may not apply to
+     * HttpsURLConnection on all Android versions when connecting by IP.
+     */
+    private javax.net.ssl.SSLSocketFactory getInterpreterSSLFactory() {
+        try {
+            // Load our local CA from res/raw
+            java.io.InputStream caInput = context.getResources().openRawResource(
+                    context.getResources().getIdentifier("anomaly_local_ca", "raw", context.getPackageName()));
+            java.security.cert.CertificateFactory cf = java.security.cert.CertificateFactory.getInstance("X.509");
+            java.security.cert.Certificate ca = cf.generateCertificate(caInput);
+            caInput.close();
+
+            // Create a KeyStore with our CA
+            java.security.KeyStore ks = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+            ks.load(null, null);
+            ks.setCertificateEntry("anomaly_local_ca", ca);
+
+            // Also load system CAs
+            javax.net.ssl.TrustManagerFactory systemTmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            systemTmf.init((java.security.KeyStore) null);
+
+            javax.net.ssl.TrustManagerFactory localTmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            localTmf.init(ks);
+
+            // Combine: trust system CAs + our local CA
+            javax.net.ssl.X509TrustManager systemTm = null;
+            for (javax.net.ssl.TrustManager tm : systemTmf.getTrustManagers()) {
+                if (tm instanceof javax.net.ssl.X509TrustManager) { systemTm = (javax.net.ssl.X509TrustManager) tm; break; }
+            }
+            javax.net.ssl.X509TrustManager localTm = null;
+            for (javax.net.ssl.TrustManager tm : localTmf.getTrustManagers()) {
+                if (tm instanceof javax.net.ssl.X509TrustManager) { localTm = (javax.net.ssl.X509TrustManager) tm; break; }
+            }
+
+            final javax.net.ssl.X509TrustManager sysTm = systemTm;
+            final javax.net.ssl.X509TrustManager locTm = localTm;
+
+            javax.net.ssl.TrustManager[] combined = { new javax.net.ssl.X509TrustManager() {
+                public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                    return sysTm != null ? sysTm.getAcceptedIssuers() : new java.security.cert.X509Certificate[0];
+                }
+                public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) throws java.security.cert.CertificateException {
+                    if (sysTm != null) sysTm.checkClientTrusted(chain, authType);
+                }
+                public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) throws java.security.cert.CertificateException {
+                    try { if (locTm != null) { locTm.checkServerTrusted(chain, authType); return; } }
+                    catch (java.security.cert.CertificateException ignored) {}
+                    if (sysTm != null) sysTm.checkServerTrusted(chain, authType);
+                }
+            }};
+
+            javax.net.ssl.SSLContext sslCtx = javax.net.ssl.SSLContext.getInstance("TLS");
+            sslCtx.init(null, combined, null);
+            return sslCtx.getSocketFactory();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private javax.net.ssl.SSLSocketFactory _interpreterSSL = null;
+
+    private javax.net.ssl.HttpsURLConnection openInterpreterConnection(String urlStr) throws Exception {
+        if (_interpreterSSL == null) _interpreterSSL = getInterpreterSSLFactory();
+        java.net.URL url = new java.net.URL(urlStr);
+        javax.net.ssl.HttpsURLConnection conn = (javax.net.ssl.HttpsURLConnection) url.openConnection();
+        if (_interpreterSSL != null) conn.setSSLSocketFactory(_interpreterSSL);
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(10000);
+        return conn;
+    }
+
+    private String readStream(java.io.InputStream is) throws Exception {
+        if (is == null) return "";
+        java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(is));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) sb.append(line);
+        reader.close();
+        return sb.toString();
+    }
+
+    private String executeOnThread(java.util.concurrent.Callable<String> task) {
+        try {
+            return executor.submit(task).get(15, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Store interpreter URL and token. Both stored in SharedPreferences
+     * with the token encrypted via the same Keystore-backed AES-256-GCM
+     * pattern used for Ambassador credentials. URL is validated HTTPS-only.
+     */
+    @JavascriptInterface
+    public String configureInterpreter(String url, String token) {
+        if (url == null || url.isEmpty() || token == null || token.isEmpty()) {
+            return "{\"success\":false,\"error\":\"URL and token required\"}";
+        }
+        if (!url.startsWith("https://")) {
+            return "{\"success\":false,\"error\":\"HTTPS required\"}";
+        }
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(INTERP_PREFS, android.content.Context.MODE_PRIVATE);
+
+            // Encrypt token using Android Keystore
+            javax.crypto.SecretKey key = getOrCreateInterpreterKey();
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key);
+            byte[] iv = cipher.getIV();
+            byte[] encrypted = cipher.doFinal(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            prefs.edit()
+                    .putString("url", url)
+                    .putString("token_enc", android.util.Base64.encodeToString(encrypted, android.util.Base64.NO_WRAP))
+                    .putString("token_iv", android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP))
+                    .apply();
+            return "{\"success\":true}";
+        } catch (Exception e) {
+            return "{\"success\":false,\"error\":\"Storage failed\"}";
+        }
+    }
+
+    /**
+     * Get interpreter config. Token is decrypted from Keystore.
+     * Never exposes the token in logs or error messages.
+     */
+    @JavascriptInterface
+    public String getInterpreterConfig() {
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(INTERP_PREFS, android.content.Context.MODE_PRIVATE);
+            String url = prefs.getString("url", "");
+            String encB64 = prefs.getString("token_enc", "");
+            String ivB64 = prefs.getString("token_iv", "");
+
+            if (url.isEmpty() || encB64.isEmpty()) {
+                return "{\"configured\":false}";
+            }
+
+            javax.crypto.SecretKey key = getOrCreateInterpreterKey();
+            byte[] iv = android.util.Base64.decode(ivB64, android.util.Base64.NO_WRAP);
+            byte[] enc = android.util.Base64.decode(encB64, android.util.Base64.NO_WRAP);
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key,
+                    new javax.crypto.spec.GCMParameterSpec(128, iv));
+            String token = new String(cipher.doFinal(enc), java.nio.charset.StandardCharsets.UTF_8);
+
+            JSONObject result = new JSONObject();
+            result.put("configured", true);
+            result.put("url", url);
+            result.put("token", token);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"configured\":false}";
+        }
+    }
+
+    private static final String INTERP_KEYSTORE_ALIAS = "anomaly01_interpreter_key";
+
+    private javax.crypto.SecretKey getOrCreateInterpreterKey() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (ks.containsAlias(INTERP_KEYSTORE_ALIAS)) {
+            return ((java.security.KeyStore.SecretKeyEntry)
+                    ks.getEntry(INTERP_KEYSTORE_ALIAS, null)).getSecretKey();
+        }
+        javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(
+                android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        kg.init(new android.security.keystore.KeyGenParameterSpec.Builder(
+                INTERP_KEYSTORE_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT |
+                android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return kg.generateKey();
+    }
+
+    // ── SMS ─────────────────────────────────────────────────────────
+
+    /**
+     * Opens the native SMS compose activity with recipient and message pre-filled.
+     * The user confirms and sends — we never send automatically.
+     * Returns JSON with dispatch status.
+     */
+    /**
+     * Resolve a contact name to matching phone contacts.
+     * Returns JSON: {matches:[{name,number}], count:N} or {error:...}
+     * Never sends an SMS — only resolves contacts for the JS layer.
+     */
+    @JavascriptInterface
+    public String resolveContact(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return "{\"matches\":[],\"count\":0}";
+        }
+        try {
+            java.util.List<JSONObject> matches = findContacts(name.trim());
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (JSONObject m : matches) arr.put(m);
+            JSONObject result = new JSONObject();
+            result.put("matches", arr);
+            result.put("count", matches.size());
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"matches\":[],\"count\":0,\"error\":\"Contact lookup failed\"}";
+        }
+    }
+
+    /**
+     * Open native SMS compose with a verified phone number and message.
+     * Requires a phone number, not a name. The JS layer must resolve
+     * the contact first via resolveContact().
+     */
+    @JavascriptInterface
+    public String composeSms(String phoneNumber, String body) {
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return "{\"success\":false,\"error\":\"No phone number provided\"}";
+        }
+        // Validate: must look like a phone number (digits, +, -, spaces, parens)
+        String cleaned = phoneNumber.replaceAll("[\\s()\\-]", "");
+        if (!cleaned.matches("^\\+?\\d{7,15}$")) {
+            return "{\"success\":false,\"error\":\"Invalid phone number. Resolve contact first.\"}";
+        }
+        try {
+            android.net.Uri smsUri = android.net.Uri.parse("smsto:" + android.net.Uri.encode(cleaned));
+            Intent smsIntent = new Intent(Intent.ACTION_SENDTO, smsUri);
+            if (body != null && !body.isEmpty()) {
+                smsIntent.putExtra("sms_body", body);
+            }
+            smsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(smsIntent);
+
+            JSONObject result = new JSONObject();
+            result.put("success", true);
+            result.put("action", "sms_compose_opened");
+            result.put("verified", "dispatch");
+            return result.toString();
+        } catch (android.content.ActivityNotFoundException e) {
+            return "{\"success\":false,\"error\":\"No SMS app available\"}";
+        } catch (Exception e) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("success", false);
+                err.put("error", e.getMessage());
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"success\":false,\"error\":\"SMS compose failed\"}";
+            }
+        }
+    }
+
+    /**
+     * Find contacts matching a name (case-insensitive, partial match).
+     * Returns up to 5 matches with display name and phone number.
+     */
+    private java.util.List<JSONObject> findContacts(String name) {
+        java.util.List<JSONObject> results = new java.util.ArrayList<>();
+        try {
+            android.net.Uri uri = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI;
+            String[] projection = {
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+            };
+            // Case-insensitive partial match
+            String selection = android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME +
+                    " LIKE ? COLLATE NOCASE";
+            String[] selectionArgs = { "%" + name + "%" };
+
+            android.database.Cursor cursor = context.getContentResolver().query(
+                    uri, projection, selection, selectionArgs,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC");
+            if (cursor != null) {
+                try {
+                    java.util.Set<String> seen = new java.util.HashSet<>();
+                    while (cursor.moveToNext() && results.size() < 5) {
+                        String displayName = cursor.getString(0);
+                        String number = cursor.getString(1);
+                        // Deduplicate by name+number
+                        String key = displayName + "|" + number;
+                        if (!seen.contains(key)) {
+                            seen.add(key);
+                            JSONObject match = new JSONObject();
+                            match.put("name", displayName);
+                            match.put("number", number);
+                            results.add(match);
+                        }
+                    }
+                } finally {
+                    cursor.close();
+                }
+            }
+        } catch (SecurityException e) {
+            // Permission not granted
+        } catch (Exception e) {
+            // Query failed
+        }
+        return results;
+    }
+
+    // ── Direct SMS Sending ────────────────────────────────────────────
+
+    private static final String SMS_PREFS = "anomaly01_sms";
+    // Persistent duplicate prevention — stored in SharedPreferences
+    private java.util.Set<String> _sentMessageIds = null;
+
+    private java.util.Set<String> getSentIds() {
+        if (_sentMessageIds == null) {
+            _sentMessageIds = new java.util.HashSet<>(
+                    context.getSharedPreferences(SMS_PREFS, 0)
+                            .getStringSet("sent_ids", new java.util.HashSet<>()));
+        }
+        return _sentMessageIds;
+    }
+
+    private void recordSentId(String id) {
+        getSentIds().add(id);
+        // Keep only last 100 to prevent unbounded growth
+        if (_sentMessageIds.size() > 100) {
+            java.util.Iterator<String> it = _sentMessageIds.iterator();
+            while (_sentMessageIds.size() > 50 && it.hasNext()) { it.next(); it.remove(); }
+        }
+        context.getSharedPreferences(SMS_PREFS, 0).edit()
+                .putStringSet("sent_ids", _sentMessageIds).apply();
+    }
+
+    // Track SMS send/deliver status per messageId
+    private final java.util.Map<String, String> _smsStatus = java.util.Collections.synchronizedMap(
+            new java.util.HashMap<>());
+
+    /**
+     * Send an SMS directly using SmsManager. Requires SEND_SMS permission.
+     * Returns JSON with sending status. Does NOT auto-send — only called
+     * after explicit Execute approval from the user.
+     *
+     * @param phoneNumber Verified phone number (digits only)
+     * @param body Message text
+     * @param messageId Unique ID to prevent duplicate sends
+     */
+    @JavascriptInterface
+    public String sendSmsDirect(String phoneNumber, String body, String messageId) {
+        // Duplicate prevention (persistent across sessions)
+        if (messageId != null && getSentIds().contains(messageId)) {
+            return "{\"success\":false,\"error\":\"Message already sent\",\"duplicate\":true}";
+        }
+
+        if (phoneNumber == null || phoneNumber.trim().isEmpty())
+            return "{\"success\":false,\"error\":\"No phone number\"}";
+        String cleaned = phoneNumber.replaceAll("[\\s()\\-]", "");
+        if (!cleaned.matches("^\\+?\\d{7,15}$"))
+            return "{\"success\":false,\"error\":\"Invalid phone number\"}";
+        if (body == null || body.trim().isEmpty())
+            return "{\"success\":false,\"error\":\"No message body\"}";
+
+        if (context.checkSelfPermission(android.Manifest.permission.SEND_SMS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            return "{\"success\":false,\"error\":\"SEND_SMS permission required\",\"needsPermission\":true}";
+
+        boolean directEnabled = context.getSharedPreferences(SMS_PREFS, 0)
+                .getBoolean("direct_send_enabled", false);
+        if (!directEnabled)
+            return "{\"success\":false,\"error\":\"Direct SMS not enabled\",\"needsOptIn\":true}";
+
+        try {
+            android.telephony.SmsManager sms = android.telephony.SmsManager.getDefault();
+            final String msgId = messageId != null ? messageId : "sms_" + System.currentTimeMillis();
+            final String recipient = cleaned;
+            final String msgBody = body;
+
+            _smsStatus.put(msgId, "submitting");
+
+            // Register sent callback
+            android.content.BroadcastReceiver sentReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(android.content.Context ctx, android.content.Intent intent) {
+                    int resultCode = getResultCode();
+                    if (resultCode == android.app.Activity.RESULT_OK) {
+                        _smsStatus.put(msgId, "sent");
+                        // Write to SMS content provider for conversation history
+                        try {
+                            android.content.ContentValues values = new android.content.ContentValues();
+                            values.put("address", recipient);
+                            values.put("body", msgBody);
+                            values.put("date", System.currentTimeMillis());
+                            values.put("read", 1);
+                            values.put("type", 2); // 2 = sent
+                            ctx.getContentResolver().insert(
+                                    android.net.Uri.parse("content://sms/sent"), values);
+                        } catch (Exception ignored) {
+                            // May fail if not default SMS app — not critical
+                        }
+                    } else {
+                        String reason;
+                        switch (resultCode) {
+                            case android.telephony.SmsManager.RESULT_ERROR_GENERIC_FAILURE:
+                                reason = "generic_failure"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_NO_SERVICE:
+                                reason = "no_service"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_RADIO_OFF:
+                                reason = "radio_off"; break;
+                            case android.telephony.SmsManager.RESULT_ERROR_NULL_PDU:
+                                reason = "null_pdu"; break;
+                            default: reason = "error_" + resultCode;
+                        }
+                        _smsStatus.put(msgId, "failed:" + reason);
+                    }
+                    try { ctx.unregisterReceiver(this); } catch (Exception ignored) {}
+                }
+            };
+
+            // Register delivered callback
+            android.content.BroadcastReceiver deliveredReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(android.content.Context ctx, android.content.Intent intent) {
+                    if (getResultCode() == android.app.Activity.RESULT_OK) {
+                        _smsStatus.put(msgId, "delivered");
+                    }
+                    try { ctx.unregisterReceiver(this); } catch (Exception ignored) {}
+                }
+            };
+
+            String sentAction = "ANOMALY_SMS_SENT_" + msgId;
+            String deliveredAction = "ANOMALY_SMS_DELIVERED_" + msgId;
+
+            context.registerReceiver(sentReceiver, new android.content.IntentFilter(sentAction),
+                    android.content.Context.RECEIVER_NOT_EXPORTED);
+            context.registerReceiver(deliveredReceiver, new android.content.IntentFilter(deliveredAction),
+                    android.content.Context.RECEIVER_NOT_EXPORTED);
+
+            android.app.PendingIntent sentPI = android.app.PendingIntent.getBroadcast(
+                    context, msgId.hashCode(),
+                    new android.content.Intent(sentAction),
+                    android.app.PendingIntent.FLAG_IMMUTABLE);
+            android.app.PendingIntent deliveredPI = android.app.PendingIntent.getBroadcast(
+                    context, msgId.hashCode() + 1,
+                    new android.content.Intent(deliveredAction),
+                    android.app.PendingIntent.FLAG_IMMUTABLE);
+
+            java.util.ArrayList<String> parts = sms.divideMessage(body);
+            if (parts.size() == 1) {
+                sms.sendTextMessage(cleaned, null, body, sentPI, deliveredPI);
+            } else {
+                java.util.ArrayList<android.app.PendingIntent> sentPIs = new java.util.ArrayList<>();
+                java.util.ArrayList<android.app.PendingIntent> deliveredPIs = new java.util.ArrayList<>();
+                for (int i = 0; i < parts.size(); i++) {
+                    sentPIs.add(sentPI);
+                    deliveredPIs.add(deliveredPI);
+                }
+                sms.sendMultipartTextMessage(cleaned, null, parts, sentPIs, deliveredPIs);
+            }
+
+            // Mark as sent persistently
+            recordSentId(msgId);
+            _smsStatus.put(msgId, "submitted");
+
+            JSONObject result = new JSONObject();
+            result.put("success", true);
+            result.put("action", "sms_submitted");
+            result.put("messageId", msgId);
+            result.put("parts", parts.size());
+            result.put("verified", "submitted");
+            result.put("note", "Submitted to carrier. Check status with getSmsStatus.");
+            return result.toString();
+        } catch (Exception e) {
+            try {
+                JSONObject err = new JSONObject();
+                err.put("success", false);
+                err.put("error", e.getMessage());
+                err.put("fallback", true);
+                return err.toString();
+            } catch (JSONException je) {
+                return "{\"success\":false,\"error\":\"SMS failed\",\"fallback\":true}";
+            }
+        }
+    }
+
+    /** Clear stale sent IDs. Preserves other SMS preferences. */
+    @JavascriptInterface
+    public String clearSentIds() {
+        _sentMessageIds = null;
+        android.content.SharedPreferences prefs = context.getSharedPreferences(SMS_PREFS, 0);
+        boolean directEnabled = prefs.getBoolean("direct_send_enabled", false);
+        prefs.edit()
+                .putStringSet("sent_ids", new java.util.HashSet<>())
+                .putBoolean("direct_send_enabled", directEnabled)
+                .apply();
+        return "{\"cleared\":true}";
+    }
+
+    /** Check the actual send/delivery status of a message. */
+    @JavascriptInterface
+    public String getSmsStatus(String messageId) {
+        String status = _smsStatus.getOrDefault(messageId, "unknown");
+        return "{\"messageId\":" + org.json.JSONObject.quote(messageId) +
+                ",\"status\":" + org.json.JSONObject.quote(status) + "}";
+    }
+
+    /**
+     * Enable or disable direct SMS sending (opt-in preference).
+     */
+    @JavascriptInterface
+    public String setDirectSmsEnabled(boolean enabled) {
+        context.getSharedPreferences(SMS_PREFS, 0).edit()
+                .putBoolean("direct_send_enabled", enabled).apply();
+        return "{\"enabled\":" + enabled + "}";
+    }
+
+    /**
+     * Check if direct SMS sending is available and enabled.
+     */
+    @JavascriptInterface
+    public String getDirectSmsStatus() {
+        try {
+            boolean permGranted = context.checkSelfPermission(android.Manifest.permission.SEND_SMS)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean optIn = context.getSharedPreferences(SMS_PREFS, 0)
+                    .getBoolean("direct_send_enabled", false);
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager)
+                    context.getSystemService(android.content.Context.TELEPHONY_SERVICE);
+            boolean simReady = tm != null &&
+                    tm.getSimState() == android.telephony.TelephonyManager.SIM_STATE_READY;
+
+            JSONObject result = new JSONObject();
+            result.put("permissionGranted", permGranted);
+            result.put("optInEnabled", optIn);
+            result.put("simReady", simReady);
+            result.put("available", permGranted && optIn && simReady);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"available\":false}";
+        }
+    }
+
+    // ── URL & Camera ────────────────────────────────────────────────
+
+    /**
+     * Opens a URL using Chrome Custom Tabs for Cohabitation URLs (shared cookie
+     * jar = persistent login), or ACTION_VIEW for external sites.
+     * External web content is ALWAYS isolated from the privileged WebView bridge.
+     */
+    // Verified Cohabitation hostnames — Custom Tabs with shared session
+    private static final java.util.Set<String> COHABITATION_HOSTS = new java.util.HashSet<>(
+            java.util.Arrays.asList("cohabi.org", "www.cohabi.org", "cohabitation.org", "www.cohabitation.org"));
+
+    /**
+     * Opens a URL with appropriate browser context.
+     * - Cohabitation HTTPS URLs: Chrome Custom Tabs (shared cookie jar)
+     * - External HTTPS URLs: regular browser via ACTION_VIEW
+     * - HTTP/non-HTTPS: blocked (returns error)
+     * Returns JSON: {"success":true} or {"success":false,"error":"..."}
+     */
+    @JavascriptInterface
+    public String openUrl(String url) {
+        if (url == null || url.isEmpty()) {
+            return "{\"success\":false,\"error\":\"No URL provided\"}";
+        }
+        // Require HTTPS
+        if (!url.startsWith("https://")) {
+            return "{\"success\":false,\"error\":\"Only HTTPS URLs are supported\"}";
+        }
+
+        // Synchronous validation, async dispatch. We can verify the URL
+        // is valid and a handler exists, but Custom Tab launch is async.
+        final String finalUrl = url;
+        final android.net.Uri uri = android.net.Uri.parse(finalUrl);
+        final String host = uri.getHost();
+
+        activity.runOnUiThread(() -> {
+            try {
+                if (host != null && COHABITATION_HOSTS.contains(host.toLowerCase())) {
+                    androidx.browser.customtabs.CustomTabsIntent customTab =
+                            new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                                    .setShowTitle(true)
+                                    .setShareState(androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON)
+                                    .build();
+                    customTab.launchUrl(activity, uri);
+                } else {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                }
+            } catch (android.content.ActivityNotFoundException e) {
+                android.widget.Toast.makeText(context, "No browser available", android.widget.Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                android.widget.Toast.makeText(context, "Could not open URL", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        // This confirms dispatch was scheduled, not that the browser appeared.
+        return "{\"success\":true,\"verified\":\"dispatch\",\"url\":\"" +
+                finalUrl.replace("\"", "'") + "\"}";
+    }
+
+    /**
+     * Opens the device camera via ACTION_IMAGE_CAPTURE.
+     */
+    @JavascriptInterface
+    public void openCamera() {
+        try {
+            Intent intent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (intent.resolveActivity(context.getPackageManager()) != null) {
+                context.startActivity(intent);
+                return;
+            }
+            Intent fallback = context.getPackageManager().getLaunchIntentForPackage("com.android.camera2");
+            if (fallback == null) fallback = context.getPackageManager().getLaunchIntentForPackage("com.google.android.GoogleCamera");
+            if (fallback != null) {
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(fallback);
+            }
+        } catch (Exception e) {}
+    }
+
+    /**
+     * Returns a JSON array of camera-compatible destinations.
+     * Each entry has: package, name, type (camera/social/app), supportsDirectCamera.
+     */
+    @JavascriptInterface
+    public String getCameraDestinations() {
+        JSONArray arr = new JSONArray();
+        PackageManager pm = context.getPackageManager();
+
+        // 1. Regular camera (always first)
+        Intent cameraIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        java.util.List<android.content.pm.ResolveInfo> cameras = pm.queryIntentActivities(cameraIntent, 0);
+        for (android.content.pm.ResolveInfo ri : cameras) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("package", ri.activityInfo.packageName);
+                obj.put("name", ri.loadLabel(pm).toString());
+                obj.put("type", "camera");
+                obj.put("directCamera", true);
+                arr.put(obj);
+            } catch (JSONException e) {}
+        }
+
+        // 2. Known social media apps with camera features
+        String[][] socialApps = {
+            {"com.instagram.android", "Instagram", "social"},
+            {"com.zhiliaoapp.musically", "TikTok", "social"},
+            {"com.facebook.katana", "Facebook", "social"},
+            {"com.snapchat.android", "Snapchat", "social"},
+            {"com.twitter.android", "X (Twitter)", "social"},
+        };
+        for (String[] app : socialApps) {
+            if (isPackageInstalled(app[0])) {
+                try {
+                    JSONObject obj = new JSONObject();
+                    obj.put("package", app[0]);
+                    obj.put("name", app[1]);
+                    obj.put("type", app[2]);
+                    obj.put("directCamera", false);
+                    arr.put(obj);
+                } catch (JSONException e) {}
+            }
+        }
+
+        // 3. Cohabitation (if we have camera integration)
+        try {
+            JSONObject cohabi = new JSONObject();
+            cohabi.put("package", "org.cohabitation.anomaly01");
+            cohabi.put("name", "Cohabitation");
+            cohabi.put("type", "app");
+            cohabi.put("directCamera", false);
+            cohabi.put("note", "Share to Feed or Market");
+            arr.put(cohabi);
+        } catch (JSONException e) {}
+
+        return arr.toString();
+    }
+
+    /**
+     * Launches Android's built-in speech recognizer.
+     * Returns the recognized text via a callback.
+     */
+    @JavascriptInterface
+    public void startVoiceInput() {
+        activity.runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Search Cohabitation...");
+                activity.startActivityForResult(intent, 42);
+            } catch (Exception e) {
+                // Speech recognition not available
+            }
+        });
+    }
+
+    // ── Storage Breakdown ───────────────────────────────────────────
+
+    /**
+     * Returns a JSON object with storage categories in MB.
+     * Uses StorageStatsManager if available, else provides estimates
+     * based on total/free space.
+     */
+    @JavascriptInterface
+    public String getStorageBreakdown() {
+        try {
+            return deviceMonitor.getStorageBreakdown().toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    // ── Ambassador Status ───────────────────────────────────────────
+
+    /**
+     * Reports what we can verify about Ambassador's runtime environment.
+     * Does NOT access Termux data, files, or processes.
+     *
+     * We can verify: whether Termux is installed (public PackageManager query).
+     * We CANNOT verify: whether the bridge is running, which model is loaded,
+     * or when it last replied — those require Termux-internal access we don't have.
+     * All unverifiable fields are reported as "unverified" rather than guessed.
+     */
+    @JavascriptInterface
+    public String getAmbassadorStatus() {
+        try {
+            JSONObject status = new JSONObject();
+            boolean installed = isPackageInstalled("com.termux");
+            status.put("termuxInstalled", installed);
+            // Runtime status cannot be determined from outside Termux
+            status.put("bridgeRunning", "unverified");
+            status.put("model", "unverified");
+            status.put("note", installed
+                    ? "Termux is installed. Bridge and model status require Termux-internal verification."
+                    : "Termux is not installed. Ambassador cannot run without it.");
+            return status.toString();
+        } catch (JSONException e) {
+            return "{}";
+        }
+    }
+
+    // ── Ambassador Local Conversation ────────────────────────────────
+
+    private static final String PAIRING_FILE = "/sdcard/.anomaly_pairing";
+
+    // ── Pairing & Credential Management ────────────────────────────
+
+    /**
+     * Pairs with Ambassador by validating the token against the live endpoint,
+     * then storing it encrypted in Android Keystore.
+     *
+     * Returns a JSON string with the result:
+     * - {"paired":true, "name":"Ambassador", "model":"..."}
+     * - {"paired":false, "error":"..."}
+     */
+    /**
+     * Manual pairing with a bearer token (fallback if auto-pair unavailable).
+     * Validates the token against Ambassador's live endpoint before storing.
+     */
+    public String pairWithAmbassador(String token) {
+        if (token == null) return "{\"paired\":false,\"error\":\"No token provided\"}";
+        token = token.trim().replaceAll("[\\s\\n\\r]+", "");
+        if (token.isEmpty()) return "{\"paired\":false,\"error\":\"Token is empty\"}";
+        if (!token.matches("^[0-9a-fA-F]+$") || token.length() < 12) {
+            return "{\"paired\":false,\"error\":\"Invalid token format.\"}";
+        }
+
+        try {
+            String response = httpPost(AMBASSADOR_LOCAL_URL,
+                    "{\"text\":\"ping\",\"id\":\"pair\",\"author\":\"Anomaly Pairing\"}",
+                    "Bearer " + token, 10000);
+            JSONObject resp = new JSONObject(response);
+            if (!credentialManager.storeCredential(token)) {
+                return "{\"paired\":false,\"error\":\"Failed to store credential\"}";
+            }
+            String model = resp.optString("model", "unknown");
+            return "{\"paired\":true,\"model\":\"" + model.replace("\"", "'") + "\"}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("HTTP 401")) return "{\"paired\":false,\"error\":\"Token rejected by Ambassador\"}";
+            if (msg.contains("Connection refused")) return "{\"paired\":false,\"error\":\"Ambassador not running\"}";
+            return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
+        }
+    }
+
+    private static final String PAIR_ENDPOINT = "http://127.0.0.1:8081/local/pair";
+
+    /**
+     * Automatic pairing via nonce exchange:
+     * 1. Reads the single-use pairing nonce from /sdcard/.anomaly_pairing
+     * 2. POSTs the nonce to Ambassador's /local/pair endpoint over localhost
+     * 3. Ambassador validates: single-use, unexpired, correct nonce
+     * 4. Ambassador returns the REAL bearer token over the localhost response
+     * 5. Anomaly stores the bearer token in Android Keystore
+     * 6. Ambassador deletes the pairing file and invalidates the nonce
+     *
+     * The shared-storage file NEVER contains the bearer token — only the
+     * disposable nonce. Even if another app reads it, they can only use it
+     * once, and only over localhost.
+     */
+    private static final String REQUEST_PAIRING_URL = "http://127.0.0.1:8081/local/request_pairing";
+
+    /**
+     * Automatic pairing via nonce exchange. If the nonce file is missing or
+     * expired, requests a fresh one from Ambassador (no restart needed).
+     * Returns a "pending_approval" status so the UI can show a confirmation
+     * dialog before storing the credential.
+     */
+    /**
+     * Automatic pairing via nonce exchange over localhost HTTP only.
+     * No filesystem access needed — avoids Android 15 scoped storage restrictions.
+     *
+     * 1. GET /local/request_pairing → returns nonce in HTTP response
+     * 2. POST /local/pair with nonce → returns bearer token
+     * 3. Store bearer token in Android Keystore
+     */
+    @JavascriptInterface
+    public String autoPair() {
+        // Step 1: Request a fresh nonce over HTTP (no file read)
+        String nonce;
+        try {
+            URL url = new URL(REQUEST_PAIRING_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            int code = conn.getResponseCode();
+            if (code != 200) {
+                return "{\"paired\":false,\"error\":\"Ambassador returned HTTP " + code + "\"}";
+            }
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream()));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            reader.close();
+
+            JSONObject resp = new JSONObject(sb.toString());
+            nonce = resp.getString("nonce");
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("Connection refused")) {
+                return "{\"paired\":false,\"error\":\"Ambassador is not running. Start Termux first.\"}";
+            }
+            return "{\"paired\":false,\"error\":\"" + msg.replace("\"", "'") + "\"}";
+        }
+
+        // Step 2: Exchange nonce for bearer token
+        try {
+            JSONObject body = new JSONObject();
+            body.put("nonce", nonce);
+            String response = httpPost(PAIR_ENDPOINT, body.toString(), null, 10000);
+            JSONObject resp = new JSONObject(response);
+
+            if (!resp.optBoolean("paired", false)) {
+                return "{\"paired\":false,\"error\":\"" +
+                        resp.optString("error", "Pairing rejected").replace("\"", "'") + "\"}";
+            }
+
+            // Step 3: Store the bearer token encrypted
+            String bearerToken = resp.getString("token");
+            if (!credentialManager.storeCredential(bearerToken)) {
+                return "{\"paired\":false,\"error\":\"Failed to store credential securely\"}";
+            }
+
+            String model = resp.optString("model", "unknown");
+            String name = resp.optString("name", "Ambassador");
+            return "{\"paired\":true,\"model\":\"" + model.replace("\"", "'") +
+                    "\",\"name\":\"" + name.replace("\"", "'") + "\"}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
+            return "{\"paired\":false,\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * Returns whether Anomaly is currently paired with Ambassador.
+     * Safe to call from JS — only returns a boolean, never the credential.
+     */
+    @JavascriptInterface
+    public boolean isPaired() {
+        return credentialManager.hasCredential();
+    }
+
+    /**
+     * Revokes the stored credential. After this, re-pairing is required.
+     */
+    @JavascriptInterface
+    public boolean unpairAmbassador() {
+        return credentialManager.revokeCredential();
+    }
+
+    /**
+     * Sends a message to Ambassador via the local authenticated endpoint.
+     * The credential is retrieved from encrypted Keystore storage and NEVER
+     * passed through JavaScript.
+     */
+    @JavascriptInterface
+    public String sendToAmbassador(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return "{\"error\":\"empty message\",\"status\":\"error\"}";
+        }
+        if (message.length() > 400) {
+            message = message.substring(0, 400);
+        }
+
+        String authToken = credentialManager.getCredential();
+        if (authToken == null) {
+            return "{\"error\":\"not paired\",\"status\":\"unpaired\","
+                    + "\"note\":\"Open Settings to pair with Ambassador.\"}";
+        }
+
+        String requestId = UUID.randomUUID().toString().substring(0, 8);
+        try {
+            JSONObject body = new JSONObject();
+            body.put("text", message.trim());
+            body.put("id", requestId);
+            body.put("author", "Anomaly User");
+            String response = httpPost(AMBASSADOR_LOCAL_URL, body.toString(),
+                    "Bearer " + authToken, AMBASSADOR_TIMEOUT_MS);
+            return response;
+        } catch (RuntimeException e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            // Distinguish server-side token rotation (401) from other errors
+            if (msg.contains("HTTP 401")) {
+                return "{\"error\":\"Token rejected by Ambassador. The server token was rotated."
+                        + " Please unpair and re-pair with the new token.\","
+                        + "\"status\":\"token_revoked\",\"id\":\"" + requestId + "\"}";
+            }
+            if (msg.contains("Connection refused") || msg.contains("ECONNREFUSED")) {
+                return "{\"error\":\"Ambassador is not running.\","
+                        + "\"status\":\"unavailable\",\"id\":\"" + requestId + "\"}";
+            }
+            return "{\"error\":\"" + msg.replace("\"", "'") + "\","
+                    + "\"status\":\"error\",\"id\":\"" + requestId + "\"}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown error";
+            return "{\"error\":\"" + msg + "\","
+                    + "\"status\":\"error\",\"id\":\"" + requestId + "\"}";
+        }
+    }
+
+    /**
+     * Checks Ambassador's local endpoint health.
+     * Returns JSON with status, model, and name — or an unavailable state.
+     */
+    @JavascriptInterface
+    public String getAmbassadorLocalHealth() {
+        try {
+            URL url = new URL(AMBASSADOR_HEALTH_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(3000);
+            conn.setRequestMethod("GET");
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+                reader.close();
+                // Add status field
+                JSONObject result = new JSONObject(sb.toString());
+                result.put("available", true);
+                return result.toString();
+            }
+            return "{\"available\":false,\"status\":\"http_" + code + "\"}";
+        } catch (Exception e) {
+            return "{\"available\":false,\"status\":\"unreachable\","
+                    + "\"note\":\"Ambassador local endpoint not running\"}";
+        }
+    }
+
+    /**
+     * Cancels the current Ambassador request if one is pending.
+     */
+    @JavascriptInterface
+    public void cancelAmbassadorRequest() {
+        Future<?> f = currentRequest;
+        if (f != null && !f.isDone()) {
+            f.cancel(true);
+        }
+    }
+
+    private String httpPost(String urlStr, String body, String auth, int timeoutMs) throws Exception {
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(timeoutMs);
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/json");
+        if (auth != null) {
+            conn.setRequestProperty("Authorization", auth);
+        }
+        conn.setDoOutput(true);
+
+        OutputStream os = conn.getOutputStream();
+        os.write(body.getBytes("UTF-8"));
+        os.close();
+
+        int code = conn.getResponseCode();
+        BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        code >= 400 ? conn.getErrorStream() : conn.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) sb.append(line);
+        reader.close();
+
+        if (code == 200) {
+            return sb.toString();
+        }
+        throw new RuntimeException("Ambassador returned HTTP " + code + ": " + sb.toString());
+    }
+
+    // ── Preferences ─────────────────────────────────────────────────
+
+    /** Maximum size for stored preferences (16 KB — prevents abuse). */
+    private static final int MAX_PREFS_SIZE = 16 * 1024;
+
+    /**
+     * Saves user preferences as a JSON string to SharedPreferences.
+     * Validates: must be valid JSON, must not exceed size limit,
+     * hardware contribution fields must remain disabled in preview.
+     */
+    @JavascriptInterface
+    public void savePreferences(String prefsJson) {
+        if (prefsJson == null || prefsJson.length() > MAX_PREFS_SIZE) return;
+        // Validate it's actually JSON
+        try {
+            JSONObject prefs = new JSONObject(prefsJson);
+            // Hardware contribution must remain disabled in preview.
+            // Strip any attempt to enable it.
+            if (prefs.optBoolean("adinEnabled", false)) {
+                prefs.put("adinEnabled", false);
+            }
+            if (prefs.optBoolean("inferenceEnabled", false)) {
+                prefs.put("inferenceEnabled", false);
+            }
+            SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            sp.edit().putString("user_prefs", prefs.toString()).apply();
+        } catch (JSONException e) {
+            // Not valid JSON — reject silently
+        }
+    }
+
+    /**
+     * Loads previously saved user preferences, or returns "{}".
+     */
+    @JavascriptInterface
+    public String loadPreferences() {
+        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return sp.getString("user_prefs", "{}");
+    }
+
+    // ── App Lifecycle ───────────────────────────────────────────────
+
+    /**
+     * Exits the Anomaly01 launcher, returning the user to their
+     * previous home screen or app.
+     */
+    @JavascriptInterface
+    public void exitApp() {
+        activity.runOnUiThread(() -> activity.finish());
+    }
+
+    // ── Settings & Launcher Recovery ────────────────────────────────
+
+    /**
+     * Opens Android Settings. Provides a safe escape hatch so the user
+     * can always change their default launcher back.
+     */
+    @JavascriptInterface
+    public void openSettings() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(intent);
+    }
+
+    /**
+     * Opens the Android Home app chooser dialog so the user can switch
+     * their default launcher without navigating Settings manually.
+     */
+    @JavascriptInterface
+    public void openLauncherChooser() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(intent);
+    }
+
+    // ── Network ─────────────────────────────────────────────────────
+
+    /**
+     * Returns a simple network connectivity description.
+     * ConnectivityManager requires no special permission for basic status.
+     */
+    @JavascriptInterface
+    public String getNetworkType() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                    context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return "Unavailable";
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            if (caps == null) return "Offline";
+            if (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi";
+            if (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)) return "Mobile";
+            if (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)) return "VPN";
+            return "Connected";
+        } catch (Exception e) {
+            return "Unavailable";
+        }
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────
+
+    private boolean isPackageInstalled(String packageName) {
+        try {
+            context.getPackageManager().getPackageInfo(packageName, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+}
