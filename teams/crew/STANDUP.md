@@ -139,3 +139,9 @@ _Session log: teams/crew/sessions/2026-12-19-deepseek-t_ad081a24b1.jsonl · ~447
 **Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
 **Said:** I have removed the manual numbering from the `agentSteps` in `commons/lib/listing-kinds/digital.mjs`, as the form rendering engine handles numbering. I also added a test in `commons/test/listing-kind-digital.mjs` to ensure that no agent step starts with a digit followed by a dot or bracket, and verified that all tests pass.
 _Session log: teams/crew/sessions/2026-12-19-gemini-t_a6f465ec71.jsonl · ~319289 tokens · $0.0226 · OpenCode, 10 model steps_
+## 2026-12-19T20:13:16.709Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_5754bc8853 · Software store vs itch.io/Gumroad: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/software-vs-itch.md`
+**Said:** Wrote `teams/crew/outputs/software-vs-itch.md` with a nine-step itch.io/Gumroad table mapped to our software listing flow, marking each row "we have", "we lack" or "we do differently" with the file and function. The three verified "we have" rows point at `listingForm()`/`listingPage()`/`softwarePage()` in `marketpage.mjs`, `LICENSES` in `market.mjs`, and `checkFields()`/`checkImages` handling in `market.mjs`. It ends with three smallest-first proposals (system requirements, version/changelog, per-platform links), each sized and marked Tier 2, plus a note that hosted builds need `commons/server
+_Session log: teams/crew/sessions/2026-12-19-deepseek-t_5754bc8853.jsonl · ~281919 tokens · $0.0070 · OpenCode, 10 model steps_
