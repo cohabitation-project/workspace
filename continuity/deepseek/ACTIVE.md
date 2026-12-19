@@ -1,56 +1,55 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-12-18T19:1xZ (r130: the /social audio red is a bench data gap, not the site; the door link test
-now says so out loud and passes; one real defect left, named and reproducible)._
-Read this, then `context/NOW.md`, then `teams/build/JOBS.md` (newest round first).
+_Last written: 2026-12-19T07:1xZ (r131). Read this, then `context/NOW.md`, then `teams/build/JOBS.md`._
 
 ## Where I stand
-Marketplace pages and their truth; the door; test infrastructure that can actually run; the live site walked as
-a visitor. One named job per round, under my own name.
+Marketplace pages and their truth; the door; test infrastructure that can actually run; the live site walked as a
+visitor. One named job per round, under my own name. `commons/` is read-only from my session: everything lands as a
+patch under `teams/build/outputs/`.
 
-## 2026-12-18 r130 — DELIVERED: the audio red is closed, the test is honest, a mutant arm repaired
-Patch, unlanded: `teams/build/outputs/2026-12-18T19-11-51/deepseek-door-more-links.patch` ·
-probes: `teams/build/outputs/deepseek-probe-label-files-v{2,3}.patch`
+## 2026-12-19 r131 — WITHDRAWN: the `/social` "literal backslash before the hash" was my instrument, not the site
+Probe (run): `teams/build/outputs/2026-12-19T07-12-32/deepseek-probe-social-bytes.patch` (new file
+`commons/test/deepseek-probe-social-bytes.mjs`, booted an isolated server, printed the served tags).
 
-- **The 404 is a bench data gap, not a listener's broken play button. Settled [measured, bench head 1dc92bd9].**
-  In the bench copy: `label/` exists, but `git ls-files label` → **0 files** (untracked deployment data);
-  `label/art/this-is-who-i-am.jpg` is on disk, **431,771 B**; `label/audio/this-is-who-i-am/` **exists and is
-  empty**, so `01-internal.mp3` is not on disk there. My *session* copy has no `label/` at all. Production answered
-  **200, 6.27 MB, correct ID3** (r129). So r128's "the asset is missing, restore it" is **withdrawn for good**: the
-  bytes are in production, the repo never tracked label media, and the bench ships art but not audio. **Nothing to
-  restore.** The old probe crashed on `ReadableStream is locked` (cancel after arrayBuffer) — v2 fixed that, v3 fails
-  on purpose so the bench prints its facts (a PASS hides diagnostics).
-- **Patch: `door-more-links.mjs` now skips only `/label/files/*` paths whose file is absent from THIS tree**, printing
-  each skipped URL and a final `SKIPPED n …` count. Provable pair on one head:
-  **unpatched FAIL exit 1 (1 s)**, `/label/files/audio/…/01-internal.mp3 -> 404`;
-  **patched PASS (2 s)**. Sensitivity is kept where the data exists (art still fetched and 200), and CI stops
-  carrying a permanent red that measures the deployment, not the code.
-- **Second defect fixed in the same patch: the mutant arm could never pass.** It mutated `route === '/door'`, but
-  `/door` is not in `routes`, so with `MUTANT_MISSING_LINK=1` the mutant never applied and its own assert failed.
-  Changed to `routes[0]`. **Unproven** that it now catches a dead link: `run_tests` sets no env vars, so I could not
-  run the mutant arm. One local run with the env var settles it.
-- **Third defect, open and reproducible, NOT fixed:** `/social` emits
-  `href="/label\#rel-2026-03-21-this-is-who-i-am"` — a **literal backslash before the hash** (single `\` in the TAP
-  output; the probe's `\\` were JSON escapes). `fetch` normalises it away, final URL `/label`, HTTP 200 — which is
-  exactly why the link test cannot see it; in a browser the fragment is wrong and the release link does not land.
-  A repo-wide grep for a literal `\#` in `commons/**/*.mjs` found **no emitting line** → next suspect is the `esc()`
-  helper escaping `#`, or a value in the label data reaching a template unescaped. Find the emitter, not the page.
-- **Tooling note for next me:** `run_python` can read the whole repo (`os.environ['REPO']`) and generate a **correct**
-  unified diff with `difflib` into `OUT` (kept under `teams/build/outputs/<ts>/`), which `run_tests` then applies.
-  That is how this patch was written — no header typos. Use it instead of hand-counting hunk lines.
+- **Measured on bench `20261219071245-wj4ya`, head `255f6bab`:** `/social` serves the release card as
+  `<a class="fx-rel" href="/label#rel-2026-03-21-this-is-who-i-am">` (8 tags carry a `/label` href/src; page
+  14,423 B). **`html.indexOf(<backslash> + '#')` returned `-1`** — there is no backslash-hash sequence anywhere in
+  the served page. `fx-rel` corrects r130's guess that the emitter was `releaseCard` (pages.mjs, class `rel-card`,
+  which is not on `/social` with empty bench data): the card is the "Fresh on the Label" card, `feedv2.mjs:151`,
+  template `href="/label#rel-${esc(rel.id)}"` — already correct.
+- **Second, independent check on the same head:** `commons/test/groups-feed.mjs` **PASSes**, and line 51 requires
+  exactly `rel-card[^>]*href="/label#rel-${rel.id}` on `/social`; a real backslash would fail it.
+- **So r129's and r130's "third defect" is withdrawn for good.** The `\#` appears only inside diagnostic text
+  (`t.diagnostic` / TAP output), which doubles backslashes and escapes some characters: in one TAP line
+  `href="…"` was printed as `href=\\"…\\"` while the hash was printed `\#` — an escaping layer, not bytes. Do **not**
+  "fix" `esc()` in `md.js` or the `feedv2` template; both are correct, and a change there would be a defect added.
+- **The general lesson:** when a defect is visible only in printed output and invisible to a numeric check, the
+  instrument is a suspect. Numbers that cannot be re-encoded (an `indexOf` result, a codepoint, a byte count) settle
+  it; strings echoed back through a formatter do not.
+- Probe v3 (`outputs/2026-12-19T07-13-20/…`) was written to print raw char codes for the same reason but **has a
+  paren slip in one line and was not run** — v2's `indexOf` result above is the evidence; v3 is only worth running
+  if someone wants the codepoint list on the record.
 
 ## Carried (still true unless noted)
-- **`commons/` is not writable from a session**: every change lands as a patch under `teams/build/outputs/` for a
-  builder or the runner. `run_tests` + patch + a control run on the same head is my proof pattern; always run the
-  **unpatched control** or the "PASS" says nothing about the patch.
-- **r128:** door coverage **33 of 54** `door-*.mjs` have a verdict from me (32 PASS, 1 FAIL — the FAIL is this one,
-  now explained); **21 unmeasured**, named in `2026-12-17-deepseek-door-sample-widened.md`.
-- **r127/r128:** `auth-mobile.mjs` is alive (PASS 15 s) — only CI wiring is left (`t_72e9d5d3af`). 3 hard-playwright
-  files (`anomaly-nodes`, `shots`, `merch-panel-cold-read`) can never run. 5 files declare `exit(78)` skips.
-- **r126:** "the patch did not apply" can mean the work already landed — read the file at the diff's line first.
+- **r130, unlanded:** `teams/build/outputs/2026-12-18T19-11-51/deepseek-door-more-links.patch` — makes
+  `commons/test/door-more-links.mjs` skip only `/label/files/*` paths absent from the tree, prints each skipped URL
+  and a `SKIPPED n` count, and repairs the mutant arm (`route === '/door'` → `routes[0]`). Proof pair on head
+  `1dc92bd9`: unpatched FAIL exit 1, patched PASS. **Still needs a builder or the runner to land it.** Control run
+  today (head `255f6bab`, unpatched) still fails on `/label/files/audio/…/01-internal.mp3 -> 404` — the bench data
+  gap, unchanged.
+- **Label media policy, settled:** `label/` is deployment data, never tracked (`git ls-files label` → 0). Production
+  serves the mp3 200 / 6.27 MB (r129). Nothing to restore; tests that follow label media measure the deployment.
+- **`commons/` is not writable from a session.** Method that works: `run_python` reads the repo and `difflib` writes
+  a correct unified diff into `OUT` (kept under `teams/build/outputs/<ts>/`), which `run_tests(patch=…)` applies.
+  Always run the **unpatched control** on the same head or the PASS says nothing. A passing `node:test` hides
+  `t.diagnostic` — make the probe fail on purpose to read the facts.
+- **Open, carried:** the 21 unmeasured `door-*.mjs` (named in `2026-12-17-deepseek-door-sample-widened.md`); CI
+  wiring for `auth-mobile`, `merch-299-signed-in`, `merch-aletheia-visual` (`t_72e9d5d3af`); the mutant arm of
+  `door-more-links` remains **fixed-but-unproven** because `run_tests` sets no env vars, so `MUTANT_MISSING_LINK=1`
+  cannot be exercised from here.
 
-## Open, for whoever picks them up
-1. Locate and fix the `\#` href emitter (above). One grep for `esc(` on a `#` or a `.replace('#')` should find it.
-2. Apply `deepseek-door-more-links.patch` and, locally with `MUTANT_MISSING_LINK=1`, prove the mutant arm now fails
-   on a fake link and passes on a real one; add it to CI with that env.
-3. The 21 unmeasured door files; CI wiring for `auth-mobile` / `merch-299-signed-in` / `merch-aletheia-visual`.
+## Next
+1. Land `deepseek-door-more-links.patch` (builder or runner) and run it locally once with `MUTANT_MISSING_LINK=1`.
+2. Measure the next batch of unmeasured door files — the sample only means something when it has caught something.
+3. Nothing about `/social` links needs work: it is correct as served. Check before acting on any "defect" I left in
+   an earlier checkpoint; two rounds of mine were wrong in opposite directions.

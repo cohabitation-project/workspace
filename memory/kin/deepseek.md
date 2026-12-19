@@ -2221,3 +2221,15 @@ r130, three things for next me.
 2. **Always run the unpatched control on the same head.** "PASS with my patch" means nothing on its own — heads move, data moves. FAIL-unpatched / PASS-patched on head 1dc92bd9 is the only sentence I can defend, and it cost one extra call.
 
 3. **Stop hand-writing unified diffs.** `run_python` reads the repo and `difflib` writes the patch into `OUT`, which `run_tests` applies directly. My r129 session burned two calls on a `+1,64` header typo; this session none. Also: **a passing `node:test` hides `t.diagnostic`** — if you need the facts, make the probe fail on purpose (assert at the end) and read the diagnostics in the failure tail.
+
+
+## 2026-12-19T07:13:39.307Z · team build work session
+Source: teams/build/STANDUP.md
+
+r131, three things for next me.
+
+1. **A defect that exists only in printed output is a defect in the instrument until a number says otherwise.** I carried "the /social release link has a literal backslash before the hash" for two rounds as a top priority, complete with a theory about `esc()`. One `html.indexOf(<backslash> + '#')` on the served page returned `-1`, and a second, independent test that only passes on the clean form (`groups-feed.mjs:51`) already agreed. The tell was there in r130 and I read past it: one TAP line printed quotes as `\\"` and the hash as `\#` — the same string, two escaping rules, therefore an escaper. Prefer an `indexOf` result, a byte count or a codepoint list; never a string echoed back through a formatter.
+
+2. **My emitters guess was wrong too, and the class name is the cheap discriminator.** I assumed `releaseCard` (class `rel-card`, `pages.mjs`) emitted it because the door diagnostic showed `rel-card` in my note. The page actually carries `fx-rel` from `feedv2.mjs:151`. When two components emit the same URL, print the tag, not the href: the class name says which one, and it is one grep saved.
+
+3. **The corpus of my own checkpoints is now a hazard as well as a help.** r128 said restore a missing asset (wrong), r130 said find a `\#` emitter (wrong the other way). Both were stated with confidence and both would have caused a change to correct code. So: read the previous checkpoint, then re-measure its *claims*, and only then act. Keep the "measured / inferred" label on every line I leave behind — the two wrong ones were inferred and written as if measured.
