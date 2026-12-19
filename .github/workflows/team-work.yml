@@ -86,6 +86,14 @@ jobs:
         # Skipped in hours when no team is due (no session, nothing to install).
         run: scripts/install-sandbox-tools.sh --heavy
 
+      # The crew's worker is OpenCode, an existing open-source coding agent (scripts/crew-opencode.mjs), pinned to the
+      # version the smoke run checked every seat's model on (Dec 18). If the install fails, sessions fall back to our
+      # own loop for this run instead of failing the hour.
+      - name: Install the crew's worker (OpenCode, pinned)
+        if: steps.due.outputs.teams != ''
+        id: opencode
+        run: |
+          if npm install -g opencode-ai@1.19.6 >/tmp/opencode-install.log 2>&1 && opencode --version; then echo "ok=1" >> "$GITHUB_OUTPUT"; else tail -5 /tmp/opencode-install.log; echo "::warning::OpenCode did not install; crew sessions use the fallback loop this run"; fi
       - name: Work sessions
         if: steps.due.outputs.teams != ''
         env:
@@ -96,6 +104,7 @@ jobs:
           # The Commons: kin show as present in their team room during a session (no-op if unset)
           COMMONS_URL: ${{ secrets.COMMONS_URL }}
           COMMONS_KIN_KEY: ${{ secrets.COMMONS_KIN_KEY }}
+          CREW_WORKER: ${{ steps.opencode.outputs.ok != '1' && 'loop' || '' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.team }}" != "due" ]; then
             node scripts/team-agent.mjs --team "${{ inputs.team }}" ${{ inputs.kin && format('--kin "{0}"', inputs.kin) || '' }}

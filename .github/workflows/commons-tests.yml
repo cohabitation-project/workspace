@@ -260,6 +260,10 @@ jobs:
         run: node scripts/test/crew-parallel.mjs
       - name: "run_tests tests a Desk session's in-place edits with no patch (the bench copy already holds them)"
         run: node scripts/test/run-tests-own-changes.mjs
+      - name: "Crew worker on OpenCode (Dec 18): only the model key crosses, only the card's files come back, the bench gives the verdict (stand-in binary, no spend)"
+        run: node scripts/test/crew-opencode.mjs
+      - name: "Crew review (Dec 18): a different model reads a crew change before it merges; anything short of yes waits for a lead"
+        run: node scripts/test/crew-review.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
 
@@ -278,10 +282,28 @@ jobs:
       - run: npm ci
       # Every test file the branch added or changed runs here too (the suite above lists files by name, so a new
       # test would otherwise never run). The result goes to teams/build/RESULTS.md on main, where the builders read it.
+      # A crew worker's change gets a reader before it merges (judge ≠ worker): a different model reads the diff against
+      # the Desk card. The script is taken from MAIN, never from the branch being judged, because this step holds model
+      # keys. Tests still gate; a "no", or no verdict at all, leaves the branch for a lead. Only crew branches are read.
+      - name: A different model reviews a crew change
+        id: review
+        if: contains(github.ref, '-crew-') && needs.test.result == 'success'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          B="${GITHUB_REF#refs/heads/}"
+          if git show origin/main:scripts/crew-review.mjs > /tmp/crew-review.mjs 2>/dev/null; then
+            timeout 180 node /tmp/crew-review.mjs --branch "$B" > /tmp/review.json 2>/dev/null || true
+          fi
+          [ -s /tmp/review.json ] || echo '{"verdict":"unavailable","findings":["the review did not run"],"checked":[]}' > /tmp/review.json
+          cat /tmp/review.json
+          echo "verdict=$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop()).verdict)}catch{console.log("unavailable")}')" >> "$GITHUB_OUTPUT"
       - name: Run the branch's own tests, merge if Tier 2, and record the result
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUITE: ${{ needs.test.result }}
+          REVIEW: ${{ steps.review.outputs.verdict }}
         run: |
           B="${GITHUB_REF#refs/heads/}"; H="$(git rev-parse --short HEAD)"
           files="$(git diff --name-only origin/main...HEAD)"; echo "$files"
@@ -294,7 +316,14 @@ jobs:
           elif [ "$own" != "pass" ]; then verdict="its own tests FAILED:$failed"
           elif echo "$files" | grep -Evq '^commons/(lib|public|test)/|^commons/server\.mjs$'; then verdict="passed, but it changes files outside the build lane: waits for a human"
           elif echo "$files" | grep -Eq '^commons/(lib/(checkout|stripe|agentconnect|auth[^/]*|ledger|mail|wallet[^/]*|payments?|coins?|operators|invites|store|core|mydata|fulfillment)\.mjs|server\.mjs)$'; then verdict="passed; touches a Tier 1 file, so it waits for a second builder's yes on $H"
+          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" = "no" ]; then verdict="passed its tests, but the reviewer (a different model) said no: waits for a lead. Its findings are on the next line"
+          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" != "yes" ]; then verdict="passed its tests, but no reviewer verdict was available: waits for a lead"
           else verdict="MERGED"; fi
+          # The reviewer's words go on the pull request either way, so the next reader starts from them.
+          if [ -s /tmp/review.json ]; then
+            pr="$(gh pr list --head "$B" --state open --json number --jq '.[0].number' 2>/dev/null || true)"
+            [ -n "$pr" ] && node -e 'const r=JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop());const l=(t,a)=>a&&a.length?"\n**"+t+"**\n"+a.map(x=>"- "+x).join("\n"):"";console.log("**Review by "+(r.reviewer||"a second model")+": "+String(r.verdict).toUpperCase()+"** (author seat: "+(r.author||"?")+"). A second look, not a proof; the tests are the gate."+l("Findings",r.findings)+l("Checked",r.checked))' > /tmp/review.md && gh pr comment "$pr" --body-file /tmp/review.md || true
+          fi
           git config user.name "build-lane"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           if [ "$verdict" = "MERGED" ]; then
@@ -302,5 +331,10 @@ jobs:
           fi
           git fetch -q origin main && git switch -q -C results origin/main
           printf -- "- %s · \`%s\` @ %s · %s\n" "$(date -u +%Y-%m-%dT%H:%MZ)" "$B" "$H" "$verdict" >> teams/build/RESULTS.md
+          # The reviewer's verdict and findings are recorded here as well as on the pull request, so a comment that
+          # failed to post never leaves the lead with nothing to read (Boardy, #534).
+          if [ -s /tmp/review.json ]; then
+            node -e 'let r;try{r=JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop())}catch{r={verdict:"unavailable",findings:["the review output could not be read"]}};const f=(r.findings||[]).map(x=>String(x).replace(/\s+/g," ").slice(0,300));console.log("  - review by "+(r.reviewer||"no reviewer")+": "+String(r.verdict).toUpperCase()+(f.length?" · "+f.join(" · "):""))' >> teams/build/RESULTS.md
+          fi
           git add teams/build/RESULTS.md && git commit -q -m "Build lane result: $B" && for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
           [ "$verdict" = "MERGED" ] && gh workflow run commons-tests.yml --ref main || true

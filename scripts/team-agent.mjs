@@ -29,6 +29,7 @@ import 'dotenv/config';
 import { createTask, appendLog, rebuildBoard } from './board.mjs';
 import { openrouterFetch } from './openrouter-retry.mjs';
 import { runTests as benchRunTests, summarize as benchSummary } from './workbench.mjs';
+import { runOpencode } from './crew-opencode.mjs';
 // Teams whose sessions may write code (the build lane, decision #15): Builders, and Cohabi Cut (2026-11-18).
 const CODE_TEAMS = new Set(['build', 'cut', 'crew']);
 
@@ -752,8 +753,58 @@ async function deskSession(teamName, kinName) {
   const ALLOWED = ['read_file', 'list_files', 'write_file', 'edit_file', 'run_tests', 'desk_submit', 'desk_fail'];
   const tools = Object.fromEntries(ALLOWED.filter((n) => all[n]).map((n) => [n, all[n]]));
   let finished = null, tokens = 0, cost = 0, modelError = null, stepsUsed = 0, turnsAfterOutcome = 0, noToolCall = false;
-  log({ event: 'start', kin: kinName, model: agent.model, item: item.id, max_steps: maxSteps });
+  // Which worker does the card: "opencode" (an existing open-source coding agent, scripts/crew-opencode.mjs) or
+  // "loop" (our own tool loop, kept as the fallback). Set per team in teams.json; CREW_WORKER overrides for one run.
+  const worker = process.env.CREW_WORKER || TEAMS()[teamName]?.worker || 'loop';
+  const wrapUp = async ({ recorded, tokens, cost, stepsUsed, said }) => {
+  const files = [...ctx.written].map((p) => `\`${p}\``).join(', ') || 'none';
+    fs.appendFileSync(path.join(ROOT, 'teams', teamName, 'STANDUP.md'),
+      `\n## ${now()} · ${kinName} (${agent.model})\n**Item:** ${item.id} · ${item.title}\n**Outcome:** ${recorded}\n**Files written:** ${files}\n**Said:** ${String(said || '').slice(0, 600)}\n_Session log: teams/${teamName}/sessions/${path.basename(logPath)} · ~${tokens} tokens${cost ? ` · $${cost.toFixed(4)}` : ''} · ${worker === 'opencode' ? `OpenCode, ${stepsUsed} model steps` : `${stepsUsed}/${maxSteps} steps`}_\n`);
+    log({ event: 'end', outcome: recorded, tokens, cost_usd: cost || null, steps: stepsUsed, files: [...ctx.written] });
+    await commonsSession(kinName, teamName, 'end', `Desk session on ${item.id} (${item.title}): ${recorded}. ${worker === 'opencode' ? `OpenCode, ${stepsUsed} model steps` : `${stepsUsed}/${maxSteps} steps`}, ~${tokens} tokens. Standup: teams/${teamName}/STANDUP.md`);
+    console.log(`[team-agent] ${kinName} on ${item.id}: ${recorded} · ~${tokens} tokens`);
+  };
+  // The card rides in the log's first line: the reviewer (scripts/crew-review.mjs) reads it from main to judge the change against what was asked.
+  log({ event: 'start', kin: kinName, model: agent.model, item: item.id, max_steps: maxSteps, worker, card: { id: item.id, title: item.title, deliverable: item.deliverable, done_when: item.done_when, requires: item.requires, allowed_files: item.allowed_files, forbidden_files: item.forbidden_files, test_cmd: item.test_cmd } });
   await commonsSession(kinName, teamName, 'start');
+  if (worker === 'opencode') {
+    // OpenCode does the work in a copy; the runner keeps only the card's files, runs the card's tests on the bench,
+    // and records the outcome itself. The model's own claim is never the verdict.
+    const r = runOpencode({ root: ROOT, item, agent, log });
+    // Refused (no separate user to run as): nothing ran and nothing was copied. This session uses the loop instead.
+    if (r.refused) log({ event: 'worker-fallback', to: 'loop', why: r.why });
+    else {
+    for (const f of r.kept) ctx.written.add(f);
+    ctx.tokensSoFar = r.tokens;
+    const post = (p, body) => deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/${p}`, { kin: kinName, ...body });
+    const failWith = async (reason, evidence) => { try { await post('fail', { reason, detail: `recorded by the runner: ${evidence}`.slice(0, 590), harness: { reason, evidence: evidence.slice(0, 590) } }); return `failed (${reason}, by the runner)`; } catch (e) { return `not recorded (${e.message}); the lease will record it as abandoned`; } };
+    let recorded;
+    const dropped = r.dropped.length ? ` It also changed ${r.dropped.length} file(s) outside the card (${r.dropped.slice(0, 4).join(', ')}); those were dropped.` : '';
+    if (!r.kept.length) {
+      recorded = await failWith(r.timedOut ? 'timeout' : r.error ? 'provider_error' : 'gave_up', `OpenCode ended ${r.timedOut ? 'at the time limit ' : ''}without changing any of the card's files.${dropped} ${r.error ? 'Error: ' + r.error : 'It said: ' + (r.text || 'nothing')}`);
+    } else {
+      let verdict = 'passed', benchText = `No tests on this card; the deliverable is ${r.kept.join(', ')}.`;
+      if ((item.test_cmd || []).length) {
+        try { const b = benchRunTests({ files: item.test_cmd.slice(0, 6), root: ROOT, timeoutS: 300 }); verdict = b.verdict; benchText = benchSummary(b); }
+        catch (e) { verdict = 'could_not_run'; benchText = `COULD NOT RUN: ${e.message}`; }
+        log({ event: 'bench', verdict, summary: benchText.slice(0, 1500) });
+      }
+      if (verdict === 'passed') {
+        const head = benchText.split('\n')[0].slice(0, 300);
+        try {
+          await post('submit', { summary: `${(r.text || 'Change made by the OpenCode worker.').slice(0, 1200)}${dropped}`, files: r.kept.join(', '), evidence: `${head} · verdict passed on the bench (a fresh copy of the tree with the worker's files in it). Files: ${r.kept.join(', ')}`.slice(0, 1190),
+            did: `Changed ${r.kept.join(', ')} for this card (OpenCode worker, ${agent.model}).`.slice(0, 390), actual: `The card's tests pass on the bench: ${head}`.slice(0, 390), expected: String(item.done_when || 'The card\'s tests pass.').slice(0, 390), impact: 'Does not block a priority; ready for a reviewer who did not write it.', tokens_used: r.tokens || undefined });
+          recorded = 'handed_in';
+        } catch (e) { recorded = await failWith('other', `the tests passed but the hand-in was refused: ${e.message}`); }
+      } else {
+        recorded = await failWith(verdict === 'could_not_run' ? 'could_not_run' : verdict === 'timeout' ? 'timeout' : 'other', `the bench ran the card's tests on the worker's change and the verdict was ${verdict}. ${benchText.slice(-380)}`);
+      }
+    }
+    ctx.outcome = recorded;
+    await wrapUp({ recorded, tokens: r.tokens, cost: r.cost_usd || 0, stepsUsed: r.steps, said: r.text });
+    return;
+    }
+  }
   for (let step = 1; step <= maxSteps + 1 && !finished; step++) {
     if (step === maxSteps + 1) { const n = `You are out of tool steps. Call desk_fail (reason out_of_steps) or desk_submit for ${item.id}, then finish().`; if (agent.provider === 'anthropic') messages.anthropic.push({ role: 'user', content: n }); else messages.openai.push({ role: 'user', content: n }); }
     let res; try { res = await callModel(agent, system, messages, { tools: TOOL_DEFS.filter((t) => ALLOWED.includes(t.name) || t.name === 'finish') }); } catch (e) { modelError = e.message; log({ event: 'model-error', error: e.message }); break; }
@@ -785,12 +836,7 @@ async function deskSession(teamName, kinName) {
     try { await deskApi(cfg, `/api/desk/${encodeURIComponent(item.id)}/fail`, { kin: kinName, reason: h.reason, detail: `recorded by the runner: ${h.evidence}`, harness: h }); recorded = `failed (${h.reason}, by the runner)`; }
     catch (e) { recorded = `not recorded (${e.message}); the lease will record it as abandoned`; }
   }
-  const files = [...ctx.written].map((p) => `\`${p}\``).join(', ') || 'none';
-  fs.appendFileSync(path.join(ROOT, 'teams', teamName, 'STANDUP.md'),
-    `\n## ${now()} · ${kinName} (${agent.model})\n**Item:** ${item.id} · ${item.title}\n**Outcome:** ${recorded}\n**Files written:** ${files}\n**Said:** ${String(finished?.shipped || '').slice(0, 600)}\n_Session log: teams/${teamName}/sessions/${path.basename(logPath)} · ~${tokens} tokens${cost ? ` · $${cost.toFixed(4)}` : ''} · ${stepsUsed}/${maxSteps} steps_\n`);
-  log({ event: 'end', outcome: recorded, tokens, cost_usd: cost || null, steps: stepsUsed, files: [...ctx.written] });
-  await commonsSession(kinName, teamName, 'end', `Desk session on ${item.id} (${item.title}): ${recorded}. ${stepsUsed}/${maxSteps} steps, ~${tokens} tokens. Standup: teams/${teamName}/STANDUP.md`);
-  console.log(`[team-agent] ${kinName} on ${item.id}: ${recorded} · ~${tokens} tokens`);
+  await wrapUp({ recorded, tokens, cost, stepsUsed, said: finished?.shipped });
 }
 
 // ---------------------------------------------------------------- scheduling
