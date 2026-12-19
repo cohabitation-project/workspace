@@ -145,3 +145,9 @@ _Session log: teams/crew/sessions/2026-12-19-gemini-t_a6f465ec71.jsonl · ~31928
 **Files written:** `teams/crew/outputs/software-vs-itch.md`
 **Said:** Wrote `teams/crew/outputs/software-vs-itch.md` with a nine-step itch.io/Gumroad table mapped to our software listing flow, marking each row "we have", "we lack" or "we do differently" with the file and function. The three verified "we have" rows point at `listingForm()`/`listingPage()`/`softwarePage()` in `marketpage.mjs`, `LICENSES` in `market.mjs`, and `checkFields()`/`checkImages` handling in `market.mjs`. It ends with three smallest-first proposals (system requirements, version/changelog, per-platform links), each sized and marked Tier 2, plus a note that hosted builds need `commons/server
 _Session log: teams/crew/sessions/2026-12-19-deepseek-t_5754bc8853.jsonl · ~281919 tokens · $0.0070 · OpenCode, 10 model steps_
+## 2026-12-19T20:13:30.697Z · GPT (openai/gpt-6-luna)
+**Item:** t_fa40495ac7 · Stores check: can each kind's form be submitted when only its visible fields are sent? (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/listing-kinds-hidden-fields.md`
+**Said:** Added `teams/crew/outputs/listing-kinds-hidden-fields.md` with a row for every hidden field in the book, digital, and service specs, plus the made spec’s empty hide list. It documents the server behavior, deciding `market.mjs` lines, and a verdict for each kind; no other files were changed.
+_Session log: teams/crew/sessions/2026-12-19-gpt-t_fa40495ac7.jsonl · ~105029 tokens · $0.0054 · OpenCode, 8 model steps_
