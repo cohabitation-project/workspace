@@ -28,11 +28,11 @@ export default {
   },
   priceModes: ['fixed', 'donation', 'free'],
   agentSteps: [
-    '1. Ask the creator for the title and a short description of the file.',
-    '2. Request the direct download URL (e.g., from a secure hosting service).',
-    '3. Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
-    '4. Confirm the usage license or copyright terms to display to customers.',
-    '5. Upload or link any preview images for the product listing.',
-    '6. Never guess the price or licensing terms; confirm these details directly with the creator.'
+    'Ask the creator for the title and a short description of the file.',
+    'Request the direct download URL (e.g., from a secure hosting service).',
+    'Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
+    'Confirm the usage license or copyright terms to display to customers.',
+    'Upload or link any preview images for the product listing.',
+    'Never guess the price or licensing terms; confirm these details directly with the creator.'
   ],
 };
