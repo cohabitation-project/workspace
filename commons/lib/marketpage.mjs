@@ -97,6 +97,13 @@ function artistCard(a) {
 const albumPrice = (a) => (a?.coins ? `$5 or ${a.coins.album} Cohabitation Coins for the album, ${a.coins.song} coins a song` : null);
 const buyButton = (a, cls = 'small') => (a?.coins ? `<button type="button" class="btn ${cls} mk-closed" disabled>${esc(albumPrice(a))} · coming soon</button>` : '');
 const priceShort = (a) => (a?.coins ? `$5 or ${a.coins.album} coins an album` : 'Free download');
+/** The small line under a discography card's title: the artist's price, and the track count when the release has any
+ * (counted from its files, or its tracks when it has no files). No tracks and no files: no count, never "0 tracks". */
+export function discoLine(r, a) {
+  const n = (r?.files || []).length || (r?.tracks || []).length;
+  const parts = [priceShort(a), n ? `${n} track${n === 1 ? '' : 's'}` : ''].filter(Boolean);
+  return `<span class="mk-discoline small muted">${parts.map(esc).join(' · ')}</span>`;
+}
 // ------------------------------------------------------------------------------------------ cards
 function providerLine(l) {
   if (l.page) { const pg = orgpages.get(l.page.id); const nm = pg?.name || l.page.name; const lg = pg?.portrait && images.get(pg.portrait) ? `<img class="mk-provlogo" src="/images/${esc(pg.portrait)}" alt="" loading="lazy">` : ''; return `<span class="mk-prov"><a href="${esc(pg ? orgpages.href(pg) : '#')}">${lg}<strong>${esc(nm)}</strong></a> <span class="mk-team">${esc(profilekinds.BADGE[pg?.kind || l.page.kind] || 'Page')}</span> <span class="muted small">· listed by ${esc(l.by.name)}</span></span>`; }
@@ -701,7 +708,7 @@ export function artistPage({ me, slug }) {
   </section>
   <h2 class="mk-h">Discography</h2>
   ${songUse(a, me)}
-  <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>
+  <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span>${discoLine(r, a)}</span></a>`).join('')}</div>
   <div class="mk-releases">${a.releases.map(rel).join('')}</div>`;
   return frame({ me, title: a.name, description: `${a.name} on Last of the Real Estate, the Cohabitation Market's label.`, section: 'music', center, scripts: ['/static/label.js'] });
 }
@@ -1087,11 +1094,11 @@ export function pagePage({ me, p, folder = null }) {
   const switcher = mgr ? `<nav class="mk-switch small" aria-label="Your pages">You run this page. Switch: <a href="/m/${esc(me.id)}">your profile</a>${orgpages.managedBy(me.id).filter((x) => x.id !== p.id).map((x) => ` · <a href="${esc(orgpages.href(x))}">${esc(x.name)}</a>`).join('')}</nav>` : '';
   const isLabel = p.kind === 'label';
   const roster = isLabel ? orgpages.rosterOf(p) : [];
-  const labelReleases = isLabel ? roster.flatMap((x) => (x.folder ? x.folder.releases.map((r) => ({ ...r, slug: x.slug })) : [])).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)) : [];
+  const labelReleases = isLabel ? roster.flatMap((x) => (x.folder ? x.folder.releases.map((r) => ({ ...r, slug: x.slug, folder: x.folder })) : [])).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)) : [];
   const covers = folder ? folder.releases.map((r) => ({ title: r.title, art: r.art ? labelFile(r.art) : null, href: `#rel-${r.id}` }))
     : isLabel ? labelReleases.map((r) => ({ title: r.title, art: r.art ? labelFile(r.art) : null, href: `/label/a/${r.slug}#rel-${r.id}` })) : [];
   const artistsGrid = isLabel ? `<h2 class="mk-h">Artists</h2>${roster.length ? `<div class="mk-grid">${roster.map((x) => x.folder ? artistCard(x.folder) : `<article class="mk-card"><a class="mk-cover" href="${esc(orgpages.href(x.page))}"><span class="mk-icon">♪</span></a><div class="mk-body"><h3><a href="${esc(orgpages.href(x.page))}">${esc(x.name)}</a></h3><p class="mk-sub small">${esc(profilekinds.BADGE[x.page.kind])}</p></div></article>`).join('')}</div>` : `<p class="muted">No artists on this label yet.${mgr ? ' Add a band or artist page you run, from Edit this page.' : ''}</p>`}
-    ${labelReleases.length ? `<h2 class="mk-h">Releases</h2><div class="mk-grid mk-disco">${labelReleases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(r.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(r.artist)} · ${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>` : ''}` : '';
+    ${labelReleases.length ? `<h2 class="mk-h">Releases</h2><div class="mk-grid mk-disco">${labelReleases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(r.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(r.artist)} · ${esc(String(r.date || '').slice(0, 4))}</span>${discoLine(r, r.folder)}</span></a>`).join('')}</div>` : ''}` : '';
   const gallery = (p.gallery || []).map((id) => images.get(id)).filter((im) => im && im.id !== portrait?.id && im.id !== banner?.id);
   const galleryBlock = gallery.length ? `<section class="mk-gallery-sec"><h2 class="mk-h">${esc(p.gallery_title || 'Gallery')}</h2><div class="mk-shots">${gallery.map((im) => `<figure><a href="/images/${esc(im.id)}"><img src="/images/${esc(im.id)}" alt="${esc(im.alt)}" loading="lazy"></a>${im.title || im.alt ? `<figcaption>${esc(im.title || im.alt)}</figcaption>` : ''}</figure>`).join('')}</div></section>` : '';
   const center = `<section class="mk-pagehero${banner || p.banner_art ? ' has-banner' : ''}"${banner ? ` style="--mk-banner:url('/images/${esc(banner.id)}')"` : p.banner_art ? ` style="--mk-banner:url('${esc(p.banner_art)}')"` : ''}>
