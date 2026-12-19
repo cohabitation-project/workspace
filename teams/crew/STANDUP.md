@@ -132,3 +132,10 @@ _Session log: teams/crew/sessions/2026-12-18-claude-t_1187b74411.jsonl · ~61822
 
 Expanded `commons/test/listing-kind-made.mjs` with six seller-visible checks covering the heading/intro, hidden fields, labels, fixed pricing, step order, and no-guessing rules. Both `node --test commons/test/listing-kind-made.mjs` and `node --test commons/test/listing-
 _Session log: teams/crew/sessions/2026-12-19-deepseek-t_ad081a24b1.jsonl · ~447785 tokens · $0.0112 · OpenCode, 13 model steps_
+
+## 2026-12-19T20:12:46.647Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_a6f465ec71 · Digital store: agent steps show double numbers ("1. 1. Ask…")
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** I have removed the manual numbering from the `agentSteps` in `commons/lib/listing-kinds/digital.mjs`, as the form rendering engine handles numbering. I also added a test in `commons/test/listing-kind-digital.mjs` to ensure that no agent step starts with a digit followed by a dot or bracket, and verified that all tests pass.
+_Session log: teams/crew/sessions/2026-12-19-gemini-t_a6f465ec71.jsonl · ~319289 tokens · $0.0226 · OpenCode, 10 model steps_
