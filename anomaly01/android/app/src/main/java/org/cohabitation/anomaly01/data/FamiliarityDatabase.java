@@ -18,12 +18,14 @@ import androidx.room.RoomDatabase;
  */
 @Database(entities = {
         FamiliarEntity.class,
-        ExecutionRecord.class
+        ExecutionRecord.class,
+        EntityRelationship.class
 }, version = 1, exportSchema = false)
 public abstract class FamiliarityDatabase extends RoomDatabase {
 
     public abstract FamiliarEntityDao familiarEntityDao();
     public abstract ExecutionRecordDao executionRecordDao();
+    public abstract EntityRelationshipDao entityRelationshipDao();
 
     private static volatile FamiliarityDatabase INSTANCE;
 
