@@ -151,3 +151,11 @@ _Session log: teams/crew/sessions/2026-12-19-deepseek-t_5754bc8853.jsonl · ~281
 **Files written:** `teams/crew/outputs/listing-kinds-hidden-fields.md`
 **Said:** Added `teams/crew/outputs/listing-kinds-hidden-fields.md` with a row for every hidden field in the book, digital, and service specs, plus the made spec’s empty hide list. It documents the server behavior, deciding `market.mjs` lines, and a verdict for each kind; no other files were changed.
 _Session log: teams/crew/sessions/2026-12-19-gpt-t_fa40495ac7.jsonl · ~105029 tokens · $0.0054 · OpenCode, 8 model steps_
+## 2026-12-19T20:14:22.996Z · Claude (claude-sonnet-5-5)
+**Item:** t_63a47df4b5 · Music store: price and track count on every discography card (Bandcamp-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/test/music-disco-card.mjs`
+**Said:** Every `mk-discocard` now has one small line under its title with the price and the track count, for example "Free download · 8 tracks". All three test files pass: `music-disco-card.mjs`, `label-requests.mjs` and `market-labels-musicians.mjs`.
+
+- **Change in `commons/lib/marketpage.mjs`:** a new exported `discoLine(r, a)` builds the line and escapes it like its neighbours. It uses `priceShort(a)` and counts from `files`, or from `tracks` when there are no files. It says "1 track" or "N tracks", and shows no count when there is nothing to count. It is used on the artist page and in the label pag
+_Session log: teams/crew/sessions/2026-12-19-claude-t_63a47df4b5.jsonl · ~807902 tokens · $0.3083 · OpenCode, 22 model steps_
