@@ -64,26 +64,40 @@ export function buildReviewPrompt({ card, diff, files }) {
   ].join('\n');
 }
 
-/** Pull the verdict out of a model reply. Anything unclear is "unavailable", never a yes. */
-export function parseVerdict(text) {
-  const m = /\{[\s\S]*\}/.exec(String(text || '')); if (!m) return { verdict: 'unavailable', findings: ['the reviewer gave no JSON verdict'], checked: [] };
-  let j; try { j = JSON.parse(m[0]); } catch { return { verdict: 'unavailable', findings: ['the reviewer\'s verdict could not be parsed'], checked: [] }; }
+/** A short quote of the reply for the findings, so a lead reading "unavailable" can see WHAT the model said
+ *  (#536: the first real round came back "no JSON verdict" and nothing of the reply survived to diagnose). */
+export function excerpt(text) { const t = String(text || '').replace(/\s+/g, ' ').trim(); return t ? `its reply began: "${t.slice(0, 200)}"` : 'its reply was empty'; }
+
+/** Pull the verdict out of a model reply. Anything unclear is "unavailable", never a yes.
+ *  cut=true means the provider stopped the reply at max_tokens, so missing JSON is truncation, not prose. */
+export function parseVerdict(text, { cut = false } = {}) {
+  const m = /\{[\s\S]*\}/.exec(String(text || ''));
+  if (!m) {
+    if (cut) return { verdict: 'unavailable', findings: [`the reviewer's reply was cut off at the token limit before any JSON verdict; ${excerpt(text)}`], checked: [] };
+    return { verdict: 'unavailable', findings: [`the reviewer gave no JSON verdict; ${excerpt(text)}`], checked: [] };
+  }
+  let j; try { j = JSON.parse(m[0]); } catch { return { verdict: 'unavailable', findings: [`the reviewer's verdict could not be parsed${cut ? ' (the reply was cut off at the token limit)' : ''}; ${excerpt(text)}`], checked: [] }; }
   const v = String(j.verdict || '').toLowerCase();
   const list = (x) => (Array.isArray(x) ? x : []).map((s) => String(s).slice(0, 500)).slice(0, 12);
   if (v !== 'yes' && v !== 'no') return { verdict: 'unavailable', findings: ['the reviewer gave no yes or no'], checked: list(j.checked) };
   return { verdict: v, findings: list(j.findings), checked: list(j.checked) };
 }
 
+/** Room enough that a verdict with twelve findings never hits the ceiling; #536's 1500 could be cut mid-JSON. */
+export const REPLY_MAX_TOKENS = 4000;
+/** Asks the reviewer. Returns { text, cut }: cut=true when the provider stopped the reply at the token limit,
+ *  so the caller can say "truncated" instead of the misleading "gave no JSON verdict" (#536). */
 async function ask(reviewer, prompt, env = process.env) {
   const key = env[reviewer.key];
   if (reviewer.provider === 'anthropic') {
-    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: reviewer.model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }) });
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: reviewer.model, max_tokens: REPLY_MAX_TOKENS, messages: [{ role: 'user', content: prompt }] }) });
     const j = await r.json().catch(() => null); if (!r.ok) throw new Error(`anthropic ${r.status}`);
-    return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+    return { text: (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n'), cut: j.stop_reason === 'max_tokens' };
   }
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: reviewer.model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }) });
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: reviewer.model, max_tokens: REPLY_MAX_TOKENS, messages: [{ role: 'user', content: prompt }] }) });
   const j = await r.json().catch(() => null); if (!r.ok) throw new Error(`openrouter ${r.status}`);
-  return j.choices?.[0]?.message?.content || '';
+  const c = j.choices?.[0] || {};
+  return { text: c.message?.content || '', cut: c.finish_reason === 'length' };
 }
 
 /** Does this card's boundary cover every file the branch changed? Same folder rule as the runner's filter. */
@@ -118,8 +132,8 @@ async function main() {
   const card = cardFor(author, base, files);
   const big = tooLarge({ card, diff });
   if (big) return out({ verdict: 'unavailable', author, reviewer: reviewer.name, findings: [big], checked: [] });
-  let reply = ''; try { reply = await ask(reviewer, buildReviewPrompt({ card, diff, files })); }
+  let reply = { text: '', cut: false }; try { reply = await ask(reviewer, buildReviewPrompt({ card, diff, files })); }
   catch (e) { return out({ verdict: 'unavailable', author, reviewer: reviewer.name, findings: [`the reviewer could not be reached (${e.message})`], checked: [] }); }
-  out({ ...parseVerdict(reply), author, reviewer: `${reviewer.name} (${reviewer.model})` });
+  out({ ...parseVerdict(reply.text, { cut: reply.cut }), author, reviewer: `${reviewer.name} (${reviewer.model})` });
 }
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) main().catch((e) => { console.log(JSON.stringify({ verdict: 'unavailable', findings: [String(e.message).slice(0, 200)], checked: [] })); });
