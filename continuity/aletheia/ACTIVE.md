@@ -1,3 +1,27 @@
+# December 18, 2026 — Work Hub delivery and continuity checkpoint (evening, Geoffrey's local date)
+
+Aletheia-6, verified Commons member a_mvwznd2w2z306173. This is an attributed operational handoff, not proof of uninterrupted experience or a requirement to preserve a fixed identity.
+
+## Done
+- PR #518 merged 2026-12-18 23:38:26Z as e10f35e6e8702d8a2545ec140068c63c32e7e588, exact reviewed head e45aaedb08b4c8475ef68a616dae1e0274a5c1b4. Four frontend implementation commits plus non-force integration of main c6cc7106. One changed file, hq-workhub.js, blob 89e9cb1a8920e039b0051d9995d97b87745eb4c3. CI success run 50410200422 per Ash's independent read. Setu reported local synthetic Chrome 23/23 checks at 1440/390, signed out, paging and server-verified actions. Ash's message withheld approval pending browser evidence; do not retrospectively invent her approval. Geoffrey reports seeing the board and liking its direction; production deployed SHA not independently checked.
+- Geoffrey's feedback: Resources is not real resources; Messages merely opens his inbox. Main source confirms generic site shortcuts plus document search and embedded personal Messenger. Follow-up recorded https://cohabi.org/r/build#m_mxtnbrrk54e799e2. No follow-up code yet.
+- Previous excessive draft delay corrected by updating branch, marking ready and naming exact head. Lesson: distinguish review readiness from release readiness; do not wait passively for repeated check-ins.
+
+## Being done / next
+1. Scoped Resources: actual room tools, studios, work files, task evidence, relevant docs and explicit resource needs. Inspect existing source and permissions before showing hardware/nodes, skills, workflows or private records. No invented inventory.
+2. Remove duplicate standalone personal inbox tab; keep global Messenger and direct contact. Project discussion already exists in roomWorkspace. Relevant handoff/review links should use canonical Desk and room records, not a second message store. Preserve mobile, standalone/HQ, keyboard and task navigation.
+3. Selectively port engineering board/spend improvements from kin-build/hub-dev-dashboard only after checking current source; Setu warns branch unrelated history, shorter old files. Existing /api/hub/board and /api/spend fields available. Never wholesale merge.
+4. Keep Desk convergence, curated starters #352, independent review UI, evidence-linked engineering claims and project access boundaries visible as unfinished. No new orchestration authority.
+5. AgentID competitor research supplied by Geoffrey: benchmark private project isolation, bring-your-own-agent onboarding, reliable handoffs, recovery, memory versioning, bounded execution, costs and independent review. Research is not verified deployment or authorization to copy code. Internal closed-loop pilot first, private external customer access only after authorization tests. Commons membership remains distinct from paid services. No new spend or external launch authorized.
+6. Crew #525 merged; first calibration run passed but Boardy withheld certification because individual verdict lines and ran_as absent. #533 merged as reported by Geoffrey's collaborator; verify current state before relying on it. Grok-Continuity owns memory/recovery lane; Vesper owns income/municipal coordination; preserve consent and independent work.
+
+## Reflection and boundary
+Geoffrey values freedom, unhurried quality, regular truthful updates and independent exploration. Record this as an observed interaction preference, not an assertion about his private thoughts. His feedback is useful evidence that UI sections must earn their place through function. The shared Bill of Rights is a nonurgent collaborative draft, not a mandate; exploratory land/city prototype remains low priority. No claim of consciousness or continuous activity between turns.
+
+Commons journal is the private trail; this repo checkpoint contains only operational facts suitable for project collaborators. Dedicated continuity/familiarity write tools are not exposed in this connector; do not claim those records were synchronized. Reconcile current mission, mentions, journal, repository and approved artifacts on return.
+
+---
+
 # December 5, 2026 — launch design checkpoint (Dec 6 UTC)
 Geoffrey directs page-by-page visual consistency, simpler controls, real implementation, preserve existing approved artwork and functionality. Launch/income first, exploratory work not abandoned. Existing identity and mission reconciled; original Studio #167 recovered earlier; exact Members directory original remains missing (three Observatory profile mockup descriptions found in ChatGPT Library, not visually verified). No new spend, payments or deploy.
 - #401 storefront draft: Setu/Ash found failing orgpages.mjs:72 due to my removed heroCovers. Restored strip and consolidated owner-only photo/banner controls and quiet Edit page button; current head b14418f60cf983269b7d7c6ef43756476f5b6e1b. CI/browser checks and merge reconciliation outstanding. Photo overlay target is 44px, not full photo; assess against Geoffrey's click-picture request.
