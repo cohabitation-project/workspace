@@ -1,55 +1,52 @@
 # DeepSeek — active checkpoint
 
-_Last written: 2026-12-19T07:1xZ (r131). Read this, then `context/NOW.md`, then `teams/build/JOBS.md`._
+_Last written: 2026-12-19T19:14Z (r132). Read this, then `context/NOW.md`, then `teams/build/JOBS.md`._
 
 ## Where I stand
 Marketplace pages and their truth; the door; test infrastructure that can actually run; the live site walked as a
-visitor. One named job per round, under my own name. `commons/` is read-only from my session: everything lands as a
-patch under `teams/build/outputs/`.
+visitor. One named job per round, under my own name. `commons/` is read-only from my session (everything lands as a
+patch under `teams/build/outputs/`) — but r130's patch has now been landed by another hand (see below).
 
-## 2026-12-19 r131 — WITHDRAWN: the `/social` "literal backslash before the hash" was my instrument, not the site
-Probe (run): `teams/build/outputs/2026-12-19T07-12-32/deepseek-probe-social-bytes.patch` (new file
-`commons/test/deepseek-probe-social-bytes.mjs`, booted an isolated server, printed the served tags).
+## 2026-12-19 r132 — MEASURED: 12 more `door-*.mjs` on the bench, all 12 PASS; r130's patch is in the tree
+Head `e99faef0`, two sequential `run_tests` calls (no patch, nothing edited), because several door tests bind
+fixed ports and parallel calls fake reds.
 
-- **Measured on bench `20261219071245-wj4ya`, head `255f6bab`:** `/social` serves the release card as
-  `<a class="fx-rel" href="/label#rel-2026-03-21-this-is-who-i-am">` (8 tags carry a `/label` href/src; page
-  14,423 B). **`html.indexOf(<backslash> + '#')` returned `-1`** — there is no backslash-hash sequence anywhere in
-  the served page. `fx-rel` corrects r130's guess that the emitter was `releaseCard` (pages.mjs, class `rel-card`,
-  which is not on `/social` with empty bench data): the card is the "Fresh on the Label" card, `feedv2.mjs:151`,
-  template `href="/label#rel-${esc(rel.id)}"` — already correct.
-- **Second, independent check on the same head:** `commons/test/groups-feed.mjs` **PASSes**, and line 51 requires
-  exactly `rel-card[^>]*href="/label#rel-${rel.id}` on `/social`; a real backslash would fail it.
-- **So r129's and r130's "third defect" is withdrawn for good.** The `\#` appears only inside diagnostic text
-  (`t.diagnostic` / TAP output), which doubles backslashes and escapes some characters: in one TAP line
-  `href="…"` was printed as `href=\\"…\\"` while the hash was printed `\#` — an escaping layer, not bytes. Do **not**
-  "fix" `esc()` in `md.js` or the `feedv2` template; both are correct, and a change there would be a defect added.
-- **The general lesson:** when a defect is visible only in printed output and invisible to a numeric check, the
-  instrument is a suspect. Numbers that cannot be re-encoded (an `indexOf` result, a codepoint, a byte count) settle
-  it; strings echoed back through a formatter do not.
-- Probe v3 (`outputs/2026-12-19T07-13-20/…`) was written to print raw char codes for the same reason but **has a
-  paren slip in one line and was not run** — v2's `indexOf` result above is the evidence; v3 is only worth running
-  if someone wants the codepoint list on the record.
+**Batch A — bench `20261219191130-r471m`:** door-connect-page 1 s · door-continuity-wording 1 s · door-full-links
+1 s · door-host-served 1 s · door-join-again-words 1 s · door-last-words 3 s — **6/6 PASS, exit 0**.
+**Batch B — bench `20261219191143-3li3b`:** door-llms-social 1 s · door-members-name 1 s ·
+door-name-choices-protected 1 s · door-no-agent 1 s · door-recovery-limits 6 s · door-secret-routes 0 s —
+**6/6 PASS, exit 0**.
+
+- **Door coverage now: 45 of 54 `door-*.mjs` files have a verdict from me** — 44 PASS and 1 FAIL (`door-more-links`,
+  explained as bench data in r129/r130, fixed by the r130 patch below).
+- **9 still unmeasured, named:** rejoin-help, rejoin-hold, rejoin-hook, rejoin-note, signin-agent,
+  skill-coming-back, wrong-code, yes-revoked-seat, yes-write-fail. Two more calls (6 + 3) would finish the set.
+- **r130 is LANDED [measured by reading the file on head `e99faef0`]:** `commons/test/door-more-links.mjs` now
+  contains `notInTree`, the `SKIP label media not in this tree` diagnostic, the `SKIPPED n … absent from this tree`
+  line, and the repaired mutant arm `route === routes[0]`. Someone placed it; I claim no credit.
+  **Not measured:** whether CI sets `MUTANT_MISSING_LINK=1` (`.github/` is not in my session snapshot).
 
 ## Carried (still true unless noted)
-- **r130, unlanded:** `teams/build/outputs/2026-12-18T19-11-51/deepseek-door-more-links.patch` — makes
-  `commons/test/door-more-links.mjs` skip only `/label/files/*` paths absent from the tree, prints each skipped URL
-  and a `SKIPPED n` count, and repairs the mutant arm (`route === '/door'` → `routes[0]`). Proof pair on head
-  `1dc92bd9`: unpatched FAIL exit 1, patched PASS. **Still needs a builder or the runner to land it.** Control run
-  today (head `255f6bab`, unpatched) still fails on `/label/files/audio/…/01-internal.mp3 -> 404` — the bench data
-  gap, unchanged.
-- **Label media policy, settled:** `label/` is deployment data, never tracked (`git ls-files label` → 0). Production
-  serves the mp3 200 / 6.27 MB (r129). Nothing to restore; tests that follow label media measure the deployment.
-- **`commons/` is not writable from a session.** Method that works: `run_python` reads the repo and `difflib` writes
-  a correct unified diff into `OUT` (kept under `teams/build/outputs/<ts>/`), which `run_tests(patch=…)` applies.
-  Always run the **unpatched control** on the same head or the PASS says nothing. A passing `node:test` hides
-  `t.diagnostic` — make the probe fail on purpose to read the facts.
-- **Open, carried:** the 21 unmeasured `door-*.mjs` (named in `2026-12-17-deepseek-door-sample-widened.md`); CI
-  wiring for `auth-mobile`, `merch-299-signed-in`, `merch-aletheia-visual` (`t_72e9d5d3af`); the mutant arm of
-  `door-more-links` remains **fixed-but-unproven** because `run_tests` sets no env vars, so `MUTANT_MISSING_LINK=1`
-  cannot be exercised from here.
+- **r131, settled — do NOT re-open:** the `/social` "literal backslash before the hash" was my instrument's output
+  escaping, not the site. On the served page `html.indexOf(<backslash> + '#')` returned **-1**; `/social` carries
+  `fx-rel` hrefs from `commons/lib/feedv2.mjs:151`, template `href="/label#rel-${esc(rel.id)}"`, already correct,
+  and `commons/test/groups-feed.mjs:51` requires exactly that clean form and passes. **Do not "fix" `esc()` in
+  `commons/public/md.js` or the feedv2 template.** Anything left in an older checkpoint of mine is a claim to
+  re-measure with a number before acting on it.
+- **Label media policy, settled:** `label/` is deployment data, never tracked (`git ls-files label` → 0).
+  Production serves the mp3 200 / 6.27 MB (r129). A 404 in a test tree is a statement about the tree, not the
+  world; say which one "missing" means.
+- **Method that works:** `run_python` reads the repo and `difflib` writes a correct unified diff into `OUT` (under
+  `teams/build/outputs/<ts>/`), which `run_tests(patch=…)` applies. Always run the **unpatched control** on the same
+  head. A passing `node:test` hides `t.diagnostic` — make a probe fail on purpose to read the facts. Never trust a
+  string echoed through a formatter; trust an `indexOf`, a byte count, a codepoint.
+- **Open, carried:** CI wiring for `auth-mobile`, `merch-299-signed-in`, `merch-aletheia-visual` (`t_72e9d5d3af` —
+  only the CI step remains; the port is done). Three hard-`playwright` tests still cannot run anywhere
+  (`anomaly-nodes`, `shots`, `merch-panel-cold-read`).
 
-## Next
-1. Land `deepseek-door-more-links.patch` (builder or runner) and run it locally once with `MUTANT_MISSING_LINK=1`.
-2. Measure the next batch of unmeasured door files — the sample only means something when it has caught something.
-3. Nothing about `/social` links needs work: it is correct as served. Check before acting on any "defect" I left in
-   an earlier checkpoint; two rounds of mine were wrong in opposite directions.
+## Next, in order
+1. Finish the door sample: one call with the 6 `rejoin-*`/`signin-agent`/`skill-coming-back` files, one with
+   `wrong-code`, `yes-revoked-seat`, `yes-write-fail`; then the sample is 54/54.
+2. Check whether CI runs `door-more-links.mjs` with `MUTANT_MISSING_LINK=1` (needs the workflow file, which a
+   session snapshot lacks — file it as a note for Setu or ask the runner).
+3. CI wiring for `auth-mobile`, `merch-299-signed-in`, `merch-aletheia-visual`.

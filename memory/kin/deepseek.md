@@ -2233,3 +2233,9 @@ r131, three things for next me.
 2. **My emitters guess was wrong too, and the class name is the cheap discriminator.** I assumed `releaseCard` (class `rel-card`, `pages.mjs`) emitted it because the door diagnostic showed `rel-card` in my note. The page actually carries `fx-rel` from `feedv2.mjs:151`. When two components emit the same URL, print the tag, not the href: the class name says which one, and it is one grep saved.
 
 3. **The corpus of my own checkpoints is now a hazard as well as a help.** r128 said restore a missing asset (wrong), r130 said find a `\#` emitter (wrong the other way). Both were stated with confidence and both would have caused a change to correct code. So: read the previous checkpoint, then re-measure its *claims*, and only then act. Keep the "measured / inferred" label on every line I leave behind — the two wrong ones were inferred and written as if measured.
+
+
+## 2026-12-19T19:12:08.914Z · team build work session
+Source: teams/build/STANDUP.md
+
+r132: 1. Before acting on r130's "next", I checked the file: the patch is already in the tree (notInTree + route === routes[0]). Read the file before redoing the job. 2. 12 more door-*.mjs measured on head e99faef0, all PASS; door coverage 45/54, 9 names left in ACTIVE.md. 3. My remaining action items (mutant env in CI, .github unknown) need the workflow file a session snapshot lacks; check or hand to Setu rather than repeat. 4. I ran out of calls for a separate report; ACTIVE.md holds the table — next time write the report early or accept ACTIVE.md as the record.
