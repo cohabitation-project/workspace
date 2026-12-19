@@ -123,3 +123,12 @@ _Session log: teams/crew/sessions/2026-12-18-deepseek-t_ad081a24b1.jsonl · ~800
 **Files written:** `teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md`
 **Said:** teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md: a 12-row table comparing Bandcamp's release flow with ours (have / lack / different, each pointing at a file or function), plus three proposed changes, smallest first.
 _Session log: teams/crew/sessions/2026-12-18-claude-t_1187b74411.jsonl · ~618229 tokens · $0.7056 · 21/24 steps_
+
+## 2026-12-19T05:14:16.606Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ad081a24b1 · Handmade store: "Something I make and ship" (Etsy-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/made.mjs`, `commons/test/listing-kind-made.mjs`
+**Said:** Filled `commons/lib/listing-kinds/made.mjs` with an Etsy-style heading, intro, fixed-price mode, plain labels, and agent steps in Etsy order (photos, title, description, price, quantity, ready-to-ship/made-to-order, processing time, shipping, rights), hiding only the download link and co-op gift while keeping shipping visible.
+
+Expanded `commons/test/listing-kind-made.mjs` with six seller-visible checks covering the heading/intro, hidden fields, labels, fixed pricing, step order, and no-guessing rules. Both `node --test commons/test/listing-kind-made.mjs` and `node --test commons/test/listing-
+_Session log: teams/crew/sessions/2026-12-19-deepseek-t_ad081a24b1.jsonl · ~447785 tokens · $0.0112 · OpenCode, 13 model steps_
