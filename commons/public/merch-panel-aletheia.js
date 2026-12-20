@@ -269,7 +269,7 @@ function editor(p) {
   side.append(el('div', { class: 'cz-actions' },
     act('Save draft', 'ghost', async () => { await saveDraft(); say('Saved as a draft. Not on your listing yet.'); render(); }),
     act('📷 Generate Printful mockup', 'ghost', async () => { if (dirty || !cur) await saveDraft(); if (!st.opts.includes(st.view)) { say(`You don't sell ${st.view} yet. Tap "+ Sell this ${word}" first.`); return; } await send(`/api/market/listings/${LID}/merch/${sel}/photo`, 'POST', { option: st.view }); await refresh(); say(`Printful has queued the ${st.view} mockup.`); render(); }),
-    act(approved ? '✓ Published on your listing' : '🚀 Approve and publish', 'primary', async () => { if (dirty) { say('Save and generate a Printful mockup first.'); return; } p.current = await send(`/api/market/listings/${LID}/merch/${sel}/approve`, 'POST'); say(`Published. Photos for your other ${isColors(p) ? 'colours' : 'sizes'} are being made.`); render(); }, approved || dirty || !cur?.ready_to_approve)),
+    act(approved ? '✓ Published on your listing' : '🚀 Approve and publish', 'primary', async () => { if (dirty) { say('Save and generate a Printful mockup first.'); return; } p.current = await send(`/api/market/listings/${LID}/merch/${sel}/approve`, 'POST'); say('Published on your listing, with a photo for every option.'); render(); }, approved || dirty || !cur?.ready_to_approve)),
   el('p', { class: 'cz-lock', text: lockText }), msg);
   // ---- sample real photo
   const photo = el('div', { class: 'cz-card cz-photo' }, el('h3', { text: `Printful mockup · ${p.title} · ${st.view}` }));
