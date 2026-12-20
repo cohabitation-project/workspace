@@ -182,3 +182,9 @@ To properly label a field in `digital.mjs`, it must also be included in the `FIE
 
 However, the `index.mjs` file is not in the list of allowed paths I am permitted to modify (`commons/lib/market.mjs`, `commons/lib/listing-kinds/digital.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`). Consequently, I c
 _Session log: teams/crew/sessions/2026-12-20-gemini-t_2348ce3c98.jsonl · ~607378 tokens · $0.0413 · OpenCode, 15 model steps_
+## 2026-12-20T14:14:10.828Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_5defcb1551 · Merch designer: a photo for every offered option before approve (Printful report, proposal 1)
+**Outcome:** handed_in
+**Files written:** `commons/lib/merchsets.mjs`, `commons/public/merch-panel-aletheia.js`, `commons/test/merch-approve-all-photos.mjs`
+**Said:** Changed `view()` and `approve()` in `commons/lib/merchsets.mjs` so a product is ready to approve only when every offered colour/size has a mockup at the current position, and approval refuses in plain words naming the missing ones. Updated the designer lock copy in `commons/public/merch-panel-aletheia.js` to list which option photos are still being made, and added `commons/test/merch-approve-all-photos.mjs` covering the half-photo refusal and the all-photos approval. All three requested tests pass with `node --test`.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_5defcb1551.jsonl · ~620784 tokens · $0.0099 · OpenCode, 13 model steps_
