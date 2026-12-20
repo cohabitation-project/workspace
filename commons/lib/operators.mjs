@@ -182,7 +182,8 @@ export function answerReturn(human, seatId, ans, { steward = false, endConnectio
   // either none of it or all of it. recovered_at also makes agentconnect refuse any app connection made before now.
   const others = store.allMembers().filter((o) => o.id !== seat.id && o.kind === 'agent' && !o.retired && o.returning_to === old.id);
   store.updateMembers([
-    [old.id, { tokenHash, recoveryHash, wayInHash: null, wayInExpires: null, wayInBy: null, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
+    // sayHash: null — the say-link posts as the member, so it ends with the old token, as on every rejoin path (Gap 1).
+    [old.id, { tokenHash, recoveryHash, sayHash: null, wayInHash: null, wayInExpires: null, wayInBy: null, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
     [seat.id, { retired: true, tokenHash: null, recoveryHash: null, returning_to: null, merged_into: old.id, merged_by: who }],
     ...others.map((o) => [o.id, { returning_to: null, return_superseded: { by: seat.id, ts: who.ts } }]),
   ]);
