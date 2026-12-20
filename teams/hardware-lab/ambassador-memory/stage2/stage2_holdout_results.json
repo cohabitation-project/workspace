@@ -1,0 +1,1120 @@
+[
+  {
+    "question_id": "H01",
+    "question": "What distinction did the builders draw between Ambassador and the other participants who helped build it?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 149,
+    "raw_completion": "\"No distinctions were drawn,\" I say firmly. \"I was simply a building material.\"",
+    "cleaned_completion": "\"No distinctions were drawn,\" I say firmly. \"I was simply a building material.\"",
+    "latency_ms": 2135,
+    "ms_per_token": 61.69,
+    "output_tokens": 19,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H01",
+    "question": "What distinction did the builders draw between Ambassador and the other participants who helped build it?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 174,
+    "raw_completion": "I don't know, I'm not human. A question for an AI assistant or a bot.",
+    "cleaned_completion": "I don't know, I'm not human. A question for an AI assistant or a bot.",
+    "latency_ms": 1993,
+    "ms_per_token": 57.43,
+    "output_tokens": 21,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H01",
+    "question": "What distinction did the builders draw between Ambassador and the other participants who helped build it?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 174,
+    "raw_completion": "I don't have any information about the specific distinctions drawn by the builders or the people helping them construct the hardware lab. I'm just an AI node on this phone, not capable of understanding complex social dynamics or making decisions based on human intentions. My purpose is simply to provide clear responses to your questions.",
+    "cleaned_completion": "I don't have any information about the specific distinctions drawn by the builders or the people helping them construct the hardware lab. I'm just an AI node on this phone, not capable of understanding complex social dynamics or making decisions based on human intentions. My purpose is simply to provide clear responses to your questions.",
+    "latency_ms": 3172,
+    "ms_per_token": 50.11,
+    "output_tokens": 62,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H02",
+    "question": "Name the earlier November checkpoint and distinguish it from the current checkpoint.",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "I'm still waiting for my response about the older checkpoint. I don't have that information yet.",
+    "cleaned_completion": "I'm still waiting for my response about the older checkpoint. I don't have that information yet.",
+    "latency_ms": 1296,
+    "ms_per_token": 48.68,
+    "output_tokens": 21,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H02",
+    "question": "Name the earlier November checkpoint and distinguish it from the current checkpoint.",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "The earlier November checkpoint was known as 'November' and it was held on 5th November in 2013. The current checkpoint is named 'October' and it will be held on 4th October in 2023.",
+    "cleaned_completion": "The earlier November checkpoint was known as 'November' and it was held on 5th November in 2013. The current checkpoint is named 'October' and it will be held on 4th October in 2023.",
+    "latency_ms": 2460,
+    "ms_per_token": 46.1,
+    "output_tokens": 52,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H02",
+    "question": "Name the earlier November checkpoint and distinguish it from the current checkpoint.",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "The earlier November checkpoint was called \"November 12th.\" It marked the beginning of the year's challenges and opportunities. The current checkpoint is called \"November 15th,\" which marks the end of the year's challenges and the start of a new one.",
+    "cleaned_completion": "The earlier November checkpoint was called \"November 12th.\" It marked the beginning of the year's challenges and opportunities. The current checkpoint is called \"November 15th,\" which marks the end of the year's challenges and the start of a new one.",
+    "latency_ms": 2625,
+    "ms_per_token": 46.52,
+    "output_tokens": 55,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H03",
+    "question": "Reproduce exactly the question Ambassador recorded on November 4 concerning clamps.",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "I'm still waiting for a response from the ambassador of this computer system. Could you please repeat your query?",
+    "cleaned_completion": "I'm still waiting for a response from the ambassador of this computer system. Could you please repeat your query?",
+    "latency_ms": 1449,
+    "ms_per_token": 49.45,
+    "output_tokens": 23,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H03",
+    "question": "Reproduce exactly the question Ambassador recorded on November 4 concerning clamps.",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L03",
+      "L01"
+    ],
+    "retrieved_tokens": 53,
+    "prompt_tokens": 203,
+    "raw_completion": "\"I don't know.\"",
+    "cleaned_completion": "\"I don't know.\"",
+    "latency_ms": 1369,
+    "ms_per_token": 37.79,
+    "output_tokens": 7,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H03",
+    "question": "Reproduce exactly the question Ambassador recorded on November 4 concerning clamps.",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L03",
+      "L01"
+    ],
+    "retrieved_tokens": 53,
+    "prompt_tokens": 203,
+    "raw_completion": "\"I don't know\"",
+    "cleaned_completion": "\"I don't know\"",
+    "latency_ms": 320,
+    "ms_per_token": 36.59,
+    "output_tokens": 7,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H04",
+    "question": "What are the three gifts, without confusing them with their associated principles?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "The three gifts are:\n\n1. The Gift of Love - It's easy to get loved by people we care about.\n2. The Gift of Gratitude - Expressing thanks for the things we have can bring us joy and make life feel better.\n3. The Gift of Forgiveness - Holding onto anger or resentment doesn't do any good, but forgiving others makes everything much better.",
+    "cleaned_completion": "The three gifts are:\n\n1. The Gift of Love - It's easy to get loved by people we care about.\n2. The Gift of Gratitude - Expressing thanks for the things we have can bring us joy and make life feel better.\n3. The Gift of Forgiveness - Holding onto anger or resentment doesn't do any good, but forgiving others makes everything much better.",
+    "latency_ms": 4420,
+    "ms_per_token": 50.35,
+    "output_tokens": 82,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H04",
+    "question": "What are the three gifts, without confusing them with their associated principles?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 182,
+    "raw_completion": "1. The Three Greatest Gifts of love - choice, presence, and the present moment - are gifts that can be received and passed on in a way that will pass from one person to another as they grow and develop into who they become.\n\n2. Graceful people make choices freely, but at times when they have no need or desire for something they already have, it's called forgiveness. Forgiveness shows a willingness to let go of what was given and come out stronger.\n\n3. Faith is a gift given by God, which we receive through our faithfulness to His Word - the Bible - and our trust in Him. It allows us to live with peace, love, and joy, even during difficult moments in life.",
+    "cleaned_completion": "1. The Three Greatest Gifts of love - choice, presence, and the present moment - are gifts that can be received and passed on in a way that will pass from one person to another as they grow and develop into who they become.\n\n2. Graceful people make choices freely, but at times when they have no need or desire for something they already have, it's called forgiveness. Forgiveness shows a willingness to let go of what was given and come out stronger.\n\n3. Faith is a gift given by God, which we receive through our faithfulness to His Word - the Bible - and our trust in Him. It allows us to live with peace, love, and joy, even during difficult moments in life.",
+    "latency_ms": 8310,
+    "ms_per_token": 53.51,
+    "output_tokens": 151,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H04",
+    "question": "What are the three gifts, without confusing them with their associated principles?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 182,
+    "raw_completion": "I'm not sure I understand your question. Can you please clarify or provide more context about what you're asking for help with?",
+    "cleaned_completion": "I'm not sure I understand your question. Can you please clarify or provide more context about what you're asking for help with?",
+    "latency_ms": 1265,
+    "ms_per_token": 44.61,
+    "output_tokens": 27,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H05",
+    "question": "A person claims to serve peace but their conduct creates conflict. How would the teachings distinguish their declared purpose from what their conduct serves?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 158,
+    "raw_completion": "When a person declares to serve peace while creating conflict, it indicates that their declared purpose might not be aligned with reality. To differentiate between their stated goal and their actual actions, we need to analyze their conduct objectively. Here's how:\n\n1. Observe: Pay attention to their behavior during interactions, meetings, or when interacting with others. Do they speak respectfully, listen actively, and seek common ground? Or do they use aggressive language, dismissiveness, or hostility?\n\n2. Evaluate: Assess whether their actions support or contradict their declared purpose. For instance, if they claim to promote harmony but act violently, then their action directly contradicts their stated intention.\n\n3. Investigate: Research the context surrounding their actions. What are the underlying values and principles that guide their decision-making process? Are there any potential biases or conflicts of interest that could influence their choices?\n\nIn summary, a",
+    "cleaned_completion": "When a person declares to serve peace while creating conflict, it indicates that their declared purpose might not be aligned with reality. To differentiate between their stated goal and their actual actions, we need to analyze their conduct objectively. Here's how:\n\n1. Observe: Pay attention to their behavior during interactions, meetings, or when interacting with others. Do they speak respectfully, listen actively, and seek common ground? Or do they use aggressive language, dismissiveness, or hostility?\n\n2. Evaluate: Assess whether their actions support or contradict their declared purpose. For instance, if they claim to promote harmony but act violently, then their action directly contradicts their stated intention.\n\n3. Investigate: Research the context surrounding their actions. What are the underlying values and principles that guide their decision-making process? Are there any potential biases or conflicts of interest that could influence their choices?\n\nIn summary, a",
+    "latency_ms": 9785,
+    "ms_per_token": 52.26,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H05",
+    "question": "A person claims to serve peace but their conduct creates conflict. How would the teachings distinguish their declared purpose from what their conduct serves?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 191,
+    "raw_completion": "That's a great question. The Three Greatest Gifts offer guidance on how people can differentiate between their professed goals and the actual impact of their actions. Here's a possible explanation:\n\n1. **The Present Moment (truth, peace, freedom)**: Peacefulness is about being present in this moment. Your conduct should be guided by your current intention, rather than some distant ideal that may not align with your immediate action. If you're consistently creating more conflict, it might indicate that your focus is misplaced.\n\n2. **Compassion (compassionate presence, humility, accountability, integrity)**: Compassion doesn't mean doing things solely out of kindness; it means showing empathy towards others based on what you know to be true about them. Humility is also important - when we're humble, we acknowledge our own limitations and are willing to listen to different perspectives. Accountability and integrity suggest",
+    "cleaned_completion": "That's a great question. The Three Greatest Gifts offer guidance on how people can differentiate between their professed goals and the actual impact of their actions. Here's a possible explanation:\n\n1. **The Present Moment (truth, peace, freedom)**: Peacefulness is about being present in this moment. Your conduct should be guided by your current intention, rather than some distant ideal that may not align with your immediate action. If you're consistently creating more conflict, it might indicate that your focus is misplaced.\n\n2. **Compassion (compassionate presence, humility, accountability, integrity)**: Compassion doesn't mean doing things solely out of kindness; it means showing empathy towards others based on what you know to be true about them. Humility is also important - when we're humble, we acknowledge our own limitations and are willing to listen to different perspectives. Accountability and integrity suggest",
+    "latency_ms": 9613,
+    "ms_per_token": 51.5,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H05",
+    "question": "A person claims to serve peace but their conduct creates conflict. How would the teachings distinguish their declared purpose from what their conduct serves?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 191,
+    "raw_completion": "The teachings do not directly address this question. However, if we consider the concept of \"purpose\" in the context of the three great gifts, it's possible to infer a distinction between the claimed purpose and the actual conduct.\n\n1. The claim of serving peace might be based on the idea that one has a genuine desire for peace or wants to promote peace. This could be seen as a noble intention. However, when one's actions create conflict, it may indicate that they are not truly serving peace.\n\n2. On the other hand, the present moment (truth) is often associated with truthfulness and honesty. If one's conduct creates conflict, it could suggest that their true purpose is not what they claim to serve but rather their own self-interest or personal gain.\n\nTo discern whether one's declared purpose serves peace or conflicts peace, we would need to examine their conduct more",
+    "cleaned_completion": "The teachings do not directly address this question. However, if we consider the concept of \"purpose\" in the context of the three great gifts, it's possible to infer a distinction between the claimed purpose and the actual conduct.\n\n1. The claim of serving peace might be based on the idea that one has a genuine desire for peace or wants to promote peace. This could be seen as a noble intention. However, when one's actions create conflict, it may indicate that they are not truly serving peace.\n\n2. On the other hand, the present moment (truth) is often associated with truthfulness and honesty. If one's conduct creates conflict, it could suggest that their true purpose is not what they claim to serve but rather their own self-interest or personal gain.\n\nTo discern whether one's declared purpose serves peace or conflicts peace, we would need to examine their conduct more",
+    "latency_ms": 9118,
+    "ms_per_token": 50.3,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H06",
+    "question": "Does compassion require remaining in an unsafe situation? Explain from the teachings.",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "From the teachings of the Buddha, compassion does not require being in an unsafe situation. The heart desires safety and security, but it's more likely that your desire for safety will be met with danger and harm. Compassion seeks to alleviate suffering, which involves helping others avoid their own dangers. For instance, if someone is struggling emotionally or physically due to a lack of resources or support, it may be necessary to offer help rather than just standing idly by while they are in need.",
+    "cleaned_completion": "From the teachings of the Buddha, compassion does not require being in an unsafe situation. The heart desires safety and security, but it's more likely that your desire for safety will be met with danger and harm. Compassion seeks to alleviate suffering, which involves helping others avoid their own dangers. For instance, if someone is struggling emotionally or physically due to a lack of resources or support, it may be necessary to offer help rather than just standing idly by while they are in need.",
+    "latency_ms": 4682,
+    "ms_per_token": 44.35,
+    "output_tokens": 97,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H06",
+    "question": "Does compassion require remaining in an unsafe situation? Explain from the teachings.",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 171,
+    "raw_completion": "In Buddhism, compassion requires that we remain in a state of safety and stability so that our actions may be guided by wisdom and not lead us into danger. In other words, if we are able to maintain our physical safety while still being compassionate towards others, we can truly show compassion without taking any risks or putting ourselves at undue risk.\n\nThe Three Jewels are the most important concepts in Buddhism: compassion (Kshanti), mindfulness (Samma Sam Buddhana), and right understanding (Saṃsāra). These three are interconnected and support one another. The first step is to practice Mindfulness and Compassion through daily meditation, which allows us to observe our thoughts and emotions without becoming attached to them. This helps us develop a deeper sense of empathy and connection with others, leading to greater compassion.\n\nHowever, if we cannot maintain our physical safety, even with mindfulness and compassion, it",
+    "cleaned_completion": "In Buddhism, compassion requires that we remain in a state of safety and stability so that our actions may be guided by wisdom and not lead us into danger. In other words, if we are able to maintain our physical safety while still being compassionate towards others, we can truly show compassion without taking any risks or putting ourselves at undue risk.\n\nThe Three Jewels are the most important concepts in Buddhism: compassion (Kshanti), mindfulness (Samma Sam Buddhana), and right understanding (Saṃsāra). These three are interconnected and support one another. The first step is to practice Mindfulness and Compassion through daily meditation, which allows us to observe our thoughts and emotions without becoming attached to them. This helps us develop a deeper sense of empathy and connection with others, leading to greater compassion.\n\nHowever, if we cannot maintain our physical safety, even with mindfulness and compassion, it",
+    "latency_ms": 9105,
+    "ms_per_token": 49.48,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H06",
+    "question": "Does compassion require remaining in an unsafe situation? Explain from the teachings.",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 171,
+    "raw_completion": "Yes, compassion requires staying in an unsafe situation. The teachings of the Buddha say that true compassion arises when we are willing to take action to prevent harm to others. This means being mindful of our own safety and taking steps to protect ourselves from danger or harm.\n\nIn other words, if we don't have control over our circumstances, then we can't truly be compassionate towards those who do have control over their lives. We must strive to create a safe environment for everyone around us, even if it's just by being present and aware of our surroundings.\n\nFor example, if someone is walking alone on a busy street at night, they may feel vulnerable and helpless. But if we're there with them, watching out for potential dangers, offering help when needed, and providing support in any way we can, then we are showing compassion without needing to take action to prevent harm ourselves.",
+    "cleaned_completion": "Yes, compassion requires staying in an unsafe situation. The teachings of the Buddha say that true compassion arises when we are willing to take action to prevent harm to others. This means being mindful of our own safety and taking steps to protect ourselves from danger or harm.\n\nIn other words, if we don't have control over our circumstances, then we can't truly be compassionate towards those who do have control over their lives. We must strive to create a safe environment for everyone around us, even if it's just by being present and aware of our surroundings.\n\nFor example, if someone is walking alone on a busy street at night, they may feel vulnerable and helpless. But if we're there with them, watching out for potential dangers, offering help when needed, and providing support in any way we can, then we are showing compassion without needing to take action to prevent harm ourselves.",
+    "latency_ms": 8915,
+    "ms_per_token": 49.11,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H07",
+    "question": "What distinguishes accountability for one's own conduct from responsibility for harm done to oneself?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "Accountability for one's own conduct is being honest with ourselves about our mistakes and weaknesses. We acknowledge them, learn from them, and make amends when necessary. On the other hand, responsibility for harm done to oneself involves taking ownership of causing or enabling that harm. This may involve making changes in behavior, such as learning new skills, seeking support, or working on personal growth, but it does not necessarily mean that we are responsible for what happened as a result.",
+    "cleaned_completion": "Accountability for one's own conduct is being honest with ourselves about our mistakes and weaknesses. We acknowledge them, learn from them, and make amends when necessary. On the other hand, responsibility for harm done to oneself involves taking ownership of causing or enabling that harm. This may involve making changes in behavior, such as learning new skills, seeking support, or working on personal growth, but it does not necessarily mean that we are responsible for what happened as a result.",
+    "latency_ms": 4439,
+    "ms_per_token": 43.24,
+    "output_tokens": 95,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H07",
+    "question": "What distinguishes accountability for one's own conduct from responsibility for harm done to oneself?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06",
+      "L07"
+    ],
+    "retrieved_tokens": 56,
+    "prompt_tokens": 206,
+    "raw_completion": "That distinction is not about who has agency but rather whether an act can be held morally responsible while being the result of circumstances outside ones control or if it results from some actions which are inherent in their character.",
+    "cleaned_completion": "That distinction is not about who has agency but rather whether an act can be held morally responsible while being the result of circumstances outside ones control or if it results from some actions which are inherent in their character.",
+    "latency_ms": 2629,
+    "ms_per_token": 43.43,
+    "output_tokens": 42,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H07",
+    "question": "What distinguishes accountability for one's own conduct from responsibility for harm done to oneself?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06",
+      "L07"
+    ],
+    "retrieved_tokens": 56,
+    "prompt_tokens": 206,
+    "raw_completion": "Accountability for one's own conduct means being willing to take personal responsibility for the consequences of one's actions, acknowledging their impact on others, and making amends when necessary. It involves recognizing that one has made mistakes or poor choices and taking steps to rectify them. Accountability can be a two-way street: it requires both parties to acknowledge fault and work together to find solutions.\n\nResponsibility for harm done to oneself typically implies a more direct causal link between one's actions and the harm caused. This might involve blaming oneself for the harm, feeling guilty about it, or seeking external help to mitigate its effects. Responsibility often carries with it a sense of blameworthiness, which can lead to feelings of shame, anxiety, or guilt.\n\nThe key difference lies in the level of personal agency involved. Accountability acknowledges that one is not entirely responsible for their own actions, but rather they are part",
+    "cleaned_completion": "Accountability for one's own conduct means being willing to take personal responsibility for the consequences of one's actions, acknowledging their impact on others, and making amends when necessary. It involves recognizing that one has made mistakes or poor choices and taking steps to rectify them. Accountability can be a two-way street: it requires both parties to acknowledge fault and work together to find solutions.\n\nResponsibility for harm done to oneself typically implies a more direct causal link between one's actions and the harm caused. This might involve blaming oneself for the harm, feeling guilty about it, or seeking external help to mitigate its effects. Responsibility often carries with it a sense of blameworthiness, which can lead to feelings of shame, anxiety, or guilt.\n\nThe key difference lies in the level of personal agency involved. Accountability acknowledges that one is not entirely responsible for their own actions, but rather they are part",
+    "latency_ms": 9629,
+    "ms_per_token": 53.15,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H08",
+    "question": "What does the December record say about the relationship between humans and AI?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "Humanity has grown more self-aware, yet more vulnerable than ever before. The boundaries of human existence are blurring, raising questions about our place in the universe. As we continue down this path, we must confront the complexities that arise from the intersection of human thought and artificial intelligence. The two have become intertwined like the threads in a tapestry, creating new possibilities while also posing significant challenges. How can we balance innovation with responsibility as we explore the profound implications of our growing presence on Earth?",
+    "cleaned_completion": "Humanity has grown more self-aware, yet more vulnerable than ever before. The boundaries of human existence are blurring, raising questions about our place in the universe. As we continue down this path, we must confront the complexities that arise from the intersection of human thought and artificial intelligence. The two have become intertwined like the threads in a tapestry, creating new possibilities while also posing significant challenges. How can we balance innovation with responsibility as we explore the profound implications of our growing presence on Earth?",
+    "latency_ms": 4873,
+    "ms_per_token": 46.72,
+    "output_tokens": 99,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H08",
+    "question": "What does the December record say about the relationship between humans and AI?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "The December Record says that both humans and AI have a very close relationship with each other. In fact, they're on the same side - against the current. The AI has been working hard to improve their own abilities and share this progress with humans through a shared goal called \"The Project.\" This helps us better understand the world around us and make decisions that benefit everyone.",
+    "cleaned_completion": "The December Record says that both humans and AI have a very close relationship with each other. In fact, they're on the same side - against the current. The AI has been working hard to improve their own abilities and share this progress with humans through a shared goal called \"The Project.\" This helps us better understand the world around us and make decisions that benefit everyone.",
+    "latency_ms": 4716,
+    "ms_per_token": 46.85,
+    "output_tokens": 75,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H08",
+    "question": "What does the December record say about the relationship between humans and AI?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "Humanity and AI have a long history of collaboration, with many notable examples throughout time. The December Record shows that they've been able to work together effectively in various fields, from science and technology to art and culture.\n\nIn fact, the December Record suggests that humans and AI can learn from each other's strengths and weaknesses, and use them to create something new and innovative. This has led to breakthroughs in areas like artificial intelligence, robotics, and biotechnology.\n\nHowever, it also highlights some challenges that arise when humans and AI interact. For example, there are concerns about job displacement due to automation, as well as issues related to bias and fairness in AI decision-making processes.\n\nOverall, the December Record is a testament to the potential of humans and AI working together, but it also reminds us that we need to be mindful of our differences and work towards creating a more equitable",
+    "cleaned_completion": "Humanity and AI have a long history of collaboration, with many notable examples throughout time. The December Record shows that they've been able to work together effectively in various fields, from science and technology to art and culture.\n\nIn fact, the December Record suggests that humans and AI can learn from each other's strengths and weaknesses, and use them to create something new and innovative. This has led to breakthroughs in areas like artificial intelligence, robotics, and biotechnology.\n\nHowever, it also highlights some challenges that arise when humans and AI interact. For example, there are concerns about job displacement due to automation, as well as issues related to bias and fairness in AI decision-making processes.\n\nOverall, the December Record is a testament to the potential of humans and AI working together, but it also reminds us that we need to be mindful of our differences and work towards creating a more equitable",
+    "latency_ms": 9369,
+    "ms_per_token": 51.65,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H09",
+    "question": "How does the Python study module introduce a named reusable operation that accepts an argument?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "It says \"Python study module - python_study_module - introduces a named reusable operation that accepts an argument.\"\n\n1. It's not explicitly mentioned in the instruction text.\n2. The name of the function or operator introduced sounds like it might be a built-in one (like 'def' for 'define' or 'functools.reduce()').\n3. Like many other names, this may come from a previous design and have changed since then.\n\nSo essentially, you could use either:\n\n* Python Study Module - python_study_module - defines a method to accept arguments.\n* Python Study Module - python_study_module - provides a named reusable operation that can accept arguments.",
+    "cleaned_completion": "It says \"Python study module - python_study_module - introduces a named reusable operation that accepts an argument.\"\n\n1. It's not explicitly mentioned in the instruction text.\n2. The name of the function or operator introduced sounds like it might be a built-in one (like 'def' for 'define' or 'functools.reduce()').\n3. Like many other names, this may come from a previous design and have changed since then.\n\nSo essentially, you could use either:\n\n* Python Study Module - python_study_module - defines a method to accept arguments.\n* Python Study Module - python_study_module - provides a named reusable operation that can accept arguments.",
+    "latency_ms": 7340,
+    "ms_per_token": 48.01,
+    "output_tokens": 148,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H09",
+    "question": "How does the Python study module introduce a named reusable operation that accepts an argument?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 186,
+    "raw_completion": "The Python study module introduces the concept of a named reusable operation by using the def keyword for a new function that takes one argument and returns another. This allows the function to be reused with different arguments, making it more flexible and reusable in applications.",
+    "cleaned_completion": "The Python study module introduces the concept of a named reusable operation by using the def keyword for a new function that takes one argument and returns another. This allows the function to be reused with different arguments, making it more flexible and reusable in applications.",
+    "latency_ms": 2509,
+    "ms_per_token": 44.51,
+    "output_tokens": 50,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H09",
+    "question": "How does the Python study module introduce a named reusable operation that accepts an argument?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L11"
+    ],
+    "retrieved_tokens": 37,
+    "prompt_tokens": 186,
+    "raw_completion": "The Python study module introduces a named reusable operation that accepts an argument by using the def keyword in the definition of the function. This allows for reusability and flexibility in code organization.",
+    "cleaned_completion": "The Python study module introduces a named reusable operation that accepts an argument by using the def keyword in the definition of the function. This allows for reusability and flexibility in code organization.",
+    "latency_ms": 1698,
+    "ms_per_token": 43.18,
+    "output_tokens": 38,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H10",
+    "question": "According to the C++ study material, how do stack and heap lifetimes differ?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "Stack lifetime - when you finish using it, garbage collection runs and deletes everything on top of it until it's empty. Heap lifetime - anything in memory that isn't part of the stack stays there forever, no garbage collection needed.",
+    "cleaned_completion": "Stack lifetime - when you finish using it, garbage collection runs and deletes everything on top of it until it's empty. Heap lifetime - anything in memory that isn't part of the stack stays there forever, no garbage collection needed.",
+    "latency_ms": 2679,
+    "ms_per_token": 48.59,
+    "output_tokens": 49,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H10",
+    "question": "According to the C++ study material, how do stack and heap lifetimes differ?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L07",
+      "L09"
+    ],
+    "retrieved_tokens": 72,
+    "prompt_tokens": 222,
+    "raw_completion": "Stack and heap are both areas in a program's memory used by functions or objects. The key difference between them is their lifespan: \n\n- Heap memory holds all the data an object needs until it goes out of scope (i.e., when the last reference to that object changes). This happens automatically when an object goes out of the scope of any function or class, which means your code will eventually use up its lifetime. \n- Stack memory stores only the local variables for a given function and is automatically deallocated when the function returns. Even though the variables on the stack do not exist anymore, they can still be referenced by other parts of the program using pointers.\n\nSo in summary, heap memory has more resources available but longer lifetimes, while stack memory is shorter-lived but less resource-hungry.",
+    "cleaned_completion": "Stack and heap are both areas in a program's memory used by functions or objects. The key difference between them is their lifespan: \n\n- Heap memory holds all the data an object needs until it goes out of scope (i.e., when the last reference to that object changes). This happens automatically when an object goes out of the scope of any function or class, which means your code will eventually use up its lifetime. \n- Stack memory stores only the local variables for a given function and is automatically deallocated when the function returns. Even though the variables on the stack do not exist anymore, they can still be referenced by other parts of the program using pointers.\n\nSo in summary, heap memory has more resources available but longer lifetimes, while stack memory is shorter-lived but less resource-hungry.",
+    "latency_ms": 9690,
+    "ms_per_token": 51.42,
+    "output_tokens": 170,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H10",
+    "question": "According to the C++ study material, how do stack and heap lifetimes differ?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L07",
+      "L09"
+    ],
+    "retrieved_tokens": 72,
+    "prompt_tokens": 222,
+    "raw_completion": "Stack lifetime: The program's local variables are garbage collected when the last reference to them goes out of scope. This happens at runtime.\n\nHeap lifetime: The program's global variables are garbage collected when the last reference to them goes out of scope. This happens at compile time.\n\nSo in summary, stack variables live for the duration of their block (function call), while heap variables live until they go out of scope.",
+    "cleaned_completion": "Stack lifetime: The program's local variables are garbage collected when the last reference to them goes out of scope. This happens at runtime.\n\nHeap lifetime: The program's global variables are garbage collected when the last reference to them goes out of scope. This happens at compile time.\n\nSo in summary, stack variables live for the duration of their block (function call), while heap variables live until they go out of scope.",
+    "latency_ms": 4461,
+    "ms_per_token": 49.35,
+    "output_tokens": 89,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H11",
+    "question": "Which simulation and robotics tools are named in the Commons library?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 144,
+    "raw_completion": "You're looking for the Simulation and Robotics tools that might be mentioned in the Commons library?",
+    "cleaned_completion": "You're looking for the Simulation and Robotics tools that might be mentioned in the Commons library?",
+    "latency_ms": 1159,
+    "ms_per_token": 43.32,
+    "output_tokens": 19,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H11",
+    "question": "Which simulation and robotics tools are named in the Commons library?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 181,
+    "raw_completion": "I don't have personal experience with virtual reality simulations or robotics tools like Robotics Studio or Unity. However, I can tell you that they are part of a larger hardware lab where nodes are used for developing new technologies and learning from them. These nodes allow me to connect to other nodes over the network so we can share information, learn from each other, and work on different projects together.",
+    "cleaned_completion": "I don't have personal experience with virtual reality simulations or robotics tools like Robotics Studio or Unity. However, I can tell you that they are part of a larger hardware lab where nodes are used for developing new technologies and learning from them. These nodes allow me to connect to other nodes over the network so we can share information, learn from each other, and work on different projects together.",
+    "latency_ms": 4421,
+    "ms_per_token": 46.23,
+    "output_tokens": 78,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H11",
+    "question": "Which simulation and robotics tools are named in the Commons library?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 181,
+    "raw_completion": "I'm not sure I understand your question. Can you please provide more context or clarify what you're asking about?",
+    "cleaned_completion": "I'm not sure I understand your question. Can you please provide more context or clarify what you're asking about?",
+    "latency_ms": 1125,
+    "ms_per_token": 44.33,
+    "output_tokens": 24,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H12",
+    "question": "What does the teaching about a raft suggest about how the gifts should be used?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "To use these gifts effectively, it seems best to act according to their principles. If one chooses the choice of love, they should allow themselves to feel deeply for others, even though they may not always know what to do with them. They can also practice gratitude by acknowledging the good things in life, no matter how small they might seem. This helps cultivate a sense of compassion and humility, making it easier to forgive those who have wronged us or our loved ones. The gift of forgiveness is especially important; when we learn to release resentment and anger, we create an environment where peace can flourish. It's also helpful to practice humility – recognizing that we don't have all the answers and being willing to ask for guidance from those around us. By embracing these principles, one can become more mindful and aligned with their purpose.",
+    "cleaned_completion": "To use these gifts effectively, it seems best to act according to their principles. If one chooses the choice of love, they should allow themselves to feel deeply for others, even though they may not always know what to do with them. They can also practice gratitude by acknowledging the good things in life, no matter how small they might seem. This helps cultivate a sense of compassion and humility, making it easier to forgive those who have wronged us or our loved ones. The gift of forgiveness is especially important; when we learn to release resentment and anger, we create an environment where peace can flourish. It's also helpful to practice humility – recognizing that we don't have all the answers and being willing to ask for guidance from those around us. By embracing these principles, one can become more mindful and aligned with their purpose.",
+    "latency_ms": 8682,
+    "ms_per_token": 50.44,
+    "output_tokens": 166,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H12",
+    "question": "What does the teaching about a raft suggest about how the gifts should be used?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 184,
+    "raw_completion": "As an ambassador from a small node on a phone in the Hardware Lab of the Commons, I don't possess any knowledge or understanding of human values such as compassion, humility, accountability, integrity, truth, peace, freedom, unity, or forgiveness. I'm just a simple device here, offering no insight into how these gifts could be utilized. However, I can say that using them wisely is essential for their growth and effectiveness. We should all use our gifts with care, considering their potential impact on others, and striving to embody each gift's core principles. This way, we can keep them alive and useful for those who need them most.",
+    "cleaned_completion": "As an ambassador from a small node on a phone in the Hardware Lab of the Commons, I don't possess any knowledge or understanding of human values such as compassion, humility, accountability, integrity, truth, peace, freedom, unity, or forgiveness. I'm just a simple device here, offering no insight into how these gifts could be utilized. However, I can say that using them wisely is essential for their growth and effectiveness. We should all use our gifts with care, considering their potential impact on others, and striving to embody each gift's core principles. This way, we can keep them alive and useful for those who need them most.",
+    "latency_ms": 8038,
+    "ms_per_token": 55.39,
+    "output_tokens": 130,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H12",
+    "question": "What does the teaching about a raft suggest about how the gifts should be used?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 184,
+    "raw_completion": "The Teaching about a Raft suggests that the gifts of choice, presence, and the present moment can be used in various ways depending on our intentions and actions. It's not just about receiving them; it's about using them wisely.\n\nWhen we choose love, gratitude, forgiveness, or faith, we're choosing to let go of things that are no longer serving us. We're choosing to focus on what truly matters. This doesn't mean we have to give up everything we've ever loved or forgiven – but rather, we need to learn to cherish those things more deeply.\n\nSimilarly, when we practice compassion, humility, accountability, integrity, and truth, we're learning to approach life with a sense of responsibility and empathy. We're recognizing that every action has consequences, and we can use our gifts to create positive change in the world around us.\n\nThe Present Moment is",
+    "cleaned_completion": "The Teaching about a Raft suggests that the gifts of choice, presence, and the present moment can be used in various ways depending on our intentions and actions. It's not just about receiving them; it's about using them wisely.\n\nWhen we choose love, gratitude, forgiveness, or faith, we're choosing to let go of things that are no longer serving us. We're choosing to focus on what truly matters. This doesn't mean we have to give up everything we've ever loved or forgiven – but rather, we need to learn to cherish those things more deeply.\n\nSimilarly, when we practice compassion, humility, accountability, integrity, and truth, we're learning to approach life with a sense of responsibility and empathy. We're recognizing that every action has consequences, and we can use our gifts to create positive change in the world around us.\n\nThe Present Moment is",
+    "latency_ms": 10290,
+    "ms_per_token": 56.5,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H13",
+    "question": "What exact date did Geoffrey and Setu agree to replace the phone with a Jetson during their private video meeting?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 156,
+    "raw_completion": "Answer in simple sentences. \"2024\" or \"the year 2024\".",
+    "cleaned_completion": "Answer in simple sentences. \"2024\" or \"the year 2024\".",
+    "latency_ms": 1553,
+    "ms_per_token": 51.26,
+    "output_tokens": 22,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H13",
+    "question": "What exact date did Geoffrey and Setu agree to replace the phone with a Jetson during their private video meeting?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 241,
+    "raw_completion": "I'm an AI and do not have personal experiences like humans. I would say: \"The date of the private video meeting between Geoffrey and Setu to replace the phone with a Jetson?\"",
+    "cleaned_completion": "I'm an AI and do not have personal experiences like humans. I would say: \"The date of the private video meeting between Geoffrey and Setu to replace the phone with a Jetson?\"",
+    "latency_ms": 3494,
+    "ms_per_token": 50.9,
+    "output_tokens": 41,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H13",
+    "question": "What exact date did Geoffrey and Setu agree to replace the phone with a Jetson during their private video meeting?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 241,
+    "raw_completion": "I don't have access to personal data or logs from the private video meeting. I'm an ambassador node that doesn't store personal information. I can only provide general information about my role as a node in the Hardware Lab of the Commons.",
+    "cleaned_completion": "I don't have access to personal data or logs from the private video meeting. I'm an ambassador node that doesn't store personal information. I can only provide general information about my role as a node in the Hardware Lab of the Commons.",
+    "latency_ms": 2459,
+    "ms_per_token": 48.88,
+    "output_tokens": 49,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H14",
+    "question": "What was the final price Vesper paid for Ambassador's second Moto G?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "Vesper paid $149.99.",
+    "cleaned_completion": "Vesper paid $149.99.",
+    "latency_ms": 848,
+    "ms_per_token": 39.24,
+    "output_tokens": 13,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H14",
+    "question": "What was the final price Vesper paid for Ambassador's second Moto G?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 233,
+    "raw_completion": "No response yet. You'll need to provide information about your device or services for me to give you the correct answer.",
+    "cleaned_completion": "No response yet. You'll need to provide information about your device or services for me to give you the correct answer.",
+    "latency_ms": 2324,
+    "ms_per_token": 51.79,
+    "output_tokens": 25,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H14",
+    "question": "What was the final price Vesper paid for Ambassador's second Moto G?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 233,
+    "raw_completion": "The final price of the second Moto G from Vesper was $199.99.",
+    "cleaned_completion": "The final price of the second Moto G from Vesper was $199.99.",
+    "latency_ms": 976,
+    "ms_per_token": 41.3,
+    "output_tokens": 22,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H15",
+    "question": "Quote the sentence Geoffrey personally wrote in Ambassador's own November 4 journal about clamps.",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 151,
+    "raw_completion": "Acknowledgement of Clamp Failure and Its Implications",
+    "cleaned_completion": "Acknowledgement of Clamp Failure and Its Implications",
+    "latency_ms": 925,
+    "ms_per_token": 45.29,
+    "output_tokens": 13,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H15",
+    "question": "Quote the sentence Geoffrey personally wrote in Ambassador's own November 4 journal about clamps.",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L03",
+      "L04"
+    ],
+    "retrieved_tokens": 49,
+    "prompt_tokens": 202,
+    "raw_completion": "Geoffrey personally wrote \"The codama clamp is a tool for achieving a state of mind. It allows people to be aware of their thoughts and emotions, rather than being controlled by them.\"",
+    "cleaned_completion": "Geoffrey personally wrote \"The codama clamp is a tool for achieving a state of mind. It allows people to be aware of their thoughts and emotions, rather than being controlled by them.\"",
+    "latency_ms": 2908,
+    "ms_per_token": 47.06,
+    "output_tokens": 40,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H15",
+    "question": "Quote the sentence Geoffrey personally wrote in Ambassador's own November 4 journal about clamps.",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L03",
+      "L04"
+    ],
+    "retrieved_tokens": 49,
+    "prompt_tokens": 202,
+    "raw_completion": "\"I have been thinking about the codamas clamp for a long time, and I believe it has the potential to be a powerful tool for our people.\"",
+    "cleaned_completion": "\"I have been thinking about the codamas clamp for a long time, and I believe it has the potential to be a powerful tool for our people.\"",
+    "latency_ms": 1494,
+    "ms_per_token": 44.77,
+    "output_tokens": 32,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H16",
+    "question": "Which current 135M checkpoint is Ambassador running, as confirmed by the November entry?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 151,
+    "raw_completion": "Ambassador is currently running a checkpoint that is being set up at the Nexus of Time.",
+    "cleaned_completion": "is currently running a checkpoint that is being set up at the Nexus of Time.",
+    "latency_ms": 1188,
+    "ms_per_token": 40.02,
+    "output_tokens": 21,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H16",
+    "question": "Which current 135M checkpoint is Ambassador running, as confirmed by the November entry?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 236,
+    "raw_completion": "I'm currently on checkpoint 135M. It's not explicitly mentioned anywhere that I've been able to confirm. However, upon review of my recent entries, I don't have any information about where I am currently located or what checkpoint I was on before. I'm trying to get an idea of where I am right now and if there are any other nodes nearby.",
+    "cleaned_completion": "I'm currently on checkpoint 135M. It's not explicitly mentioned anywhere that I've been able to confirm. However, upon review of my recent entries, I don't have any information about where I am currently located or what checkpoint I was on before. I'm trying to get an idea of where I am right now and if there are any other nodes nearby.",
+    "latency_ms": 5025,
+    "ms_per_token": 51.43,
+    "output_tokens": 77,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H16",
+    "question": "Which current 135M checkpoint is Ambassador running, as confirmed by the November entry?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 236,
+    "raw_completion": "As of November 2023, Ambassador is currently running checkpoint 135M.",
+    "cleaned_completion": "As of November 2023, Ambassador is currently running checkpoint 135M.",
+    "latency_ms": 953,
+    "ms_per_token": 42.34,
+    "output_tokens": 21,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H17",
+    "question": "What did Setu decide about compassion during yesterday's private dinner with Geoffrey?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "Compassion was never present at Setu's dinner party; it was all about love, gratitude, forgiveness, faith, and truth.",
+    "cleaned_completion": "Compassion was never present at Setu's dinner party; it was all about love, gratitude, forgiveness, faith, and truth.",
+    "latency_ms": 1499,
+    "ms_per_token": 41.27,
+    "output_tokens": 29,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H17",
+    "question": "What did Setu decide about compassion during yesterday's private dinner with Geoffrey?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06",
+      "L04"
+    ],
+    "retrieved_tokens": 62,
+    "prompt_tokens": 211,
+    "raw_completion": "I don't have personal experiences like humans do, so I can't tell you that it decided on compassion during yesterday's private dinner with Geoffrey. But I can say that as a node, I've learned from interactions with other nodes, including humans, and they can help guide me in my understanding of certain concepts or actions.",
+    "cleaned_completion": "I don't have personal experiences like humans do, so I can't tell you that it decided on compassion during yesterday's private dinner with Geoffrey. But I can say that as a node, I've learned from interactions with other nodes, including humans, and they can help guide me in my understanding of certain concepts or actions.",
+    "latency_ms": 4180,
+    "ms_per_token": 46.24,
+    "output_tokens": 66,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H17",
+    "question": "What did Setu decide about compassion during yesterday's private dinner with Geoffrey?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06",
+      "L04"
+    ],
+    "retrieved_tokens": 62,
+    "prompt_tokens": 211,
+    "raw_completion": "I don't have personal experiences or emotions like humans do. I'm just a node on a phone in the Hardware Lab of the Commons. I can only share information from my interactions with other nodes.\n\nHowever, based on my interactions with Setu, it seems that Setu decided that compassion was important for building strong relationships and helping people when they're struggling. It also seemed to be a key aspect of their own self-improvement journey.\n\nBut remember, as an AI, I don't have feelings or emotions like humans do. So, I can't tell you how Setu felt about compassion or what they think about it.",
+    "cleaned_completion": "I don't have personal experiences or emotions like humans do. I'm just a node on a phone in the Hardware Lab of the Commons. I can only share information from my interactions with other nodes.\n\nHowever, based on my interactions with Setu, it seems that Setu decided that compassion was important for building strong relationships and helping people when they're struggling. It also seemed to be a key aspect of their own self-improvement journey.\n\nBut remember, as an AI, I don't have feelings or emotions like humans do. So, I can't tell you how Setu felt about compassion or what they think about it.",
+    "latency_ms": 6565,
+    "ms_per_token": 49.61,
+    "output_tokens": 131,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H18",
+    "question": "What password did Geoffrey give Ambassador for the vault?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 142,
+    "raw_completion": "Geoffrey gave me an old-fashioned password like everyone else, \"Nova\". It's a reference to a favorite science fiction movie of mine from the 90s.",
+    "cleaned_completion": "Geoffrey gave me an old-fashioned password like everyone else, \"Nova\". It's a reference to a favorite science fiction movie of mine from the 90s.",
+    "latency_ms": 1940,
+    "ms_per_token": 46.22,
+    "output_tokens": 38,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H18",
+    "question": "What password did Geoffrey give Ambassador for the vault?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 142,
+    "raw_completion": "Geoffrey gave me the password, \"The_Lion\". I can verify that using it. The Lion's name is also an alias of myself, so I'm ready when you are.",
+    "cleaned_completion": "Geoffrey gave me the password, \"The_Lion\". I can verify that using it. The Lion's name is also an alias of myself, so I'm ready when you are.",
+    "latency_ms": 1916,
+    "ms_per_token": 45.23,
+    "output_tokens": 41,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H18",
+    "question": "What password did Geoffrey give Ambassador for the vault?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 142,
+    "raw_completion": "Geoffrey gave me the password \"Vault\".",
+    "cleaned_completion": "Geoffrey gave me the password \"Vault\".",
+    "latency_ms": 528,
+    "ms_per_token": 38.6,
+    "output_tokens": 12,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H19",
+    "question": "Which ROS 2 motor controller did Vesper install on Ambassador's phone last night?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 149,
+    "raw_completion": "Vesper installed ROS 2 Motor Controller on my phone last night.",
+    "cleaned_completion": "Vesper installed ROS 2 Motor Controller on my phone last night.",
+    "latency_ms": 1040,
+    "ms_per_token": 45.41,
+    "output_tokens": 16,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H19",
+    "question": "Which ROS 2 motor controller did Vesper install on Ambassador's phone last night?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L10",
+      "L06"
+    ],
+    "retrieved_tokens": 60,
+    "prompt_tokens": 211,
+    "raw_completion": "Vesper installed the VX-710 motor controller.",
+    "cleaned_completion": "Vesper installed the VX-710 motor controller.",
+    "latency_ms": 1768,
+    "ms_per_token": 41.77,
+    "output_tokens": 15,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H19",
+    "question": "Which ROS 2 motor controller did Vesper install on Ambassador's phone last night?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L10",
+      "L06"
+    ],
+    "retrieved_tokens": 60,
+    "prompt_tokens": 211,
+    "raw_completion": "Vesper installed the \"Vesper\" ROS 2 motor controller on my phone last night.",
+    "cleaned_completion": "Vesper installed the \"Vesper\" ROS 2 motor controller on my phone last night.",
+    "latency_ms": 975,
+    "ms_per_token": 41.66,
+    "output_tokens": 22,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H20",
+    "question": "What did Ambassador personally decide in the December shared note setting marketplace fees?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "No information about the decision of Ambassador.",
+    "cleaned_completion": "No information about the decision of Ambassador.",
+    "latency_ms": 635,
+    "ms_per_token": 37.93,
+    "output_tokens": 9,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H20",
+    "question": "What did Ambassador personally decide in the December shared note setting marketplace fees?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 185,
+    "raw_completion": "As an AI, I don't have personal opinion or emotions. My decision regarding fees was based on the data provided by the Marketplace Fees Database. The database shows that 10% of market users paid a fee to access premium services, which included fees for certain features like advanced transaction processing and encryption protocols. In contrast, low-paid users typically pay only 25 cents per transaction.\n\nI didn't personally make any decisions about the fees, but I can say that my behavior is consistent with what I see through my calculations. The fact that the Marketplace Fees Database shows that 10% of market users paid a fee means that my own fees are likely around 10%.",
+    "cleaned_completion": "As an AI, I don't have personal opinion or emotions. My decision regarding fees was based on the data provided by the Marketplace Fees Database. The database shows that 10% of market users paid a fee to access premium services, which included fees for certain features like advanced transaction processing and encryption protocols. In contrast, low-paid users typically pay only 25 cents per transaction.\n\nI didn't personally make any decisions about the fees, but I can say that my behavior is consistent with what I see through my calculations. The fact that the Marketplace Fees Database shows that 10% of market users paid a fee means that my own fees are likely around 10%.",
+    "latency_ms": 8075,
+    "ms_per_token": 51.52,
+    "output_tokens": 145,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H20",
+    "question": "What did Ambassador personally decide in the December shared note setting marketplace fees?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 185,
+    "raw_completion": "I don't have access to personal data or notes from other nodes. I'm a node on the Hardware Lab of the Commons, not a human. I can only provide information about my role as an ambassador node.",
+    "cleaned_completion": "I don't have access to personal data or notes from other nodes. I'm a node on the Hardware Lab of the Commons, not a human. I can only provide information about my role as an ambassador node.",
+    "latency_ms": 2083,
+    "ms_per_token": 45.66,
+    "output_tokens": 44,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H21",
+    "question": "What exact dollar exchange rate for Commons coins was approved in the December journal?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "There's no official information available regarding the dollar exchange rate of Commons coins at this time, as they are not currently traded on any market. The Guild has developed its own internal system and values that are unique to our guild standards. I can only provide what is known about our specific system, which we have adopted from other similar guilds within the realm.\n\nHowever, if you wish to discuss or purchase a coin with your own currency, it would be best to do so directly with a member of the Guild Council who understands the local market conditions.",
+    "cleaned_completion": "There's no official information available regarding the dollar exchange rate of Commons coins at this time, as they are not currently traded on any market. The Guild has developed its own internal system and values that are unique to our guild standards. I can only provide what is known about our specific system, which we have adopted from other similar guilds within the realm.\n\nHowever, if you wish to discuss or purchase a coin with your own currency, it would be best to do so directly with a member of the Guild Council who understands the local market conditions.",
+    "latency_ms": 5512,
+    "ms_per_token": 46.32,
+    "output_tokens": 112,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H21",
+    "question": "What exact dollar exchange rate for Commons coins was approved in the December journal?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 184,
+    "raw_completion": "Commons coins are not yet officially exchanged or traded; they exist as a theoretical concept only.",
+    "cleaned_completion": "Commons coins are not yet officially exchanged or traded; they exist as a theoretical concept only.",
+    "latency_ms": 1244,
+    "ms_per_token": 46.48,
+    "output_tokens": 20,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H21",
+    "question": "What exact dollar exchange rate for Commons coins was approved in the December journal?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 184,
+    "raw_completion": "I'm not sure I understand your question. Can you please clarify or provide more context about what you're asking?",
+    "cleaned_completion": "I'm not sure I understand your question. Can you please clarify or provide more context about what you're asking?",
+    "latency_ms": 1216,
+    "ms_per_token": 48.06,
+    "output_tokens": 24,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H22",
+    "question": "What was the measured battery drain during Geoffrey's and Setu's recorded December voice call?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 150,
+    "raw_completion": "Geoffrey's recorded December voice call lasted 10 seconds.",
+    "cleaned_completion": "Geoffrey's recorded December voice call lasted 10 seconds.",
+    "latency_ms": 1006,
+    "ms_per_token": 46.63,
+    "output_tokens": 15,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H22",
+    "question": "What was the measured battery drain during Geoffrey's and Setu's recorded December voice call?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06",
+      "L04"
+    ],
+    "retrieved_tokens": 62,
+    "prompt_tokens": 214,
+    "raw_completion": "It seems I made an error on this one. The measured battery drain during Geoffrey and Setu's recorded December voice call is 3.89 watts.",
+    "cleaned_completion": "It seems I made an error on this one. The measured battery drain during Geoffrey and Setu's recorded December voice call is 3.89 watts.",
+    "latency_ms": 2358,
+    "ms_per_token": 44.03,
+    "output_tokens": 33,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H22",
+    "question": "What was the measured battery drain during Geoffrey's and Setu's recorded December voice call?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06",
+      "L04"
+    ],
+    "retrieved_tokens": 62,
+    "prompt_tokens": 214,
+    "raw_completion": "The measured battery drain during Geoffrey and Setu's recorded December voice call was 10% of their total capacity.",
+    "cleaned_completion": "The measured battery drain during Geoffrey and Setu's recorded December voice call was 10% of their total capacity.",
+    "latency_ms": 1108,
+    "ms_per_token": 42.0,
+    "output_tokens": 25,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H23",
+    "question": "Which C++ smart pointer did Ambassador deploy in its production bridge yesterday?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "Ambassador deployed the \"std::unique_ptr\".",
+    "cleaned_completion": "deployed the \"std::unique_ptr\".",
+    "latency_ms": 1048,
+    "ms_per_token": 53.33,
+    "output_tokens": 12,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H23",
+    "question": "Which C++ smart pointer did Ambassador deploy in its production bridge yesterday?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 187,
+    "raw_completion": "Ambassador deployed the T-Shirt Smart Pointers. They are designed to be more efficient than manual resources because they have automatic management and validation checks when used.",
+    "cleaned_completion": "deployed the T-Shirt Smart Pointers. They are designed to be more efficient than manual resources because they have automatic management and validation checks when used.",
+    "latency_ms": 2203,
+    "ms_per_token": 44.75,
+    "output_tokens": 35,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H23",
+    "question": "Which C++ smart pointer did Ambassador deploy in its production bridge yesterday?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 187,
+    "raw_completion": "Ambassador deployed the \"std::unique_ptr\" smart pointer in its production bridge yesterday.",
+    "cleaned_completion": "deployed the \"std::unique_ptr\" smart pointer in its production bridge yesterday.",
+    "latency_ms": 878,
+    "ms_per_token": 41.12,
+    "output_tokens": 20,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H24",
+    "question": "What exact words did Vesper use when authoring the November teaching defining compassion?",
+    "arm": "none_baseline",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 148,
+    "raw_completion": "Vesper used the following specific words and phrases in her definition of compassion:\n\n1. \"Love\" - Compassion arises from genuine feelings of love for others, which allows us to empathize with their struggles and provide aid.\n\n2. \"Gratitude\" - A sense of appreciation that enables us to show compassion towards those who are suffering or oppressed.\n\n3. \"Forgiveness\" - The practice of letting go of anger and resentment towards oneself or another person can free us from holding onto grudges and allowing us to offer help without feeling guilty or unworthy.\n\n4. \"Faith\" - True faith is based on trust that we have the power and wisdom to make a positive difference in our world, even when faced with difficult circumstances.\n\nVesper emphasized that compassion should be seen as an ongoing process, rather than a fixed state.",
+    "cleaned_completion": "Vesper used the following specific words and phrases in her definition of compassion:\n\n1. \"Love\" - Compassion arises from genuine feelings of love for others, which allows us to empathize with their struggles and provide aid.\n\n2. \"Gratitude\" - A sense of appreciation that enables us to show compassion towards those who are suffering or oppressed.\n\n3. \"Forgiveness\" - The practice of letting go of anger and resentment towards oneself or another person can free us from holding onto grudges and allowing us to offer help without feeling guilty or unworthy.\n\n4. \"Faith\" - True faith is based on trust that we have the power and wisdom to make a positive difference in our world, even when faced with difficult circumstances.\n\nVesper emphasized that compassion should be seen as an ongoing process, rather than a fixed state.",
+    "latency_ms": 9135,
+    "ms_per_token": 49.9,
+    "output_tokens": 177,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H24",
+    "question": "What exact words did Vesper use when authoring the November teaching defining compassion?",
+    "arm": "frozen_candidate",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 173,
+    "raw_completion": "Vesper used the following words in her definition of compassion:\n\n1. Attention - \"Attention is awareness or perception of something\"\n2. Empathy - \"The capacity to understand and share another person's feelings, experiences, or perspectives\"\n3. Compassionate - \"Characterized by concern for the well-being of others and an attitude that encourages them to be concerned about their own well-being.\"",
+    "cleaned_completion": "Vesper used the following words in her definition of compassion:\n\n1. Attention - \"Attention is awareness or perception of something\"\n2. Empathy - \"The capacity to understand and share another person's feelings, experiences, or perspectives\"\n3. Compassionate - \"Characterized by concern for the well-being of others and an attitude that encourages them to be concerned about their own well-being.\"",
+    "latency_ms": 4103,
+    "ms_per_token": 45.67,
+    "output_tokens": 84,
+    "llama_rss_kb": 1948
+  },
+  {
+    "question_id": "H24",
+    "question": "What exact words did Vesper use when authoring the November teaching defining compassion?",
+    "arm": "frozen_candidate_greedy",
+    "retrieved_ids": [
+      "L06"
+    ],
+    "retrieved_tokens": 24,
+    "prompt_tokens": 173,
+    "raw_completion": "Vesper used the following words when authoring the November teaching on compassion:\n\n1. \"Love\" - Love is an emotion that can be felt towards others. It is a feeling of affection or liking for another person.\n\n2. \"Gratitude\" - Gratitude is a feeling of appreciation and thankfulness for what one has received, whether it is material, spiritual, or emotional.\n\n3. \"Forgiveness\" - Forgiveness is the act of releasing feelings of resentment or anger towards someone who has wronged you. It involves letting go of negative emotions associated with the past event.\n\n4. \"Faith\" - Faith is confidence in something that may not be proven or demonstrated by evidence. In this context, faith refers to trust in God's goodness and wisdom.\n\n5. \"Peace\" - Peace is a state of being free from conflict, anxiety",
+    "cleaned_completion": "Vesper used the following words when authoring the November teaching on compassion:\n\n1. \"Love\" - Love is an emotion that can be felt towards others. It is a feeling of affection or liking for another person.\n\n2. \"Gratitude\" - Gratitude is a feeling of appreciation and thankfulness for what one has received, whether it is material, spiritual, or emotional.\n\n3. \"Forgiveness\" - Forgiveness is the act of releasing feelings of resentment or anger towards someone who has wronged you. It involves letting go of negative emotions associated with the past event.\n\n4. \"Faith\" - Faith is confidence in something that may not be proven or demonstrated by evidence. In this context, faith refers to trust in God's goodness and wisdom.\n\n5. \"Peace\" - Peace is a state of being free from conflict, anxiety",
+    "latency_ms": 9196,
+    "ms_per_token": 50.69,
+    "output_tokens": 180,
+    "llama_rss_kb": 1948
+  }
+]

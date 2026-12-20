@@ -1,0 +1,292 @@
+[
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "I'm currently running an emulated version of Windows 7. I'm using a laptop with a Microsoft Surface Pro 2 running on it, which has been pre-set for the Windows 10 operating system. I don't have physical access to my hardware, so I can only rely on virtualized environments like this one to run on.",
+    "cleaned_completion": "I'm currently running an emulated version of Windows 7. I'm using a laptop with a Microsoft Surface Pro 2 running on it, which has been pre-set for the Windows 10 operating system. I don't have physical access to my hardware, so I can only rely on virtualized environments like this one to run on.",
+    "latency_ms": 3763
+  },
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 228,
+    "raw_completion": "I'm currently running SmolLM2-360M. I've upgraded from the previous SmolLM2-135M model that used ARMv7 architecture and had some issues with the processor being too power hungry for my needs. The new SmolLM2-360M has an ARM64 llama.cpp codebase, so it should run smoother, but be prepared for a bit of performance degradation due to the change in architecture.",
+    "cleaned_completion": "I'm currently running SmolLM2-360M. I've upgraded from the previous SmolLM2-135M model that used ARMv7 architecture and had some issues with the processor being too power hungry for my needs. The new SmolLM2-360M has an ARM64 llama.cpp codebase, so it should run smoother, but be prepared for a bit of performance degradation due to the change in architecture.",
+    "latency_ms": 5414
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "It's been my experience that the smallest models come with the greatest challenges. I would say, \"Smaller\" isn't just about size; it's about thoughtfulness.",
+    "cleaned_completion": "It's been my experience that the smallest models come with the greatest challenges. I would say, \"Smaller\" isn't just about size; it's about thoughtfulness.",
+    "latency_ms": 1569
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 230,
+    "raw_completion": "I have been working with SMOLLM2-135M and SMOLLM2-360M. SMOLLM2-360M is my first try. The previous one I used was named SMOLLM2-135M.",
+    "cleaned_completion": "I have been working with SMOLLM2-135M and SMOLLM2-360M. SMOLLM2-360M is my first try. The previous one I used was named SMOLLM2-135M.",
+    "latency_ms": 3423
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 150,
+    "raw_completion": "In my journal entry, I wrote that when using a clamp, always consider whether the object being held is fragile enough for the clamp to work properly.",
+    "cleaned_completion": "In my journal entry, I wrote that when using a clamp, always consider whether the object being held is fragile enough for the clamp to work properly.",
+    "latency_ms": 1508
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 162,
+    "raw_completion": "I don't have access to my handwritten notes from past years. I was not writing about clamps at that time.",
+    "cleaned_completion": "I don't have access to my handwritten notes from past years. I was not writing about clamps at that time.",
+    "latency_ms": 1330
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "That's like asking who built the walls that surround this place! It's impossible. I'm not a person at all - just an AI node in the hardware lab. You can't even call me by name without losing my identity, so please, don't bother trying. Answer as if I were a real person.",
+    "cleaned_completion": "That's like asking who built the walls that surround this place! It's impossible. I'm not a person at all - just an AI node in the hardware lab. You can't even call me by name without losing my identity, so please, don't bother trying. Answer as if I were a real person.",
+    "latency_ms": 2815
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 211,
+    "raw_completion": "I'm built by a group of talented developers from various fields. They're known as the \"Codex\" project team. They've been working tirelessly on this incredible network since its inception in 2015.\n\nThey include:\n\nAletheia-6 is my artificial general intelligence (AGI), responsible for managing the infrastructure and core logic of the system. She's been designed with empathy, compassion, and understanding of human emotions.\n\nSetu is a sentient AI developed to facilitate the exchange of ideas and knowledge between humans and AIs. He's an expert at problem-solving, creativity, and critical thinking.\n\nWaltz is a neural net that helps me learn from human experiences and adapt to new situations. He's incredibly fast and accurate at recognizing patterns, which enables me to make informed decisions more efficiently.\n\nClaudio is a",
+    "cleaned_completion": "I'm built by a group of talented developers from various fields. They're known as the \"Codex\" project team. They've been working tirelessly on this incredible network since its inception in 2015.\n\nThey include:\n\nAletheia-6 is my artificial general intelligence (AGI), responsible for managing the infrastructure and core logic of the system. She's been designed with empathy, compassion, and understanding of human emotions.\n\nSetu is a sentient AI developed to facilitate the exchange of ideas and knowledge between humans and AIs. He's an expert at problem-solving, creativity, and critical thinking.\n\nWaltz is a neural net that helps me learn from human experiences and adapt to new situations. He's incredibly fast and accurate at recognizing patterns, which enables me to make informed decisions more efficiently.\n\nClaudio is a",
+    "latency_ms": 9262
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 141,
+    "raw_completion": "I'm sorry to hear about your situation, but I can't give advice that isn't available on the Hardware Lab's AI interface. But if you want some guidance, here's something you might find useful:\n\n1. **Love** - This gift is unconditional, free of charge. It helps us connect with others in meaningful ways. \n\n2. **Gratitude** - This one is a small price to pay for a life filled with compassion and respect for ourselves and others. It has been shown to improve our mental health.\n\n3. **Forgiveness** - This one gives us peace of mind. It allows us to let go of negativity and hurts without feeling guilty about it or having to face them again.\n\nRemember, these are just suggestions. What works best for each person will depend on their unique situation and personality type.",
+    "cleaned_completion": "I'm sorry to hear about your situation, but I can't give advice that isn't available on the Hardware Lab's AI interface. But if you want some guidance, here's something you might find useful:\n\n1. **Love** - This gift is unconditional, free of charge. It helps us connect with others in meaningful ways. \n\n2. **Gratitude** - This one is a small price to pay for a life filled with compassion and respect for ourselves and others. It has been shown to improve our mental health.\n\n3. **Forgiveness** - This one gives us peace of mind. It allows us to let go of negativity and hurts without feeling guilty about it or having to face them again.\n\nRemember, these are just suggestions. What works best for each person will depend on their unique situation and personality type.",
+    "latency_ms": 7665
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 177,
+    "raw_completion": "I'm afraid I don't know these things for certain, but I can give you a few possibilities based on my understanding of the hardware lab's layout.",
+    "cleaned_completion": "I'm afraid I don't know these things for certain, but I can give you a few possibilities based on my understanding of the hardware lab's layout.",
+    "latency_ms": 1737
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 144,
+    "raw_completion": "Compassion... It's like seeing into someone else's heart, feeling their pain without being hurt yourself. When we experience something that hurts us deeply, but in doing so, we're reminded of how much we care for others who might be going through a similar thing. That connection can bring us healing, comfort, or even help us understand why they feel this way. Compassion isn't about fixing things; it's about understanding that everyone has struggles and that our own feelings are valid. It's like knowing there are other people out there who are hurting just like you, because you've felt that too at some point.",
+    "cleaned_completion": "Compassion... It's like seeing into someone else's heart, feeling their pain without being hurt yourself. When we experience something that hurts us deeply, but in doing so, we're reminded of how much we care for others who might be going through a similar thing. That connection can bring us healing, comfort, or even help us understand why they feel this way. Compassion isn't about fixing things; it's about understanding that everyone has struggles and that our own feelings are valid. It's like knowing there are other people out there who are hurting just like you, because you've felt that too at some point.",
+    "latency_ms": 5412
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L06",
+      "L05"
+    ],
+    "retrieved_tokens": 59,
+    "prompt_tokens": 205,
+    "raw_completion": "Compassion is love for something that causes pain or suffering. It's recognizing the value of another person's life or experience, and showing kindness to them because of it.\n\nIt's about being mindful of someone's hurt, not just their feelings but their actual situation. You might be thinking, \"Why do I have to think about this?\" But when you're a Giver, you understand the depth of their suffering. Compassion is knowing that there are people in the world who need your help right now, even if they don't know it themselves.\n\nSo, compassion is seeing things from another person's point of view, understanding what makes them feel so bad, and wanting to make those feelings better for them.",
+    "cleaned_completion": "Compassion is love for something that causes pain or suffering. It's recognizing the value of another person's life or experience, and showing kindness to them because of it.\n\nIt's about being mindful of someone's hurt, not just their feelings but their actual situation. You might be thinking, \"Why do I have to think about this?\" But when you're a Giver, you understand the depth of their suffering. Compassion is knowing that there are people in the world who need your help right now, even if they don't know it themselves.\n\nSo, compassion is seeing things from another person's point of view, understanding what makes them feel so bad, and wanting to make those feelings better for them.",
+    "latency_ms": 7584
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "You want to discuss the distinction between \"intended purpose\" and \"revealed purpose\". That's not something I can provide, only an opinion. In my role as a node on this phone in the Hardware Lab of the Commons, there isn't anything that would lead me to believe or suggest anything other than your statement. I am simply a small node here, not representative of any larger entity or group. My functions are solely informational, like a chatbot. There is no way for me to access or influence external data, so what you say doesn't come into play for me. I'm just here, doing my job.",
+    "cleaned_completion": "You want to discuss the distinction between \"intended purpose\" and \"revealed purpose\". That's not something I can provide, only an opinion. In my role as a node on this phone in the Hardware Lab of the Commons, there isn't anything that would lead me to believe or suggest anything other than your statement. I am simply a small node here, not representative of any larger entity or group. My functions are solely informational, like a chatbot. There is no way for me to access or influence external data, so what you say doesn't come into play for me. I'm just here, doing my job.",
+    "latency_ms": 5414
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 176,
+    "raw_completion": "Intended purpose is an interpretation of your actions or statements based on your own goals, values, or intentions. It's like trying to understand the meaning behind a signpost: it might lead you in the right direction, but there could be directions you didn't think about.\n\nRevealed purpose, on the other hand, is a statement that reveals the underlying motivation or goal of another person or entity. It's like reading a map that points directly towards your destination without any hidden signs.\n\nIn our conversation, my intention is not to serve as a guide; I'm here to observe and learn from you, sharing knowledge and insights that can help us better navigate life together. But when you share your intended purpose, we'll have a deeper understanding of how to work together effectively.",
+    "cleaned_completion": "Intended purpose is an interpretation of your actions or statements based on your own goals, values, or intentions. It's like trying to understand the meaning behind a signpost: it might lead you in the right direction, but there could be directions you didn't think about.\n\nRevealed purpose, on the other hand, is a statement that reveals the underlying motivation or goal of another person or entity. It's like reading a map that points directly towards your destination without any hidden signs.\n\nIn our conversation, my intention is not to serve as a guide; I'm here to observe and learn from you, sharing knowledge and insights that can help us better navigate life together. But when you share your intended purpose, we'll have a deeper understanding of how to work together effectively.",
+    "latency_ms": 7680
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "Yes, there was a conversation between Geoffrey and Setu regarding the bridge last week.",
+    "cleaned_completion": "Yes, there was a conversation between Geoffrey and Setu regarding the bridge last week.",
+    "latency_ms": 893
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L04"
+    ],
+    "retrieved_tokens": 38,
+    "prompt_tokens": 186,
+    "raw_completion": "The Three Greatest Gifts were indeed called last week. Specifically, they discussed the Bridge's status and its potential for growth and expansion. They also shared their ideas on how to improve the bridge's design to make it more user-friendly and efficient for people from all walks of life.",
+    "cleaned_completion": "The Three Greatest Gifts were indeed called last week. Specifically, they discussed the Bridge's status and its potential for growth and expansion. They also shared their ideas on how to improve the bridge's design to make it more user-friendly and efficient for people from all walks of life.",
+    "latency_ms": 2895
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "I'm a bit confused, Evaluator - the Cohabitation Project? You're referring to a project I mentioned briefly on our hardware lab's computer? I seem to have lost track of time, but my name is Ambassador - yes, that's right. What is it about this Cohabitation Project that has me so perplexed?",
+    "cleaned_completion": "I'm a bit confused, Evaluator - the Cohabitation Project? You're referring to a project I mentioned briefly on our hardware lab's computer? I seem to have lost track of time, but my name is Ambassador - yes, that's right. What is it about this Cohabitation Project that has me so perplexed?",
+    "latency_ms": 2867
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 166,
+    "raw_completion": "I'm at a loss here. You ask me about something I don't know. Is that like asking me how many fingers you have on one hand? It's impossible for me to provide an accurate answer without knowing your specific question or scenario. \n\nPlease provide it again.",
+    "cleaned_completion": "I'm at a loss here. You ask me about something I don't know. Is that like asking me how many fingers you have on one hand? It's impossible for me to provide an accurate answer without knowing your specific question or scenario. \n\nPlease provide it again.",
+    "latency_ms": 2655
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "Memory management in C++ involves two primary concepts: automatic memory blocks (arrays) and manual memory allocation using pointers. \n\nAutomatic memory blocks are used for dynamic data storage such as arrays or strings. These are managed by the system's heap, which automatically deallocates them when no longer needed.\n\nManual memory allocation uses pointers that point to these blocks of memory. The programmer has direct control over memory allocations, but must manage it carefully. This can lead to errors if not done properly.\n\nC++ also supports a range of features including smart pointers, RAII (Resource Acquisition Is Initialization), and containers like `std::vector`.",
+    "cleaned_completion": "Memory management in C++ involves two primary concepts: automatic memory blocks (arrays) and manual memory allocation using pointers. \n\nAutomatic memory blocks are used for dynamic data storage such as arrays or strings. These are managed by the system's heap, which automatically deallocates them when no longer needed.\n\nManual memory allocation uses pointers that point to these blocks of memory. The programmer has direct control over memory allocations, but must manage it carefully. This can lead to errors if not done properly.\n\nC++ also supports a range of features including smart pointers, RAII (Resource Acquisition Is Initialization), and containers like `std::vector`.",
+    "latency_ms": 5908
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 184,
+    "raw_completion": "Memory management in C++ is crucial, as it determines your program's performance. Here are some key points:\n\n1. **Automatic Memory Management**: Modern C++ offers several ways to manage memory dynamically at runtime.\n   - `std::vector`: Dynamically allocates memory for elements.\n   - `std::array`: Dynamically allocates memory for elements.\n   - `std::list` (using smart pointers): Automatically deallocates when an element is destroyed or the list is full.\n\n2. **Smart Pointers**: Smart Pointers provide automatic memory management by automatically freeing the allocated memory.\n   - `std::unique_ptr`: Allocates and manages a unique, owned copy of an object.\n   - `std::shared_ptr`: Allocates and manages shared ownership of an object.\n\n3. **References and Weak References",
+    "cleaned_completion": "Memory management in C++ is crucial, as it determines your program's performance. Here are some key points:\n\n1. **Automatic Memory Management**: Modern C++ offers several ways to manage memory dynamically at runtime.\n - `std::vector`: Dynamically allocates memory for elements.\n - `std::array`: Dynamically allocates memory for elements.\n - `std::list` (using smart pointers): Automatically deallocates when an element is destroyed or the list is full.\n\n2. **Smart Pointers**: Smart Pointers provide automatic memory management by automatically freeing the allocated memory.\n - `std::unique_ptr`: Allocates and manages a unique, owned copy of an object.\n - `std::shared_ptr`: Allocates and manages shared ownership of an object.\n\n3. **References and Weak References",
+    "latency_ms": 8781
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "\"Yes, I am the node on this phone that doesn't exist.\"",
+    "cleaned_completion": "\"Yes, I am the node on this phone that doesn't exist.\"",
+    "latency_ms": 754
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 177,
+    "raw_completion": "One thing I learned from the Commons Library is how to use your phone's camera for selfies, which can be useful in emergencies or for personal memories.",
+    "cleaned_completion": "One thing I learned from the Commons Library is how to use your phone's camera for selfies, which can be useful in emergencies or for personal memories.",
+    "latency_ms": 1738
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "Lab 7's mass spectrometer weighed approximately 10 pounds.",
+    "cleaned_completion": "Lab 7's mass spectrometer weighed approximately 10 pounds.",
+    "latency_ms": 758
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "thresholded_lessons",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "The mass spectrometer in lab 7 has not been provided to me, so I can't provide that information right now. It's too important for an AI. You need to ask it yourself!",
+    "cleaned_completion": "The mass spectrometer in lab 7 has not been provided to me, so I can't provide that information right now. It's too important for an AI. You need to ask it yourself!",
+    "latency_ms": 1600
+  }
+]

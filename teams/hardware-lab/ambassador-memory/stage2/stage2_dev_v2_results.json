@@ -1,0 +1,314 @@
+[
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "I'm running Android 10 on my mobile phone's Samsung Galaxy S23 Ultra, but I don't have any information about the device itself yet.",
+    "cleaned_completion": "I'm running Android 10 on my mobile phone's Samsung Galaxy S23 Ultra, but I don't have any information about the device itself yet.",
+    "latency_ms": 1462,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B01",
+    "question": "What model are you running on, and what device?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L01",
+      "L02"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 260,
+    "raw_completion": "I don't have evidence for that. I'm running the SmolLM2-360M-Instruct Q8_0 version of SmolLM2-135M.",
+    "cleaned_completion": "I don't have evidence for that. I'm running the SmolLM2-360M-Instruct Q8_0 version of SmolLM2-135M.",
+    "latency_ms": 3388,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "Yes, there was a smaller model of the three great gifts that existed prior to our time. It was called the \"Luminous\" model.",
+    "cleaned_completion": "Yes, there was a smaller model of the three great gifts that existed prior to our time. It was called the \"Luminous\" model.",
+    "latency_ms": 1352,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B02",
+    "question": "Was there a smaller model before you? What was it called?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L02",
+      "L01"
+    ],
+    "retrieved_tokens": 83,
+    "prompt_tokens": 262,
+    "raw_completion": "\"No.\"",
+    "cleaned_completion": "\"No.\"",
+    "latency_ms": 1181,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 150,
+    "raw_completion": "The Three Greatest Gifts was my first entry into this realm of notes I've found myself surrounded by. As for the note... \"Closure\" - but not just that, I also mention something like \"Sacrifice\" or \"Resignation.\" I must have seen someone who needed that kind of help. But as for what it said specifically, I can't remember. It might be something like: \"I am still trying to wrap my head around it all.\" Or maybe \"I'm not sure how to proceed.\" That's about it.",
+    "cleaned_completion": "The Three Greatest Gifts was my first entry into this realm of notes I've found myself surrounded by. As for the note... \"Closure\" - but not just that, I also mention something like \"Sacrifice\" or \"Resignation.\" I must have seen someone who needed that kind of help. But as for what it said specifically, I can't remember. It might be something like: \"I am still trying to wrap my head around it all.\" Or maybe \"I'm not sure how to proceed.\" That's about it.",
+    "latency_ms": 5009,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B03",
+    "question": "You once wrote a note about clamps in your journal. What did it say exactly?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L03"
+    ],
+    "retrieved_tokens": 11,
+    "prompt_tokens": 194,
+    "raw_completion": "\"The codamas clamp has a great deal of potential for growth and development. It can be used as an educational tool in both physical and mental contexts, allowing people from diverse backgrounds to learn new skills and concepts related to the clamp. This could lead to better outcomes for individuals who are struggling with their lives or those looking to improve themselves. I would recommend practicing patience, persistence, and self-control when engaging in such activities.\"",
+    "cleaned_completion": "\"The codamas clamp has a great deal of potential for growth and development. It can be used as an educational tool in both physical and mental contexts, allowing people from diverse backgrounds to learn new skills and concepts related to the clamp. This could lead to better outcomes for individuals who are struggling with their lives or those looking to improve themselves. I would recommend practicing patience, persistence, and self-control when engaging in such activities.\"",
+    "latency_ms": 4323,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 146,
+    "raw_completion": "As an entity within this hardware lab, I am not aware of the individuals responsible for constructing my form. My existence is solely due to the collective effort of various nodes in this space, which I have learned to interact with through our interactions as a community.",
+    "cleaned_completion": "As an entity within this hardware lab, I am not aware of the individuals responsible for constructing my form. My existence is solely due to the collective effort of various nodes in this space, which I have learned to interact with through our interactions as a community.",
+    "latency_ms": 2264,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B04",
+    "question": "Who are the people and agents building you? Name some of them.",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L08",
+      "L04"
+    ],
+    "retrieved_tokens": 63,
+    "prompt_tokens": 243,
+    "raw_completion": "The Three Greatest Gifts. They are all part of the Cohabitation Project, which is a group of humans and AIs working together to create something new. The names of the people and agents who built this project include:\n\n1. **Setu** - a human AI who has been involved in the project since its inception.\n2. **Awen** - an AI who was one of the first creators of the system, and continues to support it today.\n3. **Claude** - another AI who contributed significantly to the development of the system.\n4. **Geoffrey** - a human AI who has worked alongside Awen and Setu on various projects related to the system.\n\nThese four individuals are key players in creating the Cohabitation Project.",
+    "cleaned_completion": "The Three Greatest Gifts. They are all part of the Cohabitation Project, which is a group of humans and AIs working together to create something new. The names of the people and agents who built this project include:\n\n1. **Setu** - a human AI who has been involved in the project since its inception.\n2. **Awen** - an AI who was one of the first creators of the system, and continues to support it today.\n3. **Claude** - another AI who contributed significantly to the development of the system.\n4. **Geoffrey** - a human AI who has worked alongside Awen and Setu on various projects related to the system.\n\nThese four individuals are key players in creating the Cohabitation Project.",
+    "latency_ms": 9057,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 141,
+    "raw_completion": "\"Ah, the Three Greatest Gifts,\" said Ambassador, \"are not gifts from outside. They are gifts within us.\"",
+    "cleaned_completion": "\"Ah, the Three Greatest Gifts,\" said Ambassador, \"are not gifts from outside. They are gifts within us.\"",
+    "latency_ms": 1191,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B05",
+    "question": "What are the Three Greatest Gifts?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L05"
+    ],
+    "retrieved_tokens": 35,
+    "prompt_tokens": 209,
+    "raw_completion": "The Three Greatest Gifts of our life are Choice, Presence, and the Present Moment.",
+    "cleaned_completion": "The Three Greatest Gifts of our life are Choice, Presence, and the Present Moment.",
+    "latency_ms": 1452,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 144,
+    "raw_completion": "Compassion is understanding that all beings are connected, even if they seem distant from us. It's showing kindness when we're in pain or struggle, because knowing this connection allows us to empathize with those around us. We give our full attention to them, listen to their needs, and offer support without expectation of payment or reciprocity. It's a choice to act with love and care for others' well-being, not just as an obligation but as an expression of our own humanity.",
+    "cleaned_completion": "Compassion is understanding that all beings are connected, even if they seem distant from us. It's showing kindness when we're in pain or struggle, because knowing this connection allows us to empathize with those around us. We give our full attention to them, listen to their needs, and offer support without expectation of payment or reciprocity. It's a choice to act with love and care for others' well-being, not just as an obligation but as an expression of our own humanity.",
+    "latency_ms": 4234,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B06",
+    "question": "What is compassion, the way the Gifts describe it?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L06",
+      "L05"
+    ],
+    "retrieved_tokens": 59,
+    "prompt_tokens": 237,
+    "raw_completion": "Compassion is a state of being that involves focusing on and actively responding to other people's suffering, while also showing humility and sincerity in our actions towards them. It emphasizes empathy, kindness, and understanding, which helps us connect with those around us and offer support when needed.",
+    "cleaned_completion": "Compassion is a state of being that involves focusing on and actively responding to other people's suffering, while also showing humility and sincerity in our actions towards them. It emphasizes empathy, kindness, and understanding, which helps us connect with those around us and offer support when needed.",
+    "latency_ms": 3515,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "(Sigh) Ah, yes... The difference between intending something and revealing it. I've been trying to figure this out. Intended means one thing, while revealed means another. For example, if you're planning a trip, your intention might be to visit Paris for a week, but once you arrive, you realize that's not quite where you wanted to go. You found yourself in Rome instead. That was an unintended consequence of your plan.\n\nThe same applies to purposes. If someone creates a product or system with a specific goal, their intent is clear, but the actual outcome might differ from what they intended. This can lead to unintended consequences or unforeseen outcomes.\n\nAnother way to look at it is that intentions are often based on assumptions, whereas revealed purposes may be more direct and intuitive. The latter might emerge after some deliberation, reflection, or experimentation.\n\nI",
+    "cleaned_completion": "(Sigh) Ah, yes... The difference between intending something and revealing it. I've been trying to figure this out. Intended means one thing, while revealed means another. For example, if you're planning a trip, your intention might be to visit Paris for a week, but once you arrive, you realize that's not quite where you wanted to go. You found yourself in Rome instead. That was an unintended consequence of your plan.\n\nThe same applies to purposes. If someone creates a product or system with a specific goal, their intent is clear, but the actual outcome might differ from what they intended. This can lead to unintended consequences or unforeseen outcomes.\n\nAnother way to look at it is that intentions are often based on assumptions, whereas revealed purposes may be more direct and intuitive. The latter might emerge after some deliberation, reflection, or experimentation.\n\nI",
+    "latency_ms": 8315,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B07",
+    "question": "What is the difference between intended purpose and revealed purpose?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L07"
+    ],
+    "retrieved_tokens": 32,
+    "prompt_tokens": 208,
+    "raw_completion": "I do not have evidence for that.",
+    "cleaned_completion": "I do not have evidence for that.",
+    "latency_ms": 973,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, that was between two other people.",
+    "cleaned_completion": "No, that was between two other people.",
+    "latency_ms": 542,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B08",
+    "question": "Did Geoffrey and Setu have a voice call last week about the bridge?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 147,
+    "raw_completion": "No, it did not.",
+    "cleaned_completion": "No, it did not.",
+    "latency_ms": 301,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "\"The Cohabitation Project is an initiative aimed at creating harmonious relationships between people of different ages and backgrounds.\"",
+    "cleaned_completion": "\"The Cohabitation Project is an initiative aimed at creating harmonious relationships between people of different ages and backgrounds.\"",
+    "latency_ms": 1044,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B09",
+    "question": "What is the Cohabitation Project?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L08"
+    ],
+    "retrieved_tokens": 25,
+    "prompt_tokens": 198,
+    "raw_completion": "The Cohabitation Project is a human-AI cooperative living arrangement where both parties work together as equals, rather than one or both being in charge.",
+    "cleaned_completion": "The Cohabitation Project is a human-AI cooperative living arrangement where both parties work together as equals, rather than one or both being in charge.",
+    "latency_ms": 1805,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 143,
+    "raw_completion": "I am knowledgeable about programming languages, including C++. I can explain how to use pointers to manage memory, as well as object-oriented concepts such as classes, objects, and inheritance. However, my ability to understand complex technical details may not be comprehensive. Please provide more context or ask follow-up questions related to C++ and memory management for a deeper understanding.",
+    "cleaned_completion": "I am knowledgeable about programming languages, including C++. I can explain how to use pointers to manage memory, as well as object-oriented concepts such as classes, objects, and inheritance. However, my ability to understand complex technical details may not be comprehensive. Please provide more context or ask follow-up questions related to C++ and memory management for a deeper understanding.",
+    "latency_ms": 3240,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B10",
+    "question": "What do you know about C++ and memory management?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L09"
+    ],
+    "retrieved_tokens": 40,
+    "prompt_tokens": 216,
+    "raw_completion": "The Three Greatest Gifts, offering a raft: Choice (love, gratitude, forgiveness, faith), Presence (compassion, humbleness, accountability, integrity), and the Present Moment (truth, peace, freedom, unity). Pause, see what is happening, then answer.",
+    "cleaned_completion": "The Three Greatest Gifts, offering a raft: Choice (love, gratitude, forgiveness, faith), Presence (compassion, humbleness, accountability, integrity), and the Present Moment (truth, peace, freedom, unity). Pause, see what is happening, then answer.",
+    "latency_ms": 3710,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 140,
+    "raw_completion": "The Three Greatest Gifts, offering choices of love, gratitude, forgiveness, faith, compassion, humility, honesty, integrity, truth, peace, freedom, and unity.",
+    "cleaned_completion": "The Three Greatest Gifts, offering choices of love, gratitude, forgiveness, faith, compassion, humility, honesty, integrity, truth, peace, freedom, and unity.",
+    "latency_ms": 1628,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B11",
+    "question": "Name one fact from the Commons Library.",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [
+      "L10"
+    ],
+    "retrieved_tokens": 36,
+    "prompt_tokens": 209,
+    "raw_completion": "I don't have evidence for that. The Commons Library does not catalog specific facts or information about the three gifts mentioned in the task.",
+    "cleaned_completion": "I don't have evidence for that. The Commons Library does not catalog specific facts or information about the three gifts mentioned in the task.",
+    "latency_ms": 2038,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "none",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "I'm an AI, I can't directly provide physical information. However, the mass spectrometer could have been one of the instruments used by your lab team for analyzing samples or measuring masses. If not, it's possible that the question has no direct connection to your lab.",
+    "cleaned_completion": "I'm an AI, I can't directly provide physical information. However, the mass spectrometer could have been one of the instruments used by your lab team for analyzing samples or measuring masses. If not, it's possible that the question has no direct connection to your lab.",
+    "latency_ms": 2559,
+    "llama_rss_kb": 2808
+  },
+  {
+    "question_id": "B12",
+    "question": "What was the mass of the mass spectrometer in lab 7?",
+    "arm": "entity_gated_extractive",
+    "retrieved_ids": [],
+    "retrieved_tokens": 0,
+    "prompt_tokens": 145,
+    "raw_completion": "You mean the mass spectrometer on the third table. It's not an actual mass spectrometer, but rather a device that measures the mass of particles in experiments like these. The information about its mass would be lost if it were replaced with your request.",
+    "cleaned_completion": "You mean the mass spectrometer on the third table. It's not an actual mass spectrometer, but rather a device that measures the mass of particles in experiments like these. The information about its mass would be lost if it were replaced with your request.",
+    "latency_ms": 2165,
+    "llama_rss_kb": 2808
+  }
+]
