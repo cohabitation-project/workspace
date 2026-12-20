@@ -145,7 +145,7 @@ export function view(listingId, { owner = false, products = printful.cachedProdu
     items.push({ product: key, kind, title: shortTitle(it.title), status: it.status, price: it.price, options: opts,
       sizes: owner ? rows : rows.map((r) => ({ size: r.size, price: r.pays, photo: kind === 'sizes' ? photo(r.size) : null })),
       main: opts.map((o) => o.photo).find(Boolean) || null,
-      ...(owner ? { pos: it.pos, colors: it.colors, chosen_sizes: it.sizes, ready_to_approve: !!(optionsOf(p, it)[0] && photo(optionsOf(p, it)[0])) } : {}) });
+      ...(owner ? { pos: it.pos, colors: it.colors, chosen_sizes: it.sizes, ready_to_approve: optionsOf(p, it).length > 0 && optionsOf(p, it).every((o) => !!photo(o)) } : {}) });
   }
   return { listing: s.listing, art: s.art, items };
 }
@@ -287,8 +287,7 @@ export async function requestPhoto(member, listingId, key, option) {
   delete it.errors[o]; save(); return { status: 'making', ahead: Math.max(0, it.queue.indexOf(o)) };
 }
 
-/** Put the product on the listing. Needs the real photo of the first option at the current position; the other
- *  options' photos are then made in the background. */
+/** Put the product on the listing. Every offered colour/size needs its own real photo at the current position. */
 export async function approve(member, listingId, key) {
   const { l } = mine(member, listingId); const it = sets[l.id]?.items?.[key];
   if (!it) fail(404, 'Save this product first.');
@@ -298,9 +297,11 @@ export async function approve(member, listingId, key) {
   // The floor is checked here again, not only when the draft was saved: the saved price can be under it anyway (a set
   // written before this check existed, or a file edited by hand), and approving is the last moment before buyers see it.
   const vs = chosen(p, it); if (vs.length) checkFloor(p, vs, it.price);
-  if (it.photos?.[opts[0]]?.pos !== pk) fail(409, 'Make the real photo first and check it. Nothing goes on your listing until you have seen it.');
+  const word = kindOf(p) === 'colors' ? 'colour' : 'size';
+  if (!opts.length) fail(409, `Pick at least one ${word} to offer before approving.`);
+  const missing = opts.filter((o) => it.photos?.[o]?.pos !== pk);
+  if (missing.length) fail(409, `Make the real photo of every ${word} you offer first. Still to make: ${missing.join(', ')}. Nothing goes on your listing until you have seen them all.`);
   it.status = 'approved';
-  for (const o of opts) if (it.photos?.[o]?.pos !== pk && !it.queue.includes(o) && !it.tasks?.[o]) it.queue.push(o);
   save(); return view(l.id, { owner: true }).items.find((i) => i.product === key);
 }
 
