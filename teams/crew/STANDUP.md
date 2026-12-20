@@ -201,3 +201,12 @@ All three required test commands pass:
 - `node --test commons/test/label-requests.mjs`
 - `node --test commons/test/market-labels-musicians.mjs`
 _Session log: teams/crew/sessions/2026-12-20-kimi-t_856f807b5f.jsonl · ~3072718 tokens · $0.6099 · OpenCode, 26 model steps_
+
+## 2026-12-20T17:14:25.841Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** Added an optional, 2000-character-capped `requirements` field to `checkFields()` and to new listings, labelled it for digital downloads (with an agent step to ask for it), and rendered it in the listing form and listing page. Added tests proving create/update round-trips, that a listing without it still saves, and that over-cap input is refused with plain words.
+
+Both `node --test commons/test/listing-kind-digital.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass, with `specProblems` still empty.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_2348ce3c98.jsonl · ~1375869 tokens · $0.0226 · OpenCode, 27 model steps_
