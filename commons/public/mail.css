@@ -404,6 +404,10 @@
 .cbx-route .fx-top .fx-app-menu summary,
 .cbx-route .fx-top .fx-app-menu a,
 .cbx-route .fx-top .fx-app-menu button { color: var(--ink, #1f1a2b) !important; }
+/* The bell dropdowns open on a pale panel, so they must not inherit the bar's white text (Geoffrey, 2026-12-20:
+   names, "commented on your post" and the heading were white on lavender in Cobox). */
+.cbx-route .fx-top .fx-panel, .cbx-route .fx-top .fx-panel a, .cbx-route .fx-top .fx-panel h3, .cbx-route .fx-top .fx-panel strong { color: #1f1a2b !important; }
+.cbx-route .fx-top .fx-panel .muted, .cbx-route .fx-top .fx-panel .fx-when { color: #5b5466 !important; }
 
 /* Mail-only rail (Geoffrey, 2026-11-13): Compose, folders, then My contacts and Email groups. Cohabitation's other
    places live in the COHABITATION menu and the bottom bar, so nothing here pulls you out of your mail. */
