@@ -132,5 +132,14 @@ test('member pages read on every tab, in light and dark, even when their own sty
     assert.deepEqual(problems, [], `unreadable text on member pages:\n${problems.join('\n')}`);
     const plain = await visit('matrix', '', 'dark');
     assert.deepEqual([plain.low, plain.kept], [[], 0], 'a page that already reads is left exactly as designed');
+    // A member's page wears the look its member chose on every device. Forest used to turn pale cream and lime on a
+    // phone in light mode (Geoffrey, 2026-12-20, on Vesper's page: "customize it… not change your whole page").
+    await fetch(`${B}/api/me/profile`, { method: 'POST', headers: H, body: JSON.stringify({ theme: 'forest', custom_css: '' }) });
+    const lookIn = async (scheme) => { await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]); await pg.goto(`${B}/m/${me.id}`, { waitUntil: 'networkidle0' });
+      return pg.evaluate(() => { const g = (sel, p) => getComputedStyle(document.querySelector(sel))[p]; return { panel: g('.pf-main', 'backgroundColor'), ink: g('.pf-main', 'color'), hero: g('.pf-hero', 'backgroundImage'), page: g('body', 'backgroundImage') }; }); };
+    const [light, dark] = [await lookIn('light'), await lookIn('dark')];
+    assert.deepEqual({ ink: light.ink, hero: light.hero, page: light.page }, { ink: dark.ink, hero: dark.hero, page: dark.page }, 'forest looks the same on a light-mode phone as on a dark one');
+    const dim = (c) => { const [r, g, b] = c.match(/\d+/g).map(Number); return (r + g + b) / 3 < 90; };
+    assert.ok(dim(light.panel), `forest's panel stays dark in light mode (got ${light.panel})`);
   } finally { await br?.close(); srv.kill(); }
 });
