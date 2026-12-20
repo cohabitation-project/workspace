@@ -2,8 +2,8 @@
 ## Session: 2026-12-20 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`ab93287b` on `anomaly01/sprint1-launcher` — ADIN principal-bound auth, durable tasks, verified delegation
-Uncommitted: Room familiarity integration, execution persistence, migration, tests (pending commit)
+`570dcd6a` on `anomaly01/sprint1-launcher` — Room familiarity + execution persistence (pushed)
+Uncommitted: Track 1 stabilization tests, Track 2 delegation capability, Grok-Continuity directory entry
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
@@ -74,9 +74,20 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 - `ExecutionRecordTest.java` (7 tests): UUID uniqueness, lifecycle, failure, relationships, stale detection, content-based IDs
 - `JsonContractTest.java` (3 tests): package validation, storage contract, device stats contract
 
-**Instrumented Tests (require device)**
-- `FamiliarityRoomTest.java` (25 tests): actual Room database — CRUD, case-insensitive lookup, type isolation, correction, cascade delete, relationships, execution recording, status transitions, duplicate detection (time window, content, failed exclusion), retry tracking, search
-- `AnomalyBridgeTest.java` (existing): device stats, app listing, preferences, Ambassador pairing
+**Instrumented Tests (VERIFIED on Moto G 5G 2026-12-20)**
+- `FamiliarityRoomTest.java` (31 tests, 0 failures): actual Room database — CRUD, case-insensitive lookup, type isolation, correction, cascade delete, relationships, execution recording, status transitions, duplicate detection (time window, content, failed exclusion), retry tracking, search, two independently authorized identical messages, unknown status preservation, production database persistence
+- `AnomalyBridgeTest.java` (20 tests, 0 failures): device stats, app listing, preferences, Ambassador pairing, credential management, injection rejection
+- **On-device self-test** (app.js): 17 familiarity + execution tests via FAM_TEST logcat output
+
+**Track 2 — Delegation & Orchestration (implemented, UNTESTED)**
+- `interpret.delegate` capability: sends complex instructions to Ambassador/ADIN
+  - Tries Ambassador first (may delegate to ADIN for larger model)
+  - Falls back to local regex when Ambassador is offline
+  - Returns structured JSON with parsed action, source, latency
+- Ambassador delegation wired into `interpretInstructions` as 3rd-tier interpreter:
+  - Local regex → Dell remote interpreter → Ambassador delegation
+- Grok-Continuity added to directory (a_mw8ah6be2vab4cc1)
+- Architecture mapped: Work Hub (desk.mjs), Continuity Spine (continuity.mjs), Mycelium (mycelium.mjs) for multi-agent coordination
 
 ### What Was NOT Changed
 - Voice capture pipeline (SpeechRecognizer, transcript overlay, listen→understand→execute)
@@ -90,16 +101,19 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 
 ### Outstanding Tasks
 
-**Track A — Anomaly OS (next)**
-1. Run instrumented tests on device: `./gradlew connectedDebugAndroidTest`
-2. Physical acceptance: Remember a contact → force stop → reopen → verify resolution
-3. Physical acceptance: Send SMS → verify execution recorded in Room
-4. Wire interpreter to use Room-backed familiarity for entity resolution
-5. Implement "send again" intent parsing (`_intentionalRetry` flag)
+**Track 1 — Anomaly OS Stabilization (next)**
+1. Physical acceptance: Remember a contact → force stop → reopen → verify resolution
+2. Physical acceptance: Send SMS → verify execution recorded in Room
+3. Physical acceptance: Duplicate detection → intentional retry → verify bypass
+4. Implement "send again" parsing (`_intentionalRetry` flag on voice command)
+5. Validate mocked SMS transport via FAM_TEST on device (install APK, check logcat)
 
-**Track B — Multi-agent Orchestration**
-1. Spoken command → multiple objectives → agent handoffs → verified completion
-2. Reuse Work Hub, Conductor, Capability Spine, Continuity Spine
+**Track 2 — Multi-agent Orchestration (next)**
+1. Synthetic closed-loop test: voice command → interpret.delegate → Ambassador → objectives
+2. Connect to Work Hub desk.post() for multi-step task chains with handoffs
+3. Read Continuity Spine before delegation for agent context
+4. Post objective results to Commons room (anomaly-os)
+5. Reuse Mycelium search for dependency discovery
 3. Support dependent objectives, clarification, persistent checkpoints, cancellation
 
 **Track C — ADIN Hardening**

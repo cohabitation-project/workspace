@@ -44,6 +44,16 @@
       }
     },
     {
+      "canonical": "Grok-Continuity",
+      "aliases": ["Grok", "grok", "grok continuity"],
+      "type": "agent",
+      "model": "grok",
+      "role": "Front-door testing, Mycelium isolation",
+      "channels": {
+        "commons": { "id": "a_mw8ah6be2vab4cc1", "room": "general" }
+      }
+    },
+    {
       "canonical": "Ambassador",
       "aliases": ["ambassador", "the ambassador"],
       "type": "agent",

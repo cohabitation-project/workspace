@@ -428,6 +428,26 @@
           }
         }
 
+        // Ambassador delegation if Dell interpreter unavailable
+        if (!classification && !window.AnomalyInterpreter.isAvailable()) {
+          var ctx = SM.getInterpretContext();
+          if (ctx) {
+            try {
+              var delegated = await window.AnomalyCapabilities.execute({
+                capability: 'interpret.delegate',
+                args: {
+                  instruction: text,
+                  context: JSON.stringify(ctx.currentState)
+                }
+              });
+              if (delegated.success && delegated.parsed && delegated.parsed.update) {
+                classification = delegated.parsed;
+                classification._source = delegated.source || 'ambassador';
+              }
+            } catch (e) {}
+          }
+        }
+
         if (classification && classification.update) {
           SM.applyUpdate(classification);
           continue;
@@ -2344,14 +2364,15 @@
               // Brief check for immediate callback (1 second)
               await new Promise(function (r) { setTimeout(r, 1000); });
               var check = await API.getSmsStatus(msgId);
-              var finalStatus = (check && check.status) || 'submitted';
+              var finalStatus = (check && check.status) || 'unknown';
 
               // Update execution record with carrier status
+              // 'unknown' is preserved — delivery cannot be verified yet
               await API.updateExecutionStatus(msgId, finalStatus, '');
 
-              // Submitted/sent/delivered are all success states
+              // failed is the only definitive failure state
               var isOk = !finalStatus.startsWith('failed');
-              if (!isOk) {
+              if (finalStatus.startsWith('failed')) {
                 await API.updateExecutionStatus(msgId, 'failed', finalStatus);
               }
               return {
@@ -2364,6 +2385,7 @@
                 note: finalStatus === 'delivered' ? 'SMS delivered.' :
                       finalStatus === 'sent' ? 'SMS sent to carrier.' :
                       finalStatus === 'submitted' ? 'SMS submitted to carrier.' :
+                      finalStatus === 'unknown' ? 'SMS submitted. Delivery not yet confirmed.' :
                       'SMS failed: ' + finalStatus.replace('failed:', '')
               };
             }
@@ -2467,6 +2489,87 @@
         } catch (e) {
           return { success: false, error: 'Could not check Ambassador status' };
         }
+      }
+    },
+
+    'interpret.delegate': {
+      description: 'Delegate complex interpretation to distributed intelligence',
+      args: {
+        instruction: { type: 'string', required: true },
+        context: { type: 'string', required: false }
+      },
+      authorization: 'none',
+      execute: async function (args) {
+        var instruction = args.instruction;
+        var context = args.context || '';
+
+        // Build a structured prompt for the intelligence provider
+        var prompt = 'Interpret this user instruction and return a JSON object with the action to take.\n' +
+          'Instruction: ' + instruction + '\n';
+        if (context) prompt += 'Context: ' + context + '\n';
+        prompt += 'Return JSON: {"action":"send_sms|open_app|send_message|unknown",' +
+          '"recipient":"name","message":"text","channel":"sms|app|cohabitation"}';
+
+        // Try Ambassador (local intelligence, may delegate to ADIN)
+        var health = await API.getAmbassadorLocalHealth();
+        if (health && health.available) {
+          try {
+            var response = await API.sendToAmbassador(prompt);
+            if (response && response.reply) {
+              // Try to parse structured response
+              var parsed = null;
+              try {
+                // Find JSON in the reply
+                var jsonMatch = response.reply.match(/\{[^}]+\}/);
+                if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
+              } catch (e) {}
+
+              return {
+                success: true,
+                action: 'delegated',
+                source: response.source || 'ambassador',
+                raw: response.reply,
+                parsed: parsed,
+                latency_ms: response.latency_ms,
+                note: 'Interpreted by ' + (response.source || 'Ambassador')
+              };
+            }
+            // Ambassador returned but no reply
+            return {
+              success: false,
+              error: response ? response.error : 'No response from Ambassador',
+              source: 'ambassador',
+              fallback: 'local'
+            };
+          } catch (e) {
+            // Ambassador error — fall through to local
+          }
+        }
+
+        // Fallback: local regex interpretation (no model needed)
+        // This preserves offline operation
+        var localResult = null;
+        var SM = window.AnomalyState;
+        if (SM) {
+          localResult = SM.classifyInput(instruction);
+        }
+        if (localResult) {
+          return {
+            success: true,
+            action: 'local_interpret',
+            source: 'local_regex',
+            parsed: localResult,
+            note: 'Interpreted locally (Ambassador unavailable)'
+          };
+        }
+
+        return {
+          success: false,
+          error: 'Could not interpret instruction. Ambassador offline, local regex did not match.',
+          instruction: instruction,
+          source: 'none',
+          fallback: 'manual'
+        };
       }
     }
   };
@@ -4216,6 +4319,112 @@
 
     SM.reset();
     console.log('STATE_TEST: SUMMARY ' + smP + '/' + (smP + smF) + ' passed');
+
+    // ── Familiarity & Execution Persistence Tests ─────────────
+    // These exercise the full bridge → Room → bridge round-trip
+    // on the actual device. They verify Geoffrey's Track 1 requirements.
+    if (!API.rememberEntity) {
+      console.log('FAM_TEST: SKIP — not on native bridge');
+    } else {
+      var fp = 0, ff = 0;
+      function fCheck(name, cond) {
+        if (cond) { fp++; } else { ff++; }
+        console.log('FAM_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
+      }
+
+      // Clean up any previous test data
+      await API.forgetEntity('contact', '_test_meridian');
+      await API.forgetEntity('contact', '_test_meridian2');
+
+      // 1. Remember a contact
+      var rem = await API.rememberEntity('contact', '_test_meridian',
+        'Test Contact', '+15550001234', 'sms', '');
+      fCheck('remember creates', rem && rem.created);
+
+      // 2. Lookup
+      var look = await API.lookupFamiliar('contact', '_test_meridian');
+      fCheck('lookup found', look && look.found);
+      fCheck('lookup canonical', look && look.canonicalName === 'Test Contact');
+      fCheck('lookup resolved', look && look.resolvedId === '+15550001234');
+
+      // 3. Update (correct)
+      var upd = await API.updateEntity('contact', '_test_meridian', 'canonicalName', 'Corrected Name');
+      fCheck('update succeeds', upd && upd.updated);
+      var lookAfter = await API.lookupFamiliar('contact', '_test_meridian');
+      fCheck('correction applied', lookAfter && lookAfter.canonicalName === 'Corrected Name');
+
+      // 4. List
+      var list = await API.listFamiliar('contact');
+      fCheck('list returns array', list && list.entities && list.count >= 1);
+      var found = list.entities.find(function (e) { return e.spokenName === '_test_meridian'; });
+      fCheck('list contains our entity', !!found);
+
+      // 5. Remember a second contact for relationship testing
+      await API.rememberEntity('contact', '_test_meridian2',
+        'Test Contact 2', '+15550005678', 'sms', '');
+
+      // 6. Add relationship
+      var rel = await API.addRelationship('contact', '_test_meridian',
+        'contact', '_test_meridian2', 'test_relation', 'always');
+      fCheck('add relationship', rel && rel.added);
+
+      // 7. Find relationship
+      var findRel = await API.findRelationship('contact', '_test_meridian',
+        'contact', '_test_meridian2', 'test_relation');
+      fCheck('find relationship', findRel && findRel.found);
+
+      // 8. Forget relationship
+      var fRel = await API.forgetRelationship('contact', '_test_meridian',
+        'contact', '_test_meridian2', 'test_relation');
+      fCheck('forget relationship', fRel && fRel.forgotten);
+      var afterFRel = await API.findRelationship('contact', '_test_meridian',
+        'contact', '_test_meridian2', 'test_relation');
+      fCheck('relationship gone', afterFRel && !afterFRel.found);
+
+      // 9. Execution recording
+      var execId = 'test_' + Date.now();
+      var rec = await API.recordExecution(execId, 'obj_test', 'sms',
+        'Test', 'Hello', 'sms', '+15550001234', 'pending');
+      fCheck('record execution', rec && rec.recorded);
+
+      // 10. Update execution status
+      var upEx = await API.updateExecutionStatus(execId, 'sent', '');
+      fCheck('update status', upEx && upEx.updated);
+
+      // 11. Duplicate detection blocks identical recent message
+      var dup = await API.checkDuplicate('+15550001234', 'Hello');
+      fCheck('duplicate detected', dup && dup.isDuplicate);
+
+      // 12. Different body is NOT a duplicate
+      var notDup = await API.checkDuplicate('+15550001234', 'Goodbye');
+      fCheck('different body not dup', notDup && !notDup.isDuplicate);
+
+      // 13. Execution history
+      var hist = await API.getExecutionHistory('obj_test');
+      fCheck('execution history', hist && hist.count >= 1);
+
+      // 14. Duplicate record insert returns existing status
+      var dup2 = await API.recordExecution(execId, 'obj_test', 'sms',
+        'Test', 'Hello', 'sms', '+15550001234', 'pending');
+      fCheck('dup insert returns status', dup2 && dup2.duplicate && dup2.status === 'sent');
+
+      // 15. Two independently authorized identical messages
+      // Different messageIds = different authorizations, both should succeed
+      var execId2 = 'test2_' + Date.now();
+      var rec2 = await API.recordExecution(execId2, 'obj_test2', 'sms',
+        'Test', 'Hello', 'sms', '+15550001234', 'pending');
+      fCheck('second authorization recorded', rec2 && rec2.recorded);
+
+      // 16. Forget cascades
+      await API.forgetEntity('contact', '_test_meridian');
+      var lookGone = await API.lookupFamiliar('contact', '_test_meridian');
+      fCheck('forget removes entity', lookGone && !lookGone.found);
+
+      // Clean up
+      await API.forgetEntity('contact', '_test_meridian2');
+
+      console.log('FAM_TEST: SUMMARY ' + fp + '/' + (fp + ff) + ' passed');
+    }
   }
 
   // Start
