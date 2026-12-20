@@ -2,7 +2,7 @@
 ## Session: 2026-12-15 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`93807dd8` on `anomaly01/sprint1-launcher` — state manager wired to voice, Dell enrollment pending
+`628e518c` on `anomaly01/sprint1-launcher` — ADIN worker verified (68 tok/s), Room foundation, 191 tests pass
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
