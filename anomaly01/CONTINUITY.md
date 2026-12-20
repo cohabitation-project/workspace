@@ -136,12 +136,25 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 - Performance: 9.2 tok/s prompt, 25.7 tok/s generation (lower than direct test due to ADB pipe overhead)
 - Result accepted with provenance: structural + inference-specific checks passed
 
-**Dell node status (verified 2026-12-20):**
-- **192.168.1.172 (OptiPlex):** ADIN orchestrator running at HTTPS:3399 (production, TLS). No llama-server on :8085
-- **192.168.1.167 (XPS):** Reachable from phone (ping 80ms) but no services responding on any checked port
-- **192.168.1.162:** Mac Mini ("Jeffs-MBP"), macOS, SSH accessible, NOT a Dell compute node
-- Admin API is localhost-only on OptiPlex (correct)
-- Cannot SSH to .167 or .172 from Mac (key auth rejected)
+**Production three-node operation (VERIFIED 2026-12-20):**
+
+| Node | Address | Hostname | Services | Model |
+|------|---------|----------|----------|-------|
+| OptiPlex | 192.168.1.172 | OptiPlex-node | orchestrator (HTTPS:3399), admin (:3398), llama-server (:8085), worker | Qwen3-0.6B Q4_K_M |
+| XPS | 192.168.1.167 | anomaly-node-dell | worker (polls orchestrator) | Qwen3-0.6B Q4_K_M (venv) |
+| Moto G 5G | phone WiFi | — | llama-server (:8080), Ambassador (:8081) | LFM2.5-350M Q4_K_M |
+
+SSH: `geoffrey@192.168.1.172` (OptiPlex), `geoffrey@192.168.1.167` (XPS). Both passwordless.
+192.168.1.162 is a Mac Mini ("Jeffs-MBP"), NOT a Dell compute node.
+
+**Provenance verified across all three nodes:**
+- `t_ce426748df0f31e1` → optiplex-inference, Qwen3-0.6B, accepted
+- `t_01ff2a201cf210eb` → xps-inference, Qwen3-0.6B, accepted (unassigned task auto-picked)
+- `t_01f0c812968b4016` → **moto-g5g-research**, LFM2.5-350M, accepted (Dells suspended, phone assigned)
+
+**Capability-based scheduling verified:** OptiPlex scores 130 (100% success, 6 tasks), XPS scores 127 (91%, 11 tasks), phone scores 100 (new). Scheduler correctly prefers experienced nodes.
+
+**Phone enrolled on production:** Node `n_cb916d03bf99841c`, active, persistent credentials (rotate by 2027-03-20)
 
 **Note on model quality:** The 350M model correctly answered "Paris" in the second test. Quality varies — the infrastructure handles this through validation checks, not model guarantees.
 
@@ -154,8 +167,10 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 4. DONE: Ambassador independence preserved throughout
 5. DONE: Autonomous phone-worker.py deployed (Python, Termux-compatible)
 6. DONE: Pause control via /tmp/adin-pause file
-7. NEXT: Enroll phone with PRODUCTION orchestrator at 192.168.1.172:3399 (needs admin access on OptiPlex)
-8. NEXT: Start XPS inference worker (needs SSH access to 192.168.1.167)
+7. DONE: Phone enrolled on PRODUCTION orchestrator (n_cb916d03bf99841c, persistent)
+8. DONE: Both Dell workers verified running (systemd, tasks completing, heartbeating)
+9. DONE: Three-node task distribution verified with provenance
+10. NEXT: Deploy phone-worker.py as persistent Termux service (currently Mac-driven via ADB)
 
 **Priority 2 — Voice-to-network loop**
 1. Voice instruction → Anomaly objectives → Ambassador → ADIN → Dell → result → UI
