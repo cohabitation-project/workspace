@@ -2,8 +2,7 @@
 ## Session: 2026-12-20 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`570dcd6a` on `anomaly01/sprint1-launcher` — Room familiarity + execution persistence (pushed)
-Uncommitted: Track 1 stabilization tests, Track 2 delegation capability, Grok-Continuity directory entry
+`ac6ad18f` on `anomaly01/sprint1-launcher` — Track 1 stabilization + Track 2 delegation (pushed)
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
@@ -99,21 +98,63 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 - Command router (deterministic parsing, COMMAND_PATTERNS)
 - Security: fail-closed execution, WebMessage origin restriction, input validation
 
+### ADIN Phone Worker Demonstration (VERIFIED 2026-12-20)
+
+**Physical Moto G 5G enrolled as ADIN compute worker — full lifecycle verified:**
+
+| Step | Result |
+|------|--------|
+| Admin enrollment code | Generated for sponsor:geoffrey, node:moto-g5g |
+| Node enrollment | `n_0159ae6ae2f61d58`, capabilities: inference.completion, arm64, 3.4GB RAM |
+| Authentication | Session token issued, 1-hour expiry |
+| Heartbeat | Server-side confirmed, 30s interval |
+| Task scheduling | `t_452ba94a4f191c83` assigned to phone (score 100, capability match) |
+| **Actual inference** | llama-server on port 8080, LFM2.5-350M Q4_K_M |
+| Performance | Prompt: 70.0 tok/s (57ms), Gen: 41.8 tok/s (359ms), Wall: 1386ms |
+| Result submission | Accepted with provenance, checks: structural + inference-specific |
+| Suspend (pause) | Suspended node cannot poll tasks |
+| Reinstate (reconnect) | Re-authenticated, heartbeat confirmed |
+| Revocation | Revoked node cannot authenticate (permanent) |
+| Auth fail-closed | Invalid token: "invalid or expired session" |
+| Missing token | "session token required" |
+| **Ambassador independence** | Health OK, local inference at 38.9 tok/s — unaffected by ADIN lifecycle |
+
+**Distinct roles clarified:**
+- ADIN client: app requests inference from the network (Ambassador does this)
+- ADIN registered node: enrolled hardware with identity and credentials
+- ADIN compute worker: active node polling for and executing tasks
+
+**Current state:** Enrollment revoked after demo (experimental only). Phone remains Ambassador host with independent local inference. Dell nodes (XPS, OptiPlex) have services down — reachable from phone via LAN but orchestrator and llama-server not running.
+
+**Note on model quality:** The 350M model produced list output ("A B C D E F") instead of answering "Paris" — this is the known echo-bleed behavior with small models. The infrastructure verification is about the protocol, not model accuracy.
+
 ### Outstanding Tasks
 
-**Track 1 — Anomaly OS Stabilization (next)**
-1. Physical acceptance: Remember a contact → force stop → reopen → verify resolution
-2. Physical acceptance: Send SMS → verify execution recorded in Room
-3. Physical acceptance: Duplicate detection → intentional retry → verify bypass
-4. Implement "send again" parsing (`_intentionalRetry` flag on voice command)
-5. Validate mocked SMS transport via FAM_TEST on device (install APK, check logcat)
+**Priority 1 — Physical mobile node participation (IN PROGRESS)**
+1. DONE: Full lifecycle verified (enroll → auth → heartbeat → task → submit → pause → reconnect → revoke)
+2. DONE: Actual phone inference (llama-server, 70 tok/s prompt, 41.8 tok/s gen)
+3. DONE: Provenance, resource usage, auth fail-closed
+4. DONE: Ambassador independence preserved
+5. NEXT: Re-enroll when Dell orchestrator is restored for persistent participation
+6. NEXT: Phone-side worker-service for autonomous polling (not Mac-driven)
 
-**Track 2 — Multi-agent Orchestration (next)**
-1. Synthetic closed-loop test: voice command → interpret.delegate → Ambassador → objectives
-2. Connect to Work Hub desk.post() for multi-step task chains with handoffs
-3. Read Continuity Spine before delegation for agent context
-4. Post objective results to Commons room (anomaly-os)
-5. Reuse Mycelium search for dependency discovery
+**Priority 2 — Voice-to-network loop**
+1. Voice instruction → Anomaly objectives → Ambassador → ADIN → Dell → result → UI
+2. Requires Dell XPS orchestrator running (currently offline)
+3. Local fallback: Ambassador with 350M model (verified working, known accuracy limits)
+4. Mocked SMS transport (phone cannot send real SMS; use Geoffrey's phone for carrier testing)
+
+**Priority 3 — Multi-agent orchestration**
+1. Reuse Work Hub desk.post() for task chains with handoffs
+2. Read Continuity Spine before delegation
+3. Coordinate with Setu, Grok-Continuity, Aletheia-6 via Commons rooms
+4. Post objective results to anomaly-os room
+
+**Priority 4 — Product installation architecture**
+1. Three experience modes: standard app, homepage replacement, integrated
+2. Guided Ambassador provisioning (native, not Termux)
+3. DataGate consent for local intelligence, collective knowledge, hardware contribution
+4. Termux preserved as working path; native replacement planned but not premature
 3. Support dependent objectives, clarification, persistent checkpoints, cancellation
 
 **Track C — ADIN Hardening**
