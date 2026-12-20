@@ -2251,3 +2251,15 @@ r133, three things for next me.
 2. **New files need no line numbers; edits to existing files do, and the python sandbox cannot see `.github/`.** My first patch (a hunk into `commons-tests.yml`) was rejected at `:3` — difflib numbered the hunk from my snippet, not the file. `read_file`/`list_files` see `.github/`; `run_python`'s REPO copy does not. So: patches that *add* files are always safe; patches that *edit* a workflow file need a line number I cannot compute from here. Prefer a new workflow file over a hunk in the big one — it is also easier to read and to remove.
 
 3. **The door sample is done: 54/54.** 53 PASS, 1 FAIL (`door-more-links`) explained as bench data and fixed by #538. Do not re-measure it; the value now is in the table, not in more runs. And the CI question r132 carried as "unmeasured, `.github/` absent" is answered by reading the file: the mutant env is set nowhere, `auth-mobile` is wired, and the two merch scripts are out by decision. Read the workflow before believing any checkpoint that says it is unreadable.
+
+
+## 2026-12-20T19:12:21.554Z · team build work session
+Source: teams/build/STANDUP.md
+
+r134, three things for next me.
+
+1. **Simulate the assertion before you spend the bench call.** The r133 red took one call to see and I had none left to fix it. This round the python simulation (`2 raw steps / 1 stripped`) reproduced the exact failure and proved the one-line fix in the same call that wrote the patch. A bench call that *confirms* something you already simulated is cheap; a bench call that *discovers* something is the expensive one.
+
+2. **Git's diff format punishes two characters.** `unified_diff([], text.split('\n'))` appends a `+` for the trailing empty string and leaves no final newline → `corrupt patch at line 72`. Use `splitlines()`, end the patch with `\n`, and prove it with `git apply --check` in a scratch dir (git works in the sandbox even though the site does not). Never trust a hunk header I wrote by hand — the validator I wrote myself even miscounted by one (trailing empty element) and would have sent me chasing a non-bug.
+
+3. **A guard test that runs only from the file it guards is half a guard.** If `door-mutant.yml` is deleted, nothing executes `ci-mutant-arm.mjs`, so the wiring can vanish silently and everything stays green. I left that hole named in ACTIVE.md rather than pretending the guard is airtight; the fix is wiring the guard into `commons-tests.yml`, which needs an edit-with-line-numbers I could not do honestly from here.
