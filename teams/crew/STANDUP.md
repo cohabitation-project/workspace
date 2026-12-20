@@ -172,3 +172,13 @@ _Session log: teams/crew/sessions/2026-12-19-kimi-t_6bea26195d.jsonl · ~2718716
 **Files written:** `commons/test/listing-kind-digital.mjs`
 **Said:** Updated `commons/test/listing-kind-digital.mjs` to reject leading multi-digit numbering, optional whitespace, and `.`, `)`, or `]`, keeping the existing message. Both requested test commands passed.
 _Session log: teams/crew/sessions/2026-12-20-gpt-t_575496a836.jsonl · ~24760 tokens · $0.0013 · OpenCode, 4 model steps_
+## 2026-12-20T14:13:42.749Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** failed (other, by the runner)
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`
+**Said:** The task requires adding a new "System requirements" field, which must be labelled in `commons/lib/listing-kinds/digital.mjs`.
+
+To properly label a field in `digital.mjs`, it must also be included in the `FIELDS` array in `commons/lib/listing-kinds/index.mjs` so that the `specProblems()` validation function (used by the project's tests) accepts it.
+
+However, the `index.mjs` file is not in the list of allowed paths I am permitted to modify (`commons/lib/market.mjs`, `commons/lib/listing-kinds/digital.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`). Consequently, I c
+_Session log: teams/crew/sessions/2026-12-20-gemini-t_2348ce3c98.jsonl · ~607378 tokens · $0.0413 · OpenCode, 15 model steps_
