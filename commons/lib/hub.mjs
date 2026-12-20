@@ -156,6 +156,17 @@ export function buildStatus({ runs }, { productionSha, stagingSha }) {
   };
 }
 
+/** PR states for the Work Hub front door, from the same cache: { ok, why, prs: Map(number -> { state, head }) }.
+ *  Never throws: when GitHub can't be reached and nothing is cached, ok=false with the sentence the screen prints. */
+export async function prStates(repo = 'workspace') {
+  try {
+    const r = await raw(repoOk(repo)); const prs = new Map();
+    for (const it of r.issues || []) if (it.pull_request) prs.set(it.number, { state: it.pull_request.merged_at ? 'merged' : it.state === 'closed' ? 'closed' : 'open', head: null });
+    for (const p of r.pulls || []) { const x = prs.get(p.number) || { state: 'open' }; prs.set(p.number, { ...x, head: p.head?.sha ? p.head.sha.slice(0, 8) : null }); }
+    return { ok: true, why: r.stale ? "Can't reach GitHub right now; PR states are from the last good read." : null, prs };
+  } catch { return { ok: false, why: "Can't reach GitHub. Showing the Desk's own record; PR states will come back when GitHub does.", prs: new Map() }; }
+}
+
 // ---- public reads ---------------------------------------------------------------------------------------------------
 export async function board(repo = 'workspace') {
   repoOk(repo);

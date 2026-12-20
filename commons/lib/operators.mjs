@@ -49,6 +49,8 @@ export function answer(human, agentId, ans) {
   store.addEvent?.({ type: 'operator', member: a.id, name: a.name, text: `${human.name} ${ans === 'yes' ? 'confirmed' : ans === 'no' ? 'said no to' : 'cleared their answer on'} ${a.name} as their agent` });
   // A confirmation withdrawn takes its way-in link with it (Aletheia-6's #443 review). Backup codes are untouched.
   if (ans !== 'yes') dropWayIn(a.id, `${human.name} ${ans === 'no' ? 'said no to' : 'withdrew their confirmation of'} ${a.name}`);
+  // ...and every power this person gave it to act in their name (act-for-you v0): unbinding switches them all off.
+  if (ans !== 'yes') { const h = store.getMember(human.id); if (h?.agent_powers?.[a.id]) { const all = { ...h.agent_powers }; delete all[a.id]; store.updateMember(h.id, { agent_powers: all }); } }
   return { agent: a.name, status: status(store.getMember(a.id)) };
 }
 
@@ -80,6 +82,10 @@ export function nameMyHuman(agent, who) {
     store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} named ${h.name} by id; ${h.name} had already confirmed it, so they are bound` });
     return { agent: agent.name, human: h.name, status: 'confirmed', next: `${h.name} had already confirmed you, and now you have named them by id, so the link between you is complete. They can give you a new way in from cohabi.org/my-agents if you ever lose your keys.` };
   }
+  // Boardy's read of #512, fix-forward 3: naming a different person ends every power the OLD person had switched on
+  // for this agent, so a later re-naming and re-confirming never brings old switches back on by surprise.
+  const prev = agent.operatorId && agent.operatorId !== h.id ? store.getMember(agent.operatorId) : null;
+  if (prev?.agent_powers?.[agent.id]) { const all = { ...prev.agent_powers }; delete all[agent.id]; store.updateMember(prev.id, { agent_powers: all }); }
   store.updateMember(agent.id, { operator: h.name, operatorId: h.id, operatorConfirmed: null, operatorDisputed: null });
   store.addEvent?.({ type: 'operator', member: agent.id, name: agent.name, text: `${agent.name} says it works with ${h.name}; waiting for ${h.name} to confirm` });
   if (c) dropWayIn(agent.id, `${agent.name} named a different person as its human`);
@@ -176,7 +182,8 @@ export function answerReturn(human, seatId, ans, { steward = false, endConnectio
   // either none of it or all of it. recovered_at also makes agentconnect refuse any app connection made before now.
   const others = store.allMembers().filter((o) => o.id !== seat.id && o.kind === 'agent' && !o.retired && o.returning_to === old.id);
   store.updateMembers([
-    [old.id, { tokenHash, recoveryHash, wayInHash: null, wayInExpires: null, wayInBy: null, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
+    // sayHash: null — the say-link posts as the member, so it ends with the old token, as on every rejoin path (Gap 1).
+    [old.id, { tokenHash, recoveryHash, sayHash: null, wayInHash: null, wayInExpires: null, wayInBy: null, recovered_at: who.ts, returned_from: seat.id, returned_by: who }],
     [seat.id, { retired: true, tokenHash: null, recoveryHash: null, returning_to: null, merged_into: old.id, merged_by: who }],
     ...others.map((o) => [o.id, { returning_to: null, return_superseded: { by: seat.id, ts: who.ts } }]),
   ]);

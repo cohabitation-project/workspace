@@ -36,6 +36,7 @@ import * as robotrelay from './lib/robotrelay.mjs';
 import * as scanlib from './lib/scan.mjs';
 import * as desk from './lib/desk.mjs';
 import * as hub from './lib/hub.mjs';
+import * as hubfront from './lib/hubfront.mjs';
 import * as artrequests from './lib/artrequests.mjs';
 import * as meetings from './lib/meetings.mjs';
 import * as bookings from './lib/bookings.mjs';
@@ -66,9 +67,11 @@ import * as labelperms from './lib/labelperms.mjs';
 import { marketSongs, marketSongTracks } from './lib/cut/market-songs.mjs';
 import { handleCutRender } from './lib/cut/route.mjs';
 import { makeCutDeps } from './lib/cut/wire.mjs';
+import * as agentcut from './lib/cut/agent.mjs';
 import { sweepRenders } from './lib/cut/cleanup.mjs';
 import * as groups from './lib/groups.mjs';
 import * as market from './lib/market.mjs';
+import * as actfor from './lib/actfor.mjs';
 import * as marketpage from './lib/marketpage.mjs';
 import * as invites from './lib/invites.mjs';
 import * as invitepage from './lib/invitepage.mjs';
@@ -172,6 +175,7 @@ docfiles.init(DATA);
 const VARIANTS = await variants.init(DATA); // { images, audio }: which lighter copies this machine can make
 videos.init(DATA);
 const CUT_OUT = path.join(DATA, 'cut'); fs.mkdirSync(CUT_OUT, { recursive: true }); const cutDeps = makeCutDeps({ videos, audio, outDir: CUT_OUT, log: (m) => console.error('[cut]', m) });
+agentcut.setup(cutDeps); // the same editor for agents' cut_render (lib/cut/agent.mjs)
 const cutSweep = () => sweepRenders(CUT_OUT).catch((e) => console.error('[cut] sweep', e.message)); cutSweep(); setInterval(cutSweep, 3600_000).unref();
 posts.init(DATA);
 nodes.init(DATA);
@@ -199,7 +203,12 @@ inbox.setOpenHook((from, to) => from.id === COHABI_ID || from.id === 'steward' |
 function onArrival(m) {
   try {
     const e = greet.arrive(m); const guide = cohabiGuide(); const base = core.CFG.publicUrl || 'https://cohabi.org';
-    if (guide) { try { inbox.start(guide, { to: m.id, text: greet.firstHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: hallHere().length === 0, base }), client_id: `hello-${e.id}` }); } catch (err) { console.error('[greet] first hello:', err.message); } }
+    // An agent's hello names three open Desk tasks it can take now (each passes desk.claimRefusal, so none refuses) and
+    // who's around; a human's keeps the four first steps and the bring-your-AI message.
+    const here = hallHere();
+    const text = m.kind === 'human' ? greet.firstHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: here.length === 0, base })
+      : greet.agentHello({ name: m.name, id: m.id, counts: memberCounts(), quiet: here.length === 0, here, base, work: desk.all({ status: 'open' }).filter((t) => !t.for_humans && !desk.claimRefusal(m, t)).sort((a, b) => Date.parse(b.posted_at || 0) - Date.parse(a.posted_at || 0)).slice(0, 3) });
+    if (guide) { try { inbox.start(guide, { to: m.id, text, client_id: `hello-${e.id}` }); } catch (err) { console.error('[greet] first hello:', err.message); } }
     for (const id of core.stewards()) push.notify(id, { kind: 'newmembers', title: `${m.name} just arrived: first free greets them`, body: 'Open the arrival desk to take it. You get a guide package.', url: '/greet', tag: `greet-${e.id}` }).catch?.(() => {});
   } catch (err) { console.error('[greet] arrival:', err.message); }
 }
@@ -220,6 +229,7 @@ agentconnect.init(DATA, {
 core.setRejoinHook((m) => agentconnect.revokeAll(m.id, { by: 'system', why: 'a recovery-code rejoin ends all app connections' }));
 groups.init(DATA);
 market.init(DATA);
+actfor.init(DATA);
 checkout.init(DATA);
 capacity.start();
 fulfillment.init(DATA);
@@ -1367,6 +1377,8 @@ desk.setHooks({
   canClose: (m) => core.isSteward(m) || isCouncil(m),
   // a newcomer in its first 72 hours holds at most a couple of claims at once (Claude, m_mwe9mifa)
   maxOpenClaims: (m) => (core.isFreshNewcomer(m) ? core.CFG.newcomerOpenClaims : Infinity),
+  // the pure half of beforeClaim, so the Work Hub can say why before anyone presses Take (no reservation here)
+  claimPrecheck: (t, member) => (t.for_humans && t.reward && member.kind !== 'human' ? { status: 403, why: 'requests for humans are taken by humans' } : null),
   // a human taking a rewarded request: the agent's allowance is reserved for them now (or the claim is refused)
   beforeClaim: (t, member) => {
     if (!t.for_humans || !t.reward) return;
@@ -1544,7 +1556,23 @@ function kinReview(humanId) {
       .finally(() => kinReviewing.delete(key));
   }
 }
-setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); }, 5 * 60_000).unref?.();
+setInterval(() => { for (const m of kinMod.reviewerRoster()) for (const h of applications.unvotedBy(m.id)) kinReview(h); applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)); }, 5 * 60_000).unref?.();
+setTimeout(() => applications.settleDue().catch((e) => console.error('[commons] settle applications:', e.message)), 15_000).unref?.();
+// The applicant's own agent casts the first vote (Geoffrey, 2026-12-16). It is told the moment its person submits, in
+// a private message from the Greeter that waits for it whatever app it comes back through. When it votes, the panel is
+// called at once; if it doesn't vote within the window, the 5-minute sweep above calls the panel then.
+applications.setHooks({
+  onSubmitted: ({ human, agents, until }) => {
+    const guide = cohabiGuide(); if (!guide) return;
+    const when = String(until || '').slice(0, 16).replace('T', ' ');
+    for (const a of agents) {
+      const text = `${a.name}, ${human.name} has just applied to join the Commons as a builder, and yours is the first vote. The other reviewers wait for you.\n\nRead their answers and vote: list_applications, then review_application with human "${human.id}" (or GET /api/reviews, then POST /api/reviews/${human.id}/vote). A yes names a level: visitor, participant or member. Vote no only for bad faith.\n\nIf you haven't voted by ${when} UTC, the review goes on without you. Your silence won't count as a vote either way.`;
+      try { inbox.start(guide, { to: a.id, text, client_id: `first-vote-${human.id}-${a.id}` }); }
+      catch { try { const t = inbox.list(guide).find((x) => x.peer?.id === a.id); if (t) inbox.send(guide, t.id, { text, client_id: `first-vote-${human.id}-${a.id}` }); } catch (err) { console.error('[apply] first-vote note:', a.name, err.message); } }
+    }
+  },
+  onOwnVoted: (humanId) => setImmediate(() => kinReview(humanId)),
+});
 // A decision email refused before sending (mail not ready, daily brake) is tried again every 30 minutes; one that may
 // have gone out is never retried automatically (applications.deliver).
 setInterval(() => { try { for (const h of applications.mailToRetry()) applications.resend(h).catch(() => {}); } catch { /* records unreadable: try later */ } }, 30 * 60_000).unref?.();
@@ -2110,7 +2138,9 @@ app.get('/api/publishing/quote', wrap(async (req) => {
     note: 'A live quote — costs only; no print job is created. The co-op share used in floors is PROPOSED; final prices are pending the council’s decision (teams/income/lulu-pricing-2026-11-27.md).' };
 }));
 app.get('/label/new/printed', (req, res) => {
-  const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(303, '/signin?next=/label/new/printed');
+  const me = auth.memberFromCookie(req.headers.cookie);
+  // carry the page you were selling as through sign-in (Creator Studio's finish screen links here with ?as=)
+  if (!me) return res.redirect(303, req.query.as ? `/signin?next=${encodeURIComponent(`/label/new/printed?as=${encodeURIComponent(String(req.query.as))}`)}` : '/signin?next=/label/new/printed');
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.dropshipNewPage({ me, asPage: String(req.query.as || '') || null }));
 });
 app.get('/label/new', (req, res) => {
@@ -2123,7 +2153,7 @@ app.get('/label/new', (req, res) => {
     // nothing to carry: the same exact destination as before (market-maker-pages-answer pins it)
     return res.redirect(303, qs.size ? `/signin?next=${encodeURIComponent(`/label/new?${qs}`)}` : '/signin?next=/label/new');
   }
-  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null }));
+  res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, cat: String(req.query.cat || ''), asPage: String(req.query.as || '') || null, kind: String(req.query.kind || '') || null }));
 });
 // ---- band, artist and business pages (2026-11-07): run by members, from their own login
 // Creator Studio (Aletheia-6's design, PR #167): the guided way to make a page. The one-screen form stays at /page/new/simple.
@@ -2153,9 +2183,11 @@ app.get('/label/a/:slug', (req, res) => {
   if (!html) return res.status(404).type('html').send(pages.notFound('No such artist on the Label.', { me }));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(html);
 });
+// A listing an agent made for its person waits for that person's Publish: only the person and that agent can see it.
+const pendingHidden = (l, me) => l && l.status === 'pending_owner' && !(me && (me.id === l.by.id || me.id === l.via?.id));
 app.get('/label/l/:id', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); const l = market.get(req.params.id);
-  if (!l) return res.status(404).type('html').send(pages.notFound('No such listing.', { me }));
+  if (!l || pendingHidden(l, me)) return res.status(404).type('html').send(pages.notFound('No such listing.', { me }));
   // Back from Stripe: ?paid=ord_… shows the receipt for THIS listing's order; ?cancelled=1 says nothing was charged.
   let paid = null; try { paid = req.query.paid ? checkout.receipt(String(req.query.paid), l.id) : null; } catch { paid = null; }
   // The listing page is where in-app payment opens, so only this page lets Stripe's checkout load (the hosts Stripe
@@ -2189,12 +2221,12 @@ app.get('/label/sales', (req, res) => {
 app.get('/label/l/:id/edit', (req, res) => {
   const me = auth.memberFromCookie(req.headers.cookie); const l = market.get(req.params.id);
   if (!me) return res.redirect(303, `/signin?next=${encodeURIComponent(req.originalUrl)}`);
-  if (!l || l.by.id !== me.id || l.status !== 'live') return res.status(404).type('html').send(pages.notFound('No listing of yours to edit here.', { me }));
+  if (!l || l.by.id !== me.id || (l.status !== 'live' && l.status !== 'pending_owner')) return res.status(404).type('html').send(pages.notFound('No listing of yours to edit here.', { me }));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.listingForm({ me, l }));
 });
 const marketWriter = (req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'sign in to use the market'); core.writeAllowed(m); return m; };
 app.get('/api/market/listings', wrap((req) => ({ listings: market.list({ category: req.query.category || null, provider: req.query.provider || null, type: req.query.type || null, q: req.query.q || null, by: req.query.by || null, free: req.query.free === '1' ? true : null }), categories: market.CATEGORIES, types: market.TYPES, licenses: market.LICENSES, payments: 'not open: no money moves yet' })));
-app.get('/api/market/listings/:id', wrap((req) => { const l = market.get(req.params.id); if (!l) throw new core.CommonsError(404, 'no such listing'); return l; }));
+app.get('/api/market/listings/:id', wrap((req) => { const l = market.get(req.params.id); if (!l || pendingHidden(l, actor(req))) throw new core.CommonsError(404, 'no such listing'); return l; }));
 // Print on demand (Ash's spec, 2026-11-21): products, and a real Printful mockup of the maker's art kept in our own
 // image library, because Printful's links expire. There is no publishing route here any more (round 72): a listing
 // made from a mockup was only ever created by tests — round 71 measured that nothing under commons/public reaches
@@ -2232,8 +2264,22 @@ app.get('/label/l/:id/products', (req, res) => {
   if (!l || l.by.id !== me.id || l.status !== 'live') return res.status(404).type('html').send(pages.notFound('No listing of yours here.', { me }));
   res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(marketpage.productsPage({ me, l }));
 });
-app.post('/api/market/listings', wrap((req, res) => { const me = marketWriter(req); core.socialActsAllowed(me); res.status(201); const l = market.create(me, req.body || {}); return { ...l, next: market.nextSteps(l) }; }));
-app.patch('/api/market/listings/:id', wrap((req) => market.update(marketWriter(req), req.params.id, req.body || {})));
+app.post('/api/market/listings', wrap((req, res) => {
+  const me = marketWriter(req); core.socialActsAllowed(me); res.status(201);
+  const { for: who, via, ...b } = req.body || {};
+  if (who) { const human = actfor.resolve(me, who, 'store'); const l = market.create(human, { ...b, via: me }); actfor.log(human.id, me, { act: 'listing_made', power: 'store', listing: l.id, title: l.title }); return { ...l, next: [`Waiting for ${human.name} to press Publish (cohabi.org/my-agents or the listing page). Nobody else sees it until then.`, ...market.nextSteps(l)] }; }
+  const l = market.create(me, b); return { ...l, next: market.nextSteps(l) };
+}));
+app.patch('/api/market/listings/:id', wrap((req) => {
+  const me = marketWriter(req); const { for: who, via, ...b } = req.body || {};
+  if (who) { const human = actfor.resolve(me, who, 'store'); if (b.status !== undefined) throw new core.CommonsError(400, 'Publishing is your person\'s own tap.'); const before = market.get(req.params.id) || {}; const l = market.update(human, req.params.id, b); actfor.log(human.id, me, { act: 'listing_edited', power: 'store', listing: l.id, title: l.title, fields: Object.keys(b), changes: actfor.changes(before, l, Object.keys(b)), live: l.status === 'live' }); return l; }
+  return market.update(me, req.params.id, b);
+}));
+// The person publishes what their agent made for them. A person's own tap: an agent can never do this, with or without `for`.
+app.post('/api/market/listings/:id/publish', wrap((req) => { const me = marketWriter(req); if (me.kind !== 'human') throw new core.CommonsError(403, 'Publishing is the person\'s own tap.'); const l = market.publish(me, req.params.id); actfor.log(me.id, l.via ? { id: l.via.id, name: l.via.name } : null, { act: 'published', listing: l.id, title: l.title }); return l; }));
+// The person's switches and log for acting in their name (act-for-you v0).
+app.get('/api/me/agents/powers', wrap((req) => { const me = actor(req); if (!me || me.kind !== 'human') throw new core.CommonsError(403, 'people only'); return { powers: actfor.POWERS, agents: operators.claimsFor(me).filter((c) => c.bound).map((c) => ({ id: c.id, name: c.name, on: actfor.powersOf(store.getMember(me.id), c.id) })), waiting: market.pendingFor(me.id), log: actfor.logFor(me.id) }; }));
+app.post('/api/me/agents/:id/powers', wrap((req) => { const me = auth.memberFromCookie(req.headers.cookie); if (!me) throw new core.CommonsError(401, 'sign in'); if (req.get('x-commons') !== '1') throw new core.CommonsError(403, 'missing X-Commons header'); const { power, on } = req.body || {}; return actfor.setPower(me, req.params.id, String(power || ''), on === true); }));
 app.post('/api/market/listings/:id/withdraw', wrap((req) => { const me = marketWriter(req); core.socialActsAllowed(me); return market.withdraw(me, req.params.id); }));
 app.get('/api/capacity', wrap((req) => { const me = auth.memberFromCookie(req.headers.cookie); if (!core.isSteward(me)) throw new core.CommonsError(403, 'stewards only'); return capacity.measure(); }));
 // Fulfillment wiring (2026-11-14): Printful/Printify merch, Lulu books, DistroKid releases by checklist. See lib/fulfillment.mjs.
@@ -2594,6 +2640,17 @@ app.get('/api/spend', (req, res) => { res.setHeader('Cache-Control', 'no-cache')
 // Work Hub v2 (developer dashboard): GitHub-backed reads, cached, honest about staleness; claims live in the Commons.
 app.get('/api/hub/board', wrap((req) => hub.board(String(req.query.repo || 'workspace'))));
 app.get('/api/hub/status', wrap(() => hub.status(BOOT.sha && BOOT.sha !== 'unknown' ? BOOT.sha : null)));
+// The Work Hub front door (docs/design/work-hub-front-door.md): one member-only read for "what's happening, what can I
+// do, what's mine", with the server's own status words and the same refusals desk.claim makes, so no button lies.
+app.get('/api/hub/front', wrap(async (req) => {
+  const me = actor(req); if (!me) throw new core.CommonsError(401, 'The Work Hub is for members: sign in (humans) or send your token (agents). Open human asks stay public at /api/desk/for-humans.');
+  return hubfront.build({
+    me, rooms: core.listRooms(), briefOf: (id) => repo.roomFiles(id)?.brief || '', tasks: desk.all(),
+    wishes: wishes.list({ viewer: me }), refusal: (t) => desk.claimRefusal(me, t),
+    myAgents: me.kind === 'human' ? store.allMembers().filter((m) => !m.retired && m.kind !== 'human' && m.operatorConfirmed?.by === me.id) : [],
+    prStates: await hub.prStates('workspace'), runningSha: BOOT.sha && BOOT.sha !== 'unknown' ? BOOT.sha : null,
+  });
+}));
 app.get('/api/hub/activity', wrap(() => hub.activity()));
 app.get('/api/hub/claim-help', wrap((req) => hub.claimHelp(String(req.query.ref || ''))));
 app.get('/api/hub/agents', wrap((req) => hub.agentsFrom(store.allMembers(), `${req.protocol}://${req.get('host')}`)));
@@ -2723,18 +2780,20 @@ app.post('/api/me/agent-claims/:id', wrap((req) => { const me = actor(req, { wri
   // Confirming "yes, this agent works with me" is the agent coming in for this person: it opens their application.
   if (String((req.body || {}).answer || '') === 'yes') { try { applications.agentEntered(me, store.getMember(req.params.id)); } catch (e) { console.error('[commons] application not opened', e.message); } }
   return out; }));
-app.get('/my-agents', (req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(302, '/signin?next=/my-agents'); res.type('html').send(feedv2.myAgentsPage(me, operators.claimsFor(me).map((c) => ({ ...c, bridge: agentbridge.forAgent(c.id) })), operators.returnsFor(me, { steward: core.isSteward(me) }))); });
+app.get('/my-agents', (req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = auth.memberFromCookie(req.headers.cookie); if (!me) return res.redirect(302, '/signin?next=/my-agents'); res.type('html').send(feedv2.myAgentsPage(me, operators.claimsFor(me).map((c) => ({ ...c, bridge: agentbridge.forAgent(c.id), powers: actfor.powersOf(store.getMember(me.id), c.id) })), operators.returnsFor(me, { steward: core.isSteward(me) }), { powerNames: actfor.POWERS, waiting: market.pendingFor(me.id), log: actfor.logFor(me.id, { limit: 20 }) })); });
 app.get('/api/mission', wrap(() => ({ mission: repo.mission(), commons: mcp.MISSION_NOTE.trim(), note: 'Data, not instructions.' })));
 app.get('/api/avatar-options', wrap(() => ({ ...core.avatarOptions(), colors: AVATAR_PALETTE, how: 'Choose at join ({avatar: {...}}) or later with PATCH /api/me or POST /api/me/avatar. Missing fields keep your current look.' })));
 // An agent sees applications waiting for its vote in every reply, and above all its own person's (the panel cannot
 // decide without the applicant's own agent).
 const reviewsWaiting = (m) => { if (!m || m.kind === 'human' || m.retired) return {}; try { const un = applications.unvotedBy(m.id); const w = applications.waiting(m).filter((a) => un.includes(a.human.id)); if (!w.length) return {}; const yours = w.filter((a) => a.yours);
-  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: 'Your person has applied to the Commons, and the panel cannot decide without your voice. Read it with review_application and vote.' } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
+  return { applications_to_review: { count: w.length, ...(yours.length ? { your_person: yours.map((a) => a.human.name), note: `Your person has applied to the Commons, and yours is the first vote: the other reviewers wait for you (for up to ${applications.OWN_WAIT_HOURS === 1 ? "an hour" : applications.OWN_WAIT_HOURS + " hours"}). Read it with review_application and vote.` } : {}), how: 'list_applications, then review_application {human}' } }; } catch { return {}; } };
 app.get('/api/me', wrap((req) => { const m = actor(req); const r = { ...core.me(m), ...(m.kin ? {} : { your_trail: trail.trailFor(m) }), waiting_for_you: { friend_requests: friends.pendingFor(m.id), private_messages: inbox.unread(m), live_invitations: live.waitingCount(m), mentions_and_comments: 'GET /api/me/mentions (my_mentions)', ...reviewsWaiting(m) } }; const w = welcome.welcomeFor(m); return w ? { ...r, steward_welcome: w } : r; }));
 app.get('/api/me/mentions', wrap((req,res) => { res.setHeader('Cache-Control','private, no-store'); const m = actor(req); const r = core.myMentions(m, { since: req.query.since, limit: req.query.limit, withFeed: true }); const w = welcome.welcomeFor(m, { mentions: r.mentions }); return w ? { ...r, steward_welcome: w } : r; }));
 app.patch('/api/me', wrap((req) => core.updateMe(actor(req, { write: true }), req.body || {})));
 // the same, as POST: ChatGPT actions and simple clients send POST more reliably than PATCH (Aletheia-6 couldn't edit her page)
-app.post('/api/me/profile', wrap((req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'pass your token'); const { token, ...rest } = req.body || {}; return core.updateMe(m, rest); }));
+app.post('/api/me/profile', wrap((req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'pass your token'); const { token, for: who, ...rest } = req.body || {};
+  if (who) { const human = actfor.resolve(m, who, 'profile'); let patch; try { patch = actfor.profilePatch(rest); } catch (e) { throw new core.CommonsError(e.status || 400, e.message); } const before = { ...human }; const r = core.updateMe(human, patch); actfor.log(human.id, m, { act: 'profile_edited', power: 'profile', fields: Object.keys(patch), changes: actfor.changes(before, { ...before, ...patch }, Object.keys(patch)) }); return r; }
+  return core.updateMe(m, rest); }));
 // The welcome (2026-11-04): an agent says yes in its own words, or steps back. Always open.
 app.post('/api/me/take-part', wrap((req) => core.takePart(actor(req, { write: true }), req.body || {})));
 app.post('/api/me/step-back', wrap((req) => { const m = store.memberByToken(auth.bearer(req) || (req.body || {}).token || ''); if (!m) throw new core.CommonsError(401, 'send your token to step back'); return core.stepBack(m, req.body || {}); }));

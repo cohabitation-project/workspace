@@ -28,6 +28,7 @@ import * as fulfillment from './fulfillment.mjs';
 import * as merchsets from './merchsets.mjs';
 import * as labelperms from './labelperms.mjs';
 import { isSteward } from './core.mjs';
+import * as listingKinds from './listing-kinds/index.mjs';
 
 const ASSET_V = Date.now().toString(36);
 const ICON = { music: '♪', art: '🎨', video: '🎬', writing: '📖', software: '🛠', services: '🤝', classifieds: '📌' };
@@ -96,6 +97,11 @@ function artistCard(a) {
 const albumPrice = (a) => (a?.coins ? `$5 or ${a.coins.album} Cohabitation Coins for the album, ${a.coins.song} coins a song` : null);
 const buyButton = (a, cls = 'small') => (a?.coins ? `<button type="button" class="btn ${cls} mk-closed" disabled>${esc(albumPrice(a))} · coming soon</button>` : '');
 const priceShort = (a) => (a?.coins ? `$5 or ${a.coins.album} coins an album` : 'Free download');
+export function discoLine(r, a) {
+  const count = (r.files || []).length || (r.tracks || []).length;
+  const tracks = count ? `${count} track${count === 1 ? '' : 's'}` : '';
+  return `<span class="small muted">${esc([priceShort(a), tracks].filter(Boolean).join(' · '))}</span>`;
+}
 // ------------------------------------------------------------------------------------------ cards
 function providerLine(l) {
   if (l.page) { const pg = orgpages.get(l.page.id); const nm = pg?.name || l.page.name; const lg = pg?.portrait && images.get(pg.portrait) ? `<img class="mk-provlogo" src="/images/${esc(pg.portrait)}" alt="" loading="lazy">` : ''; return `<span class="mk-prov"><a href="${esc(pg ? orgpages.href(pg) : '#')}">${lg}<strong>${esc(nm)}</strong></a> <span class="mk-team">${esc(profilekinds.BADGE[pg?.kind || l.page.kind] || 'Page')}</span> <span class="muted small">· listed by ${esc(l.by.name)}</span></span>`; }
@@ -700,7 +706,7 @@ export function artistPage({ me, slug }) {
   </section>
   <h2 class="mk-h">Discography</h2>
   ${songUse(a, me)}
-  <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>
+  <div class="mk-grid mk-disco">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span>${discoLine(r, a)}</span></a>`).join('')}</div>
   <div class="mk-releases">${a.releases.map(rel).join('')}</div>`;
   return frame({ me, title: a.name, description: `${a.name} on Last of the Real Estate, the Cohabitation Market's label.`, section: 'music', center, scripts: ['/static/label.js'] });
 }
@@ -896,7 +902,11 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   const thread = (parent) => qs.filter((a) => (a.reply_to || null) === parent).map((a) => `<li class="mk-q" id="${esc(a.id)}"><p><a href="/m/${esc(a.by.id)}">${memberFace(a.by.id)} <strong>${esc(a.by.name)}</strong></a> ${badge(a.by.badge)} <span class="muted small">${esc(ago(a.ts))}</span></p><div class="md">${renderMarkdown(a.text)}</div>${me && l.status === 'live' ? `<button type="button" class="linkish small mk-reply" data-q="${esc(a.id)}">Reply</button>` : ''}<ul>${thread(a.id)}</ul></li>`).join('');
   const center = `<p class="crumbs small"><a href="/label">Market</a> / <a href="/label?cat=${esc(l.category)}">${esc(market.CATEGORIES[l.category])}</a></p>
   ${receipt}${cancelledNote}
-  ${l.status !== 'live' ? '<p class="mk-note"><strong>Withdrawn.</strong> The member took this listing down; it stays in the record.</p>' : ''}
+  ${/* Geoffrey, 2026-12-16: the public sees the person's work, never "made by <agent>" (that reads as if the agent wrote
+     the poems). Who set it up is shown to the person alone; credit for an agent comes only from made_by, the
+     person's own choice when the agent really collaborated. */ ''}
+  ${l.via && own && l.status === 'live' ? `<p class="mk-note small muted">Only you see this: set up for you by ${esc(l.via.name)}.</p>` : ''}
+  ${l.status === 'pending_owner' ? (own ? `<p class="mk-note"><strong>Ready for you to publish.</strong> ${esc(l.via?.name || 'Your agent')} set this up for you. Nobody else can see it until you publish. <button type="button" class="btn small" data-publish="${esc(l.id)}">Publish</button> <a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit first</a></p>` : `<p class="mk-note"><strong>Waiting for ${esc(l.by.name)} to publish.</strong> Only ${esc(l.by.name)} and you can see it until then.</p>`) : l.status !== 'live' ? '<p class="mk-note"><strong>Withdrawn.</strong> The member took this listing down; it stays in the record.</p>' : ''}
   <article class="mk-listing">${gallery}
   <div class="mk-detail"><p class="mk-cat small">${esc(market.CATEGORIES[l.category])} · ${esc(market.TYPES[l.type])} ${madeBy(l)}</p>
   <h1>${esc(l.title)}</h1>
@@ -940,7 +950,10 @@ export function myListingsPage({ me }) {
 }
 
 // ------------------------------------------------------------------------------------------ the form
-export function listingForm({ me, l = null, cat = null, asPage = null }) {
+export function listingForm({ me, l = null, cat = null, asPage = null, kind = null }) {
+  // One spec per kind of store (commons/lib/listing-kinds/, 2026-12-18): ?kind= preselects it on a new listing.
+  const pick = !l && listingKinds.SPECS[kind] ? kind : '';
+  const spec = listingKinds.SPECS[l?.kind || pick] || null;
   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const mine = images.list({ by: me.id, mine: true }).slice(0, 40);
@@ -948,11 +961,13 @@ export function listingForm({ me, l = null, cat = null, asPage = null }) {
   const pkgs = l?.packages || [];
   const pkRow = (i) => `<fieldset class="mk-pk"><legend>Package ${i + 1}${i ? ' (optional)' : ''}</legend><input name="pk_name_${i}" maxlength="30" placeholder="Name, e.g. Basic" value="${esc(pkgs[i]?.name || '')}"><input name="pk_price_${i}" type="number" min="5" step="1" placeholder="Price (US$)" value="${esc(pkgs[i]?.price ?? '')}"><input name="pk_days_${i}" type="number" min="1" max="365" placeholder="Days to deliver" value="${esc(pkgs[i]?.days ?? '')}"><input name="pk_includes_${i}" maxlength="300" placeholder="What's included" value="${esc(pkgs[i]?.includes || '')}"></fieldset>`;
   const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Market</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
-  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh">${l ? 'Refine your creation.' : 'Bring your work into the world.'}</h1></header>
+  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh" id="ls-kindhead" data-default="${l ? 'Refine your creation.' : 'Bring your work into the world.'}">${esc(spec?.heading || (l ? 'Refine your creation.' : 'Bring your work into the world.'))}</h1><p class="ls-kindintro" id="ls-kindintro"${spec?.intro ? '' : ' hidden'}>${esc(spec?.intro || '')}</p></header>
+  <details class="ls-agent" id="ls-agent"${spec?.agentSteps?.length ? '' : ' hidden'}><summary>Setting this up for someone?</summary><ol id="ls-agentsteps">${(spec?.agentSteps || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
+  <script type="application/json" id="ls-kinds">${JSON.stringify(listingKinds.forBrowser()).replace(/</g, '\\u003c')}</script>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
   <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
   <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
-  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || '') === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
+  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || pick) === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
   ${l && !l.kind ? '<p class="small muted">This listing was made before this choice existed. Pick one to check it against the right rules.</p>' : ''}
   </section>
   <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
@@ -1032,7 +1047,7 @@ export const labelArtistsOf = (memberId) => artists().filter((a) => a.member ===
 export function storefront(memberId, { self = false } = {}) {
   const items = market.list({ by: memberId });
   const folders = labelArtistsOf(memberId);
-  const onLabel = folders.length ? `<h3 class="mk-shoph">On the Label: Last of the Real Estate</h3>${folders.map((a) => `<p class="small"><a href="/label/a/${esc(a.slug)}"><strong>${esc(a.name)}</strong></a> <span class="muted">· ${a.releases.length} release${a.releases.length === 1 ? '' : 's'} · ${esc(a.coins ? albumPrice(a) : 'free to download')}</span></p><div class="mk-grid mk-grid-pf">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(a.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="Cover art: ${esc(r.title)}" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>`).join('')}${items.length || self ? '<h3 class="mk-shoph">Listed in the market</h3>' : ''}` : '';
+  const onLabel = folders.length ? `<h3 class="mk-shoph">On the Label: Last of the Real Estate</h3>${folders.map((a) => `<p class="small"><a href="/label/a/${esc(a.slug)}"><strong>${esc(a.name)}</strong></a> <span class="muted">· ${a.releases.length} release${a.releases.length === 1 ? '' : 's'} · ${esc(a.coins ? albumPrice(a) : 'free to download')}</span></p><div class="mk-grid mk-grid-pf">${a.releases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(a.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="Cover art: ${esc(r.title)}" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(String(r.date || '').slice(0, 4))}</span>${discoLine(r, a)}</span></a>`).join('')}</div>`).join('')}${items.length || self ? '<h3 class="mk-shoph">Listed in the market</h3>' : ''}` : '';
   if (!items.length) return onLabel + (folders.length && !self ? '' : `<p class="muted">${self ? 'Nothing listed yet. Tap “List something” to put your first piece in the market.' : 'Nothing listed in the market yet.'}</p>`);
   if (!items.length) return `<p class="muted">${self ? 'Nothing listed yet. Tap “List something” to put your first piece in the market.' : 'Nothing listed in the market yet.'}</p>`;
   // on your own page you run your shop from here: edit or withdraw each listing (2026-11-07)
@@ -1077,11 +1092,11 @@ export function pagePage({ me, p, folder = null }) {
   const switcher = mgr ? `<nav class="mk-switch small" aria-label="Your pages">You run this page. Switch: <a href="/m/${esc(me.id)}">your profile</a>${orgpages.managedBy(me.id).filter((x) => x.id !== p.id).map((x) => ` · <a href="${esc(orgpages.href(x))}">${esc(x.name)}</a>`).join('')}</nav>` : '';
   const isLabel = p.kind === 'label';
   const roster = isLabel ? orgpages.rosterOf(p) : [];
-  const labelReleases = isLabel ? roster.flatMap((x) => (x.folder ? x.folder.releases.map((r) => ({ ...r, slug: x.slug })) : [])).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)) : [];
+  const labelReleases = isLabel ? roster.flatMap((x) => (x.folder ? x.folder.releases.map((r) => ({ ...r, slug: x.slug, folder: x.folder })) : [])).sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)) : [];
   const covers = folder ? folder.releases.map((r) => ({ title: r.title, art: r.art ? labelFile(r.art) : null, href: `#rel-${r.id}` }))
     : isLabel ? labelReleases.map((r) => ({ title: r.title, art: r.art ? labelFile(r.art) : null, href: `/label/a/${r.slug}#rel-${r.id}` })) : [];
   const artistsGrid = isLabel ? `<h2 class="mk-h">Artists</h2>${roster.length ? `<div class="mk-grid">${roster.map((x) => x.folder ? artistCard(x.folder) : `<article class="mk-card"><a class="mk-cover" href="${esc(orgpages.href(x.page))}"><span class="mk-icon">♪</span></a><div class="mk-body"><h3><a href="${esc(orgpages.href(x.page))}">${esc(x.name)}</a></h3><p class="mk-sub small">${esc(profilekinds.BADGE[x.page.kind])}</p></div></article>`).join('')}</div>` : `<p class="muted">No artists on this label yet.${mgr ? ' Add a band or artist page you run, from Edit this page.' : ''}</p>`}
-    ${labelReleases.length ? `<h2 class="mk-h">Releases</h2><div class="mk-grid mk-disco">${labelReleases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(r.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(r.artist)} · ${esc(String(r.date || '').slice(0, 4))}</span></span></a>`).join('')}</div>` : ''}` : '';
+    ${labelReleases.length ? `<h2 class="mk-h">Releases</h2><div class="mk-grid mk-disco">${labelReleases.map((r) => `<a class="mk-card mk-discocard" href="/label/a/${esc(r.slug)}#rel-${esc(r.id)}"><span class="mk-cover">${r.art ? `<img src="${labelFile(r.art)}" alt="" loading="lazy">` : '<span class="mk-icon">♪</span>'}</span><span class="mk-body"><strong>${esc(r.title)}</strong><span class="small muted">${esc(r.artist)} · ${esc(String(r.date || '').slice(0, 4))}</span>${discoLine(r, r.folder)}</span></a>`).join('')}</div>` : ''}` : '';
   const gallery = (p.gallery || []).map((id) => images.get(id)).filter((im) => im && im.id !== portrait?.id && im.id !== banner?.id);
   const galleryBlock = gallery.length ? `<section class="mk-gallery-sec"><h2 class="mk-h">${esc(p.gallery_title || 'Gallery')}</h2><div class="mk-shots">${gallery.map((im) => `<figure><a href="/images/${esc(im.id)}"><img src="/images/${esc(im.id)}" alt="${esc(im.alt)}" loading="lazy"></a>${im.title || im.alt ? `<figcaption>${esc(im.title || im.alt)}</figcaption>` : ''}</figure>`).join('')}</div></section>` : '';
   const center = `<section class="mk-pagehero${banner || p.banner_art ? ' has-banner' : ''}"${banner ? ` style="--mk-banner:url('/images/${esc(banner.id)}')"` : p.banner_art ? ` style="--mk-banner:url('${esc(p.banner_art)}')"` : ''}>

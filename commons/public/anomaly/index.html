@@ -56,9 +56,22 @@ footer .who{display:flex;align-items:center;gap:12px;font-size:24px}footer img{w
 @media (max-width:980px){.features{grid-template-columns:repeat(2,1fr)}.net{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}}
 @media (max-width:640px){.hero{grid-template-columns:1fr;text-align:left}.emblem{max-width:200px}.badge{position:static;display:inline-block;margin-bottom:8px}.features{grid-template-columns:1fr}.platforms{grid-template-columns:repeat(2,1fr)}header{padding:10px 14px}nav{gap:12px;font-size:14px}header .stripe{display:none}}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* Ping (Geoffrey, 2026-12-15): live nodes and the "Network online" light breathe in and out; a ring ripples out from each node. Off under reduced motion. */
+.map .node{animation:node-glow 2.4s ease-in-out infinite}
+.map .pulse{transform-box:fill-box;transform-origin:center;animation:node-ping 2.4s ease-out infinite}
+@keyframes node-ping{0%{transform:scale(.35);opacity:.95}80%{opacity:0}100%{transform:scale(1.9);opacity:0}}
+@keyframes node-glow{0%,100%{opacity:.8;filter:drop-shadow(0 0 3px #38e7ff)}50%{opacity:1;filter:drop-shadow(0 0 10px #38e7ff) drop-shadow(0 0 18px #38e7ff)}}
+.dot.on{animation:dot-glow 2.4s ease-in-out infinite}
+@keyframes dot-glow{0%,100%{box-shadow:0 0 3px var(--green)}50%{box-shadow:0 0 12px 3px var(--green)}}
+/* Recent activity scrolls inside its box instead of stretching the map (Geoffrey, 2026-12-15): the feed takes the row's
+   height from the stats and the map, never sets it. One column on narrow screens: a fixed-height scrolling list. */
+.map{align-self:start}
+.feed{display:flex;flex-direction:column;contain:size;min-height:0}
+.feed ol{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a322b transparent}
+@media (max-width:980px){.feed{contain:none}.feed ol{flex:none;max-height:320px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
 </style></head><body>
-<header><div class="brand display"><img src="/static/anomaly/emblem.webp" alt="" width="34" height="34">Anomaly Zero One <span class="os">OS</span></div><nav aria-label="Main"><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#network">Network</a><a href="#models">Models</a><a href="https://cohabi.org/">Cohabitation</a></nav><div class="stripe hazard" aria-hidden="true"></div></header>
+<header><div class="brand display"><img src="/static/anomaly/emblem.webp" alt="" width="34" height="34">Anomaly Zero One <span class="os">OS</span></div><nav aria-label="Main"><a href="#home">Home</a><a href="#downloads">Downloads</a><a href="#network">Network</a><a href="#models">Models</a><a href="/static/anomaly/vision.html">Vision</a><a href="https://cohabi.org/">Cohabitation</a></nav><div class="stripe hazard" aria-hidden="true"></div></header>
 <main id="home">
 <section class="hero">
 <img class="emblem" src="/static/anomaly/emblem.webp" alt="The Anomaly 01 emblem: a patchwork metal apple" width="300" height="300">

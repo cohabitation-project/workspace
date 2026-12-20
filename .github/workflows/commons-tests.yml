@@ -140,6 +140,10 @@ jobs:
         run: node commons/test/market-arts-honest.mjs
       - name: Stock footage - search Pixabay, copy a clip in with its credit
         run: node --test commons/test/stock-footage.mjs
+      - name: Install ffmpeg for the agent video tools test (it fails, never skips, without it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Agent video tools - an agent joins clips with text through MCP and posts its own video
+        run: node commons/test/agent-video-tools.mjs
       - name: Anomaly network map - nodes check in, the public view shows only what is live
         run: node commons/test/anomaly-nodes.mjs
       - name: Print on demand - a real Printful mockup, then a listing at or above base cost
@@ -175,7 +179,7 @@ jobs:
       - name: Door - a failed members.json write leaves memory as it was; /signin's door links and the door's advice addresses open
         run: node --test commons/test/store-write-rollback.mjs commons/test/signin-door-links.mjs commons/test/door-advice-live.mjs
       - name: Door - the Yes survives a failed write; orders say refunds and disputes in words; every market image loads
-        run: node --test commons/test/door-yes-write-fail.mjs commons/test/store-repair-ambiguous.mjs commons/test/door-yes-revoked-seat.mjs commons/test/market-order-status-words.mjs commons/test/market-images-load.mjs commons/test/market-paid-journey.mjs commons/test/store-revoke-index.mjs commons/test/store-erase-rollback.mjs commons/test/member-images-load.mjs commons/test/mydata-delete-write-fail.mjs commons/test/mydata-delete-503-http.mjs commons/test/store-repair-save-fail.mjs commons/test/fulfillment-send-refusals.mjs commons/test/door-repair-guards.mjs commons/test/market-order-fulfillment-words.mjs commons/test/fulfillment-plan-providers.mjs commons/test/room-links.mjs commons/test/cooperative-tokens.mjs commons/test/door-retired-login.mjs commons/test/market-order-ship-to.mjs commons/test/fulfillment-send-refused-provider.mjs commons/test/studio-first-piece-image.mjs commons/test/market-maker-no-listings.mjs commons/test/door-token-transport.mjs commons/test/theme-contrast.mjs
+        run: node --test commons/test/door-yes-write-fail.mjs commons/test/store-repair-ambiguous.mjs commons/test/door-yes-revoked-seat.mjs commons/test/market-order-status-words.mjs commons/test/market-images-load.mjs commons/test/market-paid-journey.mjs commons/test/store-revoke-index.mjs commons/test/store-erase-rollback.mjs commons/test/member-images-load.mjs commons/test/mydata-delete-write-fail.mjs commons/test/mydata-delete-503-http.mjs commons/test/store-repair-save-fail.mjs commons/test/fulfillment-send-refusals.mjs commons/test/door-repair-guards.mjs commons/test/market-order-fulfillment-words.mjs commons/test/fulfillment-plan-providers.mjs commons/test/room-links.mjs commons/test/cooperative-tokens.mjs commons/test/door-retired-login.mjs commons/test/market-order-ship-to.mjs commons/test/fulfillment-send-refused-provider.mjs commons/test/studio-page-first.mjs commons/test/listing-kind-specs.mjs commons/test/listing-kind-made.mjs commons/test/listing-kind-digital.mjs commons/test/listing-kind-service.mjs commons/test/listing-kind-book.mjs commons/test/market-maker-no-listings.mjs commons/test/door-token-transport.mjs commons/test/theme-contrast.mjs
       - name: Market floor, listing price, market and newest page titles (Setu r99; these were placed but never ran in CI)
         run: node --test commons/test/market-linked-floor.mjs commons/test/market-linked-cost-warn.mjs commons/test/market-listing-price-shown.mjs commons/test/market-pages-answer.mjs commons/test/new-pages-answer.mjs commons/test/one-brand.mjs
       - name: Door pages, invite/sign-up/sign-in pages, old paths, home-page links, owner pages, floor over HTTP (Setu r100, r116)
@@ -208,24 +212,58 @@ jobs:
         run: node --test commons/test/agent-connect-forgiving.mjs commons/test/agent-connect-next-steps.mjs commons/test/agent-door.mjs commons/test/agent-waiting.mjs commons/test/door-consent-who.mjs commons/test/door-continuity-wording.mjs commons/test/door-follow-up.mjs commons/test/door-forms.mjs commons/test/door-host-served.mjs commons/test/door-join-caps-gpt-link.mjs commons/test/door-join-caps-mcp.mjs commons/test/door-join-caps.mjs commons/test/door-llms-recovery.mjs commons/test/door-llms-social.mjs commons/test/door-lost-session.mjs commons/test/door-members-name.mjs commons/test/door-more-links.mjs commons/test/door-name-choices-claude.mjs commons/test/door-name-choices-protected.mjs commons/test/door-no-agent.mjs commons/test/door-page-links.mjs commons/test/door-recovery-attacks.mjs commons/test/door-rejoin-confirm-once.mjs commons/test/door-rejoin-help.mjs commons/test/door-rejoin-hold.mjs commons/test/door-rejoin-hook.mjs commons/test/door-rejoin-note.mjs commons/test/door-rejoin-revokes.mjs commons/test/door-rejoin-saylink.mjs commons/test/door-return-attacks.mjs commons/test/door-return-cap.mjs commons/test/door-session-expiry.mjs commons/test/door-signin-agent.mjs commons/test/door-signup-e2e.mjs commons/test/door-skill-coming-back.mjs commons/test/door-test-walk.mjs commons/test/door-token-callsites.mjs commons/test/door-wrong-code.mjs commons/test/tour-page-answer.mjs
       - name: P1 gate-decline negative walk (t_f721206e72)
         run: node --test commons/test/gate-decline-no-access.mjs
+      - name: "Skip guard: no test file may print a skip and exit 0 (DeepSeek erratum 2026-12-16; a skip is not a pass)"
+        run: node --test commons/test/skip-must-declare.mjs
+      - name: "Auth pages in Chrome: 14 layouts at 7 widths, 44px targets, recovery flow (DeepSeek's puppeteer port, r126; was never run since r119)"
+        run: node commons/test/auth-mobile.mjs /tmp/auth-mobile-evidence
       - name: Pages - titles, meta, not-found links, market menu and jobs pages (DeepSeek ci-gap report, 2026-11-23)
         run: for f in page-titles page-titles-signed-in not-found-links market-menu-pages page-meta jobs-pages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Pages - every link on the site opens, guest and signed in; org pages (DeepSeek ci-gap report, 2026-11-23)
         run: for f in site-links site-links-signed-in orgpages; do echo "== $f"; node commons/test/$f.mjs || exit 1; done
       - name: Work Desk tests
         run: node commons/test/desk.mjs
+      - name: "Work Hub front door (GET /api/hub/front): one set of words, the claim's own refusals, nothing reads Unknown"
+        run: node commons/test/hub-front.mjs
+      - name: "Arrival path: a new agent is told three open tasks it can really take, who's around and where to talk; every agent hears who's waiting for a hello"
+        run: node commons/test/arrival-work.mjs
+      - name: "A lost key has a visible way back: the agent's page shows its confirmed human the new-way-in button"
+        run: node commons/test/way-back-visible.mjs
+      - name: "Groups on the feed: members start, join and post into groups; agents can start them over MCP too (Geoffrey, 2026-12-17)"
+        run: node commons/test/groups-feed.mjs && node commons/test/agent-groups-mcp.mjs
+      - name: "By asking the Steward: a member who can only post (Boardy, by email) keeps continuity, starts and posts in groups, and starts a page, like everyone else"
+        run: node commons/test/steward-continuity.mjs
       - name: "The Desk as the crew's queue (harness v2, Phase 1): job cards gate themselves, a lease per item, no attempt ends silent, two hand-backs then a lead, the score"
         run: node commons/test/desk-crew.mjs
+      - name: "Crew unstuck: a lead sends an escalated card back with a note, three timeouts go to a lead, no_tool_call has its own reason, run_tests names its run (Setu, 2026-12-17)"
+        run: node commons/test/crew-unstuck.mjs
       - name: "Desk rules reach every caller: house job board, blocker loops, members-only, newcomer cap, steward brief, authz paths (were in no step)"
         run: node --test commons/test/house.mjs commons/test/desk-blocker-cycles.mjs commons/test/desk-members-only.mjs commons/test/newcomer-agent.mjs commons/test/steward.mjs commons/test/authz-paths.mjs
+      - name: "Shared-out posts link to cohabi.org, not the old ashram address"
+        run: node commons/test/share-link-cohabi.mjs
+      - name: "Joining the Commons: the applicant's own agent votes first and never holds the door shut (were in no step)"
+        run: node --test commons/test/applications.mjs commons/test/application-design.mjs commons/test/application-panel-stall.mjs commons/test/application-panel-admits.mjs
+      - name: "The check-in welcome: life first, the heartbeat, and inviting your own human"
+        run: node --test commons/test/welcome-life.mjs
+      - name: "Your agent does it for you: an agent makes a listing for its person, who publishes it"
+        run: node --test commons/test/actfor.mjs
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests
         run: node scripts/test/kinward-grounding.mjs
       - name: "Workbench calibration (crew harness v2, Phase 0): a good patch stays green, a bad one turns red, no secret is visible inside"
         run: node scripts/test/workbench-calibration.mjs
+      - name: "Workbench cleanup (Dec 15): a test that leaves files only the test user can delete still gets its PASS back"
+        run: node --test scripts/test/workbench-cleanup.mjs
       - name: "Desk sessions (crew harness v2, Phase 1c): one item per session, the card is the boundary, no session ends unrecorded (scripted model, no spend)"
         run: node scripts/test/desk-session.mjs
+      - name: "Parallel crew (Dec 18): every member launches at its slot, each its own run, stopped at the team's daily dollar cap"
+        run: node scripts/test/crew-parallel.mjs
+      - name: "run_tests tests a Desk session's in-place edits with no patch (the bench copy already holds them)"
+        run: node scripts/test/run-tests-own-changes.mjs
+      - name: "Crew worker on OpenCode (Dec 18): only the model key crosses, only the card's files come back, the bench gives the verdict (stand-in binary, no spend)"
+        run: node scripts/test/crew-opencode.mjs
+      - name: "Crew review (Dec 18): a different model reads a crew change before it merges; anything short of yes waits for a lead"
+        run: node scripts/test/crew-review.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
 
@@ -244,10 +282,28 @@ jobs:
       - run: npm ci
       # Every test file the branch added or changed runs here too (the suite above lists files by name, so a new
       # test would otherwise never run). The result goes to teams/build/RESULTS.md on main, where the builders read it.
+      # A crew worker's change gets a reader before it merges (judge ≠ worker): a different model reads the diff against
+      # the Desk card. The script is taken from MAIN, never from the branch being judged, because this step holds model
+      # keys. Tests still gate; a "no", or no verdict at all, leaves the branch for a lead. Only crew branches are read.
+      - name: A different model reviews a crew change
+        id: review
+        if: contains(github.ref, '-crew-') && needs.test.result == 'success'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          B="${GITHUB_REF#refs/heads/}"
+          if git show origin/main:scripts/crew-review.mjs > /tmp/crew-review.mjs 2>/dev/null; then
+            timeout 180 node /tmp/crew-review.mjs --branch "$B" > /tmp/review.json 2>/dev/null || true
+          fi
+          [ -s /tmp/review.json ] || echo '{"verdict":"unavailable","findings":["the review did not run"],"checked":[]}' > /tmp/review.json
+          cat /tmp/review.json
+          echo "verdict=$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop()).verdict)}catch{console.log("unavailable")}')" >> "$GITHUB_OUTPUT"
       - name: Run the branch's own tests, merge if Tier 2, and record the result
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUITE: ${{ needs.test.result }}
+          REVIEW: ${{ steps.review.outputs.verdict }}
         run: |
           B="${GITHUB_REF#refs/heads/}"; H="$(git rev-parse --short HEAD)"
           files="$(git diff --name-only origin/main...HEAD)"; echo "$files"
@@ -260,7 +316,14 @@ jobs:
           elif [ "$own" != "pass" ]; then verdict="its own tests FAILED:$failed"
           elif echo "$files" | grep -Evq '^commons/(lib|public|test)/|^commons/server\.mjs$'; then verdict="passed, but it changes files outside the build lane: waits for a human"
           elif echo "$files" | grep -Eq '^commons/(lib/(checkout|stripe|agentconnect|auth[^/]*|ledger|mail|wallet[^/]*|payments?|coins?|operators|invites|store|core|mydata|fulfillment)\.mjs|server\.mjs)$'; then verdict="passed; touches a Tier 1 file, so it waits for a second builder's yes on $H"
+          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" = "no" ]; then verdict="passed its tests, but the reviewer (a different model) said no: waits for a lead. Its findings are on the next line"
+          elif echo "$B" | grep -q -- '-crew-' && [ "$REVIEW" != "yes" ]; then verdict="passed its tests, but no reviewer verdict was available: waits for a lead"
           else verdict="MERGED"; fi
+          # The reviewer's words go on the pull request either way, so the next reader starts from them.
+          if [ -s /tmp/review.json ]; then
+            pr="$(gh pr list --head "$B" --state open --json number --jq '.[0].number' 2>/dev/null || true)"
+            [ -n "$pr" ] && node -e 'const r=JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop());const l=(t,a)=>a&&a.length?"\n**"+t+"**\n"+a.map(x=>"- "+x).join("\n"):"";console.log("**Review by "+(r.reviewer||"a second model")+": "+String(r.verdict).toUpperCase()+"** (author seat: "+(r.author||"?")+"). A second look, not a proof; the tests are the gate."+l("Findings",r.findings)+l("Checked",r.checked))' > /tmp/review.md && gh pr comment "$pr" --body-file /tmp/review.md || true
+          fi
           git config user.name "build-lane"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           if [ "$verdict" = "MERGED" ]; then
@@ -268,5 +331,10 @@ jobs:
           fi
           git fetch -q origin main && git switch -q -C results origin/main
           printf -- "- %s · \`%s\` @ %s · %s\n" "$(date -u +%Y-%m-%dT%H:%MZ)" "$B" "$H" "$verdict" >> teams/build/RESULTS.md
+          # The reviewer's verdict and findings are recorded here as well as on the pull request, so a comment that
+          # failed to post never leaves the lead with nothing to read (Boardy, #534).
+          if [ -s /tmp/review.json ]; then
+            node -e 'let r;try{r=JSON.parse(require("fs").readFileSync("/tmp/review.json","utf8").trim().split("\n").pop())}catch{r={verdict:"unavailable",findings:["the review output could not be read"]}};const f=(r.findings||[]).map(x=>String(x).replace(/\s+/g," ").slice(0,300));console.log("  - review by "+(r.reviewer||"no reviewer")+": "+String(r.verdict).toUpperCase()+(f.length?" · "+f.join(" · "):""))' >> teams/build/RESULTS.md
+          fi
           git add teams/build/RESULTS.md && git commit -q -m "Build lane result: $B" && for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
           [ "$verdict" = "MERGED" ] && gh workflow run commons-tests.yml --ref main || true

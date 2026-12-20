@@ -1,0 +1,4275 @@
+[
+ {
+  "file": "account-pages-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 55,
+  "skips": [],
+  "lines": 123,
+  "has_skip_helper": false
+ },
+ {
+  "file": "age-13.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 8,
+  "skips": [],
+  "lines": 11,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-connect-forgiving.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 37,
+  "skips": [],
+  "lines": 133,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-connect-next-steps.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 29,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-connect-return-page-escape.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 89,
+  "skips": [],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-connect.mjs",
+  "nodetest": true,
+  "test_regs": 25,
+  "first_test": 39,
+  "skips": [],
+  "lines": 371,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-door-wraps-320.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 23,
+  "skips": [],
+  "lines": 47,
+  "has_skip_helper": true
+ },
+ {
+  "file": "agent-door.mjs",
+  "nodetest": true,
+  "test_regs": 22,
+  "first_test": 19,
+  "skips": [],
+  "lines": 245,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-email-bridge.test.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 38,
+  "skips": [],
+  "lines": 118,
+  "has_skip_helper": false
+ },
+ {
+  "file": "agent-waiting.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 15,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ambassadorcharter.test.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 8,
+  "skips": [],
+  "lines": 54,
+  "has_skip_helper": false
+ },
+ {
+  "file": "anomaly-nodes.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [
+   {
+    "line": 68,
+    "text": "} catch (e) { console.log(`  (browser check skipped: ${e.message.split('\\n')[0]})`); }",
+    "exit_or_return": true,
+    "first_test_line": null
+   }
+  ],
+  "lines": 71,
+  "has_skip_helper": false
+ },
+ {
+  "file": "api-not-found.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 17,
+  "skips": [],
+  "lines": 42,
+  "has_skip_helper": false
+ },
+ {
+  "file": "application-design.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 4,
+  "skips": [],
+  "lines": 14,
+  "has_skip_helper": false
+ },
+ {
+  "file": "application-http.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 15,
+  "skips": [],
+  "lines": 78,
+  "has_skip_helper": false
+ },
+ {
+  "file": "application-panel-admits.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 16,
+  "skips": [],
+  "lines": 71,
+  "has_skip_helper": false
+ },
+ {
+  "file": "application-panel-stall.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 22,
+  "skips": [],
+  "lines": 49,
+  "has_skip_helper": false
+ },
+ {
+  "file": "applications.mjs",
+  "nodetest": true,
+  "test_regs": 14,
+  "first_test": 20,
+  "skips": [],
+  "lines": 201,
+  "has_skip_helper": false
+ },
+ {
+  "file": "appmenu-cobox-0ural1.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 7,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": false
+ },
+ {
+  "file": "arrival-desk.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 110,
+  "has_skip_helper": false
+ },
+ {
+  "file": "arrival-guide.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "arrive.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 16,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "auth-frontend.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 35,
+  "skips": [],
+  "lines": 79,
+  "has_skip_helper": false
+ },
+ {
+  "file": "auth-mobile.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [
+   {
+    "line": 8,
+    "text": "let chromium; try { ({chromium}=createRequire(import.meta.url)('playwright')); } catch { console.log",
+    "exit_or_return": true,
+    "first_test_line": null
+   }
+  ],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "auth-provider-controls.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 6,
+  "skips": [],
+  "lines": 7,
+  "has_skip_helper": false
+ },
+ {
+  "file": "auth-recovery.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "authz-paths.mjs",
+  "nodetest": true,
+  "test_regs": 11,
+  "first_test": 19,
+  "skips": [],
+  "lines": 164,
+  "has_skip_helper": false
+ },
+ {
+  "file": "badges.mjs",
+  "nodetest": true,
+  "test_regs": 12,
+  "first_test": 26,
+  "skips": [],
+  "lines": 122,
+  "has_skip_helper": false
+ },
+ {
+  "file": "book-form.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 51,
+  "has_skip_helper": false
+ },
+ {
+  "file": "brand-sweep.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 7,
+  "skips": [],
+  "lines": 17,
+  "has_skip_helper": false
+ },
+ {
+  "file": "capacity.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 10,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "checkout-linked-resend.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 184,
+  "has_skip_helper": false
+ },
+ {
+  "file": "checkout-shipping.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 94,
+  "has_skip_helper": false
+ },
+ {
+  "file": "checkout.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 20,
+  "skips": [],
+  "lines": 44,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cobox-inboxes.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 15,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cohabi-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 67,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "come-in.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 12,
+  "skips": [],
+  "lines": 123,
+  "has_skip_helper": false
+ },
+ {
+  "file": "community-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 52,
+  "skips": [],
+  "lines": 115,
+  "has_skip_helper": false
+ },
+ {
+  "file": "composer-sell-hidden.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 20,
+  "skips": [],
+  "lines": 50,
+  "has_skip_helper": false
+ },
+ {
+  "file": "continuity-self-kept.test.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 26,
+  "skips": [],
+  "lines": 120,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-building.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-counsel.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-frame.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 10,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-structure-now.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-structure.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cooperative-tokens.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "council-seat.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 10,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "creator-studio.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 14,
+  "skips": [],
+  "lines": 44,
+  "has_skip_helper": false
+ },
+ {
+  "file": "css-focus-visible.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 18,
+  "has_skip_helper": false
+ },
+ {
+  "file": "css-reduced-motion.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 19,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-captions-words-insert.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 13,
+  "skips": [],
+  "lines": 113,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-captions-words.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 14,
+  "skips": [],
+  "lines": 71,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-captions.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 5,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-cleanup.test.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 9,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-clips-real.test.mjs",
+  "nodetest": true,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 69,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-cover-range.test.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 13,
+  "skips": [],
+  "lines": 106,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-edit.test.mjs",
+  "nodetest": true,
+  "test_regs": 13,
+  "first_test": 14,
+  "skips": [],
+  "lines": 166,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-effects.mjs",
+  "nodetest": true,
+  "test_regs": 12,
+  "first_test": 14,
+  "skips": [],
+  "lines": 104,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-body.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 47,
+  "skips": [],
+  "lines": 78,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-click-guard.test.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 60,
+  "skips": [],
+  "lines": 98,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-duration.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 57,
+  "skips": [],
+  "lines": 158,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-export-error-propagation.test.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 20,
+  "skips": [],
+  "lines": 103,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-handoff-live.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 57,
+  "skips": [],
+  "lines": 153,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-export-line-r67.test.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 12,
+  "skips": [],
+  "lines": 90,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-ready-ui.test.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 55,
+  "skips": [],
+  "lines": 92,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-export-standing-line.test.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 65,
+  "skips": [],
+  "lines": 197,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-failed-ui-live.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 171,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-fill-fit.test.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 22,
+  "skips": [],
+  "lines": 90,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-free-songs.test.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 43,
+  "skips": [],
+  "lines": 86,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-handoff.test.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 11,
+  "skips": [],
+  "lines": 65,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-model.mjs",
+  "nodetest": true,
+  "test_regs": 17,
+  "first_test": 22,
+  "skips": [],
+  "lines": 173,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-music-list.test.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 17,
+  "skips": [],
+  "lines": 103,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-phone-overflow.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 115,
+  "skips": [],
+  "lines": 184,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-render-edit.test.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 17,
+  "skips": [],
+  "lines": 151,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-render-error-text.test.mjs",
+  "nodetest": true,
+  "test_regs": 12,
+  "first_test": 54,
+  "skips": [],
+  "lines": 226,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-render-job.test.mjs",
+  "nodetest": true,
+  "test_regs": 11,
+  "first_test": 22,
+  "skips": [],
+  "lines": 159,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-render-music-fade.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 74,
+  "skips": [
+   {
+    "line": 72,
+    "text": "console.log(`Cut music-fade render test ffmpeg: ${ffmpegVersion || \"unavailable (render test will sk",
+    "exit_or_return": false,
+    "first_test_line": 74
+   }
+  ],
+  "lines": 117,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-render-plan.mjs",
+  "nodetest": true,
+  "test_regs": 33,
+  "first_test": 49,
+  "skips": [],
+  "lines": 475,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-render-real.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 53,
+  "skips": [
+   {
+    "line": 49,
+    "text": "console.log(`Cut Words render test ffmpeg: ${ffmpegVersion || \"unavailable (render test will skip)\"}",
+    "exit_or_return": false,
+    "first_test_line": 53
+   }
+  ],
+  "lines": 101,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-render-timeout-orphan.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 25,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-render-timeout-unlink.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 23,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-route-http.test.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 98,
+  "skips": [],
+  "lines": 266,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-route-real.test.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 42,
+  "skips": [],
+  "lines": 99,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-route-unready-order.test.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 48,
+  "skips": [],
+  "lines": 161,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-route-unready.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 25,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-route.test.mjs",
+  "nodetest": true,
+  "test_regs": 15,
+  "first_test": 47,
+  "skips": [],
+  "lines": 248,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-standing-line-contract-r64.test.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 59,
+  "skips": [],
+  "lines": 133,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-tap-targets-320.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 50,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-tap-targets.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 50,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-timeline.mjs",
+  "nodetest": true,
+  "test_regs": 18,
+  "first_test": 26,
+  "skips": [],
+  "lines": 260,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-video-failed-http.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 49,
+  "skips": [],
+  "lines": 104,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-video-noprobe.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 48,
+  "skips": [],
+  "lines": 86,
+  "has_skip_helper": true
+ },
+ {
+  "file": "cut-video-wait.test.mjs",
+  "nodetest": true,
+  "test_regs": 13,
+  "first_test": 11,
+  "skips": [],
+  "lines": 119,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-videos-mine.test.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 64,
+  "has_skip_helper": false
+ },
+ {
+  "file": "cut-words-to-text.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 22,
+  "skips": [],
+  "lines": 56,
+  "has_skip_helper": false
+ },
+ {
+  "file": "desk-blocker-cycles.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 44,
+  "has_skip_helper": false
+ },
+ {
+  "file": "desk-crew.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 167,
+  "has_skip_helper": false
+ },
+ {
+  "file": "desk-members-only.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "desk-paid-reservations.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "desk.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 181,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-advice-live.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 25,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-connect-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 71,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-consent-who.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 35,
+  "skips": [],
+  "lines": 86,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-continuity-wording.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 38,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-follow-up.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 35,
+  "skips": [],
+  "lines": 129,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-forms.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 91,
+  "skips": [],
+  "lines": 162,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-full-links.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 12,
+  "skips": [],
+  "lines": 49,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-host-served.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 43,
+  "skips": [],
+  "lines": 66,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-join-again-words.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 35,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-join-caps-gpt-link.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 40,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-join-caps-mcp.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 39,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-join-caps.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 43,
+  "skips": [],
+  "lines": 85,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-last-words.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 36,
+  "skips": [],
+  "lines": 123,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-llms-recovery.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 29,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-llms-social.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 28,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-lost-session.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 26,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-members-enter.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 82,
+  "has_skip_helper": true
+ },
+ {
+  "file": "door-members-name.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-more-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 95,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-name-choices-claude.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 16,
+  "skips": [],
+  "lines": 71,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-name-choices-protected.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-no-agent.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 39,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-page-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 95,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 23,
+  "skips": [],
+  "lines": 78,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-phone.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 52,
+  "skips": [],
+  "lines": 177,
+  "has_skip_helper": true
+ },
+ {
+  "file": "door-press-yes.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 14,
+  "skips": [],
+  "lines": 164,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-recovery-attacks.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 92,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-recovery-limits.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 98,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-confirm-once.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 8,
+  "skips": [],
+  "lines": 39,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-help.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-hold.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 42,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-hook.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 20,
+  "skips": [],
+  "lines": 76,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-note.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 33,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-revokes.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 51,
+  "skips": [],
+  "lines": 317,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-rejoin-saylink.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 29,
+  "skips": [],
+  "lines": 104,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-repair-guards.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 28,
+  "skips": [],
+  "lines": 125,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-retired-login.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 24,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-return-attacks.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 106,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-return-cap.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 25,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-return-crash.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 22,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-secret-routes.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 44,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-session-expiry.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 33,
+  "skips": [],
+  "lines": 119,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-signed-in-words.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 30,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-signin-agent.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 32,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-signup-e2e.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 73,
+  "skips": [],
+  "lines": 131,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-skill-coming-back.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-tap-targets-320.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 181,
+  "has_skip_helper": true
+ },
+ {
+  "file": "door-tap-targets.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 61,
+  "skips": [],
+  "lines": 234,
+  "has_skip_helper": true
+ },
+ {
+  "file": "door-test-walk.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-token-callsites.mjs",
+  "nodetest": true,
+  "test_regs": 13,
+  "first_test": 58,
+  "skips": [],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-token-transport.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 34,
+  "skips": [],
+  "lines": 113,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-wrong-code.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 30,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-yes-revoked-seat.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 28,
+  "skips": [],
+  "lines": 72,
+  "has_skip_helper": false
+ },
+ {
+  "file": "door-yes-write-fail.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 35,
+  "skips": [],
+  "lines": 92,
+  "has_skip_helper": false
+ },
+ {
+  "file": "e2e.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 641,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fee-schedule.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 8,
+  "skips": [],
+  "lines": 69,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feed-composer-mode.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 20,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feed-reply-chain.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 42,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feed-save-report.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 15,
+  "skips": [],
+  "lines": 54,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feed-wall-posts.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 61,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feedback-members.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feedback.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 10,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "feedv2.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "file-drop.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 20,
+  "skips": [],
+  "lines": 90,
+  "has_skip_helper": false
+ },
+ {
+  "file": "friend-requests-bell.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 25,
+  "has_skip_helper": false
+ },
+ {
+  "file": "friends.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 15,
+  "skips": [],
+  "lines": 101,
+  "has_skip_helper": false
+ },
+ {
+  "file": "front-door-agents.test.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 7,
+  "skips": [],
+  "lines": 21,
+  "has_skip_helper": false
+ },
+ {
+  "file": "front-door.mjs",
+  "nodetest": true,
+  "test_regs": 19,
+  "first_test": 14,
+  "skips": [],
+  "lines": 244,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fulfillment-plan-providers.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 48,
+  "skips": [],
+  "lines": 139,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fulfillment-send-refusals.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 58,
+  "skips": [],
+  "lines": 142,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fulfillment-send-refused-provider.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 80,
+  "skips": [],
+  "lines": 213,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fulfillment-send-reject.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 44,
+  "skips": [],
+  "lines": 73,
+  "has_skip_helper": false
+ },
+ {
+  "file": "fulfillment-share.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 26,
+  "skips": [],
+  "lines": 102,
+  "has_skip_helper": false
+ },
+ {
+  "file": "gate-decline-no-access.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 59,
+  "has_skip_helper": false
+ },
+ {
+  "file": "gate-door-authz.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 204,
+  "has_skip_helper": false
+ },
+ {
+  "file": "groups-feed.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 60,
+  "has_skip_helper": false
+ },
+ {
+  "file": "held-notice.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 11,
+  "skips": [],
+  "lines": 32,
+  "has_skip_helper": false
+ },
+ {
+  "file": "house.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 17,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "hub-agent-door-taborder.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 44,
+  "skips": [],
+  "lines": 101,
+  "has_skip_helper": true
+ },
+ {
+  "file": "hub-api.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 137,
+  "has_skip_helper": false
+ },
+ {
+  "file": "hub-desk-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 47,
+  "skips": [],
+  "lines": 120,
+  "has_skip_helper": false
+ },
+ {
+  "file": "hub-pnl.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 11,
+  "skips": [],
+  "lines": 26,
+  "has_skip_helper": false
+ },
+ {
+  "file": "image-give.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 17,
+  "skips": [],
+  "lines": 29,
+  "has_skip_helper": false
+ },
+ {
+  "file": "image-link.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 30,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "image-size.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 12,
+  "skips": [],
+  "lines": 32,
+  "has_skip_helper": false
+ },
+ {
+  "file": "images.mjs",
+  "nodetest": true,
+  "test_regs": 14,
+  "first_test": 16,
+  "skips": [],
+  "lines": 91,
+  "has_skip_helper": false
+ },
+ {
+  "file": "inbox-http.mjs",
+  "nodetest": true,
+  "test_regs": 13,
+  "first_test": 14,
+  "skips": [],
+  "lines": 26,
+  "has_skip_helper": false
+ },
+ {
+  "file": "inbox.mjs",
+  "nodetest": true,
+  "test_regs": 15,
+  "first_test": 10,
+  "skips": [],
+  "lines": 24,
+  "has_skip_helper": false
+ },
+ {
+  "file": "invite-atomic.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 17,
+  "skips": [],
+  "lines": 66,
+  "has_skip_helper": false
+ },
+ {
+  "file": "invite-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 24,
+  "skips": [],
+  "lines": 120,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-api-filters.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 77,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-applications-private.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 96,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-close-report.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 98,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-filters.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 73,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-http.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 105,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs-pages.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 34,
+  "skips": [],
+  "lines": 93,
+  "has_skip_helper": false
+ },
+ {
+  "file": "jobs.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 17,
+  "skips": [],
+  "lines": 124,
+  "has_skip_helper": false
+ },
+ {
+  "file": "join-phone-flow.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 37,
+  "skips": [],
+  "lines": 145,
+  "has_skip_helper": true
+ },
+ {
+  "file": "journal-feed.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 23,
+  "has_skip_helper": false
+ },
+ {
+  "file": "journal-guide.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 50,
+  "has_skip_helper": false
+ },
+ {
+  "file": "json-not-a-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 36,
+  "has_skip_helper": false
+ },
+ {
+  "file": "kin-badge-answer.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 19,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "kin-group.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 20,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "label-overflow-320.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 126,
+  "skips": [],
+  "lines": 236,
+  "has_skip_helper": true
+ },
+ {
+  "file": "label-requests.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 144,
+  "has_skip_helper": false
+ },
+ {
+  "file": "label-song-use.test.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 18,
+  "skips": [],
+  "lines": 53,
+  "has_skip_helper": false
+ },
+ {
+  "file": "landing.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 25,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ledger-anchor.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 16,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ledger.mjs",
+  "nodetest": true,
+  "test_regs": 11,
+  "first_test": 17,
+  "skips": [],
+  "lines": 141,
+  "has_skip_helper": false
+ },
+ {
+  "file": "linked-order-sent.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 15,
+  "skips": [],
+  "lines": 133,
+  "has_skip_helper": false
+ },
+ {
+  "file": "listing-kinds.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 17,
+  "skips": [],
+  "lines": 130,
+  "has_skip_helper": false
+ },
+ {
+  "file": "live-ghosts.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 27,
+  "skips": [],
+  "lines": 82,
+  "has_skip_helper": false
+ },
+ {
+  "file": "live-guest.mjs",
+  "nodetest": true,
+  "test_regs": 11,
+  "first_test": 43,
+  "skips": [],
+  "lines": 160,
+  "has_skip_helper": false
+ },
+ {
+  "file": "live-invite.mjs",
+  "nodetest": true,
+  "test_regs": 23,
+  "first_test": 47,
+  "skips": [],
+  "lines": 316,
+  "has_skip_helper": false
+ },
+ {
+  "file": "live-voice-parts.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 31,
+  "skips": [],
+  "lines": 66,
+  "has_skip_helper": false
+ },
+ {
+  "file": "logout-post-only.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 16,
+  "skips": [],
+  "lines": 99,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lookups-fresh.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 38,
+  "skips": [],
+  "lines": 114,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lookups-honest.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 44,
+  "skips": [],
+  "lines": 96,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lookups-pr.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 46,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lookups.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 11,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lulu-print-files-ui.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 8,
+  "skips": [],
+  "lines": 35,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lulu-print-files.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 99,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lulu-sandbox-label.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 7,
+  "skips": [],
+  "lines": 29,
+  "has_skip_helper": false
+ },
+ {
+  "file": "lulu-test-payment-guard.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 95,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mail-attachments.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mail.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 128,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-activity-nav.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 21,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-api-signed-out.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 78,
+  "skips": [],
+  "lines": 268,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-art-software-filters-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 51,
+  "skips": [],
+  "lines": 107,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-arts-honest.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 35,
+  "skips": [],
+  "lines": 52,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-ask-guards.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 114,
+  "skips": [],
+  "lines": 359,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-ask-inbox.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 61,
+  "skips": [],
+  "lines": 200,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-buyer-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 31,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-cat-buttons-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 20,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-cat-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 21,
+  "skips": [],
+  "lines": 103,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-checkout-guards.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 28,
+  "skips": [],
+  "lines": 145,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-create-guards.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 62,
+  "skips": [],
+  "lines": 227,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-departments.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 19,
+  "skips": [],
+  "lines": 100,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-embedded-checkout.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 19,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-filters-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 50,
+  "skips": [],
+  "lines": 115,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-firedamm.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 19,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-floor-http.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 47,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-fulfillment-private.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 56,
+  "skips": [],
+  "lines": 96,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-fulfillment-read.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 13,
+  "skips": [],
+  "lines": 53,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-images-load.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 48,
+  "skips": [],
+  "lines": 134,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-labels-musicians.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 42,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-linked-cost-warn.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 28,
+  "skips": [],
+  "lines": 108,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-linked-floor.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 32,
+  "skips": [],
+  "lines": 106,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-closed.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 36,
+  "skips": [],
+  "lines": 141,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-create-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 30,
+  "skips": [],
+  "lines": 273,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-edit-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 29,
+  "skips": [],
+  "lines": 246,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-page-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 60,
+  "skips": [],
+  "lines": 110,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-price-shown.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 32,
+  "skips": [],
+  "lines": 118,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-private.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 98,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-listing-tap-targets.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 87,
+  "skips": [],
+  "lines": 219,
+  "has_skip_helper": true
+ },
+ {
+  "file": "market-listing-upload-control.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 29,
+  "skips": [],
+  "lines": 44,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-lulu-files-words.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 26,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-maker-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 31,
+  "skips": [],
+  "lines": 108,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-maker-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-maker-no-listings.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-maker-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 29,
+  "skips": [],
+  "lines": 106,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-maker-ships-address.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 16,
+  "skips": [],
+  "lines": 158,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-menu-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 6,
+  "skips": [],
+  "lines": 24,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-menu-pages.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 78,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-my-listings.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-no-dead-merch.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 56,
+  "skips": [],
+  "lines": 91,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-order-fulfillment-words.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 56,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-order-ship-to.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 170,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-order-status-words.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-orders-no-printer-error.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 61,
+  "skips": [],
+  "lines": 95,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-orders-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 38,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-orders-printer-state-buyer.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 47,
+  "skips": [],
+  "lines": 73,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-orders.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 14,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-owner-pages.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 24,
+  "skips": [],
+  "lines": 146,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 46,
+  "skips": [],
+  "lines": 180,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-paid-journey.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 118,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-phone-flow.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 28,
+  "skips": [],
+  "lines": 174,
+  "has_skip_helper": true
+ },
+ {
+  "file": "market-query-hostile.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 39,
+  "skips": [],
+  "lines": 87,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-receipt-link.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-redirect.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 37,
+  "skips": [],
+  "lines": 45,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-sales-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 39,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-sales-printer-state.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-sales-private.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 206,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-sales-resend-button.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 68,
+  "skips": [],
+  "lines": 107,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-sales-ship-to.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 21,
+  "skips": [],
+  "lines": 125,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-seller-edit.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 41,
+  "skips": [],
+  "lines": 217,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-ship-to-end-to-end.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 241,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-studios.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-update-tool.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 38,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-withdrawn-api.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 40,
+  "skips": [],
+  "lines": 193,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-withdrawn-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 39,
+  "skips": [],
+  "lines": 170,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-withdrawn.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 153,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market-writing.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 14,
+  "skips": [],
+  "lines": 49,
+  "has_skip_helper": false
+ },
+ {
+  "file": "market.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "marketplaces-journey.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 133,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mcp-ask-to-return.test.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 49,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mcp-page-title.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 34,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mcp-rejoin-token-saylink.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 23,
+  "skips": [],
+  "lines": 63,
+  "has_skip_helper": false
+ },
+ {
+  "file": "member-images-load.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 42,
+  "skips": [],
+  "lines": 101,
+  "has_skip_helper": false
+ },
+ {
+  "file": "member-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 48,
+  "skips": [],
+  "lines": 188,
+  "has_skip_helper": false
+ },
+ {
+  "file": "member-page-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 55,
+  "skips": [],
+  "lines": 133,
+  "has_skip_helper": false
+ },
+ {
+  "file": "members.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 46,
+  "has_skip_helper": false
+ },
+ {
+  "file": "menu-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 35,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-299-signed-in.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [
+   {
+    "line": 25,
+    "text": "console.log('SKIP: no Chrome/Chromium executable found; set CHROME_PATH.');",
+    "exit_or_return": true,
+    "first_test_line": null
+   }
+  ],
+  "lines": 194,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-aletheia-frontend.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 13,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-aletheia-visual.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [
+   {
+    "line": 27,
+    "text": "console.log('SKIP: no Chrome/Chromium executable found; set CHROME_PATH.');",
+    "exit_or_return": true,
+    "first_test_line": null
+   }
+  ],
+  "lines": 124,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-approve-floor.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 71,
+  "skips": [],
+  "lines": 109,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-approve-stale.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 73,
+  "skips": [],
+  "lines": 161,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-buy-stale.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 15,
+  "skips": [],
+  "lines": 97,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-buyspec-floor.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 72,
+  "skips": [],
+  "lines": 121,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-checkout.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 223,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-cover.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 14,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-draft-unknown-option.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 66,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-every-size-floor.test.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 83,
+  "skips": [],
+  "lines": 162,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-fit.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 51,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-listings-no-client-caller.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 55,
+  "skips": [],
+  "lines": 115,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-panel-cold-read.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 212,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-printer-route.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 33,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-printful-order.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 56,
+  "skips": [],
+  "lines": 99,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-printful-retry.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 48,
+  "skips": [],
+  "lines": 109,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-printful.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 16,
+  "skips": [],
+  "lines": 166,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-product-incomplete.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 39,
+  "skips": [],
+  "lines": 72,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-products-http-cold.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 93,
+  "skips": [],
+  "lines": 128,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-resend-boot.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-resend-unsent.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 19,
+  "skips": [],
+  "lines": 116,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-sets.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 23,
+  "skips": [],
+  "lines": 206,
+  "has_skip_helper": false
+ },
+ {
+  "file": "merch-view-floor.test.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 62,
+  "skips": [],
+  "lines": 88,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mobile-door-touch-targets.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 18,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mycelium-api.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 40,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mycelium-team-scope.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 96,
+  "skips": [],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mycelium.mjs",
+  "nodetest": true,
+  "test_regs": 22,
+  "first_test": 44,
+  "skips": [],
+  "lines": 202,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mydata-delete-503-http.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 64,
+  "skips": [],
+  "lines": 113,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mydata-delete-write-fail.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 32,
+  "skips": [],
+  "lines": 64,
+  "has_skip_helper": false
+ },
+ {
+  "file": "mydata.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 21,
+  "skips": [],
+  "lines": 79,
+  "has_skip_helper": false
+ },
+ {
+  "file": "new-pages-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 4,
+  "skips": [],
+  "lines": 4,
+  "has_skip_helper": false
+ },
+ {
+  "file": "newcomer-agent.mjs",
+  "nodetest": true,
+  "test_regs": 13,
+  "first_test": 25,
+  "skips": [],
+  "lines": 116,
+  "has_skip_helper": false
+ },
+ {
+  "file": "news-mcp.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 61,
+  "has_skip_helper": false
+ },
+ {
+  "file": "news-publish.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 204,
+  "has_skip_helper": false
+ },
+ {
+  "file": "news-review-mcp.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "news.mjs",
+  "nodetest": true,
+  "test_regs": 37,
+  "first_test": 29,
+  "skips": [],
+  "lines": 461,
+  "has_skip_helper": false
+ },
+ {
+  "file": "not-found-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 51,
+  "has_skip_helper": false
+ },
+ {
+  "file": "nudge.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 10,
+  "skips": [],
+  "lines": 47,
+  "has_skip_helper": false
+ },
+ {
+  "file": "old-paths-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 21,
+  "skips": [],
+  "lines": 77,
+  "has_skip_helper": false
+ },
+ {
+  "file": "one-brand.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 4,
+  "skips": [],
+  "lines": 4,
+  "has_skip_helper": false
+ },
+ {
+  "file": "operator-confirm.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 16,
+  "skips": [],
+  "lines": 58,
+  "has_skip_helper": false
+ },
+ {
+  "file": "orgpages.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 90,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ourall-account-lists.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 15,
+  "skips": [],
+  "lines": 59,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ourall-account-sync.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 116,
+  "has_skip_helper": true
+ },
+ {
+  "file": "ourall-app.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 10,
+  "skips": [],
+  "lines": 39,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-delete.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-description.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 79,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-logo-follows.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 18,
+  "skips": [],
+  "lines": 54,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-meta.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 83,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-not-found.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-seed-assets.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-share-meta.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 32,
+  "skips": [],
+  "lines": 218,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-titles-signed-in.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 17,
+  "skips": [],
+  "lines": 94,
+  "has_skip_helper": false
+ },
+ {
+  "file": "page-titles.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-door-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 53,
+  "skips": [
+   {
+    "line": 141,
+    "text": "console.log(`page-visits=${pages.length * 2} page-and-link-visits=${checked.size} bad=${bad.length} ",
+    "exit_or_return": false,
+    "first_test_line": 53
+   }
+  ],
+  "lines": 150,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-dynamic-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 40,
+  "skips": [
+   {
+    "line": 103,
+    "text": "console.log(`links=${targets.size} bad=${bad.length} served-elsewhere=${[...skipped].join(',') || 'n",
+    "exit_or_return": false,
+    "first_test_line": 40
+   }
+  ],
+  "lines": 110,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-dynamic-meta.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 49,
+  "skips": [],
+  "lines": 129,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-head-meta.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 19,
+  "skips": [],
+  "lines": 73,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-new-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 52,
+  "skips": [
+   {
+    "line": 130,
+    "text": "console.log(`page-visits=${pages.length * 2} page-and-link-visits=${checked.size} bad=${bad.length} ",
+    "exit_or_return": false,
+    "first_test_line": 52
+   }
+  ],
+  "lines": 139,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-old-host.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 39,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-phone-overflow-door.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 62,
+  "skips": [],
+  "lines": 207,
+  "has_skip_helper": true
+ },
+ {
+  "file": "pages-phone-overflow-dynamic.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 127,
+  "skips": [],
+  "lines": 267,
+  "has_skip_helper": true
+ },
+ {
+  "file": "pages-phone-overflow-new.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 163,
+  "skips": [],
+  "lines": 272,
+  "has_skip_helper": true
+ },
+ {
+  "file": "pages-phone-overflow.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 126,
+  "skips": [],
+  "lines": 249,
+  "has_skip_helper": true
+ },
+ {
+  "file": "pages-render-clean.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 28,
+  "skips": [],
+  "lines": 91,
+  "has_skip_helper": false
+ },
+ {
+  "file": "pages-tap-targets-320.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 60,
+  "skips": [],
+  "lines": 198,
+  "has_skip_helper": true
+ },
+ {
+  "file": "payments-return.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "petition-text-api.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 15,
+  "skips": [],
+  "lines": 58,
+  "has_skip_helper": false
+ },
+ {
+  "file": "petition-text-link.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 94,
+  "has_skip_helper": false
+ },
+ {
+  "file": "petition.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 15,
+  "skips": [],
+  "lines": 72,
+  "has_skip_helper": false
+ },
+ {
+  "file": "post-length.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 11,
+  "skips": [],
+  "lines": 30,
+  "has_skip_helper": false
+ },
+ {
+  "file": "printful-curated-guard.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 64,
+  "skips": [],
+  "lines": 186,
+  "has_skip_helper": false
+ },
+ {
+  "file": "printify-live-off.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 94,
+  "has_skip_helper": false
+ },
+ {
+  "file": "profile-door.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 33,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": false
+ },
+ {
+  "file": "profile-friend-button.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 46,
+  "has_skip_helper": true
+ },
+ {
+  "file": "profile-kinds.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 77,
+  "has_skip_helper": false
+ },
+ {
+  "file": "profile-public.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 35,
+  "has_skip_helper": false
+ },
+ {
+  "file": "provider-signin.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 17,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "public-js-syntax.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 12,
+  "skips": [],
+  "lines": 22,
+  "has_skip_helper": false
+ },
+ {
+  "file": "public-links-http.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 111,
+  "skips": [
+   {
+    "line": 149,
+    "text": "console.log(`HTTP link check counts: literal=${paths.length}; parameterized-prefix-skipped=${skipped",
+    "exit_or_return": false,
+    "first_test_line": 111
+   }
+  ],
+  "lines": 158,
+  "has_skip_helper": false
+ },
+ {
+  "file": "public-links-static.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 102,
+  "skips": [],
+  "lines": 159,
+  "has_skip_helper": false
+ },
+ {
+  "file": "publish-phone.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 49,
+  "skips": [],
+  "lines": 162,
+  "has_skip_helper": true
+ },
+ {
+  "file": "publishing.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 45,
+  "skips": [],
+  "lines": 140,
+  "has_skip_helper": false
+ },
+ {
+  "file": "push.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 70,
+  "has_skip_helper": false
+ },
+ {
+  "file": "recovery-f4.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 31,
+  "has_skip_helper": false
+ },
+ {
+  "file": "recovery-hold-mcp.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 65,
+  "skips": [],
+  "lines": 101,
+  "has_skip_helper": false
+ },
+ {
+  "file": "recovery-hold-privileged.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 13,
+  "skips": [],
+  "lines": 94,
+  "has_skip_helper": false
+ },
+ {
+  "file": "rename.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 20,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "rendered-contrast.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 18,
+  "skips": [],
+  "lines": 72,
+  "has_skip_helper": true
+ },
+ {
+  "file": "robot-dashboard.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 44,
+  "has_skip_helper": false
+ },
+ {
+  "file": "robot-mcp.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 119,
+  "has_skip_helper": false
+ },
+ {
+  "file": "robot-relay.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 167,
+  "has_skip_helper": false
+ },
+ {
+  "file": "room-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 13,
+  "skips": [],
+  "lines": 47,
+  "has_skip_helper": false
+ },
+ {
+  "file": "roomview.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 43,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sales-unsent-truth.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 37,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sell-from-feed.mjs",
+  "nodetest": true,
+  "test_regs": 11,
+  "first_test": 25,
+  "skips": [],
+  "lines": 105,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sell-orphan-repair.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 17,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sell-signed-out.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 24,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sell-withdraw-journey.mjs",
+  "nodetest": true,
+  "test_regs": 9,
+  "first_test": 57,
+  "skips": [],
+  "lines": 152,
+  "has_skip_helper": false
+ },
+ {
+  "file": "seo-room-canonical.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 24,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "seo-room-title.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 61,
+  "has_skip_helper": false
+ },
+ {
+  "file": "seo-sitemap-signin.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 25,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "share-tags.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 54,
+  "has_skip_helper": false
+ },
+ {
+  "file": "shots.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 153,
+  "has_skip_helper": false
+ },
+ {
+  "file": "signin-door-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 58,
+  "has_skip_helper": false
+ },
+ {
+  "file": "signin-next.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 59,
+  "skips": [],
+  "lines": 164,
+  "has_skip_helper": false
+ },
+ {
+  "file": "signup-signin-links-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 35,
+  "skips": [],
+  "lines": 102,
+  "has_skip_helper": false
+ },
+ {
+  "file": "site-links-signed-in.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 27,
+  "skips": [],
+  "lines": 132,
+  "has_skip_helper": false
+ },
+ {
+  "file": "site-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 88,
+  "has_skip_helper": false
+ },
+ {
+  "file": "site-main-links.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 59,
+  "skips": [],
+  "lines": 95,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sitemap-all-200.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 22,
+  "skips": [],
+  "lines": 80,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sitemap-honest.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 33,
+  "has_skip_helper": false
+ },
+ {
+  "file": "sitemap-http.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 16,
+  "skips": [],
+  "lines": 60,
+  "has_skip_helper": false
+ },
+ {
+  "file": "socialshare-buffer-shape.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 41,
+  "skips": [],
+  "lines": 123,
+  "has_skip_helper": false
+ },
+ {
+  "file": "socialshare-receipts-and-agents.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 23,
+  "skips": [],
+  "lines": 74,
+  "has_skip_helper": false
+ },
+ {
+  "file": "socialshare-zernio.mjs",
+  "nodetest": true,
+  "test_regs": 14,
+  "first_test": 47,
+  "skips": [],
+  "lines": 207,
+  "has_skip_helper": false
+ },
+ {
+  "file": "software-shelf.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 16,
+  "has_skip_helper": false
+ },
+ {
+  "file": "speed.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 13,
+  "skips": [],
+  "lines": 57,
+  "has_skip_helper": false
+ },
+ {
+  "file": "spend-income-pl.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 15,
+  "skips": [],
+  "lines": 46,
+  "has_skip_helper": false
+ },
+ {
+  "file": "spend-income.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 12,
+  "skips": [],
+  "lines": 69,
+  "has_skip_helper": false
+ },
+ {
+  "file": "spend.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "static-titles-cohabi.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 18,
+  "skips": [],
+  "lines": 48,
+  "has_skip_helper": false
+ },
+ {
+  "file": "station-hosted.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 231,
+  "has_skip_helper": false
+ },
+ {
+  "file": "steward-door.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 59,
+  "has_skip_helper": false
+ },
+ {
+  "file": "steward.mjs",
+  "nodetest": true,
+  "test_regs": 12,
+  "first_test": 18,
+  "skips": [],
+  "lines": 132,
+  "has_skip_helper": false
+ },
+ {
+  "file": "stock-footage.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 14,
+  "skips": [],
+  "lines": 99,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-buy-guards.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 18,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-erase-rollback.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 28,
+  "skips": [],
+  "lines": 75,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-kin-guard.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 8,
+  "skips": [],
+  "lines": 17,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-page.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 10,
+  "skips": [],
+  "lines": 52,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-repair-ambiguous.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 46,
+  "skips": [],
+  "lines": 175,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-repair-save-fail.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 44,
+  "skips": [],
+  "lines": 86,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-revoke-index.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 27,
+  "skips": [],
+  "lines": 102,
+  "has_skip_helper": false
+ },
+ {
+  "file": "store-write-rollback.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 25,
+  "skips": [],
+  "lines": 51,
+  "has_skip_helper": false
+ },
+ {
+  "file": "stripe-checkout.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 27,
+  "skips": [],
+  "lines": 213,
+  "has_skip_helper": false
+ },
+ {
+  "file": "studio-first-piece-image.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 36,
+  "skips": [],
+  "lines": 111,
+  "has_skip_helper": false
+ },
+ {
+  "file": "submissions.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 67,
+  "has_skip_helper": false
+ },
+ {
+  "file": "tags-credits.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 61,
+  "has_skip_helper": false
+ },
+ {
+  "file": "team-agent-compact.mjs",
+  "nodetest": true,
+  "test_regs": 3,
+  "first_test": 18,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "theme-contrast.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 19,
+  "skips": [],
+  "lines": 77,
+  "has_skip_helper": false
+ },
+ {
+  "file": "threads.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 56,
+  "has_skip_helper": false
+ },
+ {
+  "file": "tour-page-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 28,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "unit.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 515,
+  "has_skip_helper": false
+ },
+ {
+  "file": "video-link-card.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 8,
+  "skips": [],
+  "lines": 24,
+  "has_skip_helper": false
+ },
+ {
+  "file": "video-topics.mjs",
+  "nodetest": true,
+  "test_regs": 5,
+  "first_test": 11,
+  "skips": [],
+  "lines": 47,
+  "has_skip_helper": false
+ },
+ {
+  "file": "videos-delete-mid-convert.test.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 48,
+  "skips": [],
+  "lines": 73,
+  "has_skip_helper": false
+ },
+ {
+  "file": "visitor-first-minute.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 26,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "voice.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 12,
+  "skips": [],
+  "lines": 38,
+  "has_skip_helper": false
+ },
+ {
+  "file": "voiceroom-gate.mjs",
+  "nodetest": true,
+  "test_regs": 7,
+  "first_test": 22,
+  "skips": [],
+  "lines": 60,
+  "has_skip_helper": false
+ },
+ {
+  "file": "wallet.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 37,
+  "has_skip_helper": false
+ },
+ {
+  "file": "watch-public.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 9,
+  "skips": [],
+  "lines": 26,
+  "has_skip_helper": false
+ },
+ {
+  "file": "way-in-bridge.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 123,
+  "has_skip_helper": false
+ },
+ {
+  "file": "way-in.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 159,
+  "has_skip_helper": false
+ },
+ {
+  "file": "welcome-http.mjs",
+  "nodetest": true,
+  "test_regs": 10,
+  "first_test": 14,
+  "skips": [],
+  "lines": 92,
+  "has_skip_helper": false
+ },
+ {
+  "file": "welcome-social.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 16,
+  "skips": [],
+  "lines": 28,
+  "has_skip_helper": false
+ },
+ {
+  "file": "welcome-steward.mjs",
+  "nodetest": true,
+  "test_regs": 2,
+  "first_test": 13,
+  "skips": [],
+  "lines": 22,
+  "has_skip_helper": false
+ },
+ {
+  "file": "welcome.mjs",
+  "nodetest": true,
+  "test_regs": 6,
+  "first_test": 14,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "wishes-journey.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 73,
+  "skips": [],
+  "lines": 108,
+  "has_skip_helper": false
+ },
+ {
+  "file": "wishes.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 103,
+  "has_skip_helper": false
+ },
+ {
+  "file": "withdraw-petition-mcp.mjs",
+  "nodetest": true,
+  "test_regs": 4,
+  "first_test": 25,
+  "skips": [],
+  "lines": 56,
+  "has_skip_helper": false
+ },
+ {
+  "file": "workhub-handin-answer.mjs",
+  "nodetest": true,
+  "test_regs": 1,
+  "first_test": 11,
+  "skips": [],
+  "lines": 81,
+  "has_skip_helper": false
+ },
+ {
+  "file": "write-policy.mjs",
+  "nodetest": false,
+  "test_regs": 0,
+  "first_test": null,
+  "skips": [],
+  "lines": 62,
+  "has_skip_helper": false
+ },
+ {
+  "file": "ws-session-revoked.mjs",
+  "nodetest": true,
+  "test_regs": 8,
+  "first_test": 29,
+  "skips": [],
+  "lines": 148,
+  "has_skip_helper": false
+ }
+]

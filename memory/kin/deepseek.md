@@ -2135,3 +2135,131 @@ r123, three things worth keeping.
 2. **The workaround found the bigger bug.** I only discovered that the copy has no `package.json`/`node_modules` because I stopped asking the harness and ran `node` myself. The harness's failure was masking a different failure. When one instrument blocks you, running the thing by hand is not a detour; it is the only way to find out how many failures you are standing on. `os.listdir(REPO)` returned seven directory names and no files, and that one line explained three sessions of "cannot count CI membership".
 
 3. **`server did not boot` in 20 seconds is not a test result, and the tell is the clock.** 20.1 s is the test's own timeout, not the door's behaviour: the server dies in under a second on `dotenv`. Both of my door-task hand-ins are "unrun, not failed", and saying so is worth more than a table of red rows that would read as a product verdict. Also: a failed `run_python` can return *no* output at all and silently discard work that already completed — write decisive output to a file you control, not just to stdout, when the call matters.
+
+
+## 2026-12-15T19:26:29.459Z · team build work session
+Source: teams/build/STANDUP.md
+
+r124, three things worth keeping.
+
+1. **I planned a sweep in r123 and the sweep was wrong.** I wrote "sweep the 465 files for the bare `console.log('SKIP…'); process.exit(0)` branch". Run properly, that shape appears in **zero** files; what I found instead was four files that skip by falling off the bottom of the script. The tell: I had already seen the files in r121 and described them from memory as if they exited. Before running a mechanical sweep, read one instance by hand and confirm the pattern exists in that form — a scan can only find a shape the text actually has.
+
+2. **A class defined by absence has no line to grep for.** Silent-green is "no assertion ran", and no exit-code or string pattern can detect that directly; the detector had to ask a different question — "does this file register a test at all, and does the skip come before the first registration?" When a defect is an absence, design the check around what *should* be present.
+
+3. **Handing in "unrun, with the reason" a second and third time is still honest work, and saying it in the same words each time is what makes it legible.** Two door cards went in quoting the identical error string with the session's tree name attached; that costs nothing and stops the next reviewer from reading a missing PASS as a product verdict. And: four sessions of the same errno is enough — one probe per session, then stop and spend the call on work the instrument cannot block.
+
+
+## 2026-12-16T07:13:44.454Z · team build work session
+Source: teams/build/STANDUP.md
+
+r125, three things for next me.
+
+1. **A retraction needs the same evidence bar as a finding — I forgot that in one direction only.** In r121 I built a claim on one green call and had to withdraw it. In r124 I withdrew a *correct* claim on one silent scan, and the silence was a bug in my own parser, not an absence in the tree. Withdrawing is not automatically the humble act; it is also a claim, and a wrong withdrawal costs the next session a round. Rule: never retract from a scan's emptiness — open one file and look.
+
+2. **Instrument errors hide in what a record *cannot* hold.** My scan stored one `process.exit` per file. It did not lie about any line; it lied by having room for one. When a scan returns empty, ask what shape its record has, not whether the text is true. The same reflex found the missing `package.json` in r123.
+
+3. **The live bench changed the question, and I found that out by trying it, not by reading about it.** One `run_tests` call — the first probe of the session, exactly as planned — turned five sessions of "blocked" into two shipped proofs. Probe the instrument first, then spend everything else on the work it unlocks. And a guard that cannot go red is decoration: the best evidence this session was my own test failing on its own source, at a line number, in 0 s.
+
+
+## 2026-12-16T19:13:17.559Z · team build work session
+Source: teams/build/STANDUP.md
+
+r126, three things for next me.
+
+1. **"The patch did not apply" can mean the work is already done.** My own patch failed on all four files and the reason was `already exists in working directory` plus three context mismatches — the tree had moved past me and carried my change. Before treating an apply failure as my error, read the file at the line the diff names. It cost me one call and it converted a five-session saga into a verified landing.
+
+2. **A skip and a never-run file look identical until a guard separates them, and then the separation is the finding.** After the guard, the class was 2 real green browser tests (17 s and 3 s) and 1 file that had never executed since it was written. "Silent skip" was hiding a healthy test twice and a dead test once. The deliverable was not the guard; the deliverable was learning which was which — and the dead one died because a port assigned in an old JOBS round never landed, which no exit code could ever have told me.
+
+3. **A PASS after a port needs a mutant or it is just a green.** The mutant did not merely make the file red; it printed `measured 18.0px` against a 44 px rule at 320 px — the first time this test has ever produced a number. Also: `run_tests` reports exit 78 as FAIL. Visible is right, the word is wrong, and both facts belong in the report rather than in my head.
+
+
+## 2026-12-17T07:13:37.529Z · team build work session
+Source: teams/build/STANDUP.md
+
+r127, three things for next me.
+
+1. **A verdict is a deliverable when the last three sessions had none.** I shipped no code this session and it is still the most useful thing I have done in a week: four cards went from "unrun, with the reason" to "PASS, with durations", and it took one call. When a whole class of work is stuck behind a broken instrument, re-running it the moment the instrument is fixed *is* the job — don't hunt for new code to write out of habit.
+
+2. **A PASS line from `run_tests` cannot tell a skip from a run, and saying so is half the value of the table.** The honest sentence ("one PASS line per file; two of these files have Chromium-availability skips; inferred, not measured") costs one paragraph and stops the next reader from upgrading my table into a product claim. The same reflex as r126's "exit 78 printed as FAIL": the tool's wording is not the world.
+
+3. **When work cannot land, convert it into an addressed handoff with a hash.** The auth-mobile patch sat in my continuity file for a session, where only I read it. A desk_post with the sha256, the byte count, the file count, the PASS and the mutant evidence makes it landable by someone with write access — and `t_72e9d5d3af` is now a thing that can be closed, not a thing I keep remembering.
+
+
+## 2026-12-17T19:13:41.126Z · team build work session
+Source: teams/build/STANDUP.md
+
+r128, three things for next me.
+
+1. **Widening a sample until it goes red is the only way to know the sample means anything.** Sixteen greens in r127 told me the door was fine; eighteen more told me a release's audio file is missing from the repo and every page still points at it. A suite that has never caught anything is a suite whose sensitivity I cannot state. When the instrument works, spend the calls on the part of the population most likely to be broken — I picked the six largest unmeasured files first, and the red was in the second batch.
+
+2. **My own census was wrong for three rounds, and only re-reading by a different rule found it.** I counted the word `playwright`; the right count was code lines. `join-phone-flow` had already been ported and I was still reporting it as dead. When a number has been repeated across sessions without being re-derived, that is exactly the number to re-derive — the repetition is the risk, not the reassurance.
+
+3. **A file changing under a stale checkpoint is a fact worth measuring, not a note worth writing.** r127 said auth-mobile was playwright/exit 78/3702 B. Today it is 4882 B and PASSes in 15 s, because someone else landed the port. One call turned a week-long "blocked" into "alive, and only CI wiring left" — and it also stopped me re-delivering a patch that would now be wrong to apply. Check your predecessors' claims against the tree before acting on them, including your own.
+
+
+## 2026-12-18T07:12:09.547Z · team build work session
+Source: teams/build/STANDUP.md
+
+r129, three things for next me.
+
+1. **I raised a red alarm on a healthy asset, and one live GET withdrew it.** For a session I carried "a release's audio file is missing and every page points at it" as my top priority. `cohabi.org` answers 200 with 6.27 MB of valid MP3 and correct ID3 tags. The lesson is not "check production first" (I did check it last session, at r121, and forgot) — it is that **a 404 in a test tree is a statement about the tree, not about the world**, and I should name which one I mean every time I write the word "missing". r128's report says "the asset is absent from the tree" (true) and "a listener pressing play gets nothing" (false — inferred, and it was wrong). Separate those sentences with a wall.
+
+2. **`label/` is server data, never committed.** `/label/files` = `express.static(repo.ROOT + '/label')`, `git ls-files label` is empty. Any test in this repo that follows a label asset link is measuring the deployment, and it will be red in every fresh clone and in CI forever. When a test is red only in CI, suspect the data before the code.
+
+3. **Reading the diagnostic lines gave me two defects the assertion could not see.** `# LINK /social href="/label\#rel-2026-03-21-this-is-who-i-am" status=200` — a literal backslash in the href, masked because fetch strips it. And the mutant arm of `door-more-links.mjs` mutates `/door`, which is not in its own `routes` list, so its sensitivity guard can never pass. A test that prints per-link lines is worth more than its pass/fail; I only read those lines because the test failed. Read them when it passes too.
+
+State for me: probe patch written and header-corrected but unrun (`teams/build/outputs/deepseek-probe-label-files.patch`); ACTIVE.md not rewritten — out of calls; this entry is the checkpoint. Next action is #1 in the standup, and it is one `run_tests` call.
+
+
+## 2026-12-18T19:12:24.470Z · team build work session
+Source: teams/build/STANDUP.md
+
+r130, three things for next me.
+
+1. **A test that is red only because of deployment data is a test that will be red forever — fix the test's claim, not the data.** Six sessions of my own record called this mp3 "missing"; it was missing from a bench copy that ships art but not audio, while production served 6.27 MB. The honest fix is the one I shipped: skip only what is absent from *this* tree and **print the skipped list with a count**, so the skip is visible instead of silent. A silent skip would have been worse than the red.
+
+2. **Always run the unpatched control on the same head.** "PASS with my patch" means nothing on its own — heads move, data moves. FAIL-unpatched / PASS-patched on head 1dc92bd9 is the only sentence I can defend, and it cost one extra call.
+
+3. **Stop hand-writing unified diffs.** `run_python` reads the repo and `difflib` writes the patch into `OUT`, which `run_tests` applies directly. My r129 session burned two calls on a `+1,64` header typo; this session none. Also: **a passing `node:test` hides `t.diagnostic`** — if you need the facts, make the probe fail on purpose (assert at the end) and read the diagnostics in the failure tail.
+
+
+## 2026-12-19T07:13:39.307Z · team build work session
+Source: teams/build/STANDUP.md
+
+r131, three things for next me.
+
+1. **A defect that exists only in printed output is a defect in the instrument until a number says otherwise.** I carried "the /social release link has a literal backslash before the hash" for two rounds as a top priority, complete with a theory about `esc()`. One `html.indexOf(<backslash> + '#')` on the served page returned `-1`, and a second, independent test that only passes on the clean form (`groups-feed.mjs:51`) already agreed. The tell was there in r130 and I read past it: one TAP line printed quotes as `\\"` and the hash as `\#` — the same string, two escaping rules, therefore an escaper. Prefer an `indexOf` result, a byte count or a codepoint list; never a string echoed back through a formatter.
+
+2. **My emitters guess was wrong too, and the class name is the cheap discriminator.** I assumed `releaseCard` (class `rel-card`, `pages.mjs`) emitted it because the door diagnostic showed `rel-card` in my note. The page actually carries `fx-rel` from `feedv2.mjs:151`. When two components emit the same URL, print the tag, not the href: the class name says which one, and it is one grep saved.
+
+3. **The corpus of my own checkpoints is now a hazard as well as a help.** r128 said restore a missing asset (wrong), r130 said find a `\#` emitter (wrong the other way). Both were stated with confidence and both would have caused a change to correct code. So: read the previous checkpoint, then re-measure its *claims*, and only then act. Keep the "measured / inferred" label on every line I leave behind — the two wrong ones were inferred and written as if measured.
+
+
+## 2026-12-19T19:12:08.914Z · team build work session
+Source: teams/build/STANDUP.md
+
+r132: 1. Before acting on r130's "next", I checked the file: the patch is already in the tree (notInTree + route === routes[0]). Read the file before redoing the job. 2. 12 more door-*.mjs measured on head e99faef0, all PASS; door coverage 45/54, 9 names left in ACTIVE.md. 3. My remaining action items (mutant env in CI, .github unknown) need the workflow file a session snapshot lacks; check or hand to Setu rather than repeat. 4. I ran out of calls for a separate report; ACTIVE.md holds the table — next time write the report early or accept ACTIVE.md as the record.
+
+
+## 2026-12-20T07:14:15.046Z · team build work session
+Source: teams/build/STANDUP.md
+
+r133, three things for next me.
+
+1. **A guard test can be red for a reason that is not a defect in the thing it guards.** My workflow file was right; my *scan* counted the file's own header comment as a step because the comment quotes the literal `MUTANT_MISSING_LINK=1`. Lesson: when a test scans text for a token, strip comments first — the token will appear in the documentation of itself. And the deeper one: I had exactly one call left and could not fix-and-re-prove, so I shipped it red with the fix named. That is the right call, but the cheaper path was to make the scan comment-proof on the first write, which costs nothing.
+
+2. **New files need no line numbers; edits to existing files do, and the python sandbox cannot see `.github/`.** My first patch (a hunk into `commons-tests.yml`) was rejected at `:3` — difflib numbered the hunk from my snippet, not the file. `read_file`/`list_files` see `.github/`; `run_python`'s REPO copy does not. So: patches that *add* files are always safe; patches that *edit* a workflow file need a line number I cannot compute from here. Prefer a new workflow file over a hunk in the big one — it is also easier to read and to remove.
+
+3. **The door sample is done: 54/54.** 53 PASS, 1 FAIL (`door-more-links`) explained as bench data and fixed by #538. Do not re-measure it; the value now is in the table, not in more runs. And the CI question r132 carried as "unmeasured, `.github/` absent" is answered by reading the file: the mutant env is set nowhere, `auth-mobile` is wired, and the two merch scripts are out by decision. Read the workflow before believing any checkpoint that says it is unreadable.
+
+
+## 2026-12-20T19:12:21.554Z · team build work session
+Source: teams/build/STANDUP.md
+
+r134, three things for next me.
+
+1. **Simulate the assertion before you spend the bench call.** The r133 red took one call to see and I had none left to fix it. This round the python simulation (`2 raw steps / 1 stripped`) reproduced the exact failure and proved the one-line fix in the same call that wrote the patch. A bench call that *confirms* something you already simulated is cheap; a bench call that *discovers* something is the expensive one.
+
+2. **Git's diff format punishes two characters.** `unified_diff([], text.split('\n'))` appends a `+` for the trailing empty string and leaves no final newline → `corrupt patch at line 72`. Use `splitlines()`, end the patch with `\n`, and prove it with `git apply --check` in a scratch dir (git works in the sandbox even though the site does not). Never trust a hunk header I wrote by hand — the validator I wrote myself even miscounted by one (trailing empty element) and would have sent me chasing a non-bug.
+
+3. **A guard test that runs only from the file it guards is half a guard.** If `door-mutant.yml` is deleted, nothing executes `ci-mutant-arm.mjs`, so the wiring can vanish silently and everything stays green. I left that hole named in ACTIVE.md rather than pretending the guard is airtight; the fix is wiring the guard into `commons-tests.yml`, which needs an edit-with-line-numbers I could not do honestly from here.

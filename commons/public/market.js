@@ -33,7 +33,32 @@ if (form) {
   };
   // Art on products has its own short page (2026-12-08): no price box before the products.
   form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', () => { if (r.value === 'printed' && !form.dataset.id) { const as = new URLSearchParams(location.search).get('as'); location.href = `/label/new/printed${as ? `?as=${encodeURIComponent(as)}` : ''}`; } }));
+  // Each kind's own spec (commons/lib/listing-kinds/, 2026-12-18): its heading, intro, agent steps, the fields it never
+  // asks for, its own field words and price choices. Originals are kept so switching kinds puts everything back.
+  let SPECS = {}; try { SPECS = JSON.parse(document.getElementById('ls-kinds')?.textContent || '{}'); } catch { /* no specs */ }
+  const head = document.getElementById('ls-kindhead'); const intro = document.getElementById('ls-kindintro');
+  const agent = document.getElementById('ls-agent'); const steps = document.getElementById('ls-agentsteps');
+  const orig = { head: head ? (head.dataset.default || head.textContent) : '', labels: new Map() }; // default heading comes from the server as itself, not the preselected kind's
+  const WHOLE = { ship_mode: 'fieldset.mk-ship', images: 'fieldset.mk-imgs' }; // these hide as a block
+  const fieldBox = (n) => { if (WHOLE[n]) return form.querySelector(WHOLE[n]); const el = form.querySelector(`[name=${n}]`); return el ? el.closest('label') || el.closest('fieldset') : null; };
+  const labelText = (n) => { const lab = form.querySelector(`[name=${n}]`)?.closest('label'); return lab && lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild : null; };
+  // Label words are put back per field, to what they were just before this spec changed them (so kindSync's own
+  // wording survives), and only on fields a spec actually changed.
+  const specSync = () => {
+    const sp = SPECS[kindNow()] || {};
+    if (head) head.textContent = sp.heading || orig.head;
+    if (intro) { intro.textContent = sp.intro || ''; intro.hidden = !sp.intro; }
+    if (agent && steps) { steps.replaceChildren(...(sp.agentSteps || []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); agent.hidden = !(sp.agentSteps || []).length; }
+    form.querySelectorAll('[data-spec-hidden]').forEach((el) => { el.hidden = false; el.removeAttribute('data-spec-hidden'); });
+    for (const n of sp.hide || []) { const box = fieldBox(n); if (box && !box.hidden) { box.hidden = true; box.setAttribute('data-spec-hidden', ''); } }
+    for (const [, { node, was }] of orig.labels) node.textContent = was;
+    orig.labels.clear();
+    for (const [n, t] of Object.entries(sp.labels || {})) { const node = labelText(n); if (node) { orig.labels.set(n, { node, was: node.textContent }); node.textContent = t + ' '; } }
+    const modes = sp.priceModes || []; const sel = form.querySelector('[name=price_mode]');
+    if (sel) { [...sel.options].forEach((o) => { o.hidden = modes.length > 0 && !modes.includes(o.value); }); if (modes.length && !modes.includes(sel.value) && !form.dataset.id) sel.value = modes[0]; }
+  };
   form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', kindSync)); kindSync();
+  form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', specSync)); specSync();
 
   // Upload a product picture straight from the listing form (Geoffrey, 2026-11-23: he picked a file with the old
   // dead control, nothing happened, and his listing showed the store logo instead of the product).
@@ -185,6 +210,17 @@ if (new URLSearchParams(location.search).get('buy') === '1') {
 // Round 64 (DeepSeek): "Send it again" on /label/sales actually sends it. The button (marketpage.mjs, the `failed`
 // fulfillment block) posts to the maker-or-steward route, and says in the seller's own words what came back.
 // textContent only: a printer's refusal text is the printer's own words and never becomes markup on this page.
+// A listing your agent made for you waits for your Publish (act-for-you, 2026-12-16).
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-publish]'); if (!b) return; b.disabled = true;
+  try {
+    const r = await fetch(`/api/market/listings/${encodeURIComponent(b.dataset.publish)}/publish`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: '{}' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { b.disabled = false; b.textContent = j.error || `Couldn't publish (${r.status})`; return; }
+    location.reload();
+  } catch { b.disabled = false; b.textContent = 'No connection. Try again.'; }
+});
+
 const PRINTER_NAMES = { printful: 'Printful', printify: 'Printify', lulu: 'Lulu' };
 // Round 94 (Claude): our own refusal (fulfillment.mjs LULU_NO_FILES): Lulu never saw the order, so it is not "Lulu refused it".
 const LULU_NO_FILES = 'lulu link has no print files';
@@ -241,3 +277,4 @@ document.addEventListener('submit', async (ev) => {
     say('Linked. Each paid order of this book now goes to Lulu.'); setTimeout(() => location.reload(), 900);
   } catch (e) { say(e.message); btn.disabled = false; }
 });
+

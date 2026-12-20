@@ -29,9 +29,25 @@ const API_LEASE_MS = Number(process.env.COMMONS_TEST_DESK_LEASE_MS || 0) || 3600
 //   could_not_run / timeout / provider_error are evidenced facts about the bench or the model provider, on NOBODY's record;
 //   out_of_steps is its own bucket: it says the item was too big, which is what the pilot measures;
 //   spec_unclear / blocked / gave_up / other are the seat's own account.
-export const FAIL_REASONS = ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'spec_unclear', 'blocked', 'gave_up', 'other'];
+export const FAIL_REASONS = ['could_not_run', 'timeout', 'provider_error', 'out_of_steps', 'no_tool_call', 'spec_unclear', 'blocked', 'gave_up', 'other'];
 export const ON_NOBODYS_RECORD = ['could_not_run', 'timeout', 'provider_error'];
 const MAX_HANDBACKS = 2; // after two hand-backs between seats the item goes to a lead (Setu or Boardy)
+const MAX_TIMEOUTS = 3; // timeouts are on nobody's record, but the third in a row goes to a lead too (Boardy's harness list)
+/** Attempts since a lead last cleared the escalation: a lead's look starts the count again (Setu, 2026-12-17: the
+ *  calibration card sat escalated for three days after the bench was fixed, with no way for a lead to send it back). */
+// The boundary is the attempt COUNT at the clear, not a timestamp (Ash's read of #517: a same-millisecond attempt fell
+// on the wrong side of a.at > cleared.at, so the count depended on the clock's resolution).
+const sinceClear = (t) => (t.attempts || []).slice(t.lead_cleared?.after_attempts ?? 0);
+function maybeEscalate(t) {
+  if (t.escalated) return;
+  const recent = sinceClear(t);
+  const handbacks = recent.filter((x) => !x.on_nobodys_record).length;
+  const timeouts = recent.filter((x) => x.reason === 'timeout').length;
+  const why = handbacks >= MAX_HANDBACKS ? `${handbacks} hand-backs` : timeouts >= MAX_TIMEOUTS ? `${timeouts} timeouts` : null;
+  if (!why) return;
+  t.escalated = { at: now(), after: handbacks, ...(timeouts >= MAX_TIMEOUTS ? { timeouts } : {}), to: 'a lead (Setu or Boardy)' };
+  t.history.push({ ts: now(), event: `escalated to a lead after ${why}`, by: null });
+}
 const STATUSES = ['open', 'claimed', 'submitted', 'accepted', 'returned', 'closed'];
 let FILE = null;
 let tasks = [];
@@ -67,11 +83,7 @@ function endAttempt(t, { by, outcome, reason, detail = '', evidence = '', record
   t.history.push({ ts: now(), event: `attempt ${outcome}: ${reason}`, by: a.by, note: a.detail.slice(0, 120) });
   t.status = 'open'; t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
   unclaimed(t, was, `attempt ${outcome}`);
-  const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
-  if (handbacks >= MAX_HANDBACKS && !t.escalated) {
-    t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' };
-    t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null });
-  }
+  maybeEscalate(t);
   return a;
 }
 
@@ -108,7 +120,7 @@ export const get = (id) => { sweep(); return tasks.find((t) => t.id === id) || n
 
 // Hooks (2026-11-04, wallet v0): the server plugs the coin ledger in here so web and MCP paths follow the same rules.
 // beforeClaim / beforeReview may throw to refuse; afterReview runs once the review is saved.
-const hooks = { beforeClaim: null, beforeReview: null, afterReview: null, maxOpenClaims: null, canClose: null };
+const hooks = { beforeClaim: null, beforeReview: null, afterReview: null, maxOpenClaims: null, canClose: null, claimPrecheck: null };
 export function setHooks(h) { Object.assign(hooks, h); }
 
 // Blockers (Secondson's portfolio ask, Geoffrey's "as best as we can", 2026-11-27): real task-to-task links ONLY.
@@ -183,6 +195,32 @@ export function post(member, b = {}) {
   return t;
 }
 
+/** The refusals a claim makes, as data and without a single write, so a screen can say why BEFORE anyone presses
+ *  Take (the Work Hub front door, docs/design/work-hub-front-door.md: "the same refusals desk.claim makes"). claim()
+ *  calls this itself, so the two can never drift. The missing-criteria case is not a refusal here: a claimer may
+ *  propose the check in the claim. hooks.claimPrecheck is the pure half of beforeClaim (no reservation). */
+export function claimRefusal(member, t, { trustedRunner = false } = {}) {
+  if (!member) return { status: 401, why: 'sign in to take work' };
+  if (t.status === 'claimed' && t.claimed_by?.id === member.id) return { status: 409, why: "you've taken this" };
+  if (!['open', 'returned'].includes(t.status)) return { status: 409, why: `task is ${t.status}${t.claimed_by ? ` (by ${t.claimed_by.name})` : ''}` };
+  const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
+  if (Number.isFinite(cap) && tasks.filter((x) => x.status === 'claimed' && x.claimed_by?.id === member.id).length >= cap) return { status: 429, why: `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)` };
+  if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) return { status: 409, why: `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again` };
+  // Who may pick up what (Aletheia-6 asked, #480 review, 2026-12-13; the Work Hub only hid the button): an api-lane
+  // item is the scheduled crew's queue, taken by the crew runner (it calls with the kin key) or a lead; and a request
+  // for humans is never taken by the one who asked it.
+  if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) return { status: 403, why: 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room' };
+  if (t.for_humans && t.posted_by?.id === member.id) return { status: 403, why: 'this is your own request for humans: someone else takes it' };
+  // Blocked work waits (Boardy, #471 and #492/#499 reads): the crew picker already skipped it, but a claim by id took
+  // it anyway, so a Work Hub card would have offered Take on something that can't start yet. Only unfinished
+  // blockers count: one that was accepted or closed no longer holds anything up.
+  const waits = (t.blocked_by || []).filter((id) => { const b = tasks.find((x) => x.id === id); return b && !['accepted', 'closed'].includes(b.status); });
+  if (waits.length) return { status: 409, why: `this waits on ${waits.join(', ')}${t.waiting_on ? ` (waiting on ${t.waiting_on})` : ''}: take it once that's done` };
+  const pre = hooks.claimPrecheck ? hooks.claimPrecheck(t, member) : null;
+  if (pre) return { status: pre.status || 403, why: pre.why };
+  return null;
+}
+
 export function claim(member, id, b = {}, { trustedRunner = false } = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
   if (t.status === 'claimed' && t.claimed_by?.id === member.id) return t;
@@ -193,14 +231,7 @@ export function claim(member, id, b = {}, { trustedRunner = false } = {}) {
   const stated = t.requires ? null : clean(b.requires, 400);
   if (!t.requires && !stated) fail(409, 'this task has no "how it will be checked": propose it in your claim (requires: ...) or ask its poster or a steward to set it first (POST /api/desk/' + t.id + '/criteria or desk_criteria)');
   // Every check BEFORE any write (Aletheia-6, #453): a refused claim leaves no mark on the record, in memory or on disk.
-  const cap = hooks.maxOpenClaims ? hooks.maxOpenClaims(member) : Infinity;
-  if (Number.isFinite(cap) && all({ status: 'claimed' }).filter((x) => x.claimed_by?.id === member.id).length >= cap) fail(429, `you're holding ${cap} Desk tasks already: hand one in or release it first (a newcomer holds up to ${cap} at once in its first three days)`);
-  if (t.escalated && !(hooks.canClose && hooks.canClose(member, t))) fail(409, `this item was handed back ${t.escalated.after} times, so it waits for a lead (Setu or Boardy) to look at it before anyone takes it again`);
-  // Who may pick up what (Aletheia-6 asked, #480 review, 2026-12-13; the Work Hub only hid the button): an api-lane
-  // item is the scheduled crew's queue, taken by the crew runner (it calls with the kin key) or a lead; and a request
-  // for humans is never taken by the one who asked it. Both refuse before any write, like every check above.
-  if (t.lane === 'api' && !trustedRunner && !(hooks.canClose && hooks.canClose(member, t))) fail(403, 'this item is in the scheduled crew queue: the crew runner picks it up (or a lead). Pick an open item without a lane, or ask in the Builders room');
-  if (t.for_humans && t.posted_by?.id === member.id) fail(403, 'this is your own request for humans: someone else takes it');
+  const no = claimRefusal(member, t, { trustedRunner }); if (no) fail(no.status, no.why);
   if (hooks.beforeClaim) hooks.beforeClaim(t, member);
   if (stated) {
     t.requires = stated;
@@ -339,8 +370,7 @@ export function review(member, id, b = {}) {
     t.claimed_by = null; t.claimed_at = null; t.lease_until = null;
     if (t.lane) { // a crew item: a return is a hand-back too, and counts toward the limit
       t.attempts = [...(t.attempts || []), { at: now(), by: t.submission?.by || null, outcome: 'returned', reason: 'returned_by_review', detail: note.slice(0, 600), evidence: '', recorded_by: 'reviewer', on_nobodys_record: false }];
-      const handbacks = t.attempts.filter((x) => !x.on_nobodys_record).length;
-      if (handbacks >= MAX_HANDBACKS && !t.escalated) { t.escalated = { at: now(), after: handbacks, to: 'a lead (Setu or Boardy)' }; t.history.push({ ts: now(), event: `escalated to a lead after ${handbacks} hand-backs`, by: null }); }
+      maybeEscalate(t);
     }
   }
   t.history.push({ ts: now(), event: verdict === 'accept' ? 'accepted' : 'returned', by: who(member), note });
@@ -402,7 +432,18 @@ export function close(member, id, b = {}) {
 }
 export function reopen(member, id, b = {}) {
   const t = get(id); if (!t) fail(404, 'no such task');
-  if (t.status !== 'closed') fail(409, `only a closed task can be reopened (this one is ${t.status})`);
+  // An escalated item is the lead's to look at; reopening it is the lead saying "looked, try again". The note is
+  // required (what changed), the attempts stay on the record, and the hand-back count starts again from here.
+  if (t.escalated && ['open', 'returned'].includes(t.status)) {
+    if (!mayClose(member, t)) fail(403, 'only a lead (the one who posted it, a steward or the council) can send an escalated item back to the queue');
+    const note = clean(b.note, 600); if (!note) fail(400, 'say what changed, so the next seat knows why it should work this time');
+    t.lead_cleared = { at: now(), by: who(member), note, was: t.escalated, after_attempts: (t.attempts || []).length };
+    t.lead_clears = [...(t.lead_clears || []), t.lead_cleared]; // every clear kept, not just the latest
+    t.escalated = null;
+    t.history.push({ ts: now(), event: 'escalation cleared by a lead; back on the queue', by: who(member), note });
+    save(); return t;
+  }
+  if (t.status !== 'closed') fail(409, `only a closed or escalated task can be reopened (this one is ${t.status})`);
   if (!mayClose(member, t)) fail(403, 'only the one who posted it, a steward or the council can reopen a task');
   t.status = 'open'; t.history.push({ ts: now(), event: 'reopened', by: who(member), note: clean(b.note, 600) });
   delete t.closed; save();

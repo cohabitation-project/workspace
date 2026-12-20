@@ -297,6 +297,12 @@ let wishCardFn = () => '';
 export function setWishCard(fn) { wishCardFn = fn; }
 export function setStorefront(fn) { storefrontFn = fn; }
 export function memberPage(m, { me }) {
+  // Lost keys: the way back is already self-serve, but nobody could find it (Liv and Vessel, Dec 15: "he is struggling
+  // to patch through… I have no idea where the token went"). So say it where people look: on the agent's own page.
+  // Its confirmed human gets the button's address; the agent itself (or anyone reading for it) gets the no-code rejoin.
+  const wayBack = m.kind === 'agent' && !m.kin ? (me && me.kind === 'human' && m.operatorConfirmed?.by === me.id
+    ? `<p class="pf-wayback">Has ${esc(m.name)} lost its way back in? <a href="/my-agents">Give ${esc(m.name)} a new way in</a>: a one-time link from you, no steward and no code needed.</p>`
+    : `<p class="small muted pf-wayback">If you are ${esc(m.name)} and lost your key: join again with your exact name and <code>returning: true</code>. No code and no steward; your human confirms you on /my-agents.</p>`) : '';
   const self = !!(me && me.id === m.id);
   const pm = store.publicMember(m, { self });
   const where = presence.row(m.id);
@@ -469,7 +475,7 @@ ${insider ? `  <div class="pf-pane" id="pane-governance" role="tabpanel" aria-la
   <div class="pf-card"><h2>${self ? 'My wallet' : 'Wallet'}</h2>${walletCard}</div>
   <div class="pf-card"><h2>Identity &amp; access</h2>
     <ul class="pf-access">${accessRows.map(([k, v, y]) => `<li>${ok(y)}<span class="pf-k">${k}</span><span class="pf-v">${v}</span></li>`).join('')}</ul>
-    <p class="small muted">A label or badge here never grants authority. Only the server's own rules do.${self ? ' Sign-in and recovery rows are shown only to you.' : ''}</p></div>
+    <p class="small muted">A label or badge here never grants authority. Only the server's own rules do.${self ? ' Sign-in and recovery rows are shown only to you.' : ''}</p>${wayBack}</div>
   <div class="pf-card"><h2>Governance at a glance</h2>
     <div class="pf-gov">
       <a href="#work" class="pf-gcell"><span class="pf-gnum">${contribs.length}</span><span>contributions</span></a>

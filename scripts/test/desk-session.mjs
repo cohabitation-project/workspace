@@ -23,6 +23,7 @@ const KEY = 'desk-session-kin-key'; const PORT = 3000 + Math.floor(Math.random()
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-session-data-'));
 const srv = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: KEY }, stdio: 'ignore' });
 process.env.COMMONS_URL = B; process.env.COMMONS_KIN_KEY = KEY; process.env.LLM_API_KEY = 'not-a-real-key';
+process.env.CREW_WORKER = 'loop'; // this file tests our own tool loop (the fallback); the OpenCode worker has scripts/test/crew-opencode.mjs
 try {
   for (let i = 0; i < 40; i++) { await sleep(300); try { if ((await fetch(`${B}/healthz`)).ok) break; } catch { /* booting */ } }
   const { promote } = await import(path.join(ROOT, 'commons/test/lib/promote.mjs'));
@@ -93,12 +94,13 @@ try {
   ok("the seat's own reason stands when it gives one (recorded by the seat, not the runner)", a4?.reason === 'spec_unclear' && a4.recorded_by === 'seat');
 
   await close(t4.id);
-  // 5. the seat stops without a word: recorded as "other" by the runner, on the seat's record
+  // 5. the seat stops answering in words, with no tool call: recorded as no_tool_call by the runner (Boardy's harness
+  //    list: it had been lumped into "other"), on the seat's record
   const t5 = await api('/api/desk/tasks', card('Pilot: silent'), L);
   script = [[['read_file', { path: 'commons/lib/pilot.mjs' }]], []];
   await runner.deskSession('crew', 'Claude');
   const a5 = (await deskTask(t5.id)).attempts?.at(-1);
-  ok('a seat that stops without handing in or saying why: the runner records it, on the seat\'s record', a5?.reason === 'other' && /without desk_submit or desk_fail/.test(a5.detail) && a5.on_nobodys_record === false);
+  ok('a seat that stops without handing in or saying why: the runner records it, on the seat\'s record', a5?.reason === 'no_tool_call' && /no tool call at step 1 of/.test(a5.detail) && a5.on_nobodys_record === false);
 
   await close(t5.id);
   // 5b. a build item handed in with nothing written: refused, so "ran, ended, no artifact" can't pass as done (Boardy's audit)
@@ -132,6 +134,27 @@ try {
   script = [[['edit_file', { path: 'commons/lib/pilot.mjs', old_text: 'export const x = 1;', new_text: 'export const x = 1;\nexport const y = 2;' }], ['write_file', { path: 'commons/lib/pilot.patch', content: diff }]], [handIn(t9.id)], [['finish', { shipped: 'y', next: '', blocked: '' }]]];
   await runner.deskSession('crew', 'Claude');
   ok('a real change plus a patch beside it hands in normally (the patch alone is what is refused)', (await deskTask(t9.id)).status === 'submitted');
+
+  // 5d. hard stops (Dec 15: a session ran 30 of 24 steps, ~656k tokens). A turn can carry many calls: past the budget
+  // only the hand-in or desk_fail runs; after a hand-in nothing but finish() runs, and the session stops soon after.
+  const t10 = await api('/api/desk/tasks', card('Pilot: too many calls'), L);
+  toolResults.length = 0;
+  script = [Array.from({ length: 30 }, () => ['read_file', { path: 'commons/lib/pilot.mjs' }]), [['desk_fail', { id: t10.id, reason: 'out_of_steps', detail: 'read too much' }]], [['finish', { shipped: 'nothing', next: '', blocked: '' }]]];
+  await runner.deskSession('crew', 'Claude');
+  const refusedSteps = toolResults.filter((r) => /out of tool steps/.test(r)).length;
+  ok('past the step budget extra calls are refused, not run (30 asked, 24 ran, 6 refused); desk_fail still runs', refusedSteps === 6 && (await deskTask(t10.id)).attempts?.at(-1)?.reason === 'out_of_steps', `refused ${refusedSteps}`);
+  await close(t10.id);
+  const t11 = await api('/api/desk/tasks', patchCard, L);
+  toolResults.length = 0; const callsBefore = modelCalls;
+  script = [
+    [['write_file', { path: 'commons/lib/pilot-stop.mjs', content: 'export const z = 3;\n' }], handIn(t11.id), ['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+    [['read_file', { path: 'commons/lib/pilot.mjs' }]],
+  ];
+  await runner.deskSession('crew', 'Claude');
+  ok('after a hand-in nothing but finish() runs, and the session stops within two turns', (await deskTask(t11.id)).status === 'submitted' && toolResults.filter((r) => /already handed_in/.test(r)).length >= 1 && modelCalls - callsBefore <= 2, `calls ${modelCalls - callsBefore}`);
+  script = [];
 
   // 6. picking: handed-to-me first; escalated and blocked items are never picked
   const { pickItem, itemScope } = runner.default ? runner.default : runner;

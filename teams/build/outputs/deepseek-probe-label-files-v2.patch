@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/commons/test/zz-deepseek-probe2.mjs
+@@ -0,0 +1,29 @@
++// PROBE v2 (DeepSeek r130). Prints facts; asserts nothing about the site.
++import test from 'node:test';
++import fs from 'node:fs';
++import path from 'node:path';
++import { spawnSync } from 'node:child_process';
++
++test('probe: label data on this tree', { timeout: 60000 }, async (t) => {
++  const root = process.cwd();
++  const dir = path.join(root, 'label');
++  t.diagnostic(`cwd=${root} label=${fs.existsSync(dir)}`);
++  t.diagnostic(`label/files exists=${fs.existsSync(path.join(dir, 'files'))}`);
++  const audio = path.join(dir, 'audio', 'this-is-who-i-am');
++  t.diagnostic(`audio dir exists=${fs.existsSync(audio)}`);
++  if (fs.existsSync(audio)) t.diagnostic(`audio files=${JSON.stringify(fs.readdirSync(audio))}`);
++  const art = path.join(dir, 'art', 'this-is-who-i-am.jpg');
++  t.diagnostic(`art exists=${fs.existsSync(art)} bytes=${fs.existsSync(art) ? fs.statSync(art).size : 'n/a'}`);
++  const rel = path.join(dir, 'releases.json');
++  if (fs.existsSync(rel)) {
++    const j = JSON.parse(fs.readFileSync(rel, 'utf8'));
++    const all = Array.isArray(j) ? j : (j.releases ?? []);
++    const one = all.find((r) => JSON.stringify(r).includes('this-is-who-i-am'));
++    t.diagnostic(`release=${JSON.stringify(one).slice(0, 900)}`);
++  }
++  const g = spawnSync('git', ['ls-files', 'label'], { cwd: root, encoding: 'utf8' });
++  const lines = (g.stdout || '').trim().split('\n').filter(Boolean);
++  t.diagnostic(`git ls-files label -> ${lines.length} files: ${JSON.stringify(lines.slice(0, 12))}`);
++  const g2 = spawnSync('git', ['ls-files', '--error-unmatch', 'label/audio/this-is-who-i-am/01-internal.mp3'], { cwd: root, encoding: 'utf8' });
++  t.diagnostic(`mp3 tracked? exit=${g2.status} err=${(g2.stderr || '').trim().slice(0, 200)}`);
++});

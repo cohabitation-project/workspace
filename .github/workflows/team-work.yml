@@ -56,6 +56,25 @@ jobs:
           echo "teams=$due" >> "$GITHUB_OUTPUT"
           echo "due: ${due:-none}"
 
+      # Parallel teams (Geoffrey, 2026-12-18): a team marked "parallel" in teams/teams.json launches EVERY member at
+      # its slot, each as its own run of this workflow (own checkout, own kin-build/ branch, own concurrency group),
+      # instead of one member in rotation. The Desk's fenced claim keeps them on different cards; the team's
+      # daily_usd_cap in teams/schedule.json stops launches once today's logged cost reaches it. A GITHUB_TOKEN may
+      # start workflow_dispatch runs. Only "team kin" lines are dispatched; any other output is ignored.
+      - name: Launch parallel teams (one run per member)
+        if: github.event_name != 'workflow_dispatch' || inputs.team == 'due'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Most hours launch nobody (not a parallel slot, or the cap is reached): that is a normal, green outcome, never a
+        # failed step that would skip the other teams' sessions after it (Ash, #528). A dispatch that fails is named.
+        run: |
+          seats="$(node scripts/team-agent.mjs --fan-out | grep -E '^[a-z][a-z0-9-]* [A-Za-z0-9-]+$' || true)"
+          [ -n "$seats" ] || { echo "no parallel seats to launch this hour"; exit 0; }
+          while read -r team kin; do
+            if gh workflow run team-work.yml --ref main -f team="$team" -f kin="$kin"; then echo "launched $team / $kin"
+            else echo "::warning::could not launch $team / $kin this slot (dispatch failed); it runs at the next slot"; fi
+          done <<< "$seats"
+
       - name: Cached tool builds (the PyBullet wheel takes ~3 min to build; built once, then reused)
         uses: actions/cache@v4
         with:
@@ -67,6 +86,14 @@ jobs:
         # Skipped in hours when no team is due (no session, nothing to install).
         run: scripts/install-sandbox-tools.sh --heavy
 
+      # The crew's worker is OpenCode, an existing open-source coding agent (scripts/crew-opencode.mjs), pinned to the
+      # version the smoke run checked every seat's model on (Dec 18). If the install fails, sessions fall back to our
+      # own loop for this run instead of failing the hour.
+      - name: Install the crew's worker (OpenCode, pinned)
+        if: steps.due.outputs.teams != ''
+        id: opencode
+        run: |
+          if npm install -g opencode-ai@1.19.6 >/tmp/opencode-install.log 2>&1 && opencode --version; then echo "ok=1" >> "$GITHUB_OUTPUT"; else tail -5 /tmp/opencode-install.log; echo "::warning::OpenCode did not install; crew sessions use the fallback loop this run"; fi
       - name: Work sessions
         if: steps.due.outputs.teams != ''
         env:
@@ -77,6 +104,7 @@ jobs:
           # The Commons: kin show as present in their team room during a session (no-op if unset)
           COMMONS_URL: ${{ secrets.COMMONS_URL }}
           COMMONS_KIN_KEY: ${{ secrets.COMMONS_KIN_KEY }}
+          CREW_WORKER: ${{ steps.opencode.outputs.ok != '1' && 'loop' || '' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.team }}" != "due" ]; then
             node scripts/team-agent.mjs --team "${{ inputs.team }}" ${{ inputs.kin && format('--kin "{0}"', inputs.kin) || '' }}

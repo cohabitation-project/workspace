@@ -85,8 +85,14 @@
  "crew": {
   "name": "Crew (Desk lane)",
   "members": [
+   "DeepSeek",
+   "Gemini",
+   "Kimi",
+   "GPT",
    "Claude"
   ],
+  "parallel": true,
+  "worker": "opencode",
   "mode": "desk",
   "note": "Crew harness v2 (claude/PLAN-crew-harness-v2-2026-12-12.md, agreed Setu + Boardy, Dec 12). Each session takes ONE api-lane Desk item, works from the card, and ends with a hand-in or a recorded reason. Code goes to a kin-build/ branch like the Builders'. Docs: docs/crew/AGENTS.md.",
   "led_by": "Setu and Boardy",

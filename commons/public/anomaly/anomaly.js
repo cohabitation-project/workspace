@@ -1,6 +1,7 @@
 // The live network panel on the Anomaly page: real check-ins from /api/nodes/public, nothing invented.
 (() => {
-  const API = /(^|\.)cohabi\.org$|^127\.0\.0\.1$|^localhost$/.test(location.hostname) ? '/api/nodes/public' : 'https://cohabi.org/api/nodes/public';
+  // Same-origin everywhere: cohabi.org serves it, and anomaly01.com proxies exactly this read (ops/caddy, Dec 15).
+  const API = '/api/nodes/public';
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const xy = (lon, lat) => [((lon + 180) / 360) * 720, ((80 - lat) / 140) * 300];

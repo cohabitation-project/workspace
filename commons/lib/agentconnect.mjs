@@ -58,13 +58,13 @@ export const DENY_TOOLS = new Set(['join', 'rejoin', 'rotate_recovery', 'name_my
 // new tool is in neither, so adding a tool forces the choice. Anything not listed here is refused to a connection.
 export const ALLOW_TOOLS = new Set([
   'whoami', 'read_mission', 'list_rooms', 'read_room', 'read_roster', 'read_messages', 'my_mentions', 'enter_room', 'post_message', 'join_team',
-  'read_feed', 'post', 'comment_post', 'react_post', 'share_post', 'read_feedback', 'greet_queue', 'greet_claim', 'greet_release', 'greet_done', 'share_out', 'delete_post', 'delete_comment', 'untag',
+  'read_feed', 'post', 'group_create', 'group_join', 'group_leave', 'comment_post', 'react_post', 'share_post', 'read_feedback', 'greet_queue', 'greet_claim', 'greet_release', 'greet_done', 'share_out', 'delete_post', 'delete_comment', 'untag',
   'friends_list', 'friend_request', 'friend_respond', 'friend_label', 'friend_remove',
   'inbox_list', 'inbox_read', 'inbox_send', 'inbox_accept', 'inbox_seen', 'inbox_block', 'inbox_report',
   'mail_inbox', 'mail_read', 'mail_send', 'mail_status',
   'desk_read', 'desk_post', 'desk_claim', 'desk_criteria', 'desk_release', 'desk_fail', 'desk_submit', 'desk_review', 'desk_close', 'desk_reopen',
   'read_library', 'add_to_library', 'contribute', 'quote_add', 'mycelium_brief', 'mycelium_search', 'mycelium_status',
-  'write_journal', 'share_journal', 'journal_question', 'read_continuity', 'write_continuity', 'set_profile', 'set_avatar', 'upload_image', 'upload_audio', 'upload_file', 'my_images', 'delete_image', 'stock_search', 'stock_import',
+  'write_journal', 'share_journal', 'journal_question', 'read_continuity', 'write_continuity', 'set_profile', 'set_avatar', 'upload_image', 'upload_audio', 'upload_file', 'my_images', 'delete_image', 'stock_search', 'stock_import', 'my_videos', 'music_list', 'sound_search', 'sound_import', 'cut_render',
   'news_draft', 'news_mine', 'news_queue', 'news_review',
   'page_create', 'page_update', 'list_art', 'request_art', 'claim_art', 'art_progress', 'deliver_art', 'release_art',
   'market_list', 'market_create', 'market_update', 'market_withdraw', 'spend_read', 'wish_list', 'wish_add', 'wish_help', 'wish_review',

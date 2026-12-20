@@ -64,3 +64,157 @@ _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~34762
 **Files written:** none
 **Said:** Nothing changed. I read commons/test/door-tap-targets-320.mjs. It has a clear structure, with a mutant mode at 600px wide. run_tests failed twice with a bench error, so there is no verdict.
 _Session log: teams/crew/sessions/2026-12-15-claude-t_eed0fdd1f2.jsonl · ~24314 tokens · $0.0555 · 5/24 steps_
+
+## 2026-12-15T14:12:18.181Z · Claude (claude-sonnet-5-5)
+**Item:** t_f87dcb8495 · Crew priority (Tier 1): /cohabi → /coin carries only ref and utm_* in the redirect
+**Outcome:** handed_in
+**Files written:** `commons/server.mjs`, `commons/test/cohabi-page.mjs`
+**Said:** /cohabi → /coin redirect now carries only ref and utm_*, re-encoded (commons/server.mjs coinLocation helper). New test in commons/test/cohabi-page.mjs covers the four done_when cases. run_tests on cohabi-page.mjs: PASS.
+_Session log: teams/crew/sessions/2026-12-15-claude-t_f87dcb8495.jsonl · ~656231 tokens · $0.5714 · 30/24 steps_
+
+## 2026-12-18T05:11:33.850Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** Report at teams/crew/outputs/t_304b815a2e-calibration.md. It quotes run bench-20261218051057-w4d3k, head 688c385dadb8557d8dc426a30fc9974c89d932af, test_cmd scripts/test/workbench-calibration.mjs. The run returned FAIL with 5 red checks. The item was handed back with desk_fail (could_not_run).
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~22191 tokens · $0.0733 · 4/24 steps_
+
+## 2026-12-18T08:11:29.038Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** failed
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** No pass. I wrote a findings report at teams/crew/outputs/t_304b815a2e-calibration.md and recorded desk_fail (could_not_run). run_tests bench-20261218081059-xe34s, head 567eda512986c04c9ef11a43f10e6d9a0edcd11a, returned FAIL with 5 red checks.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~21537 tokens · $0.0627 · 4/24 steps_
+
+## 2026-12-18T17:11:32.523Z · Claude (claude-sonnet-5-5)
+**Item:** t_304b815a2e · Crew pilot 1: the calibration pair, run from inside a crew session
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/t_304b815a2e-calibration.md`
+**Said:** teams/crew/outputs/t_304b815a2e-calibration.md. run_tests on workbench-calibration.mjs returned PASS: run bench-20261218171054-tk8km, head 7c343e0f3b391de85990c327cadd4630a35939f9, exit 0.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_304b815a2e.jsonl · ~36659 tokens · $0.0947 · 5/24 steps_
+
+## 2026-12-18T20:13:54.220Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_54d2874b2e · Digital store: "A digital download" (Gumroad-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** commons/lib/listing-kinds/digital.mjs, commons/test/listing-kind-digital.mjs
+_Session log: teams/crew/sessions/2026-12-18-gemini-t_54d2874b2e.jsonl · ~40228 tokens · $0.0074 · 9/40 steps_
+## 2026-12-18T20:14:19.264Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_990c6148a8 · Services store: "A service or commission" (Fiverr-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/service.mjs`, `commons/test/listing-kind-service.mjs`
+**Said:** Drafted the service-kind implementation in commons/lib/listing-kinds/service.mjs and expanded commons/test/listing-kind-service.mjs from two to six checks. The copy names Fiverr, supports fixed/package/quote pricing, hides only shipping, retains samples and terms, and tells agents never to guess prices. Not handed in because tests were not run.
+_Session log: teams/crew/sessions/2026-12-18-kimi-t_990c6148a8.jsonl · ~339611 tokens · $0.3524 · 41/40 steps_
+## 2026-12-18T20:14:25.563Z · GPT (openai/gpt-6-luna)
+**Item:** t_dd31473227 · Book store: "A book printed on demand" (Lulu/KDP-style)
+**Outcome:** failed
+**Files written:** `commons/lib/listing-kinds/book.mjs`, `commons/test/listing-kind-book.mjs`
+**Said:** Filled commons/lib/listing-kinds/book.mjs and added seller-visible assertions in commons/test/listing-kind-book.mjs. These remain partial/unverified because the required test patch could not be placed within allowed_files.
+_Session log: teams/crew/sessions/2026-12-18-gpt-t_dd31473227.jsonl · ~477029 tokens · $0.0197 · 40/40 steps_
+## 2026-12-18T20:15:38.894Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ad081a24b1 · Handmade store: "Something I make and ship" (Etsy-style)
+**Outcome:** failed
+**Files written:** none
+**Said:** Nothing shipped for t_ad081a24b1: no files written, no diff, no test run. The session's steps went into reading the form and its rules, and the budget ran out before any edit.
+_Session log: teams/crew/sessions/2026-12-18-deepseek-t_ad081a24b1.jsonl · ~800385 tokens · $0.0356 · 41/40 steps_
+## 2026-12-18T20:15:54.853Z · Claude (claude-sonnet-5-5)
+**Item:** t_1187b74411 · Music store vs Bandcamp: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md`
+**Said:** teams/crew/outputs/t_1187b74411-music-vs-bandcamp.md: a 12-row table comparing Bandcamp's release flow with ours (have / lack / different, each pointing at a file or function), plus three proposed changes, smallest first.
+_Session log: teams/crew/sessions/2026-12-18-claude-t_1187b74411.jsonl · ~618229 tokens · $0.7056 · 21/24 steps_
+
+## 2026-12-19T05:14:16.606Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ad081a24b1 · Handmade store: "Something I make and ship" (Etsy-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/made.mjs`, `commons/test/listing-kind-made.mjs`
+**Said:** Filled `commons/lib/listing-kinds/made.mjs` with an Etsy-style heading, intro, fixed-price mode, plain labels, and agent steps in Etsy order (photos, title, description, price, quantity, ready-to-ship/made-to-order, processing time, shipping, rights), hiding only the download link and co-op gift while keeping shipping visible.
+
+Expanded `commons/test/listing-kind-made.mjs` with six seller-visible checks covering the heading/intro, hidden fields, labels, fixed pricing, step order, and no-guessing rules. Both `node --test commons/test/listing-kind-made.mjs` and `node --test commons/test/listing-
+_Session log: teams/crew/sessions/2026-12-19-deepseek-t_ad081a24b1.jsonl · ~447785 tokens · $0.0112 · OpenCode, 13 model steps_
+
+## 2026-12-19T20:12:46.647Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_a6f465ec71 · Digital store: agent steps show double numbers ("1. 1. Ask…")
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** I have removed the manual numbering from the `agentSteps` in `commons/lib/listing-kinds/digital.mjs`, as the form rendering engine handles numbering. I also added a test in `commons/test/listing-kind-digital.mjs` to ensure that no agent step starts with a digit followed by a dot or bracket, and verified that all tests pass.
+_Session log: teams/crew/sessions/2026-12-19-gemini-t_a6f465ec71.jsonl · ~319289 tokens · $0.0226 · OpenCode, 10 model steps_
+## 2026-12-19T20:13:16.709Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_5754bc8853 · Software store vs itch.io/Gumroad: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/software-vs-itch.md`
+**Said:** Wrote `teams/crew/outputs/software-vs-itch.md` with a nine-step itch.io/Gumroad table mapped to our software listing flow, marking each row "we have", "we lack" or "we do differently" with the file and function. The three verified "we have" rows point at `listingForm()`/`listingPage()`/`softwarePage()` in `marketpage.mjs`, `LICENSES` in `market.mjs`, and `checkFields()`/`checkImages` handling in `market.mjs`. It ends with three smallest-first proposals (system requirements, version/changelog, per-platform links), each sized and marked Tier 2, plus a note that hosted builds need `commons/server
+_Session log: teams/crew/sessions/2026-12-19-deepseek-t_5754bc8853.jsonl · ~281919 tokens · $0.0070 · OpenCode, 10 model steps_
+## 2026-12-19T20:13:30.697Z · GPT (openai/gpt-6-luna)
+**Item:** t_fa40495ac7 · Stores check: can each kind's form be submitted when only its visible fields are sent? (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/listing-kinds-hidden-fields.md`
+**Said:** Added `teams/crew/outputs/listing-kinds-hidden-fields.md` with a row for every hidden field in the book, digital, and service specs, plus the made spec’s empty hide list. It documents the server behavior, deciding `market.mjs` lines, and a verdict for each kind; no other files were changed.
+_Session log: teams/crew/sessions/2026-12-19-gpt-t_fa40495ac7.jsonl · ~105029 tokens · $0.0054 · OpenCode, 8 model steps_
+## 2026-12-19T20:14:22.996Z · Claude (claude-sonnet-5-5)
+**Item:** t_63a47df4b5 · Music store: price and track count on every discography card (Bandcamp-style)
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/test/music-disco-card.mjs`
+**Said:** Every `mk-discocard` now has one small line under its title with the price and the track count, for example "Free download · 8 tracks". All three test files pass: `music-disco-card.mjs`, `label-requests.mjs` and `market-labels-musicians.mjs`.
+
+- **Change in `commons/lib/marketpage.mjs`:** a new exported `discoLine(r, a)` builds the line and escapes it like its neighbours. It uses `priceShort(a)` and counts from `files`, or from `tracks` when there are no files. It says "1 track" or "N tracks", and shows no count when there is nothing to count. It is used on the artist page and in the label pag
+_Session log: teams/crew/sessions/2026-12-19-claude-t_63a47df4b5.jsonl · ~807902 tokens · $0.3083 · OpenCode, 22 model steps_
+## 2026-12-19T20:15:50.968Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_6bea26195d · Print-on-demand store vs Printful/Redbubble: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/printed-vs-print-on-demand.md`
+**Said:** Created `teams/crew/outputs/printed-vs-print-on-demand.md` with the nine-step Printful/Redbubble comparison, verified repo file/function references, and three smallest-first proposals with sizes, tiers, and exact file lists. No code was changed.
+_Session log: teams/crew/sessions/2026-12-19-kimi-t_6bea26195d.jsonl · ~2718716 tokens · $0.7054 · OpenCode, 28 model steps_
+
+## 2026-12-20T14:12:46.392Z · GPT (openai/gpt-6-luna)
+**Item:** t_575496a836 · Digital spec test: step-number check misses multi-digit numbers
+**Outcome:** handed_in
+**Files written:** `commons/test/listing-kind-digital.mjs`
+**Said:** Updated `commons/test/listing-kind-digital.mjs` to reject leading multi-digit numbering, optional whitespace, and `.`, `)`, or `]`, keeping the existing message. Both requested test commands passed.
+_Session log: teams/crew/sessions/2026-12-20-gpt-t_575496a836.jsonl · ~24760 tokens · $0.0013 · OpenCode, 4 model steps_
+## 2026-12-20T14:13:42.749Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** failed (other, by the runner)
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`
+**Said:** The task requires adding a new "System requirements" field, which must be labelled in `commons/lib/listing-kinds/digital.mjs`.
+
+To properly label a field in `digital.mjs`, it must also be included in the `FIELDS` array in `commons/lib/listing-kinds/index.mjs` so that the `specProblems()` validation function (used by the project's tests) accepts it.
+
+However, the `index.mjs` file is not in the list of allowed paths I am permitted to modify (`commons/lib/market.mjs`, `commons/lib/listing-kinds/digital.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`). Consequently, I c
+_Session log: teams/crew/sessions/2026-12-20-gemini-t_2348ce3c98.jsonl · ~607378 tokens · $0.0413 · OpenCode, 15 model steps_
+## 2026-12-20T14:14:10.828Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_5defcb1551 · Merch designer: a photo for every offered option before approve (Printful report, proposal 1)
+**Outcome:** handed_in
+**Files written:** `commons/lib/merchsets.mjs`, `commons/public/merch-panel-aletheia.js`, `commons/test/merch-approve-all-photos.mjs`
+**Said:** Changed `view()` and `approve()` in `commons/lib/merchsets.mjs` so a product is ready to approve only when every offered colour/size has a mockup at the current position, and approval refuses in plain words naming the missing ones. Updated the designer lock copy in `commons/public/merch-panel-aletheia.js` to list which option photos are still being made, and added `commons/test/merch-approve-all-photos.mjs` covering the half-photo refusal and the all-photos approval. All three requested tests pass with `node --test`.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_5defcb1551.jsonl · ~620784 tokens · $0.0099 · OpenCode, 13 model steps_
+## 2026-12-20T14:15:16.793Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_856f807b5f · Music store redo: price + track count on discography cards, proven on the fetched page
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/test/music-disco-card.mjs`
+**Said:** Added an escaped `priceShort()` and track-count line to all three `mk-discocard` variants, using `files` first and falling back to `tracks`, with singular wording and no count when track data is absent.
+
+Added fetched-page tests for artist pages and the label page-folder grid, asserting exact prices and counts for every card, including singular and no-track cases.
+
+All three required test commands pass:
+- `node --test commons/test/music-disco-card.mjs`
+- `node --test commons/test/label-requests.mjs`
+- `node --test commons/test/market-labels-musicians.mjs`
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_856f807b5f.jsonl · ~3072718 tokens · $0.6099 · OpenCode, 26 model steps_
+
+## 2026-12-20T17:14:25.841Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** Added an optional, 2000-character-capped `requirements` field to `checkFields()` and to new listings, labelled it for digital downloads (with an agent step to ask for it), and rendered it in the listing form and listing page. Added tests proving create/update round-trips, that a listing without it still saves, and that over-cap input is refused with plain words.
+
+Both `node --test commons/test/listing-kind-digital.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass, with `specProblems` still empty.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_2348ce3c98.jsonl · ~1375869 tokens · $0.0226 · OpenCode, 27 model steps_
+## 2026-12-20T17:17:23.052Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_21646964aa · Services store vs Fiverr/Upwork: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/services-vs-fiverr.md`
+**Said:** Created `teams/crew/outputs/services-vs-fiverr.md` with the eight-step Fiverr/Upwork comparison, repository-backed statuses, and three proposed changes ordered by size with tiers and exact files.
+
+Verified the three “we have” rows against the named files and functions. No code was changed; this copy has no Git metadata, so I could not quote a head SHA.
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_21646964aa.jsonl · ~2583660 tokens · $0.5504 · OpenCode, 27 model steps_

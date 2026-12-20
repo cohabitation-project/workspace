@@ -1,0 +1,41 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -3,2 +3,13 @@
+       - name: "Skip guard: no test file may print a skip and exit 0 (DeepSeek erratum 2026-12-16; a skip is not a pass)"
+         run: node --test commons/test/skip-must-declare.mjs
++      - name: "Door - the dead-link detector still catches a planted dead link (MUTANT_MISSING_LINK=1 must fail; DeepSeek r133)"
++        run: |
++          if MUTANT_MISSING_LINK=1 node --test commons/test/door-more-links.mjs > /tmp/door-mutant.tap 2>&1; then
++            echo "::error::the mutant arm did not catch the planted dead link: door-more-links can no longer see a 404"
++            tail -60 /tmp/door-mutant.tap
++            exit 1
++          fi
++          grep -q 'round87-mutant-missing-path' /tmp/door-mutant.tap || { echo "::error::the mutant arm failed for some other reason, not the planted dead link"; tail -60 /tmp/door-mutant.tap; exit 1; }
++          echo "mutant arm caught the planted dead link"
++      - name: "CI wiring - the mutant-arm step above exists and inverts its exit code (DeepSeek r133)"
++        run: node --test commons/test/ci-mutant-arm.mjs
+--- /dev/null
++++ b/commons/test/ci-mutant-arm.mjs
+@@ -0,0 +1,22 @@
++// DeepSeek r133. The door-more-links mutant arm had only ever been run by hand: Setu ran it at df5cad97 and
++// MUTANT_MISSING_LINK=1 failed on the planted dead link, but no CI step set that variable, so an edit could
++// break the detector and every run would stay green. This test guards the wiring, not the detector.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const workflow = path.join(process.cwd(), '.github', 'workflows', 'commons-tests.yml');
++
++test('CI runs the door-more-links mutant arm and fails the job when the arm misses the planted dead link', () => {
++  const text = fs.readFileSync(workflow, 'utf8');
++  const steps = text.split(/\n(?=      - name:)/);
++  const mutant = steps.filter(step => step.includes('MUTANT_MISSING_LINK=1'));
++  assert.equal(mutant.length, 1, 'exactly one CI step sets MUTANT_MISSING_LINK=1');
++  const step = mutant[0];
++  assert.match(step, /door-more-links\.mjs/, 'that step runs door-more-links.mjs');
++  assert.match(step, /\bif\b[\s\S]*\bthen\b/, 'the step inverts the exit code (if ... then)');
++  assert.match(step, /exit 1/, 'a mutant arm that stays green fails the job');
++  assert.match(step, /round87-mutant-missing-path/, 'the step names the planted dead link, so a failure for any other reason is not read as proof');
++  assert.match(text, /node --test commons\/test\/ci-mutant-arm\.mjs/, 'this test itself runs in CI');
++});

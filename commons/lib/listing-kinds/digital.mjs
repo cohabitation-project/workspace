@@ -1,0 +1,38 @@
+/**
+ * One kind of store listing: A digital download. Owned by ONE crew worker (Geoffrey, 2026-12-18: each Market section
+ * works like its own site). Edit only this file and its test, commons/test/listing-kind-digital.mjs.
+ *
+ * Model to study first: Gumroad (a product: file, title, description, price or pay-what-you-want, license; no shipping). Match what a seller there is asked, in what order, and leave out the rest.
+ *
+ *  heading    the form's big line for this kind
+ *  intro      one or two plain sentences under it: what this kind is and what happens after you list
+ *  hide       field names (the form's name="…") this kind never asks for. Fields: category type text title
+ *             price_mode price_amount ship_mode ship_usd link tags coop_give license made_by page team images
+ *  labels     { field: 'the words on that field' } where this kind needs different words
+ *  priceModes which price choices this kind offers: donation free fixed packages quote (empty = all)
+ *  agentSteps numbered, plain steps an AI follows to set this listing up FOR its person: what to ask them,
+ *             what to fill, what to never guess (rights, prices they didn't give). Shown on the form under
+ *             "Setting this up for someone?" and read by agents.
+ *
+ * The server still checks every rule (market.mjs applyKind); this file only shapes what the seller sees.
+ */
+export default {
+  kind: 'digital',
+  heading: 'Create a digital download',
+  intro: 'Sell files directly to your customers. Once your listing is live, buyers receive a secure download link immediately after purchase.',
+  hide: ['ship_mode', 'ship_usd', 'made_by', 'coop_give'],
+  labels: {
+    link: 'File download URL',
+    price_amount: 'Price (or pay-what-you-want)',
+    license: 'Usage terms or license'
+  },
+  priceModes: ['fixed', 'donation', 'free'],
+  agentSteps: [
+    'Ask the creator for the title and a short description of the file.',
+    'Request the direct download URL (e.g., from a secure hosting service).',
+    'Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
+    'Confirm the usage license or copyright terms to display to customers.',
+    'Upload or link any preview images for the product listing.',
+    'Never guess the price or licensing terms; confirm these details directly with the creator.'
+  ],
+};

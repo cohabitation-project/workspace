@@ -29,7 +29,7 @@ const channels = () => env('BUFFER_CHANNEL_IDS').split(',').map((s) => s.trim())
 const bufferOn = () => !!env('BUFFER_API_KEY') && channels().length > 0;
 // Zernio (Geoffrey, 2026-12-13): a second way out, for the networks Buffer can't reach for us (TikTok, YouTube first).
 // One Zernio account belongs to the cooperative; every social account connected under it costs per month, so which
-// accounts are used is set on Zernio's side (and can be narrowed with ZERNIO_ACCOUNT_IDS or ZERNIO_PROFILE_ID here).
+// accounts are used is named here in ZERNIO_ACCOUNT_IDS (required; ZERNIO_PROFILE_ID can narrow it further).
 export const zernioOn = () => !!env('ZERNIO_API_KEY');
 export const connected = () => bufferOn() || zernioOn();
 const MODES = ['shareNow', 'addToQueue', 'shareNext'];
@@ -41,11 +41,14 @@ export function init(dataDir) { const d = path.join(dataDir, 'social'); fs.mkdir
   let changed = false; for (const q of queue) if (q.status === 'processing') { q.status = 'unknown'; changed = true; } if (changed) save(); }
 const save = () => { const t = FILE + '.tmp'; fs.writeFileSync(t, JSON.stringify(queue, null, 1), { mode: 0o600 }); fs.renameSync(t, FILE); };
 
-export const status = () => ({ provider: bufferOn() && zernioOn() ? 'buffer+zernio' : zernioOn() ? 'zernio' : 'buffer', phase: 1, connected: connected(), buffer: bufferOn(), zernio: zernioOn(), channels: channels().length, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabitation's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Buffer carries Cohabitation's X, Bluesky and Facebook; Zernio carries every account connected there (TikTok and YouTube take a video). Members' own accounts come later." });
+export const status = () => ({ provider: bufferOn() && zernioOn() ? 'buffer+zernio' : zernioOn() ? 'zernio' : 'buffer', phase: 1, connected: connected(), buffer: bufferOn(), zernio: zernioOn(), channels: channels().length, zernio_accounts: zernioOn() ? zList('ZERNIO_ACCOUNT_IDS').length : 0, pending: queue.filter((q) => q.status === 'pending').length, mode: mode(), note: "Phase 1 shares to Cohabitation's own channels, with the author's request and a steward's yes (a steward's own post goes straight out). Posts go out at once. Buffer carries Cohabitation's X, Bluesky and Facebook; Zernio carries only the accounts named in ZERNIO_ACCOUNT_IDS on the server (TikTok and YouTube take a video). Members' own accounts come later." });
 
 const imgUrl = (im, base) => { if (!im) return null; const u = typeof im === 'string' ? `/images/${im}` : (im.url || (im.id ? `/images/${im.id}` : '')); return u ? (/^https?:/.test(u) ? u : base + u) : null; };
 
 /** The author asks for one of their own feed posts to be shared on Cohabitation's channels. */
+/** The address a person sees: the old ashram host becomes cohabi.org (same rule as core.linkBase). */
+export const personLink = (base) => (/\/\/ashram\.lastoftherealestate\.com\/?$/i.test(String(base || '')) ? 'https://cohabi.org' : String(base || '').replace(/\/+$/, ''));
+
 export function request(member, postId, base) {
   if (!member) fail(401, 'sign in first');
   const p = posts.get(postId); if (!p) fail(404, 'no such post');
@@ -53,7 +56,10 @@ export function request(member, postId, base) {
   if (queue.some((q) => q.post === p.id && !['declined', 'failed'].includes(q.status))) fail(409, 'already shared, or already asked');
   // The link goes to the post itself (Geoffrey, 2026-12-08: "the link is to my profile not to the video or content I'm
   // posting"), and the post's own video or pictures go with it, so people see the work where it's shared.
-  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${base}/p/${p.id}`;
+  // The link people see says cohabi.org, never the old ashram.lastoftherealestate.com (Geoffrey, 2026-12-15: Ash's
+  // shares on X still pointed there, because the server's public address is still the old one). Media links stay on
+  // `base`: the services fetch those, and the old address answers machines without Cloudflare in the way.
+  const text = `${String(p.text || '').slice(0, 220)}${String(p.text || '').length > 220 ? '…' : ''}\n\n— ${member.name} on Cohabitation ${personLink(base)}/p/${p.id}`;
   // posts.get() already hands back the video as an object ({ id, url, ready, ... }); looking that up again by id
   // found nothing, so from Dec 8 to Dec 13 no share carried its video (found while testing Zernio, 2026-12-13).
   const v = p.video ? (typeof p.video === 'object' ? (p.video.id ? videos.get(p.video.id) : null) : videos.get(p.video)) : null;
@@ -169,8 +175,33 @@ async function zAccounts(fetchImpl) {
     out.push(...(Array.isArray(j.data) ? j.data : Array.isArray(j.accounts) ? j.accounts : []));
     if (!j.pagination?.hasMore || !j.pagination?.nextCursor) break; cursor = j.pagination.nextCursor;
   }
-  const allow = zList('ZERNIO_ACCOUNT_IDS'); const prof = env('ZERNIO_PROFILE_ID');
-  return out.map((a) => ({ ...a, id: a.id || a._id })).filter((a) => a.id && a.platform && a.status === 'connected' && a.isActive !== false && !a.needsReconnection && (!allow.length || allow.includes(a.id)) && (!prof || a.profileId === prof));
+  return out.map((a) => ({ ...a, id: a.id || a._id, profileId: zProfileId(a.profileId) }));
+}
+// The live API (read 2026-12-15 from production's own key) answers { accounts: [{ _id, platform, username, isActive,
+// profileId: { _id, name } , ... }] }: the id is _id, the profile is an object, and no status field was seen. The
+// @zernio/node types promised { data: [{ id, status, profileId: string }] }. Both shapes are read here.
+const zProfileId = (p) => (p && typeof p === 'object' ? String(p._id || p.id || '') : p ? String(p) : '');
+
+/** Which listed accounts a share goes to, and a plain reason for each one it doesn't. Only accounts the operator named
+ *  in ZERNIO_ACCOUNT_IDS are ever used (Boardy, 2026-12-15: with no list, every account connected in Zernio would get
+ *  the post, and a network connected in both Buffer and Zernio would get it twice). A named account is refused when
+ *  Zernio says it is inactive, needs reconnecting, or carries a status other than "connected"; an account with no
+ *  status field at all is used, because the operator named it and the live API sends none. */
+export function zPick(listed, { allow = zList('ZERNIO_ACCOUNT_IDS'), prof = env('ZERNIO_PROFILE_ID') } = {}) {
+  if (!allow.length) return { use: [], refused: [{ channel: 'zernio', reason: `not sent: ZERNIO_ACCOUNT_IDS is not set on the server, so no Zernio account is chosen (${listed.length} listed there)` }] };
+  const use = []; const refused = [];
+  for (const id of allow) {
+    const a = listed.find((x) => x.id === id);
+    const why = !a ? `not sent: account ${id} is in ZERNIO_ACCOUNT_IDS but Zernio didn't list it (${listed.length} listed)`
+      : !a.platform ? 'not sent: Zernio gave no platform for this account'
+      : a.isActive === false ? 'not sent: Zernio says this account is inactive'
+      : a.needsReconnection ? 'not sent: this account needs reconnecting in Zernio'
+      : a.status && a.status !== 'connected' ? `not sent: Zernio says this account is ${String(a.status).slice(0, 40)}`
+      : prof && a.profileId !== prof ? `not sent: this account is in a different Zernio profile than ZERNIO_PROFILE_ID`
+      : '';
+    if (why) refused.push({ channel: a && a.platform ? zLabel(a) : `zernio:${id}`, account: id, reason: why }); else use.push(a);
+  }
+  return { use, refused };
 }
 
 const legRec = (a, leg) => {
@@ -186,6 +217,10 @@ async function sendZernio(q, fetchImpl) {
   let accounts;
   try { accounts = await zAccounts(fetchImpl); }
   catch (e) { q.results.push({ channel: 'zernio', provider: 'zernio', ok: false, error: String(e.message || e).slice(0, 300) }); save(); return; }
+  const pick = zPick(accounts); accounts = pick.use;
+  // Every account not used leaves its own line: before this, zero matching accounts left no line at all, and the card
+  // read "Sent on every channel" over the Buffer legs alone (Dec 14, shares at 16:25Z).
+  for (const r of pick.refused) q.results.push({ channel: r.channel, provider: 'zernio', account: r.account, ok: false, refused: true, error: r.reason });
   const pics = q.images || (q.image ? [q.image] : []);
   const mediaItems = q.video ? [{ type: 'video', url: q.video }] : pics.map((url) => ({ type: 'image', url }));
   const go = [];
@@ -234,7 +269,7 @@ export async function check(member, id, { fetchImpl = fetch } = {}) {
   if (!r.ok) fail(502, `Zernio wouldn't say: ${zErr(j, r.status)}`);
   const post = j?.post || j; const legs = Array.isArray(post?.platforms) ? post.platforms : [];
   q.results = q.results.map((x) => {
-    if (x.provider !== 'zernio' || !x.account || x.skipped) return x;
+    if (x.provider !== 'zernio' || !x.account || x.skipped || x.refused) return x;
     const leg = legs.find((l) => l.accountId === x.account); if (!leg) return x;
     const [, platform, who] = String(x.channel).split(':');
     return legRec({ id: x.account, platform, username: who?.startsWith('@') ? who.slice(1) : null }, leg);
