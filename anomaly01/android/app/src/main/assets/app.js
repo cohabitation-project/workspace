@@ -2510,20 +2510,47 @@
         prompt += 'Return JSON: {"action":"send_sms|open_app|send_message|unknown",' +
           '"recipient":"name","message":"text","channel":"sms|app|cohabitation"}';
 
-        // Try Ambassador (local intelligence, may delegate to ADIN)
+        function tryParseJson(text) {
+          try {
+            var match = text.match(/\{[^}]+\}/);
+            if (match) return JSON.parse(match[0]);
+          } catch (e) {}
+          return null;
+        }
+
+        // Tier 1: ADIN orchestrator (routes to Dell 0.6B — better model for complex tasks)
+        try {
+          var adinResult = await API.adinInfer(prompt, 100, 'Qwen3-0.6B');
+          if (adinResult && adinResult.output) {
+            var text = adinResult.output;
+            if (typeof text === 'object') text = text.text || JSON.stringify(text);
+            var parsed = tryParseJson(text);
+            return {
+              success: true,
+              action: 'delegated',
+              source: 'adin',
+              worker: adinResult.worker,
+              raw: text,
+              parsed: parsed,
+              latency_ms: adinResult.latency_ms,
+              note: 'Interpreted by ADIN (distributed, Qwen3-0.6B)'
+            };
+          }
+          // ADIN returned but no output — log and try next tier
+          if (adinResult && adinResult.error) {
+            console.log('[delegate] ADIN: ' + adinResult.error);
+          }
+        } catch (e) {
+          console.log('[delegate] ADIN error: ' + e.message);
+        }
+
+        // Tier 2: Ambassador (local 350M — available offline)
         var health = await API.getAmbassadorLocalHealth();
         if (health && health.available) {
           try {
             var response = await API.sendToAmbassador(prompt);
             if (response && response.reply) {
-              // Try to parse structured response
-              var parsed = null;
-              try {
-                // Find JSON in the reply
-                var jsonMatch = response.reply.match(/\{[^}]+\}/);
-                if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
-              } catch (e) {}
-
+              var parsed = tryParseJson(response.reply);
               return {
                 success: true,
                 action: 'delegated',
@@ -2531,23 +2558,15 @@
                 raw: response.reply,
                 parsed: parsed,
                 latency_ms: response.latency_ms,
-                note: 'Interpreted by ' + (response.source || 'Ambassador')
+                note: 'Interpreted by Ambassador (local, LFM2.5-350M)'
               };
             }
-            // Ambassador returned but no reply
-            return {
-              success: false,
-              error: response ? response.error : 'No response from Ambassador',
-              source: 'ambassador',
-              fallback: 'local'
-            };
           } catch (e) {
             // Ambassador error — fall through to local
           }
         }
 
-        // Fallback: local regex interpretation (no model needed)
-        // This preserves offline operation
+        // Tier 3: Local regex interpretation (no model, always available)
         var localResult = null;
         var SM = window.AnomalyState;
         if (SM) {
@@ -2559,13 +2578,13 @@
             action: 'local_interpret',
             source: 'local_regex',
             parsed: localResult,
-            note: 'Interpreted locally (Ambassador unavailable)'
+            note: 'Interpreted locally (no network intelligence available)'
           };
         }
 
         return {
           success: false,
-          error: 'Could not interpret instruction. Ambassador offline, local regex did not match.',
+          error: 'No intelligence available. ADIN offline, Ambassador offline, local regex did not match.',
           instruction: instruction,
           source: 'none',
           fallback: 'manual'

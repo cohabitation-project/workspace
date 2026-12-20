@@ -441,6 +441,18 @@
       return { records: [], count: 0 };
     },
 
+    async adinInfer(prompt, maxTokens, model) {
+      if (_ready && _port) return callNativePort('adinInfer', {
+        prompt: prompt, maxTokens: maxTokens || 100, model: model || ''
+      }, 35000);
+      return { error: 'Not native', source: 'none' };
+    },
+
+    async adinHealth() {
+      if (_ready && _port) return callNativePort('adinHealth', {}, 8000);
+      return { reachable: false };
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };

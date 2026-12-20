@@ -2,7 +2,24 @@
 ## Session: 2026-12-20 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`ac6ad18f` on `anomaly01/sprint1-launcher` — Track 1 stabilization + Track 2 delegation (pushed)
+`5a32a730` on `anomaly01/sprint1-launcher` — TLS CA keyUsage fix (pushed)
+
+### Verified Physical Milestone: Autonomous Three-Node Operation (2026-12-20)
+
+Three physical nodes operating autonomously on the production ADIN orchestrator:
+- **OptiPlex** (192.168.1.172): orchestrator + worker + llama-server, Qwen3-0.6B Q4_K_M
+- **XPS** (192.168.1.167): worker, Qwen3-0.6B Q4_K_M (venv + llama-cpp-python)
+- **Moto G 5G** (WiFi, USB disconnected): autonomous phone-worker.py, LFM2.5-350M Q4_K_M
+
+Verified over WiFi with USB physically disconnected:
+- Task `t_90a827dc09434283` queued → phone picked up → inference executed → result accepted
+- Task `t_502d7e402d883a55` queued → phone enrolled via bootstrap → executed → accepted
+- TLS CERT_REQUIRED throughout (CA with keyUsage: keyCertSign, cRLSign)
+- Capability-based scheduling across all three nodes
+- Phone pause control, thermal protection, credential isolation verified
+- Ambassador independence preserved (38.9 tok/s local inference unaffected)
+- CA regenerated for OpenSSL 3.6 compatibility (Python 3.14 on Termux)
+- Both Dell workers recovered after CA rotation
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
@@ -172,11 +189,13 @@ SSH: `geoffrey@192.168.1.172` (OptiPlex), `geoffrey@192.168.1.167` (XPS). Both p
 9. DONE: Three-node task distribution verified with provenance
 10. NEXT: Deploy phone-worker.py as persistent Termux service (currently Mac-driven via ADB)
 
-**Priority 2 — Voice-to-network loop**
-1. Voice instruction → Anomaly objectives → Ambassador → ADIN → Dell → result → UI
-2. Requires Dell XPS orchestrator running (currently offline)
-3. Local fallback: Ambassador with 350M model (verified working, known accuracy limits)
-4. Mocked SMS transport (phone cannot send real SMS; use Geoffrey's phone for carrier testing)
+**Priority 2 — Voice-to-network loop (IN PROGRESS)**
+1. `adinInfer` native bridge method added — calls ADIN client API with TLS verification
+2. `interpret.delegate` three-tier chain: ADIN (Dell 0.6B) → Ambassador (local 350M) → local regex
+3. Model-aware routing: requests Qwen3-0.6B for complex interpretation tasks
+4. ADIN client token needs provisioning via `anomaly01_adin` SharedPreferences
+5. NEXT: Install APK on phone, configure client token, physical voice test
+6. Mocked SMS transport (phone cannot send real SMS)
 
 **Priority 3 — Multi-agent orchestration**
 1. Reuse Work Hub desk.post() for task chains with handoffs

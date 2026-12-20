@@ -316,6 +316,17 @@ public class AnomalyBridge {
                             args.optString("objectiveId", ""));
                     break;
 
+                // ── ADIN Client API (distributed inference) ──────────────
+                case "adinInfer":
+                    result = adinInfer(
+                            args.optString("prompt", ""),
+                            args.optInt("maxTokens", 100),
+                            args.optString("model", ""));
+                    break;
+                case "adinHealth":
+                    result = adinHealth();
+                    break;
+
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
             }
@@ -1235,6 +1246,105 @@ public class AnomalyBridge {
         } catch (Exception e) {
             return "{\"isDuplicate\":false}";
         }
+    }
+
+    // ── ADIN Client API (distributed inference via orchestrator) ───────
+
+    private static final String ADIN_ORCHESTRATOR = "https://192.168.1.172:3399";
+    private static final int ADIN_SYNC_TIMEOUT_MS = 35000;
+
+    /**
+     * Synchronous inference through the ADIN orchestrator.
+     * Routes to the best available node based on model and capability.
+     * Uses the Anomaly OS Local CA for TLS verification.
+     * Token from the client registry (stored in Keystore or prefs).
+     */
+    @JavascriptInterface
+    public String adinInfer(String prompt, int maxTokens, String model) {
+        return executeOnThread(() -> {
+            if (prompt == null || prompt.trim().isEmpty()) {
+                return "{\"error\":\"empty prompt\",\"source\":\"none\"}";
+            }
+            try {
+                // Get ADIN client token from preferences
+                String clientToken = context.getSharedPreferences("anomaly01_adin", 0)
+                        .getString("client_token", "");
+                String clientId = context.getSharedPreferences("anomaly01_adin", 0)
+                        .getString("client_id", "anomaly-os");
+                if (clientToken.isEmpty()) {
+                    return "{\"error\":\"ADIN not configured\",\"source\":\"none\"}";
+                }
+
+                javax.net.ssl.HttpsURLConnection conn =
+                        openInterpreterConnection(ADIN_ORCHESTRATOR + "/adin/client/infer/sync");
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setRequestProperty("Authorization", "Bearer " + clientId + ":" + clientToken);
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(ADIN_SYNC_TIMEOUT_MS);
+
+                JSONObject body = new JSONObject();
+                body.put("prompt", prompt.substring(0, Math.min(prompt.length(), 2000)));
+                body.put("max_tokens", Math.min(maxTokens, 500));
+                body.put("temperature", 0.0);
+                if (model != null && !model.isEmpty()) {
+                    body.put("model", model);
+                }
+                conn.getOutputStream().write(body.toString().getBytes());
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String resp = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    JSONObject result = new JSONObject(resp);
+                    // Add source info
+                    result.put("source", "adin");
+                    return result.toString();
+                }
+                String err = readStream(conn.getErrorStream());
+                conn.disconnect();
+                return "{\"error\":\"HTTP " + httpCode + ": " +
+                        err.replace("\"", "'").substring(0, Math.min(err.length(), 200)) +
+                        "\",\"source\":\"adin\"}";
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"error\":\"TLS failed: " + e.getMessage().replace("\"", "'") +
+                        "\",\"source\":\"adin\"}";
+            } catch (java.net.SocketTimeoutException e) {
+                return "{\"error\":\"timeout\",\"source\":\"adin\"}";
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+                return "{\"error\":\"" + msg + "\",\"source\":\"adin\"}";
+            }
+        });
+    }
+
+    /**
+     * Check ADIN orchestrator health from the phone.
+     */
+    @JavascriptInterface
+    public String adinHealth() {
+        return executeOnThread(() -> {
+            try {
+                javax.net.ssl.HttpsURLConnection conn =
+                        openInterpreterConnection(ADIN_ORCHESTRATOR + "/adin/client/infer");
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                // Empty body — expect 400 "prompt required" which proves connectivity
+                conn.setDoOutput(true);
+                conn.getOutputStream().write("{}".getBytes());
+                int code = conn.getResponseCode();
+                conn.disconnect();
+                // 400 or 401 means server is reachable
+                boolean reachable = code == 400 || code == 401 || code == 200;
+                return "{\"reachable\":" + reachable + ",\"httpCode\":" + code + "}";
+            } catch (Exception e) {
+                return "{\"reachable\":false,\"error\":\"" +
+                        (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown") + "\"}";
+            }
+        });
     }
 
     // ── Direct SMS Sending ────────────────────────────────────────────
