@@ -911,6 +911,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   ${['fixed', 'donation', 'packages'].includes(l.price.mode) && !live ? `<p class="small muted">${esc(NOT_OPEN)}</p>` : ''}
   ${pk}
   <div class="md mk-text">${renderMarkdown(l.text)}</div>
+  ${l.requirements ? `<h3>System requirements</h3><div class="md">${renderMarkdown(l.requirements)}</div>` : ''}
   ${l.desk ? `<p>This is a bounty on the Work Desk: <a href="/desk#${esc(l.desk)}">claim it there</a>.</p>` : ''}
   ${l.link && !['free', 'donation'].includes(l.price.mode) ? `<p><a href="${esc(l.link)}" rel="nofollow noopener">${esc(l.link)}</a></p>` : ''}
   ${l.tags.length ? `<p class="mk-tags">${l.tags.map((t) => `<a href="/label?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join(' ')}</p>` : ''}
@@ -984,7 +985,8 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
     <p class="small muted">Setting your price: printing, shipping and the card fee all come out of what the buyer pays. If shipping is included, make sure your price covers it.</p>
   </fieldset>
   <div class="mk-packsform">${[0, 1, 2].map(pkRow).join('')}</div>
-  </section><section class="ls-section" aria-labelledby="ls-details"><p class="ls-kicker">03 / Details &amp; attribution</p><h2 id="ls-details">Make it yours.</h2><label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
+  </section>  <section class="ls-section" aria-labelledby="ls-details"><p class="ls-kicker">03 / Details &amp; attribution</p><h2 id="ls-details">Make it yours.</h2><label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
+  <label>System requirements (optional)<textarea name="requirements" maxlength="1000" rows="3">${v('requirements')}</textarea></label>
   <label>Tags (up to 13, separated by commas)<input name="tags" maxlength="300" value="${esc((l?.tags || []).join(', '))}"></label>
   <label>Give the co-op a share of each sale <span class="muted small">(optional: added on top of the co-op's cut for this section, and shown on the listing)</span><select name="coop_give">${market.COOP_GIVE.map((g) => `<option value="${g}"${Number(l?.coop_give || 0) === g ? ' selected' : ''}>${g ? `${g}% to the co-op` : 'No gift'}</option>`).join('')}</select></label>
   <label>License<select name="license">${opt(market.LICENSES, l?.license || 'all-rights')}</select></label>

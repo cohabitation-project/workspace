@@ -24,7 +24,8 @@ export default {
   labels: {
     link: 'File download URL',
     price_amount: 'Price (or pay-what-you-want)',
-    license: 'Usage terms or license'
+    license: 'Usage terms or license',
+    requirements: 'System requirements (optional)'
   },
   priceModes: ['fixed', 'donation', 'free'],
   agentSteps: [

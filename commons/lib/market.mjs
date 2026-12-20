@@ -150,6 +150,11 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
     if (out.title.length < 2) fail(400, 'title: 2 to 90 characters');
   }
   if (has('text')) { const t = String(b.text ?? '').trim(); if (t.length > 2000) fail(400, 'say what it is (text, up to 2000 characters)'); out.text = t; if (!out.text) fail(400, 'say what it is (text, up to 2000 characters)'); }
+  if (has('requirements')) {
+    const t = String(b.requirements ?? '').trim();
+    if (t.length > 1000) fail(400, 'system requirements: up to 1000 characters');
+    out.requirements = t;
+  }
   if (has('category')) { out.category = canonCat(String(b.category || '')); if (!CATEGORIES[out.category]) fail(400, `category must be one of: ${Object.keys(CATEGORIES).join(', ')}`); }
   if (has('type')) { out.type = String(b.type || ''); if (!TYPES[out.type]) fail(400, `type must be one of: ${Object.keys(TYPES).join(', ')}`); }
   const type = out.type || current?.type;
@@ -288,7 +293,7 @@ export function create(member, b = {}) {
     provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null,
     // Made by the person's agent (act-for-you): it waits for the person's own Publish tap before anyone can see it.
     status: b.via ? 'pending_owner' : 'live', ...(b.via ? { via: { id: b.via.id, name: b.via.name } } : {}), ts: new Date().toISOString(),
-    title: f.title, text: f.text, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
+    title: f.title, text: f.text, requirements: f.requirements ?? null, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
     tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
     ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
