@@ -2,7 +2,7 @@
 ## Session: 2026-12-15 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`22f31cab` on `anomaly01/sprint1-launcher` — distributed ADIN (2 nodes), reboot recovery, bridge design, 191 tests
+`c74cad6e` on `anomaly01/sprint1-launcher` — 2-node scheduling with failover, systemd services, 191 tests
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
