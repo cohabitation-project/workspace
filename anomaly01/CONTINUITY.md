@@ -124,19 +124,38 @@ cd /Users/user/projects/cohabitation-workspace/anomaly01/android
 - ADIN registered node: enrolled hardware with identity and credentials
 - ADIN compute worker: active node polling for and executing tasks
 
-**Current state:** Enrollment revoked after demo (experimental only). Phone remains Ambassador host with independent local inference. Dell nodes (XPS, OptiPlex) have services down — reachable from phone via LAN but orchestrator and llama-server not running.
+**Autonomous phone-side worker (phone-worker.py):**
+- Python worker script for Termux — authenticates, heartbeats, polls, executes, submits
+- Uses phone's local llama-server (port 8080) for inference
+- Pause control via `/tmp/adin-pause` file
+- Runs independently of Mac once deployed to Termux
 
-**Note on model quality:** The 350M model produced list output ("A B C D E F") instead of answering "Paris" — this is the known echo-bleed behavior with small models. The infrastructure verification is about the protocol, not model accuracy.
+**Second demonstration — phone-autonomous execution:**
+- Phone authenticated, heartbeated, polled task via its OWN curl (ADB reverse to Mac orchestrator)
+- Prompt: "The capital of France is" → **"Paris. One day, a group of students from"** (correct answer)
+- Performance: 9.2 tok/s prompt, 25.7 tok/s generation (lower than direct test due to ADB pipe overhead)
+- Result accepted with provenance: structural + inference-specific checks passed
+
+**Dell node status (verified 2026-12-20):**
+- **192.168.1.172 (OptiPlex):** ADIN orchestrator running at HTTPS:3399 (production, TLS). No llama-server on :8085
+- **192.168.1.167 (XPS):** Reachable from phone (ping 80ms) but no services responding on any checked port
+- **192.168.1.162:** Mac Mini ("Jeffs-MBP"), macOS, SSH accessible, NOT a Dell compute node
+- Admin API is localhost-only on OptiPlex (correct)
+- Cannot SSH to .167 or .172 from Mac (key auth rejected)
+
+**Note on model quality:** The 350M model correctly answered "Paris" in the second test. Quality varies — the infrastructure handles this through validation checks, not model guarantees.
 
 ### Outstanding Tasks
 
-**Priority 1 — Physical mobile node participation (IN PROGRESS)**
-1. DONE: Full lifecycle verified (enroll → auth → heartbeat → task → submit → pause → reconnect → revoke)
-2. DONE: Actual phone inference (llama-server, 70 tok/s prompt, 41.8 tok/s gen)
+**Priority 1 — Physical mobile node participation (COMPLETE)**
+1. DONE: Full lifecycle (enroll → auth → heartbeat → task → submit → pause → reconnect → revoke)
+2. DONE: Phone inference (70 tok/s, 41.8 tok/s direct; 9.2/25.7 via ADB pipe)
 3. DONE: Provenance, resource usage, auth fail-closed
-4. DONE: Ambassador independence preserved
-5. NEXT: Re-enroll when Dell orchestrator is restored for persistent participation
-6. NEXT: Phone-side worker-service for autonomous polling (not Mac-driven)
+4. DONE: Ambassador independence preserved throughout
+5. DONE: Autonomous phone-worker.py deployed (Python, Termux-compatible)
+6. DONE: Pause control via /tmp/adin-pause file
+7. NEXT: Enroll phone with PRODUCTION orchestrator at 192.168.1.172:3399 (needs admin access on OptiPlex)
+8. NEXT: Start XPS inference worker (needs SSH access to 192.168.1.167)
 
 **Priority 2 — Voice-to-network loop**
 1. Voice instruction → Anomaly objectives → Ambassador → ADIN → Dell → result → UI
