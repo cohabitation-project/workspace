@@ -348,6 +348,99 @@
       return { success: false, error: 'Not running on device' };
     },
 
+    // ── Familiarity & Execution (Room-backed persistence) ──────────
+
+    async rememberEntity(type, spokenName, canonicalName, resolvedId, channel, metadata) {
+      if (_ready && _port) return callNativePort('rememberEntity', {
+        type: type, spokenName: spokenName, canonicalName: canonicalName,
+        resolvedId: resolvedId, channel: channel || '', metadata: metadata || ''
+      });
+      return { error: 'Not native' };
+    },
+
+    async lookupFamiliar(type, spokenName) {
+      if (_ready && _port) return callNativePort('lookupFamiliar', {
+        type: type, spokenName: spokenName
+      });
+      return { found: false };
+    },
+
+    async forgetEntity(type, spokenName) {
+      if (_ready && _port) return callNativePort('forgetEntity', {
+        type: type, spokenName: spokenName
+      });
+      return { forgotten: false };
+    },
+
+    async recordExecution(messageId, objectiveId, action, recipient, body, channel, resolvedId, status) {
+      if (_ready && _port) return callNativePort('recordExecution', {
+        messageId: messageId, objectiveId: objectiveId, action: action,
+        recipient: recipient, body: body, channel: channel || 'sms',
+        resolvedId: resolvedId || '', status: status || 'pending'
+      });
+      return { error: 'Not native' };
+    },
+
+    async updateExecutionStatus(messageId, status, reason) {
+      if (_ready && _port) return callNativePort('updateExecutionStatus', {
+        messageId: messageId, status: status, reason: reason || ''
+      });
+      return { updated: false };
+    },
+
+    async checkDuplicate(recipient, body) {
+      if (_ready && _port) return callNativePort('checkDuplicate', {
+        recipient: recipient, body: body
+      });
+      return { isDuplicate: false };
+    },
+
+    async listFamiliar(type) {
+      if (_ready && _port) return callNativePort('listFamiliar', { type: type });
+      return { entities: [], count: 0 };
+    },
+
+    async updateEntity(type, spokenName, field, value) {
+      if (_ready && _port) return callNativePort('updateEntity', {
+        type: type, spokenName: spokenName, field: field, value: value
+      });
+      return { updated: false };
+    },
+
+    async addRelationship(fromType, fromSpoken, toType, toSpoken, relationType, context) {
+      if (_ready && _port) return callNativePort('addRelationship', {
+        fromType: fromType, fromSpoken: fromSpoken,
+        toType: toType, toSpoken: toSpoken,
+        relationType: relationType, context: context || 'always'
+      });
+      return { added: false };
+    },
+
+    async findRelationship(fromType, fromSpoken, toType, toSpoken, relationType) {
+      if (_ready && _port) return callNativePort('findRelationship', {
+        fromType: fromType, fromSpoken: fromSpoken,
+        toType: toType, toSpoken: toSpoken,
+        relationType: relationType
+      });
+      return { found: false };
+    },
+
+    async forgetRelationship(fromType, fromSpoken, toType, toSpoken, relationType) {
+      if (_ready && _port) return callNativePort('forgetRelationship', {
+        fromType: fromType, fromSpoken: fromSpoken,
+        toType: toType, toSpoken: toSpoken,
+        relationType: relationType
+      });
+      return { forgotten: false };
+    },
+
+    async getExecutionHistory(objectiveId) {
+      if (_ready && _port) return callNativePort('getExecutionHistory', {
+        objectiveId: objectiveId
+      });
+      return { records: [], count: 0 };
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };

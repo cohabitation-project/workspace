@@ -450,17 +450,17 @@
 
         // Contact-aware recipient resolution for SMS
         if (channel === 'sms' && slots.recipient) {
-          // Check remembered associations FIRST
+          // Check remembered associations FIRST (Room-backed)
           var remembered = null;
           try {
-            var saved = localStorage.getItem('sms_assoc_' + slots.recipient.toLowerCase());
-            if (saved) remembered = JSON.parse(saved);
+            remembered = await API.lookupFamiliar('contact', slots.recipient.toLowerCase());
+            if (remembered && !remembered.found) remembered = null;
           } catch (e) {}
 
-          if (remembered && remembered.number) {
+          if (remembered && remembered.resolvedId) {
             // Use remembered contact — no disambiguation needed
-            slots.recipient = remembered.contactName;
-            slots.resolved_number = remembered.number;
+            slots.recipient = remembered.canonicalName;
+            slots.resolved_number = remembered.resolvedId;
             slots._contactStatus = 'resolved';
           } else {
             // Resolve through Android contacts
@@ -663,11 +663,26 @@
       var remBtn = document.createElement('div');
       remBtn.style.cssText = 'color:#50fa7b;font-size:0.8rem;cursor:pointer;padding:4px 8px;';
       remBtn.textContent = 'Remember';
-      remBtn.addEventListener('click', function () {
-        window.AnomalyDirectory.confirmContact(
-          objective.slots.recipient, contact.name, contact.number);
-        remBtn.textContent = '\u2713 Saved';
-        remBtn.style.color = '#888';
+      remBtn.addEventListener('click', async function () {
+        remBtn.textContent = 'Saving...';
+        remBtn.style.pointerEvents = 'none';
+        try {
+          var saveResult = await API.rememberEntity(
+            'contact', objective.slots.recipient.toLowerCase(),
+            contact.name, contact.number, 'sms', '');
+          if (saveResult && (saveResult.created || saveResult.updated)) {
+            remBtn.textContent = '\u2713 Saved';
+            remBtn.style.color = '#888';
+          } else {
+            remBtn.textContent = '\u2717 Failed';
+            remBtn.style.color = '#ff5555';
+            remBtn.style.pointerEvents = 'auto';
+          }
+        } catch (e) {
+          remBtn.textContent = '\u2717 Error';
+          remBtn.style.color = '#ff5555';
+          remBtn.style.pointerEvents = 'auto';
+        }
       });
       rememberDiv.appendChild(remBtn);
       planEl.appendChild(rememberDiv);
@@ -1052,6 +1067,7 @@
           to: obj.slots.recipient,
           text: obj.slots.message,
           relationship: obj.slots.relationship,
+          _objectiveId: obj.id,  // UUID — stable across retries
         };
         // Bind resolved phone number to THIS objective's args
         if (obj.slots.resolved_number) {
@@ -2293,28 +2309,51 @@
 
         // Step 0: Use the resolved phone number if already bound to THIS objective
         if (args.resolved_number) {
+          // Stable message ID: use objective UUID if available, else generate once
+          // This survives retries — same objective, same ID
+          var msgId = args._messageId || (args._objectiveId ?
+            args._objectiveId + '_' + Date.now() :
+            'sms_' + args.resolved_number.replace(/\D/g, '').slice(-4) + '_' + Date.now());
+          args._messageId = msgId; // preserve for retry
+
+          // Check for accidental duplicate (same recipient + body recently sent)
+          var dupCheck = await API.checkDuplicate(args.resolved_number, messageBody);
+          if (dupCheck && dupCheck.isDuplicate && !args._intentionalRetry) {
+            return {
+              success: false,
+              action: 'sms_duplicate_blocked',
+              to: spokenName,
+              messageBody: messageBody,
+              note: 'This message was already sent recently. Say "send again" to resend.',
+              isDuplicate: true
+            };
+          }
+
           // Try direct sending first (if opt-in enabled and SIM ready)
           var directStatus = await API.getDirectSmsStatus();
           if (directStatus && directStatus.available) {
-            // Content-based message ID: recipient + body hash + timestamp
-            // Same recipient + same body in quick succession = duplicate
-            // Different body = new message (allowed)
-            var bodyHash = 0;
-            for (var ci = 0; ci < messageBody.length; ci++) {
-              bodyHash = ((bodyHash << 5) - bodyHash + messageBody.charCodeAt(ci)) | 0;
-            }
-            var msgId = 'sms_' + args.resolved_number.replace(/\D/g, '').slice(-4) +
-              '_' + Math.abs(bodyHash).toString(36) + '_' + Date.now();
+            // Record execution BEFORE sending (pending state)
+            await API.recordExecution(msgId, args._objectiveId || '',
+              'sms', spokenName, messageBody, 'sms', args.resolved_number, 'pending');
 
             var directResult = await API.sendSmsDirect(args.resolved_number, messageBody, msgId);
             if (directResult && directResult.success) {
+              // Update to submitted
+              await API.updateExecutionStatus(msgId, 'submitted', '');
+
               // Brief check for immediate callback (1 second)
               await new Promise(function (r) { setTimeout(r, 1000); });
               var check = await API.getSmsStatus(msgId);
               var finalStatus = (check && check.status) || 'submitted';
 
+              // Update execution record with carrier status
+              await API.updateExecutionStatus(msgId, finalStatus, '');
+
               // Submitted/sent/delivered are all success states
               var isOk = !finalStatus.startsWith('failed');
+              if (!isOk) {
+                await API.updateExecutionStatus(msgId, 'failed', finalStatus);
+              }
               return {
                 success: isOk,
                 action: 'sms_direct',
@@ -2331,13 +2370,20 @@
             // Direct send returned an error
             if (directResult && directResult.fallback) {
               // Carrier issue — fall back to composer
+              await API.updateExecutionStatus(msgId, 'failed', 'carrier_fallback');
             } else {
+              await API.updateExecutionStatus(msgId, 'failed',
+                directResult ? directResult.error : 'Direct send failed');
               return { success: false, error: directResult ? directResult.error : 'Direct send failed' };
             }
           }
           // Fallback: open external SMS composer
+          // Record if not already recorded (e.g. direct SMS was not available)
+          await API.recordExecution(msgId, args._objectiveId || '',
+            'sms', spokenName, messageBody, 'sms', args.resolved_number, 'pending');
           var smsResult = await API.composeSms(args.resolved_number, messageBody);
           if (smsResult && smsResult.success) {
+            await API.updateExecutionStatus(msgId, 'submitted', 'composer_dispatch');
             return {
               success: true,
               action: 'sms_compose',
@@ -2350,24 +2396,24 @@
           return { success: false, error: smsResult ? smsResult.error : 'SMS failed' };
         }
 
-        // Step 1: Check remembered associations (localStorage)
+        // Step 1: Check remembered associations (Room-backed)
         var remembered = null;
         try {
-          var saved = localStorage.getItem('sms_assoc_' + spokenName.toLowerCase());
-          if (saved) remembered = JSON.parse(saved);
+          remembered = await API.lookupFamiliar('contact', spokenName.toLowerCase());
+          if (remembered && !remembered.found) remembered = null;
         } catch (e) {}
 
-        if (remembered && remembered.number) {
-          var smsResult = await API.composeSms(remembered.number, messageBody);
+        if (remembered && remembered.resolvedId) {
+          var smsResult = await API.composeSms(remembered.resolvedId, messageBody);
           if (smsResult && smsResult.success) {
             return {
               success: true,
               action: 'sms_compose_opened',
-              to: remembered.contactName,
+              to: remembered.canonicalName,
               spokenAs: spokenName,
               messageBody: messageBody,
               verified: 'dispatch',
-              note: 'SMS to ' + remembered.contactName + ' (remembered).'
+              note: 'SMS to ' + remembered.canonicalName + ' (remembered).'
             };
           }
         }
@@ -3195,33 +3241,62 @@
     lookupApp: lookupApp,
     getDirectory: function () { return _directory; },
 
-    // Confirm and remember a spoken-name → contact association
-    confirmContact: function (spokenName, contactName, number) {
+    // Confirm and remember a spoken-name → contact association (Room-backed)
+    confirmContact: async function (spokenName, contactName, number) {
       try {
-        localStorage.setItem('sms_assoc_' + spokenName.toLowerCase(),
-          JSON.stringify({ contactName: contactName, number: number, confirmed: Date.now() }));
+        await API.rememberEntity('contact', spokenName.toLowerCase(),
+          contactName, number, 'sms', '');
       } catch (e) {}
     },
 
-    // List all remembered SMS associations
-    listAssociations: function () {
-      var assocs = [];
+    // List all remembered contact associations (Room-backed)
+    listAssociations: async function () {
       try {
-        for (var i = 0; i < localStorage.length; i++) {
-          var key = localStorage.key(i);
-          if (key.startsWith('sms_assoc_')) {
-            var val = JSON.parse(localStorage.getItem(key));
-            val.spokenName = key.replace('sms_assoc_', '');
-            assocs.push(val);
-          }
+        var result = await API.listFamiliar('contact');
+        if (result && result.entities) {
+          return result.entities.map(function (e) {
+            return {
+              spokenName: e.spokenName,
+              contactName: e.canonicalName,
+              number: e.resolvedId,
+              useCount: e.useCount,
+              lastUsedAt: e.lastUsedAt
+            };
+          });
         }
       } catch (e) {}
-      return assocs;
+      return [];
     },
 
-    // Revoke a remembered association
-    revokeAssociation: function (spokenName) {
-      try { localStorage.removeItem('sms_assoc_' + spokenName.toLowerCase()); } catch (e) {}
+    // Correct a remembered association's field
+    correctAssociation: async function (spokenName, field, value) {
+      try {
+        return await API.updateEntity('contact', spokenName.toLowerCase(), field, value);
+      } catch (e) { return { updated: false }; }
+    },
+
+    // Verify a remembered association still resolves correctly
+    verifyAssociation: async function (spokenName) {
+      try {
+        var familiar = await API.lookupFamiliar('contact', spokenName.toLowerCase());
+        if (!familiar || !familiar.found) return { verified: false, reason: 'not found' };
+        // Verify the phone number still resolves through Android contacts
+        var contacts = await API.resolveContact(familiar.canonicalName);
+        if (contacts && contacts.count > 0) {
+          for (var i = 0; i < contacts.matches.length; i++) {
+            if (contacts.matches[i].number === familiar.resolvedId) {
+              return { verified: true, canonicalName: familiar.canonicalName };
+            }
+          }
+          return { verified: false, reason: 'number changed', contacts: contacts.matches };
+        }
+        return { verified: false, reason: 'contact not found in device' };
+      } catch (e) { return { verified: false, reason: 'error' }; }
+    },
+
+    // Revoke a remembered association (Room-backed)
+    revokeAssociation: async function (spokenName) {
+      try { await API.forgetEntity('contact', spokenName.toLowerCase()); } catch (e) {}
     }
   };
 
@@ -3311,6 +3386,8 @@
 
           // Execute via the capability system
           if (op.capability) {
+            // Attach objective identity for execution tracking
+            op.args._objectiveId = session.id + '_obj' + obj.id;
             var capResult = await window.AnomalyCapabilities.execute({
               capability: op.capability,
               args: op.args
@@ -3763,6 +3840,35 @@
         localStorage.setItem('sms_id_migrated', 'v2');
       }
     } catch (e) {}
+
+    // One-time migration: move localStorage sms_assoc_ entries to Room
+    try {
+      var famMigrated = localStorage.getItem('familiarity_migrated');
+      if (!famMigrated && API.rememberEntity) {
+        var migrationCount = 0;
+        for (var mi = 0; mi < localStorage.length; mi++) {
+          var mk = localStorage.key(mi);
+          if (mk && mk.startsWith('sms_assoc_')) {
+            var mv = JSON.parse(localStorage.getItem(mk));
+            var mSpoken = mk.replace('sms_assoc_', '');
+            if (mv && mv.number) {
+              var mResult = await API.rememberEntity(
+                'contact', mSpoken, mv.contactName || mSpoken,
+                mv.number, 'sms', '');
+              if (mResult && (mResult.created || mResult.updated)) {
+                migrationCount++;
+              }
+            }
+          }
+        }
+        localStorage.setItem('familiarity_migrated', 'v1_' + migrationCount);
+        if (migrationCount > 0) {
+          console.log('[migration] Moved ' + migrationCount + ' contact associations to Room');
+        }
+      }
+    } catch (e) {
+      console.error('[migration] familiarity migration failed:', e);
+    }
 
     await loadDirectory();
     await loadApps();

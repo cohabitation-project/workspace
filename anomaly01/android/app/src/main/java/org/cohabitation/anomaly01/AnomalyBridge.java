@@ -51,6 +51,7 @@ public class AnomalyBridge {
     private final AppListProvider appListProvider;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final CredentialManager credentialManager;
+    private final org.cohabitation.anomaly01.data.FamiliarityDatabase familiarityDb;
     private volatile Future<?> currentRequest = null;
 
     /** Marker so JS can detect the native bridge vs. the simulation fallback. */
@@ -65,6 +66,7 @@ public class AnomalyBridge {
         this.deviceMonitor = new DeviceMonitor(this.context);
         this.appListProvider = new AppListProvider(this.context);
         this.credentialManager = new CredentialManager(this.context);
+        this.familiarityDb = org.cohabitation.anomaly01.data.FamiliarityDatabase.getInstance(this.context);
     }
 
     // ── WebMessage Channel Handler ──────────────────────────────────
@@ -230,6 +232,90 @@ public class AnomalyBridge {
                     exitApp();
                     result = "true";
                     break;
+
+                // ── Familiarity & Execution (Room-backed) ──────────────
+                case "rememberEntity":
+                    result = rememberEntity(
+                            args.optString("type", "contact"),
+                            args.optString("spokenName", ""),
+                            args.optString("canonicalName", ""),
+                            args.optString("resolvedId", ""),
+                            args.optString("channel", ""),
+                            args.optString("metadata", ""));
+                    break;
+                case "lookupFamiliar":
+                    result = lookupFamiliar(
+                            args.optString("type", "contact"),
+                            args.optString("spokenName", ""));
+                    break;
+                case "forgetEntity":
+                    result = forgetEntity(
+                            args.optString("type", "contact"),
+                            args.optString("spokenName", ""));
+                    break;
+                case "recordExecution":
+                    result = recordExecution(
+                            args.optString("messageId", ""),
+                            args.optString("objectiveId", ""),
+                            args.optString("action", ""),
+                            args.optString("recipient", ""),
+                            args.optString("body", ""),
+                            args.optString("channel", ""),
+                            args.optString("resolvedId", ""),
+                            args.optString("status", "pending"));
+                    break;
+                case "updateExecutionStatus":
+                    result = updateExecutionStatus(
+                            args.optString("messageId", ""),
+                            args.optString("status", ""),
+                            args.optString("reason", ""));
+                    break;
+                case "checkDuplicate":
+                    result = checkDuplicate(
+                            args.optString("recipient", ""),
+                            args.optString("body", ""));
+                    break;
+                case "listFamiliar":
+                    result = listFamiliar(
+                            args.optString("type", "contact"));
+                    break;
+                case "updateEntity":
+                    result = updateEntity(
+                            args.optString("type", "contact"),
+                            args.optString("spokenName", ""),
+                            args.optString("field", ""),
+                            args.optString("value", ""));
+                    break;
+                case "addRelationship":
+                    result = addRelationship(
+                            args.optString("fromType", "contact"),
+                            args.optString("fromSpoken", ""),
+                            args.optString("toType", "contact"),
+                            args.optString("toSpoken", ""),
+                            args.optString("relationType", ""),
+                            args.optString("context", "always"));
+                    break;
+                case "findRelationship":
+                    result = findRelationship(
+                            args.optString("fromType", "contact"),
+                            args.optString("fromSpoken", ""),
+                            args.optString("toType", "contact"),
+                            args.optString("toSpoken", ""),
+                            args.optString("relationType", ""));
+                    break;
+                case "forgetRelationship":
+                    result = forgetRelationship(
+                            args.optString("fromType", "contact"),
+                            args.optString("fromSpoken", ""),
+                            args.optString("toType", "contact"),
+                            args.optString("toSpoken", ""),
+                            args.optString("relationType", ""));
+                    break;
+                case "getExecutionHistory":
+                    result = getExecutionHistory(
+                            args.optString("objectiveId", ""));
+                    break;
+
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
             }
@@ -847,6 +933,308 @@ public class AnomalyBridge {
             // Query failed
         }
         return results;
+    }
+
+    // ── Familiarity (Room-backed persistent associations) ──────────────
+
+    /**
+     * Remember a familiar entity (contact, app, agent, project).
+     * Replaces localStorage sms_assoc_ entries with durable Room persistence.
+     */
+    @JavascriptInterface
+    public String rememberEntity(String type, String spokenName, String canonicalName,
+                                  String resolvedId, String channel, String metadata) {
+        try {
+            var dao = familiarityDb.familiarEntityDao();
+            var existing = dao.findBySpokenName(type, spokenName);
+            if (existing != null) {
+                existing.canonicalName = canonicalName;
+                existing.resolvedId = resolvedId;
+                existing.channel = channel != null ? channel : existing.channel;
+                existing.metadata = metadata;
+                existing.lastUsedAt = System.currentTimeMillis();
+                existing.useCount++;
+                dao.update(existing);
+                return "{\"updated\":true,\"id\":\"" + existing.id + "\"}";
+            }
+            var entity = new org.cohabitation.anomaly01.data.FamiliarEntity();
+            entity.id = java.util.UUID.randomUUID().toString();
+            entity.type = type;
+            entity.spokenName = spokenName;
+            entity.canonicalName = canonicalName;
+            entity.resolvedId = resolvedId;
+            entity.channel = channel;
+            entity.metadata = metadata;
+            entity.confirmedAt = System.currentTimeMillis();
+            entity.lastUsedAt = System.currentTimeMillis();
+            entity.useCount = 1;
+            dao.insert(entity);
+            return "{\"created\":true,\"id\":\"" + entity.id + "\"}";
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Look up a familiar entity by spoken name and type.
+     * Returns the resolved identity if remembered, null if not.
+     */
+    @JavascriptInterface
+    public String lookupFamiliar(String type, String spokenName) {
+        try {
+            var entity = familiarityDb.familiarEntityDao().findBySpokenName(type, spokenName);
+            if (entity == null) return "{\"found\":false}";
+            JSONObject result = new JSONObject();
+            result.put("found", true);
+            result.put("id", entity.id);
+            result.put("canonicalName", entity.canonicalName);
+            result.put("resolvedId", entity.resolvedId);
+            result.put("channel", entity.channel);
+            result.put("useCount", entity.useCount);
+            result.put("lastUsedAt", entity.lastUsedAt);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"found\":false}";
+        }
+    }
+
+    /**
+     * Forget a familiar entity (user-initiated).
+     * Also cascades to delete any relationships involving this entity.
+     */
+    @JavascriptInterface
+    public String forgetEntity(String type, String spokenName) {
+        try {
+            var entity = familiarityDb.familiarEntityDao().findBySpokenName(type, spokenName);
+            if (entity != null) {
+                familiarityDb.entityRelationshipDao().forgetAll(entity.id);
+                familiarityDb.familiarEntityDao().delete(entity.id);
+                return "{\"forgotten\":true}";
+            }
+            return "{\"forgotten\":false,\"reason\":\"not found\"}";
+        } catch (Exception e) {
+            return "{\"forgotten\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * List all familiar entities of a given type.
+     * Returns an array sorted by most recently used.
+     */
+    @JavascriptInterface
+    public String listFamiliar(String type) {
+        try {
+            var list = familiarityDb.familiarEntityDao().findAllByType(type);
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (var entity : list) {
+                JSONObject obj = new JSONObject();
+                obj.put("id", entity.id);
+                obj.put("spokenName", entity.spokenName);
+                obj.put("canonicalName", entity.canonicalName);
+                obj.put("resolvedId", entity.resolvedId);
+                obj.put("channel", entity.channel);
+                obj.put("useCount", entity.useCount);
+                obj.put("lastUsedAt", entity.lastUsedAt);
+                arr.put(obj);
+            }
+            JSONObject result = new JSONObject();
+            result.put("entities", arr);
+            result.put("count", arr.length());
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"entities\":[],\"count\":0,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Update (correct) a familiar entity — change canonical name, resolved ID, or channel.
+     */
+    @JavascriptInterface
+    public String updateEntity(String type, String spokenName, String field, String value) {
+        try {
+            var dao = familiarityDb.familiarEntityDao();
+            var entity = dao.findBySpokenName(type, spokenName);
+            if (entity == null) return "{\"updated\":false,\"reason\":\"not found\"}";
+            switch (field) {
+                case "canonicalName": entity.canonicalName = value; break;
+                case "resolvedId":    entity.resolvedId = value; break;
+                case "channel":       entity.channel = value; break;
+                case "metadata":      entity.metadata = value; break;
+                default: return "{\"updated\":false,\"reason\":\"unknown field: " + field + "\"}";
+            }
+            entity.lastUsedAt = System.currentTimeMillis();
+            dao.update(entity);
+            return "{\"updated\":true,\"id\":\"" + entity.id + "\"}";
+        } catch (Exception e) {
+            return "{\"updated\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Add or update a relationship between two familiar entities.
+     */
+    @JavascriptInterface
+    public String addRelationship(String fromType, String fromSpoken,
+                                  String toType, String toSpoken,
+                                  String relationType, String context) {
+        try {
+            var dao = familiarityDb.familiarEntityDao();
+            var from = dao.findBySpokenName(fromType, fromSpoken);
+            var to = dao.findBySpokenName(toType, toSpoken);
+            if (from == null) return "{\"added\":false,\"reason\":\"from entity not found\"}";
+            if (to == null) return "{\"added\":false,\"reason\":\"to entity not found\"}";
+
+            var rel = new org.cohabitation.anomaly01.data.EntityRelationship();
+            rel.fromId = from.id;
+            rel.toId = to.id;
+            rel.relationType = relationType;
+            rel.context = context != null ? context : "always";
+            rel.userApproved = true;
+            rel.confirmedAt = System.currentTimeMillis();
+            rel.lastVerifiedAt = System.currentTimeMillis();
+            rel.expiresAt = 0;
+
+            familiarityDb.entityRelationshipDao().insert(rel);
+            return "{\"added\":true,\"from\":\"" + from.canonicalName + "\",\"to\":\"" + to.canonicalName + "\"}";
+        } catch (Exception e) {
+            return "{\"added\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Find a specific relationship between two entities.
+     */
+    @JavascriptInterface
+    public String findRelationship(String fromType, String fromSpoken,
+                                   String toType, String toSpoken,
+                                   String relationType) {
+        try {
+            var eDao = familiarityDb.familiarEntityDao();
+            var from = eDao.findBySpokenName(fromType, fromSpoken);
+            var to = eDao.findBySpokenName(toType, toSpoken);
+            if (from == null || to == null) return "{\"found\":false}";
+
+            var rDao = familiarityDb.entityRelationshipDao();
+            var rel = rDao.findRelationship(from.id, to.id, relationType);
+            if (rel == null) return "{\"found\":false}";
+
+            JSONObject result = new JSONObject();
+            result.put("found", true);
+            result.put("relationType", rel.relationType);
+            result.put("context", rel.context);
+            result.put("userApproved", rel.userApproved);
+            result.put("confirmedAt", rel.confirmedAt);
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"found\":false}";
+        }
+    }
+
+    /**
+     * Remove a relationship between two entities.
+     */
+    @JavascriptInterface
+    public String forgetRelationship(String fromType, String fromSpoken,
+                                     String toType, String toSpoken,
+                                     String relationType) {
+        try {
+            var eDao = familiarityDb.familiarEntityDao();
+            var from = eDao.findBySpokenName(fromType, fromSpoken);
+            var to = eDao.findBySpokenName(toType, toSpoken);
+            if (from == null || to == null) return "{\"forgotten\":false,\"reason\":\"entity not found\"}";
+
+            familiarityDb.entityRelationshipDao().forget(from.id, to.id, relationType);
+            return "{\"forgotten\":true}";
+        } catch (Exception e) {
+            return "{\"forgotten\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Get execution history for an objective (supports retry tracking).
+     */
+    @JavascriptInterface
+    public String getExecutionHistory(String objectiveId) {
+        try {
+            var list = familiarityDb.executionRecordDao().findByObjectiveId(objectiveId);
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (var rec : list) {
+                JSONObject obj = new JSONObject();
+                obj.put("messageId", rec.messageId);
+                obj.put("status", rec.status);
+                obj.put("createdAt", rec.createdAt);
+                obj.put("updatedAt", rec.updatedAt);
+                if (rec.failureReason != null) obj.put("failureReason", rec.failureReason);
+                arr.put(obj);
+            }
+            JSONObject result = new JSONObject();
+            result.put("records", arr);
+            result.put("count", arr.length());
+            return result.toString();
+        } catch (Exception e) {
+            return "{\"records\":[],\"count\":0}";
+        }
+    }
+
+    /**
+     * Record an execution outcome for audit and duplicate prevention.
+     */
+    @JavascriptInterface
+    public String recordExecution(String messageId, String objectiveId, String action,
+                                  String recipient, String body, String channel,
+                                  String resolvedId, String status) {
+        try {
+            var dao = familiarityDb.executionRecordDao();
+            // Check for duplicate
+            var existing = dao.findByMessageId(messageId);
+            if (existing != null) {
+                return "{\"duplicate\":true,\"status\":\"" + existing.status + "\"}";
+            }
+            var record = new org.cohabitation.anomaly01.data.ExecutionRecord();
+            record.messageId = messageId;
+            record.objectiveId = objectiveId;
+            record.action = action;
+            record.recipient = recipient;
+            record.body = body;
+            record.channel = channel;
+            record.resolvedId = resolvedId;
+            record.status = status;
+            record.createdAt = System.currentTimeMillis();
+            record.updatedAt = System.currentTimeMillis();
+            long inserted = dao.insert(record);
+            return "{\"recorded\":true,\"rowId\":" + inserted + "}";
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Update execution status (submitted → sent → delivered → failed).
+     */
+    @JavascriptInterface
+    public String updateExecutionStatus(String messageId, String status, String reason) {
+        try {
+            familiarityDb.executionRecordDao().updateStatus(
+                    messageId, status, reason, System.currentTimeMillis());
+            return "{\"updated\":true}";
+        } catch (Exception e) {
+            return "{\"updated\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    /**
+     * Check if a message was already executed (duplicate prevention).
+     */
+    @JavascriptInterface
+    public String checkDuplicate(String recipient, String body) {
+        try {
+            long since = System.currentTimeMillis() - 300000; // 5 minutes
+            int count = familiarityDb.executionRecordDao()
+                    .countRecentDuplicates(recipient, body, since);
+            return "{\"isDuplicate\":" + (count > 0) + ",\"recentCount\":" + count + "}";
+        } catch (Exception e) {
+            return "{\"isDuplicate\":false}";
+        }
     }
 
     // ── Direct SMS Sending ────────────────────────────────────────────

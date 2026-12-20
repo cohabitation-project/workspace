@@ -1,71 +1,112 @@
 # Anomaly OS Continuity Checkpoint
-## Session: 2026-12-15 — Meridian (Claude Code, Opus 4.6)
+## Session: 2026-12-20 — Meridian (Claude Code, Opus 4.6)
 
 ### Latest Commit
-`c74cad6e` on `anomaly01/sprint1-launcher` — 2-node scheduling with failover, systemd services, 191 tests
+`ab93287b` on `anomaly01/sprint1-launcher` — ADIN principal-bound auth, durable tasks, verified delegation
+Uncommitted: Room familiarity integration, execution persistence, migration, tests (pending commit)
 
 ### PR Status
 cohabitation-project/workspace#479 — draft, DO NOT MERGE
 Security gates unresolved: localhost pairing, Commons token rotation
 
-### Completed Work (this session, 14 commits)
+### Build Environment (VERIFIED 2026-12-20)
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+cd /Users/user/projects/cohabitation-workspace/anomaly01/android
+./precheck.sh && ./gradlew testDebugUnitTest assembleDebug
+```
+- JDK 17: `/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`
+- Android SDK: `~/Library/Android/sdk` (compileSdk 35, minSdk 28)
+- Build verified: 48 JVM tests pass (3 suites), APK builds clean
+- Room 2.6.1, Room testing 2.6.1, JUnit 4.13.2
 
-| Commit | What |
-|--------|------|
-| `e9eeee71` | openUrl: HTTPS-only, exact hostname validation |
-| `cbc35a46` | Canonical routes: Market→/market, Work Hub→/hub |
-| `0c782f52` | Capability system: 11 typed capabilities, 14/14 tests |
-| `88be3093` | Command router: deterministic parsing, 11/11 tests |
-| `48c6c14d` | Artwork: 19 PNG icons + serif wordmark |
-| `706b78fc` | Unified input: search bar + voice → command router |
-| `26360206` | Intent handler + tracing |
-| `b9629099` | Continuous voice session |
-| `b98f9c5d` | ICM workspace for utility model fallback |
-| `a4348979` | Security: Aletheia review fixes (JSONObject.quote, cmd/search separation) |
-| `f8c26952` | Security: remove external command intent, dispatch verification |
-| `82b573c7` | Security: fail-closed execution, TTS coordination |
-| `6e17e10f` | Voice: listen-then-execute with transcript overlay |
-| `52dd6434` | Commons messaging capability, sherpa-onnx research |
-| `7c8bad07` | Fix: microphone crash (SpeechRecognizer on wrong thread) |
+### Completed Work (this session)
 
-### Physical Device Verification (Moto G 5G ZY22K8ZJVJ)
+**Room-backed Familiarity (Track A)**
+- `AnomalyBridge.java`: 12 new bridge handler cases wired to Room DAOs:
+  - `rememberEntity` — create/update FamiliarEntity
+  - `lookupFamiliar` — query by spoken name + type (case-insensitive)
+  - `forgetEntity` — delete with cascade to relationships
+  - `listFamiliar` — all entities of a type, sorted by recency
+  - `updateEntity` — correct individual fields (canonicalName, resolvedId, channel, metadata)
+  - `addRelationship` — directional relationship between two entities
+  - `findRelationship` — query specific relationship
+  - `forgetRelationship` — remove a relationship
+  - `recordExecution` — create ExecutionRecord with duplicate prevention
+  - `updateExecutionStatus` — status transitions with error surfacing
+  - `checkDuplicate` — 5-minute window content-based detection
+  - `getExecutionHistory` — all attempts for an objective
+- `bridge.js`: 12 matching API methods via WebMessage port
+- `app.js`:
+  - Replaced all 5 localStorage `sms_assoc_` sites with Room-backed calls
+  - Remember button awaits Room confirmation, shows error on failure
+  - `AnomalyDirectory` has `listAssociations`, `correctAssociation`, `verifyAssociation`, `revokeAssociation` — all Room-backed
+  - One-time migration: existing localStorage associations → Room (runs once at init)
+  - Execution recording wired into SMS send flow (before/after/status updates)
+  - Duplicate detection before send, with `_intentionalRetry` bypass
+  - Objective UUID (`_objectiveId`) flows from AnomalyState through session controller to capability args
+  - Stable `_messageId` survives retries (same objective, same ID base)
 
-**VERIFIED on device:**
-- Microphone crash fixed — app stable through multiple taps
-- Home screen with approved artwork (Feed, Market, Work Hub, Messages)
-- Serif "Cohabitation" wordmark with four colored squares
-- State/county/city selector removed (was stuck)
-- Ambassador paired but unavailable (Termux not running — correct behavior)
-- Settings page showing: Paired, Keystore credential, RAM 2.2/3.4 GB
-- "open ChatGPT" via intent → ChatGPT launched (mCurrentFocus confirmed)
-- "turn off bluetooth" → "Not a command" toast (no search fallback)
-- "open xyzzyapp, then open camera" → fail-closed, camera NOT opened
-- Full apps page (page 2) with all 16 icons via "go to apps" command
-- Feed → Custom Tab at cohabi.org/feed
-- Market → Custom Tab at cohabi.org/market (public marketplace)
+**Execution Persistence (Track A)**
+- Execution states: pending → submitted → sent → delivered → failed
+- UUID generated once per objective, preserved across retries
+- Failed attempts recorded with reason, retries create new records with same objectiveId
+- Content-based duplicate detection (recipient + body, 5-minute window)
+- Failed messages excluded from duplicate detection
+- Intentional retry flag bypasses duplicate block
 
-**PENDING Geoffrey physical acceptance:**
-- Mic button tap → transcript overlay appears
-- Speak → text accumulates without execution
-- Done → plan shown for review
-- Execute → runs sequentially
-- Ambassador reconnection after Termux starts
-- Continuous voice session behavior
+**Entity Types Supported**
+- `contact` — spoken name → canonical name + phone number, SMS channel
+- `app` — spoken name → canonical name + package name, app channel
+- `agent` — spoken name → canonical name + member ID, cohabitation channel
+- `project` — spoken name → canonical name + project ID
+
+**Relationships**
+- Directional: fromId → toId with relationType (husband, operator, team_member, etc.)
+- Context-scoped (always, sms, cohabitation)
+- User-approved flag, stale detection via expiresAt
+- Cascade delete when entity is forgotten
+- Foreign key integrity enforced
+
+**Tests (48 JVM, 0 failures)**
+- `FamiliarityContractTest.java` (38 tests): entity types, remember/lookup/forget/list/update contracts, relationship CRUD, execution state machine, UUID stability, duplicate detection, privacy constraints, full lifecycle
+- `ExecutionRecordTest.java` (7 tests): UUID uniqueness, lifecycle, failure, relationships, stale detection, content-based IDs
+- `JsonContractTest.java` (3 tests): package validation, storage contract, device stats contract
+
+**Instrumented Tests (require device)**
+- `FamiliarityRoomTest.java` (25 tests): actual Room database — CRUD, case-insensitive lookup, type isolation, correction, cascade delete, relationships, execution recording, status transitions, duplicate detection (time window, content, failed exclusion), retry tracking, search
+- `AnomalyBridgeTest.java` (existing): device stats, app listing, preferences, Ambassador pairing
+
+### What Was NOT Changed
+- Voice capture pipeline (SpeechRecognizer, transcript overlay, listen→understand→execute)
+- Launcher artwork (19 PNG icons + serif wordmark)
+- Dell pairing (Keystore-encrypted, TLS, network_security_config.xml)
+- ADIN infrastructure (orchestrator, worker-service, ambassador-bridge, TLS)
+- Ambassador independence (no model changes, no identity changes)
+- Directory resolution (phonetic aliases, progressive prefix matching)
+- Command router (deterministic parsing, COMMAND_PATTERNS)
+- Security: fail-closed execution, WebMessage origin restriction, input validation
 
 ### Outstanding Tasks
 
-1. **Mic button physical test** — crash is fixed, need Geoffrey to verify
-   the transcript overlay opens and captures full instructions
-2. **Ambassador connectivity** — Termux not running. When Geoffrey starts
-   Termux and runs `bash /sdcard/r.sh`, Ambassador should reconnect.
-   Pairing credential is intact in Keystore.
-3. **Standalone Messenger** — coordinate with Setu on independent messaging
-   app with E2E encryption (Signal Protocol / MLS). NOT CoBox.
-4. **sherpa-onnx integration** — research complete, AAR available via JitPack.
-   Zipformer int8: 70MB model, ~0.5s decode. Deferred until Google Speech
-   accuracy is confirmed as the bottleneck.
-5. **Commons coordination** — token reset, need refreshed credentials to
-   rejoin and coordinate with Aster/Vesper/Setu.
+**Track A — Anomaly OS (next)**
+1. Run instrumented tests on device: `./gradlew connectedDebugAndroidTest`
+2. Physical acceptance: Remember a contact → force stop → reopen → verify resolution
+3. Physical acceptance: Send SMS → verify execution recorded in Room
+4. Wire interpreter to use Room-backed familiarity for entity resolution
+5. Implement "send again" intent parsing (`_intentionalRetry` flag)
+
+**Track B — Multi-agent Orchestration**
+1. Spoken command → multiple objectives → agent handoffs → verified completion
+2. Reuse Work Hub, Conductor, Capability Spine, Continuity Spine
+3. Support dependent objectives, clarification, persistent checkpoints, cancellation
+
+**Track C — ADIN Hardening**
+1. Durable queue recovery (not just ownership metadata)
+2. Reject requests without verified task ownership
+3. Test simultaneous retries, interrupted execution
+4. Automatic local-model fallback
 
 ### Security Blockers (unresolved, prevent merge)
 - Localhost pairing: unauthenticated credential issuance
@@ -73,100 +114,47 @@ Security gates unresolved: localhost pairing, Commons token rotation
 - Work Hub server-side entitlement verification
 
 ### Key Architecture Decisions
-- Command/Search separation: mode parameter distinguishes intent
-- Fail-closed multi-step: parse/resolve/execution failure skips remaining steps
-- External command intent removed from exported HOME activity
-- Native dispatch tagged `verified:"dispatch"` — not foreground proof
-- Voice phases: listen → understand → execute (no premature execution)
-- Ambassador independent: no model changes, no identity changes
-- ICM workspace for future utility model (workspace/CONTEXT.md)
+- Room persistence for familiarity (not localStorage) — survives app reinstall
+- Entity types: contact, app, agent, project — extensible without schema migration
+- Relationships are directional with cascade delete
+- Execution recording happens BEFORE send (pending), updates on carrier feedback
+- Duplicate detection excludes failed messages (allows retry)
+- UUID per objective is stable — messageId uses objective UUID + timestamp
+- One-time localStorage → Room migration preserves approved associations
+- Error surfaces: database errors shown to user, not silently swallowed
 
-### Research Completed
-- **sherpa-onnx**: Zipformer int8, 70MB, ~0.5s decode, Maven via JitPack
-- **whisper.cpp**: 75MB, 2-5s decode, NDK build, batch only
-- **ICM**: Reusable stage contracts, not a new framework
-- **Cohabi Platform Contract**: Messenger API at /api/messages, cookie or bearer
-
-### Ambassador Status (verified 2026-12-15 18:09)
-- **Model:** LFM2.5-350M-Instruct Q4_K_M at /data/data/com.termux/files/home/models/
-- **Bridge:** http://127.0.0.1:8081 — healthy, pairing available
-- **llama-server:** http://127.0.0.1:8080 — healthy
-- **Performance:** Prompt 56.8 tok/s, Generation 38.7 tok/s
+### Ambassador Status (verified 2026-12-15 18:09, unchanged)
+- **Model:** LFM2.5-350M-Instruct Q4_K_M
+- **Bridge:** http://127.0.0.1:8081
+- **Performance:** 56.8 tok/s prompt, 38.7 tok/s generation
 - **Pairing:** Intact in Android Keystore
-- **Launcher:** Shows "Ambassador — ready" with green dots
+- **Independence:** No changes to model, identity, or configuration
 
-### Termux Background Persistence (EXPERIMENTAL — applied 2026-12-15)
-
-**Status:** Experimental. These are global Android process-limit changes,
-not production requirements. They should be reversed if causing issues.
-
-**Applied settings:**
-```bash
-# Disable phantom process killer (lets Termux children survive background)
-adb -s ZY22K8ZJVJ shell "settings put global settings_enable_monitor_phantom_procs false"
-
-# Raise phantom process limit
-adb -s ZY22K8ZJVJ shell "device_config put activity_manager max_phantom_processes 2147483647"
-
-# Whitelist Termux from doze idle killing
-adb -s ZY22K8ZJVJ shell "cmd deviceidle whitelist +com.termux"
-```
-
-**Reversal commands (restore Android defaults):**
-```bash
-# Re-enable phantom process killer
-adb -s ZY22K8ZJVJ shell "settings put global settings_enable_monitor_phantom_procs true"
-
-# Restore default phantom process limit (32)
-adb -s ZY22K8ZJVJ shell "device_config put activity_manager max_phantom_processes 32"
-
-# Remove Termux from doze whitelist
-adb -s ZY22K8ZJVJ shell "cmd deviceidle whitelist -com.termux"
-```
-
-**No permanent wake locks or boot automation implemented.**
-Termux:Boot, wake-lock, and auto-start are research only.
-
-### Verified Ambassador Milestone (2026-12-15 18:09)
-- Inference: "What is the capital of France?" → "A. Paris" (correct)
-- Prompt throughput: 56.8 tokens/second
-- Generation throughput: 38.7 tokens/second
-- Prompt latency: 8 tokens in 141ms
-- Generation latency: 20 tokens in 491ms
-- Model: LFM2.5-350M-Instruct Q4_K_M (unchanged)
-- Ambassador identity, memory and configuration: untouched
-
-### Research: Native Intelligence Service (not implemented)
-
-**Goal:** Remove dependency on manually starting Termux by running
-the inference server as a native Android service within Anomaly OS.
-
-**Approaches to investigate:**
-1. **Android ForegroundService + llama.cpp JNI** — run llama-server
-   natively via JNI from a bound service. The launcher connects via
-   localhost or direct JNI calls. No Termux needed.
-   - Requires: NDK build of llama.cpp for arm64-v8a
-   - Model: same GGUF file, loaded from app-private storage
-   - Lifecycle: service starts with the launcher, survives background
-   - Battery: service notification visible, user-controllable
-
-2. **ONNX Runtime Mobile** — use the same ONNX models as sherpa-onnx
-   for both ASR and text generation. Single runtime, no Termux.
-
-3. **MediaPipe LLM Inference API** — Google's on-device LLM framework.
-   Supports Gemma, custom GGUF. Runs as an Android library.
-
-**Constraints:**
-- Must preserve Ambassador's identity and independent research
-- Must not require root or Termux
-- Model must fit in available RAM alongside WebView (~1.2 GB free)
-- Must be reversible — user can switch back to Termux bridge
-
-**Decision:** Research only. The working Termux bridge is the current
-production path. A native service is a future milestone that requires
-NDK expertise and careful testing.
+### ADIN Status (verified 2026-12-17)
+- Orchestrator at XPS (192.168.1.167:3399) with TLS
+- Worker on XPS: Qwen3-0.6B Q4_K_M, llama-cpp-python, systemd user service
+- Worker on OptiPlex (192.168.1.162): llama-server HTTP API, systemd user service
+- Ambassador bridge: 127.0.0.1:8082 → orchestrator → worker → validated result
+- Principal-bound auth, client registry, durable task ownership
 
 ### Devices and Access
 - Moto G 5G: ZY22K8ZJVJ, Android 15, SDK 35
-- Build: JAVA_HOME=/opt/homebrew/opt/openjdk@17/..., ANDROID_HOME=$HOME/Library/Android/sdk
-- SDK licenses at ~/Library/Android/sdk/licenses/
+- Dell XPS: 192.168.1.167, ssh jeff@, Tailscale broken
+- Dell OptiPlex: 192.168.1.162, ssh jeff@, llama-server on :8085
+- Build Mac: JDK 17, Android SDK 35, emulator available
+
+### Termux Background Persistence (EXPERIMENTAL — applied 2026-12-15)
+
+**Applied settings:**
+```bash
+adb -s ZY22K8ZJVJ shell "settings put global settings_enable_monitor_phantom_procs false"
+adb -s ZY22K8ZJVJ shell "device_config put activity_manager max_phantom_processes 2147483647"
+adb -s ZY22K8ZJVJ shell "cmd deviceidle whitelist +com.termux"
+```
+
+**Reversal commands:**
+```bash
+adb -s ZY22K8ZJVJ shell "settings put global settings_enable_monitor_phantom_procs true"
+adb -s ZY22K8ZJVJ shell "device_config put activity_manager max_phantom_processes 32"
+adb -s ZY22K8ZJVJ shell "cmd deviceidle whitelist -com.termux"
+```
