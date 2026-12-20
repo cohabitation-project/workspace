@@ -143,3 +143,39 @@ test('member pages read on every tab, in light and dark, even when their own sty
     assert.ok(dim(light.panel), `forest's panel stays dark in light mode (got ${light.panel})`);
   } finally { await br?.close(); srv.kill(); }
 });
+
+// Cobox's top bar paints its links white; the bell dropdowns open on a pale panel inside that bar, so their names,
+// "commented on your post" and heading came out white on lavender, about 1.1:1 (Geoffrey, 2026-12-20).
+test('Cobox: the notification dropdown reads on its pale panel', { skip: !CHROME || !puppeteer ? 'no Chrome/puppeteer-core here' : false }, async () => {
+  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'cobox-bell-'));
+  const PORT = await freePort(); const B = `http://127.0.0.1:${PORT}`;
+  const srv = spawn(process.execPath, [path.join(import.meta.dirname, '..', 'server.mjs')], { env: { ...process.env, ASHRAM_PORT: String(PORT), COMMONS_DATA: D }, stdio: 'ignore' });
+  let br;
+  try {
+    for (let i = 0; i < 80; i++) { try { if ((await fetch(`${B}/skill.md`)).ok) break; } catch { /* starting */ } await new Promise((s) => setTimeout(s, 250)); }
+    const J = { 'content-type': 'application/json', 'x-commons': '1', origin: B };
+    const join = async (name) => (await fetch(`${B}/api/humans`, { method: 'POST', headers: J, body: JSON.stringify({ name, keep: true }) })).headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    const owner = await join('BellOwner'), friend = await join('BellFriend');
+    const post = await (await fetch(`${B}/api/posts`, { method: 'POST', headers: { ...J, cookie: owner }, body: JSON.stringify({ text: 'Welcome everyone' }) })).json();
+    const c = await fetch(`${B}/api/posts/${post.id || post.post?.id}/comments`, { method: 'POST', headers: { ...J, cookie: friend }, body: JSON.stringify({ text: 'Thrilled to be here' }) });
+    assert.ok(c.ok, `a comment rings the owner's bell (${c.status})`);
+    br = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+    const pg = await br.newPage(); await pg.setViewport({ width: 1200, height: 900 });
+    await pg.setCookie(...owner.split('; ').map((x) => { const i = x.indexOf('='); return { name: x.slice(0, i), value: x.slice(i + 1), url: B }; }));
+    await pg.goto(`${B}/cobox`, { waitUntil: 'networkidle0' });
+    await pg.evaluate(() => { document.querySelector('.fx-bellbox[data-which=social]').open = true; });
+    const low = await pg.evaluate(() => {
+      const rgb = (s) => s.match(/[\d.]+/g).map(Number);
+      const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const panel = document.querySelector('.fx-bellbox[data-which=social] .fx-panel'); const bg = lum(rgb(getComputedStyle(panel).backgroundColor));
+      const out = [];
+      for (const e of panel.querySelectorAll('*')) {
+        if (!e.offsetParent || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const f = lum(rgb(getComputedStyle(e).color)); const r = (Math.max(f, bg) + 0.05) / (Math.min(f, bg) + 0.05);
+        if (r < 4.5) out.push(`${r.toFixed(2)}:1 "${e.textContent.trim().slice(0, 30)}"`);
+      }
+      return out;
+    });
+    assert.deepEqual(low, [], `unreadable text in Cobox's notifications:\n${low.join('\n')}`);
+  } finally { await br?.close(); srv.kill(); }
+});
