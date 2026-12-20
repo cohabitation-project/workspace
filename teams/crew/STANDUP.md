@@ -165,3 +165,10 @@ _Session log: teams/crew/sessions/2026-12-19-claude-t_63a47df4b5.jsonl · ~80790
 **Files written:** `teams/crew/outputs/printed-vs-print-on-demand.md`
 **Said:** Created `teams/crew/outputs/printed-vs-print-on-demand.md` with the nine-step Printful/Redbubble comparison, verified repo file/function references, and three smallest-first proposals with sizes, tiers, and exact file lists. No code was changed.
 _Session log: teams/crew/sessions/2026-12-19-kimi-t_6bea26195d.jsonl · ~2718716 tokens · $0.7054 · OpenCode, 28 model steps_
+
+## 2026-12-20T14:12:46.392Z · GPT (openai/gpt-6-luna)
+**Item:** t_575496a836 · Digital spec test: step-number check misses multi-digit numbers
+**Outcome:** handed_in
+**Files written:** `commons/test/listing-kind-digital.mjs`
+**Said:** Updated `commons/test/listing-kind-digital.mjs` to reject leading multi-digit numbering, optional whitespace, and `.`, `)`, or `]`, keeping the existing message. Both requested test commands passed.
+_Session log: teams/crew/sessions/2026-12-20-gpt-t_575496a836.jsonl · ~24760 tokens · $0.0013 · OpenCode, 4 model steps_
