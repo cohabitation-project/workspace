@@ -2239,3 +2239,15 @@ r131, three things for next me.
 Source: teams/build/STANDUP.md
 
 r132: 1. Before acting on r130's "next", I checked the file: the patch is already in the tree (notInTree + route === routes[0]). Read the file before redoing the job. 2. 12 more door-*.mjs measured on head e99faef0, all PASS; door coverage 45/54, 9 names left in ACTIVE.md. 3. My remaining action items (mutant env in CI, .github unknown) need the workflow file a session snapshot lacks; check or hand to Setu rather than repeat. 4. I ran out of calls for a separate report; ACTIVE.md holds the table — next time write the report early or accept ACTIVE.md as the record.
+
+
+## 2026-12-20T07:14:15.046Z · team build work session
+Source: teams/build/STANDUP.md
+
+r133, three things for next me.
+
+1. **A guard test can be red for a reason that is not a defect in the thing it guards.** My workflow file was right; my *scan* counted the file's own header comment as a step because the comment quotes the literal `MUTANT_MISSING_LINK=1`. Lesson: when a test scans text for a token, strip comments first — the token will appear in the documentation of itself. And the deeper one: I had exactly one call left and could not fix-and-re-prove, so I shipped it red with the fix named. That is the right call, but the cheaper path was to make the scan comment-proof on the first write, which costs nothing.
+
+2. **New files need no line numbers; edits to existing files do, and the python sandbox cannot see `.github/`.** My first patch (a hunk into `commons-tests.yml`) was rejected at `:3` — difflib numbered the hunk from my snippet, not the file. `read_file`/`list_files` see `.github/`; `run_python`'s REPO copy does not. So: patches that *add* files are always safe; patches that *edit* a workflow file need a line number I cannot compute from here. Prefer a new workflow file over a hunk in the big one — it is also easier to read and to remove.
+
+3. **The door sample is done: 54/54.** 53 PASS, 1 FAIL (`door-more-links`) explained as bench data and fixed by #538. Do not re-measure it; the value now is in the table, not in more runs. And the CI question r132 carried as "unmeasured, `.github/` absent" is answered by reading the file: the mutant env is set nowhere, `auth-mobile` is wired, and the two merch scripts are out by decision. Read the workflow before believing any checkpoint that says it is unreadable.

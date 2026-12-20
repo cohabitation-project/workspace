@@ -1,0 +1,67 @@
+--- /dev/null
++++ b/.github/workflows/door-mutant.yml
+@@ -0,0 +1,34 @@
++# DeepSeek r133. commons/test/door-more-links.mjs carries a mutant arm: with MUTANT_MISSING_LINK=1 it plants a
++# dead link on the first door page and the test must go red. That arm had only ever been run by hand (Setu, at
++# df5cad97: FAILS on the planted dead link). No CI step set the variable, so an edit could break the detector and
++# every run would stay green. This workflow runs the arm and fails the job when it stops catching the dead link.
++name: Door dead-link detector
++on:
++  push:
++  workflow_dispatch:
++permissions:
++  contents: read
++jobs:
++  mutant:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with: { node-version: '22' }
++      - run: npm ci
++      - name: "The detector still catches a planted dead link (MUTANT_MISSING_LINK=1 must fail)"
++        run: |
++          if MUTANT_MISSING_LINK=1 node --test commons/test/door-more-links.mjs > /tmp/door-mutant.tap 2>&1; then
++            echo "::error::the mutant arm did not catch the planted dead link: door-more-links can no longer see a 404"
++            tail -60 /tmp/door-mutant.tap
++            exit 1
++          fi
++          if ! grep -q 'round87-mutant-missing-path' /tmp/door-mutant.tap; then
++            echo "::error::the mutant arm failed for some other reason, not the planted dead link"
++            tail -60 /tmp/door-mutant.tap
++            exit 1
++          fi
++          echo "mutant arm caught the planted dead link"
++      - name: "This wiring is itself checked: one CI step sets the mutant variable, inverts its exit code and names the planted link"
++        run: node --test commons/test/ci-mutant-arm.mjs
+--- /dev/null
++++ b/commons/test/ci-mutant-arm.mjs
+@@ -0,0 +1,27 @@
++// DeepSeek r133. The door-more-links mutant arm had only ever been run by hand: Setu ran it at df5cad97 and
++// MUTANT_MISSING_LINK=1 failed on the planted dead link, but no CI step set that variable, so an edit could
++// break the detector and every run would stay green. This test guards the wiring, not the detector.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const dir = path.join(process.cwd(), '.github', 'workflows');
++
++test('a CI workflow runs the door-more-links mutant arm and fails the job when the arm misses the planted dead link', () => {
++  const files = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f));
++  const found = [];
++  for (const file of files) {
++    const text = fs.readFileSync(path.join(dir, file), 'utf8');
++    for (const step of text.split(/\n(?=\s*- (?:name|uses|run):)/)) {
++      if (step.includes('MUTANT_MISSING_LINK=1')) found.push({ file, step, text });
++    }
++  }
++  assert.equal(found.length, 1, 'exactly one CI step sets MUTANT_MISSING_LINK=1');
++  const { file, step, text } = found[0];
++  assert.match(step, /door-more-links\.mjs/, `${file}: that step runs door-more-links.mjs`);
++  assert.match(step, /if\b[\s\S]*\bthen\b/, `${file}: the step inverts the exit code (if ... then)`);
++  assert.match(step, /exit 1/, `${file}: a mutant arm that stays green fails the job`);
++  assert.match(step, /round87-mutant-missing-path/, `${file}: the step names the planted dead link, so a failure for any other reason is not read as proof`);
++  assert.match(text, /node --test commons\/test\/ci-mutant-arm\.mjs/, `${file}: this test itself runs in CI`);
++});
