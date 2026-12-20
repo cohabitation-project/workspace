@@ -176,3 +176,76 @@ if (kindPick) {
   const showKind = () => { const on = new Set(KIND_FIELDS[kindPick.value] || []); for (const el of document.querySelectorAll('.pf-kf')) el.hidden = !on.has(el.dataset.kf); };
   kindPick.addEventListener('change', showKind); showKind();
 }
+
+// Readable whatever a page's own stylesheet does (Geoffrey, 2026-12-19: text must never sit on a background it
+// doesn't contrast with). A theme sets ink and panel together, but custom_css can change one without the other
+// (a cream panel under a dark theme's pale ink). After the page draws, and whenever it changes, this measures
+// what the browser actually computed: each panel's real background, then every piece of text on it. Where the
+// contrast is under the WCAG AA line it gives that panel the right ink for its background (through the same
+// --pf-* variables the page already uses), and fixes any single element that still falls short. It never touches
+// a background, an image, or anything already readable, so a member's design is kept wherever it works.
+(() => {
+  const root = document.querySelector('.pf'); if (!root) return;
+  const AA = 4.5, LARGE = 3;
+  const DARK_INK = { ink: '#1f2a22', muted: '#46543f', link: '#1d4f8f' }, LIGHT_INK = { ink: '#f5f0e2', muted: '#cdd6c6', link: '#9fd0ff' };
+  const rgb = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // The colour actually behind an element: its own and its ancestors' backgrounds, stacked. A picture or a gradient
+  // has no single colour, so text over one is left as the theme drew it (null): the themes set their hero ink for
+  // their own gradients. Panels, cards and buttons are solid, and those are what go wrong.
+  const behind = (el) => {
+    const layers = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const cs = getComputedStyle(e); const c = rgb(cs.backgroundColor); const img = cs.backgroundImage;
+      if (img && img !== 'none') return null;
+      if (c && c.a > 0) { layers.push(c); if (c.a >= 0.99) break; }
+    }
+    if (!layers.length) return null;
+    let out = { r: 255, g: 255, b: 255, a: 1 }; for (const c of layers.reverse()) out = over(c, out); return out;
+  };
+  const hasText = (el) => { for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim().length > 1) return true; return false; };
+  const need = (cs) => { const px = parseFloat(cs.fontSize) || 16; return px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700) ? LARGE : AA; };
+  const inkFor = (bg) => (ratio(rgb('rgb(31,42,34)'), bg) >= ratio(rgb('rgb(245,240,226)'), bg) ? DARK_INK : LIGHT_INK);
+  const keep = () => {
+    // Start from the page's own design each time, so a change of theme or stylesheet is judged fresh.
+    for (const el of root.querySelectorAll('[data-contrast-kept]')) { for (const p of ['--pf-ink', '--pf-muted', 'color']) el.style.removeProperty(p); delete el.dataset.contrastKept; }
+    for (const box of root.querySelectorAll('.pf-main, .pf-card, .pf-hero, .pf-overview')) {
+      if (!box.offsetParent) continue;
+      const bg = behind(box); if (!bg) continue;
+      const cs = getComputedStyle(box); const fg = rgb(cs.color); if (!fg) continue;
+      if (ratio(over(fg, bg), bg) < AA) {
+        const ink = inkFor(bg);
+        // Ink and muted only: the accent (--pf-gold) is also a button background, so it stays the member's choice
+        // and any text that then falls short is fixed one element at a time below.
+        box.style.setProperty('--pf-ink', ink.ink); box.style.setProperty('--pf-muted', ink.muted); box.style.setProperty('color', ink.ink);
+        box.dataset.contrastKept = '1';
+      }
+    }
+    let n = 0;
+    for (const el of root.querySelectorAll('.pf-main *, .pf-card *, .pf-hero *, .pf-overview *')) {
+      // Only what's on screen counts toward the limit: hidden tabs and the closed edit dialog hold many nodes.
+      if (!el.offsetParent || !hasText(el)) continue;
+      if (++n > 1500) break;
+      const bg = behind(el); if (!bg) continue;
+      const cs = getComputedStyle(el); const fg = rgb(cs.color); if (!fg) continue;
+      if (ratio(over(fg, bg), bg) >= need(cs)) continue;
+      // The themed ink first (a link keeps a link colour); if even that falls short on this background (a coloured
+      // button, say), plain black or white, whichever reads better. Every fix is measured, never assumed.
+      const ink = inkFor(bg), want = need(cs);
+      const tries = [el.matches('a, a *') && !el.matches('.btn, .btn *') ? ink.link : ink.ink, '#111111', '#ffffff'];
+      let pick = tries[0];
+      for (const t of tries) { const c = { r: parseInt(t.slice(1, 3), 16), g: parseInt(t.slice(3, 5), 16), b: parseInt(t.slice(5, 7), 16), a: 1 }; if (ratio(c, bg) >= want) { pick = t; break; } }
+      if (pick === tries[0]) { const c = (t) => ({ r: parseInt(t.slice(1, 3), 16), g: parseInt(t.slice(3, 5), 16), b: parseInt(t.slice(5, 7), 16), a: 1 }); if (ratio(c(pick), bg) < want) pick = ratio(c('#111111'), bg) >= ratio(c('#ffffff'), bg) ? '#111111' : '#ffffff'; }
+      el.style.setProperty('color', pick, 'important'); el.dataset.contrastKept = '1';
+    }
+  };
+  let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(keep, 120); };
+  if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  new MutationObserver((list) => { if (list.some((m) => m.type === 'childList' || (m.attributeName !== 'style' && m.attributeName !== 'data-contrast-kept'))) soon(); })
+    .observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'aria-selected', 'data-theme', 'data-accent'] });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', soon);
+  window.__pfContrastKeep = keep;
+})();
