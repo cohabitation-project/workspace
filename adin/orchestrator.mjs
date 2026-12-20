@@ -555,9 +555,26 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   // Synchronous infer: submit + poll until complete (max 30s)
   workerApp.post('/adin/client/infer/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
-    const { prompt, max_tokens, temperature } = req.body || {};
+    const { prompt, max_tokens, temperature, request_id } = req.body || {};
     if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
     if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long' });
+
+    // Idempotency: if client provides a request_id, check for existing task
+    if (request_id) {
+      for (const [taskId, ownership] of clientTasks) {
+        if (ownership.requestId === request_id && ownership.clientId === req.clientId) {
+          const existing = queue.getTask(taskId) || queue.recentHistory(50).find(t => t.id === taskId);
+          if (existing && existing.status === 'completed') {
+            const output = existing.result?.output;
+            return res.json({
+              task_id: taskId, status: 'completed', deduplicated: true,
+              output: output?.structured?.text || null,
+              metrics: output?.metrics || null,
+            });
+          }
+        }
+      }
+    }
 
     const taskDef = {
       type: 'inference.completion',
@@ -573,6 +590,11 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
     const result = queue.submit(taskDef);
     if (result.error) return res.status(500).json({ error: result.error });
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(), clientId: req.clientId,
+      requestId: request_id || null,
+    });
 
     const nodes = registry.eligibleNodes('inference.completion');
     const decision = selectNode(nodes, result.task);
