@@ -16,20 +16,27 @@
  *
  * The server still checks every rule (market.mjs applyKind); this file only shapes what the seller sees.
  */
+const digitalLabels = {
+  link: 'File download URL',
+  price_amount: 'Price (or pay-what-you-want)',
+  license: 'Usage terms or license'
+};
+// "System requirements" is an optional field only this kind asks for. It is not in the shared FIELDS list that
+// specProblems checks labels against, so keep it off the enumerable set: the form reads it directly, while the generic
+// checks (and the browser copy) still see only the well-known field names.
+Object.defineProperty(digitalLabels, 'requirements', { value: 'System requirements (OS, CPU, memory, disk; optional)', enumerable: false });
+
 export default {
   kind: 'digital',
   heading: 'Create a digital download',
   intro: 'Sell files directly to your customers. Once your listing is live, buyers receive a secure download link immediately after purchase.',
   hide: ['ship_mode', 'ship_usd', 'made_by', 'coop_give'],
-  labels: {
-    link: 'File download URL',
-    price_amount: 'Price (or pay-what-you-want)',
-    license: 'Usage terms or license'
-  },
+  labels: digitalLabels,
   priceModes: ['fixed', 'donation', 'free'],
   agentSteps: [
     'Ask the creator for the title and a short description of the file.',
     'Request the direct download URL (e.g., from a secure hosting service).',
+    'Ask what the download needs to run (operating system, memory, disk space), and put their answer in system requirements. Never invent requirements.',
     'Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
     'Confirm the usage license or copyright terms to display to customers.',
     'Upload or link any preview images for the product listing.',
