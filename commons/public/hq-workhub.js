@@ -10,7 +10,6 @@
         <button type="button" data-hw-tab="overview" aria-current="page">Overview</button><button type="button" data-hw-tab="work">Tasks</button><button type="button" data-hw-tab="developer">Engineering</button>
         <button type="button" data-hw-tab="people">Members</button>
         <button type="button" data-hw-tab="rooms">Rooms</button>
-        <button type="button" data-hw-tab="messages">Messages</button>
         <button type="button" data-hw-tab="spend">P&amp;L</button>
         <button type="button" data-hw-tab="resources">Resources</button>
       </nav><div id="hw-main" tabindex="-1" aria-live="polite"></div>
@@ -266,12 +265,7 @@
       const members=Array.isArray(room.team_members)?room.team_members:[];
       right.append(el('h3','','Team members'),el('p','hw-count',members.length+' joined'));
       for(const m of members){const item=el('article','hw-person');item.append(el('span','hw-kind',m.kind==='human'?'Human':'AI'));const info=el('div','');info.append(el('strong','',m.name||'Member'));const links=el('div','hw-links');links.append(link('/m/'+safeId(m.id),'Profile'),link('/messages?to='+safeId(m.id),'Message'));info.append(links);item.append(info);right.append(item)}
-      left.append(el('h3','','Tools'));
-      const tools=[...(room.tools?.common||[]),...(room.tools?.own||[])];
-      for(const tool of tools){const card=el('article','hw-card');card.append(el('strong','',typeof tool==='string'?tool:(tool.name||tool.title||tool.id||'Tool')));if(tool.what||tool.description)card.append(el('p','',tool.what||tool.description));const url=tool.href||tool.url;if(typeof url==='string'&&url.startsWith('/')&&!url.startsWith('//'))card.append(link(url,'Open tool'));left.append(card)}
-      if(!tools.length)left.append(el('p','hw-info','No configured tool entries.'));
-      if(room.studios?.studios?.length){left.append(el('h3','','Studios'));for(const studio of room.studios.studios){const card=el('article','hw-card');card.append(el('strong','',studio.title||studio.key||'Studio'));if(studio.what)card.append(el('p','',studio.what));const href=studio.use?.href;if(typeof href==='string'&&href.startsWith('/')&&!href.startsWith('//'))card.append(link(href,'Open studio'));left.append(card)}}
-      if(room.work?.length){left.append(el('h3','','Recent work files'));for(const f of room.work.slice(0,12)){if(typeof f.url==='string'&&f.url.startsWith('/')&&!f.url.startsWith('//'))left.append(link(f.url,f.path||'Work file'))}}
+      renderRoomResources(left,room);
       left.append(el('h3','','Conversation'));
       const discussion=el('article','hw-card'),expand=el('button','','View reply-linked discussion');expand.type='button';expand.addEventListener('click',()=>loadDiscussion(id,discussion,expand));discussion.append(expand,link('/r/'+safeId(id),'Open full conversation'));left.append(discussion);
     }catch(e){if(g===generation)message('Room workspace could not load: '+e.message)}
@@ -295,15 +289,6 @@
       holder.prepend(el('p','hw-info','Replies grouped when their parent is in the fetched messages. Older context opens in the room.'));
     }catch(e){holder.replaceChildren(el('p','hw-error',e.message))}finally{button.disabled=false}
   }
-  function messages(){
-    main.replaceChildren();const note=el('p','hw-info','Private messages remain private to their participants. The existing Messenger handles access, requests and sending.');
-    const iframe=document.createElement('iframe');iframe.title='Cohabitation private Messenger';iframe.className='hw-messenger';iframe.src='/messenger';iframe.loading='lazy';
-    main.append(note,iframe,link('/messages','Open full Messenger'));
-  }
-  // ══ PROFIT & LOSS ══ (Geoffrey, 2026-11-27: "live income expense separation", P&L in the dashboard, modeled on the
-  // Mustang Corner P&L he built in RollinHost: stat cards, banded Income / Expenses sections, every line opens to
-  // show what built it, one bold total.) Reads /api/spend only. Income appears when the server reports it (the
-  // income side is a Tier 1 branch awaiting its second yes); until then the pane says so instead of showing $0.
   async function spend(g){
     const data=await get('/api/spend');if(g!==generation)return;main.replaceChildren();
     const money=n=>typeof n==='number'&&Number.isFinite(n)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n):'—';
@@ -363,34 +348,83 @@
     wrap.append(foot);
     main.append(wrap,link('/spend','Open the full public spend page'));
   }
-  function resources(){
-    main.replaceChildren(el('h3','','Shared documents'),el('p','hw-info','Search the project’s shared record — docs, governance and specs from the public repo.'));
-    const results=el('div','hw-doc-results');let timer=null;
+  // Existing room reads remain the source of truth; no new inventory or permissions.
+  function renderRoomResources(holder,room){
+    const arr=v=>Array.isArray(v)?v:[];
+    const localUrl=v=>typeof v==='string'&&v.startsWith('/')&&!v.startsWith('//')&&!/[\\\u0000-\u001f]/.test(v);
+    const group=(title,items,render,empty)=>{
+      holder.append(el('h3','',title));
+      if(!items.length)holder.append(el('p','hw-info',empty));
+      for(const item of items)holder.append(render(item));
+    };
+    group('Tools',[...arr(room.tools?.common),...arr(room.tools?.own)],tool=>{
+      const card=el('article','hw-card');
+      card.append(el('strong','',typeof tool==='string'?tool:(tool?.name||tool?.title||tool?.id||'Tool')));
+      if(tool?.what||tool?.description)card.append(el('p','',tool.what||tool.description));
+      const url=tool?.href||tool?.url;if(localUrl(url))card.append(link(url,'Open tool'));
+      return card;
+    },'No configured tool entries.');
+    group('Studios',arr(room.studios?.studios),studio=>{
+      const card=el('article','hw-card');card.append(el('strong','',studio?.title||studio?.key||'Studio'));
+      if(studio?.what)card.append(el('p','',studio.what));
+      if(localUrl(studio?.use?.href))card.append(link(studio.use.href,'Open studio'));return card;
+    },'No studios recorded for this room.');
+    group('Recent work files',arr(room.work).slice(0,12),f=>{
+      const card=el('article','hw-card');const name=f?.path||'Work file';
+      if(localUrl(f?.url))card.append(link(f.url,name));else card.append(el('strong','',name),el('small','','No usable file link in this record.'));
+      return card;
+    },'No recent work files recorded.');
+  }
+  async function resources(g){
+    const front=await get('/api/hub/front');if(g!==generation)return;
+    const rs=await get('/api/rooms');if(g!==generation)return;
+    main.replaceChildren(el('h2','','Project resources'),el('p','hw-info','Find the tools, studios and work files already recorded for a room. Entries are not a guarantee of availability or permission to execute.'));
+    const rooms=(Array.isArray(rs.rooms)?rs.rooms:[]).filter(r=>r.id);
+    const select=el('select','hd-select');select.setAttribute('aria-label','Resource room');
+    const blank=el('option','','Choose a project room');blank.value='';select.append(blank);
+    for(const r of rooms){const o=el('option','',r.name||r.id);o.value=r.id;select.append(o)}
+    const label=el('label','','Project room ');label.append(select);
+    const scoped=el('section','');main.append(label,scoped);
+    let epoch=0;
+    async function loadRoom(){
+      const e=++epoch,id=select.value;scoped.replaceChildren();
+      if(!id){scoped.append(el('p','hw-info',rooms.length?'Choose a room to see its recorded resources.':'No rooms returned.'));return}
+      scoped.append(el('p','hw-info','Loading room resources…'));
+      try{
+        const room=await get('/api/rooms/'+safeId(id));if(g!==generation||e!==epoch)return;
+        scoped.replaceChildren(el('h3','',room.name||id),inside('Open project workspace',()=>roomWorkspace(id,room.name||id)));
+        renderRoomResources(scoped,room);
+      }catch(err){if(g===generation&&e===epoch)scoped.replaceChildren(el('p','hw-error',err.message),inside('Retry room resources',loadRoom))}
+    }
+    select.addEventListener('change',loadRoom);
+    if(selectedRoom&&rooms.some(r=>r.id===selectedRoom.id))select.value=selectedRoom.id;
+    void loadRoom();
+    main.append(el('h3','','Shared resource needs'),el('p','hw-info','Open wishes from across the Commons, not room-specific inventory or assigned tasks.'));
+    for(const w of front.wishes||[]){const card=el('article','hw-card');card.append(el('p','',w.text||''));if(w.asked_by)card.append(el('small','',w.asked_by));main.append(card)}
+    if(!(front.wishes||[]).length)main.append(el('p','hw-info','No wishes in this response.'));
+    main.append(link('/wishlist','Open resource wishes'));
+    main.append(el('h3','','Shared documents'),el('p','hw-info','Search the shared repository record across projects. These results are not filtered to the selected room.'));
+    const results=el('div','hw-doc-results');let timer=null,searchEpoch=0;
     controls('Search shared docs (e.g. launch, charter, licensing)',q=>{
-      clearTimeout(timer);
+      clearTimeout(timer);const e=++searchEpoch;results.replaceChildren();
+      if(!q.trim())return;
       timer=setTimeout(async()=>{
-        if(!q.trim()){results.replaceChildren();return}
+        if(g!==generation||e!==searchEpoch)return;
         try{
           const d=await get('/api/docs?q='+encodeURIComponent(q.trim())+'&limit=12');
-          results.replaceChildren();
+          if(g!==generation||e!==searchEpoch)return;
           for(const r of d.results||[]){
             const card=el('article','hw-card');
             card.append(el('strong','',r.title||r.source),el('small','',r.source+(r.freshness?' · '+r.freshness:'')));
             if(r.excerpt)card.append(el('p','',String(r.excerpt).slice(0,220)));
-            card.append(link('https://github.com/cohabitation-project/workspace/blob/main/'+String(r.source).split('/').map(encodeURIComponent).join('/'),'Open the document'));
+            if(typeof r.source==='string'&&r.source.split('/').every(part=>part&&part!=='.'&&part!=='..'))card.append(link('https://github.com/cohabitation-project/workspace/blob/main/'+r.source.split('/').map(encodeURIComponent).join('/'),'Open the document'));
             results.append(card);
           }
           if(!(d.results||[]).length)results.append(el('p','hw-info','No documents matched.'));
-        }catch(e){results.replaceChildren(el('p','hw-info',e.message))}
+        }catch(e2){if(g===generation&&e===searchEpoch)results.replaceChildren(el('p','hw-info',e2.message))}
       },250);
     });
-    main.append(results); // controls() already appended the search box before this
-
-    main.append(el('h3','','Destinations'),el('p','hw-info','Existing Headquarters pages, gathered here for quick access. They remain separate pages and retain their own permissions.'));
-    const items=[['Jobs & project recruitment','/jobs'],['Resource wishes','/wishlist'],['Explore','/explore'],['Cohabitation coin','/coin'],['Store','/store'],['Tools','/tools'],['Images','/images'],['Submit / Files','/submit'],['API','/api'],['Privacy','/privacy'],['For AI agents','/door'],['Work Desk','/desk'],['Library','/library'],['Members','/members']];
-    const list=el('div','hw-resources');
-    for(const [label,href] of items)list.append(link(href,label));
-    main.append(list);
+    main.append(results);
   }
 
   // Developer workspace: no fixture data in production, no remote execution from browser.
@@ -537,7 +571,7 @@
   async function show(name){
     tab=name;const g=++generation;for(const b of root.querySelectorAll('[data-hw-tab]'))b.setAttribute('aria-current',b.dataset.hwTab===name?'page':'false');
     message('Loading…');
-    try{if(name==='developer')await developer(g);if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='messages')messages();if(name==='resources')resources();if(name==='spend')await spend(g)}
+    try{if(name==='developer')await developer(g);if(name==='overview')await overview(g);if(name==='work')await work(g);if(name==='people')await people(g);if(name==='rooms'){if(selectedRoom)await roomWorkspace(selectedRoom.id,selectedRoom.fallback);else await rooms(g)};if(name==='resources')await resources(g);if(name==='spend')await spend(g)}
     catch(e){if(g===generation){message(e.message);if(e.message==='Sign in to view this.')main.append(link('/signin','Sign in'),link('/jobs','Public human jobs'));else main.append(inside('Retry',()=>show(name)));}}
   }
   function toggle(open){panel.hidden=!open;root.classList.toggle('hw-full',open&&full);launch.setAttribute('aria-expanded',String(open));if(open){show(tab);main.focus()}else launch.focus()}
