@@ -255,6 +255,12 @@ function editor(p) {
       el('p', { class: 'cz-muted', text: 'Illustrative earnings only; shipping, applicable tax and additional charges are not included here. The card fee is provisionally shown on the maker side until the cooperative determines who carries it. Size price adjustments reflect production costs.' }))));
   // ---- actions: one dominant Approve; Save and Make photo secondary; Remove tucked under
   const cur = p.current; const cv = cur?.options.find((o) => o.name === st.view);
+  const pending = (cur?.options || []).filter((o) => !o.photo).map((o) => o.name);
+  const lockText = !cur || cur.ready_to_approve
+    ? '🔒 Draft products stay private until you approve the verified Printful mockup.'
+    : pending.length
+      ? `🔒 Still making the ${word} mockup${pending.length === 1 ? '' : 's'} for: ${pending.join(', ')}. Every ${word} you sell needs its own current photo before you can approve.`
+      : `🔒 Pick at least one ${word} to sell before you can approve.`;
   const msg = el('p', { class: 'cz-msg', role: 'status', text: note });
   const say = (t) => { note = t; msg.textContent = t; };
   const saveDraft = async () => { say('Saving…'); const res = await send(`/api/market/listings/${LID}/merch/${sel}`, 'PUT', { colors: isColors(p) ? st.opts : [], sizes: isColors(p) ? [] : st.opts, scale: st.scale, x: st.x, y: st.y, rot: st.rot, cover: st.cover === true, price: st.price }); p.current = res; dirty = false; return res; };
@@ -263,8 +269,8 @@ function editor(p) {
   side.append(el('div', { class: 'cz-actions' },
     act('Save draft', 'ghost', async () => { await saveDraft(); say('Saved as a draft. Not on your listing yet.'); render(); }),
     act('📷 Generate Printful mockup', 'ghost', async () => { if (dirty || !cur) await saveDraft(); if (!st.opts.includes(st.view)) { say(`You don't sell ${st.view} yet. Tap "+ Sell this ${word}" first.`); return; } await send(`/api/market/listings/${LID}/merch/${sel}/photo`, 'POST', { option: st.view }); await refresh(); say(`Printful has queued the ${st.view} mockup.`); render(); }),
-    act(approved ? '✓ Published on your listing' : '🚀 Approve and publish', 'primary', async () => { if (dirty) { say('Save and generate a Printful mockup first.'); return; } p.current = await send(`/api/market/listings/${LID}/merch/${sel}/approve`, 'POST'); say(`Published. Photos for your other ${isColors(p) ? 'colours' : 'sizes'} are being made.`); render(); }, approved || dirty || !cur?.ready_to_approve)),
-  el('p', { class: 'cz-lock', text: '🔒 Draft products stay private until you approve the verified Printful mockup.' }), msg);
+    act(approved ? '✓ Published on your listing' : '🚀 Approve and publish', 'primary', async () => { if (dirty) { say('Save and generate a Printful mockup first.'); return; } p.current = await send(`/api/market/listings/${LID}/merch/${sel}/approve`, 'POST'); say('Published on your listing, with a photo for every option.'); render(); }, approved || dirty || !cur?.ready_to_approve)),
+  el('p', { class: 'cz-lock', text: lockText }), msg);
   // ---- sample real photo
   const photo = el('div', { class: 'cz-card cz-photo' }, el('h3', { text: `Printful mockup · ${p.title} · ${st.view}` }));
   if (dirty) photo.append(el('p', { class: 'cz-muted', text: 'Save your changes, then generate a Printful mockup to inspect the supported print placement before approval.' }));

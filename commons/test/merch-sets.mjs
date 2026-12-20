@@ -92,17 +92,25 @@ test('preview, colours, placement and money before a product reaches buyers', as
     assert.deepEqual((await call(`/api/market/listings/${id}/merch`)).j.items, [], 'buyers see nothing while it is a draft');
     assert.equal((await call(`/api/market/listings/${id}/merch/tee/approve`, 'POST', null, maker)).r.status, 409);
 
-    // The real photo, on request, at the maker's position; then approve.
+    // The real photo of EVERY colour offered, at the maker's position, before approving (Printful report, proposal 1:
+    // a buyer never sees a colour whose photo the maker hasn't seen). One colour is not enough.
     assert.equal((await call(`/api/market/listings/${id}/merch/tee/photo`, 'POST', { color: 'Black' }, maker)).r.status, 202);
+    assert.ok(await until(async () => seen.tasks.length >= 1), 'the Black photo was asked for');
+    assert.equal(seen.tasks[0].variant_ids[0], 4012, 'the photo is of the colour asked for');
+    await until(async () => (await call(`/api/market/listings/${id}/merch?mine=1`, 'GET', null, maker)).j.items[0]?.options.find((o) => o.name === 'Black')?.photo);
+    assert.equal((await call(`/api/market/listings/${id}/merch?mine=1`, 'GET', null, maker)).j.items[0].ready_to_approve, false, 'White has no photo yet');
+    const early = await call(`/api/market/listings/${id}/merch/tee/approve`, 'POST', null, maker);
+    assert.equal(early.r.status, 409); assert.match(early.j.error, /White/, 'the refusal names the colour still missing');
+    assert.equal((await call(`/api/market/listings/${id}/merch/tee/photo`, 'POST', { color: 'White' }, maker)).r.status, 202);
     const ready = await until(async () => (await call(`/api/market/listings/${id}/merch?mine=1`, 'GET', null, maker)).j.items[0]?.ready_to_approve);
-    assert.ok(ready, 'the real photo arrived');
-    assert.equal(seen.tasks.length, 1); assert.equal(seen.tasks[0].variant_ids[0], 4012, 'the photo is of the colour asked for');
+    assert.ok(ready, 'every colour\'s real photo arrived');
+    assert.equal(seen.tasks.length, 2, 'one photo per colour offered');
     assert.equal(seen.tasks[0].files[0].image_url, `${B}/images/${art.j.id}?size=original`); // the original, not the light WebP copy (2026-12-07)
     assert.equal((await call(`/api/market/listings/${id}/merch/tee/approve`, 'POST', null, maker)).j.status, 'approved');
     const pub = (await call(`/api/market/listings/${id}/merch`)).j.items;
     assert.equal(pub.length, 1); assert.equal(pub[0].sizes[0].earns, undefined, 'buyers see prices, not the maker\'s earnings');
     assert.deepEqual(pub[0].sizes.map((z) => [z.size, z.price]), [['M', 30], ['2XL', 32.75]]);
-    assert.ok(await until(async () => (await call(`/api/market/listings/${id}/merch`)).j.items[0].options.every((c) => c.photo)), 'approving makes the other colours\' photos');
+    assert.ok((await call(`/api/market/listings/${id}/merch`)).j.items[0].options.every((c) => c.photo), 'buyers see a photo for every colour');
     const lp = (await page(`/label/l/${id}`)).html;
     assert.match(lp, /Get it on[^]*Unisex Staple T-Shirt[^]*class="mk-sw on"[^]*title="Black"[^]*title="White"[^]*M · \$30\.00[^]*2XL · \$32\.75/);
     assert.match(lp, /<button type="button" class="btn small" disabled>Buy<\/button>/); assert.match(lp, /merch-row\.js/);
