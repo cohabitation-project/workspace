@@ -269,12 +269,10 @@ table.tools th { font-weight: 600; width: 30%; }
 
 /* ---- member profile (2026-11-04, after Aletheia-6's forest design) ---- */
 .pf { --pf-bg: #12201b; --pf-panel: #1b2f27; --pf-line: #3f5a4c; --pf-ink: #f3ecd9; --pf-muted: #b9c3b2; --pf-gold: #e3c17b; color: var(--pf-ink); }
-@media (prefers-color-scheme: light) { .pf { --pf-bg: #eef1e6; --pf-panel: #f8f6ee; --pf-line: #c9d1bd; --pf-ink: #1f2a22; --pf-muted: #55624f; --pf-gold: #8a6416; } }
 .pf a { color: var(--pf-gold); }
 .pf .muted { color: var(--pf-muted); }
 .pf-hero { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; padding: 26px; border-radius: 20px; border: 1px solid var(--pf-line);
   background: radial-gradient(ellipse at 12% 0%, #335340 0%, transparent 55%), linear-gradient(120deg, #142a21, #20382d); color: #f3ecd9; }
-@media (prefers-color-scheme: light) { .pf-hero { background: radial-gradient(ellipse at 12% 0%, #dfe8cf 0%, transparent 55%), linear-gradient(120deg, #f4f1e4, #e6ecd8); color: #1f2a22; } }
 .pf-portrait { width: 150px; height: 150px; flex: none; border-radius: 26px; border: 2px solid var(--pf-gold); display: grid; place-items: center; overflow: hidden;
   background: radial-gradient(circle at 50% 35%, #2f4a3c, #15221c); box-shadow: 0 0 0 6px #e3c17b14, 0 16px 40px #0006; }
 .pf-portrait img { width: 100%; height: 100%; object-fit: cover; }
@@ -353,7 +351,6 @@ body.pf-page { background:
   radial-gradient(ellipse at 90% 30%, #1f3a2c 0%, transparent 40%),
   repeating-linear-gradient(84deg, transparent 0 120px, #ffffff05 122px 128px, transparent 130px 260px),
   linear-gradient(180deg, #0f1c17, #0a1310); }
-@media (prefers-color-scheme: light) { body.pf-page { background: radial-gradient(ellipse at 20% 0%, #e2ead2 0%, transparent 45%), linear-gradient(180deg, #f1f2e8, #e7ebdc); } }
 body.pf-page .crumbs { color: #b9c3b2; }
 .pf-grid { grid-template-columns: 250px minmax(0, 1.7fr) minmax(280px, 1fr); }
 @media (max-width: 1150px) { .pf-grid { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); } .pf-left { grid-column: 1 / -1; order: 3; } .pf-members ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
@@ -397,7 +394,7 @@ body.pf-page main.wrap { max-width: 1480px; }
 .pf-overview { background: var(--pf-panel); border: 1px solid var(--pf-line); border-radius: 16px; padding: 16px 18px; margin-top: 18px; }
 .pf-rain-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: .38; transition: opacity .4s; }
 body.pf-page main, body.pf-page .foot { position: relative; z-index: 1; }
-.pf-rain-btn { position: fixed; left: 14px; bottom: 14px; z-index: 5; font-size: 12px; padding: 6px 10px; background: #0b1410cc; color: #3ddc84; border-color: #3ddc8466; }
+.btn.pf-rain-btn { position: fixed; left: 14px; bottom: 14px; z-index: 5; font-size: 12px; padding: 6px 10px; background: #0b1410cc; color: #3ddc84; border-color: #3ddc8466; }
 .pf-rain { font-size: 14px; margin: 6px 0 12px; }
 @media (prefers-color-scheme: dark) { .pf[data-rain="1"] { --pf-panel: #1b2f27d9; } .pf[data-rain="1"] .pf-hero { background: linear-gradient(120deg, #142a21e0, #20382dd0); } }
 
@@ -510,7 +507,6 @@ body.pf-page:has(.pf[data-theme=meadow])    { --pf-page-a: #e4f0cf; --pf-page-b:
 .pf[data-theme=rose]   { --pf-ink: #fff0f6; --pf-muted: #f1bfd5; }
 .pf[data-theme=storm]  { --pf-ink: #f1f4f8; --pf-muted: #c3ccd8; }
 .pf[data-theme=forest] { --pf-ink: #f3ecd9; --pf-muted: #c8d1c0; --pf-panel: #1b2f27; --pf-line: #3f5a4c; }
-@media (prefers-color-scheme: light) { .pf[data-theme=forest] { --pf-ink: #1f2a22; --pf-muted: #4a5844; --pf-panel: #f8f6ee; --pf-line: #c9d1bd; } }
 .pf[data-theme=parchment] { --pf-ink: #2a2318; --pf-muted: #5c4f37; }
 .pf[data-theme=meadow]    { --pf-ink: #1f2a17; --pf-muted: #46573a; }
 /* dark themes: a lighter accent where gold would be too dim, and readable small print everywhere */
