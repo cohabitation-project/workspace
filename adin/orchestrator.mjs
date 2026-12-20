@@ -430,30 +430,69 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
   // Separate from admin (full control) and worker (execute tasks).
   // Ambassador and Anomaly OS use this to request distributed inference.
 
-  const CLIENT_TOKEN = process.env.ADIN_CLIENT_TOKEN || null;
+  // Client registry: each token maps to a server-defined principal.
+  // Client cannot choose its own identity — the server binds it.
+  const CLIENT_REGISTRY_PATH = process.env.ADIN_CLIENT_REGISTRY ||
+    (DATA_DIR + '/../.config/anomaly-node/adin-clients.json');
+  let clientRegistry = {};
+  let clientTokenIndex = {}; // token → principal (for O(1) lookup)
+
+  function loadClientRegistry() {
+    try {
+      const data = readFileSync(CLIENT_REGISTRY_PATH, 'utf-8');
+      clientRegistry = JSON.parse(data);
+      clientTokenIndex = {};
+      for (const [principal, entry] of Object.entries(clientRegistry)) {
+        if (entry.token) clientTokenIndex[entry.token] = principal;
+      }
+    } catch { /* registry not configured — single-token fallback */ }
+  }
+  loadClientRegistry();
+
+  const CLIENT_TOKEN = process.env.ADIN_CLIENT_TOKEN || null; // fallback
   const clientTasks = new Map(); // taskId → { submitted, timeout, clientId }
 
+  // Persist client task ownership to survive orchestrator restarts
+  const CLIENT_TASKS_PATH = DATA_DIR + '/client-tasks.json';
+  function saveClientTasks() {
+    try {
+      const data = {};
+      for (const [k, v] of clientTasks) data[k] = v;
+      import('node:fs').then(fs => fs.writeFileSync(CLIENT_TASKS_PATH, JSON.stringify(data)));
+    } catch {}
+  }
+  function loadClientTasks() {
+    try {
+      const data = JSON.parse(readFileSync(CLIENT_TASKS_PATH, 'utf-8'));
+      for (const [k, v] of Object.entries(data)) clientTasks.set(k, v);
+    } catch {}
+  }
+  loadClientTasks();
+
   function clientAuth(req, res, next) {
-    if (!CLIENT_TOKEN) return res.status(503).json({ error: 'client API not configured' });
-    const header = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!header) return res.status(401).json({ error: 'authorization required' });
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'authorization required' });
 
-    // Format: "clientId:token" or just "token" (default client)
-    let clientId = 'default';
-    let token = header;
-    if (header.includes(':')) {
-      const parts = header.split(':');
-      clientId = parts[0];
-      token = parts.slice(1).join(':');
+    // Look up principal by token in the registry (server-bound identity)
+    const principal = clientTokenIndex[token];
+    if (principal) {
+      req.clientId = principal;
+      req.clientScope = clientRegistry[principal]?.scope || [];
+      return next();
     }
 
-    const a = Buffer.from(token);
-    const b = Buffer.from(CLIENT_TOKEN);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return res.status(403).json({ error: 'invalid client token' });
+    // Fallback: single shared token (legacy, no principal binding)
+    if (CLIENT_TOKEN) {
+      const a = Buffer.from(token);
+      const b = Buffer.from(CLIENT_TOKEN);
+      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+        req.clientId = 'legacy';
+        req.clientScope = ['inference.completion'];
+        return next();
+      }
     }
-    req.clientId = clientId;
-    next();
+
+    return res.status(403).json({ error: 'invalid client token' });
   }
 
   // Submit an inference task and get a task ID for polling
@@ -493,6 +532,7 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
       timeout: (taskDef.constraints.timeout_s + 10) * 1000,
       clientId: req.clientId,
     });
+    saveClientTasks();
 
     res.json({
       task_id: result.task.id,
