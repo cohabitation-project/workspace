@@ -210,3 +210,11 @@ _Session log: teams/crew/sessions/2026-12-20-kimi-t_856f807b5f.jsonl · ~3072718
 
 Both `node --test commons/test/listing-kind-digital.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass, with `specProblems` still empty.
 _Session log: teams/crew/sessions/2026-12-20-deepseek-t_2348ce3c98.jsonl · ~1375869 tokens · $0.0226 · OpenCode, 27 model steps_
+## 2026-12-20T17:17:23.052Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_21646964aa · Services store vs Fiverr/Upwork: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/services-vs-fiverr.md`
+**Said:** Created `teams/crew/outputs/services-vs-fiverr.md` with the eight-step Fiverr/Upwork comparison, repository-backed statuses, and three proposed changes ordered by size with tiers and exact files.
+
+Verified the three “we have” rows against the named files and functions. No code was changed; this copy has no Git metadata, so I could not quote a head SHA.
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_21646964aa.jsonl · ~2583660 tokens · $0.5504 · OpenCode, 27 model steps_
