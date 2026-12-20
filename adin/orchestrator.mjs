@@ -424,6 +424,182 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     res.json(result);
   });
 
+  // ---- Client API (scoped: submit inference + poll results only) ----
+  // Separate from admin (full control) and worker (execute tasks).
+  // Ambassador and Anomaly OS use this to request distributed inference.
+
+  const CLIENT_TOKEN = process.env.ADIN_CLIENT_TOKEN || null;
+  const clientTasks = new Map(); // taskId → { submitted, timeout, clientId }
+
+  function clientAuth(req, res, next) {
+    if (!CLIENT_TOKEN) return res.status(503).json({ error: 'client API not configured' });
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'authorization required' });
+    const a = Buffer.from(token);
+    const b = Buffer.from(CLIENT_TOKEN);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return res.status(403).json({ error: 'invalid client token' });
+    }
+    next();
+  }
+
+  // Submit an inference task and get a task ID for polling
+  workerApp.post('/adin/client/infer', clientAuth, rateLimitMiddleware('client'), (req, res) => {
+    const { prompt, max_tokens, temperature, timeout_s } = req.body || {};
+    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
+    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long (max 2000 chars)' });
+
+    const taskDef = {
+      type: 'inference.completion',
+      requirements: { min_ram_gb: 1 },
+      payload: {
+        prompt,
+        max_tokens: Math.min(Number(max_tokens) || 100, 500),
+        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+      },
+      constraints: { timeout_s: Math.min(Number(timeout_s) || 30, 60) },
+      priority: 3, // lower than admin-queued tasks
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(result.status || 500).json({ error: result.error });
+
+    // Schedule immediately
+    const nodes = registry.eligibleNodes('inference.completion');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(),
+      timeout: (taskDef.constraints.timeout_s + 10) * 1000,
+    });
+
+    res.json({
+      task_id: result.task.id,
+      status: result.task.status,
+      assigned: !!result.task.assigned_to,
+    });
+  });
+
+  // Poll for a task result
+  workerApp.get('/adin/client/task/:id', clientAuth, (req, res) => {
+    const task = queue.getTask(req.params.id);
+    if (!task) {
+      // Check completed history
+      const history = queue.recentHistory(100);
+      const completed = history.find(t => t.id === req.params.id);
+      if (completed) {
+        return res.json({
+          task_id: completed.id,
+          status: completed.status,
+          result: completed.status === 'completed' ? completed.result?.output : null,
+          error: completed.status === 'failed' ? (completed.fail_reason || 'unknown') : null,
+          completed_at: completed.completed_at,
+        });
+      }
+      return res.status(404).json({ error: 'unknown task' });
+    }
+
+    res.json({
+      task_id: task.id,
+      status: task.status,
+      assigned: !!task.assigned_to,
+      result: task.status === 'completed' ? task.result?.output : null,
+      error: task.status === 'failed' ? (task.fail_reason || 'unknown') : null,
+    });
+  });
+
+  // Cancel a pending task
+  workerApp.delete('/adin/client/task/:id', clientAuth, (req, res) => {
+    const task = queue.getTask(req.params.id);
+    if (!task) return res.status(404).json({ error: 'unknown task' });
+    if (task.status === 'completed' || task.status === 'failed') {
+      return res.status(409).json({ error: 'task already finished', status: task.status });
+    }
+    queue.fail(task.id, null, 'cancelled by client');
+    if (task.assigned_to) {
+      const node = registry.getNode(task.assigned_to);
+      if (node) removeCurrentTask(node, task.id);
+    }
+    clientTasks.delete(task.id);
+    res.json({ cancelled: true, task_id: task.id });
+  });
+
+  // Synchronous infer: submit + poll until complete (max 30s)
+  workerApp.post('/adin/client/infer/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
+    const { prompt, max_tokens, temperature } = req.body || {};
+    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
+    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long' });
+
+    const taskDef = {
+      type: 'inference.completion',
+      requirements: { min_ram_gb: 1 },
+      payload: {
+        prompt,
+        max_tokens: Math.min(Number(max_tokens) || 100, 500),
+        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+      },
+      constraints: { timeout_s: 30 },
+      priority: 3,
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(500).json({ error: result.error });
+
+    const nodes = registry.eligibleNodes('inference.completion');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    // Poll until complete or timeout (30 seconds max)
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 500));
+      let task = queue.getTask(result.task.id);
+
+      // Task may have moved to history (completed/failed and cleared)
+      if (!task) {
+        const history = queue.recentHistory(20);
+        task = history.find(t => t.id === result.task.id);
+      }
+
+      if (task && task.status === 'completed') {
+        const output = task.result?.output;
+        return res.json({
+          task_id: result.task.id,
+          status: 'completed',
+          output: output?.structured?.text || null,
+          metrics: output?.metrics || null,
+          worker: task.assigned_to,
+        });
+      }
+      if (task && task.status === 'failed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'failed',
+          error: task.fail_reason || 'unknown',
+        });
+      }
+    }
+
+    res.json({
+      task_id: result.task.id,
+      status: 'timeout',
+      error: 'task did not complete within 30 seconds',
+    });
+  });
+
   // ---- Periodic maintenance ----
 
   const SWEEP_INTERVAL = 30_000;
