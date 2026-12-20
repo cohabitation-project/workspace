@@ -25,7 +25,8 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { request } from "node:http";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const INFER_SCRIPT = join(__dirname, "infer.py");
@@ -40,7 +41,7 @@ const POLL_INTERVAL = parseInt(process.env.ADIN_POLL_INTERVAL || "5") * 1000;
 let sessionToken = null;
 let running = true;
 
-// Simple HTTP JSON client (no external deps)
+// Simple HTTP/HTTPS JSON client (no external deps)
 function httpJson(method, path, body, token) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, ORCHESTRATOR);
@@ -50,10 +51,12 @@ function httpJson(method, path, body, token) {
     const payload = body ? JSON.stringify(body) : null;
     if (payload) headers["Content-Length"] = Buffer.byteLength(payload);
 
-    const req = request({
+    const reqFn = url.protocol === "https:" ? httpsRequest : httpRequest;
+    const req = reqFn({
       hostname: url.hostname, port: url.port,
       path: url.pathname, method, headers,
-      timeout: 15000
+      timeout: 15000,
+      rejectUnauthorized: !!process.env.NODE_EXTRA_CA_CERTS, // trust CA if configured
     }, (res) => {
       let data = "";
       res.on("data", (d) => data += d);

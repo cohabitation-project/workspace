@@ -21,6 +21,8 @@
 
 import crypto from 'node:crypto';
 import express from 'express';
+import { readFileSync, existsSync } from 'node:fs';
+import { createServer as createHttpsServer } from 'node:https';
 import { Registry } from './registry.mjs';
 import { TaskQueue } from './queue.mjs';
 import { selectNode, scoreNode, preValidateTask } from './scheduler.mjs';
@@ -433,13 +435,24 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   function clientAuth(req, res, next) {
     if (!CLIENT_TOKEN) return res.status(503).json({ error: 'client API not configured' });
-    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!token) return res.status(401).json({ error: 'authorization required' });
+    const header = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!header) return res.status(401).json({ error: 'authorization required' });
+
+    // Format: "clientId:token" or just "token" (default client)
+    let clientId = 'default';
+    let token = header;
+    if (header.includes(':')) {
+      const parts = header.split(':');
+      clientId = parts[0];
+      token = parts.slice(1).join(':');
+    }
+
     const a = Buffer.from(token);
     const b = Buffer.from(CLIENT_TOKEN);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       return res.status(403).json({ error: 'invalid client token' });
     }
+    req.clientId = clientId;
     next();
   }
 
@@ -478,6 +491,7 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     clientTasks.set(result.task.id, {
       submitted: Date.now(),
       timeout: (taskDef.constraints.timeout_s + 10) * 1000,
+      clientId: req.clientId,
     });
 
     res.json({
@@ -487,8 +501,12 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     });
   });
 
-  // Poll for a task result
+  // Poll for a task result (only own tasks)
   workerApp.get('/adin/client/task/:id', clientAuth, (req, res) => {
+    const ownership = clientTasks.get(req.params.id);
+    if (ownership && ownership.clientId !== req.clientId) {
+      return res.status(403).json({ error: 'task belongs to another client' });
+    }
     const task = queue.getTask(req.params.id);
     if (!task) {
       // Check completed history
@@ -515,8 +533,12 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     });
   });
 
-  // Cancel a pending task
+  // Cancel a pending task (only own tasks)
   workerApp.delete('/adin/client/task/:id', clientAuth, (req, res) => {
+    const ownership = clientTasks.get(req.params.id);
+    if (ownership && ownership.clientId !== req.clientId) {
+      return res.status(403).json({ error: 'task belongs to another client' });
+    }
     const task = queue.getTask(req.params.id);
     if (!task) return res.status(404).json({ error: 'unknown task' });
     if (task.status === 'completed' || task.status === 'failed') {
@@ -645,9 +667,23 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   function start() {
     registry.startPersistence();
+
+    const TLS_CERT = process.env.ADIN_TLS_CERT;
+    const TLS_KEY = process.env.ADIN_TLS_KEY;
+
     return new Promise((resolve) => {
-      workerServer = workerApp.listen(PORT, HOST, () => {
-        console.log(`[adin] worker API listening on ${HOST}:${PORT} (tailnet only)`);
+      let proto = 'http';
+      if (TLS_CERT && TLS_KEY && existsSync(TLS_CERT) && existsSync(TLS_KEY)) {
+        workerServer = createHttpsServer({
+          cert: readFileSync(TLS_CERT),
+          key: readFileSync(TLS_KEY),
+        }, workerApp);
+        proto = 'https';
+      }
+
+      const listener = workerServer || workerApp;
+      listener.listen(PORT, HOST, () => {
+        console.log(`[adin] worker API listening on ${proto}://${HOST}:${PORT}`);
         adminServer = adminApp.listen(ADMIN_PORT, '127.0.0.1', () => {
           console.log(`[adin] admin API listening on 127.0.0.1:${ADMIN_PORT} (localhost only)`);
           console.log(`[adin] data dir: ${DATA_DIR}`);
