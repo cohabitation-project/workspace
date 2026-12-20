@@ -17,7 +17,7 @@ test('the digital spec has sufficient agent steps', () => {
   const s = SPECS.digital;
   assert.ok(s.agentSteps.length >= 3, 'Needs at least 3 agent steps');
   s.agentSteps.forEach(step => {
-    assert.doesNotMatch(step, /^\d[\.\)]/, `Step should not start with a number and a dot/bracket: ${step}`);
+    assert.doesNotMatch(step, /^\s*\d+\s*[.)\]]/, `Step should not start with a number and a dot/bracket: ${step}`);
   });
 });
 
