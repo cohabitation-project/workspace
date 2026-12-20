@@ -188,3 +188,16 @@ _Session log: teams/crew/sessions/2026-12-20-gemini-t_2348ce3c98.jsonl · ~60737
 **Files written:** `commons/lib/merchsets.mjs`, `commons/public/merch-panel-aletheia.js`, `commons/test/merch-approve-all-photos.mjs`
 **Said:** Changed `view()` and `approve()` in `commons/lib/merchsets.mjs` so a product is ready to approve only when every offered colour/size has a mockup at the current position, and approval refuses in plain words naming the missing ones. Updated the designer lock copy in `commons/public/merch-panel-aletheia.js` to list which option photos are still being made, and added `commons/test/merch-approve-all-photos.mjs` covering the half-photo refusal and the all-photos approval. All three requested tests pass with `node --test`.
 _Session log: teams/crew/sessions/2026-12-20-deepseek-t_5defcb1551.jsonl · ~620784 tokens · $0.0099 · OpenCode, 13 model steps_
+## 2026-12-20T14:15:16.793Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_856f807b5f · Music store redo: price + track count on discography cards, proven on the fetched page
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/test/music-disco-card.mjs`
+**Said:** Added an escaped `priceShort()` and track-count line to all three `mk-discocard` variants, using `files` first and falling back to `tracks`, with singular wording and no count when track data is absent.
+
+Added fetched-page tests for artist pages and the label page-folder grid, asserting exact prices and counts for every card, including singular and no-track cases.
+
+All three required test commands pass:
+- `node --test commons/test/music-disco-card.mjs`
+- `node --test commons/test/label-requests.mjs`
+- `node --test commons/test/market-labels-musicians.mjs`
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_856f807b5f.jsonl · ~3072718 tokens · $0.6099 · OpenCode, 26 model steps_
