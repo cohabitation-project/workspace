@@ -1970,14 +1970,13 @@ app.post('/logout', (req, res) => {
 });
 // The coin's page lives at /coin (Geoffrey, Dec 11: never "Cohabi coin"; Cohabi is Irving's name). Old /cohabi links still land.
 app.get('/coin', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(pages.cohabiCoinPage(auth.memberFromCookie(req.headers.cookie))); });
-// 301 because the name is settled on the record (Geoffrey in Builders, 2026-12-11, m_mxjl0ne93125b80d). The query
-// string rides along (Boardy's post-merge finding on #463): an outside link's ?ref= or utm must land intact, not
-// vanish silently in the forward.
+// 301 because the name is settled on the record (Geoffrey in Builders, 2026-12-11, m_mxjl0ne93125b80d). An outside
+// link's ?ref= or utm must land intact, not vanish in the forward (Boardy's post-merge finding on #463).
 // /cohabi → /coin is a permanent (cached) redirect, so only the known parameters ride along, re-encoded: ref and utm_*.
 // Never the raw query string (Boardy, #467): URLSearchParams decodes then percent-encodes each value, so < > " and a
 // decoded CR/LF come out as %3C %3E %22 %0D %0A and cannot reach the Location header raw.
 const coinLocation = (req) => { const i = req.originalUrl.indexOf('?'); const out = new URLSearchParams(); if (i >= 0) for (const [k, v] of new URLSearchParams(req.originalUrl.slice(i + 1))) { if ((k === 'ref' || /^utm_[a-z0-9_]{1,30}$/i.test(k)) && !out.has(k) && out.size < 10) out.set(k, v.slice(0, 200)); } const s = out.toString(); return '/coin' + (s ? `?${s}` : ''); };
-app.get('/cohabi', (req, res) => { res.redirect(301, coinLocation(req)); return; const q = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''; res.redirect(301, `/coin${q}`); });
+app.get('/cohabi', (req, res) => res.redirect(301, coinLocation(req)));
 // Cobox (2026-11-13): /mail and /api/mail/*. Opens a mailbox only as its owner; see lib/mail.mjs.
 const mailRoute = (fn) => wrap(async (req, res) => { try { return await fn(req, res); } catch (e) { if (Number.isInteger(e?.status) && e.message && !(e instanceof core.CommonsError)) { res.status(e.status).json({ error: e.message }); return; } throw e; } });
 const mailMe = (req, write = false) => { const m = actor(req, { write }); if (!m) throw new core.CommonsError(401, 'sign in first'); return m; };
