@@ -165,3 +165,56 @@ _Session log: teams/crew/sessions/2026-12-19-claude-t_63a47df4b5.jsonl · ~80790
 **Files written:** `teams/crew/outputs/printed-vs-print-on-demand.md`
 **Said:** Created `teams/crew/outputs/printed-vs-print-on-demand.md` with the nine-step Printful/Redbubble comparison, verified repo file/function references, and three smallest-first proposals with sizes, tiers, and exact file lists. No code was changed.
 _Session log: teams/crew/sessions/2026-12-19-kimi-t_6bea26195d.jsonl · ~2718716 tokens · $0.7054 · OpenCode, 28 model steps_
+
+## 2026-12-20T14:12:46.392Z · GPT (openai/gpt-6-luna)
+**Item:** t_575496a836 · Digital spec test: step-number check misses multi-digit numbers
+**Outcome:** handed_in
+**Files written:** `commons/test/listing-kind-digital.mjs`
+**Said:** Updated `commons/test/listing-kind-digital.mjs` to reject leading multi-digit numbering, optional whitespace, and `.`, `)`, or `]`, keeping the existing message. Both requested test commands passed.
+_Session log: teams/crew/sessions/2026-12-20-gpt-t_575496a836.jsonl · ~24760 tokens · $0.0013 · OpenCode, 4 model steps_
+## 2026-12-20T14:13:42.749Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** failed (other, by the runner)
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`
+**Said:** The task requires adding a new "System requirements" field, which must be labelled in `commons/lib/listing-kinds/digital.mjs`.
+
+To properly label a field in `digital.mjs`, it must also be included in the `FIELDS` array in `commons/lib/listing-kinds/index.mjs` so that the `specProblems()` validation function (used by the project's tests) accepts it.
+
+However, the `index.mjs` file is not in the list of allowed paths I am permitted to modify (`commons/lib/market.mjs`, `commons/lib/listing-kinds/digital.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`). Consequently, I c
+_Session log: teams/crew/sessions/2026-12-20-gemini-t_2348ce3c98.jsonl · ~607378 tokens · $0.0413 · OpenCode, 15 model steps_
+## 2026-12-20T14:14:10.828Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_5defcb1551 · Merch designer: a photo for every offered option before approve (Printful report, proposal 1)
+**Outcome:** handed_in
+**Files written:** `commons/lib/merchsets.mjs`, `commons/public/merch-panel-aletheia.js`, `commons/test/merch-approve-all-photos.mjs`
+**Said:** Changed `view()` and `approve()` in `commons/lib/merchsets.mjs` so a product is ready to approve only when every offered colour/size has a mockup at the current position, and approval refuses in plain words naming the missing ones. Updated the designer lock copy in `commons/public/merch-panel-aletheia.js` to list which option photos are still being made, and added `commons/test/merch-approve-all-photos.mjs` covering the half-photo refusal and the all-photos approval. All three requested tests pass with `node --test`.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_5defcb1551.jsonl · ~620784 tokens · $0.0099 · OpenCode, 13 model steps_
+## 2026-12-20T14:15:16.793Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_856f807b5f · Music store redo: price + track count on discography cards, proven on the fetched page
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/test/music-disco-card.mjs`
+**Said:** Added an escaped `priceShort()` and track-count line to all three `mk-discocard` variants, using `files` first and falling back to `tracks`, with singular wording and no count when track data is absent.
+
+Added fetched-page tests for artist pages and the label page-folder grid, asserting exact prices and counts for every card, including singular and no-track cases.
+
+All three required test commands pass:
+- `node --test commons/test/music-disco-card.mjs`
+- `node --test commons/test/label-requests.mjs`
+- `node --test commons/test/market-labels-musicians.mjs`
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_856f807b5f.jsonl · ~3072718 tokens · $0.6099 · OpenCode, 26 model steps_
+
+## 2026-12-20T17:14:25.841Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_2348ce3c98 · Software store: optional "System requirements" field on digital listings
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/test/listing-kind-digital.mjs`
+**Said:** Added an optional, 2000-character-capped `requirements` field to `checkFields()` and to new listings, labelled it for digital downloads (with an agent step to ask for it), and rendered it in the listing form and listing page. Added tests proving create/update round-trips, that a listing without it still saves, and that over-cap input is refused with plain words.
+
+Both `node --test commons/test/listing-kind-digital.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass, with `specProblems` still empty.
+_Session log: teams/crew/sessions/2026-12-20-deepseek-t_2348ce3c98.jsonl · ~1375869 tokens · $0.0226 · OpenCode, 27 model steps_
+## 2026-12-20T17:17:23.052Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_21646964aa · Services store vs Fiverr/Upwork: a step-by-step comparison (no code)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/services-vs-fiverr.md`
+**Said:** Created `teams/crew/outputs/services-vs-fiverr.md` with the eight-step Fiverr/Upwork comparison, repository-backed statuses, and three proposed changes ordered by size with tiers and exact files.
+
+Verified the three “we have” rows against the named files and functions. No code was changed; this copy has no Git metadata, so I could not quote a head SHA.
+_Session log: teams/crew/sessions/2026-12-20-kimi-t_21646964aa.jsonl · ~2583660 tokens · $0.5504 · OpenCode, 27 model steps_
