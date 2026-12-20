@@ -142,11 +142,22 @@ def log(tag, msg):
         pass
 
 
-# ── HTTPS client ────────────────────────────────────────────────────
+# ── HTTPS client (TLS-verified against Anomaly OS Local CA) ────────
 
-_ssl_ctx = ssl.create_default_context()
-_ssl_ctx.check_hostname = False
-_ssl_ctx.verify_mode = ssl.CERT_NONE
+CA_FILE = CONFIG_DIR / "ca.pem"
+
+def _make_ssl_context():
+    if CA_FILE.exists():
+        ctx = ssl.create_default_context(cafile=str(CA_FILE))
+        ctx.check_hostname = False  # cert is issued to hostname, we connect by IP
+        ctx.verify_mode = ssl.CERT_REQUIRED
+        return ctx
+    # No CA cert — refuse to connect without verification
+    log("tls", f"FATAL: CA certificate not found at {CA_FILE}")
+    log("tls", "Run bootstrap.py to provision the CA certificate")
+    sys.exit(1)
+
+_ssl_ctx = None  # initialized in run() after config is loaded
 
 
 def adin_request(method, path, body=None, token=None, timeout=15):
@@ -160,6 +171,9 @@ def adin_request(method, path, body=None, token=None, timeout=15):
         ctx = _ssl_ctx if url.startswith("https") else None
         with urlopen(req, timeout=timeout, context=ctx) as resp:
             return {"status": resp.status, "body": json.loads(resp.read())}
+    except ssl.SSLCertVerificationError as e:
+        log("tls", f"certificate verification failed: {e}")
+        return {"status": 0, "error": f"tls: {e}"}
     except URLError as e:
         reason = str(getattr(e, "reason", e))
         return {"status": 0, "error": f"network: {reason}"}
@@ -369,7 +383,10 @@ def process_task(task):
 # ── Main loop ──────────────────────────────────────────────────────
 
 def run():
-    global session_token, running
+    global session_token, running, _ssl_ctx
+
+    # Initialize TLS (fails if CA cert is missing)
+    _ssl_ctx = _make_ssl_context()
 
     # Write PID file
     PID_FILE.write_text(str(os.getpid()))
