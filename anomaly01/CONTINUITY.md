@@ -154,7 +154,7 @@ SSH: `geoffrey@192.168.1.172` (OptiPlex), `geoffrey@192.168.1.167` (XPS). Both p
 
 **Capability-based scheduling verified:** OptiPlex scores 130 (100% success, 6 tasks), XPS scores 127 (91%, 11 tasks), phone scores 100 (new). Scheduler correctly prefers experienced nodes.
 
-**Phone enrolled on production:** Node `n_cb916d03bf99841c`, active, persistent credentials (rotate by 2027-03-20)
+**Phone enrolled on production:** `n_ac988afd6f1b5456` (moto-g5g-research-v2). Previous enrollment `n_cb916d03bf99841c` revoked after credential exposure in conversation output. Admin token rotated 2026-12-20. Credentials in Termux-private `~/.config/adin/worker.env` (mode 600), never on /sdcard.
 
 **Note on model quality:** The 350M model correctly answered "Paris" in the second test. Quality varies — the infrastructure handles this through validation checks, not model guarantees.
 
