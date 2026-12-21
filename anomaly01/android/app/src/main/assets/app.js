@@ -980,15 +980,20 @@
             var opLine = document.createElement('div');
             opLine.style.marginLeft = '16px';
             opLine.style.fontSize = '0.85em';
-            // Pre-execution: use neutral icons, not green checkmarks
-            var icon, color;
-            if (op.requiresHuman) { icon = '\u270B'; color = '#ffb86c'; }
-            else if (op.capability) { icon = '\u2022'; color = '#8cf'; } // ready, not completed
-            else { icon = '\u2717'; color = '#ff6666'; } // unsupported
-            opLine.style.color = color;
-            var detail = op.capability ? ' \u2192 ' + op.capability : ' (not yet supported)';
-            if (op.requiresHuman) detail = ' (requires your input)';
+            var icon, color, detail;
+            if (op.type === 'inform') {
+              icon = '\u2139'; color = '#8cf'; detail = ' \u2192 ask intelligence';
+            } else if (op.type === 'delegate') {
+              icon = '\u21C4'; color = '#bd93f9'; detail = ' \u2192 delegate to intelligence';
+            } else if (op.requiresHuman) {
+              icon = '\u270B'; color = '#ffb86c'; detail = ' (requires your input)';
+            } else if (op.capability) {
+              icon = '\u2022'; color = '#8cf'; detail = ' \u2192 ' + op.capability;
+            } else {
+              icon = '\u2717'; color = '#ff6666'; detail = ' (not yet supported)';
+            }
             if (op.requiresAuth) detail += ' [authenticated]';
+            opLine.style.color = color;
             opLine.textContent = '  ' + icon + ' ' + op.description + detail;
             planEl.appendChild(opLine);
 
@@ -1137,7 +1142,24 @@
         objLine.textContent = statusIcon + ' ' + obj.id + '. ' + obj.description;
         planEl.appendChild(objLine);
 
+        // For informational objectives, display the answer
+        if (obj.informResult) {
+          var answerEl = document.createElement('div');
+          answerEl.style.cssText = 'margin:6px 0 6px 16px;padding:10px 12px;border-radius:8px;' +
+            'background:rgba(80,250,120,0.06);border:1px solid rgba(139,180,249,0.2);' +
+            'font-size:0.9em;color:#e8e8e8;line-height:1.4;';
+          var sourceTag = document.createElement('div');
+          sourceTag.style.cssText = 'font-size:0.75em;color:#888;margin-bottom:4px;';
+          sourceTag.textContent = 'Source: ' + (obj.informSource || 'intelligence');
+          answerEl.appendChild(sourceTag);
+          var answerText = document.createElement('div');
+          answerText.textContent = obj.informResult.substring(0, 500);
+          answerEl.appendChild(answerText);
+          planEl.appendChild(answerEl);
+        }
+
         obj.operations.forEach(function (op) {
+          if (obj.informResult && (op.type === 'inform' || op.type === 'delegate')) return;
           var opLine = document.createElement('div');
           opLine.style.marginLeft = '16px';
           opLine.style.fontSize = '0.85em';
@@ -3440,6 +3462,7 @@
           return {
             id: idx + 1,
             description: obj.description,
+            type: obj.type || 'execute', // inform, execute, delegate
             operations: (obj.operations || []).map(function (op, opIdx) {
               return {
                 id: (idx + 1) + '.' + (opIdx + 1),
@@ -3510,12 +3533,34 @@
           if (op.capability) {
             // Attach objective identity for execution tracking
             op.args._objectiveId = session.id + '_obj' + obj.id;
+
+            // For inform/delegate operations, inject context from prior objectives
+            if ((op.type === 'inform' || op.type === 'delegate') && !op.args.context) {
+              var priorResults = [];
+              for (var pi = 0; pi < i; pi++) {
+                var prior = session.objectives[pi];
+                if (prior.status === 'completed' && prior.informResult) {
+                  priorResults.push(prior.informResult);
+                }
+              }
+              if (priorResults.length > 0) {
+                op.args.context = priorResults.join('. ');
+              }
+            }
+
             var capResult = await window.AnomalyCapabilities.execute({
               capability: op.capability,
               args: op.args
             });
             op.result = capResult;
             op.status = capResult.success ? 'completed' : 'failed';
+
+            // Store informational results for dependent objectives
+            if (capResult.success && (obj.type === 'inform' || obj.type === 'delegate')) {
+              obj.informResult = capResult.raw || capResult.note || JSON.stringify(capResult.parsed || {});
+              obj.informSource = capResult.source || 'unknown';
+            }
+
             if (!capResult.success) {
               op.error = capResult.error || 'Operation failed';
               allOpsSucceeded = false;
@@ -3630,18 +3675,39 @@
         }
       });
 
-      // Step 3: Parse each block as a single instruction
+      // Step 3: Classify each block as informational, executable, or mixed
       var objectives = [];
 
       blocks.forEach(function (block) {
         var fullText = block.sentences.join('. ');
         var dependsOn = block.dependsOn;
 
-        // Parse the full grouped instruction
+        // Detect informational questions (what/who/how/why/when/where/is/are/can/does)
+        var isQuestion = /^(?:what|who|how|why|when|where|is|are|can|does|do|will|would|could|should|which|tell me|explain|describe|summarize)\b/i.test(fullText)
+          || /\?$/.test(fullText.trim());
+
+        // Parse as executable command
         var parsed = parseCommand(fullText);
-        if (parsed && parsed.capability) {
+
+        if (isQuestion && !(parsed && parsed.capability)) {
+          // Informational question — delegate to intelligence, return result directly
           objectives.push({
             description: fullText,
+            type: 'inform',
+            operations: [{
+              description: fullText,
+              capability: 'interpret.delegate',
+              args: { instruction: fullText, context: '' },
+              requiresHuman: false,
+              type: 'inform'
+            }],
+            dependsOn: dependsOn
+          });
+        } else if (parsed && parsed.capability) {
+          // Executable action
+          objectives.push({
+            description: fullText,
+            type: 'execute',
             operations: [{
               description: fullText,
               capability: parsed.capability,
@@ -3654,6 +3720,7 @@
         } else if (parsed && parsed.ambiguous) {
           objectives.push({
             description: fullText,
+            type: 'execute',
             operations: [{
               description: 'Resolve: ' + parsed.error,
               capability: null,
@@ -3663,13 +3730,16 @@
             dependsOn: dependsOn
           });
         } else {
+          // Unrecognized — try delegation (may be a complex action or question)
           objectives.push({
             description: fullText,
+            type: 'delegate',
             operations: [{
               description: fullText,
-              capability: null,
-              args: {},
-              requiresHuman: true
+              capability: 'interpret.delegate',
+              args: { instruction: fullText, context: '' },
+              requiresHuman: false,
+              type: 'delegate'
             }],
             dependsOn: dependsOn
           });
