@@ -334,6 +334,15 @@ public class AnomalyBridge {
                             args.optString("tool", ""),
                             args.optString("arguments", "{}"));
                     break;
+                case "cdpDispatch":
+                    result = cdpProxy("dispatch",
+                            "{\"agent\":\"" + args.optString("agent", "") +
+                            "\",\"message\":\"" + args.optString("message", "").replace("\"", "\\\"") + "\"}");
+                    break;
+                case "cdpRetrieve":
+                    result = cdpProxy("retrieve",
+                            "{\"agent\":\"" + args.optString("agent", "") + "\"}");
+                    break;
                 case "adinBrowse":
                     result = adinBrowse(args.optString("steps", "[]"));
                     break;
@@ -1374,6 +1383,38 @@ public class AnomalyBridge {
      * Call a Commons MCP tool via JSON-RPC. Runs in the background — Anomaly
      * stays foreground. Token from SharedPreferences (scoped, revocable).
      */
+    /**
+     * Call the tethered CDP proxy (runs on dev Mac, reached via ADB reverse).
+     * RESEARCH ONLY: requires USB connection.
+     */
+    private static final String CDP_PROXY_URL = "http://127.0.0.1:8096";
+
+    @JavascriptInterface
+    public String cdpProxy(String endpoint, String bodyJson) {
+        return executeOnThread(() -> {
+            try {
+                java.net.URL url = new java.net.URL(CDP_PROXY_URL + "/" + endpoint);
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(25000);
+                conn.getOutputStream().write(bodyJson.getBytes());
+
+                int code = conn.getResponseCode();
+                String resp = readStream(code < 400 ? conn.getInputStream() : conn.getErrorStream());
+                conn.disconnect();
+                return resp;
+            } catch (java.net.ConnectException e) {
+                return "{\"error\":\"CDP proxy not running (tethered research only)\",\"status\":\"unavailable\"}";
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+                return "{\"error\":\"" + msg + "\",\"status\":\"error\"}";
+            }
+        });
+    }
+
     private static final String MCP_ENDPOINT = "https://cohabi.org/mcp";
 
     @JavascriptInterface

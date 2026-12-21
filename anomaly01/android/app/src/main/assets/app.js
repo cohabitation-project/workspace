@@ -2376,38 +2376,61 @@
           return { success: false, error: 'Agent not found: ' + args.to };
         }
 
-        // Find the agent's app channel
         var appChannel = person.channels && person.channels.app;
         if (!appChannel || !appChannel.package) {
           return {
             success: false,
             error: person.canonical + ' does not have an app channel configured.',
-            to: person.canonical,
-            availableChannels: Object.keys(person.channels || {})
+            to: person.canonical
           };
         }
 
-        // Copy message to clipboard for delivery
+        // Try CDP proxy first (tethered background execution)
+        if (API.cdpDispatch) {
+          try {
+            var cdpResult = await API.cdpDispatch(person.canonical, args.text);
+            if (cdpResult && cdpResult.status === 'submitted') {
+              var msgId = (args._objectiveId || 'agent') + '_' + Date.now();
+              await API.recordExecution(msgId, args._objectiveId || '', 'agent_message',
+                person.canonical, args.text, 'app', appChannel.package, 'submitted');
+              return {
+                success: true,
+                action: 'agent_message_background',
+                to: person.canonical,
+                messageId: msgId,
+                verified: 'submitted',
+                note: 'Message sent to ' + person.canonical + ' in background via CDP'
+              };
+            }
+            // CDP proxy unavailable or failed — fall through to app launch
+            if (cdpResult && cdpResult.status === 'unavailable') {
+              // Expected when not tethered — silent fallthrough
+            } else if (cdpResult && cdpResult.error) {
+              console.log('[agent.message] CDP failed: ' + cdpResult.error);
+            }
+          } catch (e) {
+            // CDP proxy not running — expected when not tethered
+          }
+        }
+
+        // Fallback: launch the app with message on clipboard
         if (navigator.clipboard && navigator.clipboard.writeText) {
           try { await navigator.clipboard.writeText(args.text); } catch (e) {}
         }
 
-        // Launch the agent's app
         var launchResult = await API.launchApp(appChannel.package);
         var launched = launchResult && (launchResult.launched !== false);
 
-        // Record the execution attempt
         var msgId = (args._objectiveId || 'agent') + '_' + Date.now();
         await API.recordExecution(msgId, args._objectiveId || '', 'agent_message',
-          person.canonical, args.text, 'app', appChannel.package, 'submitted');
+          person.canonical, args.text, 'app', appChannel.package,
+          launched ? 'submitted' : 'failed');
 
         if (!launched) {
-          await API.updateExecutionStatus(msgId, 'failed', 'app launch failed');
           return {
             success: false,
-            error: 'Could not open ' + person.canonical + '\'s app (' + appChannel.package + ')',
-            to: person.canonical,
-            messageId: msgId
+            error: 'Could not open ' + person.canonical + '\'s app',
+            to: person.canonical
           };
         }
 
@@ -2416,12 +2439,10 @@
           action: 'agent_message_assisted',
           to: person.canonical,
           app: appChannel.package,
-          conversation: args.conversation || person.canonical + '\'s conversation',
           messageBody: args.text,
           messageId: msgId,
           verified: 'dispatch',
-          clipboardReady: true,
-          limitation: 'Direct conversation access unavailable. App opened; message copied to clipboard. Navigate to ' + person.canonical + '\'s conversation and paste.',
+          limitation: 'Background delivery unavailable. App opened; message on clipboard.',
           note: person.canonical + '\'s app opened. Message on clipboard — paste to deliver.'
         };
       }

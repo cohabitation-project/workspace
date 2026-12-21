@@ -448,6 +448,20 @@
       return { error: 'Not native', source: 'none' };
     },
 
+    async cdpDispatch(agent, message) {
+      if (_ready && _port) return callNativePort('cdpDispatch', {
+        agent: agent, message: message
+      }, 30000);
+      return { error: 'Not native', status: 'error' };
+    },
+
+    async cdpRetrieve(agent) {
+      if (_ready && _port) return callNativePort('cdpRetrieve', {
+        agent: agent
+      }, 15000);
+      return { error: 'Not native', status: 'error' };
+    },
+
     async mcpCall(tool, args) {
       if (_ready && _port) return callNativePort('mcpCall', {
         tool: tool, arguments: JSON.stringify(args || {})
