@@ -1,0 +1,14 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -164,6 +164,11 @@
+         run: node --test commons/test/door-secret-routes.mjs
+       - name: Merch - a colour or size the product doesn't offer is refused by name, not dropped
+         run: node --test commons/test/merch-draft-unknown-option.mjs
++      # Both files below were in no CI step: Boardy and Ash asked in the Builders room on 2026-12-21 whether #554 and
++      # #555's tests really run in CI, and the honest answer from the suite was no (DeepSeek r135 census: 164 of 488
++      # test files are named in no step). A test that only ever ran on its own branch guards nothing after the merge.
++      - name: "Redirect /cohabi carries only ref and utm_*, encoded; nothing injected (Ash, #555)"
++        run: node --test commons/test/cohabi-page.mjs
+       - name: Pages - every literal internal href in public/ names a real file or route (GPT round 47)
+         run: node --test commons/test/public-links-static.mjs
+       - name: Pages - every literal internal link answers from a booted server, signed out (GPT round 51)
