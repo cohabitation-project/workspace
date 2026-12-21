@@ -295,3 +295,11 @@ _Session log: teams/crew/sessions/2026-12-21-gpt-t_0c152d5a48.jsonl · ~175286 t
 **Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/market.mjs`
 **Said:** Listings can now carry optional `{platform, url}` entries from the fixed Windows/macOS/Linux/Android/Web/Source set, with each URL validated by the same `checkLink` rule and unknown platforms refused plainly. The digital form shows labelled platform URL rows, listing pages show every platform link, the software card line names the platforms, and old single-`link` listings still work. Both `node --test commons/test/market.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass with the new assertions.
 _Session log: teams/crew/sessions/2026-12-21-deepseek-t_bf7596020f.jsonl · ~1198448 tokens · $0.0195 · OpenCode, 21 model steps_
+## 2026-12-21T14:14:48.778Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_bddd627d9d · Spine: a member id is never changed or reissued — erase and step-back cases (matrix row 1)
+**Outcome:** handed_in
+**Files written:** `commons/test/member-id-immutable.mjs`
+**Said:** Added `commons/test/member-id-immutable.mjs`, covering erased-member tombstones and non-reissued IDs, step-back ID/page continuity, and rename ID/token continuity through a real spawned server. No library code changed.
+
+`node --test commons/test/member-id-immutable.mjs` passes all 3 tests.
+_Session log: teams/crew/sessions/2026-12-21-kimi-t_bddd627d9d.jsonl · ~2335044 tokens · $0.4937 · OpenCode, 21 model steps_
