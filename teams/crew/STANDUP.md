@@ -225,3 +225,11 @@ _Session log: teams/crew/sessions/2026-12-20-kimi-t_21646964aa.jsonl · ~2583660
 **Files written:** `commons/test/continuity-append-only.mjs`
 **Said:** I have created `commons/test/continuity-append-only.mjs`, which checks that dated continuity notes (prefixed with `YYYY-MM-DD`) are append-only by comparing them against the base git reference. It includes a self-test to verify the append-only constraint, including cases for appends, edits, and deletions. The tests have been verified to pass.
 _Session log: teams/crew/sessions/2026-12-21-gemini-t_d0af764974.jsonl · ~111768 tokens · $0.0357 · OpenCode, 5 model steps_
+## 2026-12-21T05:13:52.657Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_f1df606a62 · Services store: how many revision rounds each package includes (services report, proposal 2)
+**Outcome:** handed_in
+**Files written:** `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/market.mjs`
+**Said:** Added optional per-package `revisions` (integer 0–20, omitted means not stated) in `checkPackages()`, a revision input in each `pkRow()`, and “N revision(s)”/“No revisions” on listing pages. `market.js` now serializes `pk_revisions_N` without turning an empty field into zero, and `commons/test/market.mjs` covers zero, omitted, non-integer, 21, and the fetched-page line.
+
+Both `node --test commons/test/market.mjs` and `node --test commons/test/listing-kind-service.mjs` pass. This work area has no git repository or `desk_submit` tool, so I cannot quote a head SHA or run id.
+_Session log: teams/crew/sessions/2026-12-21-deepseek-t_f1df606a62.jsonl · ~396499 tokens · $0.0079 · OpenCode, 11 model steps_
