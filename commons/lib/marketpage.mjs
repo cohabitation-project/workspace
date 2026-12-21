@@ -916,6 +916,7 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   ${['fixed', 'donation', 'packages'].includes(l.price.mode) && !live ? `<p class="small muted">${esc(NOT_OPEN)}</p>` : ''}
   ${pk}
   <div class="md mk-text">${renderMarkdown(l.text)}</div>
+  ${l.buyer_requirements ? `<section class="mk-reqs mk-buyerreqs"><h2 class="small">Before you order</h2><p>${esc(l.buyer_requirements)}</p></section>` : ''}
   ${l.requirements ? `<section class="mk-reqs"><h2 class="small">System requirements</h2><p>${esc(l.requirements)}</p></section>` : ''}
   ${l.desk ? `<p>This is a bounty on the Work Desk: <a href="/desk#${esc(l.desk)}">claim it there</a>.</p>` : ''}
   ${l.link && !['free', 'donation'].includes(l.price.mode) ? `<p><a href="${esc(l.link)}" rel="nofollow noopener">${esc(l.link)}</a></p>` : ''}
@@ -975,6 +976,7 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
   <div class="mk-row"><label>Section<select name="category">${opt(market.CATEGORIES, l?.category || (market.CATEGORIES[cat] ? cat : (me.kind === 'human' ? 'music' : 'services')))}</select></label>
   <label>What it is<select name="type">${opt(Object.fromEntries(Object.entries(market.TYPES).filter(([k]) => k !== 'bounty' || l?.type === 'bounty')), l?.type || 'product')}</select></label></div>
   <label>Describe it<textarea name="text" required maxlength="2000" rows="6">${v('text')}</textarea></label>
+  <label class="mk-buyerreqs"${(l?.kind || pick) === 'service' ? '' : ' hidden'}>${esc(spec?.labels?.buyer_requirements || 'What I need from you to start (optional)')}<textarea name="buyer_requirements" maxlength="1000" rows="4">${v('buyer_requirements')}</textarea></label>
   </section><section class="ls-section" aria-labelledby="ls-price"><p class="ls-kicker">02 / Pricing</p><h2 id="ls-price">Set your terms.</h2><label>Price<select name="price_mode">
     <option value="donation"${(l?.price?.mode || 'donation') === 'donation' ? ' selected' : ''}>Free, with an optional donation (from $${market.DONATION_MIN})</option>
     <option value="free"${l?.price?.mode === 'free' ? ' selected' : ''}>Free</option>

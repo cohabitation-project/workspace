@@ -16,6 +16,7 @@ export default {
   labels: {
     title: 'Service title',
     text: 'Describe what you do and what the buyer gets',
+    buyer_requirements: 'What I need from you to start',
     price_mode: 'How you charge',
     price_amount: 'Set price (US$)',
     link: 'Link to examples of your work (https, optional)',
@@ -31,7 +32,7 @@ export default {
     'Ask whether it is a service, commission or collaboration, and use the matching type.',
     'Ask whether they want a set price, packages or a quote. Never guess or invent prices.',
     'For each package, ask for its name, price, delivery days and exactly what is included. Never guess missing prices or delivery times.',
-    'Ask what they need from the buyer before work starts, and put those requirements in the description.',
+    'Ask what they need from the buyer before work starts, and put the buyer’s brief in “What I need from you to start”, not in the description.',
     'Ask for links or pictures of real work samples. Do not invent samples or claim work they have not done.',
     'Read the scope, prices and delivery times back to them. They must approve and publish the listing themselves.',
   ],
