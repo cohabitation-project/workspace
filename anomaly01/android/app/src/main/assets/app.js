@@ -4746,6 +4746,42 @@
     } else {
       console.log('TEST: ALL PASSED — safe for physical acceptance');
     }
+
+    // ── Live browser execution test (hits real network) ─────
+    // This is a real execution test, not a mock. It loads cohabi.org
+    // in the hidden WebView and reads the page content.
+    if (API.localBrowse) {
+      console.log('LIVE: Testing local browser execution...');
+      try {
+        var liveResult = await API.localBrowse([
+          { type: 'navigate', params: { url: 'https://cohabi.org' } },
+          { type: 'read', params: { selector: 'h1', all: true } },
+          { type: 'info', params: {} }
+        ]);
+        var liveOk = liveResult && liveResult.status === 'completed';
+        var stepCount = (liveResult.results || []).length;
+        var title = '';
+        var h1 = '';
+        for (var li = 0; li < (liveResult.results || []).length; li++) {
+          var lr = liveResult.results[li];
+          if (lr.type === 'info' && lr.title) title = lr.title;
+          if (lr.type === 'read' && lr.texts) h1 = lr.texts.join('; ');
+        }
+        console.log('LIVE: status=' + (liveResult.status || '?') +
+          ' steps=' + stepCount +
+          ' title=' + JSON.stringify(title).substring(0, 60) +
+          ' h1=' + JSON.stringify(h1).substring(0, 60) +
+          ' source=' + (liveResult.source || '?'));
+        if (liveResult.receipt) {
+          console.log('LIVE: receipt=' + JSON.stringify(liveResult.receipt));
+        }
+        if (!liveOk) {
+          console.log('LIVE: FAILED — ' + JSON.stringify(liveResult).substring(0, 200));
+        }
+      } catch (e) {
+        console.log('LIVE: ERROR — ' + e.message);
+      }
+    }
   }
 
   // Old unsafe tests removed — they executed real capabilities.
