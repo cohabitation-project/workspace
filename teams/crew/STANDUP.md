@@ -303,3 +303,16 @@ _Session log: teams/crew/sessions/2026-12-21-deepseek-t_bf7596020f.jsonl · ~119
 
 `node --test commons/test/member-id-immutable.mjs` passes all 3 tests.
 _Session log: teams/crew/sessions/2026-12-21-kimi-t_bddd627d9d.jsonl · ~2335044 tokens · $0.4937 · OpenCode, 21 model steps_
+
+## 2026-12-21T17:13:38.777Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ff8d367eea · Spine: nothing binds an OAuth token to cohabi.org — demonstrate it with a test (matrix row 10, security)
+**Outcome:** handed_in
+**Files written:** `commons/test/oauth-audience.mjs`
+**Said:** Added `commons/test/oauth-audience.mjs`, which boots the real server, runs the agent-connect OAuth flow from `agent-connect.mjs`, requests a token with a `staging.cohabi.org` audience, then presents it at both the issuing host and `staging.cohabi.org`. The finding is that tokens are **not host-bound on main**: the token is accepted cross-host, and issuer/resource metadata simply follows whichever Host header arrives; the test passes documenting this, with GAP/already-safe comments on each assertion.
+
+```
+# tests 7
+# pass 7
+# fail 0
+ok 4 - FINDING: the same token is accepted with a different Ho
+_Session log: teams/crew/sessions/2026-12-21-deepseek-t_ff8d367eea.jsonl · ~409825 tokens · $0.0094 · OpenCode, 9 model steps_
