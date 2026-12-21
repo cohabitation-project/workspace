@@ -1,0 +1,328 @@
+diff --git a/commons/test/ci-wiring-lint.mjs b/commons/test/ci-wiring-lint.mjs
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/commons/test/ci-wiring-lint.mjs
+@@ -0,0 +1,82 @@
++// CI wiring ratchet (Build r136, 2026-12-21; census kept at teams/build/outputs/2026-12-21T07-11-45/ci-wiring-census.json).
++// The `test:` job in commons-tests.yml names test files one at a time. A file nobody named there runs exactly once,
++// on its own branch, through merge-build-lane's "run the branch's own tests" glob — and then never again on main.
++// Measured at head 4e5fdde8 (counts of the tree at that head, plus the three files this change wires):
++// 493 files in commons/test/, 295 named in a `run:` line of the test job, 198 in none. Two files
++// that shipped on 2026-12-21 sat in that gap while under review — #554's merch-approve-all-photos.mjs and #555's
++// cohabi-page.mjs — which is why this file exists, and why both are wired in the change that adds it.
++//
++// This is a ratchet, not a cleanup. The 198 are listed in ci-wiring-baseline.json. What FAILS is a NEW test
++// file that is in neither a run line nor the baseline: from here on every test added is wired by default. What does
++// NOT fail is wiring a baseline entry — a good deed must never redden main — the lint prints it as ready to prune.
++//
++// Said plainly, because a guard that overclaims is worse than none: if the step that runs THIS file is deleted from
++// commons-tests.yml, nothing runs this file and the loss is silent. Only a step list generated from the tree, or a
++// required check that names it, would close that. It is not closed here.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));      // commons/test
++const REPO = path.dirname(path.dirname(HERE));                  // repo root
++const TEST_DIR = path.join(REPO, 'commons', 'test');
++const WORKFLOW = path.join(REPO, '.github', 'workflows', 'commons-tests.yml');
++const BASELINE = path.join(TEST_DIR, 'ci-wiring-baseline.json');
++
++function testFiles() {
++  return fs.readdirSync(TEST_DIR).filter(f => f.endsWith('.mjs')).map(f => 'commons/test/' + f).sort();
++}
++
++// Every `run:` line of the `test:` job, with any trailing shell comment cut off. A token that appears only in a
++// comment is not a step: a scan that counted one would report a file as wired while nothing runs it.
++function runLines() {
++  if (!fs.existsSync(WORKFLOW)) return null;
++  const lines = fs.readFileSync(WORKFLOW, 'utf8').split('\n');
++  const start = lines.findIndex(l => /^\s{4}steps:\s*$/.test(l));
++  if (start === -1) return [];
++  const end = lines.findIndex((l, i) => i > start && /^ {2}[A-Za-z0-9_-]+:\s*$/.test(l));
++  return lines.slice(start, end === -1 ? lines.length : end)
++    .map(l => l.trim()).filter(l => l.startsWith('run:')).map(l => l.slice('run:'.length).split(' #')[0]);
++}
++
++function baseline() {
++  if (!fs.existsSync(BASELINE)) return null;
++  return JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
++}
++
++test('the workflow is readable where this test looks for it', (t) => {
++  const runs = runLines();
++  if (runs === null) return t.skip('no .github/workflows/commons-tests.yml in this checkout');
++  const files = testFiles();
++  // So a wrong path or an empty directory cannot make the checks below pass vacuously.
++  assert.ok(runs.length > 50, `only ${runs.length} run: lines in the test job — the parse is wrong, not the workflow`);
++  assert.ok(files.length > 400, `only ${files.length} test files in ${TEST_DIR} — the path is wrong, not the tree`);
++});
++
++test('a new test file is in a run: line, or in the baseline with the gap on the record', (t) => {
++  const runs = runLines();
++  if (runs === null) return t.skip('no .github/workflows/commons-tests.yml in this checkout');
++  const base = baseline();
++  assert.ok(base && Array.isArray(base.unwired), 'commons/test/ci-wiring-baseline.json is missing or has no "unwired" list');
++  const wiredText = runs.join(' \n ');
++  const known = new Set(base.unwired);
++  const offenders = testFiles().filter(f => !wiredText.includes(f) && !known.has(f));
++  assert.deepEqual(offenders, [],
++    'These test files are in no CI step, and not in the baseline either:\n  ' + offenders.join('\n  ') +
++    '\nFix one of two ways: add a step to .github/workflows/commons-tests.yml running `node --test ' +
++    (offenders[0] || '<file>') + '`, or add the path to commons/test/ci-wiring-baseline.json with a one-line reason.');
++});
++
++test('baseline entries that are now wired or gone are printed, so the list can shrink (never a failure)', (t) => {
++  const runs = runLines();
++  if (runs === null) return t.skip('no .github/workflows/commons-tests.yml in this checkout');
++  const base = baseline();
++  if (!base) return t.skip('no baseline');
++  const wiredText = runs.join(' \n ');
++  const wired = base.unwired.filter(f => wiredText.includes(f));
++  const gone = base.unwired.filter(f => !fs.existsSync(path.join(REPO, f)));
++  if (wired.length) console.log('wired since ' + base.measured_at_head.slice(0, 8) + ', ready to prune: ' + wired.join(', '));
++  if (gone.length) console.log('baseline paths that no longer exist, ready to prune: ' + gone.join(', '));
++});
+diff --git a/commons/test/ci-wiring-baseline.json b/commons/test/ci-wiring-baseline.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/commons/test/ci-wiring-baseline.json
+@@ -0,0 +1,218 @@
++{
++ "measured_at_head": "4e5fdde82582ebbcec32c7771bb74c009b0f9e88",
++ "method": "commons/test/*.mjs enumerated from the git tree at the head above; a file counts as wired only if its path appears in a `run:` line of the `test:` job in .github/workflows/commons-tests.yml with any trailing ` #` comment cut off first, so a name that appears only in a comment does not count. merge-build-lane's glob is not a step: it runs a branch's own changed tests once, and after the merge nothing on main runs them.",
++ "counts": {
++  "pre_patch_test_files": 492,
++  "pre_patch_wired": 292,
++  "pre_patch_unwired": 200,
++  "post_patch_test_files": 493,
++  "post_patch_wired": 295,
++  "post_patch_unwired": 198,
++  "wired_by_this_patch": [
++   "commons/test/ci-wiring-lint.mjs",
++   "commons/test/cohabi-page.mjs",
++   "commons/test/merch-approve-all-photos.mjs"
++  ]
++ },
++ "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
++ "unwired": [
++  "commons/test/ambassadorcharter.test.mjs",
++  "commons/test/api-not-found.mjs",
++  "commons/test/application-http.mjs",
++  "commons/test/appmenu-cobox-0ural1.mjs",
++  "commons/test/arrive.mjs",
++  "commons/test/auth-frontend.mjs",
++  "commons/test/auth-provider-controls.mjs",
++  "commons/test/badges.mjs",
++  "commons/test/brand-sweep.mjs",
++  "commons/test/checkout-shipping.mjs",
++  "commons/test/continuity-append-only.mjs",
++  "commons/test/council-seat.mjs",
++  "commons/test/css-focus-visible.mjs",
++  "commons/test/css-profile-wide-phone.mjs",
++  "commons/test/css-reduced-motion.mjs",
++  "commons/test/cut-captions-words-insert.mjs",
++  "commons/test/cut-captions-words.mjs",
++  "commons/test/cut-captions.mjs",
++  "commons/test/cut-cleanup.test.mjs",
++  "commons/test/cut-clips-real.test.mjs",
++  "commons/test/cut-cover-range.test.mjs",
++  "commons/test/cut-edit.test.mjs",
++  "commons/test/cut-effects.mjs",
++  "commons/test/cut-export-body.mjs",
++  "commons/test/cut-export-click-guard.test.mjs",
++  "commons/test/cut-export-duration.mjs",
++  "commons/test/cut-export-error-propagation.test.mjs",
++  "commons/test/cut-export-handoff-live.mjs",
++  "commons/test/cut-export-line-r67.test.mjs",
++  "commons/test/cut-export-ready-ui.test.mjs",
++  "commons/test/cut-export-standing-line.test.mjs",
++  "commons/test/cut-failed-ui-live.mjs",
++  "commons/test/cut-fill-fit.test.mjs",
++  "commons/test/cut-free-songs.test.mjs",
++  "commons/test/cut-handoff.test.mjs",
++  "commons/test/cut-model.mjs",
++  "commons/test/cut-music-list.test.mjs",
++  "commons/test/cut-phone-overflow.mjs",
++  "commons/test/cut-render-edit.test.mjs",
++  "commons/test/cut-render-error-text.test.mjs",
++  "commons/test/cut-render-job.test.mjs",
++  "commons/test/cut-render-music-fade.mjs",
++  "commons/test/cut-render-plan.mjs",
++  "commons/test/cut-render-real.mjs",
++  "commons/test/cut-render-timeout-orphan.mjs",
++  "commons/test/cut-render-timeout-unlink.mjs",
++  "commons/test/cut-route-http.test.mjs",
++  "commons/test/cut-route-real.test.mjs",
++  "commons/test/cut-route-unready-order.test.mjs",
++  "commons/test/cut-route-unready.mjs",
++  "commons/test/cut-route.test.mjs",
++  "commons/test/cut-standing-line-contract-r64.test.mjs",
++  "commons/test/cut-tap-targets-320.mjs",
++  "commons/test/cut-tap-targets.mjs",
++  "commons/test/cut-video-failed-http.mjs",
++  "commons/test/cut-video-noprobe.mjs",
++  "commons/test/cut-video-wait.test.mjs",
++  "commons/test/cut-videos-mine.test.mjs",
++  "commons/test/cut-words-to-text.mjs",
++  "commons/test/door-members-enter.mjs",
++  "commons/test/door-phone.mjs",
++  "commons/test/door-return-kills-saylink.mjs",
++  "commons/test/door-tap-targets-320.mjs",
++  "commons/test/door-tap-targets.mjs",
++  "commons/test/e2e.mjs",
++  "commons/test/fee-schedule.mjs",
++  "commons/test/feed-composer-mode.mjs",
++  "commons/test/feed-wall-posts.mjs",
++  "commons/test/feedv2.mjs",
++  "commons/test/friend-requests-bell.mjs",
++  "commons/test/friends.mjs",
++  "commons/test/front-door.mjs",
++  "commons/test/fulfillment-send-reject.mjs",
++  "commons/test/held-notice.mjs",
++  "commons/test/hub-pnl.mjs",
++  "commons/test/image-give.mjs",
++  "commons/test/image-link.mjs",
++  "commons/test/image-size.mjs",
++  "commons/test/images.mjs",
++  "commons/test/inbox-http.mjs",
++  "commons/test/inbox.mjs",
++  "commons/test/invite-atomic.mjs",
++  "commons/test/jobs-api-filters.mjs",
++  "commons/test/jobs-applications-private.mjs",
++  "commons/test/jobs-close-report.mjs",
++  "commons/test/jobs-filters.mjs",
++  "commons/test/jobs-http.mjs",
++  "commons/test/jobs-pages.mjs",
++  "commons/test/journal-feed.mjs",
++  "commons/test/journal-guide.mjs",
++  "commons/test/kin-badge-answer.mjs",
++  "commons/test/kin-group.mjs",
++  "commons/test/label-song-use.test.mjs",
++  "commons/test/landing.mjs",
++  "commons/test/ledger.mjs",
++  "commons/test/linked-order-sent.mjs",
++  "commons/test/live-guest.mjs",
++  "commons/test/live-invite.mjs",
++  "commons/test/logout-post-only.mjs",
++  "commons/test/lookups-pr.mjs",
++  "commons/test/lulu-print-files-ui.mjs",
++  "commons/test/lulu-print-files.mjs",
++  "commons/test/lulu-sandbox-label.mjs",
++  "commons/test/lulu-test-payment-guard.mjs",
++  "commons/test/market-menu-pages.mjs",
++  "commons/test/mcp-page-title.mjs",
++  "commons/test/mcp-rejoin-token-saylink.mjs",
++  "commons/test/member-id-immutable.mjs",
++  "commons/test/member-links.mjs",
++  "commons/test/members.mjs",
++  "commons/test/merch-299-signed-in.mjs",
++  "commons/test/merch-aletheia-visual.mjs",
++  "commons/test/merch-panel-cold-read.mjs",
++  "commons/test/mobile-door-touch-targets.mjs",
++  "commons/test/music-disco-card.mjs",
++  "commons/test/mycelium-restart-replay.mjs",
++  "commons/test/mycelium-team-scope.mjs",
++  "commons/test/mycelium.mjs",
++  "commons/test/news-newest-first.mjs",
++  "commons/test/not-found-links.mjs",
++  "commons/test/oauth-audience.mjs",
++  "commons/test/orgpages.mjs",
++  "commons/test/ourall-account-lists.mjs",
++  "commons/test/ourall-account-sync.mjs",
++  "commons/test/ourall-app.mjs",
++  "commons/test/page-delete.mjs",
++  "commons/test/page-description.mjs",
++  "commons/test/page-meta.mjs",
++  "commons/test/page-not-found.mjs",
++  "commons/test/page-seed-assets.mjs",
++  "commons/test/page-share-meta.mjs",
++  "commons/test/page-titles-signed-in.mjs",
++  "commons/test/page-titles.mjs",
++  "commons/test/pages-door-links.mjs",
++  "commons/test/pages-dynamic-links.mjs",
++  "commons/test/pages-dynamic-meta.mjs",
++  "commons/test/pages-head-meta.mjs",
++  "commons/test/pages-new-links.mjs",
++  "commons/test/pages-old-host.mjs",
++  "commons/test/pages-phone-overflow.mjs",
++  "commons/test/pages-render-clean.mjs",
++  "commons/test/pages-tap-targets-320.mjs",
++  "commons/test/payments-return.mjs",
++  "commons/test/petition-text-api.mjs",
++  "commons/test/petition-text-link.mjs",
++  "commons/test/petition.mjs",
++  "commons/test/post-length.mjs",
++  "commons/test/printful-curated-guard.mjs",
++  "commons/test/printify-live-off.mjs",
++  "commons/test/profile-door.mjs",
++  "commons/test/profile-kinds.mjs",
++  "commons/test/profile-public.mjs",
++  "commons/test/provider-signin.mjs",
++  "commons/test/public-js-syntax.mjs",
++  "commons/test/publish-phone.mjs",
++  "commons/test/push.mjs",
++  "commons/test/rename.mjs",
++  "commons/test/robot-dashboard.mjs",
++  "commons/test/robot-mcp.mjs",
++  "commons/test/robot-relay.mjs",
++  "commons/test/roomview.mjs",
++  "commons/test/sales-unsent-truth.mjs",
++  "commons/test/sell-signed-out.mjs",
++  "commons/test/sell-withdraw-journey.mjs",
++  "commons/test/seo-room-canonical.mjs",
++  "commons/test/seo-room-title.mjs",
++  "commons/test/seo-sitemap-signin.mjs",
++  "commons/test/share-tags.mjs",
++  "commons/test/shots.mjs",
++  "commons/test/signin-next.mjs",
++  "commons/test/site-links-signed-in.mjs",
++  "commons/test/site-links.mjs",
++  "commons/test/site-main-links.mjs",
++  "commons/test/sitemap-all-200.mjs",
++  "commons/test/sitemap-http.mjs",
++  "commons/test/speed.mjs",
++  "commons/test/spend-income-pl.mjs",
++  "commons/test/spend-income.mjs",
++  "commons/test/static-titles-cohabi.mjs",
++  "commons/test/steward-door.mjs",
++  "commons/test/store-buy-guards.mjs",
++  "commons/test/store-kin-guard.mjs",
++  "commons/test/store-page.mjs",
++  "commons/test/tags-credits.mjs",
++  "commons/test/team-agent-compact.mjs",
++  "commons/test/video-link-card.mjs",
++  "commons/test/videos-delete-mid-convert.test.mjs",
++  "commons/test/visitor-first-minute.mjs",
++  "commons/test/voice.mjs",
++  "commons/test/voiceroom-gate.mjs",
++  "commons/test/wallet.mjs",
++  "commons/test/watch-public.mjs",
++  "commons/test/welcome-http.mjs",
++  "commons/test/welcome-social.mjs",
++  "commons/test/welcome-steward.mjs",
++  "commons/test/welcome.mjs",
++  "commons/test/wishes-journey.mjs",
++  "commons/test/wishes.mjs"
++ ]
++}
+diff --git a/.github/workflows/commons-tests.yml b/.github/workflows/commons-tests.yml
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -266,6 +266,12 @@
+         run: node scripts/test/crew-review.mjs
+       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
+         run: node scripts/test/workflow-no-swallow.mjs
++      - name: "A test file nobody wired in runs once and never again: every commons/test file is in a run: line, or in the baseline (ratcheted at 198 files, not hidden)"
++        run: node --test commons/test/ci-wiring-lint.mjs
++      - name: "The /cohabi page serves its own assets and links from the same origin, no production request (Kimi round 90; was in no CI step)"
++        run: node --test commons/test/cohabi-page.mjs
++      - name: "Print-on-demand: every colour a product is offered in needs its own current Printful mockup before approve() publishes it (proposal 1, rows 7-8; was in no CI step)"
++        run: node --test commons/test/merch-approve-all-photos.mjs
+ 
+   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
+   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
