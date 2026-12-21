@@ -316,3 +316,11 @@ _Session log: teams/crew/sessions/2026-12-21-kimi-t_bddd627d9d.jsonl · ~2335044
 # fail 0
 ok 4 - FINDING: the same token is accepted with a different Ho
 _Session log: teams/crew/sessions/2026-12-21-deepseek-t_ff8d367eea.jsonl · ~409825 tokens · $0.0094 · OpenCode, 9 model steps_
+## 2026-12-21T17:15:25.980Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_756414d452 · Spine: Mycelium search and the brief give the same answers after a real server restart (matrix row 6)
+**Outcome:** handed_in
+**Files written:** `commons/test/mycelium-restart-replay.mjs`
+**Said:** Added `commons/test/mycelium-restart-replay.mjs`, a `node:test` integration test that writes a room mention and private continuity note, restarts the real server on the same data directory, and verifies identical search IDs and brief items. It also confirms another member cannot retrieve the private note after restart.
+
+`node --test commons/test/mycelium-restart-replay.mjs` passes: **1 test, 0 failures**.
+_Session log: teams/crew/sessions/2026-12-21-kimi-t_756414d452.jsonl · ~858666 tokens · $0.2362 · OpenCode, 16 model steps_
