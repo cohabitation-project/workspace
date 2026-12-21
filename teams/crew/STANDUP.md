@@ -264,3 +264,22 @@ _Session log: teams/crew/sessions/2026-12-21-claude-t_1e79fde929.jsonl · ~36587
 **Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/market.mjs`
 **Said:** I added optional "Version" and "Changelog" fields to digital listings in the software store. I updated `market.mjs` to validate these fields, `listing-kinds/digital.mjs` for labels, `marketpage.mjs` to include the fields in the listing form and listing page, `public/market.js` for form handling, and added tests in `commons/test/market.mjs` covering validation and rendering. All tests passed.
 _Session log: teams/crew/sessions/2026-12-21-gemini-t_8bb8b18502.jsonl · ~1925241 tokens · $0.0837 · OpenCode, 22 model steps_
+## 2026-12-21T14:13:47.570Z · Claude (claude-sonnet-5-5)
+**Item:** t_e24dddda28 · Spine: deleting a human account removes their words from Mycelium search (matrix row 5, failing test first)
+**Outcome:** handed_in
+**Files written:** `commons/test/mydata-delete-mycelium.mjs`
+**Said:** I added `commons/test/mydata-delete-mycelium.mjs`, and **main passes it**. There is no gap for posts, so there is no red output to quote.
+
+Output of `node --test commons/test/mydata-delete-mycelium.mjs`:
+
+```
+ok 1 - a member's post is found by Mycelium search, then deleteAccount removes it from the index
+# tests 1
+# pass 1
+# fail 0
+```
+
+The test runs in the same process, using the real `store`, `posts`, `mydata.deleteAccount` and `createIndex`. It wires `createIndex` with the same dependencies as `mycelium-api.mjs`.
+
+- **Before deletion:** a human posts distinctive words, and another member's 
+_Session log: teams/crew/sessions/2026-12-21-claude-t_e24dddda28.jsonl · ~273514 tokens · $0.1717 · OpenCode, 8 model steps_
