@@ -184,5 +184,27 @@ const featuredArt = (home3.match(/Featured arts &amp; crafts[\s\S]*?<\/section>/
 ok('featured rows skip listings that read as tests', !/TEST ONLY/.test(featuredArt));
 ok('featured rows show a work once, even when it is listed twice', (featuredArt.match(/>Clay Moon<\/a>/g) || []).length === 1);
 ok('the test listing is still reachable in its section', /TEST ONLY/.test(await page('/label?cat=art')));
+
+// Software store: optional "Version" and "Changelog" fields on digital listings
+const dig = { title: 'DigitalTool', text: 'A great tool', category: 'software', type: 'product', price: { mode: 'fixed', amount: 10 }, license: 'mit', rights: true, kind: 'digital', link: 'https://example.com' };
+const d1 = await call('/api/market/listings', { ...dig, version: '1.0.0', changelog: 'Initial release' }, H);
+ok('a digital listing accepts version and changelog', d1.status === 201 && d1.j.version === '1.0.0' && d1.j.changelog === 'Initial release');
+const longVer = await call('/api/market/listings', { ...dig, version: 'a'.repeat(41) }, H);
+ok('a digital listing refuses long version', longVer.status === 400 && /version/.test(longVer.j.error));
+const longChg = await call('/api/market/listings', { ...dig, changelog: 'a'.repeat(2001) }, H);
+ok('a digital listing refuses long changelog', longChg.status === 400 && /changelog/.test(longChg.j.error));
+const dHtml = await page(`/label/l/${d1.j.id}`);
+ok('a digital listing renders version and changelog escaped', /1\.0\.0/.test(dHtml) && /Initial release/.test(dHtml));
+const dPlain = await call('/api/market/listings', dig, H);
+ok('a digital listing with neither field still saves, and shows neither section', dPlain.status === 201 && !dPlain.j.version && !dPlain.j.changelog && !/<h2 class="small">Version<\/h2>/.test(await page(`/label/l/${dPlain.j.id}`)));
+const dEdge = await call('/api/market/listings', { ...dig, version: 'v'.repeat(40), changelog: 'c'.repeat(2000) }, H);
+ok('exactly 40 and 2000 characters are accepted', dEdge.status === 201 && dEdge.j.version.length === 40 && dEdge.j.changelog.length === 2000);
+const dEsc = await call('/api/market/listings', { ...dig, version: '<b>x</b>&"', changelog: '<script>alert(1)</script>&"' }, H);
+const escHtml = await page(`/label/l/${dEsc.j.id}`);
+ok('version and changelog are really escaped on the page', dEsc.status === 201 && /&lt;b&gt;x&lt;\/b&gt;&amp;/.test(escHtml) && /&lt;script&gt;alert\(1\)&lt;\/script&gt;&amp;/.test(escHtml) && !/<b>x<\/b>/.test(escHtml) && !/<script>alert\(1\)<\/script>/.test(escHtml));
+const dUpd = await call(`/api/market/listings/${d1.j.id}`, { version: '1.0.1', changelog: 'Second release' }, H, 'PATCH');
+const dAfter = await page(`/label/l/${d1.j.id}`);
+ok('update() persists version and changelog', dUpd.status === 200 && /1\.0\.1/.test(dAfter) && /Second release/.test(dAfter) && !/Initial release/.test(dAfter));
+
 p.kill(); await sleep(300);
 console.log(failures ? `\n${failures} FAILED` : '\nall market tests passed'); process.exit(failures ? 1 : 0);
