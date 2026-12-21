@@ -2817,6 +2817,12 @@
   }
 
   // Pattern-based command recognition — ordered by specificity
+  //
+  // Guard: negation kills the match. "Don't open Claude" should not launch.
+  function hasNegation(text) {
+    return /\b(?:don't|dont|do not|never|stop|cancel|no|not)\s+(?:open|launch|start|run|send|text|message|tell)/i.test(text);
+  }
+
   var COMMAND_PATTERNS = [
     // Camera
     { pattern: /\b(?:open|launch|start)\b.*\bcamera\b/i,
@@ -2923,6 +2929,10 @@
     // Android app launch (generic — must be last)
     { pattern: /\b(?:open|launch|start|run)\b\s+(.+)/i,
       capability: 'app.launch',
+      argsFn: function (m) { return { _appQuery: m[1].trim() }; } },
+    // Informal app launch variations
+    { pattern: /\b(?:take me to|pull up|switch to|go to|bring up)\b\s+(.+)/i,
+      capability: 'app.launch',
       argsFn: function (m) { return { _appQuery: m[1].trim() }; } }
   ];
 
@@ -2930,6 +2940,12 @@
   function parseCommand(text) {
     text = text.trim();
     if (!text) return null;
+
+    // Negation guard: "Don't open Claude" is not a launch command
+    if (hasNegation(text)) return null;
+
+    // Question guard: "Can you tell me how to open ChatGPT?" is informational
+    if (/^(?:can you|could you|would you|how do I|how can I|how to|what is the)\b/i.test(text)) return null;
 
     for (var i = 0; i < COMMAND_PATTERNS.length; i++) {
       var pat = COMMAND_PATTERNS[i];
@@ -4253,6 +4269,19 @@
     bench('Who is the president', 'interpret.delegate', null);
     bench('What time is it', 'interpret.delegate', null);
     bench('Is it going to rain today?', 'interpret.delegate', null);
+
+    // ── Informal app launch variations (Aletheia-6 gap report) ──
+    bench('Take me to Claude', 'app.launch', 'com.anthropic.claude');
+    bench('Pull up ChatGPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Switch to Claude', 'app.launch', 'com.anthropic.claude');
+
+    // ── Negation: must NOT launch ──
+    bench("Don't open Claude", 'interpret.delegate', null);
+    bench('Do not open ChatGPT', 'interpret.delegate', null);
+
+    // ── Question wrapping: informational, not action ──
+    bench('Can you tell me how to open ChatGPT?', 'interpret.delegate', null);
+    bench('How do I get to Claude?', 'interpret.delegate', null);
 
     // ── Unrecognized → delegate (not silently dropped) ──
     bench('Schedule a meeting for tomorrow', 'interpret.delegate', null);
