@@ -23,6 +23,7 @@ if (form) {
     const ship = form.querySelector('.mk-ship');
     if (ship) ship.hidden = !(k === 'made' || k === 'book');
     const buyerReqs = form.querySelector('.mk-buyerreqs'); if (buyerReqs) buyerReqs.hidden = k !== 'service';
+    const verchg = form.querySelectorAll('.mk-verchg'); verchg.forEach(el => el.hidden = k !== 'digital');
     const shipUsd = form.querySelector('[name=ship_usd]')?.closest('label'); if (shipUsd) shipUsd.hidden = k === 'book';
     if (ship && k === 'book') { const r = form.querySelector('[name=ship_mode][value=checkout]'); if (r) r.checked = true; }
     const link = form.querySelector('[name=link]');
@@ -91,7 +92,7 @@ if (form) {
     const f = new FormData(form); const msg = $('#mk-msg');
     const mode = f.get('price_mode');
     const body = {
-      title: f.get('title'), text: f.get('text'), buyer_requirements: f.get('buyer_requirements') || '', category: f.get('category'), type: f.get('type'),
+      title: f.get('title'), text: f.get('text'), buyer_requirements: f.get('buyer_requirements') || '', requirements: f.get('requirements') || '', version: f.get('version') || '', changelog: f.get('changelog') || '', category: f.get('category'), type: f.get('type'),
       price: { mode, amount: mode === 'fixed' ? Number(f.get('price_amount')) : undefined },
       link: f.get('link') || null, platforms: [...form.querySelectorAll('[data-platform]')].map((el) => ({ platform: el.dataset.platform, url: el.value.trim() })).filter((x) => x.url), tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(f.has('coop_give') ? { coop_give: Number(f.get('coop_give')) } : {}), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
       desk: f.get('desk') || null, images: f.getAll('images'),

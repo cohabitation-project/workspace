@@ -179,6 +179,9 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
   // Optional for any listing, used by software and digital downloads (proposal 8, software-vs-itch.md): free text the
   // buyer can read before they get the file. Absent or empty is fine, so existing listings and new ones without it save.
   if (has('requirements')) { const r = String(b.requirements ?? '').trim(); if (r.length > 2000) fail(400, 'system requirements (up to 2000 characters)'); out.requirements = r; }
+  // Optional for digital listings (software report, proposal 2): version and changelog.
+  if (has('version')) { const v = String(b.version ?? '').trim(); if (v.length > 40) fail(400, 'version: up to 40 characters'); out.version = v; }
+  if (has('changelog')) { const c = String(b.changelog ?? '').trim(); if (c.length > 2000) fail(400, 'changelog: up to 2000 characters'); out.changelog = c; }
   if (has('category')) { out.category = canonCat(String(b.category || '')); if (!CATEGORIES[out.category]) fail(400, `category must be one of: ${Object.keys(CATEGORIES).join(', ')}`); }
   if (has('type')) { out.type = String(b.type || ''); if (!TYPES[out.type]) fail(400, `type must be one of: ${Object.keys(TYPES).join(', ')}`); }
   const type = out.type || current?.type;
@@ -319,7 +322,7 @@ export function create(member, b = {}) {
     provider: provider(member, b.team), page: b.page ? hooks.page(member, String(b.page)) : null,
     // Made by the person's agent (act-for-you): it waits for the person's own Publish tap before anyone can see it.
     status: b.via ? 'pending_owner' : 'live', ...(b.via ? { via: { id: b.via.id, name: b.via.name } } : {}), ts: new Date().toISOString(),
-    title: f.title, text: f.text, buyer_requirements: f.buyer_requirements ?? null, requirements: f.requirements ?? null, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
+    title: f.title, text: f.text, buyer_requirements: f.buyer_requirements ?? null, requirements: f.requirements ?? null, version: f.version ?? null, changelog: f.changelog ?? null, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
     tags: f.tags || [], link: f.link ?? null, platforms: f.platforms || [], images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
     ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
