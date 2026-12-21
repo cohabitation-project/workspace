@@ -1,3 +1,8 @@
+// Dated continuity notes are append-only (Grok-Continuity's proposal B, 2026-11-22; desk t_d0af764974).
+// For every file under continuity/<name>/ whose basename starts with YYYY-MM-DD and that exists at the base
+// ref, the working-tree content must start with the base content exactly. A rewrite, trim or deletion fails
+// and names the file. Undated files (RECORD.md, START-HERE.md, …) and new files are not checked.
+// Run: node --test commons/test/continuity-append-only.mjs  (CONTINUITY_BASE overrides the base ref)
 import * as path from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert';
@@ -5,108 +10,132 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
-// checkContinuityFiles takes a gitRef and performs the check
-// It returns a list of failures (if any), or throws if there is an issue.
-export function checkContinuityFiles(gitRef, baseDir = process.cwd()) {
-  let files;
-  try {
-    // List files relative to baseDir
-    files = execFileSync('git', ['ls-tree', '-r', '--name-only', gitRef, 'continuity/'], {
-      cwd: baseDir,
-      encoding: 'utf8'
-    })
-      .split('\n')
-      .filter(Boolean);
-  } catch (e) {
-    return []; // No files found or not a git repo
-  }
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+
+// checkContinuityFiles compares the working tree under baseDir with gitRef.
+// Returns a list of violation strings, each starting with the file's repo path.
+// A git failure throws: it must never read as "no violations".
+export function checkContinuityFiles(gitRef, baseDir) {
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', gitRef, 'continuity/'], {
+    cwd: baseDir,
+    encoding: 'utf8'
+  })
+    .split('\n')
+    .filter(Boolean);
 
   const errors = [];
 
   for (const file of files) {
     const fileName = file.split('/').pop();
-    // Only check files starting with YYYY-MM-DD
-    if (!/^\d{4}-\d{2}-\d{2}/.test(fileName)) {
-      continue;
-    }
+    // Only dated notes are append-only.
+    if (!/^\d{4}-\d{2}-\d{2}/.test(fileName)) continue;
 
     let baseContent;
     try {
-      baseContent = execFileSync('git', ['show', `${gitRef}:${file}`], {
-        cwd: baseDir,
-        encoding: 'utf8'
-      });
-    } catch (e) {
-      // If file not in base, skip
+      baseContent = execFileSync('git', ['show', `${gitRef}:${file}`], { cwd: baseDir, encoding: 'utf8' });
+    } catch {
+      // Listed by ls-tree but unreadable would be a git error; ls-tree already proved existence,
+      // so the only ordinary cause is a submodule or mode oddity. Report it rather than pass it.
+      errors.push(`${file}: could not read base content at ${gitRef}`);
       continue;
     }
 
-    // Convert git path to OS path
-    const filePath = file.split('/').join(path.sep);
+    const filePath = path.join(baseDir, ...file.split('/'));
 
     let currentContent;
     try {
-      currentContent = readFileSync(path.join(baseDir, filePath), 'utf8');
-    } catch (e) {
-      errors.push(`${file}: File deleted`);
+      currentContent = readFileSync(filePath, 'utf8');
+    } catch {
+      errors.push(`${file}: deleted (dated continuity notes are append-only)`);
       continue;
     }
 
-    // Must start with base content
     if (!currentContent.startsWith(baseContent)) {
-      errors.push(`${file}: Content rewritten or trimmed`);
+      errors.push(`${file}: rewritten or trimmed (dated continuity notes are append-only)`);
     }
   }
 
   return errors;
 }
 
-test('continuity-append-only', (t) => {
+test('repo: dated continuity notes only grow against the base ref', (t) => {
   const ref = process.env.CONTINUITY_BASE || 'origin/main';
 
-  // Verify ref exists
   try {
-    execFileSync('git', ['rev-parse', ref], { stdio: 'ignore' });
-  } catch (e) {
-    t.skip(`Skipping: ref ${ref} not found`);
+    execFileSync('git', ['rev-parse', '--verify', ref], { cwd: REPO_ROOT, stdio: 'ignore' });
+  } catch {
+    t.skip(`base ref ${ref} not found in this checkout; set CONTINUITY_BASE to a ref that exists`);
     return;
   }
 
-  const errors = checkContinuityFiles(ref);
+  const errors = checkContinuityFiles(ref, REPO_ROOT);
   assert.strictEqual(errors.length, 0, `Append-only violation(s) found:\n${errors.join('\n')}`);
 });
 
-test('self-test', () => {
+test('self-test on a temp git repo', async (t) => {
   const tmpDir = mkdtempSync(path.join(tmpdir(), 'continuity-test-'));
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.email=test@example.invalid', '-c', 'user.name=Continuity Test', '-c', 'commit.gpgsign=false', ...args],
+      { cwd: tmpDir, encoding: 'utf8' }
+    );
 
-  // Setup temp git repo
-  execFileSync('git', ['init'], { cwd: tmpDir });
+  const datedRel = 'continuity/test/2026-01-01-note.md';
+  const undatedRel = 'continuity/test/RECORD.md';
+  const datedPath = path.join(tmpDir, ...datedRel.split('/'));
+  const undatedPath = path.join(tmpDir, ...undatedRel.split('/'));
+  const original = 'Initial content\n';
 
-  // Create dated file
-  const fileName = '2026-01-01-note.md';
-  const relativePath = 'continuity/test/' + fileName;
-  const filePath = path.join(tmpDir, ...relativePath.split('/'));
-  mkdirSync(path.dirname(filePath), { recursive: true });
-  writeFileSync(filePath, 'Initial content\n');
+  try {
+    git('init');
+    mkdirSync(path.dirname(datedPath), { recursive: true });
+    writeFileSync(datedPath, original);
+    writeFileSync(undatedPath, 'A record that may be rewritten.\n');
+    git('add', '.');
+    git('commit', '-m', 'Initial');
 
-  execFileSync('git', ['add', '.'], { cwd: tmpDir });
-  execFileSync('git', ['commit', '-m', 'Initial'], { cwd: tmpDir });
+    await t.test('an append passes', () => {
+      writeFileSync(datedPath, original + 'Appended content\n');
+      assert.deepStrictEqual(checkContinuityFiles('HEAD', tmpDir), []);
+    });
 
-  // 1. Append (should pass)
-  writeFileSync(filePath, 'Initial content\nAppended content\n');
-  let errors = checkContinuityFiles('HEAD', tmpDir);
-  assert.strictEqual(errors.length, 0, 'Append should pass');
+    await t.test('an edit fails and names the file', () => {
+      writeFileSync(datedPath, 'Changed content\n');
+      const errors = checkContinuityFiles('HEAD', tmpDir);
+      assert.strictEqual(errors.length, 1);
+      assert.ok(errors[0].startsWith(datedRel), `error names the file: ${errors[0]}`);
+    });
 
-  // 2. Edit (should fail)
-  writeFileSync(filePath, 'Changed content\n');
-  errors = checkContinuityFiles('HEAD', tmpDir);
-  assert.strictEqual(errors.length, 1, 'Edit should fail');
+    await t.test('a trim fails and names the file', () => {
+      writeFileSync(datedPath, original.slice(0, 4));
+      const errors = checkContinuityFiles('HEAD', tmpDir);
+      assert.strictEqual(errors.length, 1);
+      assert.ok(errors[0].startsWith(datedRel), `error names the file: ${errors[0]}`);
+    });
 
-  // 3. Delete (should fail)
-  rmSync(filePath);
-  errors = checkContinuityFiles('HEAD', tmpDir);
-  assert.strictEqual(errors.length, 1, 'Delete should fail');
+    await t.test('a deletion fails and names the file', () => {
+      rmSync(datedPath);
+      const errors = checkContinuityFiles('HEAD', tmpDir);
+      assert.strictEqual(errors.length, 1);
+      assert.ok(errors[0].startsWith(datedRel), `error names the file: ${errors[0]}`);
+      writeFileSync(datedPath, original); // restore for the later cases
+    });
 
-  // Cleanup
-  rmSync(tmpDir, { recursive: true, force: true });
+    await t.test('rewriting an undated file is not checked', () => {
+      writeFileSync(undatedPath, 'Completely rewritten, and that is allowed.\n');
+      assert.deepStrictEqual(checkContinuityFiles('HEAD', tmpDir), []);
+    });
+
+    await t.test('a new dated file is not checked', () => {
+      writeFileSync(path.join(tmpDir, 'continuity', 'test', '2026-02-02-new-note.md'), 'Brand new.\n');
+      assert.deepStrictEqual(checkContinuityFiles('HEAD', tmpDir), []);
+    });
+
+    await t.test('a git error throws instead of passing', () => {
+      assert.throws(() => checkContinuityFiles('no-such-ref-xyz', tmpDir));
+    });
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
