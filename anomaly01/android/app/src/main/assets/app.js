@@ -457,9 +457,19 @@
       // Not a slot update — try to parse as a new command
       var parsed = parseCommand(text);
       if (parsed && parsed.capability) {
-        var channel = 'app';
-        if (parsed.capability === 'sms.compose') channel = 'sms';
-        else if (parsed.capability === 'commons.message') channel = 'cohabitation';
+        // Only messaging objectives use the state manager's slot tracking.
+        // All other capabilities pass through to parseFromTranscript for
+        // direct execution with their native args.
+        var isMessaging = parsed.capability === 'sms.compose' ||
+          parsed.capability === 'commons.message';
+
+        if (!isMessaging) {
+          // Non-messaging: skip state manager, let parseFromTranscript handle it
+          continue;
+        }
+
+        var channel = 'sms';
+        if (parsed.capability === 'commons.message') channel = 'cohabitation';
 
         var slots = {};
         if (parsed.args) {
@@ -903,34 +913,46 @@
     if (statusEl) statusEl.textContent = 'Interpreting...';
     await interpretInstructions();
 
-    // Build the plan from the state manager's objectives
+    // Always parse the full transcript. This handles all objective types:
+    // informational, executable, and delegated — with their native args.
     var SM = window.AnomalyState;
-    var session;
+    var session = window.AnomalySession.parseFromTranscript(getFullTranscript());
+
+    // If the state manager has messaging objectives (with contact resolution),
+    // merge them in — replacing the transcript-parsed messaging objectives
     if (SM && SM.all().length > 0) {
-      // State manager has objectives — use them directly
-      var stateObjectives = SM.all().map(function (obj) {
+      var smObjectives = SM.all().map(function (obj) {
+        var opArgs = {
+          to: obj.slots.recipient,
+          text: obj.slots.message,
+          relationship: obj.slots.relationship,
+          _objectiveId: obj.id,
+        };
+        if (obj.slots.resolved_number) opArgs.resolved_number = obj.slots.resolved_number;
         return {
           description: obj.action + ': ' + (obj.slots.recipient || '(no recipient)'),
+          type: 'execute',
           operations: [{
             description: (obj.slots.recipient ? obj.action + ' to ' + obj.slots.recipient : obj.action) +
               (obj.slots.message ? ' — "' + obj.slots.message + '"' : ''),
-            capability: obj.action,
-            args: {
-              to: obj.slots.recipient,
-              text: obj.slots.message,
-              relationship: obj.slots.relationship,
-            },
+            capability: obj.action === 'send_sms' ? 'sms.compose' : obj.action,
+            args: opArgs,
             requiresHuman: obj.status === 'need_recipient' || obj.status === 'confirming_contact',
             requiresAuth: obj.channel === 'cohabitation',
           }],
           dependsOn: null,
         };
       });
-      session = window.AnomalySession.create(stateObjectives);
-      session.fromStateManager = true;
-    } else {
-      // No state manager objectives — parse the transcript (legacy path)
-      session = window.AnomalySession.parseFromTranscript(getFullTranscript());
+      // Replace messaging objectives from parseFromTranscript with SM versions
+      var nonMessaging = session.objectives.filter(function (o) {
+        return !o.operations.some(function (op) {
+          return op.capability === 'sms.compose' || op.capability === 'commons.message';
+        });
+      });
+      // SM messaging first, then non-messaging (questions, app launches, etc)
+      var merged = smObjectives.concat(nonMessaging);
+      session = window.AnomalySession.create(merged);
+      session.originalTranscript = getFullTranscript();
     }
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
@@ -2950,8 +2972,14 @@
                   partialMatches.slice(0, 5).map(function (a) { return a.name; }).join(', ')
               };
             } else {
-              return { capability: null, error: 'App not found: ' + args._appQuery,
-                       suggestion: 'Try "open apps" to see installed applications' };
+              // Try directory resolution (phonetic aliases → package name)
+              var dirApp = lookupApp(args._appQuery);
+              if (dirApp && dirApp.package) {
+                args = { package: dirApp.package };
+              } else {
+                return { capability: null, error: 'App not found: ' + args._appQuery,
+                         suggestion: 'Try "open apps" to see installed applications' };
+              }
             }
           }
         }
@@ -4323,6 +4351,40 @@
     console.log('SESSION_TEST: ' + (t14 ? 'PASS' : 'FAIL') +
       ' mixed objectives=' + mixedSession.objectives.length + ' (expected 2)');
 
+    // Test 15: "Open ChatGPT" → app.launch (via directory) or delegate (if not found)
+    var appSession = S.parseFromTranscript('Open ChatGPT');
+    var appCap = appSession.objectives[0] ? appSession.objectives[0].operations[0].capability : 'none';
+    // app.launch if resolved via directory, interpret.delegate if not installed
+    var t15 = appSession.objectives.length === 1 &&
+      (appCap === 'app.launch' || appCap === 'interpret.delegate');
+    if (t15) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t15 ? 'PASS' : 'FAIL') +
+      ' app launch: cap=' + appCap + ' (app.launch or delegate)');
+
+    // Test 16: "What is the largest planet" → inform type
+    var infoSession = S.parseFromTranscript('What is the largest planet in our solar system');
+    var t16 = infoSession.objectives.length === 1 &&
+      infoSession.objectives[0].type === 'inform';
+    if (t16) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t16 ? 'PASS' : 'FAIL') +
+      ' info question: type=' + (infoSession.objectives[0] ? infoSession.objectives[0].type : 'none'));
+
+    // Test 17: Inform objective has interpret.delegate capability
+    var infoOp = infoSession.objectives[0] ? infoSession.objectives[0].operations[0] : null;
+    var t17 = infoOp && infoOp.capability === 'interpret.delegate';
+    if (t17) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t17 ? 'PASS' : 'FAIL') +
+      ' info capability=' + (infoOp ? infoOp.capability : 'none'));
+
+    // Test 18: Mixed question + action
+    var mixedQA = S.parseFromTranscript('What time is it. Open the camera.');
+    var t18 = mixedQA.objectives.length === 2 &&
+      mixedQA.objectives[0].type === 'inform' &&
+      mixedQA.objectives[1].operations[0].capability === 'camera.open';
+    if (t18) sPassed++; else sFailed++;
+    console.log('SESSION_TEST: ' + (t18 ? 'PASS' : 'FAIL') +
+      ' mixed Q+A: types=' + mixedQA.objectives.map(function(o){return o.type;}).join(','));
+
     console.log('SESSION_TEST: SUMMARY ' + sPassed + '/' + (sPassed + sFailed) + ' passed');
 
     // ── Objective State Manager Tests ──────────────────────────
@@ -4519,5 +4581,8 @@
   // Start
   setTimeout(init, 500);
   startPolling();
+
+  // Run self-tests after init (debug builds)
+  setTimeout(function () { runCapabilityTests(); }, 3000);
 
 })();
