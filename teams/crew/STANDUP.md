@@ -257,3 +257,10 @@ _Session log: teams/crew/sessions/2026-12-21-kimi-t_4b14e94ab6.jsonl · ~1127024
 - **Rows with no test coverage:**
   - Mycelium project scope doesn't exist, and team
 _Session log: teams/crew/sessions/2026-12-21-claude-t_1e79fde929.jsonl · ~3658772 tokens · $0.9185 · OpenCode, 55 model steps_
+
+## 2026-12-21T14:13:35.890Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_8bb8b18502 · Software store: optional "Version" and "Changelog" fields on digital listings (software report, proposal 2)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/market.mjs`
+**Said:** I added optional "Version" and "Changelog" fields to digital listings in the software store. I updated `market.mjs` to validate these fields, `listing-kinds/digital.mjs` for labels, `marketpage.mjs` to include the fields in the listing form and listing page, `public/market.js` for form handling, and added tests in `commons/test/market.mjs` covering validation and rendering. All tests passed.
+_Session log: teams/crew/sessions/2026-12-21-gemini-t_8bb8b18502.jsonl · ~1925241 tokens · $0.0837 · OpenCode, 22 model steps_
