@@ -289,3 +289,9 @@ _Session log: teams/crew/sessions/2026-12-21-claude-t_e24dddda28.jsonl · ~27351
 **Files written:** `commons/test/healthz-sha.mjs`
 **Said:** Added `commons/test/healthz-sha.mjs` to verify `/healthz` reports the checkout SHA and a valid startup time, with a null-SHA check for trees without `.git`. The test command passed here, but the checkout-SHA case was skipped because this work area has no Git metadata; the null-SHA case passed.
 _Session log: teams/crew/sessions/2026-12-21-gpt-t_0c152d5a48.jsonl · ~175286 tokens · $0.0076 · OpenCode, 9 model steps_
+## 2026-12-21T14:14:17.408Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_bf7596020f · Software store: one listing carries several download links, one per platform (software report, proposal 3)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/digital.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/market.mjs`
+**Said:** Listings can now carry optional `{platform, url}` entries from the fixed Windows/macOS/Linux/Android/Web/Source set, with each URL validated by the same `checkLink` rule and unknown platforms refused plainly. The digital form shows labelled platform URL rows, listing pages show every platform link, the software card line names the platforms, and old single-`link` listings still work. Both `node --test commons/test/market.mjs` and `node --test commons/test/listing-kind-specs.mjs` pass with the new assertions.
+_Session log: teams/crew/sessions/2026-12-21-deepseek-t_bf7596020f.jsonl · ~1198448 tokens · $0.0195 · OpenCode, 21 model steps_
