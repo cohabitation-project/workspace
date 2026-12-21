@@ -35,7 +35,7 @@ export default {
   priceModes: ['fixed', 'donation', 'free'],
   agentSteps: [
     'Ask the creator for the title and a short description of the file.',
-    'Request the direct download URL (e.g., from a secure hosting service).',
+    'Request the direct download URL (e.g., from a secure hosting service). If the app runs on several platforms, ask for each platform\'s own link (Windows, macOS, Linux, Android, Web or Source) and add them as platform links.',
     'Ask what the download needs to run (operating system, memory, disk space), and put their answer in system requirements. Never invent requirements.',
     'Clarify the pricing model: set a fixed price, a minimum donation, or make it free.',
     'Confirm the usage license or copyright terms to display to customers.',

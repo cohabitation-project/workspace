@@ -52,6 +52,28 @@ const pkMany = await call('/api/market/listings', { ...pkgBase, title: 'Package 
 ok('more than 20 revision rounds is refused in plain words', pkMany.status === 400 && /revisions must be a whole number/.test(pkMany.j.error), JSON.stringify(pkMany.j));
 const pkHtml = await page(`/label/l/${pk0.j.id}`);
 ok('a fetched listing page prints each stated revision count, and "No revisions" for zero', /2 revisions/.test(pkHtml) && /No revisions/.test(pkHtml));
+const digBase = { ...base, kind: 'digital', category: 'software', type: 'product', title: 'Platform test app', price: { mode: 'free' }, license: 'mit' };
+const platBad = await call('/api/market/listings', { ...digBase, platforms: [{ platform: 'Amiga', url: 'https://example.com/app.zip' }] }, H);
+ok('an unknown platform is refused in plain words', platBad.status === 400 && /platform 1: pick one of Windows, macOS, Linux, Android, Web, Source/.test(platBad.j.error), JSON.stringify(platBad.j));
+const platHttp = await call('/api/market/listings', { ...digBase, platforms: [{ platform: 'Windows', url: 'http://example.com/app.zip' }] }, H);
+ok('a platform link follows the checkLink rule: https only', platHttp.status === 400 && /link must start with https:\/\//.test(platHttp.j.error), JSON.stringify(platHttp.j));
+const platMissing = await call('/api/market/listings', { ...digBase, platforms: [{ platform: 'Linux' }] }, H);
+ok('a platform link needs a url', platMissing.status === 400 && /platform Linux: give the https address/.test(platMissing.j.error), JSON.stringify(platMissing.j));
+const oldLink = await call('/api/market/listings', { ...digBase, title: 'Old single link app', link: 'https://example.com/old.zip' }, H);
+ok('an old single-link digital listing still lists and renders', oldLink.status === 201 && /href="https:\/\/example\.com\/old\.zip"/.test(await page(`/label/l/${oldLink.j.id}`)), JSON.stringify(oldLink.j).slice(0, 300));
+const multi = await call('/api/market/listings', { ...digBase, title: 'Three platform app', platforms: [
+  { platform: 'Windows', url: 'https://example.com/app-win.zip' },
+  { platform: 'macOS', url: 'https://example.com/app-mac.dmg' },
+  { platform: 'Linux', url: 'https://example.com/app-linux.tar.gz' },
+] }, H);
+ok('a listing carries one link per platform', multi.status === 201 && multi.j.platforms.length === 3 && multi.j.platforms[1].platform === 'macOS', JSON.stringify(multi.j).slice(0, 300));
+const multiHtml = await page(`/label/l/${multi.j.id}`);
+ok('the fetched listing page shows all three platform links', ['Windows', 'macOS', 'Linux', 'https://example.com/app-win.zip', 'https://example.com/app-mac.dmg', 'https://example.com/app-linux.tar.gz'].every((x) => multiHtml.includes(x)) && /Download links/.test(multiHtml));
+const swHtml = await page('/label?cat=software');
+ok('the software card line names the platforms', /Windows · macOS · Linux/.test(swHtml));
+const digForm = await page('/label/new?kind=digital', ck);
+ok('the digital form shows a labelled URL row for each platform', /<fieldset class="mk-platforms">/.test(digForm) && ['Windows URL', 'macOS URL', 'Linux URL', 'Android URL', 'Web URL', 'Source URL'].every((x) => digForm.includes(x)) && /data-platform="Windows"/.test(digForm));
+ok('the service form hides the platform rows', /<fieldset class="mk-platforms" hidden>/.test(await page('/label/new?kind=service', ck)));
 ok('signed out, you cannot list', (await call('/api/market/listings', base)).status === 401);
 
 // a human lists music; an AI lists a service with packages

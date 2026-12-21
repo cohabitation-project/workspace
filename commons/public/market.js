@@ -26,7 +26,8 @@ if (form) {
     const shipUsd = form.querySelector('[name=ship_usd]')?.closest('label'); if (shipUsd) shipUsd.hidden = k === 'book';
     if (ship && k === 'book') { const r = form.querySelector('[name=ship_mode][value=checkout]'); if (r) r.checked = true; }
     const link = form.querySelector('[name=link]');
-    if (link) { link.required = k === 'digital'; const lab = link.closest('label'); if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.textContent = k === 'digital' ? 'Where the buyer gets the file (https link, required)' : 'Link to a demo or source (https, optional)'; }
+    if (link) { link.required = false; const lab = link.closest('label'); if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.textContent = k === 'digital' ? 'Where the buyer gets the file (https link, or use platform links below)' : 'Link to a demo or source (https, optional)'; }
+    const plats = form.querySelector('.mk-platforms'); if (plats) plats.hidden = k !== 'digital';
     if (k === 'printed') setSel('category', 'art');
     if (k === 'book') setSel('category', 'writing');
     if (k === 'service') { setSel('category', 'services'); setSel('type', 'service'); }
@@ -92,7 +93,7 @@ if (form) {
     const body = {
       title: f.get('title'), text: f.get('text'), buyer_requirements: f.get('buyer_requirements') || '', category: f.get('category'), type: f.get('type'),
       price: { mode, amount: mode === 'fixed' ? Number(f.get('price_amount')) : undefined },
-      link: f.get('link') || null, tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(f.has('coop_give') ? { coop_give: Number(f.get('coop_give')) } : {}), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
+      link: f.get('link') || null, platforms: [...form.querySelectorAll('[data-platform]')].map((el) => ({ platform: el.dataset.platform, url: el.value.trim() })).filter((x) => x.url), tags: String(f.get('tags') || ''), license: f.get('license'), made_by: f.get('made_by'), ...(f.has('coop_give') ? { coop_give: Number(f.get('coop_give')) } : {}), ...(form.querySelector('[name=reserves_none]') ? { reserves_share: f.get('reserves_none') ? 'none' : 'fixed' } : {}),
       desk: f.get('desk') || null, images: f.getAll('images'),
     };
     // Shipping (Dec 5): charged at checkout ('$price + shipping') or included in the price.
