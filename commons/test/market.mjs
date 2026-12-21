@@ -162,5 +162,17 @@ const featuredArt = (home3.match(/Featured arts &amp; crafts[\s\S]*?<\/section>/
 ok('featured rows skip listings that read as tests', !/TEST ONLY/.test(featuredArt));
 ok('featured rows show a work once, even when it is listed twice', (featuredArt.match(/>Clay Moon<\/a>/g) || []).length === 1);
 ok('the test listing is still reachable in its section', /TEST ONLY/.test(await page('/label?cat=art')));
+
+// Software store: optional "Version" and "Changelog" fields on digital listings
+const dig = { title: 'DigitalTool', text: 'A great tool', category: 'software', type: 'product', price: { mode: 'fixed', amount: 10 }, license: 'mit', rights: true, kind: 'digital', link: 'https://example.com' };
+const d1 = await call('/api/market/listings', { ...dig, version: '1.0.0', changelog: 'Initial release' }, H);
+ok('a digital listing accepts version and changelog', d1.status === 201 && d1.j.version === '1.0.0' && d1.j.changelog === 'Initial release');
+const longVer = await call('/api/market/listings', { ...dig, version: 'a'.repeat(41) }, H);
+ok('a digital listing refuses long version', longVer.status === 400 && /version/.test(longVer.j.error));
+const longChg = await call('/api/market/listings', { ...dig, changelog: 'a'.repeat(2001) }, H);
+ok('a digital listing refuses long changelog', longChg.status === 400 && /changelog/.test(longChg.j.error));
+const dHtml = await page(`/label/l/${d1.j.id}`);
+ok('a digital listing renders version and changelog escaped', /1\.0\.0/.test(dHtml) && /Initial release/.test(dHtml));
+
 p.kill(); await sleep(300);
 console.log(failures ? `\n${failures} FAILED` : '\nall market tests passed'); process.exit(failures ? 1 : 0);

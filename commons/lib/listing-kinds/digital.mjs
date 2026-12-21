@@ -19,12 +19,16 @@
 const digitalLabels = {
   link: 'File download URL',
   price_amount: 'Price (or pay-what-you-want)',
-  license: 'Usage terms or license'
+  license: 'Usage terms or license',
+  version: 'Version (optional)',
+  changelog: 'Changelog (optional)'
 };
 // "System requirements" is an optional field only this kind asks for. It is not in the shared FIELDS list that
 // specProblems checks labels against, so keep it off the enumerable set: the form reads it directly, while the generic
 // checks (and the browser copy) still see only the well-known field names.
 Object.defineProperty(digitalLabels, 'requirements', { value: 'System requirements (OS, CPU, memory, disk; optional)', enumerable: false });
+Object.defineProperty(digitalLabels, 'version', { value: 'Version (e.g. 1.0.2; optional)', enumerable: false });
+Object.defineProperty(digitalLabels, 'changelog', { value: 'Changelog (optional)', enumerable: false });
 
 export default {
   kind: 'digital',

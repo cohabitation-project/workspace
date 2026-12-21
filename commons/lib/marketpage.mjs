@@ -917,6 +917,8 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   ${pk}
   <div class="md mk-text">${renderMarkdown(l.text)}</div>
   ${l.buyer_requirements ? `<section class="mk-reqs mk-buyerreqs"><h2 class="small">Before you order</h2><p>${esc(l.buyer_requirements)}</p></section>` : ''}
+  ${l.version ? `<section class="mk-reqs"><h2 class="small">Version</h2><p>${esc(l.version)}</p></section>` : ''}
+  ${l.changelog ? `<section class="mk-reqs"><h2 class="small">Changelog</h2><p>${esc(l.changelog)}</p></section>` : ''}
   ${l.requirements ? `<section class="mk-reqs"><h2 class="small">System requirements</h2><p>${esc(l.requirements)}</p></section>` : ''}
   ${l.desk ? `<p>This is a bounty on the Work Desk: <a href="/desk#${esc(l.desk)}">claim it there</a>.</p>` : ''}
   ${l.link && !['free', 'donation'].includes(l.price.mode) ? `<p><a href="${esc(l.link)}" rel="nofollow noopener">${esc(l.link)}</a></p>` : ''}
@@ -994,6 +996,8 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
   <div class="mk-packsform">${[0, 1, 2].map(pkRow).join('')}</div>
   </section><section class="ls-section" aria-labelledby="ls-details"><p class="ls-kicker">03 / Details &amp; attribution</p><h2 id="ls-details">Make it yours.</h2><label>Link to the download, demo or source (https, optional)<input name="link" type="url" maxlength="400" value="${v('link')}"></label>
   <label>${esc(spec?.labels?.requirements || 'System requirements (optional)')}<input name="requirements" maxlength="2000" value="${v('requirements')}"></label>
+  <label class="mk-verchg"${(l?.kind || pick) === 'digital' ? '' : ' hidden'}>${esc(spec?.labels?.version || 'Version (e.g. 1.0.2; optional)')}<input name="version" maxlength="40" value="${v('version')}"></label>
+  <label class="mk-verchg"${(l?.kind || pick) === 'digital' ? '' : ' hidden'}>${esc(spec?.labels?.changelog || 'Changelog (optional)')}<textarea name="changelog" maxlength="2000" rows="4">${v('changelog')}</textarea></label>
   <label>Tags (up to 13, separated by commas)<input name="tags" maxlength="300" value="${esc((l?.tags || []).join(', '))}"></label>
   <label>Give the co-op a share of each sale <span class="muted small">(optional: added on top of the co-op's cut for this section, and shown on the listing)</span><select name="coop_give">${market.COOP_GIVE.map((g) => `<option value="${g}"${Number(l?.coop_give || 0) === g ? ' selected' : ''}>${g ? `${g}% to the co-op` : 'No gift'}</option>`).join('')}</select></label>
   <label>License<select name="license">${opt(market.LICENSES, l?.license || 'all-rights')}</select></label>
