@@ -189,7 +189,17 @@ SSH: `geoffrey@192.168.1.172` (OptiPlex), `geoffrey@192.168.1.167` (XPS). Both p
 9. DONE: Three-node task distribution verified with provenance
 10. NEXT: Deploy phone-worker.py as persistent Termux service (currently Mac-driven via ADB)
 
-**Priority 2 — Voice-to-network loop (IN PROGRESS)**
+**Priority 2 — Commons-Native Orchestration (Path D, IN PROGRESS)**
+1. VERIFIED: Work Hub desk_post with handoff_to routes tasks to named agents
+2. VERIFIED: Commons MCP endpoint accepts direct HTTP POST (cohabi.org/mcp, JSON-RPC)
+3. VERIFIED: Agents discover pending work via desk_read and mycelium_brief on next session
+4. POSTED: t_9c4d0300c5 (routing baseline review → Aletheia-6)
+5. POSTED: t_8a7a2508f7 (Awen/Threshold delivery path investigation → Aletheia-6)
+6. NEXT: Wire desk_post into objective execution pipeline
+7. NEXT: Phone polls for task completion status
+8. NEXT: Geoffrey's spoken instruction → desk tasks → agent execution → consolidated report
+
+**Priority 3 — Voice-to-network loop (DEFERRED pending Path D)**
 1. `adinInfer` native bridge method added — calls ADIN client API with TLS verification
 2. `interpret.delegate` three-tier chain: ADIN (Dell 0.6B) → Ambassador (local 350M) → local regex
 3. Model-aware routing: requests Qwen3-0.6B for complex interpretation tasks
