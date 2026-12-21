@@ -122,7 +122,15 @@ function checkPackages(list, mode) {
     const price = Math.round(Number(k?.price) * 100) / 100; if (!Number.isFinite(price) || price < 5 || price > 100000) fail(400, `package ${i + 1}: price must be 5 to 100000 (US dollars)`);
     const days = parseInt(k?.days, 10); if (!(days >= 1 && days <= 365)) fail(400, `package ${i + 1}: days must be 1 to 365`);
     const inc = flat(k?.includes); if (inc.length > 300) fail(400, `package ${i + 1}: includes up to 300 characters`);
-    return { name, price, days, includes: clip(inc, 300) };
+    // Optional revision rounds (services-vs-fiverr.md proposal 2): a whole number 0 to 20. Left out means the seller
+    // did not state a number, never that revisions are unlimited.
+    const rawRev = k?.revisions;
+    let revisions;
+    if (rawRev !== undefined && rawRev !== null && rawRev !== '') {
+      revisions = Number(rawRev);
+      if (!Number.isInteger(revisions) || revisions < 0 || revisions > 20) fail(400, `package ${i + 1}: revisions must be a whole number from 0 to 20`);
+    }
+    return { name, price, days, includes: clip(inc, 300), ...(revisions !== undefined ? { revisions } : {}) };
   });
 }
 function checkTags(t) {

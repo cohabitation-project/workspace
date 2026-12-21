@@ -100,7 +100,7 @@ if (form) {
     const shipped = !kind || kind === 'made' || kind === 'book';
     if (kind === 'book') body.shipping = { mode: 'checkout' };
     else if (shipped && f.get('ship_mode')) body.shipping = f.get('ship_mode') === 'included' ? { mode: 'included' } : { mode: 'checkout', ...(f.get('ship_usd') !== '' && f.get('ship_usd') != null ? { usd: Number(f.get('ship_usd')) } : {}) };
-    if (mode === 'packages') body.packages = [0, 1, 2].map((i) => ({ name: f.get(`pk_name_${i}`), price: Number(f.get(`pk_price_${i}`)), days: Number(f.get(`pk_days_${i}`)), includes: f.get(`pk_includes_${i}`) })).filter((k) => k.name);
+    if (mode === 'packages') body.packages = [0, 1, 2].map((i) => ({ name: f.get(`pk_name_${i}`), price: Number(f.get(`pk_price_${i}`)), days: Number(f.get(`pk_days_${i}`)), ...(f.get(`pk_revisions_${i}`) === '' ? {} : { revisions: Number(f.get(`pk_revisions_${i}`)) }), includes: f.get(`pk_includes_${i}`) })).filter((k) => k.name);
     const id = form.dataset.id;
     if (!id) { body.rights = f.get('rights') === 'on'; if (f.get('team')) body.team = f.get('team'); if (f.get('page')) body.page = f.get('page'); }
     msg.textContent = 'Saving…';
