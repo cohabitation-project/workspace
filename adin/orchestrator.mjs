@@ -21,6 +21,8 @@
 
 import crypto from 'node:crypto';
 import express from 'express';
+import { readFileSync, existsSync } from 'node:fs';
+import { createServer as createHttpsServer } from 'node:https';
 import { Registry } from './registry.mjs';
 import { TaskQueue } from './queue.mjs';
 import { selectNode, scoreNode, preValidateTask } from './scheduler.mjs';
@@ -424,6 +426,327 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     res.json(result);
   });
 
+  // ---- Client API (scoped: submit inference + poll results only) ----
+  // Separate from admin (full control) and worker (execute tasks).
+  // Ambassador and Anomaly OS use this to request distributed inference.
+
+  // Client registry: each token maps to a server-defined principal.
+  // Client cannot choose its own identity — the server binds it.
+  const CLIENT_REGISTRY_PATH = process.env.ADIN_CLIENT_REGISTRY ||
+    (DATA_DIR + '/../.config/anomaly-node/adin-clients.json');
+  let clientRegistry = {};
+  let clientTokenIndex = {}; // token → principal (for O(1) lookup)
+
+  function loadClientRegistry() {
+    try {
+      const data = readFileSync(CLIENT_REGISTRY_PATH, 'utf-8');
+      clientRegistry = JSON.parse(data);
+      clientTokenIndex = {};
+      for (const [principal, entry] of Object.entries(clientRegistry)) {
+        if (entry.token) clientTokenIndex[entry.token] = principal;
+      }
+    } catch { /* registry not configured — single-token fallback */ }
+  }
+  loadClientRegistry();
+
+  const CLIENT_TOKEN = process.env.ADIN_CLIENT_TOKEN || null; // fallback
+  const clientTasks = new Map(); // taskId → { submitted, timeout, clientId }
+
+  // Persist client task ownership to survive orchestrator restarts
+  const CLIENT_TASKS_PATH = DATA_DIR + '/client-tasks.json';
+  function saveClientTasks() {
+    try {
+      const data = {};
+      for (const [k, v] of clientTasks) data[k] = v;
+      import('node:fs').then(fs => fs.writeFileSync(CLIENT_TASKS_PATH, JSON.stringify(data)));
+    } catch {}
+  }
+  function loadClientTasks() {
+    try {
+      const data = JSON.parse(readFileSync(CLIENT_TASKS_PATH, 'utf-8'));
+      for (const [k, v] of Object.entries(data)) clientTasks.set(k, v);
+    } catch {}
+  }
+  loadClientTasks();
+
+  function clientAuth(req, res, next) {
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'authorization required' });
+
+    // Look up principal by token in the registry (server-bound identity)
+    const principal = clientTokenIndex[token];
+    if (principal) {
+      req.clientId = principal;
+      req.clientScope = clientRegistry[principal]?.scope || [];
+      return next();
+    }
+
+    // Fallback: single shared token (legacy, no principal binding)
+    if (CLIENT_TOKEN) {
+      const a = Buffer.from(token);
+      const b = Buffer.from(CLIENT_TOKEN);
+      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+        req.clientId = 'legacy';
+        req.clientScope = ['inference.completion'];
+        return next();
+      }
+    }
+
+    return res.status(403).json({ error: 'invalid client token' });
+  }
+
+  // Submit an inference task and get a task ID for polling
+  workerApp.post('/adin/client/infer', clientAuth, rateLimitMiddleware('client'), (req, res) => {
+    const { prompt, max_tokens, temperature, timeout_s } = req.body || {};
+    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
+    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long (max 2000 chars)' });
+
+    const taskDef = {
+      type: 'inference.completion',
+      requirements: { min_ram_gb: 1 },
+      payload: {
+        prompt,
+        max_tokens: Math.min(Number(max_tokens) || 100, 500),
+        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+      },
+      constraints: { timeout_s: Math.min(Number(timeout_s) || 30, 60) },
+      priority: 3, // lower than admin-queued tasks
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(result.status || 500).json({ error: result.error });
+
+    // Schedule immediately
+    const nodes = registry.eligibleNodes('inference.completion');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(),
+      timeout: (taskDef.constraints.timeout_s + 10) * 1000,
+      clientId: req.clientId,
+    });
+    saveClientTasks();
+
+    res.json({
+      task_id: result.task.id,
+      status: result.task.status,
+      assigned: !!result.task.assigned_to,
+    });
+  });
+
+  // Poll for a task result (only own tasks)
+  workerApp.get('/adin/client/task/:id', clientAuth, (req, res) => {
+    const ownership = clientTasks.get(req.params.id);
+    if (ownership && ownership.clientId !== req.clientId) {
+      return res.status(403).json({ error: 'task belongs to another client' });
+    }
+    const task = queue.getTask(req.params.id);
+    if (!task) {
+      // Check completed history
+      const history = queue.recentHistory(100);
+      const completed = history.find(t => t.id === req.params.id);
+      if (completed) {
+        return res.json({
+          task_id: completed.id,
+          status: completed.status,
+          result: completed.status === 'completed' ? completed.result?.output : null,
+          error: completed.status === 'failed' ? (completed.fail_reason || 'unknown') : null,
+          completed_at: completed.completed_at,
+        });
+      }
+      return res.status(404).json({ error: 'unknown task' });
+    }
+
+    res.json({
+      task_id: task.id,
+      status: task.status,
+      assigned: !!task.assigned_to,
+      result: task.status === 'completed' ? task.result?.output : null,
+      error: task.status === 'failed' ? (task.fail_reason || 'unknown') : null,
+    });
+  });
+
+  // Cancel a pending task (only own tasks)
+  workerApp.delete('/adin/client/task/:id', clientAuth, (req, res) => {
+    const ownership = clientTasks.get(req.params.id);
+    if (ownership && ownership.clientId !== req.clientId) {
+      return res.status(403).json({ error: 'task belongs to another client' });
+    }
+    const task = queue.getTask(req.params.id);
+    if (!task) return res.status(404).json({ error: 'unknown task' });
+    if (task.status === 'completed' || task.status === 'failed') {
+      return res.status(409).json({ error: 'task already finished', status: task.status });
+    }
+    queue.fail(task.id, null, 'cancelled by client');
+    if (task.assigned_to) {
+      const node = registry.getNode(task.assigned_to);
+      if (node) removeCurrentTask(node, task.id);
+    }
+    clientTasks.delete(task.id);
+    res.json({ cancelled: true, task_id: task.id });
+  });
+
+  // Synchronous infer: submit + poll until complete (max 30s)
+  workerApp.post('/adin/client/infer/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
+    const { prompt, max_tokens, temperature, request_id } = req.body || {};
+    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
+    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long' });
+
+    // Idempotency: if client provides a request_id, check for existing task
+    if (request_id) {
+      for (const [taskId, ownership] of clientTasks) {
+        if (ownership.requestId === request_id && ownership.clientId === req.clientId) {
+          const existing = queue.getTask(taskId) || queue.recentHistory(50).find(t => t.id === taskId);
+          if (existing && existing.status === 'completed') {
+            const output = existing.result?.output;
+            return res.json({
+              task_id: taskId, status: 'completed', deduplicated: true,
+              output: output?.structured?.text || null,
+              metrics: output?.metrics || null,
+            });
+          }
+        }
+      }
+    }
+
+    const taskDef = {
+      type: 'inference.completion',
+      requirements: { min_ram_gb: 1 },
+      payload: {
+        prompt,
+        max_tokens: Math.min(Number(max_tokens) || 100, 500),
+        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+      },
+      constraints: { timeout_s: 30 },
+      priority: 3,
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(500).json({ error: result.error });
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(), clientId: req.clientId,
+      requestId: request_id || null,
+    });
+
+    const nodes = registry.eligibleNodes('inference.completion');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    // Poll until complete or timeout (30 seconds max)
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 500));
+      let task = queue.getTask(result.task.id);
+
+      // Task may have moved to history (completed/failed and cleared)
+      if (!task) {
+        const history = queue.recentHistory(20);
+        task = history.find(t => t.id === result.task.id);
+      }
+
+      if (task && task.status === 'completed') {
+        const output = task.result?.output;
+        return res.json({
+          task_id: result.task.id,
+          status: 'completed',
+          output: output?.structured?.text || null,
+          metrics: output?.metrics || null,
+          worker: task.assigned_to,
+        });
+      }
+      if (task && task.status === 'failed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'failed',
+          error: task.fail_reason || 'unknown',
+        });
+      }
+    }
+
+    res.json({
+      task_id: result.task.id,
+      status: 'timeout',
+      error: 'task did not complete within 30 seconds',
+    });
+  });
+
+  // Synchronous browser navigation: submit + poll until complete (max 30s)
+  workerApp.post('/adin/client/browse/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
+    const { steps, request_id } = req.body || {};
+    if (!Array.isArray(steps) || steps.length === 0) return res.status(400).json({ error: 'steps array required' });
+    if (steps.length > 20) return res.status(400).json({ error: 'max 20 steps per request' });
+
+    const taskDef = {
+      type: 'browser.navigate',
+      requirements: { capabilities: ['browser'] },
+      payload: { steps },
+      constraints: { timeout_s: 30 },
+      priority: 3,
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(500).json({ error: result.error });
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(), clientId: req.clientId,
+      requestId: request_id || null,
+    });
+    saveClientTasks();
+
+    const nodes = registry.eligibleNodes('browser.navigate');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    // Poll until complete or timeout
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 500));
+      let task = queue.getTask(result.task.id);
+      if (!task) {
+        const history = queue.recentHistory(20);
+        task = history.find(t => t.id === result.task.id);
+      }
+      if (task && task.status === 'completed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'completed',
+          results: task.result?.output?.results || [],
+          receipt: task.result?.output?.receipt || {},
+          sessionId: task.result?.output?.sessionId,
+        });
+      }
+      if (task && task.status === 'failed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'failed',
+          error: task.fail_reason || 'unknown',
+        });
+      }
+    }
+
+    res.json({ task_id: result.task.id, status: 'timeout', error: 'browser task did not complete within 30 seconds' });
+  });
+
   // ---- Periodic maintenance ----
 
   const SWEEP_INTERVAL = 30_000;
@@ -469,9 +792,23 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   function start() {
     registry.startPersistence();
+
+    const TLS_CERT = process.env.ADIN_TLS_CERT;
+    const TLS_KEY = process.env.ADIN_TLS_KEY;
+
     return new Promise((resolve) => {
-      workerServer = workerApp.listen(PORT, HOST, () => {
-        console.log(`[adin] worker API listening on ${HOST}:${PORT} (tailnet only)`);
+      let proto = 'http';
+      if (TLS_CERT && TLS_KEY && existsSync(TLS_CERT) && existsSync(TLS_KEY)) {
+        workerServer = createHttpsServer({
+          cert: readFileSync(TLS_CERT),
+          key: readFileSync(TLS_KEY),
+        }, workerApp);
+        proto = 'https';
+      }
+
+      const listener = workerServer || workerApp;
+      listener.listen(PORT, HOST, () => {
+        console.log(`[adin] worker API listening on ${proto}://${HOST}:${PORT}`);
         adminServer = adminApp.listen(ADMIN_PORT, '127.0.0.1', () => {
           console.log(`[adin] admin API listening on 127.0.0.1:${ADMIN_PORT} (localhost only)`);
           console.log(`[adin] data dir: ${DATA_DIR}`);

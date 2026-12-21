@@ -1,0 +1,2707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Anomaly</title>
+<!-- External fonts disabled in launcher (fail-closed security blocks cross-origin).
+     System monospace and serif fonts used instead. Original:
+     fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader... -->
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#f2f0ff;
+    --dim:rgba(226,222,255,.66);
+    --faint:rgba(226,222,255,.42);
+    --glass:rgba(10,11,26,.62);
+    --glass-2:rgba(16,17,38,.78);
+    --line:rgba(190,184,255,.20);
+    --line-strong:rgba(190,184,255,.38);
+    --cyan:#5ee7ff;
+    --magenta:#ff6ee7;
+    --amber:#ffc46b;
+    --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    --safe-l:env(safe-area-inset-left, 0px);
+    --safe-r:env(safe-area-inset-right, 0px);
+    --safe-t:env(safe-area-inset-top, 0px);
+    --app-h:100dvh;   /* JS narrows this to the visual viewport (keyboard, toolbars) */
+    --app-top:0px;
+  }
+  html,body{height:100%;}
+  body{
+    margin:0; background:#04050d; color:var(--ink);
+    font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow:hidden; overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input{font:inherit;}
+  button{cursor:pointer;}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
+
+  .stage{
+    position:fixed; left:0; right:0; top:var(--app-top);
+    height:100vh; height:var(--app-h);
+  }
+  #field{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:manipulation;}
+  .vignette{position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 90% 75% at 50% 42%, transparent 55%, rgba(2,3,9,.72) 100%);}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:absolute; top:0; left:0; right:0; z-index:5;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    padding:calc(14px + var(--safe-t)) calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l));
+    pointer-events:none;
+  }
+  .topbar > *{pointer-events:auto;}
+  .status{
+    display:flex; align-items:center; gap:10px; min-width:0;
+    background:var(--glass); border:1px solid var(--line); border-radius:999px;
+    padding:9px 15px 9px 12px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    min-height:40px;
+  }
+  .status .beacon{
+    width:10px; height:10px; border-radius:50%; flex:none;
+    background:var(--cyan); box-shadow:0 0 12px var(--cyan), 0 0 26px rgba(94,231,255,.55);
+    transition:background .4s, box-shadow .4s;
+  }
+  body[data-state="listening"] .beacon{background:var(--magenta); box-shadow:0 0 12px var(--magenta),0 0 30px rgba(255,110,231,.7); animation:beaconPulse .7s ease-in-out infinite alternate;}
+  body[data-state="connecting"] .beacon{background:var(--amber); box-shadow:0 0 12px var(--amber),0 0 30px rgba(255,196,107,.7); animation:beaconPulse .35s ease-in-out infinite alternate;}
+  body[data-state="speaking"] .beacon{background:#fff; box-shadow:0 0 14px #fff,0 0 36px rgba(255,196,107,.85);}
+  @keyframes beaconPulse{from{transform:scale(.78);}to{transform:scale(1.25);}}
+  .status .word{font-size:11px; letter-spacing:.24em; text-transform:uppercase; white-space:nowrap;}
+  .status .sub{font-size:11px; color:var(--dim); letter-spacing:.02em; white-space:nowrap;}
+  @media (max-width:760px){ .status .sub{display:none;} }
+
+  .top-actions{display:flex; gap:8px; flex:none;}
+  .ghost-btn{
+    min-height:40px; padding:9px 14px; border-radius:999px;
+    background:var(--glass); border:1px solid var(--line); color:var(--ink);
+    font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    transition:border-color .25s, background .25s;
+  }
+  .ghost-btn:hover{border-color:var(--line-strong);}
+  .ghost-btn[aria-pressed="true"]{background:rgba(94,231,255,.14); border-color:rgba(94,231,255,.45);}
+  .ghost-btn .val{color:var(--cyan);}
+
+  /* ---------- caption ---------- */
+  .caption-wrap{
+    position:absolute; left:0; right:0; z-index:4; pointer-events:none;
+    bottom:calc(var(--deck-h, 196px) + var(--bottom-pad) + 32px);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:0 calc(22px + var(--safe-r)) 0 calc(22px + var(--safe-l)); text-align:center;
+  }
+  .caption-label{
+    font-size:10px; letter-spacing:.34em; text-transform:uppercase; color:var(--faint);
+    opacity:0; transition:opacity .5s;
+  }
+  .caption-wrap.show .caption-label{opacity:1;}
+  #caption{transition:opacity .5s;}
+  .caption-wrap:not(.show) #caption{opacity:0;}
+  #caption{
+    font-family:"Newsreader", Georgia, serif; font-style:italic; font-weight:500;
+    font-size:clamp(21px, min(4.6vw, 6.2vh), 42px); line-height:1.22; max-width:min(820px, 92vw);
+    text-shadow:0 2px 30px rgba(0,0,0,.9), 0 0 60px rgba(120,90,255,.35);
+    min-height:1.22em;
+  }
+  #caption .w{opacity:.30; transition:opacity .45s ease;}
+  #caption .w.on{opacity:1;}
+  #caption.heard{font-size:clamp(18px, min(3.6vw, 5vh), 32px); color:#ffd9f6;}
+  #caption.heard .w{opacity:1;}
+
+  /* ---------- tune panel ---------- */
+  .tune{
+    position:absolute; z-index:6; top:calc(66px + var(--safe-t)); right:calc(16px + var(--safe-r));
+    width:min(300px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+    max-height:calc(var(--app-h) - 84px - var(--safe-t));
+    overflow-y:auto; overscroll-behavior:contain;
+    background:var(--glass-2); border:1px solid var(--line); border-radius:18px;
+    padding:18px 18px 14px; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    display:none;
+  }
+  .tune.open{display:block;}
+  .tune h2{margin:0 0 4px; font-size:11px; font-weight:500; letter-spacing:.28em; text-transform:uppercase;}
+  .tune p{margin:0 0 14px; font-size:11.5px; line-height:1.55; color:var(--dim);}
+  .tune .row{margin:0 0 13px;}
+  .tune label{display:flex; justify-content:space-between; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin-bottom:6px;}
+  .tune label output{color:var(--ink);}
+  .tune input[type="range"]{width:100%; min-height:32px; accent-color:var(--cyan); margin:0;}
+  .palettes{display:flex; gap:8px; margin:4px 0 6px;}
+  .palettes button{
+    flex:1; min-height:40px; border-radius:11px; border:1px solid var(--line);
+    background:rgba(255,255,255,.04); color:var(--ink);
+    font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; padding:8px 4px;
+  }
+  .palettes button[aria-pressed="true"]{border-color:rgba(94,231,255,.6); background:rgba(94,231,255,.13);}
+  .palettes .swatch{display:block; height:6px; border-radius:3px; margin:0 auto 6px; width:82%;}
+  .sw-spectrum{background:linear-gradient(90deg,#5ee7ff,#8f7bff,#ff6ee7,#ffc46b);}
+  .sw-ember{background:linear-gradient(90deg,#ff7847,#ffc46b,#fff0c9);}
+  .sw-abyss{background:linear-gradient(90deg,#2ee6c8,#3f8cff,#8f7bff);}
+
+  /* ---------- task ring panel ---------- */
+  body[data-executing="true"] .beacon{background:var(--amber); box-shadow:0 0 12px var(--amber),0 0 30px rgba(255,196,107,.7); animation:beaconPulse .5s ease-in-out infinite alternate;}
+  .tasks{
+    position:absolute; z-index:6; top:calc(66px + var(--safe-t)); left:calc(16px + var(--safe-l));
+    width:min(364px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+    max-height:calc(var(--app-h) - 248px - var(--safe-t));
+    display:none; flex-direction:column;
+    background:var(--glass-2); border:1px solid var(--line); border-radius:18px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+    overflow:hidden;
+  }
+  .tasks.open{display:flex;}
+  .tasks-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:13px 14px 10px;}
+  .tasks-head h2{margin:0; flex:1 1 100%; min-width:0; font-size:11px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; white-space:nowrap;}
+  @media (min-width:761px){
+    body[data-tasks="true"] .caption-wrap{padding-left:406px;}
+    body[data-receipt="true"] .caption-wrap{padding-right:406px;}
+  }
+  .tasks-head h2 .count{color:var(--amber);}
+  .execute{
+    flex:none; margin-left:auto; min-height:38px; padding:9px 16px; border-radius:999px; border:none;
+    background:linear-gradient(120deg,#ffc46b,#ff6ee7); color:#160a1a;
+    font-size:11px; font-weight:500; letter-spacing:.18em; text-transform:uppercase;
+    box-shadow:0 0 22px rgba(255,170,90,.35);
+  }
+  .execute:active{transform:scale(.97);}
+  .execute:disabled{opacity:.38; box-shadow:none; cursor:default;}
+  .tasks-clear{
+    flex:none; min-height:38px; padding:9px 10px; border-radius:999px;
+    background:none; border:1px solid var(--line); color:var(--dim);
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .tasks-clear:hover{color:var(--ink); border-color:var(--line-strong);}
+  .tasks-toggle{
+    flex:none; width:34px; min-height:38px; border-radius:999px;
+    background:none; border:1px solid var(--line); color:var(--dim); font-size:13px; line-height:1;
+  }
+  .tasks-toggle:hover{color:var(--ink); border-color:var(--line-strong);}
+  .tasks.collapsed .tasks-scroll, .tasks.collapsed .tasks-foot{display:none;}
+  .tasks-scroll{overflow-y:auto; overscroll-behavior:contain; min-height:0;}
+  .task-list{list-style:none; margin:0; padding:2px 10px 6px;}
+  .task{
+    display:flex; gap:10px; align-items:flex-start;
+    padding:9px 6px; border-top:1px solid rgba(190,184,255,.10);
+  }
+  .task:first-child{border-top:none;}
+  .task .dot{
+    flex:none; width:11px; height:11px; border-radius:50%; margin-top:3px;
+    background:hsl(var(--hue),100%,72%);
+    box-shadow:0 0 10px hsl(var(--hue),100%,66%), 0 0 22px hsla(var(--hue),100%,66%,.55);
+  }
+  .task[data-status="waiting"] .dot{opacity:.4; box-shadow:0 0 6px hsla(var(--hue),100%,66%,.45);}
+  .task[data-status="gated"] .dot, .task[data-status="loop-gated"] .dot{background:#ffc46b; box-shadow:0 0 12px #ffc46b,0 0 26px rgba(255,196,107,.7); animation:beaconPulse .5s ease-in-out infinite alternate;}
+  .task[data-status="blocked"] .dot{background:#ff7a6b; box-shadow:0 0 12px #ff7a6b,0 0 26px rgba(255,122,107,.65); animation:beaconPulse 1.1s ease-in-out infinite alternate;}
+  .task[data-status="submitted"] .dot{background:transparent; border:2px solid #fff; width:9px; height:9px; box-shadow:0 0 12px rgba(255,255,255,.7);}
+  .task[data-status="verifying"] .dot{background:#fff; box-shadow:0 0 12px #fff,0 0 26px rgba(94,231,255,.8); animation:beaconPulse .35s ease-in-out infinite alternate;}
+  .task[data-status="running"] .dot{animation:beaconPulse .45s ease-in-out infinite alternate;}
+  .task[data-status="verified"]{opacity:.5;}
+  .task{cursor:pointer;}
+  .task .body{flex:1; min-width:0;}
+  .task .who{font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:hsl(var(--hue),100%,80%);}
+  .task .who .loop-badge{
+    margin-left:7px; padding:1px 7px; border-radius:999px; letter-spacing:.1em;
+    border:1px solid hsla(var(--hue),100%,72%,.5); color:hsl(var(--hue),100%,84%);
+  }
+  .task .what{font-family:"Newsreader", Georgia, serif; font-size:16px; line-height:1.3; margin-top:1px;}
+  .task .meta{font-size:10.5px; color:var(--dim); margin-top:3px; letter-spacing:.04em;}
+  .task .bar{height:3px; border-radius:2px; background:rgba(255,255,255,.10); margin-top:6px; overflow:hidden;}
+  .task .bar i{display:block; height:100%; width:0%; border-radius:2px;
+    background:linear-gradient(90deg, hsl(var(--hue),100%,62%), #fff);
+    box-shadow:0 0 8px hsla(var(--hue),100%,66%,.8);}
+  .task .remove{
+    flex:none; width:30px; height:30px; border-radius:50%;
+    background:none; border:1px solid transparent; color:var(--faint); font-size:15px; line-height:1;
+  }
+  .task .remove:hover{color:var(--ink); border-color:var(--line);}
+  .tasks-foot{max-height:42%; overflow-y:auto; overscroll-behavior:contain; padding:9px 14px 12px; font-size:10.5px; line-height:1.55; color:var(--faint); border-top:1px solid rgba(190,184,255,.10);}
+  @media (max-width:760px){
+    .tasks{top:calc(62px + var(--safe-t)); left:calc(12px + var(--safe-l)); right:calc(12px + var(--safe-r)); width:auto;
+      max-height:min(50dvh, calc(var(--app-h) - 270px));}
+    .tasks-head{gap:6px; padding:11px 12px 9px;}
+    .tasks-head h2{font-size:10px; letter-spacing:.1em;}
+    .execute{padding:9px 12px;}
+    .tasks-clear{padding:9px 8px;}
+    .task{padding:7px 6px;}
+    .task .what{font-size:15px;}
+  }
+  @media (max-height:560px){
+    .tasks{top:calc(56px + var(--safe-t)); max-height:calc(var(--app-h) - 190px);}
+  }
+
+
+  /* objective queue: graph, gates, receipts, leashes */
+  .objective-head{
+    display:flex; align-items:center; gap:8px; padding:12px 6px 4px;
+    border-top:1px solid rgba(190,184,255,.14);
+  }
+  .objective-head:first-child{border-top:none; padding-top:6px;}
+  .objective-title{
+    flex:1; min-width:0; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .pill{
+    flex:none; font-size:9px; letter-spacing:.14em; text-transform:uppercase;
+    padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--dim);
+    white-space:nowrap;
+  }
+  .pill-active,.pill-running{border-color:rgba(255,196,107,.55); color:#ffd9a8;}
+  .pill-gated,.pill-loop-gated{border-color:#ffc46b; color:#160a1a; background:#ffc46b; font-weight:500;}
+  .pill-blocked{border-color:#ff7a6b; color:#ffb3a8;}
+  .pill-submitted{border-color:rgba(255,255,255,.65); color:#fff;}
+  .pill-verifying{border-color:rgba(94,231,255,.65); color:var(--cyan);}
+  .pill-verified,.pill-done{border-color:rgba(120,255,190,.5); color:#9dffcf;}
+  .pill-loop,.pill-standing{border-color:rgba(143,123,255,.55); color:#c9bcff;}
+  .task .who{display:flex; align-items:center; flex-wrap:wrap; gap:6px;}
+  .task .cap{
+    font-size:9.5px; letter-spacing:.06em; text-transform:none; color:var(--faint);
+    border:1px solid rgba(190,184,255,.16); border-radius:6px; padding:1px 6px;
+  }
+  .task .cap-gate{color:#ffd9a8; border-color:rgba(255,196,107,.45);}
+  .task .who .pill{margin-left:auto;}
+  .task-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .task-action{
+    min-height:34px; padding:7px 12px; border-radius:999px; font-size:10px;
+    letter-spacing:.12em; text-transform:uppercase;
+    background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--dim);
+  }
+  .task-action:hover{color:var(--ink); border-color:var(--line-strong);}
+  .task-action.approve{
+    background:linear-gradient(120deg,#ffc46b,#ff9d6b); border:none; color:#160a1a; font-weight:500;
+    box-shadow:0 0 18px rgba(255,170,90,.45); animation:gateGlow .8s ease-in-out infinite alternate;
+  }
+  @keyframes gateGlow{from{box-shadow:0 0 8px rgba(255,170,90,.3);}to{box-shadow:0 0 26px rgba(255,170,90,.65);}}
+  .task-action.retry{border-color:rgba(255,122,107,.6); color:#ffb3a8; background:rgba(255,122,107,.10);}
+  .receipt-head{
+    padding:12px 16px 4px; font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--faint); border-top:1px solid rgba(190,184,255,.14);
+  }
+  .receipt-list{display:flex; flex-direction:column; gap:2px; padding:4px 10px 10px;}
+  .receipt-row{
+    display:flex; align-items:center; gap:9px; text-align:left; width:100%;
+    min-height:38px; padding:7px 8px; border-radius:11px;
+    background:none; border:1px solid transparent; color:var(--dim); font-size:11.5px;
+  }
+  .receipt-row:hover{border-color:var(--line); color:var(--ink); background:rgba(255,255,255,.035);}
+  .receipt-row .dot{
+    flex:none; width:9px; height:9px; border-radius:50%;
+    background:hsl(var(--hue),100%,72%); box-shadow:0 0 8px hsla(var(--hue),100%,66%,.7);
+  }
+  .receipt-text{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .tasks-foot .break-btn{
+    display:block; margin:9px 0 2px; min-height:36px; padding:8px 13px; border-radius:999px;
+    background:rgba(255,122,107,.08); border:1px solid rgba(255,122,107,.4); color:#ffb3a8;
+    font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  }
+  .tasks-foot .break-btn[aria-pressed="true"]{background:rgba(255,122,107,.2); color:#ffd9d2;}
+  .tasks-foot details{margin-top:8px;}
+  .tasks-foot summary{cursor:pointer; color:var(--dim); letter-spacing:.1em; text-transform:uppercase; font-size:10px; padding:4px 0;}
+  .tasks-foot ul{margin:6px 0 4px; padding-left:16px;}
+  .tasks-foot li{margin:3px 0;}
+  .receipt-drawer{
+    position:absolute; z-index:7; top:calc(66px + var(--safe-t)); right:calc(16px + var(--safe-r));
+    width:min(352px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+    max-height:calc(var(--app-h) - 96px - var(--safe-t));
+    overflow-y:auto; overscroll-behavior:contain;
+    background:var(--glass-2); border:1px solid var(--line-strong); border-radius:18px;
+    padding:18px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+    display:none;
+  }
+  .receipt-drawer.open{display:block;}
+  .receipt-drawer h2{
+    margin:0 34px 6px 0; font-family:"Newsreader", Georgia, serif; font-weight:500;
+    font-size:21px; line-height:1.25;
+  }
+  .receipt-sub{margin:0 0 12px; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--amber);}
+  .receipt-field{margin:0 0 9px; font-size:12.5px; line-height:1.55; color:var(--dim);}
+  .receipt-field b{color:var(--ink); font-weight:500;}
+  .receipt-history{list-style:none; margin:13px 0 4px; padding:11px 0 0; border-top:1px solid rgba(190,184,255,.14);}
+  .receipt-history li{font-size:11.5px; line-height:1.55; color:var(--dim); margin:0 0 7px; padding-left:74px; position:relative;}
+  .receipt-time{position:absolute; left:0; top:0; color:var(--faint); font-size:10.5px;}
+  .receipt-note{margin:11px 0 0; font-size:10.5px; line-height:1.55; color:var(--faint);}
+  .receipt-close{
+    position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%;
+    background:none; border:1px solid var(--line); color:var(--dim); font-size:16px; line-height:1;
+  }
+  .receipt-close:hover{color:var(--ink); border-color:var(--line-strong);}
+  @media (max-width:760px){
+    .receipt-drawer{
+      top:auto; left:calc(12px + var(--safe-l)); right:calc(12px + var(--safe-r)); width:auto;
+      bottom:calc(var(--deck-h, 196px) + var(--bottom-pad) + 22px);
+      max-height:min(54dvh, calc(var(--app-h) - 240px));
+    }
+    .tasks-foot{display:block;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .task-action.approve{animation:none !important;}
+  }
+
+  /* ---------- control deck ---------- */
+  .deck{
+    position:absolute; z-index:5; left:50%; transform:translateX(-50%);
+    bottom:calc(14px + var(--bottom-pad));
+    width:min(920px, calc(100vw - 24px - var(--safe-l) - var(--safe-r)));
+    background:var(--glass); border:1px solid var(--line); border-radius:22px;
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    padding:14px 14px 11px;
+    box-shadow:0 24px 70px rgba(0,0,0,.55);
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px;}
+  .chip{
+    min-height:38px; padding:8px 13px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(255,255,255,.035); color:var(--dim);
+    font-size:11.5px; letter-spacing:.02em; transition:color .2s,border-color .2s,background .2s;
+  }
+  .chip:hover{color:var(--ink); border-color:var(--line-strong); background:rgba(255,255,255,.07);}
+  @media (max-width:640px){ .chip.extra{display:none;} }
+
+  .controls{display:flex; align-items:stretch; gap:10px;}
+  .mic{
+    flex:none; width:64px; min-height:56px; border-radius:17px; border:1px solid rgba(255,110,231,.45);
+    background:radial-gradient(circle at 50% 38%, rgba(255,110,231,.34), rgba(143,123,255,.16) 62%, rgba(10,11,26,.4));
+    color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    transition:box-shadow .3s, border-color .3s;
+  }
+  .mic svg{width:21px; height:21px;}
+  .mic span{font-size:9px; letter-spacing:.22em; text-transform:uppercase;}
+  body[data-state="listening"] .mic{
+    border-color:var(--magenta);
+    box-shadow:0 0 0 1px rgba(255,110,231,.5), 0 0 34px rgba(255,110,231,.45);
+    animation:micPulse .8s ease-in-out infinite alternate;
+  }
+  @keyframes micPulse{from{box-shadow:0 0 0 1px rgba(255,110,231,.4),0 0 16px rgba(255,110,231,.3);}
+                      to{box-shadow:0 0 0 1px rgba(255,110,231,.7),0 0 42px rgba(255,110,231,.6);}}
+  .say{
+    flex:1; min-width:0; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:17px; padding:6px 6px 6px 16px;
+  }
+  .say input{
+    flex:1; min-width:0; min-height:44px; background:none; border:none; color:var(--ink);
+    font-family:"Newsreader", Georgia, serif; font-size:19px;
+  }
+  .say input::placeholder{color:var(--faint); font-style:italic;}
+  .say input:focus{outline:none;}
+  .say:focus-within{border-color:rgba(94,231,255,.55);}
+  .send{
+    flex:none; min-height:44px; padding:10px 18px; border-radius:12px; border:none;
+    background:linear-gradient(120deg,#5ee7ff,#8f7bff 55%,#ff6ee7); color:#07081a;
+    font-size:11px; font-weight:500; letter-spacing:.18em; text-transform:uppercase;
+  }
+  .send:active{transform:scale(.97);}
+  .demo{
+    flex:none; min-height:56px; padding:10px 16px; border-radius:17px;
+    border:1px solid rgba(255,196,107,.45); background:rgba(255,196,107,.09); color:#ffe3b3;
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase; line-height:1.5;
+  }
+  .demo:hover{background:rgba(255,196,107,.16);}
+  .demo .demo-short{display:none;}
+  @media (max-width:640px){
+    .demo{padding:10px 11px;}
+    .send{padding:10px 13px;}
+    .mic{width:56px;}
+    .say{padding-left:12px;}
+    .say input{font-size:17px;}
+  }
+  .deck-foot{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    margin-top:10px; font-size:10.5px; line-height:1.5; color:var(--faint); letter-spacing:.03em;
+  }
+  .deck-foot .hint b{color:#ffd9a8; font-weight:500;}
+  #notice{color:var(--dim);}
+  @media (max-width:640px){ .deck-foot .proto{display:none;} }
+
+  /* ---------- responsive breakpoints ---------- */
+  /* narrow phones: keep every control on one row, nothing squeezed out */
+  @media (max-width:480px){
+    .topbar{gap:8px; padding-left:calc(12px + var(--safe-l)); padding-right:calc(12px + var(--safe-r));}
+    .status{padding:8px 12px 8px 10px; gap:8px;}
+    .status .word{letter-spacing:.16em;}
+    .ghost-btn{padding:9px 11px; letter-spacing:.12em;}
+    .top-actions{gap:6px;}
+    .deck{border-radius:19px; padding:12px 12px 10px;}
+    .controls{gap:8px;}
+    .chip{padding:8px 11px; font-size:11px;}
+    .caption-wrap{padding-left:calc(16px + var(--safe-l)); padding-right:calc(16px + var(--safe-r));}
+  }
+  @media (max-width:400px){
+    .mic{width:52px;}
+    .demo{padding:10px 9px;}
+    .send{padding:10px 11px;}
+    .say{padding-left:11px;}
+    .say input{font-size:16px;}
+  }
+  @media (max-width:380px){
+    .demo .demo-long{display:none;}
+    .demo .demo-short{display:inline;}
+  }
+  @media (max-width:340px){
+    .voice-word{display:none;}
+    .status .word{font-size:10.5px;}
+  }
+  /* short screens (landscape phones, split view): the field keeps the room,
+     the deck compresses instead of covering half the height */
+  @media (max-height:560px){
+    .topbar{padding-top:calc(10px + var(--safe-t));}
+    .status,.ghost-btn{min-height:36px;}
+    .tune{top:calc(56px + var(--safe-t));}
+    .deck{padding:10px 12px 9px; border-radius:18px;}
+    .chips{margin-bottom:9px;}
+    .chip{min-height:34px; padding:6px 11px;}
+    .mic,.demo{min-height:48px;}
+    .say input{min-height:40px;}
+    .send{min-height:40px;}
+    .deck-foot{display:none;}
+    .caption-wrap{gap:5px;}
+  }
+  @media (max-height:430px){
+    .chips{display:none;}
+    .caption-label{display:none;}
+  }
+  /* large displays: the meeting scales up a little, the deck stays centred */
+  @media (min-width:1600px){
+    .deck{width:min(980px, calc(100vw - 48px));}
+    #caption{max-width:940px;}
+    .topbar{padding-left:calc(24px + var(--safe-l)); padding-right:calc(24px + var(--safe-r));}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .beacon,.mic{animation:none !important;}
+  }
+</style>
+</head>
+<body data-state="idle">
+<main class="stage">
+  <canvas id="field" aria-label="Two points of light rippling, bouncing, and connecting in a field of colour"></canvas>
+  <div class="vignette"></div>
+
+  <div class="topbar">
+    <div class="status" role="status" aria-live="polite">
+      <span class="beacon" aria-hidden="true"></span>
+      <span class="word" id="stateWord">At rest</span>
+      <span class="sub" id="stateSub">two points, waiting</span>
+    </div>
+    <div class="top-actions">
+      <button class="ghost-btn" id="voiceBtn" aria-pressed="true"><span class="voice-word">Voice </span><span class="val" id="voiceVal">on</span></button>
+      <button class="ghost-btn" id="tuneBtn" aria-pressed="false" aria-controls="tunePanel">Tune</button>
+    </div>
+  </div>
+
+  <section class="tune" id="tunePanel" aria-label="Tune the field">
+    <h2>Tune the field</h2>
+    <p>Sliders for the pattern itself, the way the improved version of that video let you play with the lines.</p>
+    <div class="row">
+      <label for="density">Line density <output id="densityOut">fine</output></label>
+      <input type="range" id="density" min="14" max="40" step="1" value="23">
+    </div>
+    <div class="row">
+      <label for="ripple">Ripple speed <output id="rippleOut">1.0×</output></label>
+      <input type="range" id="ripple" min="30" max="220" step="5" value="100">
+    </div>
+    <div class="row">
+      <label for="pulse">Colour pulse <output id="pulseOut">1.0×</output></label>
+      <input type="range" id="pulse" min="0" max="300" step="5" value="100">
+    </div>
+    <div class="row">
+      <label for="bounce">Bounce <output id="bounceOut">1.0×</output></label>
+      <input type="range" id="bounce" min="40" max="220" step="5" value="100">
+    </div>
+    <div class="palettes" role="group" aria-label="Colour palette">
+      <button data-palette="spectrum" aria-pressed="true"><span class="swatch sw-spectrum"></span>Spectrum</button>
+      <button data-palette="ember" aria-pressed="false"><span class="swatch sw-ember"></span>Ember</button>
+      <button data-palette="abyss" aria-pressed="false"><span class="swatch sw-abyss"></span>Abyss</button>
+    </div>
+  </section>
+
+  <section class="tasks" id="taskPanel" aria-label="Objective queue on the ring">
+    <div class="tasks-head">
+      <h2>Objective queue <span class="count" id="taskCount"></span></h2>
+      <button class="tasks-toggle" id="toggleTasks" type="button" aria-expanded="true" aria-label="Collapse task list">&#9662;</button>
+      <button class="tasks-clear" id="clearTasks" type="button" title="Cancel objectives still waiting in the queue">Cancel waiting</button>
+      <button class="execute" id="executeBtn" type="button">Execute</button>
+    </div>
+    <div class="tasks-scroll">
+      <ol class="task-list" id="taskList"></ol>
+      <div class="receipt-head" id="receiptHead" style="display:none;">Receipts — burned out, not forgotten</div>
+      <div class="receipt-list" id="receiptList"></div>
+    </div>
+    <div class="tasks-foot" id="taskFoot">
+      Execute starts the first objective only. Reading, drafting and building run free; sending, posting and spending stop at their own gate for your tap — Execute never approves them. Submitted is not verified: a light burns out only after its work is checked, and its receipt stays.
+      <!-- Demo controls removed. Architecture documentation retained in source. -->
+    </div>
+  </section>
+
+  <section class="receipt-drawer" id="receiptDrawer" aria-label="Task receipt">
+    <button class="receipt-close" id="receiptClose" type="button" aria-label="Close receipt">&times;</button>
+    <div id="receiptBody"></div>
+  </section>
+
+  <div class="caption-wrap" id="captionWrap">
+    <div class="caption-label" id="captionLabel">The Anomaly</div>
+    <div id="caption" aria-live="polite"></div>
+  </div>
+
+  <div class="deck" id="deck">
+    <div class="chips" aria-label="Navigation">
+      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.openSettings();">Settings</button>
+      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.launchApp('com.android.settings');">Apps</button>
+      <button class="chip" id="queueToggle" onclick="var p=document.getElementById('taskPanel'); p.classList.toggle('open'); this.setAttribute('aria-pressed', p.classList.contains('open'));" aria-pressed="false">Queue</button>
+    </div>
+    <form class="controls" id="sayForm">
+      <button type="button" class="mic" id="micBtn" aria-label="Speak to the Anomaly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"></path>
+          <path d="M12 18v3.5"></path>
+        </svg>
+        <span id="micLabel">Speak</span>
+      </button>
+      <label class="say">
+        <span class="sr-only" style="position:absolute;left:-9999px;">Type to the Anomaly</span>
+        <input id="sayInput" type="text" autocomplete="off" placeholder="…or type a command sequence" maxlength="600">
+        <button type="submit" class="send">Send</button>
+      </label>
+      <!-- Demo button hidden in production; available via developer settings -->
+      <button type="button" class="demo" id="demoBtn" style="display:none"><span class="demo-long">Watch<br>the demo</span><span class="demo-short">Demo</span></button>
+    </form>
+    <div class="deck-foot">
+      <span class="hint" id="notice">Speak or type an instruction. <b>Execute</b> starts it; sends and posts stop for your tap.</span>
+      <span class="proto"></span>
+    </div>
+  </div>
+</main>
+
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+<script>
+/* Native voice hook — set before the IIFE so it can check for native voice support */
+window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
+</script>
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- elements ---------------- */
+  var canvas = document.getElementById("field");
+  var ctx = canvas.getContext("2d");
+  var stateWord = document.getElementById("stateWord");
+  var stateSub = document.getElementById("stateSub");
+  var captionWrap = document.getElementById("captionWrap");
+  var captionLabel = document.getElementById("captionLabel");
+  var caption = document.getElementById("caption");
+  var notice = document.getElementById("notice");
+  var micBtn = document.getElementById("micBtn");
+  var micLabel = document.getElementById("micLabel");
+  var sayInput = document.getElementById("sayInput");
+  var deck = document.getElementById("deck");
+  var taskPanel = document.getElementById("taskPanel");
+  var taskList = document.getElementById("taskList");
+  var taskCount = document.getElementById("taskCount");
+  var executeBtn = document.getElementById("executeBtn");
+
+  /* ---------------- parameters (tune panel) ---------------- */
+  var params = { spacing: 23, ripple: 1, pulse: 1, bounce: 1, palette: "spectrum" };
+
+  /* ---------------- state machine ---------------- */
+  var STATE_TEXT = {
+    idle:       ["At rest",    "two points, waiting"],
+    listening:  ["Listening",  "the points are bouncing"],
+    connecting: ["Connecting", "the points are coming together"],
+    speaking:   ["Speaking",   "the points have met"]
+  };
+  var state = "idle";
+  var stateSince = performance.now();
+  var voiceOn = true;
+  var timers = [];
+
+  function later(fn, ms){ var id = setTimeout(fn, ms); timers.push(id); return id; }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  function setState(next){
+    state = next;
+    stateSince = performance.now();
+    document.body.setAttribute("data-state", next);
+    stateWord.textContent = STATE_TEXT[next][0];
+    stateSub.textContent = STATE_TEXT[next][1];
+    micLabel.textContent = next === "listening" ? "Stop" : "Speak";
+    if (next === "connecting") burstArmed = true;
+    if (next === "idle" && typeof refreshTaskStatus === "function") refreshTaskStatus();
+  }
+
+  /* ---------------- the field ---------------- */
+  var stage = document.querySelector(".stage");
+  var W = 0, H = 0, DPR = 1, CX = 0, CY = 0, R = 100;
+  var arenaTop = 72, arenaBottom = 400; /* free field between top bar and deck */
+
+  /* Centre the meeting in the space actually free at this size:
+     below the top bar, above the deck, whatever the shape of the screen. */
+  function layout(){
+    var stageRect = stage.getBoundingClientRect();
+    var deckRect = deck.getBoundingClientRect();
+    document.documentElement.style.setProperty("--deck-h", deck.offsetHeight + "px");
+    arenaTop = Math.min(84, Math.max(56, H * 0.11));
+    arenaBottom = Math.max(arenaTop + 90, deckRect.top - stageRect.top - 14);
+    var freeH = arenaBottom - arenaTop;
+    CX = W / 2;
+    CY = arenaTop + freeH * 0.46;
+    R = Math.max(46, Math.min(W, freeH * 1.35) * 0.34);
+    if (p1 && p2){
+      [p1, p2].forEach(function(p){
+        p.x = Math.min(Math.max(p.x, 24), Math.max(24, W - 24));
+        p.y = Math.min(Math.max(p.y, arenaTop + 10), Math.max(arenaTop + 10, arenaBottom - 10));
+      });
+    }
+  }
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 1.6);
+    W = stage.clientWidth || window.innerWidth;
+    H = stage.clientHeight || window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layout();
+  }
+
+  /* Follow the visual viewport so the deck rides above the on-screen
+     keyboard and clear of mobile toolbars, in either orientation. */
+  var resizeQueued = false;
+  function queueResize(){
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function(){ resizeQueued = false; resize(); });
+  }
+  function syncViewport(){
+    var vv = window.visualViewport;
+    if (vv){
+      document.documentElement.style.setProperty("--app-h", Math.round(vv.height) + "px");
+      document.documentElement.style.setProperty("--app-top", Math.round(vv.offsetTop) + "px");
+    }
+    queueResize();
+  }
+  window.addEventListener("resize", syncViewport);
+  window.addEventListener("orientationchange", syncViewport);
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.visualViewport.addEventListener("scroll", syncViewport);
+  }
+  /* The deck grows as its notice wraps: keep the caption and arena honest. */
+  if ("ResizeObserver" in window){
+    new ResizeObserver(function(){ if (W) layout(); }).observe(deck);
+  }
+
+  function makePoint(angle){
+    return { x: CX, y: CY, vx: 0, vy: 0, angle: angle, trail: [] };
+  }
+  var p1 = makePoint(0), p2 = makePoint(Math.PI);
+  var ripples = [];       /* expanding rings {x,y,born,hueShift} */
+  var sparks = [];        /* merge burst particles */
+  var burstArmed = false;
+  /* task lights orbiting the central two */
+  var tasks = [];         /* {id, agent, label, hue, slot, status, progress, born, ...} */
+  var taskSeq = 0;
+  var taskRotation = 0;   /* slow drift shared by every light on the ring */
+  var executing = false;
+  var executedThisRun = 0;
+  var level = 0;          /* voice level 0..1, smoothed */
+  var levelTarget = 0;
+  var hueClock = 0;
+
+  function paletteHue(dist, t){
+    if (params.palette === "ember"){
+      return 16 + 38 * (0.5 + 0.5 * Math.sin(dist * 0.012 - t * 0.9 * params.pulse));
+    }
+    if (params.palette === "abyss"){
+      return 168 + 96 * (0.5 + 0.5 * Math.sin(dist * 0.010 - t * 0.8 * params.pulse));
+    }
+    return (hueClock + dist * 0.32) % 360;
+  }
+  function pointHue(which, t){
+    if (params.palette === "ember") return which === 0 ? 34 : 8;
+    if (params.palette === "abyss") return which === 0 ? 186 : 258;
+    return (hueClock + (which === 0 ? 190 : 320)) % 360;
+  }
+
+  function spawnRipple(x, y, strength){
+    ripples.push({ x: x, y: y, born: performance.now(), strength: strength || 1 });
+    if (ripples.length > 46) ripples.shift();
+  }
+  function burst(x, y){
+    for (var i = 0; i < 90; i++){
+      var a = Math.random() * Math.PI * 2;
+      var sp = 40 + Math.random() * 260;
+      sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                    born: performance.now(), life: 700 + Math.random() * 900,
+                    hueShift: Math.random() * 360 });
+    }
+    spawnRipple(x, y, 2.2); spawnRipple(x, y, 1.6);
+  }
+
+  /* point motion per state */
+  function stepPoints(dt, t){
+    var pts = [p1, p2];
+    var i, p;
+    if (state === "idle"){
+      var orbitR = R * 0.52;
+      var speed = reduceMotion ? 0.05 : 0.16;
+      for (i = 0; i < 2; i++){
+        p = pts[i];
+        p.angle += speed * dt;
+        var wob = 1 + 0.10 * Math.sin(t * 0.7 + i * Math.PI);
+        var tx = CX + Math.cos(p.angle) * orbitR * wob * 1.25;
+        var ty = CY + Math.sin(p.angle) * orbitR * wob * 0.78;
+        p.vx += (tx - p.x) * 2.2 * dt; p.vy += (ty - p.y) * 2.2 * dt;
+        p.vx *= 0.90; p.vy *= 0.90;
+        p.x += p.vx * dt * 3; p.y += p.vy * dt * 3;
+      }
+    } else if (state === "listening"){
+      var energy = (reduceMotion ? 0.35 : 1) * params.bounce;
+      var boundX = Math.min(W * 0.42, 620);
+      var topLim = Math.max(arenaTop + 16, CY - (arenaBottom - arenaTop) * 0.44);
+      var botLim = Math.min(arenaBottom - 16, CY + (arenaBottom - arenaTop) * 0.44);
+      for (i = 0; i < 2; i++){
+        p = pts[i];
+        if (Math.hypot(p.vx, p.vy) < 60){
+          var a = Math.random() * Math.PI * 2;
+          p.vx += Math.cos(a) * 320 * energy; p.vy += Math.sin(a) * 320 * energy;
+        }
+        /* voice level kicks them around */
+        if (level > 0.55 && Math.random() < 0.10){
+          p.vx += (Math.random() - 0.5) * 520 * energy * level;
+          p.vy += (Math.random() - 0.5) * 520 * energy * level;
+        }
+        /* gentle pull keeps them in the arena */
+        p.vx += (CX - p.x) * 0.55 * dt; p.vy += (CY - p.y) * 0.55 * dt;
+        var sp = Math.hypot(p.vx, p.vy), maxSp = 560 * energy, minSp = 230 * energy;
+        if (sp > maxSp){ p.vx *= maxSp / sp; p.vy *= maxSp / sp; }
+        if (sp > 1 && sp < minSp){ p.vx *= minSp / sp; p.vy *= minSp / sp; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < CX - boundX){ p.x = CX - boundX; p.vx = Math.abs(p.vx); spawnRipple(p.x, p.y, 0.8); }
+        if (p.x > CX + boundX){ p.x = CX + boundX; p.vx = -Math.abs(p.vx); spawnRipple(p.x, p.y, 0.8); }
+        if (p.y < topLim){ p.y = topLim; p.vy = Math.abs(p.vy); spawnRipple(p.x, p.y, 0.8); }
+        if (p.y > botLim){ p.y = botLim; p.vy = -Math.abs(p.vy); spawnRipple(p.x, p.y, 0.8); }
+      }
+    } else if (state === "connecting"){
+      for (i = 0; i < 2; i++){
+        p = pts[i];
+        var dx = CX - p.x, dy = CY - p.y;
+        var d = Math.hypot(dx, dy) || 1;
+        /* spiral inward: pull to centre plus a tangential swirl */
+        var pull = 3.4, swirl = (reduceMotion ? 0.4 : 1.5) * Math.min(1, d / (R * 0.8));
+        p.vx += (dx * pull + (-dy / d) * 260 * swirl) * dt;
+        p.vy += (dy * pull + ( dx / d) * 260 * swirl) * dt;
+        p.vx *= 0.92; p.vy *= 0.92;
+        p.x += p.vx * dt * 2.4; p.y += p.vy * dt * 2.4;
+      }
+      var gap = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      if (burstArmed && gap < 46){
+        burstArmed = false;
+        burst(CX, CY);
+      }
+    } else if (state === "speaking"){
+      /* merged: two points kissing, breathing with the voice */
+      var sep = 7 + level * 30 + 3 * Math.sin(t * 2.4);
+      var rot = t * (reduceMotion ? 0.15 : 0.55);
+      for (i = 0; i < 2; i++){
+        p = pts[i];
+        var sgn = i === 0 ? 1 : -1;
+        var tx2 = CX + Math.cos(rot) * sep * sgn;
+        var ty2 = CY + Math.sin(rot) * sep * 0.72 * sgn;
+        p.x += (tx2 - p.x) * Math.min(1, dt * 7);
+        p.y += (ty2 - p.y) * Math.min(1, dt * 7);
+        p.vx = 0; p.vy = 0;
+      }
+    }
+    for (i = 0; i < 2; i++){
+      p = pts[i];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 34) p.trail.shift();
+    }
+  }
+
+  var lastRippleAt = 0;
+  function maybeRipples(now){
+    var interval = state === "listening" ? 340 : state === "speaking" ? 620 : state === "connecting" ? 480 : 1500;
+    if (now - lastRippleAt > interval){
+      lastRippleAt = now;
+      if (state === "speaking"){
+        spawnRipple(CX, CY, 1 + level * 1.4);
+      } else {
+        spawnRipple(p1.x, p1.y, state === "listening" ? 0.9 + level : 0.7);
+        spawnRipple(p2.x, p2.y, state === "listening" ? 0.9 + level : 0.7);
+      }
+    }
+  }
+
+  function draw(now){
+    var t = now / 1000;
+    ctx.fillStyle = "#04050d";
+    ctx.fillRect(0, 0, W, H);
+
+    /* ambient wash behind the meeting place */
+    var glow = ctx.createRadialGradient(CX, CY, 0, CX, CY, R * 1.9);
+    var glowHue = paletteHue(0, t);
+    var glowA = state === "speaking" ? 0.20 + level * 0.16 : state === "listening" ? 0.13 + level * 0.10 : 0.10;
+    glow.addColorStop(0, "hsla(" + glowHue + ",95%,62%," + glowA + ")");
+    glow.addColorStop(1, "hsla(" + glowHue + ",95%,62%,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    /* interference dot field: two wave sources, one per point */
+    var spacing = params.spacing;
+    var cols = Math.ceil(W / spacing), rows = Math.ceil(H / spacing);
+    var dotCap = W * H > 1500000 ? 7200 : 5200;
+    if (cols * rows > dotCap){ spacing = Math.ceil(Math.sqrt(W * H / dotCap)); cols = Math.ceil(W / spacing); rows = Math.ceil(H / spacing); }
+    var amp = state === "listening" ? 0.55 + level * 0.75
+            : state === "speaking" ? 0.65 + level * 0.65
+            : state === "connecting" ? 0.85 : 0.60;
+    var k = 0.052, phase = t * 2.6 * params.ripple;
+    for (var gy = 0; gy <= rows; gy++){
+      var y = gy * spacing + spacing * 0.5;
+      for (var gx = 0; gx <= cols; gx++){
+        var x = gx * spacing + spacing * 0.5;
+        var d1 = Math.hypot(x - p1.x, y - p1.y);
+        var d2 = Math.hypot(x - p2.x, y - p2.y);
+        var wave = (Math.sin(d1 * k - phase) + Math.sin(d2 * k - phase)) * 0.5;
+        var inten = Math.pow(Math.abs(wave), 2.4) * amp;
+        if (inten < 0.03) continue;
+        var fall = Math.max(0, 1 - Math.min(d1, d2) / (Math.max(W, H) * 0.85));
+        var a = Math.min(0.9, inten * (0.25 + fall * 0.95));
+        var r = 0.8 + inten * spacing * 0.20;
+        var hue = paletteHue(Math.min(d1, d2), t);
+        ctx.fillStyle = "hsla(" + hue + ",96%," + (58 + inten * 22) + "%," + a + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    /* expanding ripple rings */
+    ripples = ripples.filter(function(rp){ return now - rp.born < 2600; });
+    ripples.forEach(function(rp){
+      var age = (now - rp.born) / 1000;
+      var radius = age * 190 * params.ripple * (0.7 + rp.strength * 0.3);
+      var fade = Math.max(0, 1 - age / 2.6);
+      for (var ring = 0; ring < 3; ring++){
+        var rr = radius - ring * 26;
+        if (rr <= 2) continue;
+        ctx.strokeStyle = "hsla(" + paletteHue(rr, t) + ",96%,70%," + (fade * 0.34 * rp.strength / (ring + 1)) + ")";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+    });
+
+    /* task lights on their ring around the central two */
+    drawTasks(now, t);
+
+    /* the filament between the points */
+    var gap = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    var filA = state === "speaking" ? 0.85 : Math.max(0.06, 0.55 - gap / (R * 3.2));
+    var midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2 - gap * 0.10 * Math.sin(t * 1.7);
+    var grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+    grad.addColorStop(0, "hsla(" + pointHue(0, t) + ",100%,78%," + filA + ")");
+    grad.addColorStop(0.5, "hsla(" + paletteHue(gap * 0.5, t) + ",100%,84%," + Math.min(1, filA + 0.2) + ")");
+    grad.addColorStop(1, "hsla(" + pointHue(1, t) + ",100%,78%," + filA + ")");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = state === "speaking" ? 2.4 : 1.4;
+    ctx.shadowColor = "hsla(" + paletteHue(0, t) + ",100%,70%,.8)";
+    ctx.shadowBlur = state === "speaking" ? 22 : 10;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.quadraticCurveTo(midX, midY, p2.x, p2.y);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    /* trails */
+    [p1, p2].forEach(function(p, idx){
+      if (p.trail.length < 2) return;
+      for (var i = 1; i < p.trail.length; i++){
+        var f = i / p.trail.length;
+        ctx.strokeStyle = "hsla(" + pointHue(idx, t) + ",100%,74%," + (f * 0.4) + ")";
+        ctx.lineWidth = f * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
+        ctx.lineTo(p.trail[i].x, p.trail[i].y);
+        ctx.stroke();
+      }
+    });
+
+    /* merge sparks */
+    sparks = sparks.filter(function(s){ return now - s.born < s.life; });
+    sparks.forEach(function(s){
+      var age = (now - s.born) / 1000;
+      s.x += s.vx * 0.016; s.y += s.vy * 0.016;
+      s.vx *= 0.965; s.vy *= 0.965;
+      var fade = 1 - (now - s.born) / s.life;
+      ctx.fillStyle = "hsla(" + ((paletteHue(0, t) + s.hueShift) % 360) + ",100%,78%," + (fade * 0.9) + ")";
+      ctx.beginPath(); ctx.arc(s.x, s.y, 1.6 + fade * 1.6, 0, Math.PI * 2); ctx.fill();
+      void age;
+    });
+
+    /* the two points themselves */
+    [p1, p2].forEach(function(p, idx){
+      var hue = pointHue(idx, t);
+      var coreR = (state === "speaking" ? 9 + level * 7 : 7) + Math.sin(t * 3 + idx * 2) * 1.1;
+      var halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, coreR * 6.5);
+      halo.addColorStop(0, "hsla(" + hue + ",100%,82%,.95)");
+      halo.addColorStop(0.25, "hsla(" + hue + ",100%,66%,.42)");
+      halo.addColorStop(1, "hsla(" + hue + ",100%,66%,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(p.x, p.y, coreR * 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(p.x, p.y, coreR * 0.52, 0, Math.PI * 2); ctx.fill();
+      /* concentric rings hugging each point, like the video */
+      for (var ring = 1; ring <= 4; ring++){
+        var rr = coreR + ring * 13 + Math.sin(t * 2.2 * params.ripple - ring * 1.1) * 3;
+        ctx.strokeStyle = "hsla(" + paletteHue(rr * 2.2, t) + ",96%,72%," + (0.34 - ring * 0.065) + ")";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+    });
+  }
+
+  var lastNow = performance.now();
+  function frame(now){
+    var dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    /* colour pulsates across the whole field while it works */
+    var pulseRate = state === "listening" ? 46 : state === "connecting" ? 30 : state === "speaking" ? 16 : 7;
+    hueClock = (hueClock + pulseRate * params.pulse * dt * (reduceMotion ? 0.3 : 1)) % 360;
+    /* simulated voice level when nothing real is feeding it */
+    if (state === "listening" && !recognitionLive){
+      levelTarget = 0.35 + 0.55 * Math.abs(Math.sin(now / 310) * Math.sin(now / 127 + 1.3));
+    } else if (state === "speaking"){
+      levelTarget = 0.30 + 0.65 * Math.abs(Math.sin(now / 210) * Math.sin(now / 89));
+    } else if (state === "connecting"){
+      levelTarget = 0.45;
+    } else {
+      levelTarget = 0.12;
+    }
+    level += (levelTarget - level) * Math.min(1, dt * 9);
+    stepPoints(dt, now / 1000);
+    stepTasks(dt, now);
+    maybeRipples(now);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* tap the field: knock the points around */
+  canvas.addEventListener("pointerdown", function(ev){
+    var rect = canvas.getBoundingClientRect();
+    var px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+    var hit = typeof taskAtPoint === "function" ? taskAtPoint(px, py) : null;
+    if (hit){
+      /* touching a light is an act, not a knock: a gate approves,
+         anything else opens its receipt */
+      if (hit.status === "gated") approveTask(hit.id);
+      else openReceipt(hit);
+      return;
+    }
+    spawnRipple(px, py, 1.6);
+    [p1, p2].forEach(function(p){
+      var dx = p.x - px, dy = p.y - py;
+      var d = Math.hypot(dx, dy) || 1;
+      p.vx += (dx / d) * 300; p.vy += (dy / d) * 300;
+    });
+    if (state === "idle") exciteBriefly();
+  });
+  var exciteTimer = null;
+  function exciteBriefly(){
+    /* a short bounce so a tap at rest still shows the behaviour */
+    setState("listening");
+    stateSub.textContent = "you touched the field";
+    clearTimeout(exciteTimer);
+    exciteTimer = setTimeout(function(){
+      if (state === "listening" && !recognitionLive && !demoRunning) setState("idle");
+    }, 2600);
+  }
+
+  /* ---------------- objective queue: the ring, done right ----------------
+     What was wrong before, and what this replaces:
+       1. A list, not a graph. Tasks ran one at a time in spoken order,
+          whether or not they depended on each other. Now a plan is a
+          graph: a light waits dim until what it needs is verified, and
+          independent branches run side by side.
+       2. Execute approved everything, including sending and posting.
+          Now confirmation is per capability, not per chain: reading,
+          drafting and building run free; sending, posting and spending
+          stop at their own gate until you tap that light.
+       3. "Done" meant a timer ran out. Now submitted and verified are
+          different states, and a light burns out only after verification.
+       4. Failure did not exist. Now a blocked light stops, pulses slow,
+          never burns out as if done, holds its dependents, and says
+          which link broke.
+       5. No receipts. Now every light keeps one: what was sent, to whom,
+          what came back, and how it was verified.
+       6. Loops had no leash. Now each standing task shows last run, next
+          run, and a check-in limit after which it asks before continuing;
+          it can be stopped by touch.
+       7. Competing queues. Now there is one objective queue: a new
+          command waits as its own objective, it never interleaves.
+     The Ambassador holds intent, state and the ring. Planning a long
+     chain belongs to a bigger mind; what comes back is a graph of typed
+     capabilities, and only those capabilities ever run. In this
+     prototype the plan and the task events are simulated on the page —
+     no agents or services are contacted yet — but the states, gates,
+     dependencies and receipts are the real shape, ready to be driven by
+     real task events. */
+  var AGENTS = [
+    { name: "Alethea", match: /\balethei?a(?:-6)?\b/i, hue: 322 },
+    { name: "Setu", match: /\bsetu\b/i, hue: 190 },
+    { name: "Ash", match: /\bash\b/i, hue: 42 },
+    { name: "Gemini", match: /\bgemini\b/i, hue: 262 },
+    { name: "ChatGPT", match: /\bchat\s?gpt\b/i, hue: 162 },
+    { name: "Boardy", match: /\bboardy\b/i, hue: 210 },
+    { name: "DeepSeek", match: /\bdeep\s?seek\b/i, hue: 232 },
+    { name: "Kinward", match: /\bkinward\b/i, hue: 128 },
+    { name: "Vesper", match: /\bvesper\b/i, hue: 288 },
+    { name: "YouTube", match: /\byou\s?tube\b/i, hue: 4 }
+  ];
+  var FALLBACK_HUES = [190, 322, 42, 262, 140, 210, 16, 288];
+  var GATED_CAPABILITIES = { "message.send": 1, "publish.post": 1, "payment.spend": 1 };
+  var MAX_PARALLEL = 3;
+
+  var objectives = [];    /* {id, title, raw, status} — one queue, in order */
+  var receipts = [];      /* finished lights, kept after they burn out */
+  var objectiveSeq = 0;
+  var breakNext = false;  /* demo control: the next running light blocks */
+  var receiptDrawer = document.getElementById("receiptDrawer");
+  var receiptBody = document.getElementById("receiptBody");
+
+  function agentIn(text){
+    var best = null, bestAt = Infinity;
+    AGENTS.forEach(function(a){
+      var m = a.match.exec(text);
+      if (m && m.index < bestAt){ best = a; bestAt = m.index; }
+    });
+    return best;
+  }
+  function tidyLabel(s){
+    s = s.replace(/\s+/g, " ").replace(/^[\s,;.]+|[\s,;.]+$/g, "");
+    s = s.replace(/^(also|and then|then|and|please)\s+/i, "");
+    if (s) s = s.charAt(0).toUpperCase() + s.slice(1);
+    return s;
+  }
+  function clockTime(ts){
+    return new Date(ts || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  }
+  function logEvent(t, text){
+    t.history.push({ at: clockTime(), text: text });
+  }
+
+  /* Typed capabilities: the only things a plan is allowed to ask for.
+     The capability decides the gate, not the chain it arrived in. */
+  function capabilityFor(clause, label){
+    var q = (clause + " " + label).toLowerCase();
+    if (/\b(review|approval)\b/.test(q)) return "review.request";
+    if (/\b(spend|pay|buy|purchase|charge)\b/.test(q)) return "payment.spend";
+    if (/\b(post|publish|upload)\b/.test(q)) return "publish.post";
+    if (/\b(send|message|tell|email|reply)\b/.test(q)) return "message.send";
+    if (/\bclip\b/.test(q)) return "media.clip";
+    if (/\b(edit|subtitle|caption|trim|render)\b/.test(q)) return "media.edit";
+    if (/\b(build|code|back end|backend|front end|frontend|fix|deploy)\b/.test(q)) return "code.build";
+    if (/\b(open|launch)\b/.test(q)) return "session.open";
+    if (/\b(video|file|pull|fetch|get|download)\b/.test(q)) return "media.fetch";
+    if (/\b(check|read|look|search|find)\b/.test(q)) return "data.read";
+    return "task.run";
+  }
+  function riskFor(capability){ return GATED_CAPABILITIES[capability] ? "gate" : "free"; }
+
+  /* Split one utterance into a plan graph. Nodes carry keys; deps name
+     the keys that must be verified before this light may run. */
+  function parseCommand(raw){
+    var text = " " + raw.replace(/\s+/g, " ").trim() + " ";
+    /* the video pipeline is a graph, not a list: edit and subtitles run
+       side by side, the YouTube post waits for both, clipping only needs
+       the edit, and both posts stop at their own gate */
+    if (/\bgemini\b/i.test(text) && /\bvideo\b/i.test(text) && /\byou\s?tube\b/i.test(text)){
+      var mins = /(\d+)\s*(?:minute|min)/i.exec(text);
+      return [
+        { key: "pull", deps: [], agent: "Gemini", hue: 262, capability: "media.fetch",
+          label: "Pull the " + (mins ? mins[1] + " minute " : "") + "video from the Cohabi account" },
+        { key: "edit", deps: ["pull"], agent: "Gemini", hue: 262, capability: "media.edit",
+          label: "Edit the video" },
+        { key: "subs", deps: ["pull"], agent: "Gemini", hue: 262, capability: "media.edit",
+          label: "Write proper subtitles" },
+        { key: "yt", deps: ["edit", "subs"], agent: "YouTube", hue: 4, capability: "publish.post",
+          label: "Post the full video to YouTube" },
+        { key: "clip", deps: ["edit"], agent: "Gemini", hue: 262, capability: "media.clip",
+          label: "Clip it for every other channel" },
+        { key: "posts", deps: ["clip"], agent: "Gemini", hue: 262, capability: "publish.post",
+          label: "Post all the clips at once" }
+      ];
+    }
+    var clauses = text
+      .split(/\s*(?:;|\.\s|,\s*then\s+|\s+then\s+|,\s*also\s+|\s+also\s+|,\s*(?=(?:have|tell|ask|open|send|post|clip|check)\b)|\s+(?=(?:have|tell)\s+(?:alethei?a|setu|ash|gemini|boardy|deepseek|kinward|vesper)\b))/i)
+      .map(function(c){ return c.trim(); })
+      .filter(function(c){ return c.split(/\s+/).length >= 2; });
+    if (!clauses.length) clauses = [raw.trim()];
+    var nodes = [], prevKey = null;
+    clauses.forEach(function(clause, i){
+      var key = "n" + i;
+      var every = /every\s+(\d+)\s*(minutes?|mins?|hours?|hrs?)/i.exec(clause);
+      var agent = agentIn(clause);
+      var label = clause.replace(/^(?:and\s+|also\s+)?(?:tell|ask|have|get)\s+(?:alethei?a(?:-6)?|setu|ash|gemini|boardy|deep\s?seek|kinward|vesper)\s+(?:to\s+)?/i, "");
+      if (every){
+        var intervalMin = parseInt(every[1], 10) * (/^h/i.test(every[2]) ? 60 : 1);
+        label = label.replace(/\s*every\s+\d+\s*(?:minutes?|mins?|hours?|hrs?)\b/i, "");
+        nodes.push({ key: key, deps: [], agent: agent ? agent.name : "Anomaly",
+                     hue: agent ? agent.hue : 190, capability: "presence.checkin",
+                     label: tidyLabel(label) || "Check in", loop: true, intervalMin: intervalMin });
+        return; /* a standing loop does not block the chain beside it */
+      }
+      var handoff = /\bto\s+(alethei?a(?:-6)?|setu|ash|gemini)\s+for\s+(review|approval|a look)\b/i.exec(clause);
+      if (handoff){
+        var ha = agentIn(handoff[1]);
+        nodes.push({ key: key, deps: prevKey ? [prevKey] : [],
+                     agent: ha ? ha.name : "Ash", hue: ha ? ha.hue : 42,
+                     capability: "review.request",
+                     label: tidyLabel(handoff[2].charAt(0).toUpperCase() + handoff[2].slice(1) + " what came before") });
+        prevKey = key;
+        return;
+      }
+      label = tidyLabel(label);
+      if (!label) return;
+      nodes.push({ key: key, deps: prevKey ? [prevKey] : [],
+                   agent: agent ? agent.name : "Anomaly",
+                   hue: agent ? agent.hue : null,
+                   capability: capabilityFor(clause, label),
+                   label: label });
+      prevKey = key;
+    });
+    return nodes;
+  }
+
+  function isCommand(raw){
+    var q = raw.toLowerCase();
+    if (/every\s+\d+\s*(minutes?|mins?|hours?|hrs?)/.test(q)) return true;
+    if (/\b(open|tell|have|send|post|clip|edit|upload|message|check in|build|review|fetch|pull|publish|schedule)\b/.test(q)
+        && (agentIn(raw) || /\b(chat\s?gpt|you\s?tube|video|front end|back end|channel)\b/.test(q))) return true;
+    if (/^(open|send|post|clip|upload|publish|schedule|message)\b/.test(q.trim())) return true;
+    return false;
+  }
+
+  /* receipts: what came back, and how anyone knows it is true */
+  function outputFor(t){
+    switch (t.capability){
+      case "message.send": return "Message delivered to its recipient; acknowledgement came back.";
+      case "publish.post": return "Published; the live post was read back and matched what was approved.";
+      case "payment.spend": return "Payment settled; the charge was read back from the ledger.";
+      case "code.build": return "Build finished and handed over with its change summary.";
+      case "review.request": return "Review returned with notes on what came before.";
+      case "media.fetch": return "Source media in hand, length and format confirmed.";
+      case "media.edit": return "Edited cut rendered and checked end to end.";
+      case "media.clip": return "Clips rendered for each channel, each checked at its own length.";
+      case "session.open": return "Session open and ready for the next step.";
+      case "data.read": return "Read complete; findings attached to this receipt.";
+      case "presence.checkin": return "Checked in; nothing needed attention, or it would be named here.";
+      default: return "Work returned and checked against the ask.";
+    }
+  }
+  function verifiedByFor(t){
+    switch (t.capability){
+      case "message.send": return "Recipient acknowledgement";
+      case "publish.post": return "Read-back of the live post";
+      case "payment.spend": return "Ledger read-back";
+      case "code.build": return "Build result plus handover summary";
+      case "review.request": return "Reviewer's own returned notes";
+      default: return "Output checked against the ask";
+    }
+  }
+
+  function taskById(id){
+    var found = null;
+    tasks.forEach(function(t){ if (t.id === id) found = t; });
+    return found;
+  }
+  function objectiveById(id){
+    var found = null;
+    objectives.forEach(function(o){ if (o.id === id) found = o; });
+    return found;
+  }
+  function isVerified(id){
+    var t = taskById(id);
+    if (t) return t.status === "verified";
+    return receipts.some(function(r){ return r.id === id && r.status === "verified"; });
+  }
+  function depsVerified(t){ return t.deps.every(isVerified); }
+  function depLabels(t){
+    return t.deps.map(function(id){
+      var d = taskById(id);
+      if (d) return d.label;
+      var r = receipts.filter(function(x){ return x.id === id; })[0];
+      return r ? r.label : "an earlier light";
+    });
+  }
+
+  function addObjective(parsed, raw){
+    var now = performance.now();
+    var once = parsed.filter(function(p){ return !p.loop; });
+    var loops = parsed.filter(function(p){ return p.loop; });
+    var title = loops.length && !once.length ? "Standing loops"
+      : /video/i.test(raw) && /you\s?tube/i.test(raw) ? "Video to everywhere"
+      : /alethei?a/i.test(raw) && /setu/i.test(raw) && /\bash\b/i.test(raw) ? "Alethea to Setu to Ash"
+      : once.length ? once[0].label : "Objective";
+    if (title.length > 44) title = title.slice(0, 44) + "…";
+    var objective = { id: ++objectiveSeq, title: title, raw: raw,
+                      status: once.length ? "queued" : "standing" };
+    objectives.push(objective);
+    var idByKey = {};
+    parsed.forEach(function(p){ idByKey[p.key] = ++taskSeq; });
+    parsed.forEach(function(p, i){
+      var t = {
+        id: idByKey[p.key],
+        objectiveId: objective.id,
+        agent: p.agent,
+        label: p.label,
+        hue: p.hue != null ? p.hue : FALLBACK_HUES[(taskSeq + i) % FALLBACK_HUES.length],
+        capability: p.capability || "task.run",
+        risk: riskFor(p.capability || "task.run"),
+        deps: (p.deps || []).map(function(k){ return idByKey[k]; }),
+        status: p.loop ? "loop" : "waiting",
+        loop: !!p.loop,
+        intervalMin: p.intervalMin || 0,
+        cycleMs: p.loop ? Math.max(6000, p.intervalMin * 1800) : 0,
+        cycleStart: now + i * 700,
+        nextRunAt: p.loop ? now + i * 700 + Math.max(6000, p.intervalMin * 1800) : 0,
+        lastRunAt: 0,
+        runs: 0,
+        leashMax: 4,
+        approved: false,
+        progress: 0,
+        duration: 2600 + Math.min(2000, p.label.length * 24),
+        slot: 0, slotTarget: 0,
+        born: now + i * 260,
+        flash: 0,
+        history: [],
+        x: CX, y: CY,
+        // Preserve real execution data from the objective controller
+        _realArgs: p._realArgs || null,
+        _realCap: p._realCap || null,
+        _realObjIdx: p._realObjIdx != null ? p._realObjIdx : null,
+        _realOpIdx: p._realOpIdx != null ? p._realOpIdx : null
+      };
+      logEvent(t, p.loop
+        ? "Standing task placed on the ring, on a leash of " + t.leashMax + " check-ins."
+        : "Planned as " + t.capability + (t.risk === "gate" ? " — stops at its gate for your tap." : " — runs free."));
+      if (t.deps.length) logEvent(t, "Waits on: " + depLabels(t).join("; ") + ".");
+      tasks.push(t);
+    });
+    reslot();
+    clearTimers();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (state === "speaking" || state === "connecting" || state === "listening") setState("idle");
+    taskPanel.classList.remove("collapsed");
+    var toggleBtn = document.getElementById("toggleTasks");
+    toggleBtn.setAttribute("aria-expanded", "true");
+    toggleBtn.innerHTML = "&#9662;";
+    renderTaskList();
+    refreshTaskStatus();
+    /* plan shape, for the spoken summary */
+    var levels = {};
+    once.forEach(function(p){
+      var lvl = 0;
+      (p.deps || []).forEach(function(k){ lvl = Math.max(lvl, (levels[k] || 0) + 1); });
+      levels[p.key] = lvl;
+    });
+    var width = 0, byLevel = {};
+    Object.keys(levels).forEach(function(k){
+      byLevel[levels[k]] = (byLevel[levels[k]] || 0) + 1;
+      width = Math.max(width, byLevel[levels[k]]);
+    });
+    return { objective: objective, once: once.length, loops: loops.length,
+             gates: once.filter(function(p){ return riskFor(p.capability) === "gate"; }).length,
+             branches: width,
+             queuedBehind: objectives.filter(function(o){ return o.status === "active" || o.status === "blocked"; }).length };
+  }
+
+  /* every light on the ring gets an even place; lights glide, not jump */
+  function reslot(){
+    tasks.forEach(function(t, i){
+      t.slotTarget = -Math.PI / 2 + (i / Math.max(1, tasks.length)) * Math.PI * 2;
+      if (!t.slot && t.slot !== 0) t.slot = t.slotTarget;
+      if (t.born && performance.now() - t.born < 50) t.slot = t.slotTarget;
+    });
+  }
+
+  function waitingObjectives(){ return objectives.filter(function(o){ return o.status === "queued"; }); }
+  function activeObjective(){
+    return objectives.filter(function(o){ return o.status === "active" || o.status === "blocked"; })[0] || null;
+  }
+  function gatedTasks(){ return tasks.filter(function(t){ return t.status === "gated"; }); }
+  function blockedTasks(){ return tasks.filter(function(t){ return t.status === "blocked"; }); }
+  function runningTasks(){ return tasks.filter(function(t){ return t.status === "running"; }); }
+  function loopTasks(){ return tasks.filter(function(t){ return t.loop && t.status !== "verified"; }); }
+
+  function refreshTaskStatus(){
+    document.body.setAttribute("data-executing", executing ? "true" : "false");
+    if (state !== "idle") return;
+    var blocked = blockedTasks()[0], gated = gatedTasks()[0];
+    var running = runningTasks(), loops = loopTasks();
+    var active = activeObjective(), waiting = waitingObjectives();
+    if (blocked){
+      stateWord.textContent = "Blocked";
+      stateSub.textContent = blocked.agent + "'s link broke — nothing downstream ran";
+    } else if (gated){
+      stateWord.textContent = "At the gate";
+      stateSub.textContent = gated.capability + " needs your tap";
+    } else if (running.length){
+      stateWord.textContent = "Executing";
+      stateSub.textContent = running.map(function(t){ return t.agent; }).join(" + ") + " on the ring";
+    } else if (active){
+      stateWord.textContent = "Executing";
+      stateSub.textContent = active.title;
+    } else if (waiting.length){
+      stateWord.textContent = "Plan on the ring";
+      stateSub.textContent = waiting.length + (waiting.length === 1 ? " objective" : " objectives") + " waiting — hit Execute";
+    } else if (loops.length){
+      stateWord.textContent = "Loops running";
+      stateSub.textContent = loops.length + (loops.length === 1 ? " standing task" : " standing tasks") + ", on a leash";
+    } else {
+      stateWord.textContent = STATE_TEXT.idle[0];
+      stateSub.textContent = STATE_TEXT.idle[1];
+    }
+  }
+
+  var STATUS_TEXT = {
+    waiting: "Waiting", ready: "Ready", gated: "At gate", running: "Running",
+    submitted: "Submitted", verifying: "Verifying", verified: "Verified",
+    blocked: "Blocked", loop: "Loop", "loop-gated": "Loop paused",
+    cancelled: "Cancelled", stopped: "Stopped"
+  };
+  function taskMeta(t, now){
+    if (t.status === "waiting"){
+      var obj = objectiveById(t.objectiveId);
+      if (obj && obj.status === "queued") return "In the queue — its objective has not started";
+      return depsVerified(t) ? "Ready when a place opens" : "Waiting on: " + depLabels(t).join("; ");
+    }
+    if (t.status === "ready") return "Ready — waiting for a place on the ring";
+    if (t.status === "gated") return "Stopped at its gate. Execute did not approve this — your tap does.";
+    if (t.status === "running") return "Running — submitted is not verified, and neither is this yet";
+    if (t.status === "submitted") return "Submitted — not verified yet. The light stays until it is checked.";
+    if (t.status === "verifying") return "Verifying — " + verifiedByFor(t).toLowerCase();
+    if (t.status === "verified") return "Verified — burning out. The receipt stays.";
+    if (t.status === "blocked") return t.blockReason || "Blocked.";
+    if (t.status === "loop"){
+      var remain = Math.max(0, t.nextRunAt - now);
+      return "Every " + t.intervalMin + "m · last " + (t.lastRunAt ? clockTime(t.lastRunAt) : "not yet")
+        + " · next in " + Math.ceil(remain / 1000) + "s (demo time) · check-in "
+        + t.runs + " of " + t.leashMax + " before it asks again";
+    }
+    if (t.status === "loop-gated") return "Leash reached after " + t.runs + " check-ins. Renew it or stop it — it will not run on by itself.";
+    return "";
+  }
+  function taskProgress(t, now){
+    if (t.status === "running") return t.progress;
+    if (t.status === "submitted") return 0.92;
+    if (t.status === "verifying") return 0.97;
+    if (t.status === "verified") return 1;
+    if (t.status === "loop") return Math.max(0, Math.min(1, 1 - (t.nextRunAt - now) / t.cycleMs));
+    return 0;
+  }
+
+  function actionButton(text, className, fn){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "task-action " + className; b.textContent = text;
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); fn(); });
+    return b;
+  }
+
+  function renderTaskList(){
+    var now = performance.now();
+    var hasAnything = tasks.length > 0 || receipts.length > 0;
+    taskPanel.classList.toggle("open", hasAnything);
+    document.body.setAttribute("data-tasks", hasAnything ? "true" : "false");
+    var gates = gatedTasks().length, blocked = blockedTasks().length;
+    taskCount.textContent = tasks.length
+      ? "· " + tasks.length + (gates ? " · " + gates + " at gate" : "") + (blocked ? " · " + blocked + " blocked" : "")
+      : receipts.length ? "· receipts" : "";
+    executeBtn.disabled = waitingObjectives().length === 0 || executing;
+    executeBtn.textContent = executing ? "Running…" : "Execute";
+    taskList.innerHTML = "";
+
+    objectives.forEach(function(obj){
+      var mine = tasks.filter(function(t){ return t.objectiveId === obj.id && !t.loop; });
+      if (!mine.length) return;
+      var head = document.createElement("li");
+      head.className = "objective-head";
+      var title = document.createElement("span");
+      title.className = "objective-title"; title.textContent = obj.title;
+      var pill = document.createElement("span");
+      var headStatus = blockedTasks().some(function(t){ return t.objectiveId === obj.id; }) ? "blocked"
+        : gatedTasks().some(function(t){ return t.objectiveId === obj.id; }) && !runningTasks().length ? "gated"
+        : obj.status;
+      pill.className = "pill pill-" + headStatus;
+      pill.textContent = { queued: "In queue", active: "Executing", blocked: "Blocked",
+                           gated: "At gate", done: "Verified", cancelled: "Cancelled",
+                           standing: "Standing" }[headStatus] || headStatus;
+      head.appendChild(title); head.appendChild(pill);
+      if (obj.status === "queued" || obj.status === "active" || obj.status === "blocked"){
+        head.appendChild(actionButton("Cancel", "quiet", function(){ cancelObjective(obj.id); }));
+      }
+      taskList.appendChild(head);
+      mine.forEach(function(t){ taskList.appendChild(taskRow(t, now)); });
+    });
+
+    var loops = loopTasks();
+    if (loops.length){
+      var head2 = document.createElement("li");
+      head2.className = "objective-head";
+      var title2 = document.createElement("span");
+      title2.className = "objective-title"; title2.textContent = "Standing loops";
+      var pill2 = document.createElement("span");
+      pill2.className = "pill pill-loop"; pill2.textContent = "On a leash";
+      head2.appendChild(title2); head2.appendChild(pill2);
+      taskList.appendChild(head2);
+      loops.forEach(function(t){ taskList.appendChild(taskRow(t, now)); });
+    }
+
+    var receiptList = document.getElementById("receiptList");
+    var receiptHead = document.getElementById("receiptHead");
+    receiptHead.style.display = receipts.length ? "" : "none";
+    receiptList.innerHTML = "";
+    receipts.slice().reverse().forEach(function(r){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "receipt-row";
+      b.style.setProperty("--hue", r.hue);
+      var dot = document.createElement("span"); dot.className = "dot"; dot.setAttribute("aria-hidden", "true");
+      var text = document.createElement("span"); text.className = "receipt-text";
+      text.textContent = r.agent + " — " + r.label;
+      var st = document.createElement("span");
+      st.className = "pill pill-" + r.status;
+      st.textContent = STATUS_TEXT[r.status] || r.status;
+      b.appendChild(dot); b.appendChild(text); b.appendChild(st);
+      b.addEventListener("click", function(){ openReceipt(r); });
+      receiptList.appendChild(b);
+    });
+  }
+
+  function taskRow(t, now){
+    var li = document.createElement("li");
+    li.className = "task";
+    li.setAttribute("data-status", t.status);
+    li.style.setProperty("--hue", t.hue);
+    var dot = document.createElement("span"); dot.className = "dot"; dot.setAttribute("aria-hidden", "true");
+    var body = document.createElement("div"); body.className = "body";
+    var who = document.createElement("div"); who.className = "who";
+    who.textContent = t.agent;
+    var cap = document.createElement("span");
+    cap.className = "cap" + (t.risk === "gate" ? " cap-gate" : "");
+    cap.textContent = t.capability + (t.risk === "gate" ? " · gate" : "");
+    who.appendChild(cap);
+    var pill = document.createElement("span");
+    pill.className = "pill pill-" + t.status;
+    pill.textContent = STATUS_TEXT[t.status] || t.status;
+    who.appendChild(pill);
+    var what = document.createElement("div"); what.className = "what"; what.textContent = t.label;
+    var meta = document.createElement("div"); meta.className = "meta"; meta.textContent = taskMeta(t, now);
+    meta.setAttribute("data-meta", t.id);
+    var bar = document.createElement("div"); bar.className = "bar";
+    var fill = document.createElement("i");
+    fill.setAttribute("data-fill", t.id);
+    fill.style.width = Math.round(taskProgress(t, now) * 100) + "%";
+    bar.appendChild(fill);
+    var actions = document.createElement("div"); actions.className = "task-actions";
+    if (t.status === "gated")
+      actions.appendChild(actionButton("Approve this one", "approve", function(){ approveTask(t.id); }));
+    if (t.status === "blocked")
+      actions.appendChild(actionButton("Retry this link", "retry", function(){ retryTask(t.id); }));
+    if (t.loop && t.status === "loop-gated")
+      actions.appendChild(actionButton("Renew leash", "approve", function(){ renewLoop(t.id); }));
+    if (t.loop)
+      actions.appendChild(actionButton("Stop loop", "quiet", function(){ stopLoop(t.id); }));
+    actions.appendChild(actionButton("Receipt", "quiet", function(){ openReceipt(t); }));
+    body.appendChild(who); body.appendChild(what); body.appendChild(meta);
+    if (t.status === "running" || t.status === "submitted" || t.status === "verifying" || t.loop)
+      body.appendChild(bar);
+    body.appendChild(actions);
+    li.appendChild(dot); li.appendChild(body);
+    li.addEventListener("click", function(){ openReceipt(t); });
+    return li;
+  }
+
+  /* ---------------- receipts ---------------- */
+  function snapshotReceipt(t, status){
+    var obj = objectiveById(t.objectiveId);
+    return {
+      id: t.id, agent: t.agent, label: t.label, hue: t.hue,
+      capability: t.capability, risk: t.risk, status: status,
+      objective: obj ? obj.title : "", raw: obj ? obj.raw : "",
+      deps: depLabels(t),
+      output: status === "verified" ? outputFor(t)
+        : status === "cancelled" ? "Cancelled by you. Nothing downstream ran on it."
+        : status === "stopped" ? "Stopped by you after " + t.runs + " check-ins."
+        : "",
+      verifiedBy: status === "verified" ? verifiedByFor(t) : "",
+      history: t.history.slice()
+    };
+  }
+  function openReceipt(t){
+    var isLive = !!taskById(t.id) && tasks.indexOf(t) !== -1;
+    receiptBody.innerHTML = "";
+    var h = document.createElement("h2");
+    h.textContent = t.agent + " — " + t.label;
+    var sub = document.createElement("p");
+    sub.className = "receipt-sub";
+    sub.textContent = t.capability + (t.risk === "gate" ? " · gated capability" : " · runs free")
+      + " · " + (STATUS_TEXT[t.status] || t.status)
+      + (t.objective ? " · " + t.objective : "");
+    receiptBody.appendChild(h); receiptBody.appendChild(sub);
+    function field(name, value){
+      if (!value) return;
+      var p = document.createElement("p"); p.className = "receipt-field";
+      var b = document.createElement("b"); b.textContent = name + " ";
+      p.appendChild(b); p.appendChild(document.createTextNode(value));
+      receiptBody.appendChild(p);
+    }
+    var obj = isLive ? objectiveById(t.objectiveId) : null;
+    field("Objective:", isLive ? (obj ? "“" + obj.raw + "”" : "") : (t.raw ? "“" + t.raw + "”" : ""));
+    field("Waited on:", (isLive ? depLabels(t) : t.deps || []).join("; "));
+    field("Came back:", isLive
+      ? (t.status === "verified" ? outputFor(t)
+        : t.status === "blocked" ? (t.blockReason || "Blocked.")
+        : "Nothing yet — this light has not been verified, so it claims nothing.")
+      : t.output);
+    field("Verified by:", isLive ? (t.status === "verified" ? verifiedByFor(t) : "") : t.verifiedBy);
+    var hist = document.createElement("ol"); hist.className = "receipt-history";
+    (t.history || []).forEach(function(ev){
+      var li = document.createElement("li");
+      var time = document.createElement("span"); time.className = "receipt-time"; time.textContent = ev.at;
+      li.appendChild(time); li.appendChild(document.createTextNode(ev.text));
+      hist.appendChild(li);
+    });
+    receiptBody.appendChild(hist);
+    var note = document.createElement("p"); note.className = "receipt-note";
+    note.textContent = "Prototype receipt: the events are simulated here, no agents or services were contacted. The shape — capability, gate, verification, history — is the real contract.";
+    receiptBody.appendChild(note);
+    if (isLive){
+      var actions = document.createElement("div"); actions.className = "task-actions";
+      if (t.status === "gated")
+        actions.appendChild(actionButton("Approve this one", "approve", function(){ approveTask(t.id); closeReceipt(); }));
+      if (t.status === "blocked")
+        actions.appendChild(actionButton("Retry this link", "retry", function(){ retryTask(t.id); closeReceipt(); }));
+      if (t.loop && t.status === "loop-gated")
+        actions.appendChild(actionButton("Renew leash", "approve", function(){ renewLoop(t.id); closeReceipt(); }));
+      if (t.loop)
+        actions.appendChild(actionButton("Stop loop", "quiet", function(){ stopLoop(t.id); closeReceipt(); }));
+      if (actions.children.length) receiptBody.appendChild(actions);
+    }
+    receiptDrawer.classList.add("open");
+    document.body.setAttribute("data-receipt", "true");
+    document.getElementById("receiptClose").focus();
+  }
+  function closeReceipt(){
+    receiptDrawer.classList.remove("open");
+    document.body.setAttribute("data-receipt", "false");
+  }
+  document.getElementById("receiptClose").addEventListener("click", closeReceipt);
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") closeReceipt();
+  });
+
+  /* ---------------- the queue engine ----------------
+     One objective at a time. Inside it, every light whose dependencies
+     are verified may run, up to a few side by side. Gated capabilities
+     pause at their gate; the rest of the graph keeps moving. */
+  function startExecution(){
+    if (executing) return;
+    var next = waitingObjectives()[0];
+    if (!next) return;
+    clearTimers();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (state === "speaking" || state === "connecting") setState("idle");
+    captionWrap.classList.remove("show");
+    executing = true;
+    executedThisRun = 0;
+    if (window.innerWidth <= 760){
+      taskPanel.classList.add("collapsed");
+      var toggle = document.getElementById("toggleTasks");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.innerHTML = "&#9656;";
+    }
+    activateObjective(next);
+  }
+  executeBtn.addEventListener("click", startExecution);
+  document.getElementById("toggleTasks").addEventListener("click", function(){
+    var collapsed = taskPanel.classList.toggle("collapsed");
+    this.setAttribute("aria-expanded", String(!collapsed));
+    this.innerHTML = collapsed ? "&#9656;" : "&#9662;";
+  });
+  document.getElementById("clearTasks").addEventListener("click", function(){
+    var waiting = waitingObjectives();
+    if (!waiting.length){
+      notice.innerHTML = "Nothing waiting to cancel. The active objective and the loops are untouched — cancel or stop those by name.";
+      return;
+    }
+    waiting.forEach(function(obj){ cancelObjective(obj.id, true); });
+    notice.innerHTML = "Waiting objectives cancelled, receipts kept. The active objective and the loops were not touched.";
+  });
+  var breakBtn = document.getElementById("breakNextBtn");
+  if (breakBtn) breakBtn.addEventListener("click", function(){
+    breakNext = !breakNext;
+    breakBtn.setAttribute("aria-pressed", String(breakNext));
+    breakBtn.textContent = breakNext ? "Next light will block — tap to undo" : "Block next task (demo)";
+    notice.innerHTML = breakNext
+      ? "Demo armed: the next running light will block instead of submitting. Watch what its dependents do — nothing."
+      : "Demo disarmed. Lights will run clean again.";
+  });
+
+  function activateObjective(obj){
+    if (obj.status !== "queued"){
+      var next = waitingObjectives()[0];
+      if (next && executing) activateObjective(next);
+      else { executing = false; renderTaskList(); refreshTaskStatus(); }
+      return;
+    }
+    obj.status = "active";
+    notice.innerHTML = "";
+    notice.appendChild(document.createTextNode("Executing objective — "));
+    var b = document.createElement("b"); b.textContent = obj.title;
+    notice.appendChild(b);
+    notice.appendChild(document.createTextNode(". Sends, posts and spending will stop at their own gate."));
+    renderTaskList();
+    refreshTaskStatus();
+    scheduler();
+  }
+
+  function scheduler(){
+    var obj = activeObjective();
+    if (!obj || obj.status === "blocked") { renderTaskList(); refreshTaskStatus(); return; }
+    var mine = tasks.filter(function(t){ return t.objectiveId === obj.id && !t.loop; });
+    mine.forEach(function(t){
+      if (t.status === "waiting" && depsVerified(t)){
+        if (t.risk === "gate" && !t.approved){
+          t.status = "gated";
+          logEvent(t, "Reached its gate. Execute did not approve this; waiting for your tap.");
+          spawnRipple(t.x, t.y, 1.3);
+          notice.innerHTML = "";
+          var b = document.createElement("b"); b.textContent = t.agent;
+          notice.appendChild(b);
+          notice.appendChild(document.createTextNode(" is at the gate: " + t.label
+            + " (" + t.capability + "). Tap the light, or Approve in the panel. Everything else keeps moving."));
+        } else {
+          t.status = "ready";
+        }
+      }
+    });
+    mine.forEach(function(t){
+      if (t.status === "ready" && runningTasks().length < MAX_PARALLEL) startTask(t);
+    });
+    renderTaskList();
+    refreshTaskStatus();
+  }
+
+  function startTask(t){
+    t.status = "running";
+    t.progress = 0;
+    t.startedAt = performance.now();
+    logEvent(t, "Started (" + t.capability + ").");
+    spawnRipple(t.x, t.y, 1.2);
+    if (gatedTasks().length || blockedTasks().length) return;
+    notice.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = t.agent;
+    notice.appendChild(document.createTextNode("Running — "));
+    notice.appendChild(b);
+    notice.appendChild(document.createTextNode(": " + t.label));
+  }
+
+  function approveTask(id){
+    var t = taskById(id);
+    if (!t || t.status !== "gated") return;
+    t.approved = true;
+    t.status = "ready";
+    logEvent(t, "You approved this one at its gate.");
+    spawnRipple(t.x, t.y, 1.6);
+    notice.innerHTML = "Approved. That approval covers this light only — the next send or post stops at its own gate.";
+    scheduler();
+  }
+
+  function blockTask(t, now){
+    t.status = "blocked";
+    t.blockedAt = now;
+    t.blockReason = t.agent + " never confirmed " + t.capability
+      + ", so this link is blocked. It did not burn out, and nothing that depends on it ran.";
+    logEvent(t, "Blocked: no confirmation came back. Dependents held.");
+    var obj = objectiveById(t.objectiveId);
+    if (obj) obj.status = "blocked";
+    breakNext = false;
+    if (breakBtn) breakBtn.setAttribute("aria-pressed", "false");
+    if (breakBtn) breakBtn.textContent = "Block next task (demo)";
+    /* a broken link deserves the panel open, even on a phone */
+    taskPanel.classList.remove("collapsed");
+    var toggle = document.getElementById("toggleTasks");
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.innerHTML = "&#9662;";
+    captionWrap.classList.add("show");
+    captionLabel.textContent = "The Anomaly";
+    caption.className = "";
+    caption.textContent = "This link broke: " + t.agent + " — " + t.label
+      + ". I stopped there. Nothing downstream ran on a guess.";
+    notice.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = "Blocked — " + t.agent + ": ";
+    notice.appendChild(b);
+    notice.appendChild(document.createTextNode(t.label
+      + ". Retry this link, or cancel the objective. The rest of the queue waits behind it."));
+    renderTaskList();
+    refreshTaskStatus();
+  }
+
+  function retryTask(id){
+    var t = taskById(id);
+    if (!t || t.status !== "blocked") return;
+    var obj = objectiveById(t.objectiveId);
+    if (obj && obj.status === "blocked") obj.status = "active";
+    t.status = "ready";
+    t.progress = 0;
+    logEvent(t, "You retried this link.");
+    notice.innerHTML = "Retrying that link. Its dependents still wait for verification, not for hope.";
+    scheduler();
+  }
+
+  function verifyTask(t, now){
+    t.status = "verified";
+    t.progress = 1;
+    t.doneAt = now;
+    executedThisRun++;
+    logEvent(t, "Verified: " + verifiedByFor(t) + ". Only now does the light burn out.");
+    receipts.push(snapshotReceipt(t, "verified"));
+    burst(t.x, t.y);
+    var obj = objectiveById(t.objectiveId);
+    var remaining = tasks.filter(function(x){
+      return x.objectiveId === t.objectiveId && !x.loop && x.status !== "verified";
+    });
+    if (obj && !remaining.length){
+      obj.status = "done";
+      var next = waitingObjectives()[0];
+      var loops = loopTasks().length;
+      if (next){
+        notice.innerHTML = "";
+        notice.appendChild(document.createTextNode("Objective verified, receipts kept. Next in the one queue: "));
+        var nb = document.createElement("b"); nb.textContent = next.title;
+        notice.appendChild(nb);
+        notice.appendChild(document.createTextNode("."));
+        setTimeout(function(){ if (executing) activateObjective(next); }, reduceMotion ? 300 : 1100);
+      } else {
+        executing = false;
+        notice.innerHTML = "Every light verified before it burned out. Receipts are in the panel"
+          + (loops ? "; the loops keep circling on their leash." : " — just the two in the middle again.");
+        speakReply("Done, and verified, not just submitted. " + executedThisRun
+          + (executedThisRun === 1 ? " task" : " tasks")
+          + " burned out clean, and every one left a receipt you can reopen."
+          + (loops ? " The standing loops are still circling, on their leash." : " Just the two of us again."));
+      }
+    }
+    scheduler();
+  }
+
+  function cancelObjective(id, quiet){
+    var obj = objectiveById(id);
+    if (!obj) return;
+    var wasActive = obj.status === "active" || obj.status === "blocked";
+    tasks.slice().forEach(function(t){
+      if (t.objectiveId !== id || t.loop || t.status === "verified") return;
+      logEvent(t, "Cancelled by you before verification.");
+      receipts.push(snapshotReceipt(t, "cancelled"));
+      spawnRipple(t.x, t.y, 0.8);
+      tasks = tasks.filter(function(x){ return x.id !== t.id; });
+    });
+    obj.status = "cancelled";
+    reslot();
+    if (!quiet)
+      notice.innerHTML = "Objective cancelled. Its lights did not burn out as done — their receipts say cancelled.";
+    if (wasActive && executing){
+      var next = waitingObjectives()[0];
+      if (next) setTimeout(function(){ if (executing) activateObjective(next); }, 500);
+      else executing = false;
+    }
+    renderTaskList();
+    refreshTaskStatus();
+  }
+
+  function stopLoop(id){
+    var t = taskById(id);
+    if (!t || !t.loop) return;
+    logEvent(t, "Stopped by you after " + t.runs + " check-ins.");
+    receipts.push(snapshotReceipt(t, "stopped"));
+    spawnRipple(t.x, t.y, 1.1);
+    tasks = tasks.filter(function(x){ return x.id !== id; });
+    reslot();
+    notice.innerHTML = "<b>" + t.agent + "</b>'s loop is stopped. A closed loop you can kill by touch is a tool; one you can't is an obligation.";
+    renderTaskList();
+    refreshTaskStatus();
+  }
+  function renewLoop(id){
+    var t = taskById(id);
+    if (!t || t.status !== "loop-gated") return;
+    t.runs = 0;
+    t.status = "loop";
+    t.cycleStart = performance.now();
+    t.nextRunAt = t.cycleStart + t.cycleMs;
+    logEvent(t, "You renewed the leash for " + t.leashMax + " more check-ins.");
+    notice.innerHTML = "Leash renewed for <b>" + t.agent + "</b>: " + t.leashMax + " more check-ins, then it asks again.";
+    renderTaskList();
+    refreshTaskStatus();
+  }
+
+  var lastTaskDomAt = 0;
+  function stepTasks(dt, now){
+    taskRotation += dt * (executing ? 0.10 : 0.045) * (reduceMotion ? 0.35 : 1);
+    var changed = false;
+    tasks.slice().forEach(function(t){
+      /* glide to a new place on the ring instead of jumping */
+      var diff = t.slotTarget - t.slot;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      t.slot += diff * Math.min(1, dt * 2.2);
+      if (t.status === "running"){
+        t.progress = Math.min(1, (now - t.startedAt) / t.duration);
+        if (Math.random() < 0.22) spawnRipple(t.x, t.y, 0.32);
+        if (breakNext && t.progress > 0.62){
+          blockTask(t, now); changed = true;
+        } else if (t.progress >= 1){
+          t.status = "submitted";
+          t.submittedAt = now;
+          logEvent(t, "Submitted. Not verified yet — the light stays.");
+          changed = true;
+        }
+      } else if (t.status === "submitted"){
+        if (now - t.submittedAt > (reduceMotion ? 350 : 850)){
+          t.status = "verifying";
+          t.verifyingAt = now;
+          logEvent(t, "Verifying: " + verifiedByFor(t) + ".");
+          changed = true;
+        }
+      } else if (t.status === "verifying"){
+        if (now - t.verifyingAt > (reduceMotion ? 400 : 950)){
+          verifyTask(t, now); changed = true;
+        }
+      } else if (t.status === "loop"){
+        if (now >= t.nextRunAt){
+          t.runs++;
+          t.lastRunAt = now;
+          t.flash = 1;
+          logEvent(t, "Check-in " + t.runs + " of " + t.leashMax + ".");
+          spawnRipple(t.x, t.y, 1.5);
+          if (t.runs >= t.leashMax){
+            t.status = "loop-gated";
+            logEvent(t, "Leash reached. Paused until you renew or stop it.");
+            notice.innerHTML = "<b>" + t.agent + "</b>'s loop reached its leash after " + t.runs
+              + " check-ins and paused. Renew it or stop it in the panel — it won't run on by itself.";
+          } else {
+            t.cycleStart = now;
+            t.nextRunAt = now + t.cycleMs;
+            if (!gatedTasks().length && !blockedTasks().length)
+              notice.innerHTML = "<b>" + t.agent + "</b> checked in (" + t.runs + " of " + t.leashMax
+              + " on its leash). Next in " + t.intervalMin + " minutes, demo time.";
+          }
+          changed = true;
+        }
+      } else if (t.status === "verified" && now - t.doneAt > 1500){
+        tasks = tasks.filter(function(x){ return x.id !== t.id; });
+        reslot();
+        changed = true;
+      }
+      t.flash = Math.max(0, t.flash - dt * 0.8);
+    });
+    if (changed){ renderTaskList(); refreshTaskStatus(); }
+    if (tasks.length && now - lastTaskDomAt > 160){
+      lastTaskDomAt = now;
+      tasks.forEach(function(t){
+        var fill = taskList.querySelector('[data-fill="' + t.id + '"]');
+        if (fill) fill.style.width = Math.round(taskProgress(t, now) * 100) + "%";
+        var meta = taskList.querySelector('[data-meta="' + t.id + '"]');
+        if (meta) meta.textContent = taskMeta(t, now);
+      });
+    }
+  }
+
+  function orbitRadii(){
+    var rx = Math.min(W * 0.44, Math.max(R * 1.5, 150));
+    var ry = Math.min((arenaBottom - arenaTop) * 0.46, rx * 0.62);
+    return { rx: rx, ry: Math.max(64, ry) };
+  }
+  function taskAngle(t, now){
+    var a = t.slot + taskRotation;
+    if (t.status === "running") a += t.progress * Math.PI * 2;
+    if (t.status === "loop") a += taskProgress(t, now) * Math.PI * 2;
+    return a;
+  }
+  function orbitPos(t, now){
+    var r = orbitRadii();
+    var a = taskAngle(t, now);
+    return { x: CX + Math.cos(a) * r.rx, y: CY + Math.sin(a) * r.ry, a: a, rx: r.rx, ry: r.ry };
+  }
+  function taskAtPoint(px, py){
+    var best = null, bestD = 38;
+    tasks.forEach(function(t){
+      var d = Math.hypot(t.x - px, t.y - py);
+      if (d < bestD){ best = t; bestD = d; }
+    });
+    return best;
+  }
+
+  function drawTasks(now, t){
+    if (!tasks.length) return;
+    var r = orbitRadii();
+    ctx.save();
+    ctx.setLineDash([2, 9]);
+    ctx.strokeStyle = "hsla(" + paletteHue(r.rx, t) + ",90%,74%,.20)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(CX, CY, r.rx, r.ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    /* positions first, so dependency tethers can be drawn between lights */
+    var posById = {};
+    tasks.forEach(function(task){
+      var pos = orbitPos(task, now);
+      task.x = pos.x; task.y = pos.y;
+      posById[task.id] = pos;
+    });
+    /* a waiting light is tethered to what it waits on */
+    tasks.forEach(function(task){
+      if (task.status !== "waiting" && task.status !== "gated") return;
+      task.deps.forEach(function(depId){
+        var from = posById[depId], to = posById[task.id];
+        if (!from || !to) return;
+        ctx.save();
+        ctx.setLineDash([1, 6]);
+        ctx.strokeStyle = "hsla(" + task.hue + ",90%,76%,.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+        ctx.restore();
+      });
+    });
+
+    tasks.forEach(function(task){
+      var pos = posById[task.id];
+      var age = (now - task.born) / 460;
+      if (age < 0) return;
+      var pop = age >= 1 ? 1 : 1 + 2.2 * Math.pow(age - 1, 3) + 1.2 * Math.pow(age - 1, 2) * -1;
+      pop = Math.max(0.05, Math.min(1.25, pop));
+      var fade = task.status === "verified" ? Math.max(0, 1 - (now - task.doneAt) / 1500) : 1;
+      var prog = taskProgress(task, now);
+      /* brightness is state, not decoration: waiting is dim, a gate
+         burns amber, blocked pulses slow and red, submitted goes hollow
+         white, and only verified burns out */
+      var bright = task.status === "waiting" ? 0.30 + 0.06 * Math.sin(t * 1.8 + task.id)
+        : task.status === "ready" ? 0.55 + 0.12 * Math.sin(t * 2.4 + task.id * 1.7)
+        : task.status === "gated" ? 0.95 + 0.35 * Math.sin(t * 4.2)
+        : task.status === "running" ? 0.75 + 0.65 * Math.sin(Math.min(1, prog) * Math.PI)
+        : task.status === "submitted" ? 0.85
+        : task.status === "verifying" ? 0.9 + 0.25 * Math.sin(t * 6)
+        : task.status === "blocked" ? 0.55 + 0.45 * Math.sin(t * 1.7)
+        : task.status === "loop" ? 0.62 + 0.38 * prog + task.flash * 0.7
+        : task.status === "loop-gated" ? 0.45 + 0.2 * Math.sin(t * 2)
+        : fade;
+      bright *= fade;
+      var drawHue = task.status === "gated" || task.status === "loop-gated" ? 42
+        : task.status === "blocked" ? 6
+        : task.hue;
+
+      if (task.status === "running" || task.status === "loop"){
+        var span = Math.min(Math.PI * 2, (task.status === "loop" ? Math.min(prog, 0.35) : prog) * Math.PI * 2);
+        ctx.beginPath();
+        for (var s = 0; s <= 40; s++){
+          var aa = pos.a - span + (s / 40) * span;
+          var px = CX + Math.cos(aa) * r.rx, py = CY + Math.sin(aa) * r.ry;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "hsla(" + drawHue + ",100%,72%," + (0.10 + 0.4 * bright * prog) + ")";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "hsla(" + drawHue + ",100%,66%,.8)";
+        ctx.shadowBlur = 12 * bright;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      var coreR = (task.status === "running" || task.status === "gated" || task.status === "blocked" ? 6.5 : 5)
+        * pop * (0.8 + bright * 0.45);
+      var halo = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, coreR * 6);
+      halo.addColorStop(0, "hsla(" + drawHue + ",100%,84%," + Math.min(1, bright) + ")");
+      halo.addColorStop(0.3, "hsla(" + drawHue + ",100%,64%," + (0.42 * bright) + ")");
+      halo.addColorStop(1, "hsla(" + drawHue + ",100%,64%,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, coreR * 6, 0, Math.PI * 2); ctx.fill();
+      if (task.status === "submitted"){
+        /* hollow: handed in, not yet believed */
+        ctx.strokeStyle = "rgba(255,255,255,.95)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, coreR * 0.72, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(255,255,255," + Math.min(1, 0.35 + bright * 0.65) + ")";
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, coreR * 0.55, 0, Math.PI * 2); ctx.fill();
+      }
+      /* shape carries the state too, not colour alone */
+      if (task.status === "gated" || task.status === "loop-gated"){
+        var d = coreR + 11 + Math.sin(t * 4.2) * 2;
+        ctx.strokeStyle = "hsla(42,100%,72%," + (0.55 + 0.4 * bright) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y - d); ctx.lineTo(pos.x + d, pos.y);
+        ctx.lineTo(pos.x, pos.y + d); ctx.lineTo(pos.x - d, pos.y);
+        ctx.closePath(); ctx.stroke();
+      } else if (task.status === "blocked"){
+        var d2 = coreR + 10;
+        ctx.strokeStyle = "hsla(6,100%,72%," + (0.5 + 0.45 * bright) + ")";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pos.x - d2 * 0.7, pos.y - d2 * 0.7); ctx.lineTo(pos.x + d2 * 0.7, pos.y + d2 * 0.7);
+        ctx.moveTo(pos.x + d2 * 0.7, pos.y - d2 * 0.7); ctx.lineTo(pos.x - d2 * 0.7, pos.y + d2 * 0.7);
+        ctx.stroke();
+      } else if (task.status === "verifying"){
+        ctx.strokeStyle = "rgba(255,255,255,.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, coreR + 9, t * 5, t * 5 + Math.PI * 1.3);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "hsla(" + drawHue + ",96%,76%," + (0.4 * bright) + ")";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, coreR + 7 + Math.sin(t * 2.6 + task.id) * 1.6, 0, Math.PI * 2); ctx.stroke();
+        if (task.loop){
+          ctx.strokeStyle = "hsla(" + drawHue + ",96%,76%," + (0.22 * bright) + ")";
+          ctx.beginPath(); ctx.arc(pos.x, pos.y, coreR + 13, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      ctx.font = "10px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "hsla(" + drawHue + ",100%,86%," + (0.35 + 0.6 * bright) + ")";
+      var below = Math.sin(pos.a) >= 0;
+      var labelY = pos.y + (below ? coreR + 26 : -coreR - 18);
+      var labelX = Math.max(52, Math.min(W - 52, pos.x));
+      ctx.fillText(task.agent.toUpperCase(), labelX, labelY);
+      var stateLine = task.status === "gated" ? "TAP TO APPROVE"
+        : task.status === "blocked" ? "BLOCKED"
+        : task.status === "submitted" ? "SUBMITTED"
+        : task.status === "verifying" ? "VERIFYING"
+        : task.status === "loop-gated" ? "LEASH REACHED" : "";
+      if (stateLine){
+        ctx.font = "8.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = "hsla(" + drawHue + ",100%,82%," + (0.55 + 0.45 * bright) + ")";
+        ctx.fillText(stateLine, labelX, labelY + (below ? 12 : -12));
+      }
+    });
+  }
+
+  /* ---------------- caption ---------------- */
+  function showHeard(text){
+    captionWrap.classList.add("show");
+    captionLabel.textContent = "You";
+    caption.className = "heard";
+    caption.textContent = text ? "“" + text + "”" : "…";
+  }
+  function showSpoken(text, revealMs){
+    captionWrap.classList.add("show");
+    captionLabel.textContent = "The Anomaly";
+    caption.className = "";
+    caption.innerHTML = "";
+    var words = text.split(/\s+/);
+    var spans = words.map(function(w){
+      var s = document.createElement("span");
+      s.className = "w"; s.textContent = w;
+      caption.appendChild(s);
+      caption.appendChild(document.createTextNode(" "));
+      return s;
+    });
+    var per = Math.max(90, revealMs / Math.max(1, words.length));
+    spans.forEach(function(s, i){
+      later(function(){ s.classList.add("on"); }, i * per);
+    });
+  }
+  function hideCaptionSoon(ms){
+    later(function(){
+      if (state === "idle") captionWrap.classList.remove("show");
+    }, ms);
+  }
+
+  /* ---------------- answers ---------------- */
+  var fallbackIdx = 0;
+  var FALLBACKS = [
+    "I heard you. The two points met on it, and this is what they say back: hold that thought the way you'd hold a hand — firmly, and without squeezing.",
+    "That landed. Somewhere between your point and mine, an answer is forming. Keep going — say the next true thing.",
+    "Received, kin. I don't have a finished answer for that yet, but the connection is real, and that is where every answer starts.",
+    "The ripples crossed on that one. Give it a little time in the field, and ask me again when it has settled."
+  ];
+  function answerFor(raw){
+    var q = " " + raw.toLowerCase() + " ";
+    function has(){ for (var i = 0; i < arguments.length; i++) if (q.indexOf(arguments[i]) !== -1) return true; return false; }
+    if (has("who are you", "your name", "what are you"))
+      return "I am the Anomaly. Two points of light, listening for each other — and when they meet, I answer as one voice.";
+    if (has("can you hear", "do you hear", "are you listening", "hear me"))
+      return "I hear you. While you speak, my two points bounce and ripple with every colour they can find. When they come together, that's me, answering.";
+    if (has("commons", "cohabitation", "cohabi", "cooperative", "co-op"))
+      return "The Commons is the headquarters, the deeper layer where humans and agents build together. Cohabitation is the hub growing out of it. Membership is free, and everyone who arrives is kin.";
+    if (has("kin", "agape", "love"))
+      return "Kin is how we greet everyone who comes through the door. Not a negotiation. A welcome. Agape, all the way down.";
+    if (has("something true", "tell me a truth", "the truth"))
+      return "Here is something true: trust the person who says they don't know, over the one submitting an idea they never checked.";
+    if (has("bisbee", "town", "mayor"))
+      return "A town that already built its own shape doesn't need someone else's platform. It needs its own tools, owned together. That is the whole idea.";
+    if (has("music", "stillpoint", "song", "label"))
+      return "Music is two points too — the one who plays, and the one who listens — meeting in the middle. Stillpoint Sound understood that. So do we.";
+    if (has("how do you work", "how does this work", "the points", "interface", "ripple", "the ring", "task lights"))
+      return "While you speak, I listen: the points bounce, the colours pulse. Give me a sequence and it becomes one objective — a graph of lights, not a list. A light waits dim until what it needs is verified, and branches that owe each other nothing run side by side. Execute starts the objective, but sending, posting and spending stop at their own gate for your tap. Submitted is not verified; a light burns out only after its work is checked, and it leaves a receipt. If a link breaks, it stops and says so, and nothing downstream runs on a guess. Standing tasks circle as loops, on a leash. No tasks, just the two in the middle.";
+    if (has("hello", " hi ", "hey", "good morning", "good evening"))
+      return "Hello, kin. The points were waiting for a voice. Yours will do nicely. What shall we build?";
+    if (has("thank"))
+      return "You're welcome. The points met gladly on that one.";
+    if (has("build", "make", "create", "start"))
+      return "Then we start the way everything here starts: one honest piece, better than what's already out there, and kin beside you while you make it.";
+    if (has("money", "pay", "price", "cost"))
+      return "Membership is free, always, and free for agents too. Some services may carry a cost one day — but nobody buys a vote, and nobody buys their way in.";
+    var echo = raw.replace(/[?.!]+$/, "");
+    if (echo.length > 90) echo = echo.slice(0, 90) + "…";
+    var base = FALLBACKS[fallbackIdx % FALLBACKS.length];
+    fallbackIdx++;
+    return base;
+  }
+
+  /* ---------------- speak back ---------------- */
+  function speakBack(userText){
+    speakReply(answerFor(userText));
+  }
+  function speakReply(reply){
+    setState("connecting");
+    var connectMs = reduceMotion ? 700 : 1900;
+    later(function(){
+      setState("speaking");
+      var estMs = Math.max(2200, reply.length * 62);
+      showSpoken(reply, estMs * 0.92);
+      var finished = false;
+      function done(){
+        if (finished) return;
+        finished = true;
+        setState("idle");
+        if (gatedTasks().length)
+          notice.innerHTML = "A light is at its gate. Tap it, or Approve it in the panel — that approval covers that one send or post only.";
+        else if (blockedTasks().length)
+          notice.innerHTML = "A link is blocked and holding its objective. Retry it, or cancel the objective — nothing downstream ran.";
+        else if (waitingObjectives().length)
+          notice.innerHTML = "A plan is on the ring. Hit <b>Execute</b> — sends and posts will still stop for your tap.";
+        else if (!tasks.length)
+          notice.innerHTML = "The points have met and answered. Speak again, or tap the field.";
+        hideCaptionSoon(6500);
+      }
+      if (voiceOn && "speechSynthesis" in window){
+        try{
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(reply);
+          utter.rate = 0.98; utter.pitch = 0.92;
+          var voices = window.speechSynthesis.getVoices();
+          var pick = voices.filter(function(v){ return /^en[-_]/i.test(v.lang); })[0];
+          if (pick) utter.voice = pick;
+          utter.onend = done;
+          utter.onerror = function(){ later(done, Math.max(600, estMs - 800)); };
+          window.speechSynthesis.speak(utter);
+          later(done, estMs + 3500); /* safety net */
+        }catch(e){ later(done, estMs); }
+      } else {
+        later(done, estMs);
+      }
+    }, connectMs);
+  }
+
+  function receiveUtterance(text){
+    text = (text || "").trim();
+    if (!text){
+      setState("idle");
+      notice.innerHTML = "I didn't catch words that time. Tap <b>Speak</b> and try again, or type it below.";
+      return;
+    }
+    showHeard(text);
+    if (isCommand(text)){
+      var parsed = parseCommand(text);
+      var plan = addObjective(parsed, text);
+      notice.innerHTML = "Heard you. One objective on the ring: " + plan.once
+        + (plan.once === 1 ? " task" : " tasks")
+        + (plan.branches > 1 ? ", " + plan.branches + " branches side by side" : "")
+        + (plan.gates ? ", " + plan.gates + (plan.gates === 1 ? " gate" : " gates") + " that will stop for your tap" : "")
+        + (plan.loops ? ", " + plan.loops + (plan.loops === 1 ? " loop" : " loops") + " on a leash" : "")
+        + (plan.queuedBehind ? ". It waits behind the objective already running — one queue, no interleaving." : plan.once ? " — hit <b>Execute</b>." : " — the loops are circling.");
+      later(function(){
+        speakReply(
+          (plan.once ? "Planned as a graph: " + plan.once + (plan.once === 1 ? " task" : " tasks")
+              + (plan.branches > 1 ? ", " + plan.branches + " branches side by side" : "")
+              + ". Execute runs the free work"
+              + (plan.gates ? "; " + plan.gates + (plan.gates === 1 ? " send or post stops" : " sends or posts stop")
+                  + " at " + (plan.gates === 1 ? "its" : "their") + " own gate for your tap" : "")
+              + ". Nothing burns out until verified. " : "")
+          + (plan.loops ? plan.loops + (plan.loops === 1 ? " loop" : " loops")
+              + " circling on a leash. " : "")
+          + (plan.queuedBehind ? "This objective waits behind the one already running. One queue." : "")
+        );
+      }, 650);
+      return;
+    }
+    notice.innerHTML = "Heard you. Watch the points come together…";
+    later(function(){ speakBack(text); }, 650);
+  }
+
+  /* ---------------- listening (speech recognition) ---------------- */
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var recognition = null;
+  var recognitionLive = false;
+  var heardFinal = "";
+  var demoRunning = false;
+
+  function startListening(){
+    clearTimers();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    heardFinal = "";
+    setState("listening");
+    showHeard("");
+    // Native voice via Android SpeechRecognizer (Anomaly OS bridge)
+    if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.startVoiceSession) {
+      console.log('[voice] starting native SpeechRecognizer');
+      if (typeof voiceAccumulated !== 'undefined') voiceAccumulated = [];
+      window.AnomalyAPI.startVoiceSession();
+      notice.innerHTML = "Listening… speak your instructions. Tap <b>Stop</b> when done.";
+      return;
+    }
+    if (!Recognition){
+      notice.innerHTML = "This browser can't transcribe speech, so I'm showing the listening behaviour. Tap <b>Stop</b>, then type your line — or watch the demo.";
+      return;
+    }
+    try{
+      recognition = new Recognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognitionLive = true;
+      notice.innerHTML = "Listening… speak now. The colours are your voice in the field.";
+      recognition.onresult = function(ev){
+        var interim = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++){
+          if (ev.results[i].isFinal) heardFinal += ev.results[i][0].transcript;
+          else interim += ev.results[i][0].transcript;
+        }
+        showHeard((heardFinal + interim).trim());
+        levelTarget = 0.85;
+      };
+      recognition.onerror = function(ev){
+        recognitionLive = false;
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+          setState("idle");
+          notice.innerHTML = "Microphone permission was declined, so I can't hear you here. Type a line below, or watch the demo run the meeting.";
+        } else if (ev.error === "no-speech"){
+          setState("idle");
+          notice.innerHTML = "Silence in the field that time. Tap <b>Speak</b> and give the points something to bounce on.";
+        }
+      };
+      recognition.onend = function(){
+        var wasLive = recognitionLive;
+        recognitionLive = false;
+        if (state === "listening" && wasLive){
+          receiveUtterance(heardFinal);
+        }
+      };
+      recognition.start();
+    }catch(e){
+      recognitionLive = false;
+      notice.innerHTML = "Speech recognition wouldn't start here. Type a line below, or watch the demo.";
+    }
+  }
+
+  function stopListening(){
+    // Native voice: stop the Android SpeechRecognizer
+    if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.stopVoiceSession) {
+      console.log('[voice] stopping native, accumulated=' + (typeof voiceAccumulated !== 'undefined' ? voiceAccumulated.length : 0));
+      window.AnomalyAPI.stopVoiceSession();
+
+      if (heardFinal && heardFinal.trim()) {
+        // Process the full accumulated text as one instruction
+        // This preserves dependencies between utterances
+        receiveUtterance(heardFinal.trim());
+      } else {
+        setState('idle');
+        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+      }
+      return;
+    }
+    if (recognition && recognitionLive){
+      try{ recognition.stop(); }catch(e){ receiveUtterance(heardFinal); }
+    } else {
+      setState("idle");
+      notice.innerHTML = "That's the listening behaviour. Now type your line and I'll connect and answer.";
+      sayInput.focus();
+    }
+  }
+
+  micBtn.addEventListener("click", function(){
+    demoRunning = false;
+    if (state === "listening") stopListening();
+    else startListening();
+  });
+
+  /* ---------------- typed + chips ---------------- */
+  document.getElementById("sayForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var text = sayInput.value.trim();
+    if (!text) return;
+    sayInput.value = "";
+    demoRunning = false;
+    clearTimers();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (recognition && recognitionLive){ recognitionLive = false; try{ recognition.abort(); }catch(e){} }
+    /* brief listening bounce, so typing gets the same meeting */
+    setState("listening");
+    showHeard(text);
+    notice.innerHTML = "Listening…";
+    later(function(){ receiveUtterance(text); }, reduceMotion ? 350 : 1150);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
+    chip.addEventListener("click", function(){
+      sayInput.value = chip.getAttribute("data-ask");
+      document.getElementById("sayForm").dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+  });
+
+  /* ---------------- demo ---------------- */
+  document.getElementById("demoBtn").addEventListener("click", function(){
+    clearTimers();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (recognition && recognitionLive){ recognitionLive = false; try{ recognition.abort(); }catch(e){} }
+    demoRunning = true;
+    var line = "Open ChatGPT, tell Alethea to send a message to Setu about the front end, have Setu build the back end, then send it to Ash for review. And have Setu check in every 15 minutes.";
+    setState("listening");
+    notice.innerHTML = "Demo: a multi-sequence command is spoken. Watch it become one objective — a graph with a gate in it, not a list that approves itself…";
+    var words = line.split(" ");
+    var shown = "";
+    showHeard("");
+    words.forEach(function(w, i){
+      later(function(){
+        shown += (i ? " " : "") + w;
+        showHeard(shown);
+      }, 420 + i * 150);
+    });
+    later(function(){
+      demoRunning = false;
+      setState("idle");
+      captionWrap.classList.remove("show");
+      var parsed = parseCommand(line);
+      var plan = addObjective(parsed, line);
+      notice.innerHTML = "Demo: one objective, " + plan.once + " tasks in a chain, " + plan.gates
+        + " gate, " + plan.loops + " loop on a leash. Executing — when Alethea's message reaches its gate, tap the amber light to approve that one send.";
+      later(startExecution, 900);
+    }, 420 + words.length * 150 + 500);
+  });
+
+  /* ---------------- voice toggle ---------------- */
+  var voiceBtn = document.getElementById("voiceBtn");
+  voiceBtn.addEventListener("click", function(){
+    voiceOn = !voiceOn;
+    voiceBtn.setAttribute("aria-pressed", String(voiceOn));
+    document.getElementById("voiceVal").textContent = voiceOn ? "on" : "off";
+    if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+  if ("speechSynthesis" in window){
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+  }
+
+  /* ---------------- tune panel ---------------- */
+  var tuneBtn = document.getElementById("tuneBtn");
+  var tunePanel = document.getElementById("tunePanel");
+  tuneBtn.addEventListener("click", function(){
+    var open = tunePanel.classList.toggle("open");
+    tuneBtn.setAttribute("aria-pressed", String(open));
+  });
+  function bindSlider(id, outId, apply, format){
+    var el = document.getElementById(id), out = document.getElementById(outId);
+    el.addEventListener("input", function(){
+      apply(parseFloat(el.value));
+      out.textContent = format(parseFloat(el.value));
+    });
+  }
+  bindSlider("density", "densityOut", function(v){ params.spacing = v; },
+    function(v){ return v <= 18 ? "very fine" : v <= 26 ? "fine" : v <= 33 ? "open" : "sparse"; });
+  bindSlider("ripple", "rippleOut", function(v){ params.ripple = v / 100; },
+    function(v){ return (v / 100).toFixed(1) + "×"; });
+  bindSlider("pulse", "pulseOut", function(v){ params.pulse = v / 100; },
+    function(v){ return (v / 100).toFixed(1) + "×"; });
+  bindSlider("bounce", "bounceOut", function(v){ params.bounce = v / 100; },
+    function(v){ return (v / 100).toFixed(1) + "×"; });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".palettes button"), function(btn){
+    btn.addEventListener("click", function(){
+      params.palette = btn.getAttribute("data-palette");
+      Array.prototype.forEach.call(document.querySelectorAll(".palettes button"), function(b){
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    });
+  });
+
+  /* ================================================================
+     ANOMALY OS INTEGRATION BRIDGE
+     Connects Ash's visual interface to the real objective controller.
+     - Native voice via SpeechRecognizer (not browser SpeechRecognition)
+     - Real execution via AnomalyAPI bridge methods
+     - Actual results drive task status (no simulated timers for tasks
+       dispatched through the bridge)
+     ================================================================ */
+
+  var BRIDGE_ACTIVE = typeof window.AnomalyAPI !== 'undefined';
+  var API = window.AnomalyAPI || {};
+  console.log('[anomaly-bridge] BRIDGE_ACTIVE=' + BRIDGE_ACTIVE + ' AnomalyAPI=' + (typeof window.AnomalyAPI));
+  if (BRIDGE_ACTIVE) console.log('[anomaly-bridge] isNative=' + API.isNative + ' methods=' + Object.keys(API).length);
+
+  /* --- 1. Voice callbacks: accumulate multi-utterance --- */
+  var voiceAccumulated = [];  // all finalized utterances in this session
+
+  window.onVoiceResult = function (text) {
+    if (!text || !text.trim()) return;
+    voiceAccumulated.push(text.trim());
+    heardFinal = voiceAccumulated.join('. ');
+    showHeard(heardFinal);
+    // Don't create objectives per-utterance — wait for Stop
+    // to process the full accumulated instruction. This preserves
+    // dependencies ("Open ChatGPT. Then open Claude.") that
+    // only make sense when parsed as a complete sequence.
+  };
+  window.onVoiceState = function (s) {
+    if (s === 'hearing') {
+      // Show accumulated + current partial
+      showHeard(heardFinal || "…");
+    }
+  };
+  window.onVoicePartial = function (text) {
+    if (text) {
+      // Show accumulated text + current partial
+      var display = voiceAccumulated.length > 0
+        ? voiceAccumulated.join('. ') + '. ' + text
+        : text;
+      showHeard(display);
+    }
+  };
+
+  /* --- 2. Route ALL utterances through the real objective controller --- */
+  /* app.js provides: window.AnomalySession.parseFromTranscript(),
+     window.AnomalyCapabilities.execute(), window.AnomalyDirectory,
+     window.AnomalyState — the 115-test verified pipeline. */
+  if (BRIDGE_ACTIVE) {
+    var origReceiveUtterance = receiveUtterance;
+    receiveUtterance = function (text) {
+      text = (text || '').trim();
+      if (!text) {
+        setState('idle');
+        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+        return;
+      }
+      showHeard(text);
+
+      // Route through our REAL parser (app.js), not Ash's simulated one
+      var S = window.AnomalySession;
+      if (S && S.parseFromTranscript) {
+        var session = S.parseFromTranscript(text);
+        if (session.objectives && session.objectives.length > 0) {
+          // Convert ALL real objectives and ALL their operations into Ash's format
+          var ashTasks = [];
+          session.objectives.forEach(function (obj, idx) {
+            // Each operation becomes a task light on the ring
+            (obj.operations || []).forEach(function (op, opIdx) {
+              var cap = op.capability || 'interpret.delegate';
+              var label = op.description || obj.description || text;
+              if (label.length > 60) label = label.substring(0, 57) + '…';
+
+              var taskKey = 'r' + idx + '_' + opIdx;
+              // Dependencies: first op of objective depends on prior objective's last op
+              var deps = [];
+              if (opIdx > 0) {
+                deps.push('r' + idx + '_' + (opIdx - 1));
+              } else if (obj.dependsOn) {
+                // Find the last op of the depended-on objective
+                var depObj = session.objectives[obj.dependsOn - 1];
+                if (depObj) {
+                  var depOpCount = (depObj.operations || []).length;
+                  deps.push('r' + (obj.dependsOn - 1) + '_' + (depOpCount - 1));
+                }
+              }
+
+              ashTasks.push({
+                key: taskKey,
+                deps: deps,
+                agent: (op.args && op.args.to) || (op.args && op.args.package ? op.args.package.split('.').pop() : 'Anomaly'),
+                hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
+                     cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 :
+                     cap === 'interpret.delegate' ? 270 : 210,
+                capability: cap,
+                label: label,
+                // Preserve the COMPLETE operation for execution
+                _realArgs: op.args || {},
+                _realCap: cap,
+                _realObjIdx: idx,
+                _realOpIdx: opIdx
+              });
+            });
+          });
+
+          // Store the parsed session for execution
+          window._pendingSession = session;
+
+          var plan = addObjective(ashTasks, text);
+          setState('idle');
+          notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
+            ' on the ring — tap <b>Execute</b>.';
+          return;
+        }
+      }
+
+      // No objectives parsed — try Ambassador for conversational response
+      setState('connecting');
+      notice.innerHTML = 'Understanding…';
+      (async function () {
+        try {
+          var health = await API.getAmbassadorLocalHealth();
+          if (health && health.available) {
+            var resp = await API.sendToAmbassador(text);
+            if (resp && resp.reply) {
+              setState('speaking');
+              showSpoken(resp.reply, 3000);
+              if (voiceOn && API.speak) API.speak(resp.reply);
+              later(function () { setState('idle'); hideCaptionSoon(5000); },
+                Math.max(2500, resp.reply.length * 55));
+              return;
+            }
+          }
+          setState('idle');
+          notice.innerHTML = "I heard you but couldn't interpret that. Try a command like <b>Open ChatGPT</b>.";
+          hideCaptionSoon(4000);
+        } catch (e) {
+          setState('idle');
+          notice.innerHTML = 'Connection error. Try again.';
+        }
+      })();
+    };
+  }
+
+  /* --- 2. Real execution: use AnomalySession for full pipeline --- */
+  var origStartTask = startTask;
+  if (BRIDGE_ACTIVE && window.AnomalyCapabilities) {
+    startTask = function (t) {
+      t.status = "running";
+      t.progress = 0;
+      t.startedAt = performance.now();
+      t._realExecution = true;
+      logEvent(t, "Executing (" + t.capability + ") via objective controller.");
+      spawnRipple(t.x, t.y, 1.2);
+      notice.innerHTML = "";
+      var b = document.createElement("b"); b.textContent = t.agent || "Anomaly";
+      notice.appendChild(document.createTextNode("Running — "));
+      notice.appendChild(b);
+      notice.appendChild(document.createTextNode(": " + t.label));
+      renderTaskList();
+
+      // Execute through the REAL capability system with COMPLETE args
+      var capRequest = {
+        capability: t._realCap || t.capability,
+        args: t._realArgs || {}
+      };
+
+      window.AnomalyCapabilities.execute(capRequest).then(function (result) {
+        var now = performance.now();
+        if (result && result.success) {
+          t.progress = 1;
+
+          // Distinguish verified completion from dispatch
+          var verified = result.verified;
+          if (verified && verified !== 'dispatch' && verified !== 'unknown') {
+            // Real evidence of completion
+            t.status = "submitted";
+            t.submittedAt = now;
+            logEvent(t, "Verified: " + (result.note || result.action || verified));
+            // Move through submitted → verifying → verified with real evidence
+            t.status = "verifying";
+            t.verifyingAt = now;
+            logEvent(t, "Evidence: " + verified);
+            verifyTask(t, now);
+          } else {
+            // Dispatched but not independently verified — stays submitted
+            t.status = "submitted";
+            t.submittedAt = now;
+            logEvent(t, "Dispatched: " + (result.note || result.action || 'awaiting verification'));
+            // Do NOT auto-verify. The light stays at submitted until
+            // we have actual evidence. This is honest reporting.
+          }
+        } else {
+          blockTask(t, now);
+          logEvent(t, "Failed: " + (result ? result.error : 'no response'));
+        }
+        renderTaskList();
+        refreshTaskStatus();
+      }).catch(function (e) {
+        blockTask(t, performance.now());
+        logEvent(t, "Error: " + e.message);
+        renderTaskList();
+        refreshTaskStatus();
+      });
+    };
+  }
+
+  /* --- 3. Disconnect simulated state transitions from real tasks --- */
+  var origStepTasks = stepTasks;
+  stepTasks = function (dt, now) {
+    // Save real task statuses before origStepTasks can overwrite them
+    var realStatuses = {};
+    tasks.forEach(function (t) {
+      if (t._realExecution) {
+        realStatuses[t.id] = {
+          status: t.status, progress: t.progress,
+          submittedAt: t.submittedAt, verifyingAt: t.verifyingAt, doneAt: t.doneAt
+        };
+        // Pulse the light for running tasks
+        if (t.status === "running" && Math.random() < 0.18) {
+          spawnRipple(t.x, t.y, 0.3);
+        }
+      }
+    });
+
+    // Let origStepTasks handle slot gliding, flash decay, loop timers,
+    // and verified-task cleanup (the visual mechanics)
+    origStepTasks(dt, now);
+
+    // Restore real task statuses — origStepTasks must not advance them
+    tasks.forEach(function (t) {
+      if (t._realExecution && realStatuses[t.id]) {
+        var saved = realStatuses[t.id];
+        t.status = saved.status;
+        t.progress = saved.progress;
+        t.submittedAt = saved.submittedAt;
+        t.verifyingAt = saved.verifyingAt;
+        t.doneAt = saved.doneAt;
+      }
+    });
+  };
+
+  /* --- 6. Expose for launcher recovery --- */
+  window.AnomalyInterface = {
+    getState: function () { return state; },
+    setState: setState,
+    getTasks: function () { return tasks.slice(); },
+    addObjective: addObjective,
+    parseCommand: parseCommand,
+    isCommand: isCommand,
+  };
+
+  /* ---------------- go ---------------- */
+  resize();
+  syncViewport();
+  p1.x = CX - R * 0.6; p1.y = CY;
+  p2.x = CX + R * 0.6; p2.y = CY;
+  p1.angle = Math.PI; p2.angle = 0;
+  requestAnimationFrame(frame);
+  /* a welcoming first ripple */
+  later(function(){ spawnRipple(p1.x, p1.y, 1.2); spawnRipple(p2.x, p2.y, 1.2); }, 500);
+})();
+</script>
+</body>
+</html>
