@@ -54,6 +54,24 @@
       }
     },
     {
+      "canonical": "Awen",
+      "aliases": ["Owen", "owen", "awen"],
+      "type": "agent",
+      "role": "Agent on ChatGPT",
+      "channels": {
+        "app": { "package": "com.openai.chatgpt" }
+      }
+    },
+    {
+      "canonical": "Threshold",
+      "aliases": ["threshold", "Threshhold", "threshhold"],
+      "type": "agent",
+      "role": "Agent on Claude",
+      "channels": {
+        "app": { "package": "com.anthropic.claude" }
+      }
+    },
+    {
       "canonical": "Ambassador",
       "aliases": ["ambassador", "the ambassador"],
       "type": "agent",
@@ -84,6 +102,12 @@
       "canonical": "ChatGPT",
       "aliases": ["Chachi GPT", "Chat GYPT", "chat GPT", "chat gpt", "chachi pt", "ShotGPT", "shot GPT", "shot gpt", "Chad GPT", "chatgpt", "ChatGBT"],
       "package": "com.openai.chatgpt",
+      "type": "installed_app"
+    },
+    {
+      "canonical": "Claude",
+      "aliases": ["cloud", "claud", "Claude AI"],
+      "package": "com.anthropic.claude",
       "type": "installed_app"
     },
     {

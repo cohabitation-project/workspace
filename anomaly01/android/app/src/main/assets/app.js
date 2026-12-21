@@ -2946,7 +2946,22 @@
         if (pat.capability === 'app.launch' && args._appQuery) {
           var query = args._appQuery.toLowerCase();
 
-          // Exact match first
+          // Check familiarity first — previously resolved apps
+          // This is synchronous (Room allowMainThreadQueries), so no await needed
+          var familiarApp = null;
+          try {
+            // lookupFamiliar is async via bridge, but parseCommand is sync.
+            // Use directory as the synchronous fast path instead.
+            var dirMatch = lookupApp(query);
+            if (dirMatch && dirMatch.package) {
+              args = { package: dirMatch.package };
+              // Stash for familiarity recording after successful launch
+              args._dirResolved = dirMatch.canonical;
+              return { capability: pat.capability, args: args };
+            }
+          } catch (e) {}
+
+          // Exact match in installed apps list
           var exactMatch = allAndroidApps.find(function (a) {
             return a.name.toLowerCase() === query;
           });
@@ -3392,15 +3407,30 @@
     return null;
   }
 
-  // Look up an application by name
+  // Look up an application by name — checks apps, then agents with app channels
   function lookupApp(name) {
     if (!_directory) return null;
     var lower = name.toLowerCase();
+    // Search applications
     for (var i = 0; i < (_directory.applications || []).length; i++) {
       var a = _directory.applications[i];
       if (a.canonical.toLowerCase() === lower) return a;
       for (var j = 0; j < (a.aliases || []).length; j++) {
         if (a.aliases[j].toLowerCase() === lower) return a;
+      }
+    }
+    // Search people/agents who have an app channel (e.g. Awen → ChatGPT)
+    for (var i = 0; i < (_directory.people || []).length; i++) {
+      var p = _directory.people[i];
+      if (p.channels && p.channels.app && p.channels.app.package) {
+        if (p.canonical.toLowerCase() === lower) {
+          return { canonical: p.canonical, package: p.channels.app.package, type: 'agent_app' };
+        }
+        for (var j = 0; j < (p.aliases || []).length; j++) {
+          if (p.aliases[j].toLowerCase() === lower) {
+            return { canonical: p.canonical, package: p.channels.app.package, type: 'agent_app' };
+          }
+        }
       }
     }
     return null;
@@ -4144,31 +4174,53 @@
     // ── 3. parseFromTranscript: application resolution ──────
     var S = window.AnomalySession;
 
-    // Open ChatGPT → app.launch (via directory) or delegate
-    var appSess = S.parseFromTranscript('Open ChatGPT');
-    var appCap = appSess.objectives[0] ? appSess.objectives[0].operations[0].capability : 'none';
-    ok('ROUTE', 'Open ChatGPT → app.launch or delegate', appCap === 'app.launch' || appCap === 'interpret.delegate');
-    ok('ROUTE', 'Open ChatGPT → one objective', appSess.objectives.length === 1);
+    // ── Geoffrey's acceptance instructions (exact phrasings) ──
+    function routesTo(text, expectedCap) {
+      var s = S.parseFromTranscript(text);
+      var cap = s.objectives[0] ? s.objectives[0].operations[0].capability : 'none';
+      var pkg = s.objectives[0] ? (s.objectives[0].operations[0].args || {}).package : '';
+      return { cap: cap, pkg: pkg, count: s.objectives.length };
+    }
 
-    // Open camera → camera.open
-    var camSess = S.parseFromTranscript('Open the camera');
-    var camCap = camSess.objectives[0] ? camSess.objectives[0].operations[0].capability : 'none';
-    ok('ROUTE', 'Open camera → camera.open', camCap === 'camera.open');
+    // App launches — must resolve to app.launch with correct package
+    var r1 = routesTo('Open ChatGPT');
+    ok('ROUTE', 'Open ChatGPT → app.launch', r1.cap === 'app.launch');
+    ok('ROUTE', 'Open ChatGPT → com.openai.chatgpt', r1.pkg === 'com.openai.chatgpt');
 
-    // Open Market → cohabitation.open
-    var mktSess = S.parseFromTranscript('Open the Market');
-    var mktCap = mktSess.objectives[0] ? mktSess.objectives[0].operations[0].capability : 'none';
-    ok('ROUTE', 'Open Market → cohabitation.open', mktCap === 'cohabitation.open');
+    var r2 = routesTo('Open Claude');
+    ok('ROUTE', 'Open Claude → app.launch', r2.cap === 'app.launch');
+    ok('ROUTE', 'Open Claude → com.anthropic.claude', r2.pkg === 'com.anthropic.claude');
 
-    // Go home → navigate.page
-    var homeSess = S.parseFromTranscript('Go home');
-    var homeCap = homeSess.objectives[0] ? homeSess.objectives[0].operations[0].capability : 'none';
-    ok('ROUTE', 'Go home → navigate.page', homeCap === 'navigate.page');
+    var r3 = routesTo('Open Awen');
+    ok('ROUTE', 'Open Awen → app.launch (ChatGPT)', r3.cap === 'app.launch' && r3.pkg === 'com.openai.chatgpt');
 
-    // Gibberish → delegate (not silently dropped)
-    var gibSess = S.parseFromTranscript('xyzzy flurble wobble');
-    ok('ROUTE', 'gibberish → creates objective', gibSess.objectives.length === 1);
-    ok('ROUTE', 'gibberish → delegates', gibSess.objectives[0].operations[0].capability === 'interpret.delegate');
+    var r4 = routesTo('Open Threshold');
+    ok('ROUTE', 'Open Threshold → app.launch (Claude)', r4.cap === 'app.launch' && r4.pkg === 'com.anthropic.claude');
+
+    // Speech recognition variations
+    var r5 = routesTo('Launch ChatGPT');
+    ok('ROUTE', 'Launch ChatGPT → app.launch', r5.cap === 'app.launch' && r5.pkg === 'com.openai.chatgpt');
+
+    var r6 = routesTo('Open chat GPT');
+    ok('ROUTE', 'Open chat GPT → app.launch', r6.cap === 'app.launch' && r6.pkg === 'com.openai.chatgpt');
+
+    // Other working routes
+    var r7 = routesTo('Open the camera');
+    ok('ROUTE', 'Open camera → camera.open', r7.cap === 'camera.open');
+
+    var r8 = routesTo('Open the Market');
+    ok('ROUTE', 'Open Market → cohabitation.open', r8.cap === 'cohabitation.open');
+
+    var r9 = routesTo('Go home');
+    ok('ROUTE', 'Go home → navigate.page', r9.cap === 'navigate.page');
+
+    // Unrecognized → delegates (not dropped)
+    var r10 = routesTo('xyzzy flurble wobble');
+    ok('ROUTE', 'gibberish → delegates', r10.cap === 'interpret.delegate');
+
+    // Agent resolution via directory
+    var r11 = routesTo('Open Owen');
+    ok('ROUTE', 'Open Owen → Awen (ChatGPT)', r11.cap === 'app.launch' && r11.pkg === 'com.openai.chatgpt');
 
     // ── 4. Informational questions ──────────────────────────
     var qSess = S.parseFromTranscript('What is the largest planet in our solar system');
