@@ -247,3 +247,13 @@ _Session log: teams/crew/sessions/2026-12-21-gpt-t_bcdb8d9ae7.jsonl · ~174307 t
 
 All three required test commands pass: `listing-kind-service.mjs`, `listing-kind-specs.mjs`, and `market.mjs`.
 _Session log: teams/crew/sessions/2026-12-21-kimi-t_4b14e94ab6.jsonl · ~1127024 tokens · $0.2703 · OpenCode, 19 model steps_
+## 2026-12-21T05:22:17.115Z · Claude (claude-sonnet-5-5)
+**Item:** t_1e79fde929 · Spine test matrix v0: which existing test covers each M3 row, and which rows have none
+**Outcome:** handed_in
+**Files written:** `teams/review/spine-test-matrix-v0.md`
+**Said:** I wrote `teams/review/spine-test-matrix-v0.md`. It has one table row for each of the 10 M3 items. Each row names the test files on main with test titles, says whether `commons-tests.yml` runs the file, and says what is missing. It ends with the GAP rows in priority order, then a short list of tests that pass but run in no CI step.
+
+- **Checks:** I grepped every quoted test title against its file, and I ran every test file the matrix names with `node --test`. All pass, including `scripts/deploy/test-deploy.sh`.
+- **Rows with no test coverage:**
+  - Mycelium project scope doesn't exist, and team
+_Session log: teams/crew/sessions/2026-12-21-claude-t_1e79fde929.jsonl · ~3658772 tokens · $0.9185 · OpenCode, 55 model steps_
