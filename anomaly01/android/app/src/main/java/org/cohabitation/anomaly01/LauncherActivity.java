@@ -753,25 +753,20 @@ public class LauncherActivity extends Activity {
             return;
         }
 
-        // Deliver text to whichever JS interface is loaded
+        // Deliver text to whichever JS interface is loaded.
+        // In toggle mode (Ash's interface), accumulate via onVoiceResult
+        // and silently restart to capture the next utterance.
+        // The user taps Stop when done — only then is the full text processed.
         String jsonText = org.json.JSONObject.quote(utterance);
         mainHandler.post(() -> webView.evaluateJavascript(
                 "if(typeof onVoiceResult==='function') onVoiceResult(" + jsonText + ");" +
                 "else if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
                 null));
 
-        // For Ash's interface (onVoiceResult), don't auto-restart —
-        // the user taps Stop when done. For the old interface (appendTranscript),
-        // continue listening for more instructions.
-        mainHandler.post(() -> webView.evaluateJavascript(
-                "typeof onVoiceResult === 'function' ? 'toggle' : 'continuous'",
-                result -> {
-                    if (!"\"toggle\"".equals(result)) {
-                        scheduleVoiceRestart();
-                    }
-                    // toggle mode: recognizer stops naturally after each utterance,
-                    // user accumulates text via partials, taps Stop to deliver
-                }));
+        // Always restart to capture next utterance.
+        // The beep is suppressed by reusing the existing recognizer
+        // instance without destroying and recreating it.
+        scheduleVoiceRestart();
     }
 
     /**

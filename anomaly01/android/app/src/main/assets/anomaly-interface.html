@@ -2256,8 +2256,9 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     // Native voice via Android SpeechRecognizer (Anomaly OS bridge)
     if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.startVoiceSession) {
       console.log('[voice] starting native SpeechRecognizer');
+      if (typeof voiceAccumulated !== 'undefined') voiceAccumulated = [];
       window.AnomalyAPI.startVoiceSession();
-      notice.innerHTML = "Listening… speak now. Tap <b>Stop</b> when done.";
+      notice.innerHTML = "Listening… speak your instructions. Tap <b>Stop</b> when done.";
       return;
     }
     if (!Recognition){
@@ -2305,14 +2306,17 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   }
 
   function stopListening(){
-    // Native voice: stop the Android SpeechRecognizer and deliver what we heard
+    // Native voice: stop the Android SpeechRecognizer
     if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.stopVoiceSession) {
-      console.log('[voice] stopping native, heardFinal=' + (heardFinal || '').substring(0, 30));
+      console.log('[voice] stopping native, accumulated=' + (typeof voiceAccumulated !== 'undefined' ? voiceAccumulated.length : 0));
       window.AnomalyAPI.stopVoiceSession();
+
       if (heardFinal && heardFinal.trim()) {
+        // Process the full accumulated text as one instruction
+        // This preserves dependencies between utterances
         receiveUtterance(heardFinal.trim());
       } else {
-        setState("idle");
+        setState('idle');
         notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
       }
       return;
@@ -2445,18 +2449,33 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   console.log('[anomaly-bridge] BRIDGE_ACTIVE=' + BRIDGE_ACTIVE + ' AnomalyAPI=' + (typeof window.AnomalyAPI));
   if (BRIDGE_ACTIVE) console.log('[anomaly-bridge] isNative=' + API.isNative + ' methods=' + Object.keys(API).length);
 
-  /* --- 1. Voice callbacks --- */
+  /* --- 1. Voice callbacks: accumulate multi-utterance --- */
+  var voiceAccumulated = [];  // all finalized utterances in this session
+
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
-    showHeard(text);
-    heardFinal = text;
+    voiceAccumulated.push(text.trim());
+    heardFinal = voiceAccumulated.join('. ');
+    showHeard(heardFinal);
+    // Don't create objectives per-utterance — wait for Stop
+    // to process the full accumulated instruction. This preserves
+    // dependencies ("Open ChatGPT. Then open Claude.") that
+    // only make sense when parsed as a complete sequence.
   };
   window.onVoiceState = function (s) {
-    if (s === 'hearing') showHeard(heardFinal || "…");
+    if (s === 'hearing') {
+      // Show accumulated + current partial
+      showHeard(heardFinal || "…");
+    }
   };
   window.onVoicePartial = function (text) {
-    if (text) showHeard(text);
-    heardFinal = text || heardFinal;
+    if (text) {
+      // Show accumulated text + current partial
+      var display = voiceAccumulated.length > 0
+        ? voiceAccumulated.join('. ') + '. ' + text
+        : text;
+      showHeard(display);
+    }
   };
 
   /* --- 2. Route ALL utterances through real objective controller --- */
