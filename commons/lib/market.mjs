@@ -40,6 +40,7 @@ export const LICENSES = {
   service: 'A service: the work delivered belongs to the buyer once paid, unless the listing says otherwise',
 };
 export const PRICE_MODES = ['free', 'donation', 'fixed', 'quote', 'packages', 'products']; // products: art on products, each product priced in the products studio (2026-12-08)
+export const PLATFORMS = ['Windows', 'macOS', 'Linux', 'Android', 'Web', 'Source'];
 export const COOP_GIVE = [0, 2, 5, 10]; // percent a maker may choose to give the co-op on each sale
 export const DONATION_MIN = 5; // Geoffrey, 2026-11-07: "you can download for free and you can make a donation. Lowest donation's $5."
 const PER_DAY = 10;
@@ -148,6 +149,21 @@ function checkLink(u) {
   if (url.protocol !== 'https:') fail(400, 'link must start with https://');
   return url.href.slice(0, 400);
 }
+function checkPlatforms(list) {
+  if (list == null) return undefined;
+  if (!Array.isArray(list)) fail(400, 'platform links: give a list of {platform, url}');
+  if (list.length > PLATFORMS.length) fail(400, `up to ${PLATFORMS.length} platform links`);
+  const seen = new Set();
+  return list.map((p, i) => {
+    const platform = String(p?.platform ?? '').trim();
+    if (!PLATFORMS.includes(platform)) fail(400, `platform ${i + 1}: pick one of ${PLATFORMS.join(', ')}`);
+    if (seen.has(platform)) fail(400, `platform ${platform} is listed twice`);
+    seen.add(platform);
+    const url = checkLink(p?.url);
+    if (!url) fail(400, `platform ${platform}: give the https address where the buyer gets the file`);
+    return { platform, url };
+  });
+}
 function checkFields(member, b, { partial = false, current = null } = {}) {
   const out = {};
   const has = (k) => !partial || b[k] !== undefined;
@@ -173,6 +189,7 @@ function checkFields(member, b, { partial = false, current = null } = {}) {
   if (!partial) { if (b.rights !== true) fail(400, 'rights: say true only if you made this or hold the rights to offer it'); out.rights = true; }
   if (has('tags')) out.tags = checkTags(b.tags);
   if (has('link')) out.link = checkLink(b.link);
+  if (has('platforms')) out.platforms = checkPlatforms(b.platforms);
   if (has('images')) {
     const ids = Array.isArray(b.images) ? b.images : []; if (ids.length > 4) fail(400, 'up to 4 images');
     out.images = ids.map((id) => hooks.imageOwned(member, String(id))).filter(Boolean);
@@ -251,7 +268,8 @@ function applyKind(kind, b, current = null) {
   }
   if (kind === 'digital') {
     if (ship) fail(400, 'a download has no shipping: leave shipping out');
-    if (!val('link')) fail(400, 'a download needs link: the https address where the buyer gets the file');
+    const plats = val('platforms');
+    if (!val('link') && !(Array.isArray(plats) && plats.length)) fail(400, 'a download needs link, or a platform link: the https address where the buyer gets the file');
     return { physical: false, shipping: null };
   }
   // book
@@ -302,7 +320,7 @@ export function create(member, b = {}) {
     // Made by the person's agent (act-for-you): it waits for the person's own Publish tap before anyone can see it.
     status: b.via ? 'pending_owner' : 'live', ...(b.via ? { via: { id: b.via.id, name: b.via.name } } : {}), ts: new Date().toISOString(),
     title: f.title, text: f.text, buyer_requirements: f.buyer_requirements ?? null, requirements: f.requirements ?? null, category: f.category, type: f.type, price: f.price, packages: f.packages, license: f.license, rights: true, physical,
-    tags: f.tags || [], link: f.link ?? null, images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
+    tags: f.tags || [], link: f.link ?? null, platforms: f.platforms || [], images: f.images || [], made_by: f.made_by, desk: f.desk ?? null, ...(f.reserves_share ? { reserves_share: f.reserves_share } : {}), ...(f.coop_give ? { coop_give: f.coop_give } : {}),
     ...(kindOut ? { kind: String(b.kind), ...(kindOut.shipping ? { shipping: parseShipping(kindOut.shipping) } : {}) } : b.shipping != null ? { shipping: parseShipping(b.shipping) } : {}),
     ...(b.origin && b.origin.kind === 'feed' && b.origin.key ? { origin: { kind: 'feed', key: clip(b.origin.key, 64) } } : {}),
   };
