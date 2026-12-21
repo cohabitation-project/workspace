@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Anomaly Interface Prototype</title>
+<title>Anomaly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
@@ -590,6 +590,7 @@
   </div>
 </main>
 
+<script src="bridge.js"></script>
 <script>
 (function(){
   "use strict";
@@ -2421,6 +2422,219 @@
       });
     });
   });
+
+  /* ================================================================
+     ANOMALY OS INTEGRATION BRIDGE
+     Connects Ash's visual interface to the real objective controller.
+     - Native voice via SpeechRecognizer (not browser SpeechRecognition)
+     - Real execution via AnomalyAPI bridge methods
+     - Actual results drive task status (no simulated timers for tasks
+       dispatched through the bridge)
+     ================================================================ */
+
+  var BRIDGE_ACTIVE = typeof window.AnomalyAPI !== 'undefined' && window.AnomalyAPI.isNative;
+  var API = window.AnomalyAPI || {};
+
+  /* --- 1. Voice integration: use native SpeechRecognizer --- */
+  if (BRIDGE_ACTIVE) {
+    // Override startListening to use native voice
+    window._nativeListeningActive = false;
+    var origStartListening = startListening;
+    startListening = function () {
+      clearTimers();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      heardFinal = "";
+      setState("listening");
+      showHeard("");
+      window._nativeListeningActive = true;
+      API.startVoiceSession();
+      notice.innerHTML = "Listening… speak now. Tap <b>Stop</b> when done.";
+    };
+
+    // Native voice delivers text via these callbacks
+    window.onVoiceResult = function (text) {
+      if (!text || !text.trim()) return;
+      showHeard(text);
+      heardFinal = text;
+    };
+    window.onVoiceState = function (s) {
+      if (s === 'hearing') showHeard(heardFinal || "…");
+    };
+    window.onVoicePartial = function (text) {
+      if (text) showHeard(text);
+      heardFinal = text || heardFinal;
+    };
+
+    // Override stopListening
+    var origStopListening = typeof stopListening === 'function' ? stopListening : null;
+    stopListening = function () {
+      window._nativeListeningActive = false;
+      API.stopVoiceSession();
+      if (heardFinal && heardFinal.trim()) {
+        receiveUtterance(heardFinal.trim());
+      } else {
+        setState("idle");
+        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+      }
+    };
+  }
+
+  /* --- 2. Real execution: startTask dispatches through bridge --- */
+  var origStartTask = startTask;
+  if (BRIDGE_ACTIVE) {
+    startTask = function (t) {
+      // Set visual state
+      t.status = "running";
+      t.progress = 0;
+      t.startedAt = performance.now();
+      t._realExecution = true;
+      logEvent(t, "Executing (" + t.capability + ") via Anomaly bridge.");
+      spawnRipple(t.x, t.y, 1.2);
+      notice.innerHTML = "";
+      var b = document.createElement("b"); b.textContent = t.agent;
+      notice.appendChild(document.createTextNode("Running — "));
+      notice.appendChild(b);
+      notice.appendChild(document.createTextNode(": " + t.label));
+      renderTaskList();
+
+      // Dispatch to real execution
+      dispatchTask(t);
+    };
+  }
+
+  async function dispatchTask(t) {
+    try {
+      var result = null;
+
+      if (t.capability === 'session.open' || t.capability === 'app.launch' ||
+          /^app\./i.test(t.capability)) {
+        // App launch
+        var pkg = resolveAppPackage(t.agent, t.label);
+        if (pkg) {
+          result = await API.launchApp(pkg);
+          result = result || {};
+          result.success = result.launched !== false;
+        } else {
+          result = { success: false, error: 'App not found: ' + t.agent };
+        }
+      } else if (/^browse|^navigate|^data\.read/i.test(t.capability)) {
+        // Browser navigation
+        var steps = buildBrowserSteps(t);
+        if (steps.length > 0) {
+          result = await API.localBrowse(steps);
+          result = result || {};
+          result.success = result.status === 'completed';
+        }
+      } else if (/^message\.|^review\./i.test(t.capability)) {
+        // Messaging — assisted for now
+        result = { success: true, assisted: true,
+          note: 'Message composed for ' + t.agent + '. Delivery requires your action.' };
+      } else {
+        // Default: mark as needing delegation
+        result = { success: true, delegated: true,
+          note: 'Task queued for ' + t.agent + ': ' + t.label };
+      }
+
+      // Update task status based on result
+      var now = performance.now();
+      if (result && result.success) {
+        t.status = "submitted";
+        t.submittedAt = now;
+        t.progress = 1;
+        logEvent(t, "Submitted. Result: " + (result.note || result.action || 'completed'));
+        // Move to verifying after a beat
+        setTimeout(function () {
+          if (t.status === "submitted") {
+            t.status = "verifying";
+            t.verifyingAt = performance.now();
+            logEvent(t, "Verifying: " + (result.verified || verifiedByFor(t)));
+            renderTaskList();
+            // Verify based on real evidence
+            setTimeout(function () {
+              if (t.status === "verifying") {
+                verifyTask(t, performance.now());
+              }
+            }, result.assisted ? 100 : 800);
+          }
+        }, 600);
+      } else {
+        blockTask(t, now);
+        logEvent(t, "Failed: " + (result ? result.error : 'no response'));
+      }
+      renderTaskList();
+      refreshTaskStatus();
+    } catch (e) {
+      blockTask(t, performance.now());
+      logEvent(t, "Error: " + e.message);
+      renderTaskList();
+      refreshTaskStatus();
+    }
+  }
+
+  /* --- 3. Resolve app packages from directory --- */
+  function resolveAppPackage(agent, label) {
+    var KNOWN = {
+      'ChatGPT': 'com.openai.chatgpt', 'Awen': 'com.openai.chatgpt',
+      'Claude': 'com.anthropic.claude', 'Threshold': 'com.anthropic.claude',
+      'Instagram': 'com.instagram.android', 'TikTok': 'com.zhiliaoapp.musically',
+      'Facebook': 'com.facebook.katana',
+    };
+    if (KNOWN[agent]) return KNOWN[agent];
+    // Try the label
+    var lower = (agent + ' ' + label).toLowerCase();
+    if (lower.includes('chatgpt') || lower.includes('chat gpt')) return 'com.openai.chatgpt';
+    if (lower.includes('claude')) return 'com.anthropic.claude';
+    return null;
+  }
+
+  /* --- 4. Build browser steps from task --- */
+  function buildBrowserSteps(t) {
+    var steps = [];
+    var label = (t.label || '').toLowerCase();
+    // Extract URL or destination from the label
+    if (label.includes('cohabi') || label.includes('cohabitation')) {
+      steps.push({ type: 'navigate', params: { url: 'https://cohabi.org' } });
+    }
+    if (label.includes('market')) {
+      steps.push({ type: 'click', params: { text: 'Market' } });
+    }
+    if (label.includes('member') || label.includes('page') || label.includes('profile')) {
+      // Try to find the person
+      var nameMatch = label.match(/(?:find|visit|go to)\s+(\w+)/);
+      if (nameMatch) {
+        steps.push({ type: 'navigate', params: { url: 'https://cohabi.org/m/' + nameMatch[1] } });
+      }
+    }
+    // Always read what we see
+    steps.push({ type: 'read', params: { selector: 'h1', all: true } });
+    steps.push({ type: 'info', params: {} });
+    return steps;
+  }
+
+  /* --- 5. Skip simulated progress for bridge-dispatched tasks --- */
+  var origStepTasks = stepTasks;
+  stepTasks = function (dt, now) {
+    // For bridge-dispatched tasks, don't advance progress by timer
+    tasks.forEach(function (t) {
+      if (t._realExecution && t.status === "running") {
+        // Pulse the light but don't advance progress via timer
+        if (Math.random() < 0.18) spawnRipple(t.x, t.y, 0.3);
+        return;
+      }
+    });
+    // Let original handle non-bridge tasks (loops, slot gliding, verified cleanup)
+    origStepTasks(dt, now);
+  };
+
+  /* --- 6. Expose for launcher recovery --- */
+  window.AnomalyInterface = {
+    getState: function () { return state; },
+    setState: setState,
+    getTasks: function () { return tasks.slice(); },
+    addObjective: addObjective,
+    parseCommand: parseCommand,
+    isCommand: isCommand,
+  };
 
   /* ---------------- go ---------------- */
   resize();

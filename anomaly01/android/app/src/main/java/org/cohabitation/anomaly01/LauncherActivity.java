@@ -84,7 +84,7 @@ public class LauncherActivity extends Activity {
         configureWebView();
         setupSwipeDetector();
 
-        webView.loadUrl(TRUSTED_ORIGIN + ASSET_PATH_PREFIX + "index.html");
+        webView.loadUrl(TRUSTED_ORIGIN + ASSET_PATH_PREFIX + "anomaly-interface.html");
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -736,25 +736,28 @@ public class LauncherActivity extends Activity {
         if (utterance == null || webView == null) return;
         String lower = utterance.toLowerCase().trim();
 
-        // Session control: "done" finalizes, "cancel" aborts
+        // Session control: "done" / "stop" finalizes the voice session
         if (lower.equals("done") || lower.equals("that's all") ||
-            lower.equals("i'm done") || lower.equals("finish")) {
-            // Trigger the Done button in JS
+            lower.equals("i'm done") || lower.equals("finish") ||
+            lower.equals("stop")) {
             mainHandler.post(() -> webView.evaluateJavascript(
-                    "if(typeof finishListening==='function') finishListening();", null));
+                    "if(typeof stopListening==='function') stopListening();" +
+                    "else if(typeof finishListening==='function') finishListening();", null));
             return;
         }
-        if (lower.matches("(?:stop|quit|exit)\\s*(?:listening)?") ||
+        if (lower.matches("(?:quit|exit)\\s*(?:listening)?") ||
             lower.equals("never mind") || lower.equals("cancel")) {
             mainHandler.post(() -> webView.evaluateJavascript(
-                    "if(typeof cancelVoice==='function') cancelVoice();", null));
+                    "if(typeof cancelVoice==='function') cancelVoice();" +
+                    "else { if(typeof setState==='function') setState('idle'); }", null));
             return;
         }
 
-        // Deliver text to the JS transcript accumulator — no execution
+        // Deliver text to whichever JS interface is loaded
         String jsonText = org.json.JSONObject.quote(utterance);
         mainHandler.post(() -> webView.evaluateJavascript(
-                "if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
+                "if(typeof onVoiceResult==='function') onVoiceResult(" + jsonText + ");" +
+                "else if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
                 null));
 
         // Continue listening for more
