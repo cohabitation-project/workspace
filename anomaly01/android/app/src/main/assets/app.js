@@ -4174,53 +4174,96 @@
     // ── 3. parseFromTranscript: application resolution ──────
     var S = window.AnomalySession;
 
-    // ── Geoffrey's acceptance instructions (exact phrasings) ──
-    function routesTo(text, expectedCap) {
+    // ── 3. Speech-variation benchmark ─────────────────────────
+    // Tests varied natural-language phrasings, not just exact matches.
+    // Grouped by intent. Each entry: [spoken text, expected capability, expected package or null]
+    var S = window.AnomalySession;
+
+    function routesTo(text) {
       var s = S.parseFromTranscript(text);
-      var cap = s.objectives[0] ? s.objectives[0].operations[0].capability : 'none';
-      var pkg = s.objectives[0] ? (s.objectives[0].operations[0].args || {}).package : '';
-      return { cap: cap, pkg: pkg, count: s.objectives.length };
+      if (!s.objectives.length) return { cap: 'none', pkg: '', type: 'none', count: 0 };
+      var op = s.objectives[0].operations[0] || {};
+      return {
+        cap: op.capability || 'none',
+        pkg: (op.args || {}).package || '',
+        type: s.objectives[0].type || 'execute',
+        count: s.objectives.length
+      };
     }
 
-    // App launches — must resolve to app.launch with correct package
-    var r1 = routesTo('Open ChatGPT');
-    ok('ROUTE', 'Open ChatGPT → app.launch', r1.cap === 'app.launch');
-    ok('ROUTE', 'Open ChatGPT → com.openai.chatgpt', r1.pkg === 'com.openai.chatgpt');
+    var benchP = 0, benchF = 0, benchLog = [];
+    function bench(spoken, expectCap, expectPkg) {
+      var r = routesTo(spoken);
+      var capOk = r.cap === expectCap;
+      var pkgOk = !expectPkg || r.pkg === expectPkg;
+      var pass = capOk && pkgOk;
+      if (pass) { benchP++; totalPassed++; } else { benchF++; totalFailed++; }
+      benchLog.push((pass ? 'PASS' : 'FAIL') + ' "' + spoken + '" → ' + r.cap +
+        (r.pkg ? ' (' + r.pkg.split('.').pop() + ')' : '') +
+        (pass ? '' : ' EXPECTED ' + expectCap + (expectPkg ? ' ' + expectPkg : '')));
+    }
 
-    var r2 = routesTo('Open Claude');
-    ok('ROUTE', 'Open Claude → app.launch', r2.cap === 'app.launch');
-    ok('ROUTE', 'Open Claude → com.anthropic.claude', r2.pkg === 'com.anthropic.claude');
+    // ── ChatGPT: exact, natural variation, speech misrecognition ──
+    bench('Open ChatGPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Launch ChatGPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Open chat GPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Start ChatGPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Open Chachi GPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Open shot GPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Open Chad GPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Run ChatGPT', 'app.launch', 'com.openai.chatgpt');
 
-    var r3 = routesTo('Open Awen');
-    ok('ROUTE', 'Open Awen → app.launch (ChatGPT)', r3.cap === 'app.launch' && r3.pkg === 'com.openai.chatgpt');
+    // ── Claude: exact, natural variation, speech misrecognition ──
+    bench('Open Claude', 'app.launch', 'com.anthropic.claude');
+    bench('Launch Claude', 'app.launch', 'com.anthropic.claude');
+    bench('Open cloud', 'app.launch', 'com.anthropic.claude');
+    bench('Start Claude', 'app.launch', 'com.anthropic.claude');
 
-    var r4 = routesTo('Open Threshold');
-    ok('ROUTE', 'Open Threshold → app.launch (Claude)', r4.cap === 'app.launch' && r4.pkg === 'com.anthropic.claude');
+    // ── Awen (agent → ChatGPT) ──
+    bench('Open Awen', 'app.launch', 'com.openai.chatgpt');
+    bench('Open Owen', 'app.launch', 'com.openai.chatgpt');
+    bench('Launch Awen', 'app.launch', 'com.openai.chatgpt');
+    bench('Open owen', 'app.launch', 'com.openai.chatgpt');
 
-    // Speech recognition variations
-    var r5 = routesTo('Launch ChatGPT');
-    ok('ROUTE', 'Launch ChatGPT → app.launch', r5.cap === 'app.launch' && r5.pkg === 'com.openai.chatgpt');
+    // ── Threshold (agent → Claude) ──
+    bench('Open Threshold', 'app.launch', 'com.anthropic.claude');
+    bench('Open threshold', 'app.launch', 'com.anthropic.claude');
+    bench('Launch Threshold', 'app.launch', 'com.anthropic.claude');
+    bench('Open Threshhold', 'app.launch', 'com.anthropic.claude');
 
-    var r6 = routesTo('Open chat GPT');
-    ok('ROUTE', 'Open chat GPT → app.launch', r6.cap === 'app.launch' && r6.pkg === 'com.openai.chatgpt');
+    // ── Other apps ──
+    bench('Open the camera', 'camera.open', null);
+    bench('Take a photo', 'camera.open', null);
+    bench('Open Instagram', 'app.launch', 'com.instagram.android');
+    bench('Open TikTok', 'app.launch', 'com.zhiliaoapp.musically');
 
-    // Other working routes
-    var r7 = routesTo('Open the camera');
-    ok('ROUTE', 'Open camera → camera.open', r7.cap === 'camera.open');
+    // ── Cohabitation apps ──
+    bench('Open the Market', 'cohabitation.open', null);
+    bench('Open the Feed', 'cohabitation.open', null);
+    bench('Open Work Hub', 'cohabitation.open', null);
 
-    var r8 = routesTo('Open the Market');
-    ok('ROUTE', 'Open Market → cohabitation.open', r8.cap === 'cohabitation.open');
+    // ── Navigation ──
+    bench('Go home', 'navigate.page', null);
+    bench('Go to settings', 'navigate.page', null);
+    bench('Go to apps', 'navigate.page', null);
 
-    var r9 = routesTo('Go home');
-    ok('ROUTE', 'Go home → navigate.page', r9.cap === 'navigate.page');
+    // ── Questions (inform type) ──
+    bench('What is the capital of France', 'interpret.delegate', null);
+    bench('How do I cook pasta', 'interpret.delegate', null);
+    bench('Who is the president', 'interpret.delegate', null);
+    bench('What time is it', 'interpret.delegate', null);
+    bench('Is it going to rain today?', 'interpret.delegate', null);
 
-    // Unrecognized → delegates (not dropped)
-    var r10 = routesTo('xyzzy flurble wobble');
-    ok('ROUTE', 'gibberish → delegates', r10.cap === 'interpret.delegate');
+    // ── Unrecognized → delegate (not silently dropped) ──
+    bench('Schedule a meeting for tomorrow', 'interpret.delegate', null);
+    bench('Remind me to call Alex', 'interpret.delegate', null);
+    bench('xyzzy flurble wobble', 'interpret.delegate', null);
 
-    // Agent resolution via directory
-    var r11 = routesTo('Open Owen');
-    ok('ROUTE', 'Open Owen → Awen (ChatGPT)', r11.cap === 'app.launch' && r11.pkg === 'com.openai.chatgpt');
+    // Print benchmark results
+    console.log('BENCH: ' + benchP + '/' + (benchP + benchF) + ' passed');
+    benchLog.forEach(function (line) {
+      if (line.startsWith('FAIL')) console.log('BENCH: ' + line);
+    });
 
     // ── 4. Informational questions ──────────────────────────
     var qSess = S.parseFromTranscript('What is the largest planet in our solar system');
