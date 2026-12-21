@@ -448,6 +448,13 @@
       return { error: 'Not native', source: 'none' };
     },
 
+    async mcpCall(tool, args) {
+      if (_ready && _port) return callNativePort('mcpCall', {
+        tool: tool, arguments: JSON.stringify(args || {})
+      }, 20000);
+      return { error: 'Not native' };
+    },
+
     async adinHealth() {
       if (_ready && _port) return callNativePort('adinHealth', {}, 8000);
       return { reachable: false };

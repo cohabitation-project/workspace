@@ -2786,6 +2786,60 @@
           return { success: false, error: 'Browser execution error: ' + e.message, source: 'browser_xps' };
         }
       }
+    },
+
+    'commons.post': {
+      description: 'Post a message to a Commons room via MCP (background, no foreground switch)',
+      args: {
+        room: { type: 'string', required: true },
+        text: { type: 'string', required: true }
+      },
+      authorization: 'authenticated',
+      execute: async function (args) {
+        if (!args.room || !args.text) {
+          return { success: false, error: 'room and text required' };
+        }
+        try {
+          var result = await API.mcpCall('post_message', {
+            room: args.room, text: args.text
+          });
+          // Parse the JSON-RPC response
+          var rpc = typeof result === 'string' ? JSON.parse(result) : result;
+          var content = rpc.result ? rpc.result.content : null;
+          if (content && content.length > 0) {
+            var posted = JSON.parse(content[0].text || '{}');
+            if (posted.posted) {
+              // Independently verify by reading back
+              var readback = await API.mcpCall('read_messages', {
+                room: args.room, since: posted.id, limit: 1
+              });
+              var readRpc = typeof readback === 'string' ? JSON.parse(readback) : readback;
+              var readContent = readRpc.result ? readRpc.result.content : null;
+              var verified = false;
+              if (readContent && readContent.length > 0) {
+                var roomData = JSON.parse(readContent[0].text || '{}');
+                verified = (roomData.messages || []).some(function (m) {
+                  return m.id === posted.id;
+                });
+              }
+              return {
+                success: true,
+                action: 'commons_post',
+                messageId: posted.id,
+                room: posted.room,
+                url: posted.url,
+                verified: verified ? 'readback_confirmed' : 'posted_unverified',
+                note: verified
+                  ? 'Message posted and independently verified in ' + args.room
+                  : 'Message posted to ' + args.room + ' (readback pending)'
+              };
+            }
+          }
+          return { success: false, error: 'Post failed: ' + JSON.stringify(rpc).substring(0, 200) };
+        } catch (e) {
+          return { success: false, error: 'MCP error: ' + e.message };
+        }
+      }
     }
   };
 

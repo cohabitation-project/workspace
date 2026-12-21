@@ -329,6 +329,11 @@ public class AnomalyBridge {
                 case "adinHealth":
                     result = adinHealth();
                     break;
+                case "mcpCall":
+                    result = mcpCall(
+                            args.optString("tool", ""),
+                            args.optString("arguments", "{}"));
+                    break;
                 case "adinBrowse":
                     result = adinBrowse(args.optString("steps", "[]"));
                     break;
@@ -1363,6 +1368,58 @@ public class AnomalyBridge {
     @JavascriptInterface
     public String localBrowse(String stepsJson) {
         return executeOnThread(() -> localBrowser.executePlan(stepsJson));
+    }
+
+    /**
+     * Call a Commons MCP tool via JSON-RPC. Runs in the background — Anomaly
+     * stays foreground. Token from SharedPreferences (scoped, revocable).
+     */
+    private static final String MCP_ENDPOINT = "https://cohabi.org/mcp";
+
+    @JavascriptInterface
+    public String mcpCall(String tool, String argumentsJson) {
+        return executeOnThread(() -> {
+            try {
+                String token = context.getSharedPreferences("anomaly01_adin", 0)
+                        .getString("commons_token", "");
+
+                java.net.URL url = new java.net.URL(MCP_ENDPOINT);
+                javax.net.ssl.HttpsURLConnection conn =
+                        (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                if (!token.isEmpty()) {
+                    conn.setRequestProperty("Authorization", "Bearer " + token);
+                }
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(15000);
+
+                // Build JSON-RPC request
+                JSONObject rpc = new JSONObject();
+                rpc.put("jsonrpc", "2.0");
+                rpc.put("method", "tools/call");
+                JSONObject params = new JSONObject();
+                params.put("name", tool);
+                params.put("arguments", new JSONObject(argumentsJson));
+                rpc.put("params", params);
+                rpc.put("id", System.currentTimeMillis());
+
+                conn.getOutputStream().write(rpc.toString().getBytes());
+
+                int httpCode = conn.getResponseCode();
+                String body = readStream(httpCode < 400 ? conn.getInputStream() : conn.getErrorStream());
+                conn.disconnect();
+
+                if (httpCode == 200) {
+                    return body;
+                }
+                return "{\"error\":\"HTTP " + httpCode + "\"}";
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+                return "{\"error\":\"" + msg + "\"}";
+            }
+        });
     }
 
     /**
