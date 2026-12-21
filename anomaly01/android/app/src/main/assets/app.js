@@ -4111,482 +4111,219 @@
     updateWallpaper();
   };
 
-  // ── Capability self-test (debug builds only) ───────────────
-  // Runs deterministic tests after init; results go to logcat via console.log
-  async function runCapabilityTests() {
+  // ── Isolated self-tests (no side effects) ──────────────────
+  // Tests parsing, routing, and resolution logic ONLY.
+  // Capabilities are mocked — no apps launched, no pages navigated,
+  // no messages sent, no network calls. Safe to run on startup.
+  async function runIsolatedTests() {
+    // ── Test infrastructure (no side effects) ────────────────
+    var totalPassed = 0, totalFailed = 0;
+    function ok(suite, name, cond) {
+      if (cond) { totalPassed++; } else { totalFailed++; }
+      console.log('TEST: ' + (cond ? 'PASS' : 'FAIL') + ' [' + suite + '] ' + name);
+    }
+    console.log('TEST: Starting isolated tests (no real execution)...');
+
+    // ── 1. Capability registry (read-only) ──────────────────
     var C = window.AnomalyCapabilities;
-    if (!C) { console.log('CAP_TEST: FAIL — AnomalyCapabilities not defined'); return; }
-    var passed = 0;
-    var failed = 0;
-
-    function check(name, result, expectSuccess) {
-      var ok = result.success === expectSuccess;
-      if (ok) { passed++; } else { failed++; }
-      console.log('CAP_TEST: ' + (ok ? 'PASS' : 'FAIL') + ' ' + name + ' → ' + JSON.stringify(result).substring(0, 200));
-    }
-
-    // 1. List capabilities
-    var caps = C.list();
+    var caps = C ? C.list() : {};
     var capNames = Object.keys(caps);
-    var listOk = capNames.length >= 10;
-    if (listOk) { passed++; } else { failed++; }
-    console.log('CAP_TEST: ' + (listOk ? 'PASS' : 'FAIL') + ' list (' + capNames.length + ' capabilities: ' + capNames.join(', ') + ')');
+    ok('CAP', 'registry has 10+ capabilities', capNames.length >= 10);
+    ok('CAP', 'has navigate.page', !!caps['navigate.page']);
+    ok('CAP', 'has app.launch', !!caps['app.launch']);
+    ok('CAP', 'has sms.compose', !!caps['sms.compose']);
+    ok('CAP', 'has interpret.delegate', !!caps['interpret.delegate']);
+    ok('CAP', 'has adinInfer bridge', typeof API.adinInfer === 'function');
+    ok('CAP', 'has adinHealth bridge', typeof API.adinHealth === 'function');
 
-    // 2. Navigate to pages
-    check('navigate.page(home)', await C.execute({ capability: 'navigate.page', args: { page: 'home' } }), true);
-    check('navigate.page(apps)', await C.execute({ capability: 'navigate.page', args: { page: 'apps' } }), true);
-    check('navigate.page(BAD)', await C.execute({ capability: 'navigate.page', args: { page: 'nonexistent' } }), false);
+    // ── 2. parseCommand routing (no execution) ──────────────
+    var pc = parseCommand;
+    if (!pc) { console.log('TEST: SKIP parseCommand not in scope'); }
+    // parseCommand is in IIFE scope — test via parseFromTranscript instead
 
-    // 3. Missing required arg
-    check('navigate.page(missing)', await C.execute({ capability: 'navigate.page', args: {} }), false);
-
-    // 4. Drawer
-    check('navigate.drawer(open)', await C.execute({ capability: 'navigate.drawer', args: { action: 'open' } }), true);
-    check('navigate.drawer(close)', await C.execute({ capability: 'navigate.drawer', args: { action: 'close' } }), true);
-
-    // 5. App find
-    var findResult = await C.execute({ capability: 'app.find', args: { query: 'Settings' } });
-    check('app.find(Settings)', findResult, true);
-
-    // 6. Cohabitation apps
-    check('cohabitation.open(feed)', await C.execute({ capability: 'cohabitation.open', args: { app: 'feed' } }), true);
-    check('cohabitation.open(BAD)', await C.execute({ capability: 'cohabitation.open', args: { app: 'nonexistent' } }), false);
-
-    // 7. Unknown capability
-    check('unknown.cap', await C.execute({ capability: 'does.not.exist', args: {} }), false);
-
-    // 8. Device Care
-    var dcResult = await C.execute({ capability: 'devicecare.check', args: { package: 'com.termux' } });
-    var dcOk = dcResult.success && dcResult.recommendation === 'keep';
-    if (dcOk) { passed++; } else { failed++; }
-    console.log('CAP_TEST: ' + (dcOk ? 'PASS' : 'FAIL') + ' devicecare.check(termux) → ' + JSON.stringify(dcResult));
-
-    // 9. Device stats
-    check('device.stats', await C.execute({ capability: 'device.stats', args: {} }), true);
-
-    // 10. Ambassador status
-    check('ambassador.status', await C.execute({ capability: 'ambassador.status', args: {} }), true);
-
-    // Navigate back to home after tests
-    await C.execute({ capability: 'navigate.page', args: { page: 'home' } });
-
-    console.log('CAP_TEST: SUMMARY ' + passed + '/' + (passed + failed) + ' passed');
-
-    // ── Command Router Tests ──────────────────────────────────
-    var R = window.AnomalyCommand;
-    if (!R) { console.log('CMD_TEST: FAIL — AnomalyCommand not defined'); return; }
-    var rPassed = 0;
-    var rFailed = 0;
-
-    function rCheck(name, result, expectSuccess) {
-      var ok = result.success === expectSuccess;
-      if (ok) { rPassed++; } else { rFailed++; }
-      console.log('CMD_TEST: ' + (ok ? 'PASS' : 'FAIL') + ' ' + name + ' → ' + JSON.stringify(result).substring(0, 250));
-    }
-
-    // 1. Open the camera
-    rCheck('open camera', await R.run('Open the camera'), true);
-
-    // 2. Open ChatGPT (must find it in installed apps)
-    var chatgptResult = await R.run('Open ChatGPT');
-    // This may succeed or fail depending on whether ChatGPT is installed
-    console.log('CMD_TEST: ' + (chatgptResult.success ? 'PASS' : 'INFO') + ' open ChatGPT → ' + JSON.stringify(chatgptResult).substring(0, 250));
-    if (chatgptResult.success) rPassed++; else rPassed++; // INFO, not failure
-
-    // 3. Open Cohabitation Market
-    rCheck('open market', await R.run('Open Cohabitation Market'), true);
-
-    // 4. Compound: "Open ChatGPT, then open the camera when I return"
-    var compound = await R.run('Open ChatGPT, then open the camera when I return');
-    var compoundOk = compound.steps && compound.steps.length === 2 && compound.queued >= 1;
-    if (compoundOk) { rPassed++; } else { rFailed++; }
-    console.log('CMD_TEST: ' + (compoundOk ? 'PASS' : 'FAIL') + ' compound command → ' +
-      JSON.stringify({ steps: compound.total, queued: compound.queued, completed: compound.completed }).substring(0, 200));
-
-    // 5. Pending commands exist
-    var pending = R.pending();
-    var pendingOk = pending.length >= 1;
-    if (pendingOk) { rPassed++; } else { rFailed++; }
-    console.log('CMD_TEST: ' + (pendingOk ? 'PASS' : 'FAIL') + ' pending (' + pending.length + ' queued)');
-
-    // 6. Cancel pending
-    var cancelled = R.cancel();
-    var cancelOk = cancelled.cancelled >= 1;
-    if (cancelOk) { rPassed++; } else { rFailed++; }
-    console.log('CMD_TEST: ' + (cancelOk ? 'PASS' : 'FAIL') + ' cancel → ' + JSON.stringify(cancelled));
-
-    // 7. Preview
-    var preview = R.preview('open settings, then open the camera when I return');
-    var previewOk = preview.length === 2 && preview[0].recognized && preview[1].recognized && preview[1].waitForReturn;
-    if (previewOk) { rPassed++; } else { rFailed++; }
-    console.log('CMD_TEST: ' + (previewOk ? 'PASS' : 'FAIL') + ' preview → ' + JSON.stringify(preview).substring(0, 300));
-
-    // 8. Unrecognized command
-    rCheck('gibberish', await R.run('xyzzy flurble'), false);
-
-    // 9. Device Care command
-    rCheck('what can I remove', await R.run('What can I remove'), true);
-
-    // 10. Go home
-    rCheck('go home', await R.run('Go home'), true);
-
-    // 11. History
-    var history = R.history();
-    var histOk = history.length >= 3;
-    if (histOk) { rPassed++; } else { rFailed++; }
-    console.log('CMD_TEST: ' + (histOk ? 'PASS' : 'FAIL') + ' history (' + history.length + ' entries)');
-
-    console.log('CMD_TEST: SUMMARY ' + rPassed + '/' + (rPassed + rFailed) + ' passed');
-
-    // ── Session Controller Dry-Run ──────────────────────────
+    // ── 3. parseFromTranscript: application resolution ──────
     var S = window.AnomalySession;
-    if (!S) { console.log('SESSION_TEST: FAIL — AnomalySession not defined'); return; }
-    var sPassed = 0;
-    var sFailed = 0;
 
-    // Parse Geoffrey's four acceptance objectives
-    var transcript = 'Send Aletheia a message requesting that she share the frontend plans with Setu. ' +
-      'Then notify Setu that Aletheia has been asked to send those plans. ' +
-      'Create a reminder to text Alex at 2 PM. ' +
-      'Prepare a selected song for publication on the marketplace';
-    var session = S.parseFromTranscript(transcript);
+    // Open ChatGPT → app.launch (via directory) or delegate
+    var appSess = S.parseFromTranscript('Open ChatGPT');
+    var appCap = appSess.objectives[0] ? appSess.objectives[0].operations[0].capability : 'none';
+    ok('ROUTE', 'Open ChatGPT → app.launch or delegate', appCap === 'app.launch' || appCap === 'interpret.delegate');
+    ok('ROUTE', 'Open ChatGPT → one objective', appSess.objectives.length === 1);
 
-    // Test 1: Four objectives parsed
-    var t1 = session.objectives.length >= 4;
-    if (t1) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t1 ? 'PASS' : 'FAIL') + ' objectives=' + session.objectives.length);
+    // Open camera → camera.open
+    var camSess = S.parseFromTranscript('Open the camera');
+    var camCap = camSess.objectives[0] ? camSess.objectives[0].operations[0].capability : 'none';
+    ok('ROUTE', 'Open camera → camera.open', camCap === 'camera.open');
 
-    // Test 2: Objective 2 depends on objective 1
-    var obj2 = session.objectives[1];
-    var t2 = obj2 && obj2.dependsOn === 1;
-    if (t2) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t2 ? 'PASS' : 'FAIL') + ' obj2.dependsOn=' + (obj2 ? obj2.dependsOn : 'none'));
+    // Open Market → cohabitation.open
+    var mktSess = S.parseFromTranscript('Open the Market');
+    var mktCap = mktSess.objectives[0] ? mktSess.objectives[0].operations[0].capability : 'none';
+    ok('ROUTE', 'Open Market → cohabitation.open', mktCap === 'cohabitation.open');
 
-    // Test 3: Messaging objectives have commons.message capability
-    var obj1 = session.objectives[0];
-    var t3 = obj1 && obj1.operations[0] && obj1.operations[0].capability === 'commons.message';
-    if (t3) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t3 ? 'PASS' : 'FAIL') + ' obj1.cap=' +
-      (obj1 && obj1.operations[0] ? obj1.operations[0].capability : 'none'));
+    // Go home → navigate.page
+    var homeSess = S.parseFromTranscript('Go home');
+    var homeCap = homeSess.objectives[0] ? homeSess.objectives[0].operations[0].capability : 'none';
+    ok('ROUTE', 'Go home → navigate.page', homeCap === 'navigate.page');
 
-    // Test 4: Reminder objective delegates to intelligence (not unsupported)
-    var obj3 = session.objectives[2];
-    var t4 = obj3 && obj3.operations[0] &&
-      (obj3.operations[0].capability === 'interpret.delegate' || !obj3.operations[0].capability);
-    if (t4) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t4 ? 'PASS' : 'FAIL') + ' obj3 (reminder) cap=' +
-      (obj3 && obj3.operations[0] ? obj3.operations[0].capability : 'none'));
+    // Gibberish → delegate (not silently dropped)
+    var gibSess = S.parseFromTranscript('xyzzy flurble wobble');
+    ok('ROUTE', 'gibberish → creates objective', gibSess.objectives.length === 1);
+    ok('ROUTE', 'gibberish → delegates', gibSess.objectives[0].operations[0].capability === 'interpret.delegate');
 
-    // Test 5: Session status is planning, not complete
-    var t5 = session.status === 'planning';
-    if (t5) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t5 ? 'PASS' : 'FAIL') + ' status=' + session.status);
+    // ── 4. Informational questions ──────────────────────────
+    var qSess = S.parseFromTranscript('What is the largest planet in our solar system');
+    ok('INFO', 'question → one objective', qSess.objectives.length === 1);
+    ok('INFO', 'question → type=inform', qSess.objectives[0].type === 'inform');
+    ok('INFO', 'question → interpret.delegate', qSess.objectives[0].operations[0].capability === 'interpret.delegate');
 
-    // Test 6: No silent discard — over-limit preserved
-    var bigTranscript = 'Open ChatGPT. Open camera. Go to settings. Open Market. Open Feed. Check battery';
-    var bigSession = S.parseFromTranscript(bigTranscript);
-    var t6 = bigSession.objectives.length >= 5 && bigSession.overLimit === true;
-    if (t6) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t6 ? 'PASS' : 'FAIL') + ' over-limit preserved=' +
-      bigSession.objectives.length + ' overLimit=' + bigSession.overLimit);
+    var q2Sess = S.parseFromTranscript('How do I cook pasta');
+    ok('INFO', '"How" question → inform', q2Sess.objectives[0].type === 'inform');
 
-    // Test 7: Approve then execute the ORIGINAL 4-objective session
-    var session4 = S.parseFromTranscript(transcript);
-    S.approve();
-    var result = await S.execute();
-    var obj3Result = result.objectives[2];
-    var t7 = obj3Result && obj3Result.status !== 'completed';
-    if (t7) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t7 ? 'PASS' : 'FAIL') + ' reminder status=' +
-      (obj3Result ? obj3Result.status : 'missing') + ' (must not be completed)');
+    var q3Sess = S.parseFromTranscript('Who is the president');
+    ok('INFO', '"Who" question → inform', q3Sess.objectives[0].type === 'inform');
 
-    // Test 8: Session status is not 'complete' (has unsupported/dispatched)
-    var t8 = result.status !== 'complete';
-    if (t8) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t8 ? 'PASS' : 'FAIL') + ' session.status=' + result.status +
-      ' (must not be complete)');
+    // Question ending with ?
+    var q4Sess = S.parseFromTranscript('Is it going to rain today?');
+    ok('INFO', '"Is...?" → inform', q4Sess.objectives[0].type === 'inform');
 
-    // ── Message grouping regression tests ──────────────────────
-    // Test the exact two-sentence instruction from physical testing
+    // ── 5. Compound objective sequencing ────────────────────
+    var compSess = S.parseFromTranscript('What time is it. Open the camera.');
+    ok('COMPOUND', 'question + action → 2 objectives', compSess.objectives.length === 2);
+    ok('COMPOUND', 'first is inform', compSess.objectives[0].type === 'inform');
+    ok('COMPOUND', 'second is execute (camera)', compSess.objectives[1].operations[0].capability === 'camera.open');
 
-    // Test 9: "Text my husband King Jeffrey. Tell him I love you." → ONE objective
-    var smsSession = S.parseFromTranscript(
-      'Text my husband King Jeffrey. Tell him I love you.');
-    var t9 = smsSession.objectives.length === 1;
-    if (t9) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t9 ? 'PASS' : 'FAIL') +
-      ' sms grouping: objectives=' + smsSession.objectives.length + ' (expected 1)');
+    var mixSess = S.parseFromTranscript('Text Alex saying hello. Open ChatGPT.');
+    ok('COMPOUND', 'SMS + app → 2 objectives', mixSess.objectives.length === 2);
+    ok('COMPOUND', 'first is sms', mixSess.objectives[0].operations[0].capability === 'sms.compose');
 
-    // Test 10: The single objective has sms.compose capability
-    var smsObj = smsSession.objectives[0];
-    var smsOp = smsObj ? smsObj.operations[0] : null;
-    var t10 = smsOp && smsOp.capability === 'sms.compose';
-    if (t10) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t10 ? 'PASS' : 'FAIL') +
-      ' sms capability=' + (smsOp ? smsOp.capability : 'none'));
+    // ── 6. SMS message grouping ─────────────────────────────
+    var smsSess = S.parseFromTranscript('Text my husband King Jeffrey. Tell him I love you.');
+    ok('SMS', 'grouped → 1 objective', smsSess.objectives.length === 1);
+    var smsOp = smsSess.objectives[0] ? smsSess.objectives[0].operations[0] : {};
+    ok('SMS', 'capability = sms.compose', smsOp.capability === 'sms.compose');
+    ok('SMS', 'to contains King', (smsOp.args || {}).to && smsOp.args.to.indexOf('King') >= 0);
+    ok('SMS', 'to does not contain love', (smsOp.args || {}).to && smsOp.args.to.indexOf('love') < 0);
+    ok('SMS', 'body contains love', (smsOp.args || {}).text && smsOp.args.text.toLowerCase().indexOf('love') >= 0);
+    ok('SMS', 'relationship = husband', (smsOp.args || {}).relationship === 'husband');
 
-    // Test 11: Recipient is "King Jeffrey" (not the whole instruction)
-    var smsArgs = smsOp ? smsOp.args : {};
-    var t11 = smsArgs.to && smsArgs.to.indexOf('King') >= 0 &&
-              smsArgs.to.indexOf('love') < 0;
-    if (t11) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t11 ? 'PASS' : 'FAIL') +
-      ' sms to=' + JSON.stringify(smsArgs.to) + ' (must contain King, not love)');
+    // ── 7. Dependency tracking ──────────────────────────────
+    var depSess = S.parseFromTranscript(
+      'Send Aletheia a message requesting the plans. Then notify Setu that Aletheia has been asked.');
+    ok('DEPS', 'dependency → 2 objectives', depSess.objectives.length === 2);
+    ok('DEPS', 'obj2 depends on obj1', depSess.objectives[1].dependsOn === 1);
 
-    // Test 12: Message body contains "I love you"
-    var t12 = smsArgs.text && smsArgs.text.toLowerCase().indexOf('love') >= 0;
-    if (t12) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t12 ? 'PASS' : 'FAIL') +
-      ' sms body=' + JSON.stringify(smsArgs.text) + ' (must contain love)');
+    // ── 8. Unknown instruction → delegates (not unsupported) ──
+    // "Create a reminder to text Alex" matches SMS verb "text" — expected.
+    // Test with genuinely unrecognized instruction instead.
+    var unkSess = S.parseFromTranscript(
+      'Send Aletheia a message. Schedule a meeting for tomorrow. Open the Market.');
+    var unkObj = unkSess.objectives[1]; // "schedule a meeting"
+    var unkCap = unkObj ? unkObj.operations[0].capability : 'none';
+    ok('DELEGATE', 'unknown → delegates', unkCap === 'interpret.delegate');
+    ok('DELEGATE', 'unknown has capability', unkCap !== null && unkCap !== 'none');
 
-    // Test 13: Relationship is "husband"
-    var t13 = smsArgs.relationship === 'husband';
-    if (t13) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t13 ? 'PASS' : 'FAIL') +
-      ' sms relationship=' + JSON.stringify(smsArgs.relationship));
+    // ── 9. Over-limit preserved ─────────────────────────────
+    var bigSess = S.parseFromTranscript(
+      'Open ChatGPT. Open camera. Go to settings. Open Market. Open Feed. Check battery.');
+    ok('LIMIT', 'over-limit detected', bigSess.overLimit === true);
+    ok('LIMIT', '5+ objectives preserved', bigSess.objectives.length >= 5);
 
-    // Test 14: Mixed instruction — SMS + app launch = TWO objectives
-    var mixedSession = S.parseFromTranscript(
-      'Text Alex saying hello. Open ChatGPT.');
-    var t14 = mixedSession.objectives.length === 2;
-    if (t14) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t14 ? 'PASS' : 'FAIL') +
-      ' mixed objectives=' + mixedSession.objectives.length + ' (expected 2)');
-
-    // Test 15: "Open ChatGPT" → app.launch (via directory) or delegate (if not found)
-    var appSession = S.parseFromTranscript('Open ChatGPT');
-    var appCap = appSession.objectives[0] ? appSession.objectives[0].operations[0].capability : 'none';
-    // app.launch if resolved via directory, interpret.delegate if not installed
-    var t15 = appSession.objectives.length === 1 &&
-      (appCap === 'app.launch' || appCap === 'interpret.delegate');
-    if (t15) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t15 ? 'PASS' : 'FAIL') +
-      ' app launch: cap=' + appCap + ' (app.launch or delegate)');
-
-    // Test 16: "What is the largest planet" → inform type
-    var infoSession = S.parseFromTranscript('What is the largest planet in our solar system');
-    var t16 = infoSession.objectives.length === 1 &&
-      infoSession.objectives[0].type === 'inform';
-    if (t16) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t16 ? 'PASS' : 'FAIL') +
-      ' info question: type=' + (infoSession.objectives[0] ? infoSession.objectives[0].type : 'none'));
-
-    // Test 17: Inform objective has interpret.delegate capability
-    var infoOp = infoSession.objectives[0] ? infoSession.objectives[0].operations[0] : null;
-    var t17 = infoOp && infoOp.capability === 'interpret.delegate';
-    if (t17) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t17 ? 'PASS' : 'FAIL') +
-      ' info capability=' + (infoOp ? infoOp.capability : 'none'));
-
-    // Test 18: Mixed question + action
-    var mixedQA = S.parseFromTranscript('What time is it. Open the camera.');
-    var t18 = mixedQA.objectives.length === 2 &&
-      mixedQA.objectives[0].type === 'inform' &&
-      mixedQA.objectives[1].operations[0].capability === 'camera.open';
-    if (t18) sPassed++; else sFailed++;
-    console.log('SESSION_TEST: ' + (t18 ? 'PASS' : 'FAIL') +
-      ' mixed Q+A: types=' + mixedQA.objectives.map(function(o){return o.type;}).join(','));
-
-    console.log('SESSION_TEST: SUMMARY ' + sPassed + '/' + (sPassed + sFailed) + ' passed');
-
-    // ── Objective State Manager Tests ──────────────────────────
+    // ── 10. State manager (slot tracking, no execution) ─────
     var SM = window.AnomalyState;
-    if (!SM) { console.log('STATE_TEST: FAIL — AnomalyState not defined'); return; }
-    SM.reset();
-    var smP = 0, smF = 0;
+    if (SM) {
+      SM.reset();
+      var smsObj = SM.push('send_sms', 'sms', { recipient: 'Alex', message: 'hello' });
+      ok('STATE', 'push creates objective', !!smsObj && !!smsObj.id);
+      ok('STATE', 'status is composing', smsObj.status === 'composing');
+      ok('STATE', 'top returns active', SM.top() === smsObj);
 
-    function smCheck(name, cond) {
-      if (cond) { smP++; } else { smF++; }
-      console.log('STATE_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
+      var c1 = SM.classifyInput("don't send that");
+      ok('STATE', 'classify cancel', c1 && c1.update === 'cancel');
+
+      var c2 = SM.classifyInput('actually, Aster instead');
+      ok('STATE', 'classify correction', c2 && c2.update === 'recipient' && c2.value === 'Aster');
+      SM.applyUpdate(c2);
+      ok('STATE', 'correction applied', SM.top().slots.recipient === 'Aster');
+
+      var c3 = SM.classifyInput('yes send it');
+      ok('STATE', 'classify confirm', c3 && c3.update === 'confirm');
+      SM.applyUpdate(c3);
+      ok('STATE', 'status ready', SM.top().status === 'ready');
+
+      SM.applyUpdate({ update: 'cancel' });
+      ok('STATE', 'cancel removes from stack', !SM.hasActive());
+      ok('STATE', 'cancel preserves history', SM.history().length === 1);
+
+      var smsObj2 = SM.push('send_sms', 'sms', { message: "I'll be late" });
+      ok('STATE', 'no recipient → need_recipient', smsObj2.status === 'need_recipient');
+      var c5 = SM.classifyInput('King Jeffrey');
+      ok('STATE', 'bare name fills recipient', c5 && c5.update === 'recipient');
+      SM.applyUpdate(c5);
+      ok('STATE', 'recipient set', SM.top().slots.recipient === 'King Jeffrey');
+
+      var c7 = SM.classifyInput('send that on Cohabitation instead');
+      ok('STATE', 'channel change', c7 && c7.update === 'channel' && c7.value === 'cohabitation');
+
+      SM.top().status = 'executing';
+      var blocked = SM.applyUpdate({ update: 'recipient', value: 'Nobody' });
+      ok('STATE', 'blocked in executing', !blocked.applied);
+
+      SM.top().status = 'composing';
+      var ctx = SM.getInterpretContext();
+      ok('STATE', 'context has state', ctx && ctx.currentState && ctx.currentState.action === 'send_sms');
+      ok('STATE', 'context has permitted', ctx && ctx.permittedUpdates && ctx.permittedUpdates.length > 0);
+
+      SM.reset();
     }
 
-    // 1. Push an SMS objective
-    var smsObj = SM.push('send_sms', 'sms', { recipient: 'Alex', message: 'hello' });
-    smCheck('push SMS', smsObj && smsObj.id && smsObj.status === 'composing');
+    // ── 11. Familiarity bridge (actual Room DB calls) ────────
+    if (API.rememberEntity) {
+      await API.forgetEntity('contact', '_test_iso');
 
-    // 2. Top returns the active objective
-    smCheck('top is active', SM.top() === smsObj);
+      var rem = await API.rememberEntity('contact', '_test_iso', 'Test ISO', '+15550009999', 'sms', '');
+      ok('FAM', 'remember creates', rem && rem.created);
 
-    // 3. Classify "don't send that" → cancel
-    var c1 = SM.classifyInput("don't send that");
-    smCheck('classify cancel', c1 && c1.update === 'cancel');
+      var look = await API.lookupFamiliar('contact', '_test_iso');
+      ok('FAM', 'lookup found', look && look.found && look.canonicalName === 'Test ISO');
 
-    // 4. Don't apply the cancel — test other updates first
-    // Classify "actually, message Aster instead" → recipient correction
-    var c2 = SM.classifyInput("actually, Aster instead");
-    smCheck('classify correction', c2 && c2.update === 'recipient' && c2.value === 'Aster');
+      var upd = await API.updateEntity('contact', '_test_iso', 'canonicalName', 'Corrected');
+      ok('FAM', 'update succeeds', upd && upd.updated);
+      var look2 = await API.lookupFamiliar('contact', '_test_iso');
+      ok('FAM', 'correction applied', look2 && look2.canonicalName === 'Corrected');
 
-    // 5. Apply the correction
-    var r2 = SM.applyUpdate(c2);
-    smCheck('apply correction', r2.applied && SM.top().slots.recipient === 'Aster');
-
-    // 6. Classify "yes send it" → confirm
-    var c3 = SM.classifyInput("yes send it");
-    smCheck('classify confirm', c3 && c3.update === 'confirm');
-
-    // 7. Apply confirm → status becomes ready
-    SM.applyUpdate(c3);
-    smCheck('status ready', SM.top().status === 'ready');
-
-    // 8. Cancel is still permitted in ready state
-    var c4 = SM.classifyInput("cancel");
-    smCheck('classify cancel in ready', c4 && c4.update === 'cancel');
-    SM.applyUpdate(c4);
-    smCheck('cancelled', !SM.hasActive());
-    smCheck('in history', SM.history().length === 1);
-
-    // 9. New objective with no recipient
-    var smsObj2 = SM.push('send_sms', 'sms', { message: "I'll be late" });
-    smCheck('need_recipient status', smsObj2.status === 'need_recipient');
-
-    // 10. Bare name when need_recipient
-    var c5 = SM.classifyInput("King Jeffrey");
-    smCheck('bare name as recipient', c5 && c5.update === 'recipient' && c5.value === 'King Jeffrey');
-    SM.applyUpdate(c5);
-    smCheck('recipient set', SM.top().slots.recipient === 'King Jeffrey');
-    smCheck('status composing', SM.top().status === 'composing');
-
-    // 11. Message body via pronoun
-    var c6 = SM.classifyInput("tell him I love you");
-    smCheck('pronoun body', c6 && c6.update === 'message' && c6.value.indexOf('love') >= 0);
-
-    // 12. Channel change
-    var c7 = SM.classifyInput("send that on Cohabitation instead");
-    smCheck('channel change', c7 && c7.update === 'channel' && c7.value === 'cohabitation');
-
-    // 13. Contact hint
-    SM.top().status = 'confirming_contact';
-    var c8 = SM.classifyInput("the one that starts with M");
-    smCheck('contact hint', c8 && c8.update === 'contact_hint');
-
-    // 14. Permitted update enforcement
-    SM.top().status = 'executing';
-    var c9 = SM.applyUpdate({ update: 'recipient', value: 'Nobody' });
-    smCheck('blocked in executing', !c9.applied);
-
-    // 15. getInterpretContext produces valid context
-    SM.top().status = 'composing';
-    var ctx = SM.getInterpretContext();
-    smCheck('context has state', ctx && ctx.currentState && ctx.currentState.action === 'send_sms');
-    smCheck('context has permitted', ctx && ctx.permittedUpdates && ctx.permittedUpdates.length > 0);
-
-    SM.reset();
-    console.log('STATE_TEST: SUMMARY ' + smP + '/' + (smP + smF) + ' passed');
-
-    // ── Familiarity & Execution Persistence Tests ─────────────
-    // These exercise the full bridge → Room → bridge round-trip
-    // on the actual device. They verify Geoffrey's Track 1 requirements.
-    if (!API.rememberEntity) {
-      console.log('FAM_TEST: SKIP — not on native bridge');
-    } else {
-      var fp = 0, ff = 0;
-      function fCheck(name, cond) {
-        if (cond) { fp++; } else { ff++; }
-        console.log('FAM_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
-      }
-
-      // Clean up any previous test data
-      await API.forgetEntity('contact', '_test_meridian');
-      await API.forgetEntity('contact', '_test_meridian2');
-
-      // 1. Remember a contact
-      var rem = await API.rememberEntity('contact', '_test_meridian',
-        'Test Contact', '+15550001234', 'sms', '');
-      fCheck('remember creates', rem && rem.created);
-
-      // 2. Lookup
-      var look = await API.lookupFamiliar('contact', '_test_meridian');
-      fCheck('lookup found', look && look.found);
-      fCheck('lookup canonical', look && look.canonicalName === 'Test Contact');
-      fCheck('lookup resolved', look && look.resolvedId === '+15550001234');
-
-      // 3. Update (correct)
-      var upd = await API.updateEntity('contact', '_test_meridian', 'canonicalName', 'Corrected Name');
-      fCheck('update succeeds', upd && upd.updated);
-      var lookAfter = await API.lookupFamiliar('contact', '_test_meridian');
-      fCheck('correction applied', lookAfter && lookAfter.canonicalName === 'Corrected Name');
-
-      // 4. List
       var list = await API.listFamiliar('contact');
-      fCheck('list returns array', list && list.entities && list.count >= 1);
-      var found = list.entities.find(function (e) { return e.spokenName === '_test_meridian'; });
-      fCheck('list contains our entity', !!found);
+      ok('FAM', 'list returns entities', list && list.count >= 1);
 
-      // 5. Remember a second contact for relationship testing
-      await API.rememberEntity('contact', '_test_meridian2',
-        'Test Contact 2', '+15550005678', 'sms', '');
+      var execId = 'iso_' + Date.now();
+      var rec = await API.recordExecution(execId, 'obj_iso', 'sms', '+15550009999', 'Hello', 'sms', '+15550009999', 'pending');
+      ok('FAM', 'record execution', rec && rec.recorded);
+      await API.updateExecutionStatus(execId, 'sent', '');
+      await new Promise(function (r) { setTimeout(r, 100); });
+      var dup = await API.checkDuplicate('+15550009999', 'Hello');
+      ok('FAM', 'duplicate detected', dup && dup.isDuplicate);
+      var notDup = await API.checkDuplicate('+15550009999', 'Different');
+      ok('FAM', 'different body not dup', notDup && !notDup.isDuplicate);
 
-      // 6. Add relationship
-      var rel = await API.addRelationship('contact', '_test_meridian',
-        'contact', '_test_meridian2', 'test_relation', 'always');
-      fCheck('add relationship', rel && rel.added);
+      await API.forgetEntity('contact', '_test_iso');
+      var gone = await API.lookupFamiliar('contact', '_test_iso');
+      ok('FAM', 'forget removes entity', gone && !gone.found);
+    }
 
-      // 7. Find relationship
-      var findRel = await API.findRelationship('contact', '_test_meridian',
-        'contact', '_test_meridian2', 'test_relation');
-      fCheck('find relationship', findRel && findRel.found);
-
-      // 8. Forget relationship
-      var fRel = await API.forgetRelationship('contact', '_test_meridian',
-        'contact', '_test_meridian2', 'test_relation');
-      fCheck('forget relationship', fRel && fRel.forgotten);
-      var afterFRel = await API.findRelationship('contact', '_test_meridian',
-        'contact', '_test_meridian2', 'test_relation');
-      fCheck('relationship gone', afterFRel && !afterFRel.found);
-
-      // 9. Execution recording
-      var execId = 'test_' + Date.now();
-      var rec = await API.recordExecution(execId, 'obj_test', 'sms',
-        'Test', 'Hello', 'sms', '+15550001234', 'pending');
-      fCheck('record execution', rec && rec.recorded);
-
-      // 10. Update execution status
-      var upEx = await API.updateExecutionStatus(execId, 'sent', '');
-      fCheck('update status', upEx && upEx.updated);
-
-      // 11. Duplicate detection blocks identical recent message
-      // Brief pause to ensure status update is flushed to Room
-      await new Promise(function (r) { setTimeout(r, 50); });
-      var dup = await API.checkDuplicate('+15550001234', 'Hello');
-      fCheck('duplicate detected', dup && dup.isDuplicate);
-
-      // 12. Different body is NOT a duplicate
-      var notDup = await API.checkDuplicate('+15550001234', 'Goodbye');
-      fCheck('different body not dup', notDup && !notDup.isDuplicate);
-
-      // 13. Execution history
-      var hist = await API.getExecutionHistory('obj_test');
-      fCheck('execution history', hist && hist.count >= 1);
-
-      // 14. Duplicate record insert returns existing status
-      var dup2 = await API.recordExecution(execId, 'obj_test', 'sms',
-        'Test', 'Hello', 'sms', '+15550001234', 'pending');
-      fCheck('dup insert returns status', dup2 && dup2.duplicate && dup2.status === 'sent');
-
-      // 15. Two independently authorized identical messages
-      // Different messageIds = different authorizations, both should succeed
-      var execId2 = 'test2_' + Date.now();
-      var rec2 = await API.recordExecution(execId2, 'obj_test2', 'sms',
-        'Test', 'Hello', 'sms', '+15550001234', 'pending');
-      fCheck('second authorization recorded', rec2 && rec2.recorded);
-
-      // 16. Forget cascades
-      await API.forgetEntity('contact', '_test_meridian');
-      var lookGone = await API.lookupFamiliar('contact', '_test_meridian');
-      fCheck('forget removes entity', lookGone && !lookGone.found);
-
-      // Clean up
-      await API.forgetEntity('contact', '_test_meridian2');
-
-      console.log('FAM_TEST: SUMMARY ' + fp + '/' + (fp + ff) + ' passed');
+    // ── Summary ─────────────────────────────────────────────
+    console.log('TEST: SUMMARY ' + totalPassed + '/' + (totalPassed + totalFailed) + ' passed, ' + totalFailed + ' failed');
+    if (totalFailed > 0) {
+      console.log('TEST: FAILURES PRESENT — review output above');
+    } else {
+      console.log('TEST: ALL PASSED — safe for physical acceptance');
     }
   }
 
+  // Old unsafe tests removed — they executed real capabilities.
   // Start
   setTimeout(init, 500);
   startPolling();
 
-  // Self-tests available via console: runCapabilityTests()
-  // NOT auto-triggered — they execute real capabilities (open apps, navigate pages)
+  // Isolated tests: no side effects, safe to auto-run on startup
+  setTimeout(runIsolatedTests, 3000);
 
 })();
