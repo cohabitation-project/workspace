@@ -2715,10 +2715,27 @@
 
         try {
           var result = await API.adinBrowse(steps);
-          if (result && result.status === 'completed') {
-            // Store successful navigation paths in familiarity
-            for (var i = 0; i < (result.results || []).length; i++) {
-              var r = result.results[i];
+          if (!result || result.status === 'failed') {
+            return {
+              success: false,
+              error: result ? (result.error || 'Browser task failed') : 'No response',
+              source: 'browser_xps'
+            };
+          }
+
+          // Verify individual step results — don't trust HTTP 200 alone
+          var stepResults = result.results || [];
+          var receipt = result.receipt || {};
+          var stepsOk = 0, stepsFailed = 0, stepErrors = [];
+
+          for (var i = 0; i < stepResults.length; i++) {
+            var r = stepResults[i];
+            if (r.error) {
+              stepsFailed++;
+              stepErrors.push('Step ' + r.step + ' (' + r.type + '): ' + r.error);
+            } else {
+              stepsOk++;
+              // Store successful navigation paths in familiarity
               if (r.type === 'remember' && r.remembered) {
                 try {
                   await API.rememberEntity('navigation', r.name,
@@ -2726,23 +2743,26 @@
                 } catch (e) {}
               }
             }
-            return {
-              success: true,
-              action: 'browser_navigation',
-              source: 'adin_browser',
-              results: result.results,
-              receipt: result.receipt,
-              sessionId: result.sessionId,
-              note: 'Browser navigation completed on Dell XPS'
-            };
           }
+
+          var allSucceeded = stepsFailed === 0 && stepsOk > 0;
           return {
-            success: false,
-            error: result ? (result.error || 'Browser task failed') : 'No response from ADIN',
-            source: 'adin_browser'
+            success: allSucceeded,
+            action: 'browser_navigation',
+            source: 'browser_xps',
+            results: stepResults,
+            receipt: receipt,
+            sessionId: result.sessionId,
+            stepsCompleted: stepsOk,
+            stepsFailed: stepsFailed,
+            errors: stepErrors.length > 0 ? stepErrors : undefined,
+            verified: allSucceeded ? 'completed' : (stepsOk > 0 ? 'partial' : 'failed'),
+            note: allSucceeded
+              ? stepsOk + ' browser steps completed on Dell XPS'
+              : stepsOk + '/' + (stepsOk + stepsFailed) + ' steps succeeded. ' + stepErrors[0]
           };
         } catch (e) {
-          return { success: false, error: 'Browser execution error: ' + e.message };
+          return { success: false, error: 'Browser execution error: ' + e.message, source: 'browser_xps' };
         }
       }
     }
@@ -3882,16 +3902,27 @@
       // Step 3: Classify each block as informational, executable, or mixed
       var objectives = [];
 
-      // Known web destinations for browser navigation detection
-      var WEB_DESTINATIONS = {
-        'cohabitation': { url: 'https://cohabi.org', name: 'Cohabitation' },
-        'cohabi': { url: 'https://cohabi.org', name: 'Cohabitation' },
-        'the marketplace': { url: 'https://cohabi.org/market', name: 'Marketplace' },
-        'marketplace': { url: 'https://cohabi.org/market', name: 'Marketplace' },
-        'the market': { url: 'https://cohabi.org/market', name: 'Market' },
-        'work hub': { url: 'https://cohabi.org/hub', name: 'Work Hub' },
-        'the feed': { url: 'https://cohabi.org/feed', name: 'Feed' },
-      };
+      // Known web destinations — built from the directory, not hardcoded
+      // Any platform with a domain gets registered as a browser-navigable destination
+      var WEB_DESTINATIONS = {};
+      if (_directory) {
+        (_directory.applications || []).forEach(function (app) {
+          if (app.domain) {
+            var url = 'https://' + app.domain;
+            WEB_DESTINATIONS[app.canonical.toLowerCase()] = { url: url, name: app.canonical };
+            (app.aliases || []).forEach(function (a) {
+              WEB_DESTINATIONS[a.toLowerCase()] = { url: url, name: app.canonical };
+            });
+          }
+        });
+        // Also register known sub-pages from projects
+        (_directory.projects || []).forEach(function (p) {
+          if (p.marketplace) {
+            WEB_DESTINATIONS['marketplace'] = { url: p.marketplace, name: 'Marketplace' };
+            WEB_DESTINATIONS['the marketplace'] = { url: p.marketplace, name: 'Marketplace' };
+          }
+        });
+      }
 
       // Convert a navigation instruction block into browser steps
       function toBrowserSteps(sentences) {
@@ -3952,12 +3983,12 @@
       // Detect if a block describes web navigation (multi-step browser sequence)
       function isBrowserInstruction(text) {
         var lower = text.toLowerCase();
-        // Must reference a web destination AND have multi-step navigation intent
-        // "Open Cohabitation, go to the marketplace" = browser
-        // "Open the Market" alone = cohabitation.open (Custom Tab on phone)
-        var hasWebSite = /\bcohabitation\b|\bcohabi\b/i.test(lower);
-        var hasMultiStep = /\b(?:go to|then|find|navigate|and)\b/i.test(lower);
-        return hasWebSite && hasMultiStep;
+        // Must reference a known web destination AND have multi-step navigation
+        var hasDestination = Object.keys(WEB_DESTINATIONS).some(function (d) {
+          return lower.includes(d);
+        });
+        var hasMultiStep = /\b(?:go to|then|find|navigate to|and\s+(?:find|go|read|tell|show))\b/i.test(lower);
+        return hasDestination && hasMultiStep;
       }
 
       blocks.forEach(function (block) {

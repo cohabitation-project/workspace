@@ -1352,8 +1352,14 @@ public class AnomalyBridge {
 
     /**
      * Submit a browser navigation task to the Dell XPS browser controller.
-     * Direct HTTP call over LAN — faster than routing through ADIN orchestrator.
-     * Token-authenticated for non-localhost access.
+     *
+     * PROTOTYPE: Direct HTTP call over LAN. This is a temporary adapter
+     * that bypasses ADIN routing. The permanent path will route browser
+     * tasks through the ADIN orchestrator for capability-based scheduling
+     * and provenance tracking. See /adin/client/browse/sync endpoint.
+     *
+     * Security: Token-authenticated. Cleartext HTTP over local WiFi.
+     * TODO: TLS when browser controller gets certificate support.
      */
     private static final String BROWSER_CONTROLLER_URL = "http://192.168.1.167:8095";
 
