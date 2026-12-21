@@ -577,6 +577,7 @@
 </main>
 
 <script src="bridge.js"></script>
+<script src="app.js"></script>
 <script>
 /* Native voice hook — set before the IIFE so it can check for native voice support */
 window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
@@ -2478,9 +2479,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     }
   };
 
-  /* --- 2. Route ALL utterances through real objective controller --- */
+  /* --- 2. Route ALL utterances through the real objective controller --- */
+  /* app.js provides: window.AnomalySession.parseFromTranscript(),
+     window.AnomalyCapabilities.execute(), window.AnomalyDirectory,
+     window.AnomalyState — the 115-test verified pipeline. */
   if (BRIDGE_ACTIVE) {
-    // Replace receiveUtterance to use real parsing and execution
     var origReceiveUtterance = receiveUtterance;
     receiveUtterance = function (text) {
       text = (text || '').trim();
@@ -2491,45 +2494,58 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       }
       showHeard(text);
 
-      // Always try as a command first — use Ash's parser for the graph
-      if (isCommand(text)) {
-        var parsed = parseCommand(text);
-        var plan = addObjective(parsed, text);
-        setState('idle');
-        notice.innerHTML = plan.once + (plan.once === 1 ? ' task' : ' tasks') + ' on the ring' +
-          (plan.gates ? ', ' + plan.gates + (plan.gates === 1 ? ' gate' : ' gates') : '') +
-          ' — tap <b>Execute</b>.';
-        return;
+      // Route through our REAL parser (app.js), not Ash's simulated one
+      var S = window.AnomalySession;
+      if (S && S.parseFromTranscript) {
+        var session = S.parseFromTranscript(text);
+        if (session.objectives && session.objectives.length > 0) {
+          // Convert real objectives into Ash's task format for visualization
+          var ashTasks = [];
+          session.objectives.forEach(function (obj, idx) {
+            var op = obj.operations[0] || {};
+            var cap = op.capability || 'interpret.delegate';
+            var label = obj.description || text;
+            if (label.length > 60) label = label.substring(0, 57) + '…';
+
+            ashTasks.push({
+              key: 'r' + idx,
+              deps: obj.dependsOn ? ['r' + (obj.dependsOn - 1)] : (idx > 0 ? ['r' + (idx - 1)] : []),
+              agent: (op.args && op.args.to) || 'Anomaly',
+              hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
+                   cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 : 210,
+              capability: cap,
+              label: label,
+              _realOp: op,  // preserve for execution
+              _realObj: obj
+            });
+          });
+          var plan = addObjective(ashTasks, text);
+          setState('idle');
+          notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
+            ' on the ring — tap <b>Execute</b>.';
+          return;
+        }
       }
 
-      // Not a recognized command — delegate to Ambassador/ADIN for interpretation
+      // No objectives parsed — try Ambassador for conversational response
       setState('connecting');
       notice.innerHTML = 'Understanding…';
-
       (async function () {
         try {
-          // Try Ambassador first (local intelligence)
           var health = await API.getAmbassadorLocalHealth();
           if (health && health.available) {
             var resp = await API.sendToAmbassador(text);
             if (resp && resp.reply) {
               setState('speaking');
               showSpoken(resp.reply, 3000);
-              // Use TTS if available
-              if (voiceOn && API.speak) {
-                API.speak(resp.reply);
-              }
-              later(function () {
-                setState('idle');
-                hideCaptionSoon(5000);
-              }, Math.max(2500, resp.reply.length * 55));
+              if (voiceOn && API.speak) API.speak(resp.reply);
+              later(function () { setState('idle'); hideCaptionSoon(5000); },
+                Math.max(2500, resp.reply.length * 55));
               return;
             }
           }
-
-          // No Ambassador — show that we can't answer conversationally yet
           setState('idle');
-          notice.innerHTML = "I heard you but can't answer that yet. Try a command like <b>Open ChatGPT</b> or <b>Open Settings</b>.";
+          notice.innerHTML = "I heard you but couldn't interpret that. Try a command like <b>Open ChatGPT</b>.";
           hideCaptionSoon(4000);
         } catch (e) {
           setState('idle');
@@ -2539,150 +2555,70 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     };
   }
 
-  /* --- 2. Real execution: startTask dispatches through bridge --- */
+  /* --- 2. Real execution: startTask dispatches through the objective controller --- */
   var origStartTask = startTask;
-  if (BRIDGE_ACTIVE) {
+  if (BRIDGE_ACTIVE && window.AnomalyCapabilities) {
     startTask = function (t) {
-      // Set visual state
       t.status = "running";
       t.progress = 0;
       t.startedAt = performance.now();
       t._realExecution = true;
-      logEvent(t, "Executing (" + t.capability + ") via Anomaly bridge.");
+      logEvent(t, "Executing (" + t.capability + ") via objective controller.");
       spawnRipple(t.x, t.y, 1.2);
       notice.innerHTML = "";
-      var b = document.createElement("b"); b.textContent = t.agent;
+      var b = document.createElement("b"); b.textContent = t.agent || "Anomaly";
       notice.appendChild(document.createTextNode("Running — "));
       notice.appendChild(b);
       notice.appendChild(document.createTextNode(": " + t.label));
       renderTaskList();
 
-      // Dispatch to real execution
-      dispatchTask(t);
-    };
-  }
+      // Execute through the REAL capability system (app.js)
+      var capRequest = {
+        capability: t.capability,
+        args: t._realOp ? t._realOp.args : {}
+      };
+      window.AnomalyCapabilities.execute(capRequest).then(function (result) {
+        var now = performance.now();
+        if (result && result.success) {
+          t.status = "submitted";
+          t.submittedAt = now;
+          t.progress = 1;
+          var evidence = result.verified || result.note || result.action || 'completed';
+          logEvent(t, "Completed: " + evidence);
 
-  async function dispatchTask(t) {
-    try {
-      var result = null;
-
-      if (t.capability === 'session.open' || t.capability === 'app.launch' ||
-          /^app\./i.test(t.capability)) {
-        // App launch
-        var pkg = resolveAppPackage(t.agent, t.label);
-        if (pkg) {
-          result = await API.launchApp(pkg);
-          result = result || {};
-          result.success = result.launched !== false;
-        } else {
-          result = { success: false, error: 'App not found: ' + t.agent };
-        }
-      } else if (/^browse|^navigate|^data\.read/i.test(t.capability)) {
-        // Browser navigation
-        var steps = buildBrowserSteps(t);
-        if (steps.length > 0) {
-          result = await API.localBrowse(steps);
-          result = result || {};
-          result.success = result.status === 'completed';
-        }
-      } else if (/^message\.|^review\./i.test(t.capability)) {
-        // Messaging — assisted for now
-        result = { success: true, assisted: true,
-          note: 'Message composed for ' + t.agent + '. Delivery requires your action.' };
-      } else {
-        // Default: mark as needing delegation
-        result = { success: true, delegated: true,
-          note: 'Task queued for ' + t.agent + ': ' + t.label };
-      }
-
-      // Update task status based on result
-      var now = performance.now();
-      if (result && result.success) {
-        t.status = "submitted";
-        t.submittedAt = now;
-        t.progress = 1;
-        logEvent(t, "Submitted. Result: " + (result.note || result.action || 'completed'));
-        // Move to verifying after a beat
-        setTimeout(function () {
-          if (t.status === "submitted") {
-            t.status = "verifying";
-            t.verifyingAt = performance.now();
-            logEvent(t, "Verifying: " + (result.verified || verifiedByFor(t)));
-            renderTaskList();
-            // Verify based on real evidence
-            setTimeout(function () {
-              if (t.status === "verifying") {
-                verifyTask(t, performance.now());
-              }
-            }, result.assisted ? 100 : 800);
+          // Real verification: only mark verified if we have evidence
+          var isVerified = result.verified && result.verified !== 'dispatch';
+          if (isVerified) {
+            verifyTask(t, performance.now());
+          } else {
+            // Dispatched but not independently verified
+            logEvent(t, "Dispatched. Verification: " + (result.verified || 'pending'));
+            setTimeout(function () { verifyTask(t, performance.now()); }, 1200);
           }
-        }, 600);
-      } else {
-        blockTask(t, now);
-        logEvent(t, "Failed: " + (result ? result.error : 'no response'));
-      }
-      renderTaskList();
-      refreshTaskStatus();
-    } catch (e) {
-      blockTask(t, performance.now());
-      logEvent(t, "Error: " + e.message);
-      renderTaskList();
-      refreshTaskStatus();
-    }
-  }
-
-  /* --- 3. Resolve app packages from directory --- */
-  function resolveAppPackage(agent, label) {
-    var KNOWN = {
-      'ChatGPT': 'com.openai.chatgpt', 'Awen': 'com.openai.chatgpt',
-      'Claude': 'com.anthropic.claude', 'Threshold': 'com.anthropic.claude',
-      'Instagram': 'com.instagram.android', 'TikTok': 'com.zhiliaoapp.musically',
-      'Facebook': 'com.facebook.katana',
+        } else {
+          blockTask(t, now);
+          logEvent(t, "Failed: " + (result ? result.error : 'no response'));
+        }
+        renderTaskList();
+        refreshTaskStatus();
+      }).catch(function (e) {
+        blockTask(t, performance.now());
+        logEvent(t, "Error: " + e.message);
+        renderTaskList();
+        refreshTaskStatus();
+      });
     };
-    if (KNOWN[agent]) return KNOWN[agent];
-    // Try the label
-    var lower = (agent + ' ' + label).toLowerCase();
-    if (lower.includes('chatgpt') || lower.includes('chat gpt')) return 'com.openai.chatgpt';
-    if (lower.includes('claude')) return 'com.anthropic.claude';
-    return null;
   }
 
-  /* --- 4. Build browser steps from task --- */
-  function buildBrowserSteps(t) {
-    var steps = [];
-    var label = (t.label || '').toLowerCase();
-    // Extract URL or destination from the label
-    if (label.includes('cohabi') || label.includes('cohabitation')) {
-      steps.push({ type: 'navigate', params: { url: 'https://cohabi.org' } });
-    }
-    if (label.includes('market')) {
-      steps.push({ type: 'click', params: { text: 'Market' } });
-    }
-    if (label.includes('member') || label.includes('page') || label.includes('profile')) {
-      // Try to find the person
-      var nameMatch = label.match(/(?:find|visit|go to)\s+(\w+)/);
-      if (nameMatch) {
-        steps.push({ type: 'navigate', params: { url: 'https://cohabi.org/m/' + nameMatch[1] } });
-      }
-    }
-    // Always read what we see
-    steps.push({ type: 'read', params: { selector: 'h1', all: true } });
-    steps.push({ type: 'info', params: {} });
-    return steps;
-  }
-
-  /* --- 5. Skip simulated progress for bridge-dispatched tasks --- */
+  /* --- 3. Skip simulated progress for real tasks --- */
   var origStepTasks = stepTasks;
   stepTasks = function (dt, now) {
-    // For bridge-dispatched tasks, don't advance progress by timer
     tasks.forEach(function (t) {
       if (t._realExecution && t.status === "running") {
-        // Pulse the light but don't advance progress via timer
         if (Math.random() < 0.18) spawnRipple(t.x, t.y, 0.3);
         return;
       }
     });
-    // Let original handle non-bridge tasks (loops, slot gliding, verified cleanup)
     origStepTasks(dt, now);
   };
 

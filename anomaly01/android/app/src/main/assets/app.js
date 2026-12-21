@@ -1,7 +1,10 @@
 // app.js — Anomaly OS Cohabitation launcher (Round 3)
 (function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); };
+  // Safe DOM query — returns a stub if element doesn't exist (prevents
+  // crash when app.js loads alongside Ash's interface which has different DOM)
+  var _nullStub = { addEventListener: function(){}, style: {}, classList: { add:function(){}, remove:function(){}, toggle:function(){}, contains:function(){return false;} }, textContent: '', innerHTML: '', value: '', setAttribute: function(){}, getAttribute: function(){return null;}, appendChild: function(){}, removeChild: function(){}, replaceWith: function(){}, focus: function(){} };
+  var $ = function (s) { return document.querySelector(s) || _nullStub; };
   var $$ = function (s) { return document.querySelectorAll(s); };
   var API = window.AnomalyAPI;
 
@@ -216,7 +219,7 @@
     }
   }
 
-  searchInput.addEventListener('keydown', function (e) {
+  if (searchInput) searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleInput(searchInput.value.trim(), 'search');
@@ -4774,12 +4777,26 @@
     };
   }
 
-  // Old unsafe tests removed — they executed real capabilities.
-  // Start
-  setTimeout(init, 500);
-  startPolling();
+  // Detect which interface is loaded. If Ash's interface is active,
+  // skip UI initialization and self-tests (Ash manages the UI).
+  // Export capabilities, parser, session controller for the bridge.
+  var ashInterfaceActive = !!document.getElementById('field');
 
-  // Isolated tests: no side effects, safe to auto-run on startup
-  setTimeout(runIsolatedTests, 3000);
+  if (!ashInterfaceActive) {
+    // Original index.html — full UI initialization
+    setTimeout(init, 500);
+    startPolling();
+    setTimeout(runIsolatedTests, 3000);
+  } else {
+    // Ash's interface — only load backend: directory, familiarity, capabilities
+    setTimeout(async function () {
+      await loadDirectory();
+      // loadApps populates allAndroidApps for the directory resolver
+      try {
+        var apps = await API.getInstalledApps();
+        if (apps) allAndroidApps = apps;
+      } catch (e) {}
+    }, 500);
+  }
 
 })();
