@@ -2413,36 +2413,13 @@
           }
         }
 
-        // Fallback: launch the app with message on clipboard
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { await navigator.clipboard.writeText(args.text); } catch (e) {}
-        }
-
-        var launchResult = await API.launchApp(appChannel.package);
-        var launched = launchResult && (launchResult.launched !== false);
-
-        var msgId = (args._objectiveId || 'agent') + '_' + Date.now();
-        await API.recordExecution(msgId, args._objectiveId || '', 'agent_message',
-          person.canonical, args.text, 'app', appChannel.package,
-          launched ? 'submitted' : 'failed');
-
-        if (!launched) {
-          return {
-            success: false,
-            error: 'Could not open ' + person.canonical + '\'s app',
-            to: person.canonical
-          };
-        }
-
+        // Background delivery failed — report it, don't silently launch foreground app
         return {
-          success: true,
-          action: 'agent_message_assisted',
+          success: false,
+          error: 'Background delivery to ' + person.canonical + ' unavailable. ' +
+            'CDP proxy not running (tethered research requires USB connection).',
           to: person.canonical,
-          app: appChannel.package,
-          messageBody: args.text,
-          messageId: msgId,
-          verified: 'dispatch',
-          limitation: 'Background delivery unavailable. App opened; message on clipboard.',
+          verified: 'failed',
           note: person.canonical + '\'s app opened. Message on clipboard — paste to deliver.'
         };
       }
