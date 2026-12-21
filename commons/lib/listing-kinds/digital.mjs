@@ -19,9 +19,7 @@
 const digitalLabels = {
   link: 'File download URL',
   price_amount: 'Price (or pay-what-you-want)',
-  license: 'Usage terms or license',
-  version: 'Version (optional)',
-  changelog: 'Changelog (optional)'
+  license: 'Usage terms or license'
 };
 // "System requirements" is an optional field only this kind asks for. It is not in the shared FIELDS list that
 // specProblems checks labels against, so keep it off the enumerable set: the form reads it directly, while the generic
