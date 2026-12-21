@@ -2647,16 +2647,39 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     };
   }
 
-  /* --- 3. Skip simulated progress for real tasks --- */
+  /* --- 3. Disconnect simulated state transitions from real tasks --- */
   var origStepTasks = stepTasks;
   stepTasks = function (dt, now) {
+    // Save real task statuses before origStepTasks can overwrite them
+    var realStatuses = {};
     tasks.forEach(function (t) {
-      if (t._realExecution && t.status === "running") {
-        if (Math.random() < 0.18) spawnRipple(t.x, t.y, 0.3);
-        return;
+      if (t._realExecution) {
+        realStatuses[t.id] = {
+          status: t.status, progress: t.progress,
+          submittedAt: t.submittedAt, verifyingAt: t.verifyingAt, doneAt: t.doneAt
+        };
+        // Pulse the light for running tasks
+        if (t.status === "running" && Math.random() < 0.18) {
+          spawnRipple(t.x, t.y, 0.3);
+        }
       }
     });
+
+    // Let origStepTasks handle slot gliding, flash decay, loop timers,
+    // and verified-task cleanup (the visual mechanics)
     origStepTasks(dt, now);
+
+    // Restore real task statuses — origStepTasks must not advance them
+    tasks.forEach(function (t) {
+      if (t._realExecution && realStatuses[t.id]) {
+        var saved = realStatuses[t.id];
+        t.status = saved.status;
+        t.progress = saved.progress;
+        t.submittedAt = saved.submittedAt;
+        t.verifyingAt = saved.verifyingAt;
+        t.doneAt = saved.doneAt;
+      }
+    });
   };
 
   /* --- 6. Expose for launcher recovery --- */
