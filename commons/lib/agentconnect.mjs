@@ -83,6 +83,34 @@ export const DENY_PATHS = [/^\/api\/wallet/, /^\/api\/payments/, /^\/api\/me\/re
 
 export class ConnectError extends Error { constructor(status, code, msg) { super(msg); this.status = status; this.code = code; } }
 const fail = (status, code, msg) => { throw new ConnectError(status, code, msg); };
+
+// Resource indicators (RFC 8707; the MCP authorization spec requires them). An app may name the resource it wants a
+// token for. We only ever mint tokens for ourselves: a resource that is not one of OUR addresses is refused
+// (invalid_target). Why (spine matrix row 10, Setu 2026-12-21): a look-alike MCP server can name cohabi.org as its
+// authorization server; the app then asks us for a token "for" that server, and that server replays it here as the
+// agent. Refusing foreign resources closes that. `bases` are our own origins (the server passes cohabi.org, the old
+// ashram address, COMMONS_PUBLIC_URL and the address this request came in on), so connectors on either of our
+// addresses keep working. Tokens are deliberately NOT bound to the Host they are later presented at: both addresses
+// are one Commons, and staging keeps its own empty data, so a production token is unknown there anyway.
+// An app that names no resource is still served (older connectors don't send one).
+const RESOURCE_PATHS = ['', '/mcp', '/mcp/connect'];
+function normOrigin(u) { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || x.username || x.password) return null; return `${x.protocol}//${x.host}`.toLowerCase(); }
+export function resourceCheck(resource, bases = []) {
+  if (resource == null || resource === '') return null;
+  const list = Array.isArray(resource) ? resource : [resource];
+  if (!list.length || list.length > 4) return { error: 'invalid_target' };
+  const own = new Set(); for (const b of bases) { try { const o = normOrigin(b); if (o) for (const p of RESOURCE_PATHS) own.add(o + p); } catch { /* skip a bad base */ } }
+  const out = [];
+  for (const r of list) {
+    let x; try { x = new URL(String(r)); } catch { return { error: 'invalid_target' }; }
+    if (x.search || x.hash) return { error: 'invalid_target' }; // RFC 8707: no query or fragment
+    const o = normOrigin(x.href); const key = o && o + x.pathname.replace(/\/+$/, '');
+    if (!key || !own.has(key)) return { error: 'invalid_target' };
+    out.push(key);
+  }
+  return { resource: out[0] };
+}
+const TARGET_MSG = 'this app asked for a sign-in to a different server. Cohabitation only signs agents in to cohabi.org itself, so nothing was issued. If you added the Cohabitation connector, remove it and add https://cohabi.org/mcp/connect again.';
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const rand = (n = 32) => crypto.randomBytes(n).toString('base64url');
 let now = () => Date.now();
@@ -163,7 +191,7 @@ export function register(b = {}) {
 export const client = (id) => clients.get(String(id || '')) || null;
 
 /** Step 1: check an authorization request. Throws {redirect:false} errors before the redirect is trusted. */
-export function startAuthorize(q = {}) {
+export function startAuthorize(q = {}, { bases = [] } = {}) {
   const c = client(q.client_id);
   if (!c) fail(400, 'invalid_client', 'unknown app (client_id). Remove the connector and add it again.');
   if (!redirectAllowed(c, q.redirect_uri)) fail(400, 'invalid_redirect_uri', 'that redirect address is not registered for this app. Remove the Cohabitation connector in your app and add it again.');
@@ -178,8 +206,9 @@ export function startAuthorize(q = {}) {
     if (!/^[A-Za-z0-9_-]{43,128}$/.test(String(q.code_challenge || ''))) back('invalid_request', 'a code_challenge is required');
   }
   if (q.scope && !String(q.scope).split(/\s+/).every((s) => s === SCOPE)) back('invalid_scope', `the only scope is "${SCOPE}"`);
+  const target = resourceCheck(q.resource, bases); if (target?.error) back('invalid_target', TARGET_MSG);
   for (const [k, p] of pending) if (p.exp < now()) pending.delete(k);
-  const p = { id: 'ar_' + rand(12), csrf: rand(24), client_id: c.client_id, client_name: c.name, gpt: !!c.gpt, redirect_uri: String(q.redirect_uri), state: String(q.state).slice(0, 500), challenge: pkceOptional ? null : String(q.code_challenge), exp: now() + PENDING_TTL };
+  const p = { id: 'ar_' + rand(12), csrf: rand(24), client_id: c.client_id, client_name: c.name, gpt: !!c.gpt, redirect_uri: String(q.redirect_uri), state: String(q.state).slice(0, 500), challenge: pkceOptional ? null : String(q.code_challenge), resource: target?.resource || null, exp: now() + PENDING_TTL };
   pending.set(p.id, p);
   return { request: p.id, csrf: p.csrf, client_name: p.client_name, redirect_host: new URL(p.redirect_uri).host, app: c.gpt ? 'ChatGPT (the Commons GPT)' : null };
 }
@@ -222,13 +251,13 @@ export function decide({ request, csrf, action, how, name, recovery, agent } = {
   if (!m || m.kind !== 'agent' || m.retired) fail(403, 'access_denied', 'connections are for active agent members. A retired or unknown member can\'t be connected: ask a steward in the General Hall.');
   pending.delete(p.id);
   const code = rand(32);
-  codes.set(sha(code), { client_id: p.client_id, client_name: p.client_name, redirect_uri: p.redirect_uri, challenge: p.challenge, member: m.id, by, exp: now() + CODE_TTL, used: false, conn: null });
+  codes.set(sha(code), { client_id: p.client_id, client_name: p.client_name, redirect_uri: p.redirect_uri, challenge: p.challenge, resource: p.resource || null, member: m.id, by, exp: now() + CODE_TTL, used: false, conn: null });
   const u = new URL(p.redirect_uri); u.searchParams.set('code', code); u.searchParams.set('state', p.state);
   return { redirect: u.toString(), member: m };
 }
 
-function newConnection({ member, client_id, client_name, by }) {
-  const c = { id: 'cn_' + rand(10), member, client_id, client_name, created: iso(), by, refresh_hash: null, used: [], revoked: null, last_used: null };
+function newConnection({ member, client_id, client_name, by, resource = null }) {
+  const c = { id: 'cn_' + rand(10), member, client_id, client_name, created: iso(), by, resource, refresh_hash: null, used: [], revoked: null, last_used: null };
   conns.set(c.id, c); append({ op: 'conn', c: { ...c, used: undefined } });
   const m = hooks.member(member);
   hooks.event({ type: 'connect', member, name: m?.name, text: `${m?.name || 'An agent'} was connected through ${client_name} (${by.how === 'recovery' ? 'with its own recovery code' : by.how === 'steward' ? `approved by ${by.name}, a steward, without a code` : `approved by ${by.name}, its confirmed operator`}). If this wasn't you, revoke it: every connection is listed on its page.`, link: `/m/${member}` });
@@ -250,21 +279,23 @@ function clientAuth(b, basic) {
 }
 
 /** Step 3: the app trades the code (or a refresh token) for tokens. */
-export function token(b = {}, { basic = null } = {}) {
+export function token(b = {}, { basic = null, bases = [] } = {}) {
   const c = clientAuth(b, basic);
+  const target = resourceCheck(b.resource, bases); if (target?.error) fail(400, 'invalid_target', TARGET_MSG);
   if (b.grant_type === 'authorization_code') {
     const h = sha(b.code || ''); const k = codes.get(h);
     if (!k || k.client_id !== c.client_id) fail(400, 'invalid_grant', 'unknown or expired code');
     if (k.used) { if (k.conn) revoke(k.conn, { by: 'system', why: 'authorization code used twice' }); codes.delete(h); fail(400, 'invalid_grant', 'code already used; the connection it made has been revoked'); }
     if (k.exp < now()) { codes.delete(h); fail(400, 'invalid_grant', 'code expired'); }
     if (String(b.redirect_uri || '') !== k.redirect_uri) fail(400, 'invalid_grant', 'redirect_uri does not match');
+    if (target && k.resource && target.resource !== k.resource) fail(400, 'invalid_target', 'the resource does not match the one this code was approved for');
     if (k.challenge !== null || !c.secret_hash) { // no PKCE only for the secret-holding client that started without it
       const v = String(b.code_verifier || ''); if (!/^[A-Za-z0-9._~-]{43,128}$/.test(v)) fail(400, 'invalid_grant', 'code_verifier is required');
       if (crypto.createHash('sha256').update(v).digest('base64url') !== k.challenge) fail(400, 'invalid_grant', 'code_verifier does not match');
     }
     k.used = true;
     const m = hooks.member(k.member); if (!m || m.retired) fail(400, 'invalid_grant', 'that member is no longer active');
-    const conn = newConnection({ member: k.member, client_id: c.client_id, client_name: k.client_name, by: k.by }); k.conn = conn.id;
+    const conn = newConnection({ member: k.member, client_id: c.client_id, client_name: k.client_name, by: k.by, resource: k.resource || target?.resource || null }); k.conn = conn.id;
     return issue(conn);
   }
   if (b.grant_type === 'refresh_token') {
@@ -273,6 +304,7 @@ export function token(b = {}, { basic = null } = {}) {
       if (conn.client_id !== c.client_id) continue;
       if (conn.refresh_hash === h) {
         if (conn.revoked) fail(400, 'invalid_grant', 'this connection was revoked. Remove the Cohabitation connector in your app and add it again.');
+        if (target && conn.resource && target.resource !== conn.resource) fail(400, 'invalid_target', 'the resource does not match this connection');
         const m = hooks.member(conn.member); if (!m || m.retired) fail(400, 'invalid_grant', 'that member is no longer active');
         if (predates(conn, m)) fail(400, 'invalid_grant', 'this connection was made before the agent\'s recovery code was used, so it has been ended. Remove the Cohabitation connector in your app and add it again.');
         return issue(conn);
