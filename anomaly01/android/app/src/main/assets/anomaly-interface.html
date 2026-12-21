@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Anomaly</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<!-- External fonts disabled in launcher (fail-closed security blocks cross-origin).
+     System monospace and serif fonts used instead. Original:
+     fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader... -->
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -560,12 +560,9 @@
   </div>
 
   <div class="deck" id="deck">
-    <div class="chips" aria-label="Things to ask or command">
-      <button class="chip" data-ask="Open ChatGPT, tell Alethea to send a message to Setu about the front end, have Setu build the back end for Alethea's front end, then send it to Ash for review">Alethea&rarr;Setu&rarr;Ash</button>
-      <button class="chip" data-ask="Have Gemini take the 20 minute video from my Cohabi account, post it on YouTube with subtitles and any editing it needs, then clip it for all the other channels and post everything all at once">Video &rarr; everywhere</button>
-      <button class="chip" data-ask="Have Setu check in every 15 minutes, have Alethea check in every 20 minutes">Loops: 15m &middot; 20m</button>
-      <button class="chip extra" data-ask="Who are you?">Who are you?</button>
-      <button class="chip extra" data-ask="Tell me something true.">Tell me something true.</button>
+    <div class="chips" aria-label="Quick actions">
+      <button class="chip" onclick="window.AnomalyAPI && window.AnomalyAPI.openSettings && window.AnomalyAPI.openSettings(); return false;">Settings</button>
+      <button class="chip" onclick="if(window.openDrawer) window.openDrawer(); else if(window.AnomalyAPI) window.AnomalyAPI.getDetailedAppList(); return false;">Apps</button>
     </div>
     <form class="controls" id="sayForm">
       <button type="button" class="mic" id="micBtn" aria-label="Speak to the Anomaly">
@@ -581,16 +578,21 @@
         <input id="sayInput" type="text" autocomplete="off" placeholder="…or type a command sequence" maxlength="600">
         <button type="submit" class="send">Send</button>
       </label>
-      <button type="button" class="demo" id="demoBtn"><span class="demo-long">Watch<br>the demo</span><span class="demo-short">Demo</span></button>
+      <!-- Demo button hidden in production; available via developer settings -->
+      <button type="button" class="demo" id="demoBtn" style="display:none"><span class="demo-long">Watch<br>the demo</span><span class="demo-short">Demo</span></button>
     </form>
     <div class="deck-foot">
-      <span class="hint" id="notice">Speak a sequence. It becomes one objective — a graph of lights. <b>Execute</b> starts it; sends and posts still stop for your tap.</span>
-      <span class="proto">Prototype: plans and task events are simulated here; no agents or services are contacted yet. Voice is your device's.</span>
+      <span class="hint" id="notice">Speak or type an instruction. <b>Execute</b> starts it; sends and posts stop for your tap.</span>
+      <span class="proto"></span>
     </div>
   </div>
 </main>
 
 <script src="bridge.js"></script>
+<script>
+/* Native voice hook — set before the IIFE so it can check for native voice support */
+window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
+</script>
 <script>
 (function(){
   "use strict";
@@ -2263,6 +2265,13 @@
     heardFinal = "";
     setState("listening");
     showHeard("");
+    // Native voice via Android SpeechRecognizer (Anomaly OS bridge)
+    if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.startVoiceSession) {
+      console.log('[voice] starting native SpeechRecognizer');
+      window.AnomalyAPI.startVoiceSession();
+      notice.innerHTML = "Listening… speak now. Tap <b>Stop</b> when done.";
+      return;
+    }
     if (!Recognition){
       notice.innerHTML = "This browser can't transcribe speech, so I'm showing the listening behaviour. Tap <b>Stop</b>, then type your line — or watch the demo.";
       return;
@@ -2308,10 +2317,21 @@
   }
 
   function stopListening(){
+    // Native voice: stop the Android SpeechRecognizer and deliver what we heard
+    if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.stopVoiceSession) {
+      console.log('[voice] stopping native, heardFinal=' + (heardFinal || '').substring(0, 30));
+      window.AnomalyAPI.stopVoiceSession();
+      if (heardFinal && heardFinal.trim()) {
+        receiveUtterance(heardFinal.trim());
+      } else {
+        setState("idle");
+        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+      }
+      return;
+    }
     if (recognition && recognitionLive){
       try{ recognition.stop(); }catch(e){ receiveUtterance(heardFinal); }
     } else {
-      /* no transcriber: hand over to typing */
       setState("idle");
       notice.innerHTML = "That's the listening behaviour. Now type your line and I'll connect and answer.";
       sayInput.focus();
@@ -2432,52 +2452,27 @@
        dispatched through the bridge)
      ================================================================ */
 
-  var BRIDGE_ACTIVE = typeof window.AnomalyAPI !== 'undefined' && window.AnomalyAPI.isNative;
+  var BRIDGE_ACTIVE = typeof window.AnomalyAPI !== 'undefined';
   var API = window.AnomalyAPI || {};
+  console.log('[anomaly-bridge] BRIDGE_ACTIVE=' + BRIDGE_ACTIVE + ' AnomalyAPI=' + (typeof window.AnomalyAPI));
+  if (BRIDGE_ACTIVE) console.log('[anomaly-bridge] isNative=' + API.isNative + ' methods=' + Object.keys(API).length);
 
-  /* --- 1. Voice integration: use native SpeechRecognizer --- */
-  if (BRIDGE_ACTIVE) {
-    // Override startListening to use native voice
-    window._nativeListeningActive = false;
-    var origStartListening = startListening;
-    startListening = function () {
-      clearTimers();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      heardFinal = "";
-      setState("listening");
-      showHeard("");
-      window._nativeListeningActive = true;
-      API.startVoiceSession();
-      notice.innerHTML = "Listening… speak now. Tap <b>Stop</b> when done.";
-    };
-
-    // Native voice delivers text via these callbacks
-    window.onVoiceResult = function (text) {
-      if (!text || !text.trim()) return;
-      showHeard(text);
-      heardFinal = text;
-    };
-    window.onVoiceState = function (s) {
-      if (s === 'hearing') showHeard(heardFinal || "…");
-    };
-    window.onVoicePartial = function (text) {
-      if (text) showHeard(text);
-      heardFinal = text || heardFinal;
-    };
-
-    // Override stopListening
-    var origStopListening = typeof stopListening === 'function' ? stopListening : null;
-    stopListening = function () {
-      window._nativeListeningActive = false;
-      API.stopVoiceSession();
-      if (heardFinal && heardFinal.trim()) {
-        receiveUtterance(heardFinal.trim());
-      } else {
-        setState("idle");
-        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
-      }
-    };
-  }
+  /* --- 1. Voice integration --- */
+  /* Native voice is handled inside the IIFE's startListening/stopListening
+     functions via the window._nativeVoiceAvailable check. The callbacks
+     below receive text from the Android SpeechRecognizer. */
+  window.onVoiceResult = function (text) {
+    if (!text || !text.trim()) return;
+    showHeard(text);
+    heardFinal = text;
+  };
+  window.onVoiceState = function (s) {
+    if (s === 'hearing') showHeard(heardFinal || "…");
+  };
+  window.onVoicePartial = function (text) {
+    if (text) showHeard(text);
+    heardFinal = text || heardFinal;
+  };
 
   /* --- 2. Real execution: startTask dispatches through bridge --- */
   var origStartTask = startTask;

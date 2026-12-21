@@ -467,6 +467,16 @@
       return { error: 'Not native', source: 'none' };
     },
 
+    async openSettings() {
+      if (_ready && _port) return callNativePort('openSettings', {});
+      return false;
+    },
+
+    async openLauncherChooser() {
+      if (_ready && _port) return callNativePort('openLauncherChooser', {});
+      return false;
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };
