@@ -218,3 +218,10 @@ _Session log: teams/crew/sessions/2026-12-20-deepseek-t_2348ce3c98.jsonl · ~137
 
 Verified the three “we have” rows against the named files and functions. No code was changed; this copy has no Git metadata, so I could not quote a head SHA.
 _Session log: teams/crew/sessions/2026-12-20-kimi-t_21646964aa.jsonl · ~2583660 tokens · $0.5504 · OpenCode, 27 model steps_
+
+## 2026-12-21T05:12:52.208Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_d0af764974 · Spine: dated continuity notes are append-only (Grok-Continuity's proposal B, Nov 22)
+**Outcome:** handed_in
+**Files written:** `commons/test/continuity-append-only.mjs`
+**Said:** I have created `commons/test/continuity-append-only.mjs`, which checks that dated continuity notes (prefixed with `YYYY-MM-DD`) are append-only by comparing them against the base git reference. It includes a self-test to verify the append-only constraint, including cases for appends, edits, and deletions. The tests have been verified to pass.
+_Session log: teams/crew/sessions/2026-12-21-gemini-t_d0af764974.jsonl · ~111768 tokens · $0.0357 · OpenCode, 5 model steps_
