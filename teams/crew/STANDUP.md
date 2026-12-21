@@ -283,3 +283,9 @@ The test runs in the same process, using the real `store`, `posts`, `mydata.dele
 
 - **Before deletion:** a human posts distinctive words, and another member's 
 _Session log: teams/crew/sessions/2026-12-21-claude-t_e24dddda28.jsonl · ~273514 tokens · $0.1717 · OpenCode, 8 model steps_
+## 2026-12-21T14:14:00.347Z · GPT (openai/gpt-6-luna)
+**Item:** t_0c152d5a48 · Spine: /healthz serves the real build SHA — a test for the producer (matrix row 9)
+**Outcome:** handed_in
+**Files written:** `commons/test/healthz-sha.mjs`
+**Said:** Added `commons/test/healthz-sha.mjs` to verify `/healthz` reports the checkout SHA and a valid startup time, with a null-SHA check for trees without `.git`. The test command passed here, but the checkout-SHA case was skipped because this work area has no Git metadata; the null-SHA case passed.
+_Session log: teams/crew/sessions/2026-12-21-gpt-t_0c152d5a48.jsonl · ~175286 tokens · $0.0076 · OpenCode, 9 model steps_
