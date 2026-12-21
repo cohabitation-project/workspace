@@ -1267,20 +1267,25 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
         status: p.loop ? "loop" : "waiting",
         loop: !!p.loop,
         intervalMin: p.intervalMin || 0,
-        cycleMs: p.loop ? Math.max(6000, p.intervalMin * 1800) : 0, /* demo speed */
+        cycleMs: p.loop ? Math.max(6000, p.intervalMin * 1800) : 0,
         cycleStart: now + i * 700,
         nextRunAt: p.loop ? now + i * 700 + Math.max(6000, p.intervalMin * 1800) : 0,
         lastRunAt: 0,
         runs: 0,
-        leashMax: 4,          /* check-ins before it must ask again */
+        leashMax: 4,
         approved: false,
         progress: 0,
         duration: 2600 + Math.min(2000, p.label.length * 24),
         slot: 0, slotTarget: 0,
-        born: now + i * 260,  /* lights pop onto the ring one by one */
+        born: now + i * 260,
         flash: 0,
         history: [],
-        x: CX, y: CY
+        x: CX, y: CY,
+        // Preserve real execution data from the objective controller
+        _realArgs: p._realArgs || null,
+        _realCap: p._realCap || null,
+        _realObjIdx: p._realObjIdx != null ? p._realObjIdx : null,
+        _realOpIdx: p._realOpIdx != null ? p._realOpIdx : null
       };
       logEvent(t, p.loop
         ? "Standing task placed on the ring, on a leash of " + t.leashMax + " check-ins."
@@ -2499,26 +2504,50 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       if (S && S.parseFromTranscript) {
         var session = S.parseFromTranscript(text);
         if (session.objectives && session.objectives.length > 0) {
-          // Convert real objectives into Ash's task format for visualization
+          // Convert ALL real objectives and ALL their operations into Ash's format
           var ashTasks = [];
           session.objectives.forEach(function (obj, idx) {
-            var op = obj.operations[0] || {};
-            var cap = op.capability || 'interpret.delegate';
-            var label = obj.description || text;
-            if (label.length > 60) label = label.substring(0, 57) + '…';
+            // Each operation becomes a task light on the ring
+            (obj.operations || []).forEach(function (op, opIdx) {
+              var cap = op.capability || 'interpret.delegate';
+              var label = op.description || obj.description || text;
+              if (label.length > 60) label = label.substring(0, 57) + '…';
 
-            ashTasks.push({
-              key: 'r' + idx,
-              deps: obj.dependsOn ? ['r' + (obj.dependsOn - 1)] : (idx > 0 ? ['r' + (idx - 1)] : []),
-              agent: (op.args && op.args.to) || 'Anomaly',
-              hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
-                   cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 : 210,
-              capability: cap,
-              label: label,
-              _realOp: op,  // preserve for execution
-              _realObj: obj
+              var taskKey = 'r' + idx + '_' + opIdx;
+              // Dependencies: first op of objective depends on prior objective's last op
+              var deps = [];
+              if (opIdx > 0) {
+                deps.push('r' + idx + '_' + (opIdx - 1));
+              } else if (obj.dependsOn) {
+                // Find the last op of the depended-on objective
+                var depObj = session.objectives[obj.dependsOn - 1];
+                if (depObj) {
+                  var depOpCount = (depObj.operations || []).length;
+                  deps.push('r' + (obj.dependsOn - 1) + '_' + (depOpCount - 1));
+                }
+              }
+
+              ashTasks.push({
+                key: taskKey,
+                deps: deps,
+                agent: (op.args && op.args.to) || (op.args && op.args.package ? op.args.package.split('.').pop() : 'Anomaly'),
+                hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
+                     cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 :
+                     cap === 'interpret.delegate' ? 270 : 210,
+                capability: cap,
+                label: label,
+                // Preserve the COMPLETE operation for execution
+                _realArgs: op.args || {},
+                _realCap: cap,
+                _realObjIdx: idx,
+                _realOpIdx: opIdx
+              });
             });
           });
+
+          // Store the parsed session for execution
+          window._pendingSession = session;
+
           var plan = addObjective(ashTasks, text);
           setState('idle');
           notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
@@ -2555,7 +2584,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     };
   }
 
-  /* --- 2. Real execution: startTask dispatches through the objective controller --- */
+  /* --- 2. Real execution: use AnomalySession for full pipeline --- */
   var origStartTask = startTask;
   if (BRIDGE_ACTIVE && window.AnomalyCapabilities) {
     startTask = function (t) {
@@ -2572,28 +2601,36 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       notice.appendChild(document.createTextNode(": " + t.label));
       renderTaskList();
 
-      // Execute through the REAL capability system (app.js)
+      // Execute through the REAL capability system with COMPLETE args
       var capRequest = {
-        capability: t.capability,
-        args: t._realOp ? t._realOp.args : {}
+        capability: t._realCap || t.capability,
+        args: t._realArgs || {}
       };
+
       window.AnomalyCapabilities.execute(capRequest).then(function (result) {
         var now = performance.now();
         if (result && result.success) {
-          t.status = "submitted";
-          t.submittedAt = now;
           t.progress = 1;
-          var evidence = result.verified || result.note || result.action || 'completed';
-          logEvent(t, "Completed: " + evidence);
 
-          // Real verification: only mark verified if we have evidence
-          var isVerified = result.verified && result.verified !== 'dispatch';
-          if (isVerified) {
-            verifyTask(t, performance.now());
+          // Distinguish verified completion from dispatch
+          var verified = result.verified;
+          if (verified && verified !== 'dispatch' && verified !== 'unknown') {
+            // Real evidence of completion
+            t.status = "submitted";
+            t.submittedAt = now;
+            logEvent(t, "Verified: " + (result.note || result.action || verified));
+            // Move through submitted → verifying → verified with real evidence
+            t.status = "verifying";
+            t.verifyingAt = now;
+            logEvent(t, "Evidence: " + verified);
+            verifyTask(t, now);
           } else {
-            // Dispatched but not independently verified
-            logEvent(t, "Dispatched. Verification: " + (result.verified || 'pending'));
-            setTimeout(function () { verifyTask(t, performance.now()); }, 1200);
+            // Dispatched but not independently verified — stays submitted
+            t.status = "submitted";
+            t.submittedAt = now;
+            logEvent(t, "Dispatched: " + (result.note || result.action || 'awaiting verification'));
+            // Do NOT auto-verify. The light stays at submitted until
+            // we have actual evidence. This is honest reporting.
           }
         } else {
           blockTask(t, now);
