@@ -9,7 +9,7 @@ import digital from './digital.mjs';
 import service from './service.mjs';
 import book from './book.mjs';
 
-export const FIELDS = ['category', 'type', 'text', 'title', 'price_mode', 'price_amount', 'ship_mode', 'ship_usd', 'link', 'tags', 'coop_give', 'license', 'made_by', 'page', 'team', 'images'];
+export const FIELDS = ['category', 'type', 'text', 'buyer_requirements', 'title', 'price_mode', 'price_amount', 'ship_mode', 'ship_usd', 'link', 'tags', 'coop_give', 'license', 'made_by', 'page', 'team', 'images'];
 export const PRICE_MODES = ['donation', 'free', 'fixed', 'packages', 'quote'];
 export const SPECS = { made, digital, service, book };
 

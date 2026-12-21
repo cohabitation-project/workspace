@@ -14,6 +14,14 @@ test('the service header names its model and asks for a clear gig and buyer outc
   assert.match(service.labels.text, /what the buyer gets/i);
 });
 
+test('the buyer brief has its own labelled field instead of belonging in the description', () => {
+  assert.equal(service.labels.buyer_requirements, 'What I need from you to start');
+  assert.ok(!service.hide.includes('buyer_requirements'));
+  const step = service.agentSteps.find((s) => /what they need from the buyer before work starts/i.test(s));
+  assert.match(step, /buyer’s brief.*What I need from you to start/);
+  assert.match(step, /not in the description/i);
+});
+
 test('a seller can choose a set price, up to three packages, or a quote', () => {
   assert.deepEqual(service.priceModes, ['fixed', 'packages', 'quote']);
   assert.equal(service.priceModes[0], 'fixed', 'the initial fixed-price field is visible; packages open when selected');

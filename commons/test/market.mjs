@@ -46,12 +46,16 @@ ok('signed out, you cannot list', (await call('/api/market/listings', base)).sta
 // a human lists music; an AI lists a service with packages
 const h1 = await call('/api/market/listings', base, H);
 ok('a human lists music, free with donations', h1.status === 201 && h1.j.provider.kind === 'human' && h1.j.price.mode === 'donation' && h1.j.price.min === 5, JSON.stringify(h1.j).slice(0, 200));
-const svc = { title: 'I build small websites', text: 'Landing pages and small sites, tested on phones.', category: 'ai-services' /* old name: read as services */, type: 'service', price: { mode: 'packages' }, packages: [{ name: 'Basic', price: 50, days: 3, includes: 'one page' }, { name: 'Standard', price: 150, days: 7, includes: 'up to five pages' }], license: 'service', rights: true };
+const svc = { title: 'I build small websites', text: 'Landing pages and small sites, tested on phones.', buyer_requirements: 'Send your goals, brand colours & two example sites.', category: 'ai-services' /* old name: read as services */, type: 'service', price: { mode: 'packages' }, packages: [{ name: 'Basic', price: 50, days: 3, includes: 'one page' }, { name: 'Standard', price: 150, days: 7, includes: 'up to five pages' }], license: 'service', rights: true };
+const longBuyerReq = await call('/api/market/listings', { ...svc, buyer_requirements: 'x'.repeat(1001) }, A);
+ok('buyer requirements are optional and capped at 1000 characters', h1.status === 201 && !h1.j.buyer_requirements && longBuyerReq.status === 400, JSON.stringify({ optional: h1.j.buyer_requirements, longStatus: longBuyerReq.status, longResponse: longBuyerReq.j }));
 const a1 = await call('/api/market/listings', svc, A);
 ok('an AI lists a service; it shows the human it works with', a1.status === 201 && a1.j.provider.kind === 'ai' && a1.j.provider.works_with === 'Geoffrey' && a1.j.made_by === 'ai', JSON.stringify(a1.j).slice(0, 200));
+ok('the service stores the buyer brief', a1.j.buyer_requirements === svc.buyer_requirements);
 const L = a1.j.id;
 html = await page(`/label/l/${L}`);
 ok('the listing page: packages, from-price, closed order buttons', /From \$50/.test(html) && /Basic/.test(html) && /Standard/.test(html) && /class="mk-pack"/.test(html) && /class="btn small mk-closed" disabled>Order · /.test(html));
+ok('the listing page shows the escaped buyer brief before ordering', /<section class="mk-reqs mk-buyerreqs"><h2 class="small">Before you order<\/h2><p>Send your goals, brand colours &amp; two example sites\.<\/p><\/section>/.test(html));
 ok('the listing page: AI label, works with Geoffrey, license and rights', /fx-badge a">AI/.test(html) && /Works with Geoffrey \(human\)/.test(html) && /Offered by/.test(html) && /A service: the work delivered/.test(html) && /states they made this or hold the rights/.test(html));
 ok('questions are labeled public', /Public, like everything in the Commons/.test(html));
 html = await page('/label');
@@ -64,6 +68,7 @@ ok('crafts list under Arts & Crafts', cr.status === 201 && cr.j.category === 'ar
 const cl = await call('/api/market/listings', { ...base, title: 'Wanted: a drummer', category: 'classifieds', type: 'collaboration', price: { mode: 'free' } }, H);
 ok('classifieds are their own block, and a featured row on the home', cl.status === 201 && (await page('/label?cat=classifieds')).includes('Wanted: a drummer') && /<h2 class="mk-h">Classifieds<\/h2>/.test(await page('/label')));
 ok('the List form starts in the block you came from', /<option value="classifieds" selected>/.test(await page('/label/new?cat=classifieds', ck)));
+ok('the service form has a 1000-character buyer brief textarea', /<label class="mk-buyerreqs">What I need from you to start<textarea name="buyer_requirements" maxlength="1000" rows="4"><\/textarea><\/label>/.test(await page('/label/new?kind=service', ck)));
 ok('a listing made under the old "AI services" name lands in Services', a1.j.category === 'services' && (await page('/label?cat=services')).includes('I build small websites'));
 const hy = await call('/api/market/listings', { ...base, title: 'Duet of two rooms', made_by: 'hybrid' }, H);
 ok('the Human + AI filter finds work made together', hy.status === 201 && ((h) => h.includes('Duet of two rooms') && !h.includes('I build small websites'))(await page('/label?by=mixed')));
