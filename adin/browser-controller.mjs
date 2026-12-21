@@ -27,6 +27,32 @@ const TIMEOUT_MS = Number(process.env.BROWSER_TIMEOUT || 15000);
 let browser = null;
 let activeSessions = new Map(); // sessionId → { context, page, created }
 
+// ── Navigation familiarity ─────────────────────────────────────────
+// Remembers successful navigation paths: "market page" → URL + selectors
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+const FAMILIARITY_FILE = process.env.FAMILIARITY_FILE ||
+  new URL('./browser-familiarity.json', import.meta.url).pathname;
+
+let familiarity = {};
+try {
+  if (existsSync(FAMILIARITY_FILE)) {
+    familiarity = JSON.parse(readFileSync(FAMILIARITY_FILE, 'utf8'));
+  }
+} catch {}
+
+function saveFamiliarity() {
+  try { writeFileSync(FAMILIARITY_FILE, JSON.stringify(familiarity, null, 2)); } catch {}
+}
+
+function rememberPath(name, data) {
+  familiarity[name.toLowerCase()] = { ...data, lastUsed: Date.now(), useCount: (familiarity[name.toLowerCase()]?.useCount || 0) + 1 };
+  saveFamiliarity();
+}
+
+function recallPath(name) {
+  return familiarity[name.toLowerCase()] || null;
+}
+
 // ── Browser lifecycle ──────────────────────────────────────────────
 
 async function ensureBrowser() {
@@ -164,6 +190,35 @@ const STEP_TYPES = {
     return {
       url: page.url(),
       title: await page.title(),
+    };
+  },
+
+  // Remember current navigation state for reuse
+  async remember(page, params) {
+    const { name } = params;
+    if (!name) return { error: 'name required' };
+    const data = {
+      url: page.url(),
+      title: await page.title(),
+    };
+    rememberPath(name, data);
+    return { remembered: true, name, url: data.url };
+  },
+
+  // Recall a previously successful navigation path
+  async recall(page, params) {
+    const { name } = params;
+    if (!name) return { error: 'name required' };
+    const path = recallPath(name);
+    if (!path) return { found: false, name };
+    // Navigate to the remembered URL
+    const response = await page.goto(path.url, { waitUntil: 'domcontentloaded', timeout: TIMEOUT_MS });
+    return {
+      found: true,
+      name,
+      url: page.url(),
+      status: response ? response.status() : null,
+      useCount: path.useCount,
     };
   },
 };
