@@ -532,20 +532,7 @@
     </div>
     <div class="tasks-foot" id="taskFoot">
       Execute starts the first objective only. Reading, drafting and building run free; sending, posting and spending stop at their own gate for your tap — Execute never approves them. Submitted is not verified: a light burns out only after its work is checked, and its receipt stays.
-      <button class="break-btn" id="breakNextBtn" type="button" aria-pressed="false">Block next task (demo)</button>
-      <details>
-        <summary>Why it is built this way</summary>
-        <ul>
-          <li>A chain is a graph, not a list. A light waits dim, tethered to what it needs; independent branches run side by side.</li>
-          <li>Confirmation is per capability, not per chain. One Execute never silently authorises a public post.</li>
-          <li>Blocked is its own state. The light stops, holds everything downstream, and says which link broke. It never burns out as if done.</li>
-          <li>Every light keeps a receipt: what was sent, to whom, what came back, how it was verified.</li>
-          <li>One objective queue. A new command waits its turn instead of interleaving with the last.</li>
-          <li>Loops run on a leash: last run, next run, a check-in limit, and stop by touch.</li>
-          <li>The Ambassador holds intent, state and the ring, and hands planning to a bigger mind. What returns is a graph of typed capabilities — only those ever run.</li>
-        </ul>
-        Prototype: the plan and task events are simulated on this page, no agents or services are contacted yet, and loop time runs fast (1 minute &asymp; 2 seconds). The states, gates, dependencies and receipts are the real contract, ready for real task events.
-      </details>
+      <!-- Demo controls removed. Architecture documentation retained in source. -->
     </div>
   </section>
 
@@ -560,9 +547,10 @@
   </div>
 
   <div class="deck" id="deck">
-    <div class="chips" aria-label="Quick actions">
-      <button class="chip" onclick="window.AnomalyAPI && window.AnomalyAPI.openSettings && window.AnomalyAPI.openSettings(); return false;">Settings</button>
-      <button class="chip" onclick="if(window.openDrawer) window.openDrawer(); else if(window.AnomalyAPI) window.AnomalyAPI.getDetailedAppList(); return false;">Apps</button>
+    <div class="chips" aria-label="Navigation">
+      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.openSettings();">Settings</button>
+      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.launchApp('com.android.settings');">Apps</button>
+      <button class="chip" id="queueToggle" onclick="var p=document.getElementById('taskPanel'); p.classList.toggle('open'); this.setAttribute('aria-pressed', p.classList.contains('open'));" aria-pressed="false">Queue</button>
     </div>
     <form class="controls" id="sayForm">
       <button type="button" class="mic" id="micBtn" aria-label="Speak to the Anomaly">
@@ -1649,7 +1637,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     notice.innerHTML = "Waiting objectives cancelled, receipts kept. The active objective and the loops were not touched.";
   });
   var breakBtn = document.getElementById("breakNextBtn");
-  breakBtn.addEventListener("click", function(){
+  if (breakBtn) breakBtn.addEventListener("click", function(){
     breakNext = !breakNext;
     breakBtn.setAttribute("aria-pressed", String(breakNext));
     breakBtn.textContent = breakNext ? "Next light will block — tap to undo" : "Block next task (demo)";
@@ -1737,8 +1725,8 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     var obj = objectiveById(t.objectiveId);
     if (obj) obj.status = "blocked";
     breakNext = false;
-    breakBtn.setAttribute("aria-pressed", "false");
-    breakBtn.textContent = "Block next task (demo)";
+    if (breakBtn) breakBtn.setAttribute("aria-pressed", "false");
+    if (breakBtn) breakBtn.textContent = "Block next task (demo)";
     /* a broken link deserves the panel open, even on a phone */
     taskPanel.classList.remove("collapsed");
     var toggle = document.getElementById("toggleTasks");
@@ -2457,10 +2445,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   console.log('[anomaly-bridge] BRIDGE_ACTIVE=' + BRIDGE_ACTIVE + ' AnomalyAPI=' + (typeof window.AnomalyAPI));
   if (BRIDGE_ACTIVE) console.log('[anomaly-bridge] isNative=' + API.isNative + ' methods=' + Object.keys(API).length);
 
-  /* --- 1. Voice integration --- */
-  /* Native voice is handled inside the IIFE's startListening/stopListening
-     functions via the window._nativeVoiceAvailable check. The callbacks
-     below receive text from the Android SpeechRecognizer. */
+  /* --- 1. Voice callbacks --- */
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
     showHeard(text);
@@ -2473,6 +2458,67 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     if (text) showHeard(text);
     heardFinal = text || heardFinal;
   };
+
+  /* --- 2. Route ALL utterances through real objective controller --- */
+  if (BRIDGE_ACTIVE) {
+    // Replace receiveUtterance to use real parsing and execution
+    var origReceiveUtterance = receiveUtterance;
+    receiveUtterance = function (text) {
+      text = (text || '').trim();
+      if (!text) {
+        setState('idle');
+        notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+        return;
+      }
+      showHeard(text);
+
+      // Always try as a command first — use Ash's parser for the graph
+      if (isCommand(text)) {
+        var parsed = parseCommand(text);
+        var plan = addObjective(parsed, text);
+        setState('idle');
+        notice.innerHTML = plan.once + (plan.once === 1 ? ' task' : ' tasks') + ' on the ring' +
+          (plan.gates ? ', ' + plan.gates + (plan.gates === 1 ? ' gate' : ' gates') : '') +
+          ' — tap <b>Execute</b>.';
+        return;
+      }
+
+      // Not a recognized command — delegate to Ambassador/ADIN for interpretation
+      setState('connecting');
+      notice.innerHTML = 'Understanding…';
+
+      (async function () {
+        try {
+          // Try Ambassador first (local intelligence)
+          var health = await API.getAmbassadorLocalHealth();
+          if (health && health.available) {
+            var resp = await API.sendToAmbassador(text);
+            if (resp && resp.reply) {
+              setState('speaking');
+              showSpoken(resp.reply, 3000);
+              // Use TTS if available
+              if (voiceOn && API.speak) {
+                API.speak(resp.reply);
+              }
+              later(function () {
+                setState('idle');
+                hideCaptionSoon(5000);
+              }, Math.max(2500, resp.reply.length * 55));
+              return;
+            }
+          }
+
+          // No Ambassador — show that we can't answer conversationally yet
+          setState('idle');
+          notice.innerHTML = "I heard you but can't answer that yet. Try a command like <b>Open ChatGPT</b> or <b>Open Settings</b>.";
+          hideCaptionSoon(4000);
+        } catch (e) {
+          setState('idle');
+          notice.innerHTML = 'Connection error. Try again.';
+        }
+      })();
+    };
+  }
 
   /* --- 2. Real execution: startTask dispatches through bridge --- */
   var origStartTask = startTask;

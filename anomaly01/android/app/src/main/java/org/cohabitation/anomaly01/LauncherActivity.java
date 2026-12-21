@@ -760,8 +760,18 @@ public class LauncherActivity extends Activity {
                 "else if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
                 null));
 
-        // Continue listening for more
-        scheduleVoiceRestart();
+        // For Ash's interface (onVoiceResult), don't auto-restart —
+        // the user taps Stop when done. For the old interface (appendTranscript),
+        // continue listening for more instructions.
+        mainHandler.post(() -> webView.evaluateJavascript(
+                "typeof onVoiceResult === 'function' ? 'toggle' : 'continuous'",
+                result -> {
+                    if (!"\"toggle\"".equals(result)) {
+                        scheduleVoiceRestart();
+                    }
+                    // toggle mode: recognizer stops naturally after each utterance,
+                    // user accumulates text via partials, taps Stop to deliver
+                }));
     }
 
     /**
