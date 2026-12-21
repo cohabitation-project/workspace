@@ -2997,12 +2997,14 @@ app.post('/oauth/register', jsonSmall, (req, res) => {
   try { const c = agentconnect.register(b); console.log(`[commons] connect: register app=${JSON.stringify(String(b.client_name || '').slice(0, 40))} redirects=${JSON.stringify((b.redirect_uris || []).map((u) => { try { return new URL(u).host; } catch { return '?'; } }))} auth=${b.token_endpoint_auth_method || '(none given)'} result=ok`); res.status(201).json(c); }
   catch (e) { console.log(`[commons] connect: register app=${JSON.stringify(String(b.client_name || '').slice(0, 40))} redirects=${JSON.stringify(b.redirect_uris || [])} auth=${b.token_endpoint_auth_method || '(none given)'} result=err:${e.status || 400} ${JSON.stringify(String(e.message).slice(0, 80))}`); oauthErr(res, e); }
 });
+// Our own addresses, for resource indicators (agentconnect.resourceCheck): only tokens for us are ever minted.
+const connectBases = (req) => [core.baseUrl(req), core.CFG.publicUrl, core.CFG.canonicalUrl, 'https://cohabi.org', 'https://www.cohabi.org', 'https://ashram.lastoftherealestate.com'].filter(Boolean);
 app.post('/oauth/token', oauthBody, (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Pragma', 'no-cache');
   if (!auth.allow(`oauth-token:${req.ip}`, 120, 3600_000)) return res.status(429).json({ error: 'slow_down' });
   const basic = String(req.headers.authorization || '').startsWith('Basic ') ? req.headers.authorization.slice(6) : null;
   const b = req.body || {};
-  try { const out = agentconnect.token(b, { basic }); console.log(`[commons] connect: token grant=${b.grant_type} client=${String(b.client_id || (basic ? 'basic' : '')).slice(0, 12)} verifier=${b.code_verifier ? 'yes' : 'no'} result=ok`); res.json(out); }
+  try { const out = agentconnect.token(b, { basic, bases: connectBases(req) }); console.log(`[commons] connect: token grant=${b.grant_type} client=${String(b.client_id || (basic ? 'basic' : '')).slice(0, 12)} verifier=${b.code_verifier ? 'yes' : 'no'} result=ok`); res.json(out); }
   catch (e) { console.log(`[commons] connect: token grant=${b.grant_type} client=${String(b.client_id || (basic ? 'basic' : '')).slice(0, 12)} verifier=${b.code_verifier ? 'yes' : 'no'} result=err:${e.status || 400} ${JSON.stringify(String(e.code || e.message).slice(0, 80))}`); oauthErr(res, e); }
 });
 app.post('/oauth/revoke', oauthBody, (req, res) => { try { agentconnect.revokeToken(String(req.body?.token || '')); } catch { /* always 200 (RFC 7009) */ } res.status(200).end(); });
@@ -3061,7 +3063,7 @@ app.get('/oauth/authorize', (req, res) => {
   }
   delete q.same;
   let start;
-  try { start = agentconnect.startAuthorize(q); }
+  try { start = agentconnect.startAuthorize(q, { bases: connectBases(req) }); }
   catch (e) {
     if (e.redirect) return res.redirect(302, e.redirect);
     return connectPage(res, e.status || 400, { title: 'Connection problem', body: `<h1>This connection can't start</h1><p class="err">${escHtml(e.message)}</p><p class="small">Nothing was changed. Go back to your app and try adding the connector again.</p>` });

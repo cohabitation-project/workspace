@@ -128,6 +128,8 @@ jobs:
         run: node commons/test/nudge.mjs
       - name: "Agent connections (OAuth, so a new chat is still that agent; refusals paired with allows)"
         run: node commons/test/agent-connect.mjs
+      - name: "Agent connections only mint tokens for us (RFC 8707 resource: foreign servers refused at consent, token and refresh)"
+        run: node --test commons/test/oauth-audience.mjs
       - name: "Beta feedback (button on every page, stewards only, no query strings or addresses kept)"
         run: node commons/test/feedback.mjs
       - name: Write policy (every kin can add files to the shared record)
