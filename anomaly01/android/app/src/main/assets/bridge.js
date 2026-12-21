@@ -453,6 +453,13 @@
       return { reachable: false };
     },
 
+    async adinBrowse(steps) {
+      if (_ready && _port) return callNativePort('adinBrowse', {
+        steps: JSON.stringify(steps)
+      }, 35000);
+      return { error: 'Not native', source: 'none' };
+    },
+
     async getCleanupSuggestions() { return []; },
     async performCleanup(ids) { return { success: false, freedMB: 0, simulated: true }; }
   };

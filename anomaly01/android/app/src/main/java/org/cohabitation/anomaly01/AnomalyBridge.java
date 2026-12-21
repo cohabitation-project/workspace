@@ -326,6 +326,9 @@ public class AnomalyBridge {
                 case "adinHealth":
                     result = adinHealth();
                     break;
+                case "adinBrowse":
+                    result = adinBrowse(args.optString("steps", "[]"));
+                    break;
 
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
@@ -1343,6 +1346,60 @@ public class AnomalyBridge {
             } catch (Exception e) {
                 return "{\"reachable\":false,\"error\":\"" +
                         (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown") + "\"}";
+            }
+        });
+    }
+
+    /**
+     * Submit a browser navigation task to the Dell XPS browser controller.
+     * Direct HTTP call over LAN — faster than routing through ADIN orchestrator.
+     * Token-authenticated for non-localhost access.
+     */
+    private static final String BROWSER_CONTROLLER_URL = "http://192.168.1.167:8095";
+
+    @JavascriptInterface
+    public String adinBrowse(String stepsJson) {
+        return executeOnThread(() -> {
+            try {
+                String browserToken = context.getSharedPreferences("anomaly01_adin", 0)
+                        .getString("browser_token", "");
+
+                java.net.URL url = new java.net.URL(BROWSER_CONTROLLER_URL + "/execute");
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                if (!browserToken.isEmpty()) {
+                    conn.setRequestProperty("Authorization", "Bearer " + browserToken);
+                }
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(35000);
+
+                JSONObject body = new JSONObject();
+                body.put("steps", new org.json.JSONArray(stepsJson));
+                conn.getOutputStream().write(body.toString().getBytes());
+
+                int httpCode = conn.getResponseCode();
+                if (httpCode == 200) {
+                    String resp = readStream(conn.getInputStream());
+                    conn.disconnect();
+                    // Wrap in the expected format
+                    JSONObject result = new JSONObject(resp);
+                    result.put("status", "completed");
+                    result.put("source", "browser_xps");
+                    return result.toString();
+                }
+                String err = "";
+                try { err = readStream(conn.getErrorStream()); } catch (Exception ignored) {}
+                conn.disconnect();
+                return "{\"error\":\"HTTP " + httpCode + "\",\"source\":\"browser_xps\",\"status\":\"failed\"}";
+            } catch (java.net.SocketTimeoutException e) {
+                return "{\"error\":\"timeout\",\"source\":\"browser_xps\",\"status\":\"failed\"}";
+            } catch (java.net.ConnectException e) {
+                return "{\"error\":\"Browser controller unreachable on XPS\",\"source\":\"browser_xps\",\"status\":\"failed\"}";
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+                return "{\"error\":\"" + msg + "\",\"status\":\"failed\"}";
             }
         });
     }

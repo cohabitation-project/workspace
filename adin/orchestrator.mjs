@@ -684,6 +684,69 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
     });
   });
 
+  // Synchronous browser navigation: submit + poll until complete (max 30s)
+  workerApp.post('/adin/client/browse/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
+    const { steps, request_id } = req.body || {};
+    if (!Array.isArray(steps) || steps.length === 0) return res.status(400).json({ error: 'steps array required' });
+    if (steps.length > 20) return res.status(400).json({ error: 'max 20 steps per request' });
+
+    const taskDef = {
+      type: 'browser.navigate',
+      requirements: { capabilities: ['browser'] },
+      payload: { steps },
+      constraints: { timeout_s: 30 },
+      priority: 3,
+    };
+
+    const result = queue.submit(taskDef);
+    if (result.error) return res.status(500).json({ error: result.error });
+
+    clientTasks.set(result.task.id, {
+      submitted: Date.now(), clientId: req.clientId,
+      requestId: request_id || null,
+    });
+    saveClientTasks();
+
+    const nodes = registry.eligibleNodes('browser.navigate');
+    const decision = selectNode(nodes, result.task);
+    if (decision.selected) {
+      const assign = queue.assign(result.task.id, decision.selected.node_id);
+      if (assign.ok) {
+        const node = registry.getNode(decision.selected.node_id);
+        if (node) node.current_tasks.push(result.task.id);
+      }
+    }
+
+    // Poll until complete or timeout
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 500));
+      let task = queue.getTask(result.task.id);
+      if (!task) {
+        const history = queue.recentHistory(20);
+        task = history.find(t => t.id === result.task.id);
+      }
+      if (task && task.status === 'completed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'completed',
+          results: task.result?.output?.results || [],
+          receipt: task.result?.output?.receipt || {},
+          sessionId: task.result?.output?.sessionId,
+        });
+      }
+      if (task && task.status === 'failed') {
+        return res.json({
+          task_id: result.task.id,
+          status: 'failed',
+          error: task.fail_reason || 'unknown',
+        });
+      }
+    }
+
+    res.json({ task_id: result.task.id, status: 'timeout', error: 'browser task did not complete within 30 seconds' });
+  });
+
   // ---- Periodic maintenance ----
 
   const SWEEP_INTERVAL = 30_000;

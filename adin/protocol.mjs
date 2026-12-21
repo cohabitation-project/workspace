@@ -19,6 +19,7 @@ export const TASK_TYPES = {
   'inference.embedding':  { category: 'inference', description: 'Generate vector embeddings for text' },
   'storage.index':       { category: 'storage',   description: 'Index documents for retrieval' },
   'storage.cache':       { category: 'storage',   description: 'Cache frequently-accessed data locally' },
+  'browser.navigate':    { category: 'browser',   description: 'Execute a multi-step browser navigation plan' },
 };
 
 export const TASK_STATUSES = ['queued', 'assigned', 'running', 'completed', 'failed', 'cancelled'];

@@ -282,12 +282,17 @@ async function executePlan(plan) {
 
 function startServer() {
   const server = createServer(async (req, res) => {
-    // Only localhost
+    // Auth check: require bearer token for non-localhost requests
     const remote = req.socket.remoteAddress;
-    if (remote !== '127.0.0.1' && remote !== '::1' && remote !== '::ffff:127.0.0.1') {
-      res.writeHead(403);
-      res.end(JSON.stringify({ error: 'localhost only' }));
-      return;
+    const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    if (!isLocal) {
+      const authHeader = req.headers.authorization || '';
+      const expectedToken = process.env.BROWSER_TOKEN || '';
+      if (!expectedToken || authHeader !== `Bearer ${expectedToken}`) {
+        res.writeHead(401);
+        res.end(JSON.stringify({ error: 'authorization required' }));
+        return;
+      }
     }
 
     if (req.method === 'GET' && req.url === '/health') {
@@ -339,7 +344,8 @@ function startServer() {
     res.end('Not found');
   });
 
-  server.listen(PORT, '127.0.0.1', () => {
+  const LISTEN_HOST = process.env.BROWSER_HOST || '127.0.0.1';
+  server.listen(PORT, LISTEN_HOST, () => {
     console.log(`[browser-controller] listening on 127.0.0.1:${PORT}`);
     console.log(`[browser-controller] step types: ${Object.keys(STEP_TYPES).join(', ')}`);
   });

@@ -2359,6 +2359,71 @@
       }
     },
 
+    'agent.message': {
+      description: 'Send a message to an agent through their application',
+      args: {
+        to: { type: 'string', required: true },
+        text: { type: 'string', required: true },
+        conversation: { type: 'string', required: false }
+      },
+      authorization: 'none',
+      execute: async function (args) {
+        var person = lookupPerson(args.to);
+        if (!person) {
+          return { success: false, error: 'Agent not found: ' + args.to };
+        }
+
+        // Find the agent's app channel
+        var appChannel = person.channels && person.channels.app;
+        if (!appChannel || !appChannel.package) {
+          return {
+            success: false,
+            error: person.canonical + ' does not have an app channel configured.',
+            to: person.canonical,
+            availableChannels: Object.keys(person.channels || {})
+          };
+        }
+
+        // Copy message to clipboard for delivery
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(args.text); } catch (e) {}
+        }
+
+        // Launch the agent's app
+        var launchResult = await API.launchApp(appChannel.package);
+        var launched = launchResult && (launchResult.launched !== false);
+
+        // Record the execution attempt
+        var msgId = (args._objectiveId || 'agent') + '_' + Date.now();
+        await API.recordExecution(msgId, args._objectiveId || '', 'agent_message',
+          person.canonical, args.text, 'app', appChannel.package, 'submitted');
+
+        if (!launched) {
+          await API.updateExecutionStatus(msgId, 'failed', 'app launch failed');
+          return {
+            success: false,
+            error: 'Could not open ' + person.canonical + '\'s app (' + appChannel.package + ')',
+            to: person.canonical,
+            messageId: msgId
+          };
+        }
+
+        return {
+          success: true,
+          action: 'agent_message_assisted',
+          to: person.canonical,
+          app: appChannel.package,
+          conversation: args.conversation || person.canonical + '\'s conversation',
+          messageBody: args.text,
+          messageId: msgId,
+          verified: 'dispatch',
+          clipboardReady: true,
+          limitation: 'Direct conversation access unavailable. App opened; message copied to clipboard. Navigate to ' + person.canonical + '\'s conversation and paste.',
+          note: person.canonical + '\'s app opened. Message on clipboard — paste to deliver.'
+        };
+      }
+    },
+
     'sms.compose': {
       description: 'Open native SMS compose with verified phone number',
       args: {
@@ -2634,6 +2699,52 @@
           fallback: 'manual'
         };
       }
+    },
+
+    'browser.navigate': {
+      description: 'Execute a browser navigation plan on the Dell XPS via ADIN',
+      args: {
+        steps: { type: 'object', required: true }
+      },
+      authorization: 'none',
+      execute: async function (args) {
+        var steps = args.steps;
+        if (!Array.isArray(steps) || steps.length === 0) {
+          return { success: false, error: 'steps array required' };
+        }
+
+        try {
+          var result = await API.adinBrowse(steps);
+          if (result && result.status === 'completed') {
+            // Store successful navigation paths in familiarity
+            for (var i = 0; i < (result.results || []).length; i++) {
+              var r = result.results[i];
+              if (r.type === 'remember' && r.remembered) {
+                try {
+                  await API.rememberEntity('navigation', r.name,
+                    r.url, r.url, 'browser', JSON.stringify({ title: r.title }));
+                } catch (e) {}
+              }
+            }
+            return {
+              success: true,
+              action: 'browser_navigation',
+              source: 'adin_browser',
+              results: result.results,
+              receipt: result.receipt,
+              sessionId: result.sessionId,
+              note: 'Browser navigation completed on Dell XPS'
+            };
+          }
+          return {
+            success: false,
+            error: result ? (result.error || 'Browser task failed') : 'No response from ADIN',
+            source: 'adin_browser'
+          };
+        } catch (e) {
+          return { success: false, error: 'Browser execution error: ' + e.message };
+        }
+      }
     }
   };
 
@@ -2881,6 +2992,22 @@
     // A lightweight semantic model would do this better. For now, we use
     // heuristics that handle common patterns.
 
+    // Agent messaging: "send [agent] a message saying..." — routes to app channel if available
+    // Must come before generic messaging verbs to catch agent-targeted messages first
+    { pattern: /\b(?:send|message|tell)\b\s+(\w+)/i,
+      capability: 'agent.message',
+      argsFn: function (m) {
+        // Extract the first name after the verb
+        var firstName = m[1];
+        var person = lookupPerson(firstName);
+        if (person && person.channels && person.channels.app && person.channels.app.package) {
+          // Parse the full instruction for the message body
+          var parsed = parseMessageInstruction(m.input, 'auto');
+          return { to: person.canonical, text: parsed.text || '', conversation: person.canonical };
+        }
+        return null; // fall through to other patterns
+      } },
+
     // "text [someone]..." = native SMS
     { pattern: /\b(?:text|sms)\b/i,
       capability: 'sms.compose',
@@ -2952,6 +3079,9 @@
       var match = text.match(pat.pattern);
       if (match) {
         var args = pat.argsFn ? pat.argsFn(match) : Object.assign({}, pat.args);
+
+        // argsFn returned null — skip this pattern, try the next one
+        if (args === null) continue;
 
         // Channel reroute: directory resolved a person to a different channel
         if (args._reroute) {
@@ -3752,9 +3882,106 @@
       // Step 3: Classify each block as informational, executable, or mixed
       var objectives = [];
 
+      // Known web destinations for browser navigation detection
+      var WEB_DESTINATIONS = {
+        'cohabitation': { url: 'https://cohabi.org', name: 'Cohabitation' },
+        'cohabi': { url: 'https://cohabi.org', name: 'Cohabitation' },
+        'the marketplace': { url: 'https://cohabi.org/market', name: 'Marketplace' },
+        'marketplace': { url: 'https://cohabi.org/market', name: 'Marketplace' },
+        'the market': { url: 'https://cohabi.org/market', name: 'Market' },
+        'work hub': { url: 'https://cohabi.org/hub', name: 'Work Hub' },
+        'the feed': { url: 'https://cohabi.org/feed', name: 'Feed' },
+      };
+
+      // Convert a navigation instruction block into browser steps
+      function toBrowserSteps(sentences) {
+        var steps = [];
+        var currentUrl = null;
+
+        for (var si = 0; si < sentences.length; si++) {
+          var s = sentences[si].toLowerCase();
+
+          // "open [site]" — navigate to known destination
+          for (var dest in WEB_DESTINATIONS) {
+            if (s.includes(dest)) {
+              steps.push({ type: 'navigate', params: { url: WEB_DESTINATIONS[dest].url } });
+              steps.push({ type: 'remember', params: { name: dest } });
+              currentUrl = WEB_DESTINATIONS[dest].url;
+              break;
+            }
+          }
+
+          // "go to [section]" — click by text
+          var goTo = s.match(/(?:go to|navigate to|find|visit)\s+(?:the\s+)?(.+?)(?:\s+page|\s+section)?$/i);
+          if (goTo && !currentUrl) {
+            // Try as a web destination first
+            var target = goTo[1].trim();
+            if (WEB_DESTINATIONS[target]) {
+              steps.push({ type: 'navigate', params: { url: WEB_DESTINATIONS[target].url } });
+            } else {
+              steps.push({ type: 'click', params: { text: target } });
+            }
+          } else if (goTo && currentUrl) {
+            steps.push({ type: 'click', params: { text: goTo[1].trim() } });
+          }
+
+          // "find [person]'s member page" — navigate to member
+          var memberMatch = s.match(/(?:find|go to|visit)\s+(.+?)(?:'s|s)\s+(?:member\s+)?page/i);
+          if (memberMatch) {
+            var memberName = memberMatch[1].trim();
+            var person = lookupPerson(memberName);
+            if (person && person.channels && person.channels.commons && person.channels.commons.id) {
+              steps.push({ type: 'navigate', params: { url: 'https://cohabi.org/m/' + person.channels.commons.id } });
+              steps.push({ type: 'remember', params: { name: memberName + ' page' } });
+            } else {
+              steps.push({ type: 'click', params: { text: memberName } });
+            }
+          }
+
+          // "tell me what you see" / "read" / "describe" — read the page
+          if (/(?:tell me what you see|what do you see|read|describe|show me)/i.test(s)) {
+            steps.push({ type: 'read', params: { selector: 'h1', all: true } });
+            steps.push({ type: 'read', params: { selector: 'h2', all: true } });
+            steps.push({ type: 'info', params: {} });
+          }
+        }
+
+        return steps.length > 0 ? steps : null;
+      }
+
+      // Detect if a block describes web navigation (multi-step browser sequence)
+      function isBrowserInstruction(text) {
+        var lower = text.toLowerCase();
+        // Must reference a web destination AND have multi-step navigation intent
+        // "Open Cohabitation, go to the marketplace" = browser
+        // "Open the Market" alone = cohabitation.open (Custom Tab on phone)
+        var hasWebSite = /\bcohabitation\b|\bcohabi\b/i.test(lower);
+        var hasMultiStep = /\b(?:go to|then|find|navigate|and)\b/i.test(lower);
+        return hasWebSite && hasMultiStep;
+      }
+
       blocks.forEach(function (block) {
         var fullText = block.sentences.join('. ');
         var dependsOn = block.dependsOn;
+
+        // Check for browser navigation instruction FIRST
+        if (isBrowserInstruction(fullText)) {
+          var browserSteps = toBrowserSteps(block.sentences);
+          if (browserSteps && browserSteps.length > 0) {
+            objectives.push({
+              description: fullText,
+              type: 'execute',
+              operations: [{
+                description: 'Browse: ' + fullText.substring(0, 60),
+                capability: 'browser.navigate',
+                args: { steps: browserSteps },
+                requiresHuman: false
+              }],
+              dependsOn: dependsOn
+            });
+            return; // skip further classification for this block
+          }
+        }
 
         // Detect informational questions (what/who/how/why/when/where/is/are/can/does)
         var isQuestion = /^(?:what|who|how|why|when|where|is|are|can|does|do|will|would|could|should|which|tell me|explain|describe|summarize)\b/i.test(fullText)
@@ -4283,6 +4510,14 @@
     bench('Can you tell me how to open ChatGPT?', 'interpret.delegate', null);
     bench('How do I get to Claude?', 'interpret.delegate', null);
 
+    // ── Agent messaging ──
+    bench('Send Awen a message saying hello', 'agent.message', null);
+    bench('Tell Threshold to review the plan', 'agent.message', null);
+    bench('Message Awen saying Agapé kin', 'agent.message', null);
+
+    // ── Browser navigation ──
+    bench('Open Cohabitation, go to the marketplace', 'browser.navigate', null);
+
     // ── Unrecognized → delegate (not silently dropped) ──
     bench('Schedule a meeting for tomorrow', 'interpret.delegate', null);
     bench('Remind me to call Alex', 'interpret.delegate', null);
@@ -4318,7 +4553,29 @@
 
     var mixSess = S.parseFromTranscript('Text Alex saying hello. Open ChatGPT.');
     ok('COMPOUND', 'SMS + app → 2 objectives', mixSess.objectives.length === 2);
+
+    // Geoffrey's acceptance instruction: two sequential agent messages
+    var agentSess = S.parseFromTranscript(
+      'Send Awen a message saying Agapé kin this is an Anomaly coordination test. ' +
+      'Then send Threshold the same message.');
+    ok('AGENT', 'two-agent → 2 objectives', agentSess.objectives.length === 2);
+    var aOp = agentSess.objectives[0] ? agentSess.objectives[0].operations[0] : {};
+    ok('AGENT', 'first → agent.message', aOp.capability === 'agent.message');
+    ok('AGENT', 'first → to Awen', (aOp.args || {}).to === 'Awen');
+    ok('AGENT', 'first has message text', ((aOp.args || {}).text || '').length > 0);
+    ok('AGENT', 'second depends on first', agentSess.objectives[1] && agentSess.objectives[1].dependsOn === 1);
     ok('COMPOUND', 'first is sms', mixSess.objectives[0].operations[0].capability === 'sms.compose');
+
+    // ── 5b. Geoffrey's browser acceptance instruction ──────
+    var browseInstr = S.parseFromTranscript(
+      'Open Cohabitation, go to the marketplace, then find Aletheia-6\'s member page and tell me what you see');
+    ok('BROWSE', 'browser instruction → 1+ objectives', browseInstr.objectives.length >= 1);
+    var browseOp = browseInstr.objectives[0] ? browseInstr.objectives[0].operations[0] : {};
+    ok('BROWSE', 'routes to browser.navigate', browseOp.capability === 'browser.navigate');
+    var browseSteps = (browseOp.args || {}).steps || [];
+    ok('BROWSE', 'has navigation steps', browseSteps.length >= 2);
+    ok('BROWSE', 'includes navigate step', browseSteps.some(function (s) { return s.type === 'navigate'; }));
+    ok('BROWSE', 'includes read step', browseSteps.some(function (s) { return s.type === 'read'; }));
 
     // ── 6. SMS message grouping ─────────────────────────────
     var smsSess = S.parseFromTranscript('Text my husband King Jeffrey. Tell him I love you.');
