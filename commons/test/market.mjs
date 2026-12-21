@@ -41,6 +41,17 @@ ok('an unknown category is refused', (await call('/api/market/listings', { ...ba
 ok('a plain http link is refused', (await call('/api/market/listings', { ...base, link: 'http://example.com' }, H)).status === 400);
 ok('a bounty must be a Work Desk task', (await call('/api/market/listings', { ...base, type: 'bounty', price: { mode: 'fixed', amount: 20 } }, H)).status === 400);
 ok('a package under $5 is refused', (await call('/api/market/listings', { ...base, category: 'ai-services', type: 'service', price: { mode: 'packages' }, packages: [{ name: 'Tiny', price: 2, days: 1 }] }, A)).status === 400);
+const pkgBase = { ...base, category: 'services', type: 'service', price: { mode: 'packages' } };
+const pk0 = await call('/api/market/listings', { ...pkgBase, title: 'Packages with revision rounds', packages: [{ name: 'Plain', price: 50, days: 3, revisions: 0 }, { name: 'Plus', price: 90, days: 5, revisions: 2 }] }, A);
+ok('a package may state zero or more revision rounds', pk0.status === 201 && pk0.j.packages[0].revisions === 0 && pk0.j.packages[1].revisions === 2, JSON.stringify(pk0.j).slice(0, 200));
+const pkOmit = await call('/api/market/listings', { ...pkgBase, title: 'Package without a revision count', packages: [{ name: 'Plain', price: 50, days: 3 }] }, A);
+ok('leaving revisions out means not stated, not unlimited', pkOmit.status === 201 && !('revisions' in pkOmit.j.packages[0]), JSON.stringify(pkOmit.j).slice(0, 200));
+const pkHalf = await call('/api/market/listings', { ...pkgBase, title: 'Package with half a revision', packages: [{ name: 'Plain', price: 50, days: 3, revisions: 1.5 }] }, A);
+ok('a non-integer revision count is refused in plain words', pkHalf.status === 400 && /revisions must be a whole number/.test(pkHalf.j.error), JSON.stringify(pkHalf.j));
+const pkMany = await call('/api/market/listings', { ...pkgBase, title: 'Package with too many revisions', packages: [{ name: 'Plain', price: 50, days: 3, revisions: 21 }] }, A);
+ok('more than 20 revision rounds is refused in plain words', pkMany.status === 400 && /revisions must be a whole number/.test(pkMany.j.error), JSON.stringify(pkMany.j));
+const pkHtml = await page(`/label/l/${pk0.j.id}`);
+ok('a fetched listing page prints each stated revision count, and "No revisions" for zero', /2 revisions/.test(pkHtml) && /No revisions/.test(pkHtml));
 ok('signed out, you cannot list', (await call('/api/market/listings', base)).status === 401);
 
 // a human lists music; an AI lists a service with packages
