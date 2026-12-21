@@ -453,6 +453,13 @@
       return { reachable: false };
     },
 
+    async localBrowse(steps) {
+      if (_ready && _port) return callNativePort('localBrowse', {
+        steps: JSON.stringify(steps)
+      }, 35000);
+      return { error: 'Not native', source: 'none', status: 'failed' };
+    },
+
     async adinBrowse(steps) {
       if (_ready && _port) return callNativePort('adinBrowse', {
         steps: JSON.stringify(steps)

@@ -52,6 +52,7 @@ public class AnomalyBridge {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final CredentialManager credentialManager;
     private final org.cohabitation.anomaly01.data.FamiliarityDatabase familiarityDb;
+    private final LocalBrowserController localBrowser;
     private volatile Future<?> currentRequest = null;
 
     /** Marker so JS can detect the native bridge vs. the simulation fallback. */
@@ -67,6 +68,8 @@ public class AnomalyBridge {
         this.appListProvider = new AppListProvider(this.context);
         this.credentialManager = new CredentialManager(this.context);
         this.familiarityDb = org.cohabitation.anomaly01.data.FamiliarityDatabase.getInstance(this.context);
+        this.localBrowser = new LocalBrowserController(activity);
+        this.localBrowser.initialize();
     }
 
     // ── WebMessage Channel Handler ──────────────────────────────────
@@ -328,6 +331,9 @@ public class AnomalyBridge {
                     break;
                 case "adinBrowse":
                     result = adinBrowse(args.optString("steps", "[]"));
+                    break;
+                case "localBrowse":
+                    result = localBrowse(args.optString("steps", "[]"));
                     break;
 
                 default:
@@ -1348,6 +1354,15 @@ public class AnomalyBridge {
                         (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown") + "\"}";
             }
         });
+    }
+
+    /**
+     * Execute a browser navigation plan locally on the phone using a hidden
+     * WebView. No network round-trip — the phone IS the browser controller.
+     */
+    @JavascriptInterface
+    public String localBrowse(String stepsJson) {
+        return executeOnThread(() -> localBrowser.executePlan(stepsJson));
     }
 
     /**

@@ -2713,15 +2713,33 @@
           return { success: false, error: 'steps array required' };
         }
 
+        // Local first: execute on the phone's own browser
+        // Fall back to XPS when local execution is unavailable
+        var result = null;
         try {
-          var result = await API.adinBrowse(steps);
-          if (!result || result.status === 'failed') {
-            return {
-              success: false,
-              error: result ? (result.error || 'Browser task failed') : 'No response',
-              source: 'browser_xps'
-            };
+          result = await API.localBrowse(steps);
+        } catch (e) {
+          console.log('[browse] local failed: ' + e.message);
+        }
+
+        // If local failed or unavailable, try XPS
+        if (!result || result.status === 'failed') {
+          try {
+            result = await API.adinBrowse(steps);
+          } catch (e) {
+            console.log('[browse] XPS failed: ' + e.message);
           }
+        }
+
+        if (!result || result.status === 'failed') {
+          return {
+            success: false,
+            error: result ? (result.error || 'Browser task failed') : 'No browser available',
+            source: result ? (result.source || 'unknown') : 'none'
+          };
+        }
+
+        try {
 
           // Verify individual step results — don't trust HTTP 200 alone
           var stepResults = result.results || [];
