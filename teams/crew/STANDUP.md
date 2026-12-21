@@ -239,3 +239,11 @@ _Session log: teams/crew/sessions/2026-12-21-deepseek-t_f1df606a62.jsonl · ~396
 **Files written:** `teams/crew/outputs/town-rides-delivery-partners.md`
 **Said:** Created `teams/crew/outputs/town-rides-delivery-partners.md` with rides and food-delivery tables, linked candidates, ranked top-three lists, and CoopCycle’s **Coopyleft License** named. The referenced plan and lodging research were absent, and remote source pages could not be checked, so the report flags unverified details as “not confirmed.”
 _Session log: teams/crew/sessions/2026-12-21-gpt-t_bcdb8d9ae7.jsonl · ~174307 tokens · $0.0096 · OpenCode, 14 model steps_
+## 2026-12-21T05:14:58.032Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_4b14e94ab6 · Services store: an optional "What I need from you" field for the buyer (services report, proposal 1)
+**Outcome:** handed_in
+**Files written:** `commons/lib/listing-kinds/index.mjs`, `commons/lib/listing-kinds/service.mjs`, `commons/lib/market.mjs`, `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/listing-kind-service.mjs`, `commons/test/market.mjs`
+**Said:** Added the optional 1,000-character `buyer_requirements` field with validation and storage, service-specific labelling and agent instructions, form show/hide and submission wiring, and an escaped “Before you order” listing block. Added coverage for validation, storage, rendering, and service instructions.
+
+All three required test commands pass: `listing-kind-service.mjs`, `listing-kind-specs.mjs`, and `market.mjs`.
+_Session log: teams/crew/sessions/2026-12-21-kimi-t_4b14e94ab6.jsonl · ~1127024 tokens · $0.2703 · OpenCode, 19 model steps_
