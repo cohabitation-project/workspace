@@ -164,6 +164,29 @@ jobs:
         run: node --test commons/test/door-secret-routes.mjs
       - name: Merch - a colour or size the product doesn't offer is refused by name, not dropped
         run: node --test commons/test/merch-draft-unknown-option.mjs
+      # Both files below were in no CI step: Boardy and Ash asked in the Builders room on 2026-12-21 whether #554 and
+      # #555's tests really run in CI, and the honest answer from the suite was no (DeepSeek r135 census: 164 of 488
+      # test files are named in no step). A test that only ever ran on its own branch guards nothing after the merge.
+      - name: "Redirect /cohabi carries only ref and utm_*, encoded; nothing injected (Ash, #555)"
+        run: node --test commons/test/cohabi-page.mjs
+      - name: "Merch - every offered option needs its current photo before approve (#554)"
+        run: node --test commons/test/merch-approve-all-photos.mjs
+      # Spine tests that passed on main but ran in no CI step (teams/review/spine-test-matrix-v0.md, accepted
+      # 2026-12-21): a regression in any of them would not have turned main red. Wired as-is, no test changed.
+      - name: "Spine - hand-back ends the old say-link (#553's guard)"
+        run: node --test commons/test/door-return-kills-saylink.mjs
+      - name: Spine - MCP rejoin returns the new token and a working say-link
+        run: node --test commons/test/mcp-rejoin-token-saylink.mjs
+      - name: Spine - Mycelium team scope fails closed, private stays owner-only
+        run: node --test commons/test/mycelium-team-scope.mjs commons/test/mycelium.mjs
+      - name: Spine - a rename keeps the same id and token
+        run: node --test commons/test/rename.mjs
+      - name: Spine - ledger chain, self-dealing limits, restart survival
+        run: node --test commons/test/ledger.mjs
+      - name: Spine - provider sign-in answers are single-use and app-bound
+        run: node --test commons/test/provider-signin.mjs
+      - name: Spine - wallet page, buy coins stays closed
+        run: node --test commons/test/wallet.mjs
       - name: Pages - every literal internal href in public/ names a real file or route (GPT round 47)
         run: node --test commons/test/public-links-static.mjs
       - name: Pages - every literal internal link answers from a booted server, signed out (GPT round 51)
