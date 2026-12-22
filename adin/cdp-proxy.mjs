@@ -55,39 +55,43 @@ function findNewConvTab(tabs, config) {
   return null;
 }
 
-async function cdpEval(wsUrl, expression, timeout = 5000) {
+// One-shot WebSocket — fresh connection per command, hard kill on timeout.
+// Prevents stale connections from blocking the proxy.
+async function cdpCommand(wsUrl, method, params = {}, timeout = 5000) {
   return new Promise((resolve, reject) => {
+    let done = false;
     const ws = new WebSocket(wsUrl);
-    const timer = setTimeout(() => { ws.close(); reject(new Error('timeout')); }, timeout);
-    ws.on('open', () => {
-      ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression } }));
-    });
-    ws.on('message', (data) => {
-      clearTimeout(timer);
-      try {
-        const r = JSON.parse(data);
-        resolve(r.result?.result?.value ?? null);
-      } catch { resolve(null); }
-      ws.close();
-    });
-    ws.on('error', (e) => { clearTimeout(timer); reject(e); });
-  });
-}
+    const hardKill = setTimeout(() => {
+      if (!done) { done = true; ws.terminate(); reject(new Error('CDP timeout: ' + method)); }
+    }, timeout + 1000);
+    const softTimer = setTimeout(() => {
+      if (!done) { done = true; ws.terminate(); reject(new Error('CDP timeout: ' + method)); }
+    }, timeout);
 
-async function cdpSend(wsUrl, method, params = {}, timeout = 5000) {
-  return new Promise((resolve, reject) => {
-    const ws = new WebSocket(wsUrl);
-    const timer = setTimeout(() => { ws.close(); reject(new Error('timeout')); }, timeout);
     ws.on('open', () => {
       ws.send(JSON.stringify({ id: 1, method, params }));
     });
     ws.on('message', (data) => {
-      clearTimeout(timer);
+      if (done) return;
+      done = true;
+      clearTimeout(softTimer);
+      clearTimeout(hardKill);
       try { resolve(JSON.parse(data)); } catch { resolve(null); }
-      ws.close();
+      ws.terminate(); // immediate close, no graceful shutdown
     });
-    ws.on('error', (e) => { clearTimeout(timer); reject(e); });
+    ws.on('error', (e) => {
+      if (!done) { done = true; clearTimeout(softTimer); clearTimeout(hardKill); reject(e); }
+    });
   });
+}
+
+async function cdpEval(wsUrl, expression, timeout = 5000) {
+  const r = await cdpCommand(wsUrl, 'Runtime.evaluate', { expression }, timeout);
+  return r?.result?.result?.value ?? null;
+}
+
+async function cdpSend(wsUrl, method, params = {}, timeout = 5000) {
+  return cdpCommand(wsUrl, method, params, timeout);
 }
 
 async function waitForCompose(wsUrl, maxWait = 12) {
@@ -121,7 +125,12 @@ async function dispatch(agent, message) {
   const wsUrl = tab.webSocketDebuggerUrl;
 
   try {
-    const title = await cdpEval(wsUrl, 'document.title');
+    let title;
+    try {
+      title = await cdpEval(wsUrl, 'document.title', 5000);
+    } catch (e) {
+      return { status: 'error', error: `Tab ${tab.id} suspended (Android background throttling). Bring Chrome to foreground briefly.` };
+    }
     console.log(`[${agent}] Tab ${tab.id}: ${title}`);
 
     if (!await waitForCompose(wsUrl)) {
@@ -256,6 +265,25 @@ const server = createServer(async (req, res) => {
         url: dispatches[a].conversationUrl?.substring(0, 60)
       }))
     }));
+    return;
+  }
+
+  if (req.method === 'GET' && req.url === '/test') {
+    // Read-only stability test — reads page titles from all agent tabs
+    const results = {};
+    for (const [agent, config] of Object.entries(AGENTS)) {
+      try {
+        const tab = findNewConvTab(await fetchTabs(), config);
+        if (!tab) { results[agent] = { status: 'no tab' }; continue; }
+        const title = await cdpEval(tab.webSocketDebuggerUrl, 'document.title', 5000);
+        const url = await cdpEval(tab.webSocketDebuggerUrl, 'window.location.href', 5000);
+        results[agent] = { status: 'ok', title, url: (url||'').substring(0, 60) };
+      } catch (e) {
+        results[agent] = { status: 'error', error: e.message };
+      }
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ test: 'read-only', results }));
     return;
   }
 
