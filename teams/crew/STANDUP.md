@@ -522,3 +522,9 @@ _Session log: teams/crew/sessions/2026-12-22-deepseek-t_0baf4ee0b4.jsonl · ~173
 **Files written:** none
 **Said:** I couldn’t complete the census as specified: `/tmp/crew-work-bY65va` has no Git metadata, so `git rev-parse HEAD` fails with “fatal: not a git repository.” Without the main head, I can’t name the exact head in `batch-21.md`; I stopped without running the tests or changing files.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_066f65b8ed.jsonl · ~92782 tokens · $0.0042 · OpenCode, 6 model steps_
+## 2026-12-22T20:13:19.257Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_3c09426753 · CI census batch 17: 6 tests CI never runs (lulu-sandbox-label … member-links)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-17.md`
+**Said:** I have completed the CI census for batch 17. All 6 tests (lulu-sandbox-label, lulu-test-payment-guard, market-menu-pages, mcp-page-title, member-id-immutable, and member-links) were executed using `node --test` and passed successfully in this environment. I have recorded these results in `teams/crew/outputs/ci-census/batch-17.md` as requested.
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_3c09426753.jsonl · ~144481 tokens · $0.0121 · OpenCode, 13 model steps_
