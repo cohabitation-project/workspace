@@ -480,3 +480,18 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_3c09426753.jsonl · ~105622 t
 - **NEEDS-ENV (browser):** `ourall-account-sync` skipped its only test with "playwright is not installed here; the browser sync was not measured." That is not a pass, and it needs playwright and a Chromium browser.
 - **STALE or BROKEN:** none, so no test was edit
 _Session log: teams/crew/sessions/2026-12-22-claude-t_7d6c7145eb.jsonl · ~115116 tokens · $0.0840 · OpenCode, 7 model steps_
+## 2026-12-22T17:14:21.507Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_518fd219d5 · CI census batch 18: 6 tests CI never runs (merch-299-signed-in … mycelium-restart-replay)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-18.md`
+**Said:** I have audited the 6 tests, and the results are recorded in `teams/crew/outputs/ci-census/batch-18.md`.
+
+- `commons/test/merch-299-signed-in.mjs`: **PASS**
+- `commons/test/merch-aletheia-visual.mjs`: **PASS**
+- `commons/test/merch-panel-cold-read.mjs`: **NEEDS-ENV** (requires Playwright)
+- `commons/test/mobile-door-touch-targets.mjs`: **PASS**
+- `commons/test/music-disco-card.mjs`: **PASS**
+- `commons/test/mycelium-restart-replay.mjs`: **PASS**
+
+No changes were needed to the test files themselves, as 5 tests passed and 1 was classified as `NEEDS-ENV` due to missing dependencies in the current 
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_518fd219d5.jsonl · ~223682 tokens · $0.0207 · OpenCode, 14 model steps_
