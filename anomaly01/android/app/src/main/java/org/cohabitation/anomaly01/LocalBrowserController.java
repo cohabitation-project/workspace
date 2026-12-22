@@ -48,6 +48,9 @@ public class LocalBrowserController {
     /** Create the browser WebView on the main thread. */
     public void initialize() {
         mainHandler.post(() -> {
+            // Enable remote debugging so we can inspect via chrome://inspect over USB
+            WebView.setWebContentsDebuggingEnabled(true);
+
             browserView = new WebView(activity);
             WebSettings settings = browserView.getSettings();
             settings.setJavaScriptEnabled(true);
@@ -73,6 +76,52 @@ public class LocalBrowserController {
             cookieManager.setAcceptThirdPartyCookies(browserView, true);
 
             browserView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    String url = request.getUrl().toString();
+
+                    // Handle intent:// URLs — OAuth flows (Google, Apple) use these
+                    // to hand off to the system browser or native app. WebView can't
+                    // process them, so we convert to the HTTPS equivalent.
+                    if (url.startsWith("intent://")) {
+                        try {
+                            android.content.Intent intent =
+                                    android.content.Intent.parseUri(url, android.content.Intent.URI_INTENT_SCHEME);
+                            // Extract the fallback URL or reconstruct from scheme + host
+                            String fallback = intent.getStringExtra("browser_fallback_url");
+                            if (fallback != null && !fallback.isEmpty()) {
+                                android.util.Log.d("LocalBrowser", "intent:// → fallback: " + fallback);
+                                view.loadUrl(fallback);
+                                return true;
+                            }
+                            // Reconstruct: intent://host/path#Intent;scheme=https;...;end
+                            // becomes https://host/path
+                            // getData() returns intent://host/path — replace scheme
+                            String scheme = intent.getScheme();
+                            android.net.Uri data = intent.getData();
+                            if (scheme != null && data != null) {
+                                String rebuilt = data.buildUpon().scheme(scheme).build().toString();
+                                android.util.Log.d("LocalBrowser", "intent:// → rebuilt: " + rebuilt);
+                                view.loadUrl(rebuilt);
+                                return true;
+                            }
+                        } catch (Exception e) {
+                            android.util.Log.d("LocalBrowser", "intent:// parse failed: " + e.getMessage());
+                        }
+                        return true; // consume the intent URL either way
+                    }
+
+                    // Allow http/https/data/blob — block everything else
+                    if (url.startsWith("https://") || url.startsWith("http://") ||
+                            url.startsWith("data:") || url.startsWith("blob:")) {
+                        return false; // let WebView handle it
+                    }
+
+                    // For market:// or other app-specific schemes, do nothing
+                    android.util.Log.d("LocalBrowser", "blocked scheme: " + url.substring(0, Math.min(url.length(), 40)));
+                    return true;
+                }
+
                 @Override
                 public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                     pageLoading = true;
@@ -107,14 +156,20 @@ public class LocalBrowserController {
             });
 
             // Add to layout but invisible — WebView needs to be in the view
-            // hierarchy for full network access on some Android versions
+            // hierarchy for full network access on some Android versions.
+            // Use a real size (not 1x1) so Chromium doesn't skip network init.
             browserView.setVisibility(View.INVISIBLE);
-            browserView.setLayoutParams(new FrameLayout.LayoutParams(1, 1));
+            browserView.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             ViewGroup root = activity.findViewById(android.R.id.content);
             root.addView(browserView);
 
+            // Prime the network stack — Chromium may defer DNS resolver init
+            // until the first navigation. about:blank is a no-op that triggers it.
+            browserView.loadUrl("about:blank");
+
             ready = true;
-            android.util.Log.d("LocalBrowser", "initialized (genuine UA, attached to layout)");
+            android.util.Log.d("LocalBrowser", "initialized (genuine UA, primed, debuggable)");
         });
     }
 
@@ -126,31 +181,30 @@ public class LocalBrowserController {
     public void show() {
         mainHandler.post(() -> {
             if (browserView == null) return;
-            ViewGroup parent = (ViewGroup) browserView.getParent();
-            if (parent != null) parent.removeView(browserView);
-
-            // Add as an overlay covering most of the screen
+            // Resize to full panel — the view stays in the hierarchy
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT);
             params.topMargin = 100; // leave room for status bar
             params.bottomMargin = 100; // leave room for nav
-
-            ViewGroup root = activity.findViewById(android.R.id.content);
-            root.addView(browserView, params);
+            browserView.setLayoutParams(params);
             browserView.setVisibility(View.VISIBLE);
+            // Bring to front of the view stack
+            browserView.bringToFront();
             android.util.Log.d("LocalBrowser", "shown");
         });
     }
 
-    /** Hide the browser panel. */
+    /** Hide the browser panel — keeps the WebView in the hierarchy
+     *  so the renderer process stays alive and cookies/state persist. */
     public void hide() {
         mainHandler.post(() -> {
             if (browserView == null) return;
-            browserView.setVisibility(View.GONE);
-            ViewGroup parent = (ViewGroup) browserView.getParent();
-            if (parent != null) parent.removeView(browserView);
-            android.util.Log.d("LocalBrowser", "hidden");
+            browserView.setVisibility(View.INVISIBLE);
+            // Keep in view hierarchy — removing kills the renderer and
+            // drops network connections. Just make it non-interactive.
+            browserView.setLayoutParams(new FrameLayout.LayoutParams(1, 1));
+            android.util.Log.d("LocalBrowser", "hidden (renderer alive)");
         });
     }
 
@@ -160,6 +214,10 @@ public class LocalBrowserController {
 
         CompletableFuture<String> result = new CompletableFuture<>();
         mainHandler.post(() -> {
+            // Mark loading BEFORE loadUrl so the poll doesn't see stale state
+            pageLoading = true;
+            lastError = null;
+            lastHttpStatus = 0;
             browserView.loadUrl(url);
             // Wait for page to actually finish loading
             browserView.postDelayed(new Runnable() {

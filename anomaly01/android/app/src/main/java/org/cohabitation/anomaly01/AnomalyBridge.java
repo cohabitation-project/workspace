@@ -360,6 +360,9 @@ public class AnomalyBridge {
                 case "browserNavigate":
                     result = browserNavigate(args.optString("url", ""));
                     break;
+                case "networkTest":
+                    result = networkTest(args.optString("url", ""));
+                    break;
 
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
@@ -1409,6 +1412,31 @@ public class AnomalyBridge {
     @JavascriptInterface
     public String browserNavigate(String url) {
         return executeOnThread(() -> localBrowser.navigate(url));
+    }
+
+    /** Diagnostic: test network from Java HttpURLConnection (bypasses WebView). */
+    @JavascriptInterface
+    public String networkTest(String url) {
+        return executeOnThread(() -> {
+            try {
+                long start = System.currentTimeMillis();
+                java.net.URL u = new java.net.URL(url);
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) u.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setInstanceFollowRedirects(false);
+                int code = conn.getResponseCode();
+                long elapsed = System.currentTimeMillis() - start;
+                conn.disconnect();
+                android.util.Log.d("LocalBrowser", "networkTest OK: " + code + " in " + elapsed + "ms");
+                return "{\"status\":" + code + ",\"ms\":" + elapsed + ",\"layer\":\"java\"}";
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+                android.util.Log.d("LocalBrowser", "networkTest FAIL: " + msg);
+                return "{\"error\":\"" + msg + "\",\"layer\":\"java\"}";
+            }
+        });
     }
 
     /**

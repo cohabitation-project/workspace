@@ -4808,12 +4808,30 @@
   window.runLiveBrowserTest = async function () {
     if (!API.browserNavigate) { console.log('LIVE: browserNavigate not available'); return; }
 
-    var sites = [
-      { name: 'cohabi.org', url: 'https://cohabi.org' },
-      { name: 'chatgpt.com', url: 'https://chatgpt.com/' },
-      { name: 'claude.ai', url: 'https://claude.ai/' }
+    // Phase 1: Java-layer network test (HttpURLConnection, bypasses WebView)
+    console.log('LIVE: === Phase 1: Java HttpURLConnection test ===');
+    var javaTests = [
+      { name: '1.1.1.1 (IP, Java)', url: 'https://1.1.1.1/' },
+      { name: 'cohabi.org (Java)', url: 'https://cohabi.org/' }
     ];
+    for (var ji = 0; ji < javaTests.length; ji++) {
+      var jt = javaTests[ji];
+      console.log('LIVE: Java test ' + jt.name + '...');
+      try {
+        var jr = await API.networkTest(jt.url);
+        var jd = typeof jr === 'string' ? JSON.parse(jr) : jr;
+        console.log('LIVE: Java ' + jt.name + ' → ' + JSON.stringify(jd));
+      } catch (e) {
+        console.log('LIVE: Java ' + jt.name + ' ERROR — ' + e.message);
+      }
+    }
 
+    // Phase 2: WebView browser test (INVISIBLE)
+    console.log('LIVE: === Phase 2: WebView browser test (invisible) ===');
+    var sites = [
+      { name: '1.1.1.1 (IP, WebView)', url: 'https://1.1.1.1/' },
+      { name: 'cohabi.org (WebView)', url: 'https://cohabi.org' }
+    ];
     for (var si = 0; si < sites.length; si++) {
       var site = sites[si];
       console.log('LIVE: Testing ' + site.name + '...');
@@ -4837,6 +4855,30 @@
         console.log('LIVE: ' + site.name + ' ERROR — ' + e.message);
       }
     }
+
+    // Phase 3: Show browser and test (VISIBLE — tests if visibility matters)
+    console.log('LIVE: === Phase 3: Show browser, then navigate (visible) ===');
+    try {
+      if (API.showBrowser) {
+        await API.showBrowser('');
+        console.log('LIVE: Browser shown, waiting 2s for visibility state...');
+        await new Promise(function (r) { setTimeout(r, 2000); });
+        var vr = await API.browserNavigate('https://1.1.1.1/');
+        var vd = typeof vr === 'string' ? JSON.parse(vr) : vr;
+        console.log('LIVE: Visible 1.1.1.1 → ' + JSON.stringify(vd));
+        // Try a domain too
+        var vr2 = await API.browserNavigate('https://cohabi.org');
+        var vd2 = typeof vr2 === 'string' ? JSON.parse(vr2) : vr2;
+        console.log('LIVE: Visible cohabi.org → ' + JSON.stringify(vd2));
+        if (API.hideBrowser) await API.hideBrowser();
+      } else {
+        console.log('LIVE: showBrowser not available, skipping Phase 3');
+      }
+    } catch (e) {
+      console.log('LIVE: Phase 3 ERROR — ' + e.message);
+    }
+
+    console.log('LIVE: === Browser diagnostic complete ===');
   };
 
   // Detect which interface is loaded. If Ash's interface is active,
@@ -4855,16 +4897,10 @@
         var apps = await API.getInstalledApps();
         if (apps) allAndroidApps = apps;
       } catch (e) {}
-      // Browser feasibility test triggered after IIFE completes
-      window._runBrowserTestWhenReady = true;
-      console.log('LIVE: Directory loaded, scheduling browser test');
-      // Trigger after runLiveBrowserTest is defined and bridge port delivered
-      setTimeout(function () {
-        console.log('LIVE: Timer fired, test=' + !!window.runLiveBrowserTest + ' native=' + (window.AnomalyAPI ? window.AnomalyAPI.isNative : 'no API'));
-        if (window.runLiveBrowserTest) {
-          window.runLiveBrowserTest();
-        }
-      }, 5000);
+      // Browser test is now explicitly invokable only — call
+      // window.runLiveBrowserTest() from console or voice command.
+      // No auto-trigger on startup.
+      console.log('LIVE: Directory loaded. Browser test available via runLiveBrowserTest()');
     }, 500);
   }
   console.log('LIVE: app.js IIFE completed, ashInterface=' + ashInterfaceActive);

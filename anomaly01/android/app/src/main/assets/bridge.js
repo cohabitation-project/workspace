@@ -487,6 +487,11 @@
       return { error: 'Not native' };
     },
 
+    async networkTest(url) {
+      if (_ready && _port) return callNativePort('networkTest', { url: url }, 15000);
+      return { error: 'Not native' };
+    },
+
     async localBrowse(steps) {
       if (_ready && _port) return callNativePort('localBrowse', {
         steps: JSON.stringify(steps)
