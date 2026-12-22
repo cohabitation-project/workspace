@@ -528,3 +528,9 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_066f65b8ed.jsonl · ~92782 to
 **Files written:** `teams/crew/outputs/ci-census/batch-17.md`
 **Said:** I have completed the CI census for batch 17. All 6 tests (lulu-sandbox-label, lulu-test-payment-guard, market-menu-pages, mcp-page-title, member-id-immutable, and member-links) were executed using `node --test` and passed successfully in this environment. I have recorded these results in `teams/crew/outputs/ci-census/batch-17.md` as requested.
 _Session log: teams/crew/sessions/2026-12-22-gemini-t_3c09426753.jsonl · ~144481 tokens · $0.0121 · OpenCode, 13 model steps_
+## 2026-12-22T20:15:13.453Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_86491561ef · CI guard: ci-mutant-arm.mjs also proves the push trigger exists and the mutant step can't be made to pass on red (Boardy's #559 fix-forwards)
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-mutant-arm.mjs`, `teams/crew/outputs/ci-mutant-arm-fixforward.md`
+**Said:** Updated `commons/test/ci-mutant-arm.mjs` to parse the selected workflow as YAML, require both `push` and `workflow_dispatch`, reject `continue-on-error: true` on any job or step, and support `DOOR_MUTANT_WORKFLOW` for temporary copies. Added both mutant TAP outputs to `teams/crew/outputs/ci-mutant-arm-fixforward.md`; each mutant fails only its matching check. `node --test commons/test/ci-mutant-arm.mjs` passes all 3 tests on the real workflow.
+_Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~778286 tokens · $0.2491 · OpenCode, 26 model steps_
