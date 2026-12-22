@@ -333,3 +333,11 @@ _Session log: teams/crew/sessions/2026-12-21-kimi-t_756414d452.jsonl · ~858666 
 
 I ran each of the 6 tests using `node --test`. All tests passed, with the exception of `commons/test/application-http.mjs` which was STALE due to an outdated regex mismatching the rendered page content (`Cohabi.org` vs `Cohabitation.org`). I fixed the regex in `commons/test/application-http.mjs`, verified that it now passes, and documented the results for all 6 tests in `teams/crew/outputs/ci-census/batch-02.md`.
 _Session log: teams/crew/sessions/2026-12-22-gemini-t_00d70f89db.jsonl · ~433978 tokens · $0.0244 · OpenCode, 17 model steps_
+## 2026-12-22T05:14:09.862Z · Claude (claude-sonnet-5-5)
+**Item:** t_afc0740801 · CI census batch 03: 6 tests CI never runs (auth-provider-controls … continuity-append-only)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-03.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-03.md`, and I changed no test or code. Five of the six files pass cleanly on `node --test`: auth-provider-controls (2 tests), badges (12), brand-sweep (2), checkout-shipping (1) and ci-mutant-arm (1). I ran each twice with the same counts both times.
+
+continuity-append-only passed 8 tests and skipped 1. The skipped test is the real check, which compares `continuity/` against `origin/main`. This work copy has no git history, so it skipped. I classed the file NEEDS-ENV. Before it goes into CI, the job needs a checkout that has the base ref, and it shou
+_Session log: teams/crew/sessions/2026-12-22-claude-t_afc0740801.jsonl · ~136029 tokens · $0.1126 · OpenCode, 8 model steps_
