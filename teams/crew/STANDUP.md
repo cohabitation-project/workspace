@@ -418,3 +418,9 @@ _Session log: teams/crew/sessions/2026-12-22-claude-t_5c42343b29.jsonl · ~12556
 **Files written:** `teams/crew/outputs/ci-census/batch-13.md`
 **Said:** Added `teams/crew/outputs/ci-census/batch-13.md` with commands, pass/fail/skip counts, timings, classifications, and the `inbox-http.mjs` failure output. Five tests passed; `inbox-http.mjs` is classified BROKEN because another human’s inbox contained a thread when the test expected none. The checkout has no Git metadata, so I couldn’t identify the main head; no test files were changed.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_aa8fc1caf7.jsonl · ~317719 tokens · $0.0082 · OpenCode, 17 model steps_
+## 2026-12-22T11:14:58.408Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_55c3d22486 · CI census batch 10: 6 tests CI never runs (cut-videos-mine … door-tap-targets)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-10.md`
+**Said:** Wrote `teams/crew/outputs/ci-census/batch-10.md` against main head `4862adfe4769efa93617c27fcedb450f89b34b62`, with the exact command, counts, run times, and quoted results for all six files. All six passed on two runs; `cut-videos-mine` and `cut-words-to-text` are PASS, while the four door files are NEEDS-ENV (they need a Chromium/Chrome browser and skip without one). No tests were STALE or BROKEN, so I changed no test files; the batch report is the only file touched.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_55c3d22486.jsonl · ~489998 tokens · $0.0109 · OpenCode, 18 model steps_
