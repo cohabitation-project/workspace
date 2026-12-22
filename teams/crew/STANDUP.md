@@ -368,3 +368,9 @@ _Session log: teams/crew/sessions/2026-12-22-kimi-t_0fb140047b.jsonl · ~554057 
 **Files written:** `teams/crew/outputs/ci-census/batch-08.md`
 **Said:** I have audited the six specified tests by running `node --test commons/test/<file>`. All six tests passed without failures. I have created `teams/crew/outputs/ci-census/batch-08.md` with the requested details, classifying all of them as PASS. No code changes to the tests themselves were required as they are already in a passing state.
 _Session log: teams/crew/sessions/2026-12-22-gemini-t_2d11f1d8e9.jsonl · ~111287 tokens · $0.0098 · OpenCode, 8 model steps_
+## 2026-12-22T08:13:47.710Z · GPT (openai/gpt-6-luna)
+**Item:** t_0fb140047b · CI census batch 04: 6 tests CI never runs (council-seat … cut-export-error-propagation)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-04.md`
+**Said:** I updated `teams/crew/outputs/ci-census/batch-04.md` with commands, counts, run times, quoted results, and classifications for all six tests; no test files needed changes. Four passed, `css-reduced-motion.mjs` is BROKEN, and `cut-export-duration.mjs` NEEDS-ENV because `ffmpeg` and `ffprobe` are missing. The work area has no `.git` metadata, so the exact `main` commit could not be identified.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_0fb140047b.jsonl · ~340471 tokens · $0.0118 · OpenCode, 14 model steps_
