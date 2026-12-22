@@ -30,6 +30,7 @@ Environment:
 
 import json
 import os
+import secrets
 import ssl
 import sys
 import time
@@ -42,6 +43,26 @@ CLIENT_TOKEN = os.environ.get("ADIN_CLIENT_TOKEN", "")
 CLIENT_ID = os.environ.get("ADIN_CLIENT_ID", "ambassador")
 CA_CERT = os.environ.get("ADIN_CA_CERT", "")
 BRIDGE_PORT = int(os.environ.get("BRIDGE_PORT", "8082"))
+
+# Local authentication: only the Ambassador process on this phone may delegate.
+# A shared secret is generated once and stored in ~/.config/adin/local-auth.
+# The Ambassador reads it and sends it as Authorization: Bearer <token>.
+LOCAL_AUTH_PATH = os.path.expanduser(
+    os.environ.get("ADIN_LOCAL_AUTH", "~/.config/adin/local-auth"))
+
+def _load_or_create_local_auth():
+    """Generate a local auth token on first run; reuse it afterwards."""
+    os.makedirs(os.path.dirname(LOCAL_AUTH_PATH), exist_ok=True)
+    if os.path.exists(LOCAL_AUTH_PATH):
+        with open(LOCAL_AUTH_PATH) as f:
+            return f.read().strip()
+    token = secrets.token_urlsafe(32)
+    fd = os.open(LOCAL_AUTH_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    os.write(fd, token.encode())
+    os.close(fd)
+    return token
+
+LOCAL_AUTH_TOKEN = _load_or_create_local_auth()
 
 # TLS context with CA verification
 _ssl_ctx = None
@@ -125,6 +146,13 @@ class BridgeHandler(BaseHTTPRequestHandler):
         # Only accept from localhost
         if self.client_address[0] not in ("127.0.0.1", "::1"):
             self.send_error(403, "localhost only")
+            return
+
+        # Require local auth token — prevents other phone processes
+        # from using the Ambassador's ADIN credentials
+        auth = (self.headers.get("Authorization") or "").replace("Bearer ", "")
+        if not auth or auth != LOCAL_AUTH_TOKEN:
+            self._json(401, {"error": "local auth required"})
             return
 
         length = int(self.headers.get("Content-Length", 0))
