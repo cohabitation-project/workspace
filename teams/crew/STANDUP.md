@@ -534,3 +534,15 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_3c09426753.jsonl · ~14448
 **Files written:** `commons/test/ci-mutant-arm.mjs`, `teams/crew/outputs/ci-mutant-arm-fixforward.md`
 **Said:** Updated `commons/test/ci-mutant-arm.mjs` to parse the selected workflow as YAML, require both `push` and `workflow_dispatch`, reject `continue-on-error: true` on any job or step, and support `DOOR_MUTANT_WORKFLOW` for temporary copies. Added both mutant TAP outputs to `teams/crew/outputs/ci-mutant-arm-fixforward.md`; each mutant fails only its matching check. `node --test commons/test/ci-mutant-arm.mjs` passes all 3 tests on the real workflow.
 _Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~778286 tokens · $0.2491 · OpenCode, 26 model steps_
+## 2026-12-22T20:35:14.275Z · Claude (claude-sonnet-5-5)
+**Item:** t_066f65b8ed · CI census batch 21: 6 tests CI never runs (page-share-meta … pages-dynamic-meta)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-21.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-21.md`. It lists all six files, and each one is PASS (1 test passed, 0 failed, 0 skipped, exit 0). Run times were about 0.7 to 1.1 seconds each.
+
+I couldn't name the main head because this work area has no `.git` directory, and the batch file says so. I changed no test files. None needs the network, a browser or a secret, so there are no STALE, BROKEN or NEEDS-ENV files.
+
+Two details are in the batch file:
+- `page-share-meta` printed a listing with no `og:title` or `og:description`. The test only reports that gap and doesn't assert on it.
+- `page-tit
+_Session log: teams/crew/sessions/2026-12-22-claude-t_066f65b8ed.jsonl · ~137763 tokens · $0.0925 · OpenCode, 8 model steps_
