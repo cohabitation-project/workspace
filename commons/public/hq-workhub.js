@@ -415,7 +415,7 @@
           if(g!==generation||e!==searchEpoch)return;
           for(const r of d.results||[]){
             const card=el('article','hw-card');
-            card.append(el('strong','',r.title||r.source),el('small','',r.source+(r.freshness?' · '+r.freshness:'')));
+            card.append(el('strong','',r.title||r.source),el('small','',r.source+(r.freshness&&r.freshness.state&&r.freshness.state!=='current'?' · '+r.freshness.state:'')));
             if(r.excerpt)card.append(el('p','',String(r.excerpt).slice(0,220)));
             if(typeof r.source==='string'&&r.source.split('/').every(part=>part&&part!=='.'&&part!=='..'))card.append(link('https://github.com/cohabitation-project/workspace/blob/main/'+r.source.split('/').map(encodeURIComponent).join('/'),'Open the document'));
             results.append(card);
