@@ -9,8 +9,27 @@ const cut = read("public/cut/cut.js");
 const server = read("server.mjs");
 const route = read("lib/cut/route.mjs");
 
+function splitTopLevel(source) {
+	const parts = [];
+	let start = 0, depth = 0, quote = "";
+	for (let i = 0; i < source.length; i += 1) {
+		const ch = source[i];
+		if (quote) {
+			if (ch === "\\") i += 1;
+			else if (ch === quote) quote = "";
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+		if (ch === "{" || ch === "[" || ch === "(") depth += 1;
+		else if (ch === "}" || ch === "]" || ch === ")") depth -= 1;
+		else if (ch === "," && depth === 0) { parts.push(source.slice(start, i)); start = i + 1; }
+	}
+	parts.push(source.slice(start));
+	return parts.map((part) => part.trim()).filter(Boolean);
+}
+
 function objectKeys(source) {
-	return source.split(",").map((part) => part.trim()).filter(Boolean).map((part) => {
+	return splitTopLevel(source).map((part) => {
 		assert.ok(!part.startsWith("..."), `a spread in the Export body needs an explicit contract check: ${part}`);
 		const match = /^([A-Za-z_$][\w$]*)\s*(?::|$)/.exec(part);
 		assert.ok(match, `cannot identify the Export body key in: ${part}`);
@@ -18,14 +37,65 @@ function objectKeys(source) {
 	}).sort();
 }
 
+function objectAt(source, at) {
+	assert.equal(source[at], "{", "expected an object literal");
+	let depth = 0, quote = "";
+	for (let i = at; i < source.length; i += 1) {
+		const ch = source[i];
+		if (quote) {
+			if (ch === "\\") i += 1;
+			else if (ch === quote) quote = "";
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+		if (ch === "{") depth += 1;
+		else if (ch === "}") {
+			depth -= 1;
+			if (depth === 0) return source.slice(at + 1, i);
+		}
+	}
+	assert.fail("unclosed object literal in the editor source");
+}
+
+function literalKeys(source) {
+	const keys = new Set();
+	let depth = 0, quote = "";
+	for (let i = 0; i < source.length; i += 1) {
+		const ch = source[i];
+		if (quote) {
+			if (ch === "\\") i += 1;
+			else if (ch === quote) quote = "";
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+		if (ch === "(" || ch === "[") depth += 1;
+		else if (ch === ")" || ch === "]") depth -= 1;
+		else if (ch === "{") {
+			const inner = objectAt(source, i);
+			if (depth === 0) for (const key of objectKeys(inner)) keys.add(key);
+			i += inner.length + 1;
+		}
+	}
+	return keys;
+}
+
 function sentBodyKeys(source) {
 	const marker = "fetch('/api/cut/render'";
 	const at = source.indexOf(marker);
 	assert.notEqual(at, -1, "the editor must POST to /api/cut/render");
 	assert.equal(source.indexOf(marker, at + marker.length), -1, "there must be one Export render call");
-	const body = /\bbody\s*:\s*JSON\.stringify\(\s*\{([^{}]*)\}\s*\)/.exec(source.slice(at));
+	const body = /\bbody\s*:\s*JSON\.stringify\(([^\n]*)\),?\s*$/m.exec(source.slice(at));
 	assert.ok(body, "the Export call must use a literal JSON object whose top-level keys can be audited");
-	return objectKeys(body[1]);
+	const keys = literalKeys(body[1]);
+	if (/\bmanyBody\s*\(/.test(body[1])) {
+		const manyAt = source.indexOf("function manyBody");
+		assert.notEqual(manyAt, -1, "the editor must define manyBody for multi-clip exports");
+		const ret = /\breturn\s*\{/.exec(source.slice(manyAt));
+		assert.ok(ret, "manyBody must return a literal Export body");
+		for (const key of objectKeys(objectAt(source, manyAt + ret.index + ret[0].lastIndexOf("{")))) keys.add(key);
+	}
+	assert.ok(keys.size > 0, "the Export call must use a literal JSON object whose top-level keys can be audited");
+	return [...keys].sort();
 }
 
 function readBodyKeys(source) {
@@ -46,8 +116,9 @@ function compare(cutSource, routeSource) {
 
 test("every top-level key in the editor's Export body is read by the render handler", () => {
 	const contract = compare(cut, route);
-	assert.deepEqual(contract.sent, ["edit", "videoId"]);
-	assert.deepEqual(contract.read, ["edit", "musicId", "videoId"]);
+	// The editor sends one clip as { videoId, edit } and several as { clips, edit } (2026-12-07).
+	assert.deepEqual(contract.sent, ["clips", "edit", "videoId"]);
+	assert.deepEqual(contract.read, ["clips", "edit", "musicId", "videoId"]);
 	assert.deepEqual(contract.ignored, [], "the browser must not send a key the handler silently ignores");
 	// musicId is an optional alias for other callers, not a missing browser field:
 	// the editor supplies its music choice as edit.music.id and the route falls back to it.
@@ -63,15 +134,17 @@ test("the server forwards the parsed request body without renaming or dropping k
 });
 
 test("the complete edit object reaches the render job; no nested edit keys are picked off", () => {
-	assert.match(route, /const\s*\{\s*videoId,\s*edit\s*\}\s*=\s*body\s*;/);
+	assert.match(route, /const\s*\{\s*edit\s*\}\s*=\s*body\s*;/);
+	assert.match(route, /const\s+videoId\s*=\s*many\s*\?\s*list\[0\]\.videoId\s*:\s*body\.videoId\s*;/);
 	assert.match(route, /const\s+job\s*=\s*\{\s*edit,/);
+	assert.match(route, /\.\.\.\(many\s*\?\s*\{\s*clips:/);
 	assert.match(route, /deps\.renderJob\(job\)\s*:\s*renderEditJob\(job\)/);
 });
 
 test("the comparison detects a future browser key that the route does not read", () => {
 	const mutant = cut.replace(
-		"JSON.stringify({ videoId, edit })",
-		"JSON.stringify({ videoId, edit, ignoredByRoute })",
+		"? manyBody(edit, values) : { videoId, edit }",
+		"? manyBody(edit, values) : { videoId, edit, ignoredByRoute }",
 	);
 	assert.notEqual(mutant, cut, "the source anchor used by the mutant check must still exist");
 	assert.deepEqual(compare(mutant, route).ignored, ["ignoredByRoute"]);
