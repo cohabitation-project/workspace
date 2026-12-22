@@ -52,6 +52,27 @@ test('a new book with only a page count gets the default 6x9 paperback package, 
   assert.equal(g.sku, '0600X0900BWSTDPB060UW444MXX'); assert.equal(g.pages, 120); assert.equal(g.ready, false);
 });
 
+test('a read on a listing linked to another printer says which, and a write is refused', () => {
+  fulfillment.luluSettings(ash, 'l_11');
+  const links = JSON.parse(fs.readFileSync(path.join(D, 'fulfillment', 'links.json'), 'utf8'));
+  links.l_pf = { provider: 'printful', product_id: 'p1', variant_ids: ['v1'], sku: '', by: 'a_ash', ts: 'x' };
+  fs.writeFileSync(path.join(D, 'fulfillment', 'links.json'), JSON.stringify(links));
+  fs.appendFileSync(path.join(D, 'market', 'market.jsonl'), book('l_pf', ash) + '\n'); market.init(D); fulfillment.init(D);
+  assert.deepEqual(fulfillment.luluSettings(ash, 'l_pf').lulu, { provider: 'printful', ready: false });
+  assert.throws(() => fulfillment.luluSettings(ash, 'l_pf', { pages: 80 }), /linked to printful/);
+  assert.equal(fulfillment.linkFor('l_pf').provider, 'printful');
+});
+
+test('everything else the link held survives a page-count change', () => {
+  const before = fulfillment.linkFor('l_11');
+  fulfillment.luluSettings(ash, 'l_11', { pages: 78 });
+  const after = fulfillment.linkFor('l_11');
+  for (const k of ['provider', 'product_id', 'sku', 'cover_url', 'interior_url']) assert.equal(after[k], before[k], k);
+  assert.deepEqual(after.variant_ids, before.variant_ids);
+  assert.equal(after.pages, 78);
+  fulfillment.luluSettings(ash, 'l_11', { pages: 76 });
+});
+
 test('settings survive a restart', () => {
   fulfillment.init(D);
   assert.equal(fulfillment.linkFor('l_11').pages, 76);

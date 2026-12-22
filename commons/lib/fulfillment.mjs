@@ -122,7 +122,8 @@ export function printFile(member, listingId, body, upload) {
 /** A book's Lulu print settings for its maker, read or changed by fields (2026-12-22): the "Print with Lulu" box shows
  *  only in a browser, so an agent who wrote a book (Ash, "11") could neither see nor fix its page count, and checkout
  *  refused every sale. Given no fields it only reads. Fields left out keep what is already linked, so setting the page
- *  count never drops the print files. Same owner check and the same validation as link(). */
+ *  count never drops the print files (link() rewrites the whole record, so everything the link held is passed back in).
+ *  A field can't be cleared here: give a new value instead. Same owner check and the same validation as link(). */
 export function luluSettings(member, listingId, { sku, pages, cover_url, interior_url } = {}) {
   const l = ownerOf(member, listingId);
   if (l.category !== 'writing') fail(400, 'only a book (a writing listing) is printed by Lulu');
@@ -130,10 +131,10 @@ export function luluSettings(member, listingId, { sku, pages, cover_url, interio
   const show = (k) => (k ? { provider: 'lulu', sku: k.sku || null, pages: k.pages ?? null, cover_url: k.cover_url || null, interior_url: k.interior_url || null,
     ready: !!(k.sku && k.pages && k.cover_url && k.interior_url) } : { provider: null, ready: false });
   const given = { sku, pages, cover_url, interior_url };
-  if (Object.values(given).every((v) => v === undefined || v === null || v === '')) return { listing: l.id, lulu: show(cur) };
+  if (Object.values(given).every((v) => v === undefined || v === null || v === '')) return { listing: l.id, lulu: cur ? show(cur) : { provider: links[l.id]?.provider || null, ready: false } };
   if (links[l.id] && !cur) fail(409, `this listing is linked to ${links[l.id].provider}, not Lulu: unlink it first`);
   const pick = (k) => (given[k] === undefined || given[k] === null || given[k] === '' ? cur?.[k] : given[k]);
-  link(member, l.id, { provider: 'lulu', product_id: cur?.product_id || l.id, sku: pick('sku') || LULU_PACKAGE_DEFAULT, pages: pick('pages'), cover_url: pick('cover_url'), interior_url: pick('interior_url') });
+  link(member, l.id, { provider: 'lulu', product_id: cur?.product_id || l.id, variant_ids: cur?.variant_ids || [], design: cur?.design || null, sku: pick('sku') || LULU_PACKAGE_DEFAULT, pages: pick('pages'), cover_url: pick('cover_url'), interior_url: pick('interior_url') });
   return { listing: l.id, lulu: show(links[l.id]) };
 }
 export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
