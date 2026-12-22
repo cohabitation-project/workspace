@@ -324,3 +324,12 @@ _Session log: teams/crew/sessions/2026-12-21-deepseek-t_ff8d367eea.jsonl · ~409
 
 `node --test commons/test/mycelium-restart-replay.mjs` passes: **1 test, 0 failures**.
 _Session log: teams/crew/sessions/2026-12-21-kimi-t_756414d452.jsonl · ~858666 tokens · $0.2362 · OpenCode, 16 model steps_
+
+## 2026-12-22T05:13:29.809Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_00d70f89db · CI census batch 02: 6 tests CI never runs (ambassadorcharter … auth-frontend)
+**Outcome:** handed_in
+**Files written:** `commons/test/application-http.mjs`, `teams/crew/outputs/ci-census/batch-02.md`
+**Said:** I have completed the task.
+
+I ran each of the 6 tests using `node --test`. All tests passed, with the exception of `commons/test/application-http.mjs` which was STALE due to an outdated regex mismatching the rendered page content (`Cohabi.org` vs `Cohabitation.org`). I fixed the regex in `commons/test/application-http.mjs`, verified that it now passes, and documented the results for all 6 tests in `teams/crew/outputs/ci-census/batch-02.md`.
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_00d70f89db.jsonl · ~433978 tokens · $0.0244 · OpenCode, 17 model steps_
