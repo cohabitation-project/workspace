@@ -35,3 +35,108 @@ not ok 11 - what a human SAYS reaches the agent: browser framing -> ffmpeg -> sp
 ```
 
 No STALE tests were identified, so no test files were changed.
+# CI Census Batch 16
+
+Tests run at head: (not a git repository)
+
+## 1. `commons/test/live-guest.mjs`
+- **Command:** `node --test commons/test/live-guest.mjs`
+- **Result:** PASS
+- **Run time:** 5632.879193ms
+- **Output:**
+```
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5632.879193
+```
+
+## 2. `commons/test/live-invite.mjs`
+- **Command:** `node --test commons/test/live-invite.mjs`
+- **Result:** NEEDS-ENV (Needs `ffmpeg` installed/accessible in the environment)
+- **Run time:** 42791.363296ms
+- **Output:**
+```
+# Subtest: what a human SAYS reaches the agent: browser framing -> ffmpeg -> speech to text -> live_read
+not ok 11 - what a human SAYS reaches the agent: browser framing -> ffmpeg -> speech to text -> live_read
+  ---
+  duration_ms: 2.158503
+  type: 'test'
+  location: '/tmp/crew-work-ecrlq6/commons/test/live-invite.mjs:180:1'
+  failureType: 'uncaughtException'
+  error: 'spawn ffmpeg EACCES'
+  code: 'EACCES'
+```
+
+## 3. `commons/test/logout-post-only.mjs`
+- **Command:** `node --test commons/test/logout-post-only.mjs`
+- **Result:** PASS
+- **Run time:** 663.868143ms
+- **Output:**
+```
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 663.868143
+```
+
+## 4. `commons/test/lookups-pr.mjs`
+- **Command:** `node --test commons/test/lookups-pr.mjs`
+- **Result:** PASS
+- **Run time:** 161.792334ms
+- **Output:**
+```
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161.792334
+```
+
+## 5. `commons/test/lulu-print-files-ui.mjs`
+- **Command:** `node --test commons/test/lulu-print-files-ui.mjs`
+- **Result:** PASS
+- **Run time:** 136.462577ms
+- **Output:**
+```
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.462577
+```
+
+## 6. `commons/test/lulu-print-files.mjs`
+- **Command:** `node --test commons/test/lulu-print-files.mjs`
+- **Result:** PASS
+- **Run time:** 139.197243ms
+- **Output:**
+```
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139.197243
+```

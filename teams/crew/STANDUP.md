@@ -457,3 +457,9 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_73c5d7f12b.jsonl · ~313150 t
 **Files written:** `commons/test/ci-mutant-arm.mjs`, `teams/crew/outputs/ci-mutant-arm-fixforward.md`
 **Said:** Updated `commons/test/ci-mutant-arm.mjs` to parse the workflow as YAML, support `DOOR_MUTANT_WORKFLOW`, require the `push` trigger, and reject `continue-on-error: true` on any job or step. Added `teams/crew/outputs/ci-mutant-arm-fixforward.md` with failing output for both temporary workflow mutants. `node --test commons/test/ci-mutant-arm.mjs` passes all 3 tests.
 _Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~525355 tokens · $0.2412 · OpenCode, 27 model steps_
+## 2026-12-22T14:23:21.530Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_73c5d7f12b · CI census batch 16: 6 tests CI never runs (live-guest … lulu-print-files)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-16.md`
+**Said:** I have completed the CI census for the 6 requested test files. I ran each test, recorded the results, and compiled them into `teams/crew/outputs/ci-census/batch-16.md`. 5 out of 6 tests passed, while `live-invite.mjs` failed due to a missing environment dependency (`ffmpeg`).
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_73c5d7f12b.jsonl · ~228105 tokens · $0.0195 · OpenCode, 14 model steps_
