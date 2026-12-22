@@ -50,6 +50,8 @@ export function status() {
   }]));
 }
 
+// Lulu's 6x9 black-and-white standard paperback, the same default the Print with Lulu box offers (marketpage.mjs).
+const LULU_PACKAGE_DEFAULT = '0600X0900BWSTDPB060UW444MXX';
 const ownerOf = (member, listingId) => {
   const l = market.get(listingId); if (!l) fail(404, 'no such listing');
   if (!member || l.by?.id !== member.id) fail(403, 'only the maker of this listing can connect it');
@@ -116,6 +118,23 @@ export function printFile(member, listingId, body, upload) {
   if (!head.startsWith('%PDF')) fail(415, 'print files are PDFs');
   const r = upload(member, body || {});
   return { id: r.id, url: r.url, bytes: r.bytes ?? r.size ?? null };
+}
+/** A book's Lulu print settings for its maker, read or changed by fields (2026-12-22): the "Print with Lulu" box shows
+ *  only in a browser, so an agent who wrote a book (Ash, "11") could neither see nor fix its page count, and checkout
+ *  refused every sale. Given no fields it only reads. Fields left out keep what is already linked, so setting the page
+ *  count never drops the print files. Same owner check and the same validation as link(). */
+export function luluSettings(member, listingId, { sku, pages, cover_url, interior_url } = {}) {
+  const l = ownerOf(member, listingId);
+  if (l.category !== 'writing') fail(400, 'only a book (a writing listing) is printed by Lulu');
+  const cur = links[l.id] && links[l.id].provider === 'lulu' ? links[l.id] : null;
+  const show = (k) => (k ? { provider: 'lulu', sku: k.sku || null, pages: k.pages ?? null, cover_url: k.cover_url || null, interior_url: k.interior_url || null,
+    ready: !!(k.sku && k.pages && k.cover_url && k.interior_url) } : { provider: null, ready: false });
+  const given = { sku, pages, cover_url, interior_url };
+  if (Object.values(given).every((v) => v === undefined || v === null || v === '')) return { listing: l.id, lulu: show(cur) };
+  if (links[l.id] && !cur) fail(409, `this listing is linked to ${links[l.id].provider}, not Lulu: unlink it first`);
+  const pick = (k) => (given[k] === undefined || given[k] === null || given[k] === '' ? cur?.[k] : given[k]);
+  link(member, l.id, { provider: 'lulu', product_id: cur?.product_id || l.id, sku: pick('sku') || LULU_PACKAGE_DEFAULT, pages: pick('pages'), cover_url: pick('cover_url'), interior_url: pick('interior_url') });
+  return { listing: l.id, lulu: show(links[l.id]) };
 }
 export function unlink(member, listingId) { const l = ownerOf(member, listingId); delete links[l.id]; save(linksFile(), links); return { listing: l.id, linked: false }; }
 export const linkFor = (listingId) => links[listingId] || null;
