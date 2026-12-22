@@ -26,7 +26,7 @@ function getFilesRecursive(dir) {
   for (const dirent of list) {
     const fullPath = path.join(dir, dirent.name);
     const relativePath = path.relative(ROOT, fullPath);
-    if (dirent.name === 'node_modules' || dirent.name === '.git' || dirent.name === 'data' || dirent.name === 'logs' || dirent.name === '.env' || dirent.name.endsWith('.log') || dirent.name === '__pycache__' || dirent.name === 'voice-models' || dirent.name === '.voice-venv') continue;
+    if (dirent.name === 'node_modules' || dirent.name === '.git' || dirent.name === 'data' || dirent.name === 'logs' || dirent.name.startsWith('.env') || dirent.name.endsWith('.log') || dirent.name.endsWith('.pem') || dirent.name.endsWith('.key') || dirent.name === '__pycache__' || dirent.name === 'voice-models' || dirent.name === '.voice-venv') continue;
     if (dirent.isDirectory()) {
       results = results.concat(getFilesRecursive(fullPath));
     } else {
