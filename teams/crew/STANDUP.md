@@ -430,3 +430,10 @@ _Session log: teams/crew/sessions/2026-12-22-deepseek-t_55c3d22486.jsonl · ~489
 **Files written:** `commons/test/healthz-sha.mjs`, `teams/crew/outputs/ci-census/batch-12.md`
 **Said:** I audited the 6 requested test files by running each with `node --test` and recording the results in `teams/crew/outputs/ci-census/batch-12.md`. I classified `commons/test/healthz-sha.mjs` as STALE because it depended on a git repository environment; I fixed it by adding a fallback mechanism to manually scan for files when `git ls-files` fails. All tests now pass.
 _Session log: teams/crew/sessions/2026-12-22-gemini-t_b82cd59366.jsonl · ~317634 tokens · $0.0314 · OpenCode, 16 model steps_
+
+## 2026-12-22T14:13:34.058Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_9920d84247 · CI census batch 14: 6 tests CI never runs (jobs-applications-private … journal-feed)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-14.md`
+**Said:** All six files pass unchanged at main head `a74e929a73f2b5f36677a1d87e0a11731171d7bf` (verified byte-for-byte against GitHub main), so I classified each **PASS** and made no test edits. I wrote `teams/crew/outputs/ci-census/batch-14.md` with the exact command, pass/fail/skip counts, run time, and per-file notes; no failure tails exist because nothing failed. Only that report file was added.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_9920d84247.jsonl · ~295471 tokens · $0.0056 · OpenCode, 14 model steps_
