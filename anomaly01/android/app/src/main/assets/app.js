@@ -4802,32 +4802,42 @@
       console.log('TEST: ALL PASSED — safe for physical acceptance');
     }
 
-    // Live browser test available via: window.runLiveBrowserTest()
-    // Not auto-triggered — hits real network.
-    window.runLiveBrowserTest = async function () {
-      if (!API.localBrowse) { console.log('LIVE: localBrowse not available'); return; }
-      console.log('LIVE: Testing local browser execution...');
+  } // end runIsolatedTests
+
+  // Live browser test — defined at IIFE scope, available to both interfaces
+  window.runLiveBrowserTest = async function () {
+    if (!API.browserNavigate) { console.log('LIVE: browserNavigate not available'); return; }
+
+    var sites = [
+      { name: 'cohabi.org', url: 'https://cohabi.org' },
+      { name: 'chatgpt.com', url: 'https://chatgpt.com/' },
+      { name: 'claude.ai', url: 'https://claude.ai/' }
+    ];
+
+    for (var si = 0; si < sites.length; si++) {
+      var site = sites[si];
+      console.log('LIVE: Testing ' + site.name + '...');
       try {
-        var liveResult = await API.localBrowse([
-          { type: 'navigate', params: { url: 'https://cohabi.org' } },
-          { type: 'read', params: { selector: 'h1', all: true } },
-          { type: 'info', params: {} }
-        ]);
-        var liveOk = liveResult && liveResult.status === 'completed';
-        var stepCount = (liveResult.results || []).length;
-        var title = '', h1 = '';
-        for (var li = 0; li < (liveResult.results || []).length; li++) {
-          var lr = liveResult.results[li];
-          if (lr.type === 'info' && lr.title) title = lr.title;
-          if (lr.type === 'read' && lr.texts) h1 = lr.texts.join('; ');
-        }
-        console.log('LIVE: ' + (liveOk ? 'PASSED' : 'FAILED') +
-          ' steps=' + stepCount + ' title=' + title.substring(0, 50) +
-          ' h1=' + h1.substring(0, 50) + ' source=' + (liveResult.source || '?'));
-        if (liveResult.receipt) console.log('LIVE: receipt=' + JSON.stringify(liveResult.receipt));
-      } catch (e) { console.log('LIVE: ERROR — ' + e.message); }
-    };
-  }
+        var r = await API.browserNavigate(site.url);
+        var d = typeof r === 'string' ? JSON.parse(r) : r;
+        var title = d.title || '';
+        var url = d.url || '';
+        var bodyLen = d.bodyLen || 0;
+        var readyState = d.ready || '';
+        var httpStatus = d.httpStatus || 0;
+        var error = d.error || '';
+        console.log('LIVE: ' + site.name +
+          ' title=' + JSON.stringify(title).substring(0, 40) +
+          ' url=' + url.substring(0, 50) +
+          ' body=' + bodyLen + 'chars' +
+          ' ready=' + readyState +
+          ' http=' + httpStatus +
+          (error ? ' error=' + error : ''));
+      } catch (e) {
+        console.log('LIVE: ' + site.name + ' ERROR — ' + e.message);
+      }
+    }
+  };
 
   // Detect which interface is loaded. If Ash's interface is active,
   // skip UI initialization and self-tests (Ash manages the UI).
@@ -4835,20 +4845,28 @@
   var ashInterfaceActive = !!document.getElementById('field');
 
   if (!ashInterfaceActive) {
-    // Original index.html — full UI initialization
     setTimeout(init, 500);
     startPolling();
     setTimeout(runIsolatedTests, 3000);
   } else {
-    // Ash's interface — only load backend: directory, familiarity, capabilities
     setTimeout(async function () {
       await loadDirectory();
-      // loadApps populates allAndroidApps for the directory resolver
       try {
         var apps = await API.getInstalledApps();
         if (apps) allAndroidApps = apps;
       } catch (e) {}
+      // Browser feasibility test triggered after IIFE completes
+      window._runBrowserTestWhenReady = true;
+      console.log('LIVE: Directory loaded, scheduling browser test');
+      // Trigger after runLiveBrowserTest is defined and bridge port delivered
+      setTimeout(function () {
+        console.log('LIVE: Timer fired, test=' + !!window.runLiveBrowserTest + ' native=' + (window.AnomalyAPI ? window.AnomalyAPI.isNative : 'no API'));
+        if (window.runLiveBrowserTest) {
+          window.runLiveBrowserTest();
+        }
+      }, 5000);
     }, 500);
   }
+  console.log('LIVE: app.js IIFE completed, ashInterface=' + ashInterfaceActive);
 
 })();

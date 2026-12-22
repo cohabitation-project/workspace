@@ -349,6 +349,17 @@ public class AnomalyBridge {
                 case "localBrowse":
                     result = localBrowse(args.optString("steps", "[]"));
                     break;
+                case "showBrowser":
+                    showBrowser(args.optString("url", ""));
+                    result = "true";
+                    break;
+                case "hideBrowser":
+                    hideBrowser();
+                    result = "true";
+                    break;
+                case "browserNavigate":
+                    result = browserNavigate(args.optString("url", ""));
+                    break;
 
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
@@ -1377,6 +1388,27 @@ public class AnomalyBridge {
     @JavascriptInterface
     public String localBrowse(String stepsJson) {
         return executeOnThread(() -> localBrowser.executePlan(stepsJson));
+    }
+
+    /** Show the browser panel inside Anomaly for direct user interaction. */
+    @JavascriptInterface
+    public void showBrowser(String url) {
+        localBrowser.show();
+        if (url != null && !url.isEmpty()) {
+            localBrowser.navigate(url);
+        }
+    }
+
+    /** Hide the browser panel. */
+    @JavascriptInterface
+    public void hideBrowser() {
+        localBrowser.hide();
+    }
+
+    /** Navigate the browser and return page info. */
+    @JavascriptInterface
+    public String browserNavigate(String url) {
+        return executeOnThread(() -> localBrowser.navigate(url));
     }
 
     /**

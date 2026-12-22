@@ -3,11 +3,15 @@ package org.cohabitation.anomaly01;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
-import android.webkit.JavascriptInterface;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,58 +20,217 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Local browser controller — executes navigation plans in a hidden
- * WebView on the phone itself.
+ * Local browser controller — an Anomaly-owned browser workspace.
  *
- * Same step types as the XPS Playwright controller: navigate, click,
- * type, read, wait, info. Runs locally, no network round-trip.
+ * Uses Android WebView with genuine browser settings. No user-agent
+ * disguise. Cookies persist for authenticated sessions. Can be shown
+ * as a visible panel inside Anomaly or hidden for background operation.
  *
- * The hidden WebView is NOT the main launcher UI. It loads external
- * sites for task execution and reports results back to the bridge.
- *
- * Security: the hidden WebView has JS enabled but no bridge interface
- * exposed to loaded pages. Results are extracted via evaluateJavascript
- * from the native side only.
+ * Security: the browser WebView has no bridge interface exposed to
+ * loaded pages. Results are extracted via evaluateJavascript from
+ * the native side only. Isolated from the launcher's trusted origin.
  */
 public class LocalBrowserController {
 
     private final Activity activity;
     private final Handler mainHandler;
-    private WebView taskWebView;
+    private WebView browserView;
     private boolean ready = false;
+    private String lastError = null;
+    private int lastHttpStatus = 0;
+    private boolean pageLoading = false;
 
     public LocalBrowserController(Activity activity) {
         this.activity = activity;
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
-    /** Create the hidden WebView on the main thread. */
+    /** Create the browser WebView on the main thread. */
     public void initialize() {
         mainHandler.post(() -> {
-            taskWebView = new WebView(activity);
-            WebSettings settings = taskWebView.getSettings();
+            browserView = new WebView(activity);
+            WebSettings settings = browserView.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
-            settings.setUserAgentString("AnomalyOS/0.6 LocalBrowser/1.0");
+            settings.setDatabaseEnabled(true);
+            settings.setLoadWithOverviewMode(true);
+            settings.setUseWideViewPort(true);
+            settings.setBuiltInZoomControls(true);
+            settings.setDisplayZoomControls(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-            // Allow loading external sites (unlike the main launcher WebView)
+            // Genuine user agent — do not disguise
+            // WebView will send its standard UA which includes the "wv" marker
+            // Sites can detect this; that's their right
+
+            // Allow file and content access OFF (defense in depth)
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
 
-            taskWebView.setWebViewClient(new WebViewClient() {
+            // Enable cookies for persistent sessions
+            android.webkit.CookieManager cookieManager = android.webkit.CookieManager.getInstance();
+            cookieManager.setAcceptCookie(true);
+            cookieManager.setAcceptThirdPartyCookies(browserView, true);
+
+            browserView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                    pageLoading = true;
+                    lastError = null;
+                    lastHttpStatus = 0;
+                    android.util.Log.d("LocalBrowser", "loading: " + url);
+                }
+
                 @Override
                 public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
+                    pageLoading = false;
+                    android.util.Log.d("LocalBrowser", "finished: " + url);
+                }
+
+                @Override
+                public void onReceivedHttpError(WebView view, WebResourceRequest req,
+                                                 WebResourceResponse resp) {
+                    if (req.isForMainFrame()) {
+                        lastHttpStatus = resp.getStatusCode();
+                        android.util.Log.d("LocalBrowser", "HTTP " + resp.getStatusCode() + ": " + req.getUrl());
+                    }
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest req,
+                                            WebResourceError error) {
+                    if (req.isForMainFrame()) {
+                        lastError = error.getDescription().toString();
+                        android.util.Log.d("LocalBrowser", "error: " + lastError);
+                    }
                 }
             });
 
+            // Add to layout but invisible — WebView needs to be in the view
+            // hierarchy for full network access on some Android versions
+            browserView.setVisibility(View.INVISIBLE);
+            browserView.setLayoutParams(new FrameLayout.LayoutParams(1, 1));
+            ViewGroup root = activity.findViewById(android.R.id.content);
+            root.addView(browserView);
+
             ready = true;
+            android.util.Log.d("LocalBrowser", "initialized (genuine UA, attached to layout)");
         });
+    }
+
+    /**
+     * Show the browser as a visible panel inside the activity.
+     * This lets the user see and interact with the page directly —
+     * for authentication, inspection, or manual navigation.
+     */
+    public void show() {
+        mainHandler.post(() -> {
+            if (browserView == null) return;
+            ViewGroup parent = (ViewGroup) browserView.getParent();
+            if (parent != null) parent.removeView(browserView);
+
+            // Add as an overlay covering most of the screen
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+            params.topMargin = 100; // leave room for status bar
+            params.bottomMargin = 100; // leave room for nav
+
+            ViewGroup root = activity.findViewById(android.R.id.content);
+            root.addView(browserView, params);
+            browserView.setVisibility(View.VISIBLE);
+            android.util.Log.d("LocalBrowser", "shown");
+        });
+    }
+
+    /** Hide the browser panel. */
+    public void hide() {
+        mainHandler.post(() -> {
+            if (browserView == null) return;
+            browserView.setVisibility(View.GONE);
+            ViewGroup parent = (ViewGroup) browserView.getParent();
+            if (parent != null) parent.removeView(browserView);
+            android.util.Log.d("LocalBrowser", "hidden");
+        });
+    }
+
+    /** Navigate to a URL. Can be called whether visible or hidden. */
+    public String navigate(String url) {
+        if (!ready || browserView == null) return "{\"error\":\"not initialized\"}";
+
+        CompletableFuture<String> result = new CompletableFuture<>();
+        mainHandler.post(() -> {
+            browserView.loadUrl(url);
+            // Wait for page to actually finish loading
+            browserView.postDelayed(new Runnable() {
+                int checks = 0;
+                @Override
+                public void run() {
+                    checks++;
+                    if (!pageLoading || checks > 30) { // max 15 seconds
+                        try {
+                            browserView.evaluateJavascript(
+                                "JSON.stringify({title: document.title, url: window.location.href, " +
+                                "bodyLen: (document.body ? document.body.innerText.length : 0), " +
+                                "ready: document.readyState})",
+                                value -> {
+                                    String v = value;
+                                    if (v != null && v.startsWith("\"")) {
+                                        v = v.substring(1, v.length() - 1)
+                                            .replace("\\\"", "\"")
+                                            .replace("\\\\", "\\");
+                                    }
+                                    try {
+                                        JSONObject info = new JSONObject(v);
+                                        info.put("httpStatus", lastHttpStatus);
+                                        if (lastError != null) info.put("error", lastError);
+                                        result.complete(info.toString());
+                                    } catch (Exception e) {
+                                        result.complete("{\"raw\":\"" +
+                                            (v != null ? v.replace("\"", "'").substring(0, Math.min(v.length(), 200)) : "null") +
+                                            "\",\"httpStatus\":" + lastHttpStatus + "}");
+                                    }
+                                });
+                        } catch (Exception e) {
+                            result.complete("{\"error\":\"" + e.getMessage() + "\"}");
+                        }
+                    } else {
+                        browserView.postDelayed(this, 500);
+                    }
+                }
+            }, 500);
+        });
+
+        try {
+            return result.get(20, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "{\"error\":\"timeout\",\"httpStatus\":" + lastHttpStatus + "}";
+        }
+    }
+
+    /** Execute JavaScript and return the result. */
+    public String eval(String js) {
+        if (!ready || browserView == null) return "null";
+        CompletableFuture<String> future = new CompletableFuture<>();
+        mainHandler.post(() ->
+                browserView.evaluateJavascript(js, value -> {
+                    if (value != null && value.startsWith("\"") && value.endsWith("\"")) {
+                        value = value.substring(1, value.length() - 1)
+                                .replace("\\\"", "\"")
+                                .replace("\\n", "\n");
+                    }
+                    future.complete(value);
+                }));
+        try {
+            return future.get(10, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "null";
+        }
     }
 
     /** Execute a plan of browser steps. Returns JSON result string. */
     public String executePlan(String stepsJson) {
-        if (!ready || taskWebView == null) {
+        if (!ready || browserView == null) {
             return "{\"error\":\"Browser not initialized\",\"status\":\"failed\"}";
         }
 
@@ -91,7 +254,18 @@ public class LocalBrowserController {
                 try {
                     switch (type) {
                         case "navigate":
-                            result = executeNavigate(params, i);
+                            String navResult = navigate(params.optString("url", ""));
+                            result = new JSONObject(navResult);
+                            result.put("step", i);
+                            result.put("type", "navigate");
+                            break;
+                        case "read":
+                            result = executeRead(params, i);
+                            break;
+                        case "info":
+                            result.put("url", eval("window.location.href"));
+                            result.put("title", eval("document.title"));
+                            result.put("readyState", eval("document.readyState"));
                             break;
                         case "click":
                             result = executeClick(params, i);
@@ -99,14 +273,9 @@ public class LocalBrowserController {
                         case "type":
                             result = executeType(params, i);
                             break;
-                        case "read":
-                            result = executeRead(params, i);
-                            break;
                         case "wait":
-                            result = executeWait(params, i);
-                            break;
-                        case "info":
-                            result = executeInfo(i);
+                            Thread.sleep(Math.min(params.optInt("ms", 1000), 10000));
+                            result.put("waited", params.optInt("ms", 1000));
                             break;
                         default:
                             result.put("error", "Unknown step type: " + type);
@@ -120,12 +289,11 @@ public class LocalBrowserController {
 
                 if (result.has("error")) {
                     failed++;
-                    results.put(result);
-                    if (!step.optBoolean("continueOnError", false)) break;
                 } else {
                     completed++;
-                    results.put(result);
                 }
+                results.put(result);
+                if (result.has("error") && !step.optBoolean("continueOnError", false)) break;
             }
 
             JSONObject receipt = new JSONObject();
@@ -149,38 +317,30 @@ public class LocalBrowserController {
         }
     }
 
-    // ── Step executors ─────────────────────────────────────────────
-
-    private JSONObject executeNavigate(JSONObject params, int step) throws Exception {
-        String url = params.optString("url", "");
-        if (url.isEmpty()) throw new Exception("url required");
-
-        CompletableFuture<Boolean> loaded = new CompletableFuture<>();
-        mainHandler.post(() -> {
-            taskWebView.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String loadedUrl) {
-                    loaded.complete(true);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest req,
-                                            android.webkit.WebResourceError error) {
-                    if (req.isForMainFrame()) loaded.complete(false);
-                }
-            });
-            taskWebView.loadUrl(url);
-        });
-
-        boolean ok = loaded.get(15, TimeUnit.SECONDS);
+    private JSONObject executeRead(JSONObject params, int step) throws Exception {
+        String selector = params.optString("selector", "");
+        boolean all = params.optBoolean("all", false);
         JSONObject result = new JSONObject();
         result.put("step", step);
-        result.put("type", "navigate");
-        if (!ok) {
-            result.put("error", "Page load failed");
+        result.put("type", "read");
+
+        if (!selector.isEmpty()) {
+            if (all) {
+                String js = "(function(){var els=document.querySelectorAll('" +
+                        selector.replace("'", "\\'") +
+                        "');var r=[];for(var i=0;i<els.length;i++)r.push(els[i].textContent.trim());return JSON.stringify(r);})()";
+                String texts = eval(js);
+                result.put("texts", new JSONArray(texts));
+            } else {
+                String js = "(function(){var el=document.querySelector('" +
+                        selector.replace("'", "\\'") +
+                        "');return el?el.textContent.trim():null;})()";
+                String text = eval(js);
+                result.put("text", "null".equals(text) ? null : text);
+            }
         } else {
-            result.put("url", evaluateJs("window.location.href"));
-            result.put("title", evaluateJs("document.title"));
+            result.put("title", eval("document.title"));
+            result.put("url", eval("window.location.href"));
         }
         return result;
     }
@@ -188,42 +348,31 @@ public class LocalBrowserController {
     private JSONObject executeClick(JSONObject params, int step) throws Exception {
         String text = params.optString("text", "");
         String selector = params.optString("selector", "");
-
-        String js;
-        if (!text.isEmpty()) {
-            // Click element containing text
-            js = "(function() {" +
-                    "var els = document.querySelectorAll('a, button, [role=link], [role=button], [onclick]');" +
-                    "for (var i = 0; i < els.length; i++) {" +
-                    "  if (els[i].textContent.toLowerCase().includes('" +
-                    text.toLowerCase().replace("'", "\\'") + "')) {" +
-                    "    els[i].click(); return 'clicked';" +
-                    "  }" +
-                    "}" +
-                    "return 'not found';" +
-                    "})()";
-        } else if (!selector.isEmpty()) {
-            js = "(function() {" +
-                    "var el = document.querySelector('" + selector.replace("'", "\\'") + "');" +
-                    "if (el) { el.click(); return 'clicked'; }" +
-                    "return 'not found';" +
-                    "})()";
-        } else {
-            throw new Exception("text or selector required");
-        }
-
-        String clickResult = evaluateJs(js);
-        // Wait briefly for navigation
-        Thread.sleep(500);
-
         JSONObject result = new JSONObject();
         result.put("step", step);
         result.put("type", "click");
+
+        String js;
+        if (!text.isEmpty()) {
+            js = "(function(){var els=document.querySelectorAll('a,button,[role=link],[role=button],[onclick]');" +
+                    "for(var i=0;i<els.length;i++){if(els[i].textContent.toLowerCase().includes('" +
+                    text.toLowerCase().replace("'", "\\'") + "')){els[i].click();return 'clicked';}}" +
+                    "return 'not found';})()";
+        } else if (!selector.isEmpty()) {
+            js = "(function(){var el=document.querySelector('" + selector.replace("'", "\\'") +
+                    "');if(el){el.click();return 'clicked';}return 'not found';})()";
+        } else {
+            result.put("error", "text or selector required");
+            return result;
+        }
+
+        String clickResult = eval(js);
         if ("not found".equals(clickResult)) {
             result.put("error", "Element not found: " + (text.isEmpty() ? selector : text));
         } else {
             result.put("clicked", true);
-            result.put("url", evaluateJs("window.location.href"));
+            Thread.sleep(500);
+            result.put("url", eval("window.location.href"));
         }
         return result;
     }
@@ -232,128 +381,41 @@ public class LocalBrowserController {
         String selector = params.optString("selector", "");
         String label = params.optString("label", "");
         String text = params.optString("text", "");
-
-        String targetSelector;
-        if (!label.isEmpty()) {
-            // Find input by label
-            targetSelector = "document.querySelector('input[aria-label*=\"" +
-                    label.replace("\"", "\\\"") + "\"], textarea[aria-label*=\"" +
-                    label.replace("\"", "\\\"") + "\"], [placeholder*=\"" +
-                    label.replace("\"", "\\\"") + "\"]')";
-        } else if (!selector.isEmpty()) {
-            targetSelector = "document.querySelector('" + selector.replace("'", "\\'") + "')";
-        } else {
-            throw new Exception("selector or label required");
-        }
-
-        String js = "(function() {" +
-                "var el = " + targetSelector + ";" +
-                "if (!el) return 'not found';" +
-                "el.focus();" +
-                "el.value = '" + text.replace("'", "\\'") + "';" +
-                "el.dispatchEvent(new Event('input', {bubbles:true}));" +
-                "return 'typed';" +
-                "})()";
-
-        String typeResult = evaluateJs(js);
         JSONObject result = new JSONObject();
         result.put("step", step);
         result.put("type", "type");
+
+        String target;
+        if (!label.isEmpty()) {
+            target = "document.querySelector('[aria-label*=\"" + label.replace("\"", "\\\"") +
+                    "\"],textarea[placeholder*=\"" + label.replace("\"", "\\\"") + "\"]')";
+        } else if (!selector.isEmpty()) {
+            target = "document.querySelector('" + selector.replace("'", "\\'") + "')";
+        } else {
+            result.put("error", "selector or label required");
+            return result;
+        }
+
+        String js = "(function(){var el=" + target + ";if(!el)return 'not found';" +
+                "el.focus();el.value='" + text.replace("'", "\\'") + "';" +
+                "el.dispatchEvent(new Event('input',{bubbles:true}));return 'typed';})()";
+        String typeResult = eval(js);
         if ("not found".equals(typeResult)) {
             result.put("error", "Input not found");
         } else {
             result.put("typed", true);
-            result.put("length", text.length());
         }
         return result;
     }
 
-    private JSONObject executeRead(JSONObject params, int step) throws Exception {
-        String selector = params.optString("selector", "");
-        String findText = params.optString("text", "");
-        boolean all = params.optBoolean("all", false);
-
-        JSONObject result = new JSONObject();
-        result.put("step", step);
-        result.put("type", "read");
-
-        if (!selector.isEmpty()) {
-            if (all) {
-                String js = "(function() {" +
-                        "var els = document.querySelectorAll('" + selector.replace("'", "\\'") + "');" +
-                        "var texts = [];" +
-                        "for (var i = 0; i < els.length; i++) texts.push(els[i].textContent.trim());" +
-                        "return JSON.stringify(texts);" +
-                        "})()";
-                String texts = evaluateJs(js);
-                result.put("texts", new JSONArray(texts));
-                result.put("count", new JSONArray(texts).length());
-            } else {
-                String js = "(function() {" +
-                        "var el = document.querySelector('" + selector.replace("'", "\\'") + "');" +
-                        "return el ? el.textContent.trim() : null;" +
-                        "})()";
-                String text = evaluateJs(js);
-                result.put("text", "null".equals(text) ? null : text);
-            }
-        } else if (!findText.isEmpty()) {
-            String js = "document.body.textContent.toLowerCase().includes('" +
-                    findText.toLowerCase().replace("'", "\\'") + "')";
-            String found = evaluateJs(js);
-            result.put("found", "true".equals(found));
-            result.put("search", findText);
-        } else {
-            result.put("title", evaluateJs("document.title"));
-            result.put("url", evaluateJs("window.location.href"));
-        }
-        return result;
-    }
-
-    private JSONObject executeWait(JSONObject params, int step) throws Exception {
-        int ms = params.optInt("ms", 0);
-        if (ms > 0) {
-            Thread.sleep(Math.min(ms, 10000));
-        }
-        JSONObject result = new JSONObject();
-        result.put("step", step);
-        result.put("type", "wait");
-        result.put("waited", ms);
-        return result;
-    }
-
-    private JSONObject executeInfo(int step) throws Exception {
-        JSONObject result = new JSONObject();
-        result.put("step", step);
-        result.put("type", "info");
-        result.put("url", evaluateJs("window.location.href"));
-        result.put("title", evaluateJs("document.title"));
-        return result;
-    }
-
-    // ── JS evaluation helper ───────────────────────────────────────
-
-    private String evaluateJs(String js) throws Exception {
-        CompletableFuture<String> future = new CompletableFuture<>();
-        mainHandler.post(() ->
-                taskWebView.evaluateJavascript(js, value -> {
-                    // evaluateJavascript returns JSON-encoded strings
-                    if (value != null && value.startsWith("\"") && value.endsWith("\"")) {
-                        value = value.substring(1, value.length() - 1)
-                                .replace("\\\"", "\"")
-                                .replace("\\n", "\n");
-                    }
-                    future.complete(value);
-                }));
-        return future.get(10, TimeUnit.SECONDS);
-    }
-
-    /** Clean up the task WebView. */
+    /** Clean up. */
     public void destroy() {
-        if (taskWebView != null) {
+        if (browserView != null) {
             mainHandler.post(() -> {
-                taskWebView.stopLoading();
-                taskWebView.destroy();
-                taskWebView = null;
+                hide();
+                browserView.stopLoading();
+                browserView.destroy();
+                browserView = null;
                 ready = false;
             });
         }

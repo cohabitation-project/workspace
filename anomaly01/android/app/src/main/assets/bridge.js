@@ -474,6 +474,19 @@
       return { reachable: false };
     },
 
+    async showBrowser(url) {
+      if (_ready && _port) return callNativePort('showBrowser', { url: url || '' });
+    },
+
+    async hideBrowser() {
+      if (_ready && _port) return callNativePort('hideBrowser', {});
+    },
+
+    async browserNavigate(url) {
+      if (_ready && _port) return callNativePort('browserNavigate', { url: url }, 25000);
+      return { error: 'Not native' };
+    },
+
     async localBrowse(steps) {
       if (_ready && _port) return callNativePort('localBrowse', {
         steps: JSON.stringify(steps)
