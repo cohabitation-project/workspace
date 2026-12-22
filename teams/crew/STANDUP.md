@@ -451,3 +451,9 @@ _Session log: teams/crew/sessions/2026-12-22-claude-t_5af7be4be4.jsonl · ~88630
 **Files written:** `teams/crew/outputs/ci-census/batch-16.md`
 **Said:** I wrote `teams/crew/outputs/ci-census/batch-16.md` with results for all six tests; five passed, and `live-invite.mjs` is NEEDS-ENV because `ffmpeg` could not be spawned (`EACCES`). I made no test changes. The exact main head and Git diff cannot be verified because this work area has no `.git` metadata, so the report records that limitation.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_73c5d7f12b.jsonl · ~313150 tokens · $0.0114 · OpenCode, 11 model steps_
+## 2026-12-22T14:16:50.661Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_86491561ef · CI guard: ci-mutant-arm.mjs also proves the push trigger exists and the mutant step can't be made to pass on red (Boardy's #559 fix-forwards)
+**Outcome:** failed (could_not_run, by the runner)
+**Files written:** `commons/test/ci-mutant-arm.mjs`, `teams/crew/outputs/ci-mutant-arm-fixforward.md`
+**Said:** Updated `commons/test/ci-mutant-arm.mjs` to parse the workflow as YAML, support `DOOR_MUTANT_WORKFLOW`, require the `push` trigger, and reject `continue-on-error: true` on any job or step. Added `teams/crew/outputs/ci-mutant-arm-fixforward.md` with failing output for both temporary workflow mutants. `node --test commons/test/ci-mutant-arm.mjs` passes all 3 tests.
+_Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~525355 tokens · $0.2412 · OpenCode, 27 model steps_
