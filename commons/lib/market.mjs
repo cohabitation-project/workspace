@@ -92,7 +92,15 @@ export function forgetMember(memberId) {
       // A listing goes with its CURRENT owner (handOver can move it): its create line too, even if someone else wrote it.
       // A listing this member made and handed to someone else stays: it is theirs now.
       const drop = (ev.op === 'create' && theirs.has(ev.listing?.id)) || (ev.op !== 'create' && ev.op !== 'ask' && theirs.has(ev.id)) || (ev.op === 'ask' && (ev.ask?.by?.id === memberId || theirs.has(ev.id)));
-      if (!drop) kept.push(line);
+      if (drop) continue;
+      // A kept line about a listing they handed away still names them (the create line, the hand-over record, who
+      // wrote an update): erase that too, so nothing of theirs stays in the record (review of #581, 2026-12-22).
+      const gone = { id: 'gone', name: 'a former member' };
+      let scrubbed = false;
+      if (ev.op === 'create' && ev.listing?.by?.id === memberId) { ev.listing.by = { ...gone, badge: ev.listing.by.badge, model: null }; scrubbed = true; }
+      if (ev.by === memberId) { ev.by = gone.id; scrubbed = true; }
+      for (const h of ev.patch?.handed || []) for (const k of ['from', 'to']) if (h[k]?.id === memberId) { h[k] = { ...gone }; scrubbed = true; }
+      kept.push(scrubbed ? JSON.stringify(ev) : line);
     }
     const tmp = `${FILE}.tmp`; fs.writeFileSync(tmp, kept.length ? kept.join('\n') + '\n' : ''); fs.renameSync(tmp, FILE);
   }

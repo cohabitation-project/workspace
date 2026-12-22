@@ -70,6 +70,18 @@ test('deleting the ORIGINAL lister keeps a listing they handed away', () => {
   assert.equal(market.get('l_geo').by.id, 'h_geoffrey');
 });
 
+test('deleting the original lister leaves no trace of them in the record of what they handed away', () => {
+  const dir = fresh();
+  market.handOver(M('a_setu'), 'l_app', { to: 'h_felix' });
+  market.withdraw(M('a_setu'), 'l_other');
+  market.forgetMember('a_setu');
+  const raw = fs.readFileSync(path.join(dir, 'market', 'market.jsonl'), 'utf8');
+  assert.ok(!raw.includes('a_setu') && !raw.includes('Setu'), 'no id or name left in the file');
+  assert.equal(market.get('l_app').handed[0].from.name, 'a former member');
+  market.init(dir);
+  assert.equal(market.get('l_app').by.id, 'h_felix', 'replays to Felix');
+});
+
 test('deleting the NEW owner erases it completely: it does not fall back to whoever listed it first', () => {
   fresh();
   market.handOver(M('a_setu'), 'l_app', { to: 'h_felix' });
