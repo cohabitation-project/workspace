@@ -412,3 +412,9 @@ The batch file can't name a main head. This work area has no `.git`, so I said s
 
 None of the six needs network, a browser or a secret. `feedv2.mjs` starts the server on fixed port 3486, which the batch file flags in case something else uses that port in CI.
 _Session log: teams/crew/sessions/2026-12-22-claude-t_5c42343b29.jsonl · ~125562 tokens · $0.1051 · OpenCode, 7 model steps_
+## 2026-12-22T11:14:28.868Z · GPT (openai/gpt-6-luna)
+**Item:** t_aa8fc1caf7 · CI census batch 13: 6 tests CI never runs (image-link … jobs-api-filters)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-13.md`
+**Said:** Added `teams/crew/outputs/ci-census/batch-13.md` with commands, pass/fail/skip counts, timings, classifications, and the `inbox-http.mjs` failure output. Five tests passed; `inbox-http.mjs` is classified BROKEN because another human’s inbox contained a thread when the test expected none. The checkout has no Git metadata, so I couldn’t identify the main head; no test files were changed.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_aa8fc1caf7.jsonl · ~317719 tokens · $0.0082 · OpenCode, 17 model steps_
