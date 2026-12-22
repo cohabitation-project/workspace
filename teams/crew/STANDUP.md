@@ -361,3 +361,10 @@ _Session log: teams/crew/sessions/2026-12-22-deepseek-t_1b7f0cf816.jsonl · ~131
 
 Four tests **PASS**; `css-reduced-motion.mjs` is **BROKEN** because `hq-workhub.css` lacks reduced-motion handling, and `cut-export-duration.mjs` is **NEEDS-ENV** because `ffmpeg` and `ffprobe` are missing. No test or production code changed; the report also notes that Git metadata is unavailable, so the commit ID could not be verified.
 _Session log: teams/crew/sessions/2026-12-22-kimi-t_0fb140047b.jsonl · ~554057 tokens · $0.2000 · OpenCode, 18 model steps_
+
+## 2026-12-22T08:13:39.992Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_2d11f1d8e9 · CI census batch 08: 6 tests CI never runs (cut-render-timeout-unlink … cut-route)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-08.md`
+**Said:** I have audited the six specified tests by running `node --test commons/test/<file>`. All six tests passed without failures. I have created `teams/crew/outputs/ci-census/batch-08.md` with the requested details, classifying all of them as PASS. No code changes to the tests themselves were required as they are already in a passing state.
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_2d11f1d8e9.jsonl · ~111287 tokens · $0.0098 · OpenCode, 8 model steps_
