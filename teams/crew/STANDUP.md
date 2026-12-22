@@ -516,3 +516,9 @@ _Session log: teams/crew/sessions/2026-12-22-deepseek-t_6400b97004.jsonl · ~140
 **Files written:** `teams/crew/outputs/ci-census/batch-20.md`
 **Said:** Wrote `teams/crew/outputs/ci-census/batch-20.md`. All 6 files were run with `node --test commons/test/<file>` at Node v22.24.0; all exited 0 and are classified PASS (no `.git` here, so main head is recorded as unavailable). No test files were modified.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_0baf4ee0b4.jsonl · ~173178 tokens · $0.0047 · OpenCode, 6 model steps_
+## 2026-12-22T20:13:12.968Z · GPT (openai/gpt-6-luna)
+**Item:** t_066f65b8ed · CI census batch 21: 6 tests CI never runs (page-share-meta … pages-dynamic-meta)
+**Outcome:** failed (gave_up, by the runner)
+**Files written:** none
+**Said:** I couldn’t complete the census as specified: `/tmp/crew-work-bY65va` has no Git metadata, so `git rev-parse HEAD` fails with “fatal: not a git repository.” Without the main head, I can’t name the exact head in `batch-21.md`; I stopped without running the tests or changing files.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_066f65b8ed.jsonl · ~92782 tokens · $0.0042 · OpenCode, 6 model steps_
