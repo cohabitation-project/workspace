@@ -907,10 +907,52 @@ function nextMember(team) {
   const i = members.indexOf(last); return members[(i + 1) % members.length];
 }
 
+// ---------------------------------------------------------------- automatic Desk refill (Geoffrey, Dec 21: "we had a
+// plan to make sure that they would not run out of work"). The 20Z round of Dec 21 woke six seats to an empty api lane.
+// Before a desk team's seats launch, the runner tops the api lane up from teams/<team>/BACKLOG.json: cards a person
+// (Setu, the morning review) wrote and checked. It never invents work and makes no model call; the daily_usd_cap still
+// bounds what the seats spend. A backlog card is posted once: its key rides in the card's context as [backlog:KEY], and
+// the Desk itself is the record of what has gone out. When few cards are left, one handoff to the backlog's keeper
+// says so (once a day), so the list is refilled before it runs dry.
+export const BACKLOG_LOW = 5;
+const BACKLOG_TAG = /\[backlog:([A-Za-z0-9_.-]+)\]/g;
+const isOpenApi = (t) => t.lane === 'api' && ['open', 'returned'].includes(t.status) && !t.escalated && !t.handoff_to && !(t.blocked_by || []).length;
+/** Pure: which backlog cards to post so the api lane holds at least `seats` open items, and whether to raise "low".
+ *  Never posts more than `seats` in one go, never a card whose key is already on the Desk (any status). */
+export function planRefill(tasks, backlog, seats, today = new Date().toISOString().slice(0, 10)) {
+  const onDesk = new Set(); for (const t of tasks || []) for (const m of String(t.context || '').matchAll(BACKLOG_TAG)) onDesk.add(m[1]);
+  const cards = (backlog?.cards || []).filter((c) => c && c.key && c.title && c.deliverable && c.requires);
+  const pending = cards.filter((c) => !onDesk.has(c.key));
+  const open = (tasks || []).filter(isOpenApi).length;
+  const need = Math.max(0, Math.min(seats, seats - open));
+  const post = pending.slice(0, need).map(({ key, ...c }) => ({ ...c, lane: 'api', context: `${c.context || ''}\n\nQueued in teams/crew/BACKLOG.json by ${backlog.keeper || 'Setu'}; posted by the runner when the api lane ran low. [backlog:${key}]`.trim() }));
+  const left = pending.length - post.length; const lowKey = `backlog-low-${today}`;
+  const low = left < BACKLOG_LOW && !onDesk.has(lowKey) ? {
+    title: `The crew backlog is low: ${left} card${left === 1 ? '' : 's'} left in teams/crew/BACKLOG.json`,
+    handoff_to: backlog.keeper || 'Setu', room: 'crew', kind: 'evidence',
+    deliverable: 'At least 10 new checked cards appended to teams/crew/BACKLOG.json (same fields as desk_post, plus a unique key), merged to main.',
+    requires: 'Each new card names allowed_files, test_cmd or an output file, done_when and how it will be checked; no card the crew already did.',
+    context: `Raised by the runner on ${today} when it saw ${left} unposted backlog card${left === 1 ? '' : 's'}. [backlog:${lowKey}]`,
+  } : null;
+  return { open, need, post, left, low };
+}
+async function refillDesk(team, seats, cfg = commonsConfig()) {
+  if (!cfg || TEAMS()[team]?.mode !== 'desk' || !seats) return null;
+  let backlog; try { backlog = JSON.parse(read(`teams/${team}/BACKLOG.json`) || 'null'); } catch (e) { console.error(`[team-agent] ${team}: BACKLOG.json does not parse (${e.message}); no refill`); return null; }
+  if (!backlog) return null;
+  const poster = TEAMS()[team].members.find((m) => roster().some((a) => a.name === m)); if (!poster) return null;
+  const { tasks } = await deskApi(cfg, '/api/desk/read', { kin: poster });
+  const plan = planRefill(tasks, backlog, seats);
+  for (const card of plan.post) { if (DRY) continue; try { const t = await deskApi(cfg, '/api/desk/tasks', { ...card, kin: poster }); console.error(`[team-agent] ${team}: refilled ${t.id} ${card.title}`); } catch (e) { console.error(`[team-agent] ${team}: refill post failed: ${e.message}`); } }
+  if (plan.low && !DRY) { try { await deskApi(cfg, '/api/desk/tasks', { ...plan.low, kin: poster }); } catch (e) { console.error(`[team-agent] ${team}: low-backlog note failed: ${e.message}`); } }
+  console.error(`[team-agent] ${team}: api lane had ${plan.open} open for ${seats} seats; posted ${plan.post.length}; ${plan.left} left in the backlog`);
+  return plan;
+}
+
 async function main() {
   if (!active() && !DRY) { console.log('[team-agent] delegations/team-tools.json is not active; nothing to do.'); return; }
   // --fan-out: print one "team kin" line per seat a parallel team launches now (the workflow dispatches each).
-  if (args.includes('--fan-out')) { for (const { team, kins } of fanOut()) for (const k of kins) console.log(`${team} ${k}`); return; }
+  if (args.includes('--fan-out')) { for (const { team, kins } of fanOut()) { try { await refillDesk(team, kins.length); } catch (e) { console.error(`[team-agent] ${team}: refill skipped: ${e.message}`); } for (const k of kins) console.log(`${team} ${k}`); } return; }
   const teamsToRun = args.includes('--due') ? dueTeams() : [opt('team')].filter(Boolean);
   if (!teamsToRun.length) { console.log('[team-agent] no team due (every scheduled slot in the last 6 hours has had its session).'); return; }
   for (const team of teamsToRun) {
@@ -921,5 +963,5 @@ async function main() {
   }
   rebuildBoard();
 }
-export { sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
+export { refillDesk, sandboxPython, makeTools, buildSystem, TOOL_DEFS, dueTeams, latestSlot, callModel, pushResults, deskSession, buildDeskSystem, fanOut, spentToday, overCap };
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) main().catch((e) => { console.error(e); process.exit(1); });

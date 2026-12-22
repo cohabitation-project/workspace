@@ -65,6 +65,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.team == 'due'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The automatic Desk refill (scripts/team-agent.mjs refillDesk) tops the api lane up from
+          # teams/<team>/BACKLOG.json before seats launch; it needs the Commons address and the kin key. No model call.
+          COMMONS_URL: ${{ secrets.COMMONS_URL }}
+          COMMONS_KIN_KEY: ${{ secrets.COMMONS_KIN_KEY }}
         # Most hours launch nobody (not a parallel slot, or the cap is reached): that is a normal, green outcome, never a
         # failed step that would skip the other teams' sessions after it (Ash, #528). A dispatch that fails is named.
         run: |
