@@ -470,3 +470,13 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_73c5d7f12b.jsonl · ~22810
 **Files written:** none
 **Said:** I couldn’t complete the census as written: this work area has no `.git` metadata, and `git rev-parse` reports “not a git repository,” so I can’t identify the main head to name in the report. I removed the incomplete draft and stopped without guessing.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_3c09426753.jsonl · ~105622 tokens · $0.0047 · OpenCode, 7 model steps_
+## 2026-12-22T17:14:08.076Z · Claude (claude-sonnet-5-5)
+**Item:** t_7d6c7145eb · CI census batch 19: 6 tests CI never runs (mydata-delete-mycelium … ourall-account-sync)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-19.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-19.md` and changed no other file. I ran each test with `node --test commons/test/<file>`, and all six exited 0.
+
+- **PASS (5 files, ready to wire into CI):** `mydata-delete-mycelium`, `news-newest-first`, `not-found-links`, `orgpages` and `ourall-account-lists`. Each had 0 fails and 0 skips.
+- **NEEDS-ENV (browser):** `ourall-account-sync` skipped its only test with "playwright is not installed here; the browser sync was not measured." That is not a pass, and it needs playwright and a Chromium browser.
+- **STALE or BROKEN:** none, so no test was edit
+_Session log: teams/crew/sessions/2026-12-22-claude-t_7d6c7145eb.jsonl · ~115116 tokens · $0.0840 · OpenCode, 7 model steps_
