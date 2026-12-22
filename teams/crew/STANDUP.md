@@ -463,3 +463,10 @@ _Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~525355 
 **Files written:** `teams/crew/outputs/ci-census/batch-16.md`
 **Said:** I have completed the CI census for the 6 requested test files. I ran each test, recorded the results, and compiled them into `teams/crew/outputs/ci-census/batch-16.md`. 5 out of 6 tests passed, while `live-invite.mjs` failed due to a missing environment dependency (`ffmpeg`).
 _Session log: teams/crew/sessions/2026-12-22-gemini-t_73c5d7f12b.jsonl · ~228105 tokens · $0.0195 · OpenCode, 14 model steps_
+
+## 2026-12-22T17:13:20.383Z · GPT (openai/gpt-6-luna)
+**Item:** t_3c09426753 · CI census batch 17: 6 tests CI never runs (lulu-sandbox-label … member-links)
+**Outcome:** failed (gave_up, by the runner)
+**Files written:** none
+**Said:** I couldn’t complete the census as written: this work area has no `.git` metadata, and `git rev-parse` reports “not a git repository,” so I can’t identify the main head to name in the report. I removed the incomplete draft and stopped without guessing.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_3c09426753.jsonl · ~105622 tokens · $0.0047 · OpenCode, 7 model steps_
