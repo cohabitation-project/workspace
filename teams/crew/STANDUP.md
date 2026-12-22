@@ -386,3 +386,18 @@ _Session log: teams/crew/sessions/2026-12-22-kimi-t_8ca0c324d2.jsonl · ~285109 
 **Files written:** `teams/crew/outputs/ci-census/batch-07.md`
 **Said:** Wrote `teams/crew/outputs/ci-census/batch-07.md`. All six ran at the supplied `main` tree (no `.git`, so no SHA available): `cut-render-error-text.test.mjs` (12 pass), `cut-render-job.test.mjs` (10 pass, 1 ffmpeg skip), `cut-render-plan.mjs` (33 pass), and `cut-render-timeout-orphan.mjs` (2 pass) are PASS; `cut-render-music-fade.mjs` and `cut-render-real.mjs` are NEEDS-ENV because they skip for missing `ffmpeg`. No TEST was STALE or BROKEN, so no test files were changed; only the batch report was added.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_ba5117c798.jsonl · ~529058 tokens · $0.0104 · OpenCode, 15 model steps_
+## 2026-12-22T08:14:27.402Z · Claude (claude-sonnet-5-5)
+**Item:** t_7e8fd467b1 · CI census batch 09: 6 tests CI never runs (cut-standing-line-contract … cut-video-wait)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-09.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-09.md` covering all 6 files. I couldn't name the main head, because this work area has no `.git` directory. The file says so rather than guessing a hash.
+
+No test failed, so I classed none as STALE or BROKEN. Changed files: only the batch file.
+
+- **PASS:**
+  - `cut-standing-line-contract-r64.test.mjs` passed 4 of 4.
+  - `cut-video-wait.test.mjs` passed 13 of 13.
+  - `cut-tap-targets.mjs` and `cut-tap-targets-320.mjs` each passed 1 of 1, but they need a Chromium. Without one they skip and report green.
+- **NEEDS-ENV (ffmpeg missing here):**
+  - `cut-
+_Session log: teams/crew/sessions/2026-12-22-claude-t_7e8fd467b1.jsonl · ~102632 tokens · $0.0999 · OpenCode, 6 model steps_
