@@ -353,3 +353,11 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_f2e49cac3f.jsonl · ~320481 t
 **Files written:** `commons/test/cut-export-body.mjs`, `teams/crew/outputs/ci-census/batch-01.md`
 **Said:** Ran all 10 files at main head `024f9f1ce9bb7da5973e56c95bfd283cbde4c5c1`; 8 are PASS, `cut-clips-real.test.mjs` is NEEDS-ENV (ffmpeg/ffprobe missing), and `cut-export-body.mjs` was STALE, now fixed. The fix updates that test to audit both current Export shapes (`{videoId, edit}` and `{clips, edit}`) and the route's current anchors; no production code was touched. Full commands, counts, timings, quoted failures, and classifications are in `teams/crew/outputs/ci-census/batch-01.md`.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_1b7f0cf816.jsonl · ~1316032 tokens · $0.0249 · OpenCode, 38 model steps_
+## 2026-12-22T05:15:52.315Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_0fb140047b · CI census batch 04: 6 tests CI never runs (council-seat … cut-export-error-propagation)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-04.md`
+**Said:** Created `teams/crew/outputs/ci-census/batch-04.md` with exact commands, counts, timings, classifications, and quoted output for all six files.
+
+Four tests **PASS**; `css-reduced-motion.mjs` is **BROKEN** because `hq-workhub.css` lacks reduced-motion handling, and `cut-export-duration.mjs` is **NEEDS-ENV** because `ffmpeg` and `ffprobe` are missing. No test or production code changed; the report also notes that Git metadata is unavailable, so the commit ID could not be verified.
+_Session log: teams/crew/sessions/2026-12-22-kimi-t_0fb140047b.jsonl · ~554057 tokens · $0.2000 · OpenCode, 18 model steps_
