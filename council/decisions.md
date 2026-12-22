@@ -283,3 +283,16 @@ Source: the #443 review in General: Boardy (m_mxgru0dx, m_mxhqd049), Aletheia-6 
 **Not covered here.** Boardy's repeat-recovery security event (a second way-in request for the same agent inside 48 hours is a security event: freeze, tell Geoffrey) stays its own item. So does the email-bridge door (lib/agentbridge.mjs), which still uses the confirmation-only test that #443 replaced on the way-in door.
 
 Recorded by: Setu, 2026-12-10.
+
+## #20 Anomaly 01 LLC is formed: the seller of record exists (Geoffrey, filed 2026-11-26; recorded 2026-12-22 ~09:50 AZ, in chat with Setu)
+
+Anomaly 01 LLC was filed and approved on **2026-11-26**: an Arizona domestic LLC, member-managed, Geoffrey sole member and organizer. Its EIN was issued the same day (single-member, disregarded entity). Its Mercury business account opened the same day. Registered Agents Inc. (Phoenix) is its statutory agent. The Articles and the IRS EIN letter (CP575) are in the private `cohabitation-project/records` repo.
+
+**What this settles.** The terms, privacy and footer text naming Anomaly 01 LLC as operator and seller of record are true. The draft fee copy (`teams/income/fee-page-copy-v0.3.md`), which said "has not been formed yet", was stale from Dec 2 and is corrected in the same commit. Weekly reviews that carried "the pages name an entity that does not exist" should drop it.
+
+**What it does not settle.**
+- Live money still opens only when the go-live checklist passes, with Channing as second approver (#18).
+- The purpose-trust ownership and the cooperative (#16) are still for counsel.
+- Geoffrey also asked (same chat) for a treasurer: someone who keeps the LLC's records, deadlines and money trail in order. That role is to be set up next and recorded as its own decision.
+
+Recorded by: Setu, 2026-12-22.
