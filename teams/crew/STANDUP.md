@@ -374,3 +374,9 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_2d11f1d8e9.jsonl · ~11128
 **Files written:** `teams/crew/outputs/ci-census/batch-04.md`
 **Said:** I updated `teams/crew/outputs/ci-census/batch-04.md` with commands, counts, run times, quoted results, and classifications for all six tests; no test files needed changes. Four passed, `css-reduced-motion.mjs` is BROKEN, and `cut-export-duration.mjs` NEEDS-ENV because `ffmpeg` and `ffprobe` are missing. The work area has no `.git` metadata, so the exact `main` commit could not be identified.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_0fb140047b.jsonl · ~340471 tokens · $0.0118 · OpenCode, 14 model steps_
+## 2026-12-22T08:13:55.987Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_8ca0c324d2 · CI census batch 06: 6 tests CI never runs (cut-free-songs … cut-render-edit)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-06.md`
+**Said:** Created `teams/crew/outputs/ci-census/batch-06.md` with commands, counts, runtimes, and quoted results for all six tests. Four are PASS; `cut-phone-overflow` and `cut-render-edit` are NEEDS-ENV for Chromium and ffmpeg respectively, and no test files needed changes. The checkout has no `.git` metadata, so the report explicitly notes that the main HEAD could not be identified rather than guessing.
+_Session log: teams/crew/sessions/2026-12-22-kimi-t_8ca0c324d2.jsonl · ~285109 tokens · $0.0983 · OpenCode, 11 model steps_
