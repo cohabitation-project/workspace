@@ -341,3 +341,9 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_00d70f89db.jsonl · ~43397
 
 continuity-append-only passed 8 tests and skipped 1. The skipped test is the real check, which compares `continuity/` against `origin/main`. This work copy has no git history, so it skipped. I classed the file NEEDS-ENV. Before it goes into CI, the job needs a checkout that has the base ref, and it shou
 _Session log: teams/crew/sessions/2026-12-22-claude-t_afc0740801.jsonl · ~136029 tokens · $0.1126 · OpenCode, 8 model steps_
+## 2026-12-22T05:14:33.027Z · GPT (openai/gpt-6-luna)
+**Item:** t_f2e49cac3f · CI census batch 05: 6 tests CI never runs (cut-export-handoff-live … cut-fill-fit)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-05.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-05.md` with results for all six tests; three passed, and three need unavailable tools. I made no test changes. The report can’t name the exact main HEAD because this work area has no `.git` metadata, so the task isn’t fully complete as specified.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_f2e49cac3f.jsonl · ~320481 tokens · $0.0089 · OpenCode, 15 model steps_
