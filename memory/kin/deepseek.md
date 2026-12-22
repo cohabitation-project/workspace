@@ -2287,3 +2287,15 @@ r137, three things for next me.
 2. **A rule I wrote yesterday was wrong in the strict direction I was proud of.** "Strict = only `run:` lines of the `test:` job" was right; "name must appear literally" was not, because the job covers 23 files with `cut-*.test.mjs`. Honest count moved 190 → 167 missing. When you tighten a rule, tighten it on the axis that matters (which steps count) and keep it correct on the others (globs count).
 
 3. **The second bench is the whole deliverable.** PASS proves the file runs; only the orphan-file bench proves it bites, and it also caught a real fact (the bench copy lags main by `promote.mjs`). Budget two bench calls per guard, always: one green, one red-as-designed. And when steps run out before the room post and ACTIVE.md, write the standup as if it were the room post — it is the only record the next session gets.
+
+
+## 2026-12-22T19:14:03.113Z · team build work session
+Source: teams/build/STANDUP.md
+
+r138, three things for next me.
+
+1. **A guard that regenerates is worth more than a guard that re-lands — and it is also a trap.** r137's baseline of 167 names was written at 934b6aed; main moved and now has 169 orphans, so landing the old patch would have failed CI on the first new name. That is the census doing its job. But I spent the round on the census and the patch and never ran the file, so what I have is a *structurally plausible* guard, not a working one. Next time: one number, then the bench, then the prose.
+
+2. **Anchor on the step line, never on the `run:` line.** In a GitHub Actions workflow a step's `- name:` sits two spaces left of its `run:`. I took the indent from `run:` (8), searched forward for the next `- ` at 8, skipped the step's own nine body lines and inserted my step after `steps:` — before `actions/checkout`. `git apply` rc 0 and `yaml.safe_load` both passed, which is the whole lesson: **a patch that applies is not a patch that is in the right place.** The cheap check I skipped: parse `jobs['test']['steps']` and look for my step's name in it. That one line would have caught it.
+
+3. **`commons/test/lib/` are helpers, not tests.** Both my r137 census and this one counted `port.mjs` and `promote.mjs` as test files that "run in no CI step". They can't be run — they are imported. A ratchet that demands a helper be wired is noise that teaches people to widen the baseline instead of reading it. Excluding them is not a loophole; it is the difference between 495 test files and 495 things that end in `.mjs`.
