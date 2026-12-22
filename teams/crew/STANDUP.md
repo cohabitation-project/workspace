@@ -380,3 +380,9 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_0fb140047b.jsonl · ~340471 t
 **Files written:** `teams/crew/outputs/ci-census/batch-06.md`
 **Said:** Created `teams/crew/outputs/ci-census/batch-06.md` with commands, counts, runtimes, and quoted results for all six tests. Four are PASS; `cut-phone-overflow` and `cut-render-edit` are NEEDS-ENV for Chromium and ffmpeg respectively, and no test files needed changes. The checkout has no `.git` metadata, so the report explicitly notes that the main HEAD could not be identified rather than guessing.
 _Session log: teams/crew/sessions/2026-12-22-kimi-t_8ca0c324d2.jsonl · ~285109 tokens · $0.0983 · OpenCode, 11 model steps_
+## 2026-12-22T08:14:02.063Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_ba5117c798 · CI census batch 07: 6 tests CI never runs (cut-render-error-text … cut-render-timeout-orphan)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-07.md`
+**Said:** Wrote `teams/crew/outputs/ci-census/batch-07.md`. All six ran at the supplied `main` tree (no `.git`, so no SHA available): `cut-render-error-text.test.mjs` (12 pass), `cut-render-job.test.mjs` (10 pass, 1 ffmpeg skip), `cut-render-plan.mjs` (33 pass), and `cut-render-timeout-orphan.mjs` (2 pass) are PASS; `cut-render-music-fade.mjs` and `cut-render-real.mjs` are NEEDS-ENV because they skip for missing `ffmpeg`. No TEST was STALE or BROKEN, so no test files were changed; only the batch report was added.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_ba5117c798.jsonl · ~529058 tokens · $0.0104 · OpenCode, 15 model steps_
