@@ -347,3 +347,9 @@ _Session log: teams/crew/sessions/2026-12-22-claude-t_afc0740801.jsonl · ~13602
 **Files written:** `teams/crew/outputs/ci-census/batch-05.md`
 **Said:** I wrote `teams/crew/outputs/ci-census/batch-05.md` with results for all six tests; three passed, and three need unavailable tools. I made no test changes. The report can’t name the exact main HEAD because this work area has no `.git` metadata, so the task isn’t fully complete as specified.
 _Session log: teams/crew/sessions/2026-12-22-gpt-t_f2e49cac3f.jsonl · ~320481 tokens · $0.0089 · OpenCode, 15 model steps_
+## 2026-12-22T05:15:03.836Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_1b7f0cf816 · CI census batch 01: run 10 tests CI never runs (cut-captions-words-insert … cut-export-click-guard)
+**Outcome:** handed_in
+**Files written:** `commons/test/cut-export-body.mjs`, `teams/crew/outputs/ci-census/batch-01.md`
+**Said:** Ran all 10 files at main head `024f9f1ce9bb7da5973e56c95bfd283cbde4c5c1`; 8 are PASS, `cut-clips-real.test.mjs` is NEEDS-ENV (ffmpeg/ffprobe missing), and `cut-export-body.mjs` was STALE, now fixed. The fix updates that test to audit both current Export shapes (`{videoId, edit}` and `{clips, edit}`) and the route's current anchors; no production code was touched. Full commands, counts, timings, quoted failures, and classifications are in `teams/crew/outputs/ci-census/batch-01.md`.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_1b7f0cf816.jsonl · ~1316032 tokens · $0.0249 · OpenCode, 38 model steps_
