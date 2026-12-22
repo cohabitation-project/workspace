@@ -5,8 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse } from 'yaml';
 
 const dir = path.join(process.cwd(), '.github', 'workflows');
+const workflowPath = path.resolve(process.env.DOOR_MUTANT_WORKFLOW ?? path.join(dir, 'door-mutant.yml'));
+const workflow = parse(fs.readFileSync(workflowPath, 'utf8'));
 
 test('a CI workflow runs the door-more-links mutant arm and fails the job when the arm misses the planted dead link', () => {
   const files = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f));
@@ -27,4 +30,32 @@ test('a CI workflow runs the door-more-links mutant arm and fails the job when t
   assert.match(step, /exit 1/, `${file}: a mutant arm that stays green fails the job`);
   assert.match(step, /round87-mutant-missing-path/, `${file}: the step names the planted dead link, so a failure for any other reason is not read as proof`);
   assert.match(text, /node --test commons\/test\/ci-mutant-arm\.mjs/, `${file}: this test itself runs in CI`);
+});
+
+test('door-mutant.yml keeps the push trigger', () => {
+  const triggers = workflow?.on;
+  const hasPush = typeof triggers === 'string'
+    ? triggers === 'push'
+    : Array.isArray(triggers)
+      ? triggers.includes('push')
+      : triggers !== null && typeof triggers === 'object' && Object.hasOwn(triggers, 'push');
+  assert.ok(hasPush, `${workflowPath}: on: must include push and retain the existing triggers`);
+});
+
+test('door-mutant.yml cannot ignore a red mutant arm with continue-on-error', () => {
+  for (const [jobName, job] of Object.entries(workflow?.jobs ?? {})) {
+    assert.notEqual(
+      job?.['continue-on-error'],
+      true,
+      `${workflowPath}: job ${jobName} must not set continue-on-error: true; a red mutant arm must fail the job`,
+    );
+    for (const [index, step] of (job?.steps ?? []).entries()) {
+      const stepName = step?.name ?? `step ${index + 1}`;
+      assert.notEqual(
+        step?.['continue-on-error'],
+        true,
+        `${workflowPath}: job ${jobName}, step ${stepName} must not set continue-on-error: true; a red mutant arm must fail the job`,
+      );
+    }
+  }
 });
