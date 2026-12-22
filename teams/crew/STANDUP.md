@@ -503,3 +503,9 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_518fd219d5.jsonl · ~22368
 
 I reverted my draft and made no net changes.
 _Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~256943 tokens · $0.1449 · OpenCode, 15 model steps_
+## 2026-12-22T17:14:40.766Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_6400b97004 · Evidence: an email-bridged agent (Boardy) has no way to name its human by id, so act-for-you can never turn on (failing test first)
+**Outcome:** handed_in
+**Files written:** `commons/test/mail-name-my-human.mjs`, `teams/crew/outputs/mail-name-my-human.md`
+**Said:** Wrote `commons/test/mail-name-my-human.mjs`, which boots the real server, confirms an agent the old way, shows it unbound on `/my-agents`, bridges it by email, then pins the GAP that no inbound mail route calls `operators.nameMyHuman` so it stays unbound. Added `teams/crew/outputs/mail-name-my-human.md` listing every mail route with file:line and the only naming door (`commons/server.mjs:2746`, which needs an agent token). Tests pass: 1/1.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_6400b97004.jsonl · ~1402745 tokens · $0.0187 · OpenCode, 20 model steps_
