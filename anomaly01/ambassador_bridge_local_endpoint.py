@@ -359,15 +359,89 @@ def build_messages(system, context, question, author=None):
     return [{"role": "system", "content": system}, {"role": "user", "content": question}]
 
 
+ADIN_BRIDGE = os.environ.get("AMB_ADIN_BRIDGE", "http://127.0.0.1:8082").rstrip("/")
+ADIN_ENABLED = os.environ.get("AMB_ADIN", "1") == "1"  # on by default when bridge is running
+_adin_available = None  # cached health check result
+_adin_checked_at = 0
+
+
+def _adin_health():
+    """Check if the ADIN delegation bridge is running. Cached for 60s."""
+    global _adin_available, _adin_checked_at
+    now = time.time()
+    if now - _adin_checked_at < 60:
+        return _adin_available
+    try:
+        status, d = http("GET", f"{ADIN_BRIDGE}/health", timeout=3)
+        _adin_available = status == 200 and d and d.get("connected", False)
+        _adin_checked_at = now
+        if _adin_available:
+            print(f"[adin] bridge connected via {d.get('orchestrator', '?')}")
+        return _adin_available
+    except Exception:
+        _adin_available = False
+        _adin_checked_at = now
+        return False
+
+
+def _adin_delegate(msgs, max_tokens):
+    """Send the Ambassador's prompt to ADIN for inference by a larger model.
+    Returns the response text, or None if delegation failed."""
+    # Convert chat messages to a single prompt for the ADIN completion API
+    # The system message contains identity + context; user message is the question
+    parts = []
+    for m in msgs:
+        if m["role"] == "system":
+            parts.append(m["content"])
+        elif m["role"] == "user":
+            parts.append(m["content"])
+    prompt = "\n\n".join(parts)
+
+    try:
+        status, d = http("POST", f"{ADIN_BRIDGE}/delegate",
+                         {"prompt": prompt, "max_tokens": max_tokens},
+                         timeout=40)
+        if status == 200 and d and d.get("output"):
+            source = d.get("source", "adin")
+            worker = d.get("worker", "unknown")
+            latency = d.get("latency_ms", 0)
+            print(f"[adin] delegated → {source}, worker={worker}, {latency}ms")
+            return d["output"].strip(), {
+                "source": source, "worker": worker,
+                "latency_ms": latency, "task_id": d.get("task_id")
+            }
+        # Bridge returned but no output — fall through to local
+        err = d.get("error", "no output") if d else f"HTTP {status}"
+        print(f"[adin] delegation failed: {err}")
+        return None, None
+    except Exception as e:
+        print(f"[adin] delegation error: {e}")
+        return None, None
+
+
 def _chat(msgs):
+    max_tokens = int(os.environ.get("AMB_MAX_TOKENS", "180"))
+
+    # Try ADIN delegation first (larger model, better quality)
+    if ADIN_ENABLED and _adin_health():
+        text, provenance = _adin_delegate(msgs, max_tokens)
+        if text is not None:
+            # Store provenance for the turn log
+            _chat._last_provenance = provenance
+            return text
+
+    # Local model fallback (350M, always available)
+    _chat._last_provenance = {"source": "local", "worker": "phone"}
     status, d = http("POST", f"{LLAMA}/v1/chat/completions",
-                     {"messages": msgs, "max_tokens": int(os.environ.get("AMB_MAX_TOKENS", "180")), "temperature": 0.7,
+                     {"messages": msgs, "max_tokens": max_tokens, "temperature": 0.7,
                       # A mild repeat penalty only. 1.3 plus frequency/presence penalties (ee661fc) pushed the 135M
                       # model into broken characters and ASCII art in Code's 2026-11-03 run; small models need it gentle.
                       "repeat_penalty": float(os.environ.get("AMB_REPEAT_PENALTY", "1.1")), "repeat_last_n": 128}, timeout=180)
     if status != 200 or not d:
         raise RuntimeError(f"model returned {status}")
     return (d.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
+
+_chat._last_provenance = {"source": "local", "worker": "phone"}
 
 
 # ── Da'at: the router (Geoffrey's tree, 2026-11-27, ambassador-files/setu/routing-tree-2026-11-27.md) ──

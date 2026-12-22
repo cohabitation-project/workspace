@@ -54,7 +54,7 @@ def adin_request(method, path, body=None, timeout=35):
     url = ORCHESTRATOR.rstrip("/") + path
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {CLIENT_ID}:{CLIENT_TOKEN}",
+        "Authorization": f"Bearer {CLIENT_TOKEN}",
     }
     data = json.dumps(body).encode() if body else None
     try:
@@ -86,7 +86,7 @@ def delegate_inference(prompt, max_tokens=100, request_id=None):
     if request_id:
         body["request_id"] = request_id
 
-    result = adin_request("POST", "/adin/client/infer/sync", body)
+    result = adin_request("POST", "/adin/client/infer/sync", body, timeout=15)
     latency = int((time.time() - t0) * 1000)
 
     if result.get("error"):
@@ -156,7 +156,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
             if ORCHESTRATOR:
                 try:
                     r = adin_request("GET", "/adin/client/task/nonexistent", timeout=5)
-                    connected = r.get("status") in (404, 403)  # server responded
+                    connected = r.get("status") in (200, 404, 403)  # server responded
                 except:
                     pass
             self._json(200, {
