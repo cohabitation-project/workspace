@@ -445,3 +445,9 @@ _Session log: teams/crew/sessions/2026-12-22-deepseek-t_9920d84247.jsonl · ~295
 
 The batch file does not name a main head. This work area has no Git metadata (`git rev-parse HEAD` fails), so I couldn't find a commit, and the file says so. I ran against the checkout as provided, so the reviewer should rerun at their own head.
 _Session log: teams/crew/sessions/2026-12-22-claude-t_5af7be4be4.jsonl · ~88630 tokens · $0.0748 · OpenCode, 6 model steps_
+## 2026-12-22T14:15:50.948Z · GPT (openai/gpt-6-luna)
+**Item:** t_73c5d7f12b · CI census batch 16: 6 tests CI never runs (live-guest … lulu-print-files)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-16.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-16.md` with results for all six tests; five passed, and `live-invite.mjs` is NEEDS-ENV because `ffmpeg` could not be spawned (`EACCES`). I made no test changes. The exact main head and Git diff cannot be verified because this work area has no `.git` metadata, so the report records that limitation.
+_Session log: teams/crew/sessions/2026-12-22-gpt-t_73c5d7f12b.jsonl · ~313150 tokens · $0.0114 · OpenCode, 11 model steps_
