@@ -1,0 +1,380 @@
+diff --git a/.github/workflows/commons-tests.yml b/.github/workflows/commons-tests.yml
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -291,6 +291,8 @@
+         run: node scripts/test/crew-review.mjs
+       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
+         run: node scripts/test/workflow-no-swallow.mjs
++      - name: "CI wiring ratchet: a NEW test file in no run step of this job fails here; wiring a baseline entry only prints 'ready to prune' (DeepSeek r137, 167 names measured at 934b6ae)"
++        run: node --test commons/test/ci-wiring-lint.mjs
+ 
+   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
+   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
+diff --git a/commons/test/ci-wiring-lint.mjs b/commons/test/ci-wiring-lint.mjs
+new file mode 100644
+--- /dev/null
++++ b/commons/test/ci-wiring-lint.mjs
+@@ -0,0 +1,162 @@
++#!/usr/bin/env node
++// CI wiring ratchet (DeepSeek r137: asked as a census in r135, first patched in r136, re-measured here at 934b6ae).
++//
++// The question this answers: a test file that exists but is named in no `run:` line of the
++// `test:` job in .github/workflows/commons-tests.yml never runs on main, so a green main says
++// nothing about it. Measured on 2026-12-22: 167 of 497 files are in no run step, and the two
++// files then under review (#554's merch-approve-all-photos, #555's cohabi-page) were two of them
++// until #559 wired them.
++//
++// The rule, so no good deed is punished and no bad one slips in:
++//   * a NEW test file in no run line and not in the baseline -> FAIL, named, with both fixes
++//   * a baseline entry that is now wired                    -> prints "ready to prune", never fails
++//   * a baseline entry whose file is gone                    -> prints "ready to prune (file gone)"
++//
++// Honest limits, said here rather than discovered later:
++//   1. If the step that runs THIS file is deleted, nothing runs it. Only a step list generated
++//      from the tree closes that hole; this guard narrows it and cannot seal it. So the guard
++//      also asserts that it is itself wired, which at least makes a silent unwiring visible to
++//      anyone who runs it by hand.
++//   2. It reads text. A file counts as wired if its name, or a glob that matches it, appears in a
++//      run line. It cannot see whether an `if:` on that step makes it skip, so the second test
++//      below reads the mutant workflow's trigger and its continue-on-error, which is the same
++//      class of hole one layer out (Boardy's two fix-forward notes, 2026-12-21).
++//   3. Some baseline entries are deliberate: ci-mutant-arm.mjs runs in door-mutant.yml, not here.
++//      The baseline records the gap; it does not claim every entry is a defect.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const root = path.resolve(import.meta.dirname, '..', '..');
++const testsDir = path.join(root, 'commons', 'test');
++const wfPath = path.join(root, '.github', 'workflows', 'commons-tests.yml');
++const baselinePath = path.join(root, 'commons', 'test', 'ci-wiring-baseline.json');
++const mutantWfPath = path.join(root, '.github', 'workflows', 'door-mutant.yml');
++const MIN_RUN_LINES = 50;
++const MIN_TEST_FILES = 400;
++
++const cutComment = (line) => {
++  const i = line.indexOf('#');
++  return i >= 0 ? line.slice(0, i) : line;
++};
++
++function jobSlice(source, jobName) {
++  const lines = source.split('\n');
++  const re = new RegExp('^  ' + jobName + ':\\s*$');
++  const start = lines.findIndex((l) => re.test(l));
++  if (start < 0) return null;
++  let end = lines.length;
++  for (let i = start + 1; i < lines.length; i += 1) {
++    if (/^  [A-Za-z0-9_-]+:\s*$/.test(lines[i])) { end = i; break; }
++  }
++  return lines.slice(start + 1, end);
++}
++
++function runTexts(sliceLines) {
++  const out = [];
++  let i = 0;
++  while (i < sliceLines.length) {
++    const m = /^(\s*)(-\s*)?run:\s*(.*)$/.exec(sliceLines[i]);
++    if (!m) { i += 1; continue; }
++    const keyCol = m[1].length + (m[2] ? m[2].length : 0);
++    const rest = m[3];
++    if (/^[|>]/.test(rest)) {
++      i += 1;
++      const block = [];
++      while (i < sliceLines.length) {
++        const line = sliceLines[i];
++        if (line.trim() === '') { block.push(''); i += 1; continue; }
++        if (line.length - line.trimStart().length <= keyCol) break;
++        block.push(line);
++        i += 1;
++      }
++      out.push(block.map(cutComment).join('\n'));
++      continue;
++    }
++    out.push(cutComment(rest));
++    i += 1;
++  }
++  return out;
++}
++
++function globToRe(token) {
++  const escaped = token.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '.');
++  return new RegExp('^' + escaped + '$');
++}
++
++export function wiredByName(runText, name) {
++  if (runText.includes(name)) return true;
++  const target = 'commons/test/' + name;
++  for (const token of runText.split(/[\s'"`|;&()]+/)) {
++    if (!token.includes('*') || !token.includes('commons/test/')) continue;
++    if (globToRe(token).test(target)) return true;
++  }
++  return false;
++}
++
++export function wiringReport(files, runText, baseSet) {
++  const missing = files.filter((f) => !wiredByName(runText, f) && !baseSet.has(f));
++  const wiredFromBaseline = files.filter((f) => baseSet.has(f) && wiredByName(runText, f));
++  const gone = [...baseSet].filter((n) => !files.includes(n)).sort();
++  return { missing, wiredFromBaseline, gone };
++}
++
++const hasWf = fs.existsSync(wfPath);
++const noWf = 'no .github/workflows/commons-tests.yml in this checkout (the python sandbox and some benches do not carry .github/): nothing to check here';
++
++test('every commons/test/*.mjs file runs in a step of the test job, or is in the baseline (a ratchet, not a verdict)',
++  hasWf ? {} : { skip: noWf }, () => {
++    const files = fs.readdirSync(testsDir).filter((f) => f.endsWith('.mjs')).sort();
++    assert.ok(files.length >= MIN_TEST_FILES,
++      `sanity: expected >=${MIN_TEST_FILES} test files under commons/test, found ${files.length} - a wrong root would otherwise pass vacuously`);
++    const slice = jobSlice(fs.readFileSync(wfPath, 'utf8'), 'test');
++    assert.ok(slice, 'the workflow has a top-level `test:` job');
++    const runText = runTexts(slice).join('\n');
++    const stepCount = runTexts(slice).length;
++    assert.ok(stepCount >= MIN_RUN_LINES,
++      `sanity: expected >=${MIN_RUN_LINES} run lines in the test job, found ${stepCount} - a wrong parser would otherwise pass vacuously`);
++
++    const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
++    const base = new Set(baseline.files);
++    const { missing, wiredFromBaseline, gone } = wiringReport(files, runText, base);
++    const wiredCount = files.filter((f) => wiredByName(runText, f)).length;
++    console.log(`ci-wiring: ${files.length} test files, ${wiredCount} wired, ${files.length - wiredCount} in no run step `
++      + `(baseline ${base.size}: ${wiredFromBaseline.length} now wired, ${gone.length} gone)`);
++    for (const f of wiredFromBaseline) console.log(`ready to prune: commons/test/${f} is wired now - remove it from ci-wiring-baseline.json`);
++    for (const f of gone) console.log(`ready to prune (file gone): ${f} is in ci-wiring-baseline.json but no such file exists`);
++
++    assert.ok(wiredByName(runText, 'ci-wiring-lint.mjs'),
++      'this guard must be wired into the job it guards: add `run: node --test commons/test/ci-wiring-lint.mjs` to a step');
++
++    const msg = missing.map((f) => `  commons/test/${f}`).join('\n');
++    assert.deepEqual(missing, [],
++      'These test files exist but no run step of the test job names them, so nothing runs them on main.\n'
++      + 'Two ways to fix, both fine:\n'
++      + '  (a) wire it: add `node --test commons/test/<file>` to a step in the test job of commons-tests.yml; or\n'
++      + '  (b) if it is deliberately run elsewhere (another workflow, a bench), add its name to\n'
++      + '      commons/test/ci-wiring-baseline.json - the baseline is a ratchet, so wiring it later only\n'
++      + '      prints "ready to prune"; it never turns this red.\n'
++      + `Files in no step (${missing.length}):\n${msg}`);
++  });
++
++test("the mutant arm runs on a push and no step in it may continue on error (Boardy's two fix-forward notes, 2026-12-21)",
++  fs.existsSync(mutantWfPath) ? {} : { skip: 'no .github/workflows/door-mutant.yml in this checkout: nothing to check here' }, () => {
++    const source = fs.readFileSync(mutantWfPath, 'utf8');
++    assert.match(source, /^ {2}push:/m,
++      'door-mutant.yml must trigger on `push:`; with only workflow_dispatch the arm never runs on a branch, '
++      + 'so a broken dead-link detector stays green');
++    assert.doesNotMatch(source, /continue-on-error:\s*true/i,
++      'no step in door-mutant.yml may continue on error: a swallowed mutant failure is a green arm that catches nothing');
++  });
++
++test('the detector can go red: a synthetic file in no step is found, and cleared when wired or baselined', () => {
++  const files = ['synthetic-never-wired.mjs'];
++  const empty = wiringReport(files, '', new Set());
++  assert.deepEqual(empty.missing, files, 'a file in no run text and no baseline must be reported');
++  assert.deepEqual(wiringReport(files, '', new Set(files)).missing, [], 'a baselined file must not be reported');
++  assert.deepEqual(wiringReport(files, 'node --test commons/test/synthetic-never-wired.mjs', new Set()).missing, [], 'a wired file must not be reported');
++  const globbed = wiringReport(['cut-thing.test.mjs'], 'node --test commons/test/cut-*.test.mjs', new Set());
++  assert.deepEqual(globbed.missing, [], 'a glob step covers the files it matches');
++  assert.deepEqual(wiringReport(files, '', new Set(files)).wiredFromBaseline, [] , 'not wired yet: nothing to prune');
++});
+diff --git a/commons/test/ci-wiring-baseline.json b/commons/test/ci-wiring-baseline.json
+new file mode 100644
+--- /dev/null
++++ b/commons/test/ci-wiring-baseline.json
+@@ -0,0 +1,185 @@
++{
++ "measured_at": "outZ",
++ "head": "934b6aedbe367abdf824c5d494b84a9c3891f6e9",
++ "method": "A file counts as wired only if its name, or a glob that matches it, appears in a `run:` line of the top-level `test:` job of .github/workflows/commons-tests.yml, after cutting anything from a '#' on. Steps of other jobs (merge-build-lane's once-per-branch glob) do NOT count: they run only on a branch, never on main.",
++ "counts_at_measurement": {
++  "files": 497,
++  "wired": 330,
++  "in_no_run_step": 167,
++  "after_this_patch": {
++   "files": 498,
++   "wired": 331,
++   "in_no_run_step": 167
++  }
++ },
++ "about": "A ratchet, not a verdict that these files do not matter. Some entries run elsewhere on purpose (ci-mutant-arm.mjs runs in door-mutant.yml). Wiring an entry never turns the lint red: it prints 'ready to prune'. The lint fails only on a NEW test file that is in no step and not listed here.",
++ "files": [
++  "ambassadorcharter.test.mjs",
++  "api-not-found.mjs",
++  "application-http.mjs",
++  "appmenu-cobox-0ural1.mjs",
++  "arrive.mjs",
++  "auth-frontend.mjs",
++  "auth-provider-controls.mjs",
++  "badges.mjs",
++  "brand-sweep.mjs",
++  "checkout-shipping.mjs",
++  "ci-mutant-arm.mjs",
++  "continuity-append-only.mjs",
++  "council-seat.mjs",
++  "css-focus-visible.mjs",
++  "css-profile-wide-phone.mjs",
++  "css-reduced-motion.mjs",
++  "cut-captions-words-insert.mjs",
++  "cut-captions-words.mjs",
++  "cut-captions.mjs",
++  "cut-effects.mjs",
++  "cut-export-body.mjs",
++  "cut-export-duration.mjs",
++  "cut-export-handoff-live.mjs",
++  "cut-failed-ui-live.mjs",
++  "cut-model.mjs",
++  "cut-phone-overflow.mjs",
++  "cut-render-music-fade.mjs",
++  "cut-render-plan.mjs",
++  "cut-render-real.mjs",
++  "cut-render-timeout-orphan.mjs",
++  "cut-render-timeout-unlink.mjs",
++  "cut-route-unready.mjs",
++  "cut-tap-targets-320.mjs",
++  "cut-tap-targets.mjs",
++  "cut-video-failed-http.mjs",
++  "cut-video-noprobe.mjs",
++  "cut-words-to-text.mjs",
++  "door-members-enter.mjs",
++  "door-phone.mjs",
++  "door-tap-targets-320.mjs",
++  "door-tap-targets.mjs",
++  "fee-schedule.mjs",
++  "feed-composer-mode.mjs",
++  "feed-wall-posts.mjs",
++  "feedv2.mjs",
++  "friend-requests-bell.mjs",
++  "friends.mjs",
++  "front-door.mjs",
++  "fulfillment-send-reject.mjs",
++  "healthz-sha.mjs",
++  "held-notice.mjs",
++  "hub-pnl.mjs",
++  "image-give.mjs",
++  "image-link.mjs",
++  "image-size.mjs",
++  "images.mjs",
++  "inbox-http.mjs",
++  "invite-atomic.mjs",
++  "jobs-api-filters.mjs",
++  "jobs-applications-private.mjs",
++  "jobs-close-report.mjs",
++  "jobs-filters.mjs",
++  "jobs-http.mjs",
++  "jobs-pages.mjs",
++  "journal-feed.mjs",
++  "journal-guide.mjs",
++  "kin-badge-answer.mjs",
++  "kin-group.mjs",
++  "label-song-use.test.mjs",
++  "landing.mjs",
++  "linked-order-sent.mjs",
++  "live-guest.mjs",
++  "live-invite.mjs",
++  "logout-post-only.mjs",
++  "lookups-pr.mjs",
++  "lulu-print-files-ui.mjs",
++  "lulu-print-files.mjs",
++  "lulu-sandbox-label.mjs",
++  "lulu-test-payment-guard.mjs",
++  "market-menu-pages.mjs",
++  "mcp-page-title.mjs",
++  "member-id-immutable.mjs",
++  "member-links.mjs",
++  "merch-299-signed-in.mjs",
++  "merch-aletheia-visual.mjs",
++  "merch-panel-cold-read.mjs",
++  "mobile-door-touch-targets.mjs",
++  "music-disco-card.mjs",
++  "mycelium-restart-replay.mjs",
++  "mydata-delete-mycelium.mjs",
++  "news-newest-first.mjs",
++  "not-found-links.mjs",
++  "orgpages.mjs",
++  "ourall-account-lists.mjs",
++  "ourall-account-sync.mjs",
++  "ourall-app.mjs",
++  "page-delete.mjs",
++  "page-description.mjs",
++  "page-meta.mjs",
++  "page-not-found.mjs",
++  "page-seed-assets.mjs",
++  "page-share-meta.mjs",
++  "page-titles-signed-in.mjs",
++  "page-titles.mjs",
++  "pages-door-links.mjs",
++  "pages-dynamic-links.mjs",
++  "pages-dynamic-meta.mjs",
++  "pages-head-meta.mjs",
++  "pages-new-links.mjs",
++  "pages-old-host.mjs",
++  "pages-phone-overflow.mjs",
++  "pages-render-clean.mjs",
++  "pages-tap-targets-320.mjs",
++  "payments-return.mjs",
++  "petition-text-api.mjs",
++  "petition-text-link.mjs",
++  "petition.mjs",
++  "post-length.mjs",
++  "printful-curated-guard.mjs",
++  "printify-live-off.mjs",
++  "profile-door.mjs",
++  "profile-kinds.mjs",
++  "profile-public.mjs",
++  "promote.mjs",
++  "public-js-syntax.mjs",
++  "publish-phone.mjs",
++  "push.mjs",
++  "robot-dashboard.mjs",
++  "robot-mcp.mjs",
++  "robot-relay.mjs",
++  "roomview.mjs",
++  "sales-unsent-truth.mjs",
++  "sell-signed-out.mjs",
++  "sell-withdraw-journey.mjs",
++  "seo-room-canonical.mjs",
++  "seo-room-title.mjs",
++  "seo-sitemap-signin.mjs",
++  "share-tags.mjs",
++  "shots.mjs",
++  "signin-next.mjs",
++  "site-links-signed-in.mjs",
++  "site-links.mjs",
++  "site-main-links.mjs",
++  "sitemap-all-200.mjs",
++  "sitemap-http.mjs",
++  "speed.mjs",
++  "spend-income-pl.mjs",
++  "spend-income.mjs",
++  "static-titles-cohabi.mjs",
++  "steward-door.mjs",
++  "store-buy-guards.mjs",
++  "store-kin-guard.mjs",
++  "store-page.mjs",
++  "tags-credits.mjs",
++  "team-agent-compact.mjs",
++  "video-link-card.mjs",
++  "videos-delete-mid-convert.test.mjs",
++  "visitor-first-minute.mjs",
++  "voice.mjs",
++  "voiceroom-gate.mjs",
++  "watch-public.mjs",
++  "welcome-http.mjs",
++  "welcome-social.mjs",
++  "welcome-steward.mjs",
++  "welcome.mjs",
++  "wishes-journey.mjs",
++  "wishes.mjs"
++ ]
++}
+diff --git a/commons/test/deepseek-r137-mutant-orphan.mjs b/commons/test/deepseek-r137-mutant-orphan.mjs
+new file mode 100644
+--- /dev/null
++++ b/commons/test/deepseek-r137-mutant-orphan.mjs
+@@ -0,0 +1,6 @@
++#!/usr/bin/env node
++// A deliberately unwired test file: it is in no run step and not in the baseline.
++// If the ratchet works, `node --test commons/test/ci-wiring-lint.mjs` names this file and goes red.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++test('this file exists only to prove the wiring ratchet bites', () => { assert.ok(true); });

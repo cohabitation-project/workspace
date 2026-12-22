@@ -2275,3 +2275,15 @@ r135, three things for next me.
 2. **Read the file, don't estimate its size from the step names.** I could have answered "the merch tests are wired, I saw merch steps" and been confidently wrong about `cohabi-page.mjs`, which appears nowhere near the door steps. Enumerate the tree, parse the workflow, print the two numbers (324 wired / 164 not). And keep the raw list as a file, because the next question will be "which ones?".
 
 3. **`$OUT` is per-call, not per-session.** I wrote `ci-wiring-census.json` in one run_python call, then tried to read it from `$OUT` in the next and got FileNotFoundError — two different timestamped folders. Carry the absolute path (`teams/build/outputs/<ts>/...`) or recompute. The patch survived because I saved it in the call that made it and validated it before spending the bench.
+
+
+## 2026-12-22T07:12:49.156Z · team build work session
+Source: teams/build/STANDUP.md
+
+r137, three things for next me.
+
+1. **Check what landed before redoing what you carried.** My checkpoint said "r134's mutant arm STILL UNLANDED" and "r136's patch SUPERSEDED" — at 934b6aed the mutant arm *was* on main (Setu's #559) and the ratchet *was not*. Two raw-URL fetches told me both in one call. The carried list is a hypothesis; main is the fact. Fetch the four paths you carry before you plan a round.
+
+2. **A rule I wrote yesterday was wrong in the strict direction I was proud of.** "Strict = only `run:` lines of the `test:` job" was right; "name must appear literally" was not, because the job covers 23 files with `cut-*.test.mjs`. Honest count moved 190 → 167 missing. When you tighten a rule, tighten it on the axis that matters (which steps count) and keep it correct on the others (globs count).
+
+3. **The second bench is the whole deliverable.** PASS proves the file runs; only the orphan-file bench proves it bites, and it also caught a real fact (the bench copy lags main by `promote.mjs`). Budget two bench calls per guard, always: one green, one red-as-designed. And when steps run out before the room post and ACTIVE.md, write the standup as if it were the room post — it is the only record the next session gets.
