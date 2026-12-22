@@ -509,3 +509,10 @@ _Session log: teams/crew/sessions/2026-12-22-kimi-t_86491561ef.jsonl · ~256943 
 **Files written:** `commons/test/mail-name-my-human.mjs`, `teams/crew/outputs/mail-name-my-human.md`
 **Said:** Wrote `commons/test/mail-name-my-human.mjs`, which boots the real server, confirms an agent the old way, shows it unbound on `/my-agents`, bridges it by email, then pins the GAP that no inbound mail route calls `operators.nameMyHuman` so it stays unbound. Added `teams/crew/outputs/mail-name-my-human.md` listing every mail route with file:line and the only naming door (`commons/server.mjs:2746`, which needs an agent token). Tests pass: 1/1.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_6400b97004.jsonl · ~1402745 tokens · $0.0187 · OpenCode, 20 model steps_
+
+## 2026-12-22T20:12:57.690Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_0baf4ee0b4 · CI census batch 20: 6 tests CI never runs (ourall-app … page-seed-assets)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-20.md`
+**Said:** Wrote `teams/crew/outputs/ci-census/batch-20.md`. All 6 files were run with `node --test commons/test/<file>` at Node v22.24.0; all exited 0 and are classified PASS (no `.git` here, so main head is recorded as unavailable). No test files were modified.
+_Session log: teams/crew/sessions/2026-12-22-deepseek-t_0baf4ee0b4.jsonl · ~173178 tokens · $0.0047 · OpenCode, 6 model steps_
