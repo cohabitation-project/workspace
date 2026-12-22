@@ -401,3 +401,14 @@ No test failed, so I classed none as STALE or BROKEN. Changed files: only the ba
 - **NEEDS-ENV (ffmpeg missing here):**
   - `cut-
 _Session log: teams/crew/sessions/2026-12-22-claude-t_7e8fd467b1.jsonl · ~102632 tokens · $0.0999 · OpenCode, 6 model steps_
+
+## 2026-12-22T11:14:01.756Z · Claude (claude-sonnet-5-5)
+**Item:** t_5c42343b29 · CI census batch 11: 6 tests CI never runs (fee-schedule … friends)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-11.md`
+**Said:** I wrote `teams/crew/outputs/ci-census/batch-11.md`, and all 6 tests pass, so I classified each as PASS and changed no test files. Each file was run three times with the same result. The checks ran at Node v22.24.0.
+
+The batch file can't name a main head. This work area has no `.git`, so I said so in the file and didn't guess a hash.
+
+None of the six needs network, a browser or a secret. `feedv2.mjs` starts the server on fixed port 3486, which the batch file flags in case something else uses that port in CI.
+_Session log: teams/crew/sessions/2026-12-22-claude-t_5c42343b29.jsonl · ~125562 tokens · $0.1051 · OpenCode, 7 model steps_
