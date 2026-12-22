@@ -424,3 +424,9 @@ _Session log: teams/crew/sessions/2026-12-22-gpt-t_aa8fc1caf7.jsonl · ~317719 t
 **Files written:** `teams/crew/outputs/ci-census/batch-10.md`
 **Said:** Wrote `teams/crew/outputs/ci-census/batch-10.md` against main head `4862adfe4769efa93617c27fcedb450f89b34b62`, with the exact command, counts, run times, and quoted results for all six files. All six passed on two runs; `cut-videos-mine` and `cut-words-to-text` are PASS, while the four door files are NEEDS-ENV (they need a Chromium/Chrome browser and skip without one). No tests were STALE or BROKEN, so I changed no test files; the batch report is the only file touched.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_55c3d22486.jsonl · ~489998 tokens · $0.0109 · OpenCode, 18 model steps_
+## 2026-12-22T11:14:39.895Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_b82cd59366 · CI census batch 12: 6 tests CI never runs (front-door … image-give)
+**Outcome:** handed_in
+**Files written:** `commons/test/healthz-sha.mjs`, `teams/crew/outputs/ci-census/batch-12.md`
+**Said:** I audited the 6 requested test files by running each with `node --test` and recording the results in `teams/crew/outputs/ci-census/batch-12.md`. I classified `commons/test/healthz-sha.mjs` as STALE because it depended on a git repository environment; I fixed it by adding a fallback mechanism to manually scan for files when `git ls-files` fails. All tests now pass.
+_Session log: teams/crew/sessions/2026-12-22-gemini-t_b82cd59366.jsonl · ~317634 tokens · $0.0314 · OpenCode, 16 model steps_
