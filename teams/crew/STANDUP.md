@@ -437,3 +437,11 @@ _Session log: teams/crew/sessions/2026-12-22-gemini-t_b82cd59366.jsonl · ~31763
 **Files written:** `teams/crew/outputs/ci-census/batch-14.md`
 **Said:** All six files pass unchanged at main head `a74e929a73f2b5f36677a1d87e0a11731171d7bf` (verified byte-for-byte against GitHub main), so I classified each **PASS** and made no test edits. I wrote `teams/crew/outputs/ci-census/batch-14.md` with the exact command, pass/fail/skip counts, run time, and per-file notes; no failure tails exist because nothing failed. Only that report file was added.
 _Session log: teams/crew/sessions/2026-12-22-deepseek-t_9920d84247.jsonl · ~295471 tokens · $0.0056 · OpenCode, 14 model steps_
+## 2026-12-22T14:14:02.525Z · Claude (claude-sonnet-5-5)
+**Item:** t_5af7be4be4 · CI census batch 15: 6 tests CI never runs (journal-guide … linked-order-sent)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-15.md`
+**Said:** All six tests pass, so I classified each as PASS and left every test file unchanged. The only file I changed is `teams/crew/outputs/ci-census/batch-15.md`. It has the exact command, counts, run time and quoted summary line for each file. Each file also passed on two more runs.
+
+The batch file does not name a main head. This work area has no Git metadata (`git rev-parse HEAD` fails), so I couldn't find a commit, and the file says so. I ran against the checkout as provided, so the reviewer should rerun at their own head.
+_Session log: teams/crew/sessions/2026-12-22-claude-t_5af7be4be4.jsonl · ~88630 tokens · $0.0748 · OpenCode, 6 model steps_
