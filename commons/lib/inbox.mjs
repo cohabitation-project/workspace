@@ -40,7 +40,10 @@ const own=(m,id)=>{m=active(m);const t=threads.get(String(id));if(!t||!t.people.
 // Setu, review B3: the same guard core.postMessage applies to public writes. Anyone who opens a login link is
 // signed in as its owner, so one must not travel privately either.
 const LOGIN_LINK=/\/login\/[A-Za-z0-9_-]{16,}/;
-const body=value=>{if(typeof value!=='string'||!value.trim())fail(400,'Write a message.');const text=value.trim();if(text.length>2000)fail(400,'Messages can have up to 2,000 characters.');if(LOGIN_LINK.test(text))fail(400,'Not sent: this contains a Commons login link. Anyone who opens that link is signed in as its owner. Keep it to yourself.');return text;};
+// Geoffrey, 2026-12-22: 2,000 was too small for a real letter (a welcome to a new label ran ~3,900). Same limit in
+// the text boxes (socialpages.mjs) and the inbox_send tool (mcp.mjs).
+export const MESSAGE_MAX=8000;
+const body=value=>{if(typeof value!=='string'||!value.trim())fail(400,'Write a message.');const text=value.trim();if(text.length>MESSAGE_MAX)fail(400,`Messages can have up to ${MESSAGE_MAX.toLocaleString('en-US')} characters.`);if(LOGIN_LINK.test(text))fail(400,'Not sent: this contains a Commons login link. Anyone who opens that link is signed in as its owner. Keep it to yourself.');return text;};
 const nonce=value=>{if(typeof value!=='string'||!/^[a-z0-9_-]{8,80}$/i.test(value))fail(400,'A unique client_id (8–80 letters, numbers, _ or -) is required.');return value;};
 const findMember=value=>{if(typeof value!=='string')fail(400,'Choose a recipient.');const q=value.trim();const m=store.getMember(q)||store.allMembers().find(m=>m.name.toLocaleLowerCase()===q.toLocaleLowerCase());if(!m||m.retired||m.kind==='system')fail(404,'No such recipient.');return m;};
 function duplicate(m,t,text,key){for(const thread of threads.values()){const old=thread.messages.find(x=>x.from===m.id&&x.client_id===key);if(old){if(thread.id!==t.id||old.text!==text)fail(409,'That client_id already belongs to a different message.');return {id:thread.id,message:old,duplicate:true};}}return null;}
