@@ -20,11 +20,32 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'healthz-test', GIT_AUTHOR_EMAIL: 'healthz@test.invalid', GIT_COMMITTER_NAME: 'healthz-test', GIT_COMMITTER_EMAIL: 'healthz@test.invalid' };
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, env: GIT_ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
+function getFilesRecursive(dir) {
+  let results = [];
+  const list = fs.readdirSync(dir, { withFileTypes: true });
+  for (const dirent of list) {
+    const fullPath = path.join(dir, dirent.name);
+    const relativePath = path.relative(ROOT, fullPath);
+    if (dirent.name === 'node_modules' || dirent.name === '.git' || dirent.name === 'data' || dirent.name === 'logs' || dirent.name === '.env' || dirent.name.endsWith('.log') || dirent.name === '__pycache__' || dirent.name === 'voice-models' || dirent.name === '.voice-venv') continue;
+    if (dirent.isDirectory()) {
+      results = results.concat(getFilesRecursive(fullPath));
+    } else {
+      results.push(relativePath);
+    }
+  }
+  return results;
+}
+
 /** The server's source tree with no .git: every tracked file as it is on disk (the server imports across the repo). */
 function exportTree(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'healthz-tree-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+  let files;
+  try {
+    files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+  } catch {
+    files = getFilesRecursive(ROOT);
+  }
   assert.ok(files.includes('commons/server.mjs'), 'the export includes the server');
   for (const f of files) {
     const from = path.join(ROOT, f);
