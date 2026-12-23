@@ -1,4 +1,5 @@
 import './feedv2.js?v=vlink-20261125';
+import { micButton, VOICE_NOTE } from '/static/voicekit.js';
 const $=id=>document.getElementById(id);
 const status=$('dm-status');
 const nonce=()=>crypto.randomUUID();
@@ -45,3 +46,9 @@ $('dm-report').addEventListener('click',()=>{$('dm-report-form').hidden=false;$(
 $('dm-report-cancel').addEventListener('click',()=>{$('dm-report-form').hidden=true;$('dm-report').focus();});
 $('dm-note').addEventListener('input',()=>{$('dm-note-count').textContent=$('dm-note').value.length+'/500';});
 $('dm-report-form').addEventListener('submit',e=>{e.preventDefault();const reason=$('dm-reason').value,note=$('dm-note').value;if(!reason)return;guarded(e.target,async()=>{await api('/api/messages/'+encodeURIComponent(current)+'/report',{reason,note});$('dm-report-form').reset();await open(current);});});
+// Voice typing in both message boxes (Geoffrey, 2026-12-22: "it also needs speech recognition on there"). The 🎙 button
+// sits beside the box, speech is typed into it, and the person reads and edits before sending. Nothing is sent by voice.
+for(const id of ['dm-text','dm-first']){const ta=document.getElementById(id);if(!ta||ta.dataset.mic)continue;ta.dataset.mic='1';
+ const say=document.createElement('p');say.className='muted small dm-voice-msg';say.setAttribute('role','status');
+ const mic=micButton(ta,{onStatus:m=>{say.textContent=m;}});mic.title=`${mic.title}. ${VOICE_NOTE}`;mic.classList.add('dm-mic');
+ ta.insertAdjacentElement('afterend',say);ta.insertAdjacentElement('afterend',mic);}
