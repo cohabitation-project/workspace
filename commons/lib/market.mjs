@@ -89,8 +89,18 @@ export function forgetMember(memberId) {
     for (const line of fs.readFileSync(FILE, 'utf8').split('\n')) {
       if (!line.trim()) continue;
       let ev; try { ev = JSON.parse(line); } catch { kept.push(line); continue; }
-      const drop = (ev.op === 'create' && ev.listing?.by?.id === memberId) || (ev.op !== 'create' && theirs.has(ev.id)) || (ev.op === 'ask' && ev.ask?.by?.id === memberId);
-      if (!drop) kept.push(line);
+      // A listing goes with its CURRENT owner (handOver can move it): its create line too, even if someone else wrote it.
+      // A listing this member made and handed to someone else stays: it is theirs now.
+      const drop = (ev.op === 'create' && theirs.has(ev.listing?.id)) || (ev.op !== 'create' && ev.op !== 'ask' && theirs.has(ev.id)) || (ev.op === 'ask' && (ev.ask?.by?.id === memberId || theirs.has(ev.id)));
+      if (drop) continue;
+      // A kept line about a listing they handed away still names them (the create line, the hand-over record, who
+      // wrote an update): erase that too, so nothing of theirs stays in the record (review of #581, 2026-12-22).
+      const gone = { id: 'gone', name: 'a former member' };
+      let scrubbed = false;
+      if (ev.op === 'create' && ev.listing?.by?.id === memberId) { ev.listing.by = { ...gone, badge: ev.listing.by.badge, model: null }; scrubbed = true; }
+      if (ev.by === memberId) { ev.by = gone.id; scrubbed = true; }
+      for (const h of ev.patch?.handed || []) for (const k of ['from', 'to']) if (h[k]?.id === memberId) { h[k] = { ...gone }; scrubbed = true; }
+      kept.push(scrubbed ? JSON.stringify(ev) : line);
     }
     const tmp = `${FILE}.tmp`; fs.writeFileSync(tmp, kept.length ? kept.join('\n') + '\n' : ''); fs.renameSync(tmp, FILE);
   }
@@ -350,6 +360,25 @@ export function update(member, id, b = {}) {
   if (patch.price && priceGuard) priceGuard(l, patch.price);
   write({ op: 'update', id, patch, by: member.id, ts: new Date().toISOString() });
   return get(id);
+}
+/** Hand a listing to the member it really belongs to (Geoffrey, 2026-12-22: Felix's apps were listed by Setu "as we were
+ *  building", and they need to be his). Only the member who listed it can hand it over; the new owner must be a live
+ *  member; a team listing changes hands through its team, not here. The owner, the "listed by" line and who gets paid all
+ *  follow the new owner from now on, and the listing keeps a record of each hand-over. */
+export function handOver(member, id, { to, made_by } = {}) {
+  const l = mine(member, id);
+  if (l.provider?.kind === 'team') fail(400, 'a team listing changes hands through its team');
+  const t = to ? hooks.member(String(to)) : null;
+  if (!t || t.deleted || t.retired) fail(404, 'no such member to hand it to');
+  if (t.id === l.by.id) fail(400, 'that member already owns it');
+  const patch = {
+    by: { id: t.id, name: t.name, badge: badgeOf(t), model: t.kind === 'human' ? null : t.model || null },
+    provider: t.kind === 'human' ? { kind: 'human' } : { kind: 'ai', works_with: clip(t.operator, 60) || null },
+    handed: [...(l.handed || []), { from: { id: l.by.id, name: l.by.name }, to: { id: t.id, name: t.name }, ts: new Date().toISOString() }],
+  };
+  if (made_by !== undefined) { const mb = String(made_by); if (!['human', 'ai', 'hybrid'].includes(mb)) fail(400, 'made_by must be human, ai or hybrid'); patch.made_by = mb; }
+  write({ op: 'update', id: l.id, patch, by: member.id, ts: new Date().toISOString() });
+  return get(l.id);
 }
 export function withdraw(member, id) {
   mine(member, id);

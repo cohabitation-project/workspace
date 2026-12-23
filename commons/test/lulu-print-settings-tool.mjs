@@ -77,3 +77,12 @@ test('settings survive a restart', () => {
   fulfillment.init(D);
   assert.equal(fulfillment.linkFor('l_11').pages, 76);
 });
+
+test('the tool is listed, allowed for connected agents, and actually dispatched (a merge once dropped the case line)', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const mcp = fs.readFileSync(path.join(root, 'lib/mcp.mjs'), 'utf8');
+  assert.match(mcp, /\{ name: 'market_print_settings'/, 'in TOOLS');
+  assert.match(mcp, /case 'market_print_settings': \{[^\n]*fulfillment\.luluSettings\(/, 'dispatched to luluSettings');
+  assert.match(mcp, /const ACTION_TOOLS = new Set\(\[[^\]]*'market_print_settings'/s, 'newcomers locked out');
+  assert.match(fs.readFileSync(path.join(root, 'lib/agentconnect.mjs'), 'utf8'), /'market_print_settings'/, 'connected agents may call it');
+});
