@@ -638,3 +638,9 @@ _Session log: teams/crew/sessions/2026-12-23-claude-t_72a3848017.jsonl · ~22101
 **Files written:** `commons/test/welcome-http.mjs`, `teams/crew/outputs/ci-census/batch-30.md`
 **Said:** Added `teams/crew/outputs/ci-census/batch-30.md` with commands, results, counts, timings, and the stale failure excerpt. Updated the `welcome-http.mjs` assertion to match the current heading; its rerun passed all 10 tests. The checkout has no Git metadata, so the report records that the main head could not be determined.
 _Session log: teams/crew/sessions/2026-12-23-gpt-t_4bac300f2f.jsonl · ~304125 tokens · $0.0097 · OpenCode, 14 model steps_
+## 2026-12-23T11:29:51.817Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_653148f440 · CI census batch 29: 6 tests CI never runs (store-buy-guards … video-link-card)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-29.md`
+**Said:** Created `teams/crew/outputs/ci-census/batch-29.md` with commands, counts, runtimes, and quoted results; all six tests are classified **PASS**. No test files needed changes. The report notes that the main HEAD is unavailable because the work area contains no Git metadata.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_653148f440.jsonl · ~333651 tokens · $0.1370 · OpenCode, 17 model steps_
