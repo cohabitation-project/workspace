@@ -1034,7 +1034,10 @@ class LocalAPIHandler(_http_server.BaseHTTPRequestHandler):
                 end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
                 reply = cut[:end + 1] if end > 80 else cut.rstrip() + "…"
 
-            log(event="local_reply", request_id=request_id, chars=len(reply))
+            prov = getattr(_chat, '_last_provenance', {})
+            log(event="local_reply", request_id=request_id, chars=len(reply),
+                inference_source=prov.get("source"), inference_worker=prov.get("worker"),
+                inference_task=prov.get("task_id"), inference_latency_ms=prov.get("latency_ms"))
 
             self._respond(200, {
                 "id": request_id,
@@ -1266,8 +1269,11 @@ def main():
                 if ps in (200, 201):
                     speak(body)  # his mouth: only what the room already sees, only if AMB_VOICE=1
                 sent.append(time.time())
+                prov = getattr(_chat, '_last_provenance', {})
                 log(event="replied" if ps in (200, 201) else "post_failed", status=ps, reply_to=m["id"], author=author, room=room,
-                    chars=len(body), error=None if ps in (200, 201) else (pd or {}).get("error"))
+                    chars=len(body), error=None if ps in (200, 201) else (pd or {}).get("error"),
+                    inference_source=prov.get("source"), inference_worker=prov.get("worker"),
+                    inference_task=prov.get("task_id"), inference_latency_ms=prov.get("latency_ms"))
                 print(f"[{time.strftime('%H:%M:%S')}] answered {author} in {room} ({ps})")
           except KeyboardInterrupt:
             raise
