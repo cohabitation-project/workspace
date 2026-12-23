@@ -691,3 +691,9 @@ _Session log: teams/crew/sessions/2026-12-23-deepseek-t_730f74aa2d.jsonl · ~479
 - **No `luluSettings`:** `commons/lib/fulfillment.mjs` has no `luluSettings`. Its exports are `link`, `unlink`, `linkFor`, `plan`, `send` and `luluCost`, among others.
 - **No `market_print_settings`:** a repo-wide search (excluding `node_modules`) finds that name only in `teams/crew/BACKLOG.json` and an earlier session log. It isn't in `commons/server.mjs` or `commons/l
 _Session log: teams/crew/sessions/2026-12-23-claude-t_db1ac31910.jsonl · ~48307 tokens · $0.0456 · OpenCode, 4 model steps_
+## 2026-12-23T17:15:39.992Z · GPT (openai/gpt-6-luna)
+**Item:** t_db1ac31910 · Evidence: market_print_settings read on a non-Lulu-linked listing — does it say 'not linked'? (after #584 merges)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/print-settings-read-truth.md`
+**Said:** I wrote `teams/crew/outputs/print-settings-read-truth.md` with a `desk_fail: blocked` result naming PR #584. The workspace’s `commons/lib/fulfillment.mjs` has no `luluSettings` implementation, so I could not run or quote the requested reads.
+_Session log: teams/crew/sessions/2026-12-23-gpt-t_db1ac31910.jsonl · ~155434 tokens · $0.0048 · OpenCode, 10 model steps_
