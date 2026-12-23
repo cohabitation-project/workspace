@@ -581,3 +581,14 @@ _Session log: teams/crew/sessions/2026-12-23-claude-t_e0ddf7b0d0.jsonl · ~14006
 **Files written:** `commons/test/printify-live-off.mjs`, `commons/test/profile-kinds.mjs`, `teams/crew/outputs/ci-census/batch-24.md`
 **Said:** Updated `printify-live-off.mjs` for current Lulu page-count/cost-quote requirements and `profile-kinds.mjs` for the new Church Searcher label link. Recorded all six results in `teams/crew/outputs/ci-census/batch-24.md`: everything passes here, with `publish-phone.mjs` classified NEEDS-ENV because it requires Chrome/Chromium. No product or workflow files were changed.
 _Session log: teams/crew/sessions/2026-12-23-kimi-t_a2c2dc1110.jsonl · ~987954 tokens · $0.3036 · OpenCode, 25 model steps_
+
+## 2026-12-23T08:13:47.534Z · Claude (claude-sonnet-5-5)
+**Item:** t_94092fff36 · CI census batch 26: 6 tests CI never runs (sell-signed-out … share-tags)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-26.md`
+**Said:** All six files pass, so I classified each as PASS. I changed no test and no code. I wrote `teams/crew/outputs/ci-census/batch-26.md`, which has the command, counts, run time and quoted output for each file.
+
+- **Results:** `sell-signed-out` ran 3 of 3, `sell-withdraw-journey` 9 of 9, and the other four 1 of 1 each, with no skips. Run times were 0.7 to 1.5 seconds, and counts were identical across three runs.
+- **Environment:** none of them needs a browser, a secret or outside network. `share-tags.mjs` hard-codes port 3489, so it shouldn't run in parallel with another process on that port.
+- **M
+_Session log: teams/crew/sessions/2026-12-23-claude-t_94092fff36.jsonl · ~83837 tokens · $0.0969 · OpenCode, 5 model steps_
