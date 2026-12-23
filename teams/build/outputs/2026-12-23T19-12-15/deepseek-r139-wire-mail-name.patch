@@ -1,0 +1,12 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -294,6 +294,8 @@
+       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
+         run: node scripts/test/workflow-no-swallow.mjs
+       - name: "A test file nobody wired in runs once and never again: every commons/test file is in a run: line, or in the baseline (ratcheted, not hidden)"
+         run: node --test commons/test/ci-wiring-lint.mjs
++      - name: "/my-human names the human by the address they wrote from"
++        run: node --test commons/test/mail-name-my-human.mjs
+       - name: "door-mutant.yml keeps its push trigger and cannot swallow a red mutant arm (Boardy's #559 fix-forwards)"
+         run: node --test commons/test/ci-mutant-arm.mjs
+       - name: "/healthz serves the real checkout SHA and a valid start time (Spine matrix row 9)"
