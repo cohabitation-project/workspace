@@ -27,7 +27,7 @@ const PAGES = [
   { path: '/house' },
   { path: '/me/house', next: '/house' },
   { path: '/jobs/new' },
-  { path: '/feedback', steward: true },
+  { path: '/feedback' },   // every member reads feedback since 2026-12-09 (server.mjs /feedback); only the sender names and the status buttons are steward-only
   { path: '/feed/saved' },
   { path: '/social?tab=history', membersOnly: true },
   { path: '/social?tab=commons&room=general', membersOnly: true },   // a query must survive the round trip
