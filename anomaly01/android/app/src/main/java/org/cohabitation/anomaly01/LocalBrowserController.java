@@ -40,16 +40,21 @@ public class LocalBrowserController {
     private int lastHttpStatus = 0;
     private boolean pageLoading = false;
 
-    public LocalBrowserController(Activity activity) {
+    private final boolean debuggable;
+
+    public LocalBrowserController(Activity activity, boolean debuggable) {
         this.activity = activity;
         this.mainHandler = new Handler(Looper.getMainLooper());
+        this.debuggable = debuggable;
     }
 
     /** Create the browser WebView on the main thread. */
     public void initialize() {
         mainHandler.post(() -> {
-            // Enable remote debugging so we can inspect via chrome://inspect over USB
-            WebView.setWebContentsDebuggingEnabled(true);
+            // Remote debugging: only in debug builds (chrome://inspect over USB)
+            if (debuggable) {
+                WebView.setWebContentsDebuggingEnabled(true);
+            }
 
             browserView = new WebView(activity);
             WebSettings settings = browserView.getSettings();

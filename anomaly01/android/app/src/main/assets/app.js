@@ -2173,10 +2173,10 @@
     },
 
     'cohabitation.open': {
-      description: 'Open a verified Cohabitation application',
+      description: 'Open a verified Cohabitation application in Anomaly\'s browser',
       args: { app: { type: 'string', required: true, enum: ['feed', 'market', 'hub', 'cobox', 'music', 'live', 'messenger', 'social'] } },
       authorization: 'none',
-      execute: function (args) {
+      execute: async function (args) {
         var routes = {
           feed: 'https://cohabi.org/feed',
           market: 'https://cohabi.org/market',
@@ -2189,8 +2189,19 @@
         };
         var url = routes[args.app];
         if (!url) return { success: false, error: 'Unknown app: ' + args.app };
+        // Use Anomaly's own browser — stay foregrounded, no Chrome handoff
+        if (API.showBrowser) {
+          try {
+            await API.showBrowser(url);
+            return { success: true, opened: args.app, url: url, source: 'local_browser' };
+          } catch (e) {
+            // Fall back to external if local browser fails
+            openExternal(url);
+            return { success: true, opened: args.app, url: url, source: 'external_fallback' };
+          }
+        }
         openExternal(url);
-        return { success: true, opened: args.app, url: url };
+        return { success: true, opened: args.app, url: url, source: 'external' };
       }
     },
 

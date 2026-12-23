@@ -68,7 +68,8 @@ public class AnomalyBridge {
         this.appListProvider = new AppListProvider(this.context);
         this.credentialManager = new CredentialManager(this.context);
         this.familiarityDb = org.cohabitation.anomaly01.data.FamiliarityDatabase.getInstance(this.context);
-        this.localBrowser = new LocalBrowserController(activity);
+        boolean isDebug = (activity.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        this.localBrowser = new LocalBrowserController(activity, isDebug);
         this.localBrowser.initialize();
     }
 
