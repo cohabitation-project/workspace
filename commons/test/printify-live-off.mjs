@@ -31,6 +31,7 @@ test('Printify send: switch off posts nothing and says so; PRINTIFY_LIVE=1 posts
     if (u.host === 'lulu.test' || u.host === 'printify.test' || u.host === 'api.printify.com') {
       calls.push(`${u.host} ${init.method || 'GET'} ${p}`);
       if (/token/.test(p)) return ok({ access_token: 't' });
+      if (u.host === 'lulu.test' && p === '/print-job-cost-calculations/') return ok({ line_item_costs: [{ total_cost_excl_tax: '4.00' }], fulfillment_cost: { total_cost_excl_tax: '0.75' }, shipping_cost: { total_cost_excl_tax: '1.00' }, total_cost_excl_tax: '5.75' });
       if (init.method === 'POST') return ok({ id: 'job_' + calls.length });
     }
     return ok({ error: { message: 'unexpected ' + url } }, 404);
@@ -49,7 +50,7 @@ test('Printify send: switch off posts nothing and says so; PRINTIFY_LIVE=1 posts
     const mk = (t) => { const l = market.create(maker, { title: t, text: 'A thing.', category: 'art', type: 'product', price: { mode: 'fixed', amount: 20 }, license: 'all-rights', rights: true }); return l.id || l.listing?.id; };
     const pify = mk('A Printify tee'), lulu = mk('A Lulu book');
     fulfillment.link(maker, pify, { provider: 'printify', product_id: 'py-1', variant_ids: ['77'] });
-    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior' });
+    fulfillment.link(maker, lulu, { provider: 'lulu', product_id: 'bk-1', sku: '0600X0900BWSTDPB060UW444MXX', cover_url: '/files/f_cover', interior_url: '/files/f_interior', pages: 120 });
     const BASE = { base: 'https://cohabi.test' };
     const deliver = (orderId, n) => {
       const event = { id: 'evt_' + n, type: 'checkout.session.completed', data: { object: { id: 'cs_' + n, payment_status: 'paid', payment_intent: 'pi_' + n, metadata: { cohabi_order: orderId },
