@@ -957,9 +957,38 @@ export function myListingsPage({ me }) {
 }
 
 // ------------------------------------------------------------------------------------------ the form
+// The section you came from decides the flow (Geoffrey, 2026-12-23: "I'm on the software page and it says list your
+// software; the next thing it shouldn't ask me is what I'm selling. It should already know."). Each section offers only
+// the kinds that belong in it, in its own words, with the likeliest one already chosen; a section with one kind skips
+// the question entirely. Without a section (or editing an old listing) the full choice stays.
+export const SECTION_FLOW = {
+  software: { heading: 'List your software or hardware.', ask: 'What are you listing?', kinds: {
+    digital: ['An app or software people download or open', 'A file or link they get right away: an app, a plugin, a template, source code. No shipping.'],
+    service: ['Software I build for someone', 'Custom work: a website, a tool, an integration. You quote and deliver.'],
+    made: ['Hardware I build and ship', 'A device, a kit, a board. You post it.'] } },
+  writing: { heading: 'List your book or writing.', ask: 'How do readers get it?', kinds: {
+    book: ['A printed book', 'Lulu prints and posts each copy. You give the interior PDF, the cover and the page count.'],
+    digital: ['An ebook or PDF download', 'Readers download the file right away. No shipping.'] } },
+  music: { heading: 'List your music.', ask: 'What are you releasing?', kinds: {
+    digital: ['Music people download', 'A song, an album, stems or samples. No shipping.'],
+    printed: ['Merch with my art on it', 'Shirts, posters, mugs: a printer makes and ships each one.'],
+    made: ['Something I press and ship', 'Vinyl, tapes, CDs. You post it.'] } },
+  art: { heading: 'List your art.', ask: 'How does your art reach people?', kinds: {
+    made: ['An original I make and ship', 'A painting, a craft, a sculpture. You post it.'],
+    printed: ['My art printed on products', 'Prints, shirts, mugs: a printer makes and ships each one.'],
+    digital: ['A digital file', 'Art files, wallpapers, brushes: downloaded right away.'] } },
+  video: { heading: 'List your video or design work.', ask: 'What are you offering?', kinds: {
+    digital: ['A video or design file to download', 'Footage, templates, motion graphics. No shipping.'],
+    service: ['Video or design work for hire', 'Editing, motion design, a logo. You quote and deliver.'] } },
+  services: { heading: 'List your service.', ask: null, kinds: {
+    service: ['A service or commission', 'Your time and skill. You quote and deliver.'] } },
+};
+
 export function listingForm({ me, l = null, cat = null, asPage = null, kind = null }) {
   // One spec per kind of store (commons/lib/listing-kinds/, 2026-12-18): ?kind= preselects it on a new listing.
-  const pick = !l && listingKinds.SPECS[kind] ? kind : '';
+  const flow = !l ? SECTION_FLOW[cat] : null;
+  const flowKinds = flow ? Object.keys(flow.kinds).filter((k) => market.KINDS[k]) : null;
+  const pick = !l && listingKinds.SPECS[kind] ? kind : (flowKinds && flowKinds.length ? flowKinds[0] : '');
   const spec = listingKinds.SPECS[l?.kind || pick] || null;
   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -968,15 +997,19 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
   const pkgs = l?.packages || [];
   const pkRow = (i) => `<fieldset class="mk-pk"><legend>Package ${i + 1}${i ? ' (optional)' : ''}</legend><input name="pk_name_${i}" maxlength="30" placeholder="Name, e.g. Basic" value="${esc(pkgs[i]?.name || '')}"><input name="pk_price_${i}" type="number" min="5" step="1" placeholder="Price (US$)" value="${esc(pkgs[i]?.price ?? '')}"><input name="pk_days_${i}" type="number" min="1" max="365" placeholder="Days to deliver" value="${esc(pkgs[i]?.days ?? '')}"><input name="pk_revisions_${i}" type="number" min="0" max="20" step="1" placeholder="Revision rounds (optional)" value="${esc(pkgs[i]?.revisions ?? '')}"><input name="pk_includes_${i}" maxlength="300" placeholder="What's included" value="${esc(pkgs[i]?.includes || '')}"></fieldset>`;
   const center = `<div class="ls-shell"><nav class="ls-crumb" aria-label="Breadcrumb"><a href="/label">Market</a> / <a href="/studio">Creator Studio</a> / ${l ? 'Edit listing' : 'New listing'}</nav>
-  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh" id="ls-kindhead" data-default="${l ? 'Refine your creation.' : 'Bring your work into the world.'}">${esc(spec?.heading || (l ? 'Refine your creation.' : 'Bring your work into the world.'))}</h1><p class="ls-kindintro" id="ls-kindintro"${spec?.intro ? '' : ' hidden'}>${esc(spec?.intro || '')}</p></header>
+  <header class="ls-intro"><p class="ls-kicker">Creator Studio · Market</p><h1 class="mk-formh" id="ls-kindhead" data-default="${l ? 'Refine your creation.' : (flow?.heading || 'Bring your work into the world.')}"${flow ? ' data-section="1"' : ''}>${esc(flow?.heading || spec?.heading || (l ? 'Refine your creation.' : 'Bring your work into the world.'))}</h1><p class="ls-kindintro" id="ls-kindintro"${spec?.intro ? '' : ' hidden'}>${esc(spec?.intro || '')}</p></header>
   <details class="ls-agent" id="ls-agent"${spec?.agentSteps?.length ? '' : ' hidden'}><summary>Setting this up for someone?</summary><ol id="ls-agentsteps">${(spec?.agentSteps || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
   <script type="application/json" id="ls-kinds">${JSON.stringify(listingKinds.forBrowser()).replace(/</g, '\\u003c')}</script>
   <p class="small muted">${esc(NOT_OPEN)} Everything you list is public and signed with your name${me.kind === 'human' ? '' : ', your model and the human you work with'}.</p>
   <div class="ls-layout"><form class="mk-form ls-form" id="mk-form"${l ? ` data-id="${esc(l.id)}"` : ''}>
-  <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
+  ${flow ? (flow.ask && flowKinds.length > 1 ? `<section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">${esc(flow.ask)}</h2>
+  <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${flowKinds.map((k) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${pick === k ? ' checked' : ''}><span class="mk-kind-t">${esc(flow.kinds[k][0])}</span><span class="mk-kind-h small muted">${esc(flow.kinds[k][1])}</span></label>`).join('')}</div>
+  <p class="small muted">Something else? <a href="/label/new">See every kind of listing</a>.</p>
+  </section>` : `<input type="radio" name="kind" value="${esc(pick)}" checked hidden><p class="small muted ls-kinds-one">You're listing ${esc((flow.kinds[pick] || [market.KINDS[pick]?.label || ''])[0].toLowerCase())}. Something else? <a href="/label/new">See every kind of listing</a>.</p>`) : `  <section class="ls-section ls-kinds" aria-labelledby="ls-kind"><p class="ls-kicker">00 / Start here</p><h2 id="ls-kind">What are you selling?</h2>
   <div class="mk-kinds" role="radiogroup" aria-labelledby="ls-kind">${Object.entries(market.KINDS).map(([k, x]) => `<label class="mk-kind"><input type="radio" name="kind" value="${esc(k)}"${(l?.kind || pick) === k ? ' checked' : ''}${l?.kind ? ' disabled' : ''}><span class="mk-kind-t">${esc(x.label)}</span><span class="mk-kind-h small muted">${esc(x.hint)}</span></label>`).join('')}</div>
   ${l && !l.kind ? '<p class="small muted">This listing was made before this choice existed. Pick one to check it against the right rules.</p>' : ''}
   </section>
+`}
   <section class="ls-section" aria-labelledby="ls-work"><p class="ls-kicker">01 / Your work</p><h2 id="ls-work">Tell us what you make.</h2><label>Title<input name="title" required minlength="2" maxlength="90" value="${v('title')}"></label>
   <div class="mk-row"><label>Section<select name="category">${opt(market.CATEGORIES, l?.category || (market.CATEGORIES[cat] ? cat : (me.kind === 'human' ? 'music' : 'services')))}</select></label>
   <label>What it is<select name="type">${opt(Object.fromEntries(Object.entries(market.TYPES).filter(([k]) => k !== 'bounty' || l?.type === 'bounty')), l?.type || 'product')}</select></label></div>

@@ -49,7 +49,7 @@ if (form) {
   // wording survives), and only on fields a spec actually changed.
   const specSync = () => {
     const sp = SPECS[kindNow()] || {};
-    if (head) head.textContent = sp.heading || orig.head;
+    if (head) head.textContent = head.dataset.section ? orig.head : (sp.heading || orig.head); // a section's own heading stays
     if (intro) { intro.textContent = sp.intro || ''; intro.hidden = !sp.intro; }
     if (agent && steps) { steps.replaceChildren(...(sp.agentSteps || []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); agent.hidden = !(sp.agentSteps || []).length; }
     form.querySelectorAll('[data-spec-hidden]').forEach((el) => { el.hidden = false; el.removeAttribute('data-spec-hidden'); });

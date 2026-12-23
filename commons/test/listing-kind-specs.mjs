@@ -38,8 +38,9 @@ test('the browser applies hide, labels and price choices, and puts them back on 
 
 test('the form renders a filled spec\'s heading, intro and agent steps, escaped, and carries the specs as data', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'lib', 'marketpage.mjs'), 'utf8');
-  assert.match(src, /const pick = !l && listingKinds\.SPECS\[kind\] \? kind : ''/, 'only a real kind is preselected');
-  assert.match(src, /id="ls-kindhead" data-default="[^"]*">\$\{esc\(spec\?\.heading/, 'heading escaped, with the default heading carried as data-default');
+  // Dec 23: with no real ?kind=, the section's own likeliest kind is preselected (sell-flow-by-section.mjs); a real ?kind= still wins.
+  assert.match(src, /const pick = !l && listingKinds\.SPECS\[kind\] \? kind : \(flowKinds && flowKinds\.length \? flowKinds\[0\] : ''\)/, 'a real kind wins; else the section picks; else nothing');
+  assert.match(src, /id="ls-kindhead" data-default="[^"]*"\$\{flow \? ' data-section="1"' : ''\}>\$\{esc\(flow\?\.heading \|\| spec\?\.heading/, 'heading escaped, with the default heading carried as data-default');
   assert.match(src, /id="ls-kindintro"[^>]*>\$\{esc\(spec\?\.intro/, 'intro escaped');
   assert.match(src, /<li>\$\{esc\(t\)\}<\/li>/, 'agent steps escaped');
   assert.match(src, /JSON\.stringify\(listingKinds\.forBrowser\(\)\)\.replace\(\/<\/g, '\\\\u003c'\)/, 'no raw < can close the data script');
