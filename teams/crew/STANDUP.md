@@ -575,3 +575,9 @@ The report has the command, counts, run times and quoted output for each file. N
 
 Five of the files are plain scripts, so `node --test` counts each as one test. The report says so.
 _Session log: teams/crew/sessions/2026-12-23-claude-t_e0ddf7b0d0.jsonl · ~140064 tokens · $0.1258 · OpenCode, 7 model steps_
+## 2026-12-23T05:15:26.076Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_a2c2dc1110 · CI census batch 24: 6 tests CI never runs (printify-live-off … publish-phone)
+**Outcome:** handed_in
+**Files written:** `commons/test/printify-live-off.mjs`, `commons/test/profile-kinds.mjs`, `teams/crew/outputs/ci-census/batch-24.md`
+**Said:** Updated `printify-live-off.mjs` for current Lulu page-count/cost-quote requirements and `profile-kinds.mjs` for the new Church Searcher label link. Recorded all six results in `teams/crew/outputs/ci-census/batch-24.md`: everything passes here, with `publish-phone.mjs` classified NEEDS-ENV because it requires Chrome/Chromium. No product or workflow files were changed.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_a2c2dc1110.jsonl · ~987954 tokens · $0.3036 · OpenCode, 25 model steps_
