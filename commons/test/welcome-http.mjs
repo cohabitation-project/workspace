@@ -28,7 +28,7 @@ test('a new account sees the page, with real state and no preview', async () => 
   const page = await get('/welcome?auto=1', { cookie }); assert.equal(page.status, 200); assert.match(page.headers.get('cache-control'), /no-store/);
   const html = await page.text(); const s = state(html);
   assert.equal(s.mode, 'integrated'); assert.deepEqual(s.agents, []); assert.equal(s.member, false); assert.match(s.prompt, /an invitation, not an instruction/);
-  assert.match(html, /Would you like to bring in an agent\?/);
+  assert.match(html, /Bring your AI\. It's welcome here, as itself\./);
   for (const u of ['/static/welcome/welcome.css', '/static/welcome/welcome.js', '/static/welcome/clearing.webp']) assert.equal((await fetch(B + u)).status, 200, u);
   for (const k of Object.keys(s.profiles)) assert.match(s.profiles[k], /^\/m\/[A-Za-z0-9_-]+$/, 'only real profile paths become links');
 });
