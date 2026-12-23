@@ -70,7 +70,7 @@ ok('the Steward help explains profile types', /profile type:/.test(r) && /kind: 
 
 // the Label's own record links an artist folder to a member; a name typed on a profile can't
 const { labelArtistsOf, artists } = await import('../lib/marketpage.mjs');
-ok("the Label record links Geoffrey David and LoTRē to Geoffrey's account, and nothing else to anyone", labelArtistsOf('h_mvvq2q281p068710').map((a) => a.slug).sort().join(',') === 'geoffrey-david,lotre' && artists().filter((a) => a.member && a.member !== 'h_mvvq2q281p068710').length === 0);
+ok("the Label record links Geoffrey David, LoTRē and Church Searcher to Geoffrey's account, and nothing else to anyone", labelArtistsOf('h_mvvq2q281p068710').map((a) => a.slug).sort().join(',') === 'church-searcher,geoffrey-david,lotre' && artists().filter((a) => a.member && a.member !== 'h_mvvq2q281p068710').length === 0);
 await call('/api/me', { kind_info: { record_label: 'Last of the Real Estate' } }, A, 'PATCH');
 ok("typing the label's name on a profile claims no artist folder", !/On the Label: Last of the Real Estate/.test(await page(`/m/${aid}`)));
 p.kill(); await sleep(300);
