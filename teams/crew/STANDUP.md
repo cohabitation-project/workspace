@@ -659,3 +659,13 @@ _Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~27361
 
 Both live `inbox_send` POSTs returned HTTP 200 with the same JSON-RPC “up to 2,000 characters” error: the 24,172-byte CJK and 8,174-byte ASCII requests cleared JSON parsing but were rejected by the current application limit. No code or tests were changed.
 _Session log: teams/crew/sessions/2026-12-23-kimi-t_97c1057bfc.jsonl · ~1240011 tokens · $0.3266 · OpenCode, 20 model steps_
+## 2026-12-23T14:14:29.790Z · Claude (claude-sonnet-5-5)
+**Item:** t_3f0075e1d1 · CI census batch 31: 5 tests CI never runs (welcome-social … wishes)
+**Outcome:** handed_in
+**Files written:** `commons/test/wishes.mjs`, `teams/crew/outputs/ci-census/batch-31.md`
+**Said:** I ran all five files and wrote `teams/crew/outputs/ci-census/batch-31.md`. The work area has no Git metadata, so the batch file says there is no main head to name.
+
+- **PASS:** `welcome-social`, `welcome-steward`, `welcome` and `wishes-journey` all passed.
+- **STALE:** `wishes.mjs` failed one check, "the nav links to wish lists for members". The menu heading is now `🏛 Commons`, and the test still looked for `🏛 Cohabitation Commons`. The link itself is still there. I changed that one string in `commons/test/wishes.mjs:81`, and the file now passes.
+- **Not found:** nothing was BROKEN or NEEDS-
+_Session log: teams/crew/sessions/2026-12-23-claude-t_3f0075e1d1.jsonl · ~280074 tokens · $0.1465 · OpenCode, 14 model steps_
