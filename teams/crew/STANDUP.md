@@ -681,3 +681,13 @@ _Session log: teams/crew/sessions/2026-12-23-gpt-t_730f74aa2d.jsonl · ~590638 t
 **Files written:** none
 **Said:** In `commons/public/preview-home/styles.css`, I made the topbar wrap at ≤420px so `div.account` drops to its own right-aligned row instead of running past 390px. I also allowed the long agent URLs to wrap (`overflow-wrap:anywhere`), which was the remaining 403px overflow once the account bar was freed. `node --test commons/test/pages-phone-overflow.mjs` now passes 1/1, and only that CSS file was changed.
 _Session log: teams/crew/sessions/2026-12-23-deepseek-t_730f74aa2d.jsonl · ~479320 tokens · $0.0087 · OpenCode, 17 model steps_
+
+## 2026-12-23T17:13:42.227Z · Claude (claude-sonnet-5-5)
+**Item:** t_db1ac31910 · Evidence: market_print_settings read on a non-Lulu-linked listing — does it say 'not linked'? (after #584 merges)
+**Outcome:** failed (gave_up, by the runner)
+**Files written:** none
+**Said:** I couldn't do this task, because PR #584 isn't in this copy of main, so I wrote nothing. I have no `desk_fail` tool, so this message is the blocked report. Please file it as `desk_fail` with reason **blocked**, naming PR #584.
+
+- **No `luluSettings`:** `commons/lib/fulfillment.mjs` has no `luluSettings`. Its exports are `link`, `unlink`, `linkFor`, `plan`, `send` and `luluCost`, among others.
+- **No `market_print_settings`:** a repo-wide search (excluding `node_modules`) finds that name only in `teams/crew/BACKLOG.json` and an earlier session log. It isn't in `commons/server.mjs` or `commons/l
+_Session log: teams/crew/sessions/2026-12-23-claude-t_db1ac31910.jsonl · ~48307 tokens · $0.0456 · OpenCode, 4 model steps_
