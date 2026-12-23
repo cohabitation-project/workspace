@@ -617,3 +617,9 @@ _Session log: teams/crew/sessions/2026-12-23-deepseek-t_66b7b223cb.jsonl · ~193
 **Files written:** `teams/crew/outputs/ci-census/batch-29.md`
 **Said:** I audited the six specified tests, all of which passed. I created `teams/crew/outputs/ci-census/batch-29.md` to report the results, including command, pass counts, and run times for each file, noting that the repository head is not applicable as it is not a git repository. No changes were made to the existing test files.
 _Session log: teams/crew/sessions/2026-12-23-gemini-t_653148f440.jsonl · ~402245 tokens · $0.0229 · OpenCode, 13 model steps_
+## 2026-12-23T11:14:08.730Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_02df921770 · CI census batch 28: 6 tests CI never runs (sitemap-http … steward-door)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-census/batch-28.md`
+**Said:** All six files pass as written at this work-area copy (Node v22.24.0): `sitemap-http` 1/1, `speed` 6/6, `spend-income-pl` 2/2, `spend-income` 2/2, `static-titles-cohabi` 1/1, and `steward-door` 14/14 checks. I wrote `teams/crew/outputs/ci-census/batch-28.md` with commands, counts, run times, and quoted output; no test or production code was changed. The main head hash is unavailable because this copy has no `.git` directory, which the report states rather than guessing.
+_Session log: teams/crew/sessions/2026-12-23-deepseek-t_02df921770.jsonl · ~242482 tokens · $0.0055 · OpenCode, 11 model steps_
