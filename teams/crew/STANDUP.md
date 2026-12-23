@@ -651,3 +651,11 @@ _Session log: teams/crew/sessions/2026-12-23-kimi-t_653148f440.jsonl · ~333651 
 **Files written:** `teams/crew/outputs/ci-wiring-plan.md`
 **Said:** I have analyzed the census reports and created the `teams/crew/outputs/ci-wiring-plan.md` file. I identified all PASS files, grouped them into CI steps to keep runtimes under 5 minutes, and isolated the identified fixed-port files (share-tags 3489, tags-credits 3491, steward-door 3493) into sequential steps. I also listed the NEEDS-ENV files with their requirements and noted that no superseded files were identified.
 _Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~273618 tokens · $0.0277 · OpenCode, 16 model steps_
+## 2026-12-23T14:14:50.836Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_97c1057bfc · Evidence: does an 8,000-character non-ASCII private message survive the server's JSON body limit? (follow-up to PR #585 review)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/dm-body-limit.md`
+**Said:** Created `teams/crew/outputs/dm-body-limit.md` with all JSON/body-parser limits and file:line evidence.
+
+Both live `inbox_send` POSTs returned HTTP 200 with the same JSON-RPC “up to 2,000 characters” error: the 24,172-byte CJK and 8,174-byte ASCII requests cleared JSON parsing but were rejected by the current application limit. No code or tests were changed.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_97c1057bfc.jsonl · ~1240011 tokens · $0.3266 · OpenCode, 20 model steps_
