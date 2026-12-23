@@ -508,7 +508,8 @@ public class LauncherActivity extends Activity {
             mainHandler.removeCallbacks(pendingRestart);
             pendingRestart = null;
         }
-        notifyVoiceState("listening", null);
+        // Don't notify "listening" here — wait for onReadyForSpeech callback
+        // to avoid duplicate state notifications that cause UI blinking
 
         if (speechRecognizer == null) {
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
@@ -664,8 +665,10 @@ public class LauncherActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3000);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000);
+        // Suppress the recognizer beep on each restart cycle
+        intent.putExtra("android.speech.extra.DICTATION_MODE", true);
 
         // Vocabulary biasing (API 33+ / Android 13+)
         if (android.os.Build.VERSION.SDK_INT >= 33) {

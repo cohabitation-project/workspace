@@ -960,6 +960,42 @@
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
 
+    // Execute immediate objectives (informational questions) now — no queue
+    var immediates = session.objectives.filter(function (o) { return o.immediate; });
+    var queued = session.objectives.filter(function (o) { return !o.immediate; });
+
+    for (var ii = 0; ii < immediates.length; ii++) {
+      var imm = immediates[ii];
+      var op = imm.operations[0];
+      if (op && op.capability) {
+        try {
+          var immResult = await window.AnomalyCapabilities.execute({
+            capability: op.capability, args: op.args
+          });
+          var answer = immResult.raw || immResult.note || immResult.error || 'No answer available';
+          showFeedback(answer, !immResult.success);
+          if (voiceState !== 'idle') {
+            callNativeIfAvailable('speak', { text: answer });
+          }
+        } catch (e) {
+          showFeedback('Could not answer: ' + e.message, true);
+        }
+      }
+    }
+
+    // If only immediate objectives, we're done — no plan to show
+    if (queued.length === 0 && immediates.length > 0) {
+      voicePhase = 'idle';
+      hideTranscriptOverlay();
+      return;
+    }
+
+    // Replace session objectives with only the queued ones
+    if (immediates.length > 0) {
+      session = window.AnomalySession.create(queued);
+      session.originalTranscript = getFullTranscript();
+    }
+
     if (session.objectives.length > 0) {
       // Render the objective plan (safe text rendering)
       if (planEl) {
@@ -4106,10 +4142,12 @@
         var parsed = parseCommand(fullText);
 
         if (isQuestion && !(parsed && parsed.capability)) {
-          // Informational question — delegate to intelligence, return result directly
+          // Informational question — answer immediately, don't queue
+          // The answer comes from Ambassador (local 350M) or ADIN (Dell 0.6B)
           objectives.push({
             description: fullText,
             type: 'inform',
+            immediate: true, // signals: execute during voice processing, not queue
             operations: [{
               description: fullText,
               capability: 'interpret.delegate',

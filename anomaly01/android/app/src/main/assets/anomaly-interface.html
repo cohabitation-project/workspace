@@ -548,8 +548,9 @@
 
   <div class="deck" id="deck">
     <div class="chips" aria-label="Navigation">
-      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.openSettings();">Settings</button>
-      <button class="chip" onclick="if(window.AnomalyAPI) window.AnomalyAPI.launchApp('com.android.settings');">Apps</button>
+      <button class="chip" onclick="if(typeof goToPage==='function') goToPage(0);">Home</button>
+      <button class="chip" onclick="if(typeof goToPage==='function') goToPage(1);">Apps</button>
+      <button class="chip" onclick="if(typeof goToPage==='function') goToPage(2);">Settings</button>
       <button class="chip" id="queueToggle" onclick="var p=document.getElementById('taskPanel'); p.classList.toggle('open'); this.setAttribute('aria-pressed', p.classList.contains('open'));" aria-pressed="false">Queue</button>
     </div>
     <form class="controls" id="sayForm">
