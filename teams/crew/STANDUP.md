@@ -697,3 +697,11 @@ _Session log: teams/crew/sessions/2026-12-23-claude-t_db1ac31910.jsonl · ~48307
 **Files written:** `teams/crew/outputs/print-settings-read-truth.md`
 **Said:** I wrote `teams/crew/outputs/print-settings-read-truth.md` with a `desk_fail: blocked` result naming PR #584. The workspace’s `commons/lib/fulfillment.mjs` has no `luluSettings` implementation, so I could not run or quote the requested reads.
 _Session log: teams/crew/sessions/2026-12-23-gpt-t_db1ac31910.jsonl · ~155434 tokens · $0.0048 · OpenCode, 10 model steps_
+## 2026-12-23T17:15:50.947Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_efe831b6a4 · Evidence: which commons/test files read fixtures outside commons/ — the bench copies miss them (tags-credits ENOENT)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/test-fixture-paths.md`
+**Said:** Wrote `teams/crew/outputs/test-fixture-paths.md`, a report-only sweep of all 502 files under `commons/test/`. It lists every direct outside-`commons/` fixture read/import with exact `file:line` (including the known `tags-credits.mjs:16/20` → `label/art/jakey-boy.png`), plus env-var defaults, self-created paths, and whole-tree readers, and documents the grep patterns used so the method is reproducible.
+
+No code or tests were changed.
+_Session log: teams/crew/sessions/2026-12-23-deepseek-t_efe831b6a4.jsonl · ~4637455 tokens · $0.0454 · OpenCode, 58 model steps_
