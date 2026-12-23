@@ -376,10 +376,14 @@ def _adin_health():
         return _adin_available
     try:
         status, d = http("GET", f"{ADIN_BRIDGE}/health", timeout=3)
-        _adin_available = status == 200 and d and d.get("connected", False)
+        # The bridge is usable if it's running and has an orchestrator configured.
+        # Don't require "connected: true" — the health probe can fail due to TLS
+        # context differences while actual delegation (which uses the same context)
+        # works fine. Let delegation itself be the real test; fallback is fast.
+        _adin_available = status == 200 and d and d.get("orchestrator", "") not in ("", "not configured")
         _adin_checked_at = now
         if _adin_available:
-            print(f"[adin] bridge connected via {d.get('orchestrator', '?')}")
+            print(f"[adin] bridge available, orchestrator={d.get('orchestrator', '?')}")
         return _adin_available
     except Exception:
         _adin_available = False
