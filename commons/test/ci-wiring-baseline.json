@@ -41,12 +41,16 @@
     "commons/test/e2e.mjs",
     "commons/test/inbox-http.mjs",
     "commons/test/inbox.mjs",
+    "commons/test/merch-panel-cold-read.mjs",
     "commons/test/pages-phone-overflow.mjs",
     "commons/test/shots.mjs"
   ],
   "pruned_2026_12_23": {
     "by": "Setu",
     "how": "each file run with `node --test` at main 71a0812 in this repo's sandbox; all exit 0; wired in grouped steps",
-    "count": 182
+    "count": 181,
+    "kept_back": {
+      "commons/test/merch-panel-cold-read.mjs": "needs Playwright + a browser; the CI runner has neither and the test has no skip (fails at loadPlaywright)"
+    }
   }
 }
