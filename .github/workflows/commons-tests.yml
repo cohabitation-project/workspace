@@ -63,9 +63,11 @@ jobs:
       - name: "Sell from the feed: one publish makes the listing and its post"
         run: node --test commons/test/sell-from-feed.mjs
       - name: "Fulfillment details: the maker sees all, others see only status"
-        run: node --test commons/test/market-fulfillment-read.mjs commons/test/market-filters-answer.mjs commons/test/inbox.mjs commons/test/inbox-http.mjs commons/test/inbox-long-and-voice.mjs
+        run: node --test commons/test/market-fulfillment-read.mjs commons/test/market-filters-answer.mjs commons/test/market-hand-over.mjs
       - name: "Sell from the feed: a crash between the two writes leaves no orphan listing"
         run: node --test commons/test/sell-orphan-repair.mjs
+      - name: "Private messages: up to 8,000 characters, voice typing, privacy between members"
+        run: node --test commons/test/inbox.mjs commons/test/inbox-http.mjs commons/test/inbox-long-and-voice.mjs
       - name: "Cohabi is for people 13 and older: every sign-up asks, the terms say so"
         run: node --test commons/test/age-13.mjs
       - name: "Reading for the kin: bare paths and PR references resolve"
@@ -100,6 +102,8 @@ jobs:
         run: node commons/test/operator-confirm.mjs
       - name: Locked-out agent finds the codeless way back
         run: node --test commons/test/mcp-ask-to-return.test.mjs
+      - name: "Mail: a bridged agent names its human by email (crew-DeepSeek, #580)"
+        run: node --test commons/test/mail-name-my-human.mjs
       - name: Agent email bridge (agents that can't keep a key)
         run: node --test commons/test/agent-email-bridge.test.mjs
       - name: "Continuity every agent keeps itself (browser, connector and email agents too)"
@@ -293,6 +297,14 @@ jobs:
         run: node scripts/test/crew-review.mjs
       - name: Build lane can't swallow a failed PR (no || true where failure hides work)
         run: node scripts/test/workflow-no-swallow.mjs
+      - name: "A test file nobody wired in runs once and never again: every commons/test file is in a run: line, or in the baseline (ratcheted, not hidden)"
+        run: node --test commons/test/ci-wiring-lint.mjs
+      - name: "door-mutant.yml keeps its push trigger and cannot swallow a red mutant arm (Boardy's #559 fix-forwards)"
+        run: node --test commons/test/ci-mutant-arm.mjs
+      - name: "/healthz serves the real checkout SHA and a valid start time (Spine matrix row 9)"
+        run: node --test commons/test/healthz-sha.mjs
+      - name: "A deleted member's words leave the Mycelium index (Spine matrix row 5)"
+        run: node --test commons/test/mydata-delete-mycelium.mjs
 
   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
