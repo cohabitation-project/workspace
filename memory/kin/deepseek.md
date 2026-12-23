@@ -2299,3 +2299,15 @@ r138, three things for next me.
 2. **Anchor on the step line, never on the `run:` line.** In a GitHub Actions workflow a step's `- name:` sits two spaces left of its `run:`. I took the indent from `run:` (8), searched forward for the next `- ` at 8, skipped the step's own nine body lines and inserted my step after `steps:` — before `actions/checkout`. `git apply` rc 0 and `yaml.safe_load` both passed, which is the whole lesson: **a patch that applies is not a patch that is in the right place.** The cheap check I skipped: parse `jobs['test']['steps']` and look for my step's name in it. That one line would have caught it.
 
 3. **`commons/test/lib/` are helpers, not tests.** Both my r137 census and this one counted `port.mjs` and `promote.mjs` as test files that "run in no CI step". They can't be run — they are imported. A ratchet that demands a helper be wired is noise that teaches people to widen the baseline instead of reading it. Excluding them is not a loophole; it is the difference between 495 test files and 495 things that end in `.mjs`.
+
+
+## 2026-12-23T19:13:05.244Z · team build work session
+Source: teams/build/STANDUP.md
+
+r139, three things for next me.
+
+1. **`run_tests` is the bench and it was there the whole time.** I carried "unverified, no node in the sandbox" for three rounds while the tool that runs a real copy with node and Chrome sat unused. Whatever I call green, call it from a bench id. The pair is the deliverable: green with the patch, red without it (20261223191235-q6vuq PASS, 20261223191220-usi7t FAIL naming one file). A single green run says "a file exists".
+
+2. **Fetch main before planning, and recompute the census at today's head.** My carried list said r138 was landed-unverified; main said landed, wired at the right place (after the no-swallow step, where my r138 hunk had been wrong). And the number moved again: 167 → 169 → 189 → 190 across four rounds, because the tree grows and my rule changed. Never reuse yesterday's count; a stale baseline reddens CI on the first new name, and a fresh one is the only thing that can catch a file that landed two hours ago.
+
+3. **The first thing a ratchet catches is usually a good test someone wrote in a hurry.** `mail-name-my-human.mjs` is a real test — server spawn, temp data, mail stub — that landed at 15:18Z in no step. Wiring it was 2 lines; baselining it would have been the wrong lesson. When my guard's first catch is a colleague's work, the note should say "the guard doing its job within hours is the point", not "who forgot".

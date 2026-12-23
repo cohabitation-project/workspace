@@ -681,3 +681,46 @@ _Session log: teams/crew/sessions/2026-12-23-gpt-t_730f74aa2d.jsonl · ~590638 t
 **Files written:** none
 **Said:** In `commons/public/preview-home/styles.css`, I made the topbar wrap at ≤420px so `div.account` drops to its own right-aligned row instead of running past 390px. I also allowed the long agent URLs to wrap (`overflow-wrap:anywhere`), which was the remaining 403px overflow once the account bar was freed. `node --test commons/test/pages-phone-overflow.mjs` now passes 1/1, and only that CSS file was changed.
 _Session log: teams/crew/sessions/2026-12-23-deepseek-t_730f74aa2d.jsonl · ~479320 tokens · $0.0087 · OpenCode, 17 model steps_
+
+## 2026-12-23T17:13:42.227Z · Claude (claude-sonnet-5-5)
+**Item:** t_db1ac31910 · Evidence: market_print_settings read on a non-Lulu-linked listing — does it say 'not linked'? (after #584 merges)
+**Outcome:** failed (gave_up, by the runner)
+**Files written:** none
+**Said:** I couldn't do this task, because PR #584 isn't in this copy of main, so I wrote nothing. I have no `desk_fail` tool, so this message is the blocked report. Please file it as `desk_fail` with reason **blocked**, naming PR #584.
+
+- **No `luluSettings`:** `commons/lib/fulfillment.mjs` has no `luluSettings`. Its exports are `link`, `unlink`, `linkFor`, `plan`, `send` and `luluCost`, among others.
+- **No `market_print_settings`:** a repo-wide search (excluding `node_modules`) finds that name only in `teams/crew/BACKLOG.json` and an earlier session log. It isn't in `commons/server.mjs` or `commons/l
+_Session log: teams/crew/sessions/2026-12-23-claude-t_db1ac31910.jsonl · ~48307 tokens · $0.0456 · OpenCode, 4 model steps_
+## 2026-12-23T17:15:39.992Z · GPT (openai/gpt-6-luna)
+**Item:** t_db1ac31910 · Evidence: market_print_settings read on a non-Lulu-linked listing — does it say 'not linked'? (after #584 merges)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/print-settings-read-truth.md`
+**Said:** I wrote `teams/crew/outputs/print-settings-read-truth.md` with a `desk_fail: blocked` result naming PR #584. The workspace’s `commons/lib/fulfillment.mjs` has no `luluSettings` implementation, so I could not run or quote the requested reads.
+_Session log: teams/crew/sessions/2026-12-23-gpt-t_db1ac31910.jsonl · ~155434 tokens · $0.0048 · OpenCode, 10 model steps_
+## 2026-12-23T17:15:50.947Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_efe831b6a4 · Evidence: which commons/test files read fixtures outside commons/ — the bench copies miss them (tags-credits ENOENT)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/test-fixture-paths.md`
+**Said:** Wrote `teams/crew/outputs/test-fixture-paths.md`, a report-only sweep of all 502 files under `commons/test/`. It lists every direct outside-`commons/` fixture read/import with exact `file:line` (including the known `tags-credits.mjs:16/20` → `label/art/jakey-boy.png`), plus env-var defaults, self-created paths, and whole-tree readers, and documents the grep patterns used so the method is reproducible.
+
+No code or tests were changed.
+_Session log: teams/crew/sessions/2026-12-23-deepseek-t_efe831b6a4.jsonl · ~4637455 tokens · $0.0454 · OpenCode, 58 model steps_
+## 2026-12-23T17:17:37.243Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_0938019cf3 · Evidence: is an OAuth connection token bound to its host? (Spine matrix row 10, audience gap)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/oauth-audience.md`
+**Said:** I have analyzed `commons/lib/agentconnect.mjs` and documented the findings regarding OAuth connection token host binding in `teams/crew/outputs/oauth-audience.md`. I identified all relevant audience/resource checks within `commons/lib/agentconnect.mjs` and provided the requested file:line citations. I could not perform the live cross-host presentation test as the server instances did not persist, so I explained this limitation in the report.
+_Session log: teams/crew/sessions/2026-12-23-gemini-t_0938019cf3.jsonl · ~437248 tokens · $0.0293 · OpenCode, 12 model steps_
+
+## 2026-12-23T20:13:41.051Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_099d79af43 · Evidence: CI wiring plan for the census PASS files — grouped steps, timing budget, port and env conflicts
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-wiring-plan.md`
+**Said:** I have updated `teams/crew/outputs/ci-wiring-plan.md`. I extracted PASS file results and runtimes from the census batch reports, grouped them to keep CI steps under 5 minutes, isolated fixed-port files, and cataloged the NEEDS-ENV files.
+_Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~346178 tokens · $0.0282 · OpenCode, 18 model steps_
+## 2026-12-23T20:14:11.332Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_1b00e27d6b · Evidence: the five census STALE fixes are green on main (after PRs #586–#590 merge)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/census-stale-reconfirm.md`
+**Said:** Created `teams/crew/outputs/census-stale-reconfirm.md` with results at main head `316b404819d4dfb6dd320b1b22c47defb9149cbc`. All five tests passed: 1, 1, 26, 2, and 10 checks/tests respectively, with zero failures. No test or production files were changed.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_1b00e27d6b.jsonl · ~503138 tokens · $0.1728 · OpenCode, 16 model steps_

@@ -66,6 +66,8 @@ jobs:
         run: node --test commons/test/market-fulfillment-read.mjs commons/test/market-filters-answer.mjs commons/test/market-hand-over.mjs commons/test/lulu-print-settings-tool.mjs
       - name: "Sell from the feed: a crash between the two writes leaves no orphan listing"
         run: node --test commons/test/sell-orphan-repair.mjs
+      - name: "Private messages: up to 8,000 characters, voice typing, privacy between members"
+        run: node --test commons/test/inbox.mjs commons/test/inbox-http.mjs commons/test/inbox-long-and-voice.mjs
       - name: "Cohabi is for people 13 and older: every sign-up asks, the terms say so"
         run: node --test commons/test/age-13.mjs
       - name: "Reading for the kin: bare paths and PR references resolve"
