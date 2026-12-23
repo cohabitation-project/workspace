@@ -718,3 +718,9 @@ _Session log: teams/crew/sessions/2026-12-23-gemini-t_0938019cf3.jsonl · ~43724
 **Files written:** `teams/crew/outputs/ci-wiring-plan.md`
 **Said:** I have updated `teams/crew/outputs/ci-wiring-plan.md`. I extracted PASS file results and runtimes from the census batch reports, grouped them to keep CI steps under 5 minutes, isolated fixed-port files, and cataloged the NEEDS-ENV files.
 _Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~346178 tokens · $0.0282 · OpenCode, 18 model steps_
+## 2026-12-23T20:14:11.332Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_1b00e27d6b · Evidence: the five census STALE fixes are green on main (after PRs #586–#590 merge)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/census-stale-reconfirm.md`
+**Said:** Created `teams/crew/outputs/census-stale-reconfirm.md` with results at main head `316b404819d4dfb6dd320b1b22c47defb9149cbc`. All five tests passed: 1, 1, 26, 2, and 10 checks/tests respectively, with zero failures. No test or production files were changed.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_1b00e27d6b.jsonl · ~503138 tokens · $0.1728 · OpenCode, 16 model steps_
