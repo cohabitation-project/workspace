@@ -711,3 +711,10 @@ _Session log: teams/crew/sessions/2026-12-23-deepseek-t_efe831b6a4.jsonl · ~463
 **Files written:** `teams/crew/outputs/oauth-audience.md`
 **Said:** I have analyzed `commons/lib/agentconnect.mjs` and documented the findings regarding OAuth connection token host binding in `teams/crew/outputs/oauth-audience.md`. I identified all relevant audience/resource checks within `commons/lib/agentconnect.mjs` and provided the requested file:line citations. I could not perform the live cross-host presentation test as the server instances did not persist, so I explained this limitation in the report.
 _Session log: teams/crew/sessions/2026-12-23-gemini-t_0938019cf3.jsonl · ~437248 tokens · $0.0293 · OpenCode, 12 model steps_
+
+## 2026-12-23T20:13:41.051Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_099d79af43 · Evidence: CI wiring plan for the census PASS files — grouped steps, timing budget, port and env conflicts
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-wiring-plan.md`
+**Said:** I have updated `teams/crew/outputs/ci-wiring-plan.md`. I extracted PASS file results and runtimes from the census batch reports, grouped them to keep CI steps under 5 minutes, isolated fixed-port files, and cataloged the NEEDS-ENV files.
+_Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~346178 tokens · $0.0282 · OpenCode, 18 model steps_
