@@ -1,32 +1,32 @@
 # CI census batch 22
 
-Main head: unavailable in this work area. It has no `.git` directory, and `git rev-parse HEAD` reports `fatal: not a git repository`, so these runs can't be tied to a commit hash. Node v22.24.0.
+Main head: unavailable in this work area. There is no `.git` directory, and `git rev-parse HEAD` reports `fatal: not a git repository`, so these runs cannot be tied to a commit hash. Node v22.24.0.
 
-Each file was run with `node --test commons/test/<file>` (all six use `node:test`). The Commons tests start the server on a free local port with a temp data dir (127.0.0.1 only), so none needs the network or a secret. The two browser tests found `/usr/bin/chromium`; on a machine without Chromium they skip. One test was STALE and its pinned footer copy was updated; one is BROKEN because the public home page really overflows a 390 px viewport.
+Each file was run with the exact command shown below. Counts are the TAP `pass / fail / skipped` counts (each file contains one test). Run times are the overall TAP `duration_ms`, with the wall-clock time from `/usr/bin/time` in parentheses. The server-backed tests use a free local port and a temporary data directory. Both browser tests found `/usr/bin/chromium`; no external network or secret was needed for these runs.
 
-| File | Classification | Exact command | pass / fail / skip | Run time (duration_ms) |
+| File | Classification | Exact command | pass / fail / skip | Run time |
 |---|---|---|---|---:|
-| `commons/test/pages-head-meta.mjs` | PASS | `node --test commons/test/pages-head-meta.mjs` | 1 / 0 / 0 (of 1) | 837.345201 ms |
-| `commons/test/pages-new-links.mjs` | PASS | `node --test commons/test/pages-new-links.mjs` | 1 / 0 / 0 (of 1) | 1272.162848 ms |
-| `commons/test/pages-old-host.mjs` | STALE (fixed; now PASS) | `node --test commons/test/pages-old-host.mjs` | 1 / 0 / 0 (of 1) after fix | 126.433533 ms after fix (130.893185 ms before fix, 0/1/0) |
-| `commons/test/pages-phone-overflow.mjs` | BROKEN | `node --test commons/test/pages-phone-overflow.mjs` | 0 / 1 / 0 (of 1) | 15134.194019 ms |
-| `commons/test/pages-render-clean.mjs` | PASS | `node --test commons/test/pages-render-clean.mjs` | 1 / 0 / 0 (of 1) | 802.376109 ms |
-| `commons/test/pages-tap-targets-320.mjs` | PASS | `node --test commons/test/pages-tap-targets-320.mjs` | 1 / 0 / 0 (of 1) | 20480.102829 ms |
+| `commons/test/pages-head-meta.mjs` | PASS | `node --test commons/test/pages-head-meta.mjs` | 1 / 0 / 0 | 877.605026 ms (0.90 s) |
+| `commons/test/pages-new-links.mjs` | PASS | `node --test commons/test/pages-new-links.mjs` | 1 / 0 / 0 | 1486.814892 ms (1.51 s) |
+| `commons/test/pages-old-host.mjs` | STALE (fixed; now PASS) | `node --test commons/test/pages-old-host.mjs` | 1 / 0 / 0 after fix; 0 / 1 / 0 before | 135.748574 ms after (0.16 s); 144.406571 ms before (0.17 s) |
+| `commons/test/pages-phone-overflow.mjs` | BROKEN | `node --test commons/test/pages-phone-overflow.mjs` | 0 / 1 / 0 | 13603.72239 ms (13.62 s) |
+| `commons/test/pages-render-clean.mjs` | PASS | `node --test commons/test/pages-render-clean.mjs` | 1 / 0 / 0 | 872.813012 ms (0.89 s) |
+| `commons/test/pages-tap-targets-320.mjs` | PASS | `node --test commons/test/pages-tap-targets-320.mjs` | 1 / 0 / 0 | 15528.229799 ms (15.55 s) |
 
 ## Per-file results
 
 ### `commons/test/pages-head-meta.mjs`: PASS
 
-Ready to wire into CI. Prints `pages=38 checked=36 bad=0`; every 200 HTML sitemap page has a viewport meta and a non-empty meta description.
+Ready to wire into CI. The run checked 36 HTML sitemap pages and found no missing viewport or description metadata.
 
-Last lines of output:
+Quoted result:
 
 ```text
 # pages=38 checked=36 bad=0
 # Subtest: every 200 HTML sitemap page declares viewport and a non-empty meta description
 ok 1 - every 200 HTML sitemap page declares viewport and a non-empty meta description
   ---
-  duration_ms: 775.879065
+  duration_ms: 824.475909
   type: 'test'
   ...
 1..1
@@ -37,21 +37,21 @@ ok 1 - every 200 HTML sitemap page declares viewport and a non-empty meta descri
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 837.345201
+# duration_ms 877.605026
 ```
 
 ### `commons/test/pages-new-links.mjs`: PASS
 
-Ready to wire into CI. Prints `page-visits=6 page-and-link-visits=115 bad=0 served-elsewhere=/cut-new`.
+Ready to wire into CI. All six signed-out/signed-in page visits and their first-hop same-origin references resolved; `/cut-new` was the documented served-elsewhere skip.
 
-Last lines of output:
+Quoted result:
 
 ```text
 # page-visits=6 page-and-link-visits=115 bad=0 served-elsewhere=/cut-new
 # Subtest: apply, stream and watch pages plus one hop of same-origin href/src resolve signed out and in
 ok 1 - apply, stream and watch pages plus one hop of same-origin href/src resolve signed out and in
   ---
-  duration_ms: 1207.749105
+  duration_ms: 1409.187344
   type: 'test'
   ...
 1..1
@@ -62,19 +62,19 @@ ok 1 - apply, stream and watch pages plus one hop of same-origin href/src resolv
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1272.162848
+# duration_ms 1486.814892
 ```
 
 ### `commons/test/pages-old-host.mjs`: STALE (fixed in this hand-in; now PASS)
 
-The test pins a complete source-hit inventory of old-host references, and its expected entry for the shared footer in `commons/lib/pages.mjs` still contained old copy (`/cohabi`, `Cohabi coin`, `Ask Cohabi`, `Cohabi and the Commons`). The page template now serves the renamed copy (`/coin`, `Cohabitation coin`, `Ask the Greeter`, `Cohabitation and the Commons`); the old-host references themselves are unchanged. I updated only the expected footer string in `commons/test/pages-old-host.mjs` to today's copy, leaving the inventory pinning intact.
+The test pins the complete inventory of old-host source hits. Its expected shared-footer line still had the old copy (`/cohabi`, `Cohabi coin`, `Ask Cohabi`, and `Cohabi and the Commons`), while today's `commons/lib/pages.mjs` has `/coin`, `Cohabitation coin`, `Ask the Greeter`, and `Cohabitation and the Commons`. The old-host references themselves are unchanged. I updated only that expected footer string in this test; the inventory assertion and all production code remain unchanged.
 
-Last lines before the fix (failure):
+Last lines before the fix (failure), including the assertion diff:
 
 ```text
     Expected values to be strictly deep-equal:
     + actual - expected
-    
+
       [
         {
           file: 'commons/lib/pages.mjs',
@@ -93,7 +93,7 @@ Last lines before the fix (failure):
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 130.893185
+# duration_ms 144.406571
 ```
 
 Last lines after the fix (pass):
@@ -102,7 +102,7 @@ Last lines after the fix (pass):
 # Subtest: old-host references in public assets and page templates are pinned
 ok 1 - old-host references in public assets and page templates are pinned
   ---
-  duration_ms: 85.477763
+  duration_ms: 87.004325
   type: 'test'
   ...
 1..1
@@ -113,12 +113,12 @@ ok 1 - old-host references in public assets and page templates are pinned
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 126.433533
+# duration_ms 135.748574
 ```
 
 ### `commons/test/pages-phone-overflow.mjs`: BROKEN
 
-The code regressed: at 390x844 the home page `/` has `documentWidth=416` (> 390). The overflowing element is `div.account` (right edge 416.36), containing `a.btn.gold.small` (right edge 416.36), so the page scrolls sideways on a phone. Per instructions this is reported, not patched, and the test was left untouched.
+Chromium was available, so this is not an environment skip. At 390x844, `/` returned HTML with `documentWidth=416`, greater than the 390 px viewport. `div.account` and its `a.btn.gold.small` extend to x=416.36. This is a code-side overflow failure; the test and all code under `commons/lib` and `commons/public` were left untouched.
 
 Last lines of output (failure):
 
@@ -135,22 +135,22 @@ Last lines of output (failure):
 # Subtest: public pages have no horizontal document overflow at 390x844
 not ok 1 - public pages have no horizontal document overflow at 390x844
   ---
-  duration_ms: 15061.021069
+  duration_ms: 13541.106568
   type: 'test'
-  location: '/tmp/crew-work-iqo7DR/commons/test/pages-phone-overflow.mjs:126:1'
+  location: '/tmp/crew-work-lYZHIM/commons/test/pages-phone-overflow.mjs:126:1'
   failureType: 'testCodeFailure'
   error: |-
     1 public page(s) failed status, viewport, or horizontal-overflow checks
-    
+
     1 !== 0
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: 0
   actual: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///tmp/crew-work-iqo7DR/commons/test/pages-phone-overflow.mjs:248:10)
+    TestContext.<anonymous> (file:///tmp/crew-work-lYZHIM/commons/test/pages-phone-overflow.mjs:248:10)
     async Test.run (node:internal/test_runner/test:1054:7)
     async startSubtestAfterBootstrap (node:internal/test_runner/test:296:3)
   ...
@@ -162,7 +162,7 @@ not ok 1 - public pages have no horizontal document overflow at 390x844
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 15134.194019
+# duration_ms 13603.72239
 ```
 
 Failing assertion at `commons/test/pages-phone-overflow.mjs:248`:
@@ -173,16 +173,16 @@ assert.equal(bad.length, 0, `${bad.length} public page(s) failed status, viewpor
 
 ### `commons/test/pages-render-clean.mjs`: PASS
 
-Ready to wire into CI. Prints `pages=38 checked=36 bad=0`; every 200 HTML sitemap page has a title and no render artifacts.
+Ready to wire into CI. The run checked 36 HTML sitemap pages and found no missing titles or render artifacts.
 
-Last lines of output:
+Quoted result:
 
 ```text
 # pages=38 checked=36 bad=0
 # Subtest: every 200 HTML sitemap page has a title and no render artifacts
 ok 1 - every 200 HTML sitemap page has a title and no render artifacts
   ---
-  duration_ms: 751.090147
+  duration_ms: 815.225512
   type: 'test'
   ...
 1..1
@@ -193,25 +193,22 @@ ok 1 - every 200 HTML sitemap page has a title and no render artifacts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 802.376109
+# duration_ms 872.813012
 ```
 
 ### `commons/test/pages-tap-targets-320.mjs`: PASS
 
-Ready to wire into CI where Chromium is installed (skips cleanly if not). Prints `MEASURED viewport=320x568 limit=320 findings=0`; all controls on `/petition`, `/coop`, `/r/general` (panel open and closed) are >= 44x44 and document width is <= 320. A Chromium profile cleanup warning (`ENOTEMPTY`) was logged after the assertions passed and did not fail the test.
+Ready to wire into CI with Chromium installed. The run measured `/petition`, `/coop`, and `/r/general` with the room panel open and closed at 320x568: `findings=0`, all non-exempt controls met the 44x44 minimum, and document width stayed at 320. The profile cleanup warning was emitted after the successful measurement and did not fail the test.
 
-Last lines of output:
+Quoted result (last lines):
 
 ```text
-# CTRL /r/general (panel closed) welcome & re-entry 128.53x15 (inline text) ok @  < agent-door < hq-page href=https://github.com/cohabitation-project/workspace/blob/main/context/00-welcome-and-reentry.md
-# CTRL /r/general (panel closed) http://127.0.0.1:40303/door 181.47x15 (inline text) ok @  < agent-door < hq-page href=http://127.0.0.1:40303/door
-# CTRL /r/general (panel closed) http://127.0.0.1:40303/join 175.39x15 (inline text) ok @  < agent-door < hq-page href=http://127.0.0.1:40303/join
 # MEASURED viewport=320x568 limit=320 findings=0
-# cleanup /tmp/door-tap-320-chromium-zSKMSD: ENOTEMPTY
+# cleanup /tmp/door-tap-320-chromium-JMGB4f: ENOTEMPTY
 # Subtest: petition, coop and general-hall pages at 320x568: controls >= 44x44, document <= 320 wide
 ok 1 - petition, coop and general-hall pages at 320x568: controls >= 44x44, document <= 320 wide
   ---
-  duration_ms: 15014.543361
+  duration_ms: 10055.09469
   type: 'test'
   ...
 1..1
@@ -222,5 +219,5 @@ ok 1 - petition, coop and general-hall pages at 320x568: controls >= 44x44, docu
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 20480.102829
+# duration_ms 15528.229799
 ```

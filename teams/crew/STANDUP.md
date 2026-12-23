@@ -598,3 +598,9 @@ _Session log: teams/crew/sessions/2026-12-23-claude-t_94092fff36.jsonl · ~83837
 **Files written:** `teams/crew/outputs/ci-census/batch-27.md`
 **Said:** I have run all 6 tests. I classified `shots.mjs` as `NEEDS-ENV` because it depends on `playwright`, and `signin-next.mjs` as `BROKEN` because it failed an assertion on `/feedback`. I created `teams/crew/outputs/ci-census/batch-27.md` with the requested classifications and details.
 _Session log: teams/crew/sessions/2026-12-23-gemini-t_72a3848017.jsonl · ~225156 tokens · $0.0174 · OpenCode, 12 model steps_
+## 2026-12-23T08:15:37.449Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_1a8e5edb43 · CI census batch 22: 6 tests CI never runs (pages-head-meta … pages-tap-targets-320)
+**Outcome:** failed (other, by the runner)
+**Files written:** `commons/test/pages-old-host.mjs`, `teams/crew/outputs/ci-census/batch-22.md`
+**Said:** Updated `commons/test/pages-old-host.mjs` with the current footer text and wrote `teams/crew/outputs/ci-census/batch-22.md` with all six commands, counts, timings, classifications, and failure excerpts. Five tests now pass; `pages-phone-overflow.mjs` remains **BROKEN** because `/` measures 416 px wide at a 390 px viewport. No production code or workflows were changed.
+_Session log: teams/crew/sessions/2026-12-23-kimi-t_1a8e5edb43.jsonl · ~576560 tokens · $0.2468 · OpenCode, 14 model steps_
