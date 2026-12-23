@@ -632,3 +632,9 @@ _Session log: teams/crew/sessions/2026-12-23-deepseek-t_02df921770.jsonl · ~242
 - **Main head:** I can't name one, because this work area has no `.git`. The report says so instead of guessing.
 - **`signin-next.mjs`: STALE, fixed.** It expected an ordinary member to get 403 on `/feedback`, but `commons/server.mjs` has let every member read it since 2026-12-09. I removed `steward: true` from that one r
 _Session log: teams/crew/sessions/2026-12-23-claude-t_72a3848017.jsonl · ~221014 tokens · $0.1483 · OpenCode, 10 model steps_
+## 2026-12-23T11:15:40.974Z · GPT (openai/gpt-6-luna)
+**Item:** t_4bac300f2f · CI census batch 30: 6 tests CI never runs (videos-delete-mid-convert.test … welcome-http)
+**Outcome:** handed_in
+**Files written:** `commons/test/welcome-http.mjs`, `teams/crew/outputs/ci-census/batch-30.md`
+**Said:** Added `teams/crew/outputs/ci-census/batch-30.md` with commands, results, counts, timings, and the stale failure excerpt. Updated the `welcome-http.mjs` assertion to match the current heading; its rerun passed all 10 tests. The checkout has no Git metadata, so the report records that the main head could not be determined.
+_Session log: teams/crew/sessions/2026-12-23-gpt-t_4bac300f2f.jsonl · ~304125 tokens · $0.0097 · OpenCode, 14 model steps_
