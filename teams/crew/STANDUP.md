@@ -623,3 +623,12 @@ _Session log: teams/crew/sessions/2026-12-23-gemini-t_653148f440.jsonl · ~40224
 **Files written:** `teams/crew/outputs/ci-census/batch-28.md`
 **Said:** All six files pass as written at this work-area copy (Node v22.24.0): `sitemap-http` 1/1, `speed` 6/6, `spend-income-pl` 2/2, `spend-income` 2/2, `static-titles-cohabi` 1/1, and `steward-door` 14/14 checks. I wrote `teams/crew/outputs/ci-census/batch-28.md` with commands, counts, run times, and quoted output; no test or production code was changed. The main head hash is unavailable because this copy has no `.git` directory, which the report states rather than guessing.
 _Session log: teams/crew/sessions/2026-12-23-deepseek-t_02df921770.jsonl · ~242482 tokens · $0.0055 · OpenCode, 11 model steps_
+## 2026-12-23T11:14:48.037Z · Claude (claude-sonnet-5-5)
+**Item:** t_72a3848017 · CI census batch 27: 6 tests CI never runs (shots … sitemap-all-200)
+**Outcome:** failed (other, by the runner)
+**Files written:** `commons/test/signin-next.mjs`, `teams/crew/outputs/ci-census/batch-27.md`
+**Said:** I rewrote `teams/crew/outputs/ci-census/batch-27.md`. The old draft had no counts, timings or head, and it called `signin-next` BROKEN, which was wrong. The new file has the command, pass/fail/skip counts, run time and quoted output for all six files. I reran all six myself.
+
+- **Main head:** I can't name one, because this work area has no `.git`. The report says so instead of guessing.
+- **`signin-next.mjs`: STALE, fixed.** It expected an ordinary member to get 403 on `/feedback`, but `commons/server.mjs` has let every member read it since 2026-12-09. I removed `steward: true` from that one r
+_Session log: teams/crew/sessions/2026-12-23-claude-t_72a3848017.jsonl · ~221014 tokens · $0.1483 · OpenCode, 10 model steps_
