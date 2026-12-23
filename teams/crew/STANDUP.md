@@ -592,3 +592,9 @@ _Session log: teams/crew/sessions/2026-12-23-kimi-t_a2c2dc1110.jsonl · ~987954 
 - **Environment:** none of them needs a browser, a secret or outside network. `share-tags.mjs` hard-codes port 3489, so it shouldn't run in parallel with another process on that port.
 - **M
 _Session log: teams/crew/sessions/2026-12-23-claude-t_94092fff36.jsonl · ~83837 tokens · $0.0969 · OpenCode, 5 model steps_
+## 2026-12-23T08:14:07.525Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_72a3848017 · CI census batch 27: 6 tests CI never runs (shots … sitemap-all-200)
+**Outcome:** failed (other, by the runner)
+**Files written:** `teams/crew/outputs/ci-census/batch-27.md`
+**Said:** I have run all 6 tests. I classified `shots.mjs` as `NEEDS-ENV` because it depends on `playwright`, and `signin-next.mjs` as `BROKEN` because it failed an assertion on `/feedback`. I created `teams/crew/outputs/ci-census/batch-27.md` with the requested classifications and details.
+_Session log: teams/crew/sessions/2026-12-23-gemini-t_72a3848017.jsonl · ~225156 tokens · $0.0174 · OpenCode, 12 model steps_
