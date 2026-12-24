@@ -406,25 +406,22 @@ def _adin_local_auth():
 
 def _adin_delegate(msgs, max_tokens):
     """Send the Ambassador's prompt to ADIN for inference by a larger model.
-    Returns the response text, or None if delegation failed."""
+    Returns the response text, or None if delegation failed.
+
+    Preserves the messages array (system/user/assistant roles) through the
+    entire delegation chain so the model's chat template is applied correctly.
+    Previous version flattened everything into a single prompt, destroying
+    role boundaries and causing echo/repetition in the response."""
     local_token = _adin_local_auth()
     if not local_token:
         print("[adin] no local auth token — bridge not deployed?")
         return None, None
 
-    # Convert chat messages to a single prompt for the ADIN completion API
-    # The system message contains identity + context; user message is the question
-    parts = []
-    for m in msgs:
-        if m["role"] == "system":
-            parts.append(m["content"])
-        elif m["role"] == "user":
-            parts.append(m["content"])
-    prompt = "\n\n".join(parts)
-
     try:
+        # Send messages array — preserves system/user/assistant roles
+        # The bridge and worker must apply the model's chat template
         status, d = http("POST", f"{ADIN_BRIDGE}/delegate",
-                         {"prompt": prompt, "max_tokens": max_tokens},
+                         {"messages": msgs, "max_tokens": max_tokens},
                          token=local_token, timeout=40)
         if status == 200 and d and d.get("output"):
             source = d.get("source", "adin")

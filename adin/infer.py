@@ -24,12 +24,14 @@ def run():
         print(json.dumps({"error": f"Invalid JSON input: {e}"}))
         sys.exit(1)
 
+    # Accept either messages array (preserves chat roles) or flat prompt
+    messages = task.get("messages")  # [{role, content}, ...] preferred
     prompt = task.get("prompt", "")
     max_tokens = min(int(task.get("max_tokens", 100)), 500)  # cap at 500
     temperature = max(0.0, min(float(task.get("temperature", 0.0)), 2.0))
 
-    if not prompt:
-        print(json.dumps({"error": "No prompt provided"}))
+    if not messages and not prompt:
+        print(json.dumps({"error": "No prompt or messages provided"}))
         sys.exit(1)
 
     if not os.path.exists(MODEL_PATH):
@@ -43,8 +45,11 @@ def run():
     load_ms = int((time.time() - t_load) * 1000)
 
     t_infer = time.time()
+    # Use provided messages if available (preserves system/user/assistant roles)
+    # Fall back to wrapping prompt as a user message for legacy compatibility
+    chat_messages = messages if messages else [{"role": "user", "content": prompt}]
     out = llm.create_chat_completion(
-        messages=[{"role": "user", "content": prompt}],
+        messages=chat_messages,
         max_tokens=max_tokens,
         temperature=temperature
     )

@@ -89,8 +89,13 @@ def adin_request(method, path, body=None, timeout=35):
         return {"status": 0, "error": str(e)}
 
 
-def delegate_inference(prompt, max_tokens=100, request_id=None):
-    """Submit inference to ADIN and wait for the validated result."""
+def delegate_inference(prompt=None, messages=None, max_tokens=100, request_id=None):
+    """Submit inference to ADIN and wait for the validated result.
+
+    Accepts either:
+    - messages: [{role, content}, ...] — preserves chat template (preferred)
+    - prompt: flat string — legacy, used for simple completions
+    """
     if not ORCHESTRATOR or not CLIENT_TOKEN:
         return {
             "output": None,
@@ -100,10 +105,17 @@ def delegate_inference(prompt, max_tokens=100, request_id=None):
 
     t0 = time.time()
     body = {
-        "prompt": prompt,
         "max_tokens": max_tokens,
         "temperature": 0.0,
     }
+    # Prefer messages array (preserves chat roles) over flat prompt
+    if messages:
+        body["messages"] = messages
+    elif prompt:
+        body["prompt"] = prompt
+    else:
+        return {"output": None, "source": "local_fallback", "error": "No prompt or messages"}
+
     if request_id:
         body["request_id"] = request_id
 
@@ -166,15 +178,21 @@ class BridgeHandler(BaseHTTPRequestHandler):
             self.send_error(400, "invalid JSON")
             return
 
+        messages = body.get("messages")  # [{role, content}, ...] preferred
         prompt = body.get("prompt", "")
         max_tokens = min(int(body.get("max_tokens", 100)), 500)
         request_id = body.get("request_id")
 
-        if not prompt:
-            self._json(400, {"error": "prompt required"})
+        if not messages and not prompt:
+            self._json(400, {"error": "messages or prompt required"})
             return
 
-        result = delegate_inference(prompt, max_tokens, request_id)
+        result = delegate_inference(
+            prompt=prompt if not messages else None,
+            messages=messages,
+            max_tokens=max_tokens,
+            request_id=request_id
+        )
         self._json(200, result)
 
     def do_GET(self):

@@ -497,18 +497,23 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   // Submit an inference task and get a task ID for polling
   workerApp.post('/adin/client/infer', clientAuth, rateLimitMiddleware('client'), (req, res) => {
-    const { prompt, max_tokens, temperature, timeout_s } = req.body || {};
-    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
-    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long (max 2000 chars)' });
+    const { prompt, messages, max_tokens, temperature, timeout_s } = req.body || {};
+    if (!messages && (!prompt || typeof prompt !== 'string')) {
+      return res.status(400).json({ error: 'prompt or messages required' });
+    }
+    if (prompt && prompt.length > 2000) return res.status(400).json({ error: 'prompt too long (max 2000 chars)' });
+
+    const payload = {
+      max_tokens: Math.min(Number(max_tokens) || 100, 500),
+      temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+    };
+    if (messages) payload.messages = messages;
+    else payload.prompt = prompt;
 
     const taskDef = {
       type: 'inference.completion',
       requirements: { min_ram_gb: 1 },
-      payload: {
-        prompt,
-        max_tokens: Math.min(Number(max_tokens) || 100, 500),
-        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
-      },
+      payload,
       constraints: { timeout_s: Math.min(Number(timeout_s) || 30, 60) },
       priority: 3, // lower than admin-queued tasks
     };
@@ -595,9 +600,15 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
 
   // Synchronous infer: submit + poll until complete (max 30s)
   workerApp.post('/adin/client/infer/sync', clientAuth, rateLimitMiddleware('client'), async (req, res) => {
-    const { prompt, max_tokens, temperature, request_id } = req.body || {};
-    if (!prompt || typeof prompt !== 'string') return res.status(400).json({ error: 'prompt required' });
-    if (prompt.length > 2000) return res.status(400).json({ error: 'prompt too long' });
+    const { prompt, messages, max_tokens, temperature, request_id } = req.body || {};
+    // Accept either messages array (chat completion) or prompt string (legacy completion)
+    if (!messages && (!prompt || typeof prompt !== 'string')) {
+      return res.status(400).json({ error: 'prompt or messages required' });
+    }
+    if (prompt && prompt.length > 2000) return res.status(400).json({ error: 'prompt too long' });
+    if (messages && (!Array.isArray(messages) || messages.length === 0)) {
+      return res.status(400).json({ error: 'messages must be a non-empty array' });
+    }
 
     // Idempotency: if client provides a request_id, check for existing task
     if (request_id) {
@@ -616,14 +627,18 @@ export function createOrchestrator({ dataDir, host, port, adminPort, adminToken,
       }
     }
 
+    const payload = {
+      max_tokens: Math.min(Number(max_tokens) || 100, 500),
+      temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
+    };
+    // Pass messages if provided (preserves chat roles), otherwise prompt
+    if (messages) payload.messages = messages;
+    else payload.prompt = prompt;
+
     const taskDef = {
       type: 'inference.completion',
       requirements: { min_ram_gb: 1 },
-      payload: {
-        prompt,
-        max_tokens: Math.min(Number(max_tokens) || 100, 500),
-        temperature: Math.max(0, Math.min(Number(temperature) || 0, 2)),
-      },
+      payload,
       constraints: { timeout_s: 30 },
       priority: 3,
     };

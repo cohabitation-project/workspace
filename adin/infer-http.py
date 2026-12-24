@@ -22,12 +22,13 @@ def run():
         print(json.dumps({"error": f"Invalid JSON: {e}"}))
         sys.exit(1)
 
+    messages = task.get("messages")  # [{role, content}, ...] preferred
     prompt = task.get("prompt", "")
     max_tokens = min(int(task.get("max_tokens", 100)), 500)
     temperature = max(0.0, min(float(task.get("temperature", 0.0)), 2.0))
 
-    if not prompt:
-        print(json.dumps({"error": "No prompt provided"}))
+    if not messages and not prompt:
+        print(json.dumps({"error": "No prompt or messages provided"}))
         sys.exit(1)
 
     # Check server health
@@ -41,37 +42,62 @@ def run():
         print(json.dumps({"error": f"Server unreachable: {e}"}))
         sys.exit(1)
 
-    # Send completion request
-    payload = json.dumps({
-        "prompt": prompt,
-        "n_predict": max_tokens,
-        "temperature": temperature,
-        "stop": [],
-    }).encode()
-
     t0 = time.time()
     try:
-        req = Request(f"{LLAMA_URL}/completion", data=payload,
-                      headers={"Content-Type": "application/json"}, method="POST")
-        with urlopen(req, timeout=30) as r:
-            result = json.loads(r.read())
+        if messages:
+            # Chat completion — preserves system/user/assistant roles and chat template
+            payload = json.dumps({
+                "messages": messages,
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+            }).encode()
+            req = Request(f"{LLAMA_URL}/v1/chat/completions", data=payload,
+                          headers={"Content-Type": "application/json"}, method="POST")
+            with urlopen(req, timeout=30) as r:
+                result = json.loads(r.read())
+
+            total_ms = int((time.time() - t0) * 1000)
+            choice = (result.get("choices") or [{}])[0]
+            usage = result.get("usage", {})
+            output = {
+                "output": choice.get("message", {}).get("content", ""),
+                "tokens": usage.get("completion_tokens", 0),
+                "prompt_tokens": usage.get("prompt_tokens", 0),
+                "load_ms": 0,
+                "infer_ms": total_ms,
+                "total_ms": total_ms,
+                "tok_per_sec": round(usage.get("completion_tokens", 0) / max(total_ms / 1000, 0.01), 1),
+                "model": MODEL_NAME.split("/")[-1] if "/" in MODEL_NAME else MODEL_NAME,
+            }
+        else:
+            # Legacy raw completion (flat prompt, no chat template)
+            payload = json.dumps({
+                "prompt": prompt,
+                "n_predict": max_tokens,
+                "temperature": temperature,
+                "stop": [],
+            }).encode()
+            req = Request(f"{LLAMA_URL}/completion", data=payload,
+                          headers={"Content-Type": "application/json"}, method="POST")
+            with urlopen(req, timeout=30) as r:
+                result = json.loads(r.read())
+
+            total_ms = int((time.time() - t0) * 1000)
+            timings = result.get("timings", {})
+            output = {
+                "output": result.get("content", ""),
+                "tokens": result.get("tokens_predicted", 0),
+                "prompt_tokens": result.get("tokens_evaluated", 0),
+                "load_ms": int(timings.get("prompt_ms", 0)),
+                "infer_ms": int(timings.get("predicted_ms", 0)),
+                "total_ms": total_ms,
+                "tok_per_sec": round(timings.get("predicted_per_second", 0), 1),
+                "model": MODEL_NAME.split("/")[-1] if "/" in MODEL_NAME else MODEL_NAME,
+            }
     except Exception as e:
         print(json.dumps({"error": f"Inference failed: {e}"}))
         sys.exit(1)
 
-    total_ms = int((time.time() - t0) * 1000)
-    timings = result.get("timings", {})
-
-    output = {
-        "output": result.get("content", ""),
-        "tokens": result.get("tokens_predicted", 0),
-        "prompt_tokens": result.get("tokens_evaluated", 0),
-        "load_ms": int(timings.get("prompt_ms", 0)),
-        "infer_ms": int(timings.get("predicted_ms", 0)),
-        "total_ms": total_ms,
-        "tok_per_sec": round(timings.get("predicted_per_second", 0), 1),
-        "model": MODEL_NAME.split("/")[-1] if "/" in MODEL_NAME else MODEL_NAME,
-    }
     print(json.dumps(output))
 
 if __name__ == "__main__":
