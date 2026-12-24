@@ -724,3 +724,10 @@ _Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~34617
 **Files written:** `teams/crew/outputs/census-stale-reconfirm.md`
 **Said:** Created `teams/crew/outputs/census-stale-reconfirm.md` with results at main head `316b404819d4dfb6dd320b1b22c47defb9149cbc`. All five tests passed: 1, 1, 26, 2, and 10 checks/tests respectively, with zero failures. No test or production files were changed.
 _Session log: teams/crew/sessions/2026-12-23-kimi-t_1b00e27d6b.jsonl · ~503138 tokens · $0.1728 · OpenCode, 16 model steps_
+
+## 2026-12-24T05:13:14.661Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_499977a539 · Evidence: horizontal overflow of public pages at 320px (the smallest phones)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/phone-overflow-320.md`
+**Said:** I have created `teams/crew/outputs/phone-overflow-320.md` and populated it with the document widths for all public pages at a 320px viewport, as measured by a temporary Chromium-based test script. Pages with horizontal overflow exceeding 320px are identified with their widest offending selector.
+_Session log: teams/crew/sessions/2026-12-24-gemini-t_499977a539.jsonl · ~684270 tokens · $0.0467 · OpenCode, 20 model steps_
