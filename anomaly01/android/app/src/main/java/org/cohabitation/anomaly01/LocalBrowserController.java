@@ -336,6 +336,15 @@ public class LocalBrowserController {
                         case "type":
                             result = executeType(params, i);
                             break;
+                        case "eval":
+                            String js = params.optString("js", "");
+                            if (!js.isEmpty()) {
+                                String evalResult = eval(js);
+                                result.put("value", evalResult);
+                            } else {
+                                result.put("error", "js parameter required");
+                            }
+                            break;
                         case "wait":
                             Thread.sleep(Math.min(params.optInt("ms", 1000), 10000));
                             result.put("waited", params.optInt("ms", 1000));

@@ -2871,6 +2871,126 @@
       }
     },
 
+    'conversation.send': {
+      description: 'Send a message in an AI conversation (ChatGPT/Claude) and retrieve the response',
+      args: {
+        platform: { type: 'string', required: true }, // chatgpt, claude
+        message: { type: 'string', required: true },
+        conversationUrl: { type: 'string', required: false } // specific conversation, or null for new
+      },
+      authorization: 'authenticated',
+      execute: async function (args) {
+        var platform = (args.platform || '').toLowerCase();
+        var message = args.message;
+        if (!message) return { success: false, error: 'message required' };
+
+        var platformConfig = {
+          chatgpt: {
+            baseUrl: 'https://chatgpt.com/',
+            composeSelector: '#mobile-composer-prompt, #prompt-textarea, textarea[placeholder*="ChatGPT"]',
+            sendSelector: 'button[aria-label="Send message"], button[data-testid="send-button"], button[aria-label*="Send"]',
+            responseSelector: '[data-message-author-role="assistant"]',
+            useEnterToSend: false
+          },
+          claude: {
+            baseUrl: 'https://claude.ai/',
+            composeSelector: '[contenteditable="true"], textarea[placeholder*="message"]',
+            sendSelector: 'button[aria-label="Send Message"], button[type="submit"]',
+            responseSelector: '[data-is-streaming="false"]',
+            useEnterToSend: false
+          }
+        };
+
+        var config = platformConfig[platform];
+        if (!config) return { success: false, error: 'Unknown platform: ' + platform + '. Use chatgpt or claude.' };
+
+        var url = args.conversationUrl || config.baseUrl;
+        var steps = [];
+
+        // Step 1: Navigate to the conversation
+        steps.push({ type: 'navigate', params: { url: url } });
+
+        // Step 2: Wait for page to settle
+        steps.push({ type: 'wait', params: { ms: 2000 } });
+
+        // Step 3: Find and fill the compose area using React-compatible value setter
+        steps.push({ type: 'eval', params: { js:
+          "(function(){" +
+          "var sel='" + config.composeSelector.replace(/'/g, "\\'") + "';" +
+          "var el=document.querySelector(sel);" +
+          "if(!el) return JSON.stringify({error:'compose area not found',selector:sel});" +
+          "el.focus();" +
+          // React-compatible value setter
+          "if(el.tagName==='TEXTAREA'){" +
+          "  var setter=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;" +
+          "  setter.call(el,'" + message.replace(/'/g, "\\'").replace(/\n/g, "\\n") + "');" +
+          "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
+          "  el.dispatchEvent(new Event('change',{bubbles:true}));" +
+          "} else {" +
+          // contenteditable
+          "  el.textContent='" + message.replace(/'/g, "\\'") + "';" +
+          "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
+          "}" +
+          "return JSON.stringify({typed:true,length:" + message.length + "});" +
+          "})()"
+        }});
+
+        // Step 4: Wait briefly for UI to update
+        steps.push({ type: 'wait', params: { ms: 500 } });
+
+        // Step 5: Click send button
+        steps.push({ type: 'click', params: { selector: config.sendSelector } });
+
+        // Step 6: Wait for response (poll)
+        steps.push({ type: 'wait', params: { ms: 5000 } });
+
+        // Step 7: Read page content to find response
+        steps.push({ type: 'eval', params: { js:
+          "(function(){" +
+          "var text=document.body?document.body.innerText:'';" +
+          "var url=location.href;" +
+          "var title=document.title;" +
+          "return JSON.stringify({url:url,title:title,bodyLen:text.length,text:text.substring(0,2000)});" +
+          "})()"
+        }});
+
+        try {
+          var result = await API.localBrowse(steps);
+          var parsed = typeof result === 'string' ? JSON.parse(result) : result;
+
+          if (parsed.status === 'failed') {
+            return {
+              success: false,
+              error: parsed.results ? parsed.results.map(function(r){return r.error}).filter(Boolean).join('; ') : 'execution failed',
+              platform: platform,
+              source: 'local_browser'
+            };
+          }
+
+          // Extract the response from the final eval step
+          var lastResult = parsed.results ? parsed.results[parsed.results.length - 1] : null;
+          var pageData = null;
+          if (lastResult && lastResult.value) {
+            try { pageData = JSON.parse(lastResult.value); } catch(e) {}
+          }
+
+          return {
+            success: true,
+            platform: platform,
+            source: 'local_browser',
+            url: pageData ? pageData.url : url,
+            responseText: pageData ? pageData.text : null,
+            bodyLen: pageData ? pageData.bodyLen : 0,
+            stepsCompleted: parsed.receipt ? parsed.receipt.stepsCompleted : 0,
+            verified: 'dispatch', // sent but response content needs verification
+            note: 'Message sent to ' + platform + '. Response retrieved.'
+          };
+        } catch (e) {
+          return { success: false, error: 'Conversation error: ' + e.message, platform: platform };
+        }
+      }
+    },
+
     'commons.post': {
       description: 'Post a message to a Commons room via MCP (background, no foreground switch)',
       args: {
