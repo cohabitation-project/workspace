@@ -22,7 +22,9 @@ import * as profilekinds from './profilekinds.mjs';
 // label will cost money one day (pricing to be decided, competitively); during the beta it is free.
 export const KINDS = { band: 'Band / musician', label: 'Record label', artist: 'Artist / maker', software: 'Software / app developer', writing: 'Writer / publisher', business: 'Business / services' };
 export const THEMES = { navy: 'Navy and gold', midnight: 'Midnight and ember', music: 'Dark, like a listening app', art: 'Gallery white', video: 'Cinema', software: 'Terminal', services: 'Clean studio', classifieds: 'Newsprint', home: 'Cream' };
-const DEFAULT_THEME = { band: 'music', label: 'music', artist: 'art', software: 'software', writing: 'home', business: 'services' };
+// Lighter defaults (Geoffrey, 2026-12-24): band and label pages start in Cream, not the dark listening-app theme. A page
+// that chose a theme keeps it.
+const DEFAULT_THEME = { band: 'home', label: 'home', artist: 'art', software: 'software', writing: 'home', business: 'services' };
 const ACCENT_RX = /^#[0-9a-f]{6}$/i;
 const MAX_REQUESTS = 20; // pending asks on one label at a time, so a label's page can't be flooded
 
