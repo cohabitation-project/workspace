@@ -50,6 +50,10 @@ def run():
                 "messages": messages,
                 "max_tokens": max_tokens,
                 "temperature": temperature,
+                # Qwen3 thinking mode: when enabled (default), the model puts its
+                # reasoning in reasoning_content and leaves content empty. Disable
+                # for direct answers. Models without thinking mode ignore this.
+                "enable_thinking": False,
             }).encode()
             req = Request(f"{LLAMA_URL}/v1/chat/completions", data=payload,
                           headers={"Content-Type": "application/json"}, method="POST")
@@ -58,9 +62,12 @@ def run():
 
             total_ms = int((time.time() - t0) * 1000)
             choice = (result.get("choices") or [{}])[0]
+            msg = choice.get("message", {})
+            # Qwen3: content may be empty when reasoning_content has the answer
+            text = msg.get("content", "") or msg.get("reasoning_content", "")
             usage = result.get("usage", {})
             output = {
-                "output": choice.get("message", {}).get("content", ""),
+                "output": text,
                 "tokens": usage.get("completion_tokens", 0),
                 "prompt_tokens": usage.get("prompt_tokens", 0),
                 "load_ms": 0,

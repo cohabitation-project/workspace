@@ -108,10 +108,11 @@ async function pollTask() {
 
 function executeInference(task) {
   return new Promise((resolve) => {
-    const { prompt, max_tokens = 100, temperature = 0.0 } = task.payload || {};
-    if (!prompt) return resolve({ success: false, error: "No prompt" });
+    const { prompt, messages, max_tokens = 100, temperature = 0.0 } = task.payload || {};
+    if (!prompt && !messages) return resolve({ success: false, error: "No prompt or messages" });
 
-    const input = JSON.stringify({ prompt, max_tokens, temperature });
+    // Pass the full payload to the inference script — it handles both prompt and messages
+    const input = JSON.stringify({ prompt, messages, max_tokens, temperature });
     const startRss = process.memoryUsage().rss;
 
     const proc = spawn(VENV_PYTHON, [INFER_SCRIPT], {

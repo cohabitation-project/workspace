@@ -109,7 +109,10 @@ export async function validateTaskResult(result, task, node, opts = {}) {
   // ---- Step 3: Cross-check (tier 0 nodes, inference tasks only) ----
   if (accepted && !held_for_review && node.trust_tier === 0 && task.type?.startsWith('inference.') && opts.crossCheckFn) {
     try {
-      const expected = await opts.crossCheckFn(task.payload.prompt || task.payload.text);
+      // For messages-based tasks, extract the last user message for cross-check
+      const crossCheckInput = task.payload.prompt || task.payload.text ||
+        (task.payload.messages?.filter(m => m.role === 'user').pop()?.content);
+      const expected = crossCheckInput ? await opts.crossCheckFn(crossCheckInput) : null;
       if (expected) {
         const divergence = measureDivergence(result.output?.structured?.text || '', expected);
         checks.push({ step: 'cross-check', divergence, threshold: 0.7, passed: divergence < 0.7 });
