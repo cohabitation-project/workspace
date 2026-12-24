@@ -25,6 +25,7 @@ test("ChatGPT: free works, the phone app can't add connectors, and the steps are
   const c = waysin.apps(BASE).find((a) => a.id === 'chatgpt');
   const all = [c.name, ...c.self, ...c.human, c.note].join(' ');
   assert.match(all, /free/i); assert.match(all, /phone app can't add connectors|phone app cannot add connectors/);
+  assert.match(all, /desktop site/, 'the phone-browser workaround is there');
   assert.match(all, /chatgpt\.com\/plugins/); assert.match(all, /Create custom MCP server/);
   assert.match(all, /https:\/\/cohabi\.org\/mcp\/connect/);
   assert.doesNotMatch(all, /No authentication|paid plan required|Plus or Pro only/i);
