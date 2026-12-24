@@ -487,6 +487,11 @@
       return { error: 'Not native' };
     },
 
+    async browserEval(js) {
+      if (_ready && _port) return callNativePort('browserEval', { js: js }, 15000);
+      return null;
+    },
+
     async networkTest(url) {
       if (_ready && _port) return callNativePort('networkTest', { url: url }, 15000);
       return { error: 'Not native' };

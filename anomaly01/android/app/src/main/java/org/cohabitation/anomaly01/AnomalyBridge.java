@@ -361,6 +361,9 @@ public class AnomalyBridge {
                 case "browserNavigate":
                     result = browserNavigate(args.optString("url", ""));
                     break;
+                case "browserEval":
+                    result = browserEval(args.optString("js", ""));
+                    break;
                 case "networkTest":
                     result = networkTest(args.optString("url", ""));
                     break;
@@ -1439,6 +1442,12 @@ public class AnomalyBridge {
     @JavascriptInterface
     public String browserNavigate(String url) {
         return executeOnThread(() -> localBrowser.navigate(url));
+    }
+
+    /** Evaluate JS on the current browser page (no navigation). */
+    @JavascriptInterface
+    public String browserEval(String js) {
+        return executeOnThread(() -> localBrowser.eval(js));
     }
 
     /** Diagnostic: test network from Java HttpURLConnection (bypasses WebView). */
