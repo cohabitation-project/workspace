@@ -3849,36 +3849,65 @@
     _session: null,
     _STORAGE_KEY: 'anomaly_session_checkpoint',
 
-    // Checkpoint: save session state to localStorage for recovery
+    // Checkpoint: save session state via native bridge (survives SIGKILL).
+    // Also writes to localStorage as fast path for same-session restore.
+    // The native bridge write is async (WebMessage port) but uses
+    // SharedPreferences.commit() on the Java side so it's on disk
+    // once the Promise resolves. We fire-and-forget for speed, but
+    // the data is durable once the bridge processes it.
     _checkpoint: function () {
       if (!this._session) return;
-      try {
-        localStorage.setItem(this._STORAGE_KEY, JSON.stringify(this._session));
-      } catch (e) { /* storage full or unavailable — non-fatal */ }
+      var data = JSON.stringify(this._session);
+      var API = window.AnomalyAPI;
+      if (API && API.sessionCheckpoint) {
+        API.sessionCheckpoint(data); // async but durable once processed
+      }
+      try { localStorage.setItem(this._STORAGE_KEY, data); } catch (e) {}
     },
 
-    // Restore: recover session from localStorage after restart
+    // Restore (sync): try localStorage only (fast, same-session).
     restore: function () {
       try {
-        var saved = localStorage.getItem(this._STORAGE_KEY);
-        if (!saved) return null;
-        var session = JSON.parse(saved);
-        // Only restore sessions that were mid-execution (not completed/failed)
-        if (session && (session.status === 'executing' || session.status === 'approved')) {
-          this._session = session;
-          console.log('[session] Restored checkpoint: ' + session.id +
-            ' status=' + session.status +
-            ' objectives=' + session.objectives.length);
-          return session;
-        }
-        // Clear stale checkpoints
-        localStorage.removeItem(this._STORAGE_KEY);
-        return null;
+        var ls = localStorage.getItem(this._STORAGE_KEY);
+        if (!ls) return null;
+        var session = JSON.parse(ls);
+        if (!session || !session.id || session.status === 'complete') return null;
+        this._session = session;
+        console.log('[session] Restored (localStorage): ' + session.id + ' status=' + session.status);
+        return session;
       } catch (e) { return null; }
     },
 
-    // Clear checkpoint (session completed or cancelled)
+    // Restore (async): try native bridge first (survives SIGKILL), then localStorage.
+    restoreAsync: async function () {
+      // Try native bridge (SharedPreferences — survives force-stop)
+      var API = window.AnomalyAPI;
+      if (API && API.sessionRestore) {
+        try {
+          var native = await API.sessionRestore();
+          var session = null;
+          if (native && typeof native === 'object' && native.id) {
+            session = native;
+          } else if (native && typeof native === 'string' && native !== 'null' && native.length > 5) {
+            session = JSON.parse(native);
+          }
+          if (session && session.id && session.status !== 'complete') {
+            this._session = session;
+            console.log('[session] Restored (native): ' + session.id + ' status=' + session.status);
+            return session;
+          }
+        } catch (e) { console.log('[session] Native restore error: ' + e); }
+      }
+      // Fall back to sync localStorage
+      return this.restore();
+    },
+
+    // Clear checkpoint from both native and localStorage
     _clearCheckpoint: function () {
+      var API = window.AnomalyAPI;
+      if (API && API.sessionClear) {
+        try { API.sessionClear(); } catch (e) {}
+      }
       try { localStorage.removeItem(this._STORAGE_KEY); } catch (e) {}
     },
 

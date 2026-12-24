@@ -364,6 +364,16 @@ public class AnomalyBridge {
                 case "networkTest":
                     result = networkTest(args.optString("url", ""));
                     break;
+                case "sessionCheckpoint":
+                    result = sessionCheckpoint(args.optString("data", ""));
+                    break;
+                case "sessionRestore":
+                    result = sessionRestore();
+                    break;
+                case "sessionClear":
+                    sessionClearCheckpoint();
+                    result = "true";
+                    break;
                 case "adinGetConfig":
                     result = adinGetConfig();
                     break;
@@ -1454,6 +1464,36 @@ public class AnomalyBridge {
                 return "{\"error\":\"" + msg + "\",\"layer\":\"java\"}";
             }
         });
+    }
+
+    // ── Session checkpoint: survives force-stop (SharedPreferences, committed sync) ──
+
+    private static final String SESSION_PREFS = "anomaly01_session";
+    private static final String SESSION_KEY = "checkpoint";
+
+    /** Save session state. Uses SharedPreferences.commit() (synchronous) so the
+     *  data is on disk before the method returns — survives SIGKILL. */
+    @JavascriptInterface
+    public String sessionCheckpoint(String data) {
+        if (data == null || data.length() > 100000) return "{\"error\":\"data too large\"}";
+        boolean ok = context.getSharedPreferences(SESSION_PREFS, 0)
+                .edit().putString(SESSION_KEY, data).commit(); // commit, not apply
+        return ok ? "{\"saved\":true}" : "{\"error\":\"write failed\"}";
+    }
+
+    /** Restore session state saved by sessionCheckpoint. Returns the JSON string
+     *  or null if no checkpoint exists. */
+    @JavascriptInterface
+    public String sessionRestore() {
+        return context.getSharedPreferences(SESSION_PREFS, 0)
+                .getString(SESSION_KEY, "null");
+    }
+
+    /** Clear the session checkpoint. */
+    @JavascriptInterface
+    public void sessionClearCheckpoint() {
+        context.getSharedPreferences(SESSION_PREFS, 0)
+                .edit().remove(SESSION_KEY).apply();
     }
 
     /** Get ADIN configuration (without exposing the token). */

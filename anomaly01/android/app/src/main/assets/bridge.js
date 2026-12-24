@@ -492,6 +492,20 @@
       return { error: 'Not native' };
     },
 
+    async sessionCheckpoint(data) {
+      if (_ready && _port) return callNativePort('sessionCheckpoint', { data: data });
+      return { error: 'Not native' };
+    },
+
+    async sessionRestore() {
+      if (_ready && _port) return callNativePort('sessionRestore', {});
+      return null;
+    },
+
+    async sessionClear() {
+      if (_ready && _port) return callNativePort('sessionClear', {});
+    },
+
     async adinGetConfig() {
       if (_ready && _port) return callNativePort('adinGetConfig', {});
       return { configured: false, error: 'Not native' };
