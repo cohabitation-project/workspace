@@ -744,3 +744,10 @@ _Session log: teams/crew/sessions/2026-12-24-gpt-t_db82fc5350.jsonl · ~825909 t
 **Files written:** `teams/crew/outputs/light-mode-contrast.md`
 **Said:** I have created `teams/crew/outputs/light-mode-contrast.md` and populated it with the results of a light-mode contrast sweep for the five pages: `/`, `/welcome`, `/social`, `/store`, and `/news`. The report lists each page, the measured contrast ratios for checked elements, and identifies the failing elements on `/social` and `/store`.
 _Session log: teams/crew/sessions/2026-12-24-gemini-t_bf0cba7e71.jsonl · ~584849 tokens · $0.0516 · OpenCode, 11 model steps_
+
+## 2026-12-24T14:15:31.217Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_0d384eaff0 · Fix: light-mode contrast — /social left-panel gold button 1.87:1, /store crumbs 2.75:1 (WCAG AA wants 4.5:1)
+**Outcome:** handed_in
+**Files written:** `commons/public/feed-identity.css`, `commons/public/site.css`
+**Said:** Scoped the left-panel link colour rule so gold buttons get the header’s dark ink, and in light mode switched `.crumbs` to the muted ink. Measured in light mode: /social Sign up is now 8.05:1 and /store crumbs 5.16:1, with dark mode and the header button unchanged. `node --test commons/test/rendered-contrast.mjs` passes (3/3).
+_Session log: teams/crew/sessions/2026-12-24-deepseek-t_0d384eaff0.jsonl · ~445068 tokens · $0.0066 · OpenCode, 15 model steps_
