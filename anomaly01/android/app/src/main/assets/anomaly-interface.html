@@ -2508,6 +2508,52 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   /* app.js provides: window.AnomalySession.parseFromTranscript(),
      window.AnomalyCapabilities.execute(), window.AnomalyDirectory,
      window.AnomalyState — the 115-test verified pipeline. */
+
+  // Convert a parsed session's actionable objectives into Ash ring tasks
+  function queueActionsOnRing(session) {
+    var ashTasks = [];
+    session.objectives.forEach(function (obj, idx) {
+      (obj.operations || []).forEach(function (op, opIdx) {
+        var cap = op.capability || 'interpret.delegate';
+        var label = op.description || obj.description || '';
+        if (label.length > 60) label = label.substring(0, 57) + '…';
+
+        var taskKey = 'r' + idx + '_' + opIdx;
+        var deps = [];
+        if (opIdx > 0) {
+          deps.push('r' + idx + '_' + (opIdx - 1));
+        } else if (obj.dependsOn) {
+          var depObj = session.objectives[obj.dependsOn - 1];
+          if (depObj) {
+            var depOpCount = (depObj.operations || []).length;
+            deps.push('r' + (obj.dependsOn - 1) + '_' + (depOpCount - 1));
+          }
+        }
+
+        ashTasks.push({
+          key: taskKey,
+          deps: deps,
+          agent: (op.args && op.args.to) || (op.args && op.args.package ? op.args.package.split('.').pop() : 'Anomaly'),
+          hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
+               cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 :
+               cap === 'interpret.delegate' ? 270 : 210,
+          capability: cap,
+          label: label,
+          _realArgs: op.args || {},
+          _realCap: cap,
+          _realObjIdx: idx,
+          _realOpIdx: opIdx
+        });
+      });
+    });
+
+    window._pendingSession = session;
+    var plan = addObjective(ashTasks, session.originalTranscript || '');
+    setState('idle');
+    notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
+      ' on the ring — tap <b>Execute</b>.';
+  }
+
   if (BRIDGE_ACTIVE) {
     var origReceiveUtterance = receiveUtterance;
     receiveUtterance = function (text) {
@@ -2521,57 +2567,57 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
       // Route through our REAL parser (app.js), not Ash's simulated one
       var S = window.AnomalySession;
+      var Caps = window.AnomalyCapabilities;
       if (S && S.parseFromTranscript) {
         var session = S.parseFromTranscript(text);
         if (session.objectives && session.objectives.length > 0) {
-          // Convert ALL real objectives and ALL their operations into Ash's format
-          var ashTasks = [];
-          session.objectives.forEach(function (obj, idx) {
-            // Each operation becomes a task light on the ring
-            (obj.operations || []).forEach(function (op, opIdx) {
-              var cap = op.capability || 'interpret.delegate';
-              var label = op.description || obj.description || text;
-              if (label.length > 60) label = label.substring(0, 57) + '…';
+          // Separate conversational questions from actionable objectives.
+          // Questions (type=inform) get answered immediately — not queued.
+          var questions = session.objectives.filter(function (o) { return o.type === 'inform'; });
+          var actions = session.objectives.filter(function (o) { return o.type !== 'inform'; });
 
-              var taskKey = 'r' + idx + '_' + opIdx;
-              // Dependencies: first op of objective depends on prior objective's last op
-              var deps = [];
-              if (opIdx > 0) {
-                deps.push('r' + idx + '_' + (opIdx - 1));
-              } else if (obj.dependsOn) {
-                // Find the last op of the depended-on objective
-                var depObj = session.objectives[obj.dependsOn - 1];
-                if (depObj) {
-                  var depOpCount = (depObj.operations || []).length;
-                  deps.push('r' + (obj.dependsOn - 1) + '_' + (depOpCount - 1));
+          // Answer questions immediately via ambassador.ask
+          if (questions.length > 0 && Caps) {
+            setState('connecting');
+            notice.innerHTML = 'Thinking…';
+            (async function () {
+              for (var qi = 0; qi < questions.length; qi++) {
+                try {
+                  var askResult = await Caps.execute({
+                    capability: 'ambassador.ask',
+                    args: { question: questions[qi].description }
+                  });
+                  var answer = askResult.answer || askResult.error || 'No answer available';
+                  setState('speaking');
+                  showSpoken(answer, 4000);
+                  if (voiceOn && API.speak) API.speak(answer);
+                  if (actions.length === 0) {
+                    later(function () { setState('idle'); hideCaptionSoon(5000); },
+                      Math.max(2500, answer.length * 55));
+                  }
+                } catch (e) {
+                  notice.innerHTML = 'Could not answer: ' + e.message;
                 }
               }
+              // If there are also actions, queue them after answering
+              if (actions.length > 0) {
+                var actionSession = S.parseFromTranscript(
+                  actions.map(function (a) { return a.description; }).join('. ')
+                );
+                if (actionSession.objectives && actionSession.objectives.length > 0) {
+                  queueActionsOnRing(actionSession);
+                }
+              }
+            })();
+            if (actions.length === 0) return; // only questions — handled above
+          }
 
-              ashTasks.push({
-                key: taskKey,
-                deps: deps,
-                agent: (op.args && op.args.to) || (op.args && op.args.package ? op.args.package.split('.').pop() : 'Anomaly'),
-                hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
-                     cap === 'sms.compose' ? 42 : cap === 'agent.message' ? 280 :
-                     cap === 'interpret.delegate' ? 270 : 210,
-                capability: cap,
-                label: label,
-                // Preserve the COMPLETE operation for execution
-                _realArgs: op.args || {},
-                _realCap: cap,
-                _realObjIdx: idx,
-                _realOpIdx: opIdx
-              });
-            });
-          });
-
-          // Store the parsed session for execution
-          window._pendingSession = session;
-
-          var plan = addObjective(ashTasks, text);
-          setState('idle');
-          notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
-            ' on the ring — tap <b>Execute</b>.';
+          // Actions only (no questions) — queue on the ring
+          if (actions.length > 0 && questions.length === 0) {
+            queueActionsOnRing(session);
+            return;
+          }
+          // Mixed: questions handled async above, actions queued in the callback
           return;
         }
       }

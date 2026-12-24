@@ -4978,17 +4978,10 @@
     startPolling();
     setTimeout(runIsolatedTests, 3000);
   } else {
-    // Ash's interface is active — set up Ash-specific navigation
-    setTimeout(async function () {
-      await loadDirectory();
-      try {
-        var apps = await API.getInstalledApps();
-        if (apps) allAndroidApps = apps;
-      } catch (e) {}
-      console.log('LIVE: Directory loaded. Browser test available via runLiveBrowserTest()');
+    // Ash's interface is active — set up navigation IMMEDIATELY (no network needed)
+    // then load directory and apps in background
 
-      // Ash navigation handler
-      window._anomalyNav = function (target) {
+    window._anomalyNav = function (target) {
         var drawer = document.getElementById('ashDrawer');
         var settings = document.getElementById('ashSettings');
         // Close any open overlay first
@@ -5083,6 +5076,15 @@
             break;
         }
       };
+
+    // Load directory and apps in background (non-blocking, offline-safe)
+    setTimeout(async function () {
+      try { await loadDirectory(); } catch (e) { console.log('LIVE: directory load skipped (offline)'); }
+      try {
+        var apps = await API.getInstalledApps();
+        if (apps) allAndroidApps = apps;
+      } catch (e) {}
+      console.log('LIVE: Directory loaded. Browser test available via runLiveBrowserTest()');
     }, 500);
   }
   console.log('LIVE: app.js IIFE completed, ashInterface=' + ashInterfaceActive);
