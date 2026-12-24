@@ -63,8 +63,17 @@ def run():
             total_ms = int((time.time() - t0) * 1000)
             choice = (result.get("choices") or [{}])[0]
             msg = choice.get("message", {})
-            # Qwen3: content may be empty when reasoning_content has the answer
-            text = msg.get("content", "") or msg.get("reasoning_content", "")
+            # Prefer content (the final answer). Qwen3 puts internal reasoning
+            # in reasoning_content — that is NOT the Ambassador's answer.
+            # Only fall back to reasoning_content if content is completely empty
+            # AND the model didn't produce a final answer (insufficient tokens).
+            text = msg.get("content", "").strip()
+            if not text:
+                # Model ran out of tokens during thinking — no final answer produced.
+                # Use a summary rather than publishing raw reasoning.
+                reasoning = msg.get("reasoning_content", "")
+                if reasoning:
+                    text = "(The model was still thinking when it ran out of tokens. Try again with a simpler question.)"
             usage = result.get("usage", {})
             output = {
                 "output": text,
