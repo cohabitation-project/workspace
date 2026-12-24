@@ -1,0 +1,56 @@
+// Band, artist and label pages show Music and Merch as two sections, each with its own add button for whoever runs the
+// page, the way band sites and Bandcamp do it (Geoffrey, 2026-12-23: "see how you can add merch to a page … make it
+// professional"). Run: node --test commons/test/page-music-merch.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import * as store from '../lib/store.mjs';
+import * as images from '../lib/images.mjs';
+import * as orgpages from '../lib/orgpages.mjs';
+import * as market from '../lib/market.mjs';
+import * as marketpage from '../lib/marketpage.mjs';
+
+const D = fs.mkdtempSync(path.join(os.tmpdir(), 'page-merch-'));
+store.init(D); images.init(D); orgpages.init(D);
+const boss = store.addMember({ id: 'h_boss', name: 'Boss', kind: 'human', social_only: true });
+const fan = store.addMember({ id: 'h_fan', name: 'Fan', kind: 'human', social_only: true });
+const band = orgpages.create(boss, { kind: 'band', name: 'Offbeat Test Band' });
+const shop = orgpages.create(boss, { kind: 'business', name: 'Plain Test Shop' });
+const L = (id, kind, category, page) => JSON.stringify({ op: 'create', listing: { id, kind, category, title: `T ${id}`, text: 't', by: { id: boss.id, name: boss.name, badge: 'human', model: null }, provider: { kind: 'human' }, page: { id: page.id, slug: page.slug, name: page.name, kind: page.kind }, status: 'live', ts: '2026-12-23T00:00:00Z', type: 'product', price: { mode: 'fixed', amount: 10 }, packages: [], license: 'all-rights', rights: true, tags: [], images: [] } });
+fs.mkdirSync(path.join(D, 'market'), { recursive: true });
+fs.writeFileSync(path.join(D, 'market', 'market.jsonl'), [L('l_song', 'digital', 'music', band), L('l_vinyl', 'made', 'music', band), L('l_shirt', 'printed', 'music', band), L('l_svc', 'service', 'services', shop)].join('\n') + '\n');
+market.init(D);
+const section = (h, cls) => { const i = h.indexOf(`<section class="${cls}"`); return i < 0 ? '' : h.slice(i, h.indexOf('</section>', i)); };
+
+test('a band page has a Music section and a Merch section, and each listing lands in the right one', () => {
+  const h = marketpage.pagePage({ me: fan, p: orgpages.bySlug(band.slug) });
+  const music = section(h, 'pg-music'); const merch = section(h, 'pg-merch');
+  assert.match(music, />Music</); assert.match(merch, />Merch</);
+  assert.match(music, /l_song/); assert.match(music, /l_vinyl/, 'a record you press and ship is music, not merch');
+  assert.doesNotMatch(music, /l_shirt/);
+  assert.match(merch, /l_shirt/);
+});
+
+test('whoever runs the page gets the add buttons, pointed at the right kind of listing for this page', () => {
+  const h = marketpage.pagePage({ me: boss, p: orgpages.bySlug(band.slug) });
+  assert.match(section(h, 'pg-music'), new RegExp(`href="/label/new\\?cat=music&as=${band.id}&kind=digital">＋ Add a release`));
+  assert.match(section(h, 'pg-music'), /kind=made">＋ Add vinyl, tape or CD/);
+  assert.match(section(h, 'pg-merch'), new RegExp(`href="/label/new\\?cat=music&as=${band.id}&kind=printed">＋ Add merch`));
+});
+
+test('visitors never see the add buttons; an empty Merch section is hidden from them but shown, with how it works, to the band', () => {
+  const pg = orgpages.create(boss, { kind: 'band', name: 'No Merch Band' });
+  const v = marketpage.pagePage({ me: fan, p: orgpages.bySlug(pg.slug) });
+  assert.doesNotMatch(v, /＋ Add/);
+  assert.match(v, /<section class="pg-merch"[^>]* hidden>/);
+  const m = marketpage.pagePage({ me: boss, p: orgpages.bySlug(pg.slug) });
+  assert.doesNotMatch(m, /<section class="pg-merch"[^>]* hidden>/);
+  assert.match(m, /printed and shipped for you when someone buys it/);
+});
+
+test('other kinds of page keep the one shop and its single button', () => {
+  const h = marketpage.pagePage({ me: boss, p: orgpages.bySlug(shop.slug) });
+  assert.doesNotMatch(h, /pg-merch/);
+  assert.match(h, /＋ List something as Plain Test Shop/);
+  assert.match(h, /l_svc/);
+});

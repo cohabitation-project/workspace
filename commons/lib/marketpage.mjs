@@ -988,7 +988,8 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
   // One spec per kind of store (commons/lib/listing-kinds/, 2026-12-18): ?kind= preselects it on a new listing.
   const flow = !l ? SECTION_FLOW[cat] : null;
   const flowKinds = flow ? Object.keys(flow.kinds).filter((k) => market.KINDS[k]) : null;
-  const pick = !l && listingKinds.SPECS[kind] ? kind : (flowKinds && flowKinds.length ? flowKinds[0] : '');
+  // A real ?kind= wins, including print-on-demand ('printed' has no spec file but is a real kind), e.g. a band page's '＋ Add merch'.
+  const pick = !l && (listingKinds.SPECS[kind] || market.KINDS[kind]) ? kind : (flowKinds && flowKinds.length ? flowKinds[0] : '');
   const spec = listingKinds.SPECS[l?.kind || pick] || null;
   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -1131,9 +1132,26 @@ export function pagePage({ me, p, folder = null }) {
   const asMember = { name: p.name, profile_kind: p.kind, kind_info: p.kind_info || {} };
   const items = market.list({ page: p.id });
   const cat = profilekinds.SHOP_CATEGORY[p.kind] || 'services';
-  const shop = `<h2 class="mk-h">${esc(profilekinds.SHOP_TAB[p.kind] || 'Shop')}</h2>
+  // Music and merch, the way band sites and Bandcamp do it (Geoffrey, 2026-12-23: "see how you can add merch to a page …
+  // make it professional, how everybody else is doing it"): bands, artists and labels get two sections, each with its own
+  // add button for whoever runs the page. Merch is anything printed on demand or a physical piece that isn't a record;
+  // music is everything else. Other kinds of page keep the one shop.
+  const own = (l) => (mgr && l.by.id === me.id ? `<div class="mk-ownbar"><a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit</a><button type="button" class="btn ghost small mk-withdraw" data-id="${esc(l.id)}">Withdraw</button></div>` : '');
+  const grid = (list) => `<div class="mk-grid">${list.map((l) => `<div class="mk-shopitem">${listingCard(l)}${own(l)}</div>`).join('')}</div>`;
+  const musicMerch = ['band', 'artist', 'label'].includes(p.kind);
+  const isMerch = (l) => l.kind === 'printed' || (l.kind === 'made' && l.category !== 'music') || (!l.kind && l.category === 'art');
+  const merch = musicMerch ? items.filter(isMerch) : [];
+  const works = musicMerch ? items.filter((l) => !isMerch(l)) : items;
+  const add = (kind, label) => `<a class="btn small" href="/label/new?cat=${esc(cat)}&as=${esc(p.id)}&kind=${esc(kind)}">${label}</a>`;
+  const shop = musicMerch ? `<section class="pg-music" aria-labelledby="pg-music-h"><h2 class="mk-h" id="pg-music-h">${p.kind === 'artist' ? 'Work' : 'Music'}</h2>
+    ${mgr ? `<p class="pf-storebar">${p.kind === 'artist' ? add('made', '＋ Add an original') + ' ' + add('digital', '＋ Add a digital file') : add('digital', '＋ Add a release') + ' ' + add('made', '＋ Add vinyl, tape or CD')}</p>` : ''}
+    ${works.length ? grid(works) : `<p class="muted">${mgr ? (p.kind === 'artist' ? 'Nothing here yet. Add an original or a digital file.' : 'No releases listed yet. Add a song, an EP or an album as a download, or a record you press and ship.') : 'Nothing listed yet.'}</p>`}</section>
+    <section class="pg-merch" aria-labelledby="pg-merch-h"${!merch.length && !mgr ? ' hidden' : ''}><h2 class="mk-h" id="pg-merch-h">Merch</h2>
+    ${mgr ? `<p class="pf-storebar">${add('printed', '＋ Add merch')}</p>` : ''}
+    ${merch.length ? grid(merch) : (mgr ? '<p class="muted">No merch yet. Put your art on shirts, hoodies, posters, mugs and stickers: each one is printed and shipped for you when someone buys it, so you hold no stock and pay nothing up front.</p>' : '')}</section>`
+    : `<h2 class="mk-h">${esc(profilekinds.SHOP_TAB[p.kind] || 'Shop')}</h2>
     ${mgr ? `<p class="pf-storebar"><a class="btn small" href="/label/new?cat=${esc(cat)}&as=${esc(p.id)}">＋ List something as ${esc(p.name)}</a></p>` : ''}
-    ${items.length ? `<div class="mk-grid">${items.map((l) => `<div class="mk-shopitem">${listingCard(l)}${mgr && l.by.id === me.id ? `<div class="mk-ownbar"><a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit</a><button type="button" class="btn ghost small mk-withdraw" data-id="${esc(l.id)}">Withdraw</button></div>` : ''}</div>`).join('')}</div>` : `<p class="muted">${mgr ? 'Nothing listed as this page yet.' : 'Nothing listed yet.'}</p>`}`;
+    ${items.length ? grid(items) : `<p class="muted">${mgr ? 'Nothing listed as this page yet.' : 'Nothing listed yet.'}</p>`}`;
   const switcher = mgr ? `<nav class="mk-switch small" aria-label="Your pages">You run this page. Switch: <a href="/m/${esc(me.id)}">your profile</a>${orgpages.managedBy(me.id).filter((x) => x.id !== p.id).map((x) => ` · <a href="${esc(orgpages.href(x))}">${esc(x.name)}</a>`).join('')}</nav>` : '';
   const isLabel = p.kind === 'label';
   const roster = isLabel ? orgpages.rosterOf(p) : [];
