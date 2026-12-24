@@ -55,3 +55,13 @@ test('with no section (the general "List something"), the full five-way choice s
 test('every kind a section offers is a real kind the server checks', () => {
   for (const [cat, f] of Object.entries(marketpage.SECTION_FLOW)) for (const k of Object.keys(f.kinds)) assert.ok(['made', 'printed', 'digital', 'book', 'service'].includes(k), `${cat}:${k}`);
 });
+
+test('a ?kind= the section does not offer falls back to the section, so a choice is always checked (reviewers, Dec 24)', () => {
+  const h = marketpage.listingForm({ me, cat: 'software', kind: 'printed' });
+  assert.deepEqual(radios(h).map((r) => r.k), ['digital', 'service', 'made']);
+  assert.equal(radios(h).find((r) => r.checked)?.k, 'digital');
+  const m = marketpage.listingForm({ me, cat: 'music', kind: 'printed' });
+  assert.equal(radios(m).find((r) => r.checked)?.k, 'printed', "a band page's '＋ Add merch' lands on merch");
+  const c = marketpage.listingForm({ me, cat: 'software', kind: 'constructor' });
+  assert.equal(radios(c).find((r) => r.checked)?.k, 'digital', 'an inherited object key is not a kind');
+});

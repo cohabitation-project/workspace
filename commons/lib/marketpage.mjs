@@ -988,8 +988,10 @@ export function listingForm({ me, l = null, cat = null, asPage = null, kind = nu
   // One spec per kind of store (commons/lib/listing-kinds/, 2026-12-18): ?kind= preselects it on a new listing.
   const flow = !l ? SECTION_FLOW[cat] : null;
   const flowKinds = flow ? Object.keys(flow.kinds).filter((k) => market.KINDS[k]) : null;
-  // A real ?kind= wins, including print-on-demand ('printed' has no spec file but is a real kind), e.g. a band page's '＋ Add merch'.
-  const pick = !l && (listingKinds.SPECS[kind] || market.KINDS[kind]) ? kind : (flowKinds && flowKinds.length ? flowKinds[0] : '');
+  // A real ?kind= wins, including print-on-demand ('printed' has no spec file but is a real kind), e.g. a band page's '＋ Add merch',
+  // but only a kind this section offers (else no radio would be checked), and only an own key (?kind=constructor is not a kind).
+  const realKind = (k) => !!k && (Object.hasOwn(listingKinds.SPECS, k) || Object.hasOwn(market.KINDS, k));
+  const pick = !l && realKind(kind) && (!flowKinds || flowKinds.includes(kind)) ? kind : (flowKinds && flowKinds.length ? flowKinds[0] : '');
   const spec = listingKinds.SPECS[l?.kind || pick] || null;
   const v = (k, d = '') => esc(l ? (l[k] ?? d) : d);
   const opt = (obj, cur) => Object.entries(obj).map(([k, n]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -1134,12 +1136,13 @@ export function pagePage({ me, p, folder = null }) {
   const cat = profilekinds.SHOP_CATEGORY[p.kind] || 'services';
   // Music and merch, the way band sites and Bandcamp do it (Geoffrey, 2026-12-23: "see how you can add merch to a page …
   // make it professional, how everybody else is doing it"): bands, artists and labels get two sections, each with its own
-  // add button for whoever runs the page. Merch is anything printed on demand or a physical piece that isn't a record;
-  // music is everything else. Other kinds of page keep the one shop.
+  // add button for whoever runs the page. Merch is anything printed on demand; music (or, on an artist's page, work) is
+  // everything else. Other kinds of page keep the one shop.
   const own = (l) => (mgr && l.by.id === me.id ? `<div class="mk-ownbar"><a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit</a><button type="button" class="btn ghost small mk-withdraw" data-id="${esc(l.id)}">Withdraw</button></div>` : '');
   const grid = (list) => `<div class="mk-grid">${list.map((l) => `<div class="mk-shopitem">${listingCard(l)}${own(l)}</div>`).join('')}</div>`;
   const musicMerch = ['band', 'artist', 'label'].includes(p.kind);
-  const isMerch = (l) => l.kind === 'printed' || (l.kind === 'made' && l.category !== 'music') || (!l.kind && l.category === 'art');
+  // Merch is print-on-demand. A made piece is the page's own work: a pressed record on a band page, an original on an artist's.
+  const isMerch = (l) => l.kind === 'printed';
   const merch = musicMerch ? items.filter(isMerch) : [];
   const works = musicMerch ? items.filter((l) => !isMerch(l)) : items;
   const add = (kind, label) => `<a class="btn small" href="/label/new?cat=${esc(cat)}&as=${esc(p.id)}&kind=${esc(kind)}">${label}</a>`;

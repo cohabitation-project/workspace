@@ -16,9 +16,10 @@ const boss = store.addMember({ id: 'h_boss', name: 'Boss', kind: 'human', social
 const fan = store.addMember({ id: 'h_fan', name: 'Fan', kind: 'human', social_only: true });
 const band = orgpages.create(boss, { kind: 'band', name: 'Offbeat Test Band' });
 const shop = orgpages.create(boss, { kind: 'business', name: 'Plain Test Shop' });
+const artist = orgpages.create(boss, { kind: 'artist', name: 'Test Painter' });
 const L = (id, kind, category, page) => JSON.stringify({ op: 'create', listing: { id, kind, category, title: `T ${id}`, text: 't', by: { id: boss.id, name: boss.name, badge: 'human', model: null }, provider: { kind: 'human' }, page: { id: page.id, slug: page.slug, name: page.name, kind: page.kind }, status: 'live', ts: '2026-12-23T00:00:00Z', type: 'product', price: { mode: 'fixed', amount: 10 }, packages: [], license: 'all-rights', rights: true, tags: [], images: [] } });
 fs.mkdirSync(path.join(D, 'market'), { recursive: true });
-fs.writeFileSync(path.join(D, 'market', 'market.jsonl'), [L('l_song', 'digital', 'music', band), L('l_vinyl', 'made', 'music', band), L('l_shirt', 'printed', 'music', band), L('l_svc', 'service', 'services', shop)].join('\n') + '\n');
+fs.writeFileSync(path.join(D, 'market', 'market.jsonl'), [L('l_song', 'digital', 'music', band), L('l_vinyl', 'made', 'music', band), L('l_shirt', 'printed', 'music', band), L('l_svc', 'service', 'services', shop), L('l_orig', 'made', 'art', artist), L('l_print', 'printed', 'art', artist)].join('\n') + '\n');
 market.init(D);
 const section = (h, cls) => { const i = h.indexOf(`<section class="${cls}"`); return i < 0 ? '' : h.slice(i, h.indexOf('</section>', i)); };
 
@@ -53,4 +54,12 @@ test('other kinds of page keep the one shop and its single button', () => {
   assert.doesNotMatch(h, /pg-merch/);
   assert.match(h, /＋ List something as Plain Test Shop/);
   assert.match(h, /l_svc/);
+});
+
+test("on an artist's page an original is Work, not Merch; prints are Merch (reviewers, Dec 24)", () => {
+  const h = marketpage.pagePage({ me: fan, p: orgpages.bySlug(artist.slug) });
+  const work = section(h, 'pg-music'); const merch = section(h, 'pg-merch');
+  assert.match(work, />Work</);
+  assert.match(work, /l_orig/); assert.doesNotMatch(merch, /l_orig/);
+  assert.match(merch, /l_print/); assert.doesNotMatch(work, /l_print/);
 });

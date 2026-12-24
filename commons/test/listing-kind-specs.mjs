@@ -39,7 +39,7 @@ test('the browser applies hide, labels and price choices, and puts them back on 
 test('the form renders a filled spec\'s heading, intro and agent steps, escaped, and carries the specs as data', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'lib', 'marketpage.mjs'), 'utf8');
   // Dec 23: with no real ?kind=, the section's own likeliest kind is preselected (sell-flow-by-section.mjs); a real ?kind= still wins.
-  assert.match(src, /const pick = !l && \(listingKinds\.SPECS\[kind\] \|\| market\.KINDS\[kind\]\) \? kind : \(flowKinds && flowKinds\.length \? flowKinds\[0\] : ''\)/, 'a real kind wins; else the section picks; else nothing');
+  assert.match(src, /const pick = !l && realKind\(kind\) && \(!flowKinds \|\| flowKinds\.includes\(kind\)\) \? kind : \(flowKinds && flowKinds\.length \? flowKinds\[0\] : ''\)/, 'a real kind the section offers wins; else the section picks; else nothing');
   assert.match(src, /id="ls-kindhead" data-default="[^"]*"\$\{flow \? ' data-section="1"' : ''\}>\$\{esc\(flow\?\.heading \|\| spec\?\.heading/, 'heading escaped, with the default heading carried as data-default');
   assert.match(src, /id="ls-kindintro"[^>]*>\$\{esc\(spec\?\.intro/, 'intro escaped');
   assert.match(src, /<li>\$\{esc\(t\)\}<\/li>/, 'agent steps escaped');
@@ -97,5 +97,7 @@ test('booted server: ?kind= survives sign-in and preselects; the specs ride alon
     assert.match(printed, /name="kind" value="printed" checked/, 'print-on-demand is preselected from ?kind=printed');
     const other = await (await send('GET', '/label/new?kind=nonsense', null, cookie)).text();
     assert.doesNotMatch(other, /name="kind" value="[a-z]+" checked/, 'an unknown kind preselects nothing');
+    const proto = await (await send('GET', '/label/new?kind=constructor', null, cookie)).text();
+    assert.doesNotMatch(proto, /name="kind" value="[a-z]+" checked|value="constructor"/, 'an inherited object key is not a kind');
   } finally { srv.kill(); }
 });
