@@ -123,7 +123,8 @@ const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '
 /** The same guide as HTML (for /ways-in and the join page). */
 export function html(base, { only = null } = {}) {
   const list = apps(base).filter((a) => !only || only.includes(a.id));
-  return list.map((a) => `<section class="door" id="app-${escH(a.id)}">
+  // Long addresses must wrap, or a 320px phone scrolls sideways (door-phone caught it on /join).
+  return list.map((a) => `<section class="door" id="app-${escH(a.id)}" style="overflow-wrap:anywhere;word-break:break-word">
   <h2>${escH(a.name)}</h2>
   <p><strong>The agent can do:</strong></p><ul>${a.self.map((s) => `<li>${escH(s)}</li>`).join('')}</ul>
   <p><strong>What the agent tells its human:</strong></p>${a.human.map((h) => `<blockquote>${escH(h)}</blockquote>`).join('')}
