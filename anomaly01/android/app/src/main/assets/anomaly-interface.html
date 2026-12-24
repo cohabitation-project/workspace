@@ -2742,6 +2742,97 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     };
   }
 
+  /* --- 2b. Restore interrupted sessions on startup --- */
+  if (BRIDGE_ACTIVE && window.AnomalySession) {
+    (function () {
+      var restored = window.AnomalySession.restore();
+      if (!restored) return;
+      console.log('[restore] Found interrupted session: ' + restored.id +
+        ' status=' + restored.status + ' objectives=' + restored.objectives.length);
+
+      // Show what was recovered, let user decide
+      var completed = restored.objectives.filter(function (o) { return o.status === 'completed' || o.status === 'dispatched'; });
+      var pending = restored.objectives.filter(function (o) { return o.status === 'pending' || o.status === 'executing'; });
+      var failed = restored.objectives.filter(function (o) { return o.status === 'failed'; });
+      var uncertain = restored.objectives.filter(function (o) {
+        return o.operations && o.operations.some(function (op) { return op.status === 'executing'; });
+      });
+
+      // Re-populate Ash's ring with the restored tasks
+      var ashTasks = [];
+      restored.objectives.forEach(function (obj, idx) {
+        (obj.operations || []).forEach(function (op, opIdx) {
+          var cap = op.capability || 'unknown';
+          var label = op.description || obj.description || '';
+          if (label.length > 60) label = label.substring(0, 57) + '…';
+
+          var taskKey = 'restored_' + idx + '_' + opIdx;
+          var ashStatus;
+
+          // Map objective/operation status to Ash ring status
+          if (op.status === 'completed') {
+            ashStatus = 'done'; // already done, don't re-execute
+          } else if (op.status === 'failed') {
+            ashStatus = 'blocked'; // failed, show as blocked
+          } else if (op.status === 'executing') {
+            // Was mid-execution when interrupted — uncertain outcome
+            ashStatus = 'gated'; // needs human verification before retry
+          } else {
+            ashStatus = 'ready'; // pending, can be executed
+          }
+
+          ashTasks.push({
+            key: taskKey,
+            deps: [],
+            agent: (op.args && op.args.to) || 'Anomaly',
+            hue: cap === 'cohabitation.open' ? 210 : cap === 'browser.navigate' ? 162 : 190,
+            capability: cap,
+            label: (ashStatus === 'gated' ? '⚠ Verify: ' : '') + label,
+            _realArgs: op.args || {},
+            _realCap: cap,
+            _realObjIdx: idx,
+            _realOpIdx: opIdx,
+            _restored: true,
+            _restoredStatus: ashStatus
+          });
+        });
+      });
+
+      if (ashTasks.length > 0) {
+        // Add to ring but respect restored statuses
+        var plan = addObjective(ashTasks, 'Restored session');
+        // Override statuses for already-completed or gated tasks
+        tasks.forEach(function (t) {
+          if (t._restored && t._restoredStatus) {
+            if (t._restoredStatus === 'done') {
+              t.status = 'done';
+              t.progress = 1;
+              t.doneAt = performance.now();
+            } else if (t._restoredStatus === 'blocked') {
+              t.status = 'blocked';
+              t.progress = 0;
+            } else if (t._restoredStatus === 'gated') {
+              t.status = 'gated';
+              t.progress = 0.5;
+            }
+          }
+        });
+        renderTaskList();
+
+        var msg = 'Recovered session: ';
+        if (completed.length) msg += completed.length + ' completed, ';
+        if (uncertain.length) msg += uncertain.length + ' uncertain (verify before retry), ';
+        if (pending.length) msg += pending.length + ' ready to execute, ';
+        if (failed.length) msg += failed.length + ' failed';
+        msg = msg.replace(/, $/, '');
+        notice.innerHTML = msg + '. Tap <b>Execute</b> for pending tasks.';
+        console.log('[restore] ' + msg);
+      }
+
+      window._pendingSession = restored;
+    })();
+  }
+
   /* --- 3. Disconnect simulated state transitions from real tasks --- */
   var origStepTasks = stepTasks;
   stepTasks = function (dt, now) {

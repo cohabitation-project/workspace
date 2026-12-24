@@ -4080,8 +4080,10 @@
         session.status = 'partial';
       }
 
-      // Clear checkpoint for terminal states; keep for resumable ones
-      if (session.status === 'complete' || session.status === 'dispatched') {
+      // Clear checkpoint only when ALL objectives truly completed.
+      // 'dispatched' means some submissions are unverified — keep checkpoint
+      // so the user can review uncertain outcomes on next startup.
+      if (session.status === 'complete') {
         this._clearCheckpoint();
       } else {
         this._checkpoint();
