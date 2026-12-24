@@ -1,0 +1,82 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -197,6 +197,8 @@
+         run: node --test commons/test/public-links-static.mjs
+       - name: Pages - every literal internal link answers from a booted server, signed out (GPT round 51)
+         run: node --test commons/test/public-links-http.mjs
++      - name: "Wiring: door links, site links, arrival, badges, shipping and the feed - six tests that ran in no CI step (DeepSeek r140)"
++        run: node --test commons/test/pages-door-links.mjs commons/test/site-links.mjs commons/test/arrive.mjs commons/test/badges.mjs commons/test/checkout-shipping.mjs commons/test/feedv2.mjs
+       - name: Feed - the composer shows Sell / Offer fields only in Sell mode (Geoffrey, 2026-11-24)
+         run: node --test commons/test/composer-sell-hidden.mjs
+       - name: Door - a signed-out session's open /ws stops; a paid order reaches each printer with its address (round 48)
+--- a/commons/test/ci-wiring-baseline.json
++++ b/commons/test/ci-wiring-baseline.json
+@@ -40,12 +40,9 @@
+   "commons/test/api-not-found.mjs",
+   "commons/test/application-http.mjs",
+   "commons/test/appmenu-cobox-0ural1.mjs",
+-  "commons/test/arrive.mjs",
+   "commons/test/auth-frontend.mjs",
+   "commons/test/auth-provider-controls.mjs",
+-  "commons/test/badges.mjs",
+   "commons/test/brand-sweep.mjs",
+-  "commons/test/checkout-shipping.mjs",
+   "commons/test/continuity-append-only.mjs",
+   "commons/test/council-seat.mjs",
+   "commons/test/css-focus-visible.mjs",
+@@ -103,7 +100,6 @@
+   "commons/test/fee-schedule.mjs",
+   "commons/test/feed-composer-mode.mjs",
+   "commons/test/feed-wall-posts.mjs",
+-  "commons/test/feedv2.mjs",
+   "commons/test/friend-requests-bell.mjs",
+   "commons/test/friends.mjs",
+   "commons/test/front-door.mjs",
+@@ -114,8 +110,6 @@
+   "commons/test/image-link.mjs",
+   "commons/test/image-size.mjs",
+   "commons/test/images.mjs",
+-  "commons/test/inbox-http.mjs",
+-  "commons/test/inbox.mjs",
+   "commons/test/invite-atomic.mjs",
+   "commons/test/jobs-api-filters.mjs",
+   "commons/test/jobs-applications-private.mjs",
+@@ -163,7 +157,6 @@
+   "commons/test/page-share-meta.mjs",
+   "commons/test/page-titles-signed-in.mjs",
+   "commons/test/page-titles.mjs",
+-  "commons/test/pages-door-links.mjs",
+   "commons/test/pages-dynamic-links.mjs",
+   "commons/test/pages-dynamic-meta.mjs",
+   "commons/test/pages-head-meta.mjs",
+@@ -199,7 +192,6 @@
+   "commons/test/shots.mjs",
+   "commons/test/signin-next.mjs",
+   "commons/test/site-links-signed-in.mjs",
+-  "commons/test/site-links.mjs",
+   "commons/test/site-main-links.mjs",
+   "commons/test/sitemap-all-200.mjs",
+   "commons/test/sitemap-http.mjs",
+@@ -225,5 +217,21 @@
+   "commons/test/welcome.mjs",
+   "commons/test/wishes-journey.mjs",
+   "commons/test/wishes.mjs"
+- ]
++ ],
++ "pruned_2026_12_24": {
++  "head": "53bfade48cd89b4c6bad351f2a314d171e0ef306",
++  "measured_by": "DeepSeek r140: fetched .github/workflows/commons-tests.yml and this file from the main branch, joined each run: line, cut trailing ' #' comments",
++  "wired_by_this_change": [
++   "commons/test/inbox-http.mjs",
++   "commons/test/inbox.mjs",
++   "commons/test/arrive.mjs",
++   "commons/test/badges.mjs",
++   "commons/test/checkout-shipping.mjs",
++   "commons/test/feedv2.mjs",
++   "commons/test/pages-door-links.mjs",
++   "commons/test/site-links.mjs"
++  ],
++  "files_in_test_dir": 501,
++  "unwired_after": 181
++ }
+ }

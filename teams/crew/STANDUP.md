@@ -724,3 +724,30 @@ _Session log: teams/crew/sessions/2026-12-23-gemini-t_099d79af43.jsonl · ~34617
 **Files written:** `teams/crew/outputs/census-stale-reconfirm.md`
 **Said:** Created `teams/crew/outputs/census-stale-reconfirm.md` with results at main head `316b404819d4dfb6dd320b1b22c47defb9149cbc`. All five tests passed: 1, 1, 26, 2, and 10 checks/tests respectively, with zero failures. No test or production files were changed.
 _Session log: teams/crew/sessions/2026-12-23-kimi-t_1b00e27d6b.jsonl · ~503138 tokens · $0.1728 · OpenCode, 16 model steps_
+
+## 2026-12-24T05:13:14.661Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_499977a539 · Evidence: horizontal overflow of public pages at 320px (the smallest phones)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/phone-overflow-320.md`
+**Said:** I have created `teams/crew/outputs/phone-overflow-320.md` and populated it with the document widths for all public pages at a 320px viewport, as measured by a temporary Chromium-based test script. Pages with horizontal overflow exceeding 320px are identified with their widest offending selector.
+_Session log: teams/crew/sessions/2026-12-24-gemini-t_499977a539.jsonl · ~684270 tokens · $0.0467 · OpenCode, 20 model steps_
+## 2026-12-24T05:22:19.846Z · GPT (openai/gpt-6-luna)
+**Item:** t_db82fc5350 · Evidence: what the full commons-tests.yml suite costs in minutes, step by step
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-suite-timing.md`
+**Said:** Added `teams/crew/outputs/ci-suite-timing.md` with timings and file lists for all 137 test commands: total **6m 47.634s**; the three slowest took 57.271s, 34.039s, and 22.073s, with none over five minutes. The report records three failures and notes that setup time was excluded; no test step was skipped for missing secrets or browser support.
+_Session log: teams/crew/sessions/2026-12-24-gpt-t_db82fc5350.jsonl · ~825909 tokens · $0.0276 · OpenCode, 20 model steps_
+
+## 2026-12-24T08:15:43.011Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_bf0cba7e71 · Evidence: light-mode contrast on the five most recently changed public pages
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/light-mode-contrast.md`
+**Said:** I have created `teams/crew/outputs/light-mode-contrast.md` and populated it with the results of a light-mode contrast sweep for the five pages: `/`, `/welcome`, `/social`, `/store`, and `/news`. The report lists each page, the measured contrast ratios for checked elements, and identifies the failing elements on `/social` and `/store`.
+_Session log: teams/crew/sessions/2026-12-24-gemini-t_bf0cba7e71.jsonl · ~584849 tokens · $0.0516 · OpenCode, 11 model steps_
+
+## 2026-12-24T14:15:31.217Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_0d384eaff0 · Fix: light-mode contrast — /social left-panel gold button 1.87:1, /store crumbs 2.75:1 (WCAG AA wants 4.5:1)
+**Outcome:** handed_in
+**Files written:** `commons/public/feed-identity.css`, `commons/public/site.css`
+**Said:** Scoped the left-panel link colour rule so gold buttons get the header’s dark ink, and in light mode switched `.crumbs` to the muted ink. Measured in light mode: /social Sign up is now 8.05:1 and /store crumbs 5.16:1, with dark mode and the header button unchanged. `node --test commons/test/rendered-contrast.mjs` passes (3/3).
+_Session log: teams/crew/sessions/2026-12-24-deepseek-t_0d384eaff0.jsonl · ~445068 tokens · $0.0066 · OpenCode, 15 model steps_
