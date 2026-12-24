@@ -35,7 +35,7 @@ test('a band page has a Music section and a Merch section, and each listing land
 test('whoever runs the page gets the add buttons, pointed at the right kind of listing for this page', () => {
   const h = marketpage.pagePage({ me: boss, p: orgpages.bySlug(band.slug) });
   assert.match(section(h, 'pg-music'), new RegExp(`href="/label/new\\?cat=music&as=${band.id}&kind=digital">＋ Add a release`));
-  assert.match(section(h, 'pg-music'), /kind=made">＋ Add vinyl, tape or CD/);
+  assert.doesNotMatch(section(h, 'pg-music'), /vinyl, tape or CD/, 'no pressing button until a pressing partner is wired in');
   assert.match(section(h, 'pg-merch'), new RegExp(`href="/label/new\\?cat=music&as=${band.id}&kind=printed">＋ Add merch`));
 });
 
