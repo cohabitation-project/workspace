@@ -4024,7 +4024,38 @@
       // Step 2: Group sentences into objective blocks.
       // Follow-up sentences with pronoun references or "and say/tell"
       // belong to the preceding messaging objective, not a new one.
-      var sentences = resolvedText.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      // Split on punctuation first, then on " and " when the second part
+      // starts with a command verb (voice transcripts lack punctuation).
+      // Don't split "open X and tell me" — that's one compound instruction.
+      // Command verbs that start a NEW instruction (not a continuation).
+      // Exclude "tell me" / "tell him" which are follow-ups to the prior instruction.
+      var COMMAND_VERBS = /^(?:open|go\s+to|show|what|who|how|why|when|where|is\s|are\s|can\s|does\s|send|call|search|check|find|describe|explain|launch|play|navigate)/i;
+      // First split on "then" / "and then" / "after that" (sequential markers)
+      // to handle voice transcripts without punctuation
+      var withSequence = resolvedText.replace(
+        /\s+(?:and\s+then|then|after\s+that)\s+/gi,
+        '. then '
+      );
+      var raw = withSequence.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var sentences = [];
+      raw.forEach(function (s) {
+        // Try splitting on " and " where the second part is a new command
+        var andParts = s.split(/\s+and\s+/i);
+        if (andParts.length > 1) {
+          var kept = andParts[0];
+          for (var ai = 1; ai < andParts.length; ai++) {
+            if (COMMAND_VERBS.test(andParts[ai].trim())) {
+              sentences.push(kept.trim());
+              kept = andParts[ai];
+            } else {
+              kept += ' and ' + andParts[ai];
+            }
+          }
+          sentences.push(kept.trim());
+        } else {
+          sentences.push(s);
+        }
+      });
       var blocks = []; // each block is { sentences: [...], dependsOn: N|null }
 
       sentences.forEach(function (sentence) {
