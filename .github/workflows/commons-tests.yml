@@ -281,6 +281,8 @@ jobs:
         run: node scripts/test/kinward-grounding.mjs
       - name: "Workbench calibration (crew harness v2, Phase 0): a good patch stays green, a bad one turns red, no secret is visible inside"
         run: node scripts/test/workbench-calibration.mjs
+      - name: "Workbench fixture copy (Dec 24): big fixtures (label/art, commons/test/fixtures) reach the bench copy, and anything the size cap drops is named"
+        run: node --test scripts/test/workbench-fixture-copy.mjs
       - name: "Workbench cleanup (Dec 15): a test that leaves files only the test user can delete still gets its PASS back"
         run: node --test scripts/test/workbench-cleanup.mjs
       - name: "Desk sessions (crew harness v2, Phase 1c): one item per session, the card is the boundary, no session ends unrecorded (scripted model, no spend)"
