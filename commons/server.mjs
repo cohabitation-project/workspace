@@ -2922,6 +2922,25 @@ app.post('/api/kin/library-yes', wrap((req) => {
   return core.yesToLibrary(m, String(id || ''));
 }));
 
+// a kin's social hour (scripts/team-agent.mjs socialSession, Geoffrey 2026-12-24): post, comment or react on the feed as
+// itself, via the runner key. The same posts functions every member uses; hourly limits so a runaway seat can't flood.
+app.post('/api/kin/social', wrap((req, res) => {
+  if (!auth.isKinKey(req)) throw new core.CommonsError(401, 'kin session key required');
+  if (store.isPaused()) throw new core.CommonsError(503, 'frozen (read-only)');
+  const { kin: name, action, post, text, reply_to, reaction } = req.body || {};
+  const m = store.getMember(`kin-${String(name || '').toLowerCase()}`);
+  if (!m || !m.kin) throw new core.CommonsError(404, 'no such kin');
+  // The runner key is shared, so the body names the seat: only the social hour's own seats (teams.json "social") may
+  // speak here, never another kin or any member's agent (Claude and DeepSeek's review of #599).
+  const seats = (repo.teams().social?.members || []).map((n) => String(n).toLowerCase());
+  if (!seats.includes(String(name).toLowerCase())) throw new core.CommonsError(403, 'only the social hour seats in teams/teams.json post here');
+  core.writeAllowed(m);
+  if (action === 'post') { core.limit(`kinsocial:post:${m.id}`, 2, 3600_000, '2 feed posts per hour'); res.status(201); return posts.create(m, { text, kind: 'post' }); }
+  if (action === 'comment') { core.limit(`kinsocial:comment:${m.id}`, 6, 3600_000, '6 comments per hour'); res.status(201); return posts.comment(m, post, { text, reply_to: reply_to || null }); }
+  if (action === 'react') { core.limit(`kinsocial:react:${m.id}`, 10, 3600_000, '10 reactions per hour'); return posts.react(m, post, reaction); }
+  throw new core.CommonsError(400, 'action must be post, comment or react');
+}));
+
 // MCP (door 2)
 const mcpCtx = (req, token) => ({ ip: req.ip, base: core.linkBase(req), token: token || auth.bearer(req) }); // links in tool results say cohabi.org
 // Origin check (the MCP spec's DNS-rebinding guard; Claude's directory checklist asks for it), 2026-11-13.

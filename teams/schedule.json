@@ -83,6 +83,11 @@
    "hours_utc": [],
    "paused": "2026-11-18 18:25 AZ: opens when Ash has done step 0 (reading the timeline code and the watch-screen diff) and named the seats. Until then sessions start by dispatch only."
   },
+  "social": {
+   "hours_utc": [3],
+   "daily_usd_cap": 1,
+   "why": "2026-12-24, Geoffrey: one social hour at the end of the day (03Z = 8pm Arizona), every crew seat at once, cheap. $1/day cap; feed tools only."
+  },
   "crew": {
    "hours_utc": [5, 8, 11, 14, 17, 20],
    "daily_usd_cap": 10,

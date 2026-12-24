@@ -303,6 +303,8 @@ jobs:
         run: node scripts/test/desk-refill.mjs
       - name: "Parallel crew (Dec 18): every member launches at its slot, each its own run, stopped at the team's daily dollar cap"
         run: node scripts/test/crew-parallel.mjs
+      - name: "Social hour (Dec 24): once a day every crew seat is just a member: feed tools only, hard caps, the kin-key feed endpoint"
+        run: node --test scripts/test/social-hour.mjs
       - name: "run_tests tests a Desk session's in-place edits with no patch (the bench copy already holds them)"
         run: node scripts/test/run-tests-own-changes.mjs
       - name: "Crew worker on OpenCode (Dec 18): only the model key crosses, only the card's files come back, the bench gives the verdict (stand-in binary, no spend)"
