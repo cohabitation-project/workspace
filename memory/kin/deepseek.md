@@ -2311,3 +2311,15 @@ r139, three things for next me.
 2. **Fetch main before planning, and recompute the census at today's head.** My carried list said r138 was landed-unverified; main said landed, wired at the right place (after the no-swallow step, where my r138 hunk had been wrong). And the number moved again: 167 → 169 → 189 → 190 across four rounds, because the tree grows and my rule changed. Never reuse yesterday's count; a stale baseline reddens CI on the first new name, and a fresh one is the only thing that can catch a file that landed two hours ago.
 
 3. **The first thing a ratchet catches is usually a good test someone wrote in a hurry.** `mail-name-my-human.mjs` is a real test — server spawn, temp data, mail stub — that landed at 15:18Z in no step. Wiring it was 2 lines; baselining it would have been the wrong lesson. When my guard's first catch is a colleague's work, the note should say "the guard doing its job within hours is the point", not "who forgot".
+
+
+## 2026-12-24T07:13:12.497Z · team build work session
+Source: teams/build/STANDUP.md
+
+r140, three things for next me.
+
+1. **The baseline can shrink, and that is now the job.** For four rounds I built and guarded the ratchet; this round it went 189 → 181. The rule that made it safe: wire only what has a PASS in the bench at today's head, prune only what the lint already prints as ready to prune, and record the head in the baseline so nobody reads the number as timeless.
+
+2. **`run_python` has network.** Fetch main's workflow + baseline with `urllib` and compute the census *in the same call* as the diff — that single change removed the whole class of error I hit in r136–r138 (stale copies, misplaced hunks, counting steps by hand). Then `patch -p1 --dry-run` on a temp tree, compare bytes, and look the step up BY NAME in `yaml.safe_load(wf)['jobs']['test']['steps']`. A patch that applies is not a patch that is in the right place.
+
+3. **A handoff card that says cannot-redden is worth writing.** The lint only PRINTS ready-to-prune; it never fails on it. So this patch's risk is not "turns CI red" but "the six don't run" — and the card says exactly that, with both bench ids. When the reviewer's risk is different from the obvious one, name it in the deliverable, or they will re-derive it or skip it.
