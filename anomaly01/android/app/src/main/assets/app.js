@@ -3353,9 +3353,21 @@
   }
 
   // ── Command execution engine ──────────────────────────────
-  var _pendingCommands = [];   // queued commands waiting on dependencies
-  var _commandLog = [];        // execution history
+  // Pending commands persist across page reloads via localStorage
+  var _pendingCommands = (function () {
+    try {
+      var saved = localStorage.getItem('anomaly_pending_cmds');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) { return []; }
+  })();
+  var _commandLog = [];
   var _commandIdCounter = 0;
+
+  function _savePendingCommands() {
+    try {
+      localStorage.setItem('anomaly_pending_cmds', JSON.stringify(_pendingCommands));
+    } catch (e) {}
+  }
 
   // Execute a full command string (may contain sequences)
   window.AnomalyCommand = {
@@ -3419,6 +3431,7 @@
             status: 'waiting'
           };
           _pendingCommands.push(pendingEntry);
+          _savePendingCommands();
           results.push({
             step: i + 1,
             text: cmd.text,
@@ -3513,6 +3526,7 @@
         }
       }
       _pendingCommands = remaining;
+      _savePendingCommands();
       return { executed: executed.length, results: executed };
     },
 
@@ -3833,6 +3847,40 @@
 
   window.AnomalySession = {
     _session: null,
+    _STORAGE_KEY: 'anomaly_session_checkpoint',
+
+    // Checkpoint: save session state to localStorage for recovery
+    _checkpoint: function () {
+      if (!this._session) return;
+      try {
+        localStorage.setItem(this._STORAGE_KEY, JSON.stringify(this._session));
+      } catch (e) { /* storage full or unavailable — non-fatal */ }
+    },
+
+    // Restore: recover session from localStorage after restart
+    restore: function () {
+      try {
+        var saved = localStorage.getItem(this._STORAGE_KEY);
+        if (!saved) return null;
+        var session = JSON.parse(saved);
+        // Only restore sessions that were mid-execution (not completed/failed)
+        if (session && (session.status === 'executing' || session.status === 'approved')) {
+          this._session = session;
+          console.log('[session] Restored checkpoint: ' + session.id +
+            ' status=' + session.status +
+            ' objectives=' + session.objectives.length);
+          return session;
+        }
+        // Clear stale checkpoints
+        localStorage.removeItem(this._STORAGE_KEY);
+        return null;
+      } catch (e) { return null; }
+    },
+
+    // Clear checkpoint (session completed or cancelled)
+    _clearCheckpoint: function () {
+      try { localStorage.removeItem(this._STORAGE_KEY); } catch (e) {}
+    },
 
     // Create a new session from parsed objectives
     create: function (objectives) {
@@ -3879,32 +3927,56 @@
         return { error: 'No approved session to execute' };
       }
       session.status = 'executing';
+      this._checkpoint();
+
+      // Classify errors as retryable or permanent
+      function classifyError(error) {
+        if (!error) return 'unknown';
+        var e = (error + '').toLowerCase();
+        if (e.indexOf('timeout') >= 0 || e.indexOf('timed out') >= 0) return 'retryable';
+        if (e.indexOf('err_name_not_resolved') >= 0) return 'retryable';
+        if (e.indexOf('err_connection') >= 0) return 'retryable';
+        if (e.indexOf('network') >= 0) return 'retryable';
+        if (e.indexOf('unavailable') >= 0) return 'retryable';
+        if (e.indexOf('not found') >= 0) return 'permanent';
+        if (e.indexOf('not supported') >= 0) return 'permanent';
+        if (e.indexOf('duplicate') >= 0) return 'duplicate';
+        return 'unknown';
+      }
 
       for (var i = 0; i < session.objectives.length; i++) {
         var obj = session.objectives[i];
 
+        // Skip already-completed objectives (from checkpoint recovery)
+        if (obj.status === 'completed' || obj.status === 'dispatched') continue;
+
         // Check dependency
         if (obj.dependsOn) {
           var dep = session.objectives.find(function (o) { return o.id === obj.dependsOn; });
-          if (dep && dep.status !== 'completed') {
+          if (dep && dep.status !== 'completed' && dep.status !== 'dispatched') {
             obj.status = 'skipped';
-            obj.error = 'Dependency (objective ' + obj.dependsOn + ') not completed';
+            obj.error = 'Dependency (objective ' + obj.dependsOn + ') did not complete';
+            this._checkpoint();
             continue;
           }
         }
 
         obj.status = 'executing';
+        this._checkpoint();
 
         // Execute operations sequentially
         var allOpsSucceeded = true;
         for (var j = 0; j < obj.operations.length; j++) {
           var op = obj.operations[j];
 
+          // Skip already-completed operations (from checkpoint recovery)
+          if (op.status === 'completed') continue;
+
           // Check for human interaction requirement
           if (op.requiresHuman) {
             op.status = 'waiting_human';
             obj.status = 'waiting_human';
-            // Cannot proceed automatically — report and pause
+            this._checkpoint();
             allOpsSucceeded = false;
             break;
           }
@@ -3913,7 +3985,6 @@
 
           // Execute via the capability system
           if (op.capability) {
-            // Attach objective identity for execution tracking
             op.args._objectiveId = session.id + '_obj' + obj.id;
 
             // For inform/delegate operations, inject context from prior objectives
@@ -3937,6 +4008,15 @@
             op.result = capResult;
             op.status = capResult.success ? 'completed' : 'failed';
 
+            // Classify the error for recovery decisions
+            if (!capResult.success) {
+              op.error = capResult.error || 'Operation failed';
+              op.errorClass = classifyError(op.error);
+            }
+
+            // Checkpoint after each operation
+            this._checkpoint();
+
             // Store informational results for dependent objectives
             if (capResult.success && (obj.type === 'inform' || obj.type === 'delegate')) {
               obj.informResult = capResult.raw || capResult.note || JSON.stringify(capResult.parsed || {});
@@ -3944,14 +4024,14 @@
             }
 
             if (!capResult.success) {
-              op.error = capResult.error || 'Operation failed';
               allOpsSucceeded = false;
               break; // fail-closed within objective
             }
           } else {
-            // No capability mapped — mark as unsupported, not completed
             op.status = 'unsupported';
             op.error = 'No capability available for this operation';
+            op.errorClass = 'permanent';
+            this._checkpoint();
             allOpsSucceeded = false;
             break;
           }
@@ -3967,14 +4047,17 @@
           obj.error = 'Contains operations without available capabilities';
         } else if (anyFailed) {
           obj.status = 'failed';
-          obj.error = 'One or more operations failed';
+          // Surface the specific error from the failed operation
+          var failedOp = obj.operations.find(function (op) { return op.status === 'failed'; });
+          obj.error = failedOp ? failedOp.error : 'One or more operations failed';
+          obj.errorClass = failedOp ? failedOp.errorClass : 'unknown';
         } else if (allOpsSucceeded) {
-          // Check: did we actually verify completion, or just dispatch?
           var allVerified = obj.operations.every(function (op) {
             return op.result && op.result.verified !== 'dispatch';
           });
           obj.status = allVerified ? 'completed' : 'dispatched';
         }
+        this._checkpoint();
       }
 
       // Session status — only 'complete' if ALL objectives truly completed
@@ -3997,12 +4080,22 @@
         session.status = 'partial';
       }
 
+      // Clear checkpoint for terminal states; keep for resumable ones
+      if (session.status === 'complete' || session.status === 'dispatched') {
+        this._clearCheckpoint();
+      } else {
+        this._checkpoint();
+      }
+
       return session;
     },
 
     // Approve the session for execution
     approve: function () {
-      if (this._session) this._session.status = 'approved';
+      if (this._session) {
+        this._session.status = 'approved';
+        this._checkpoint();
+      }
       return this._session;
     },
 
