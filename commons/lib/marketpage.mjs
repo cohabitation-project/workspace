@@ -1145,10 +1145,13 @@ export function pagePage({ me, p, folder = null }) {
   const isMerch = (l) => l.kind === 'printed';
   const merch = musicMerch ? items.filter(isMerch) : [];
   const works = musicMerch ? items.filter((l) => !isMerch(l)) : items;
+  // No vinyl/tape/CD button (Geoffrey, 2026-12-24: "we don't have that"): until a pressing partner (on-demand vinyl and
+  // CD) is wired in, the page offers only what Cohabitation actually does. A band that presses its own records can still
+  // list one from the full form ("See every kind of listing").
   const add = (kind, label) => `<a class="btn small" href="/label/new?cat=${esc(cat)}&as=${esc(p.id)}&kind=${esc(kind)}">${label}</a>`;
   const shop = musicMerch ? `<section class="pg-music" aria-labelledby="pg-music-h"><h2 class="mk-h" id="pg-music-h">${p.kind === 'artist' ? 'Work' : 'Music'}</h2>
-    ${mgr ? `<p class="pf-storebar">${p.kind === 'artist' ? add('made', '＋ Add an original') + ' ' + add('digital', '＋ Add a digital file') : add('digital', '＋ Add a release') + ' ' + add('made', '＋ Add vinyl, tape or CD')}</p>` : ''}
-    ${works.length ? grid(works) : `<p class="muted">${mgr ? (p.kind === 'artist' ? 'Nothing here yet. Add an original or a digital file.' : 'No releases listed yet. Add a song, an EP or an album as a download, or a record you press and ship.') : 'Nothing listed yet.'}</p>`}</section>
+    ${mgr ? `<p class="pf-storebar">${p.kind === 'artist' ? add('made', '＋ Add an original') + ' ' + add('digital', '＋ Add a digital file') : add('digital', '＋ Add a release')}</p>` : ''}
+    ${works.length ? grid(works) : `<p class="muted">${mgr ? (p.kind === 'artist' ? 'Nothing here yet. Add an original or a digital file.' : 'No releases listed yet. Add a song, an EP or an album as a download.') : 'Nothing listed yet.'}</p>`}</section>
     <section class="pg-merch" aria-labelledby="pg-merch-h"${!merch.length && !mgr ? ' hidden' : ''}><h2 class="mk-h" id="pg-merch-h">Merch</h2>
     ${mgr ? `<p class="pf-storebar">${add('printed', '＋ Add merch')}</p>` : ''}
     ${merch.length ? grid(merch) : (mgr ? '<p class="muted">No merch yet. Put your art on shirts, hoodies, posters, mugs and stickers: each one is printed and shipped for you when someone buys it, so you hold no stock and pay nothing up front.</p>' : '')}</section>`
