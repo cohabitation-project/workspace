@@ -63,3 +63,18 @@ test("on an artist's page an original is Work, not Merch; prints are Merch (revi
   assert.match(work, /l_orig/); assert.doesNotMatch(merch, /l_orig/);
   assert.match(merch, /l_print/); assert.doesNotMatch(work, /l_print/);
 });
+
+test("a label's roster shows each band's own logo, even when the band has no label-catalog folder (Dec 24)", () => {
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const logo = images.upload(boss, { data: PNG, alt: 'The Test Alibis logo', credit: 'Boss' });
+  const withLogo = orgpages.create(boss, { kind: 'band', name: 'The Test Alibis' });
+  const noLogo = orgpages.create(boss, { kind: 'band', name: 'Bare Test Band' });
+  const lbl = orgpages.create(boss, { kind: 'label', name: 'Test Stillpoint' });
+  // In-memory setup (the join flow is covered by label-requests.mjs): put both bands on the roster, give one a logo.
+  orgpages.bySlug(withLogo.slug).portrait = logo.id;
+  orgpages.bySlug(lbl.slug).roster = [withLogo.slug, noLogo.slug];
+  const h = marketpage.pagePage({ me: fan, p: orgpages.bySlug(lbl.slug) });
+  const card = (name) => { const i = h.indexOf(`>${name}</a>`); return h.slice(h.lastIndexOf('<article', i), i); };
+  assert.match(card('The Test Alibis'), new RegExp(`<img src="/images/${logo.id}" alt="The Test Alibis logo"`), 'the band\'s logo, not a music note');
+  assert.match(card('Bare Test Band'), /mk-icon">♪/, 'a band with no logo keeps the note');
+});
