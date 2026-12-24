@@ -5062,32 +5062,134 @@
               if (content) {
                 content.innerHTML = '';
                 // Build settings from device stats
-                var sections = [
-                  { label: 'Anomaly OS v0.6.1', type: 'header' },
-                  { label: 'Integration Level', id: 'intLevel', type: 'info' },
-                  { label: 'Ambassador', id: 'ambStatus', type: 'info' },
-                  { label: 'ADIN Network', id: 'adinStatus', type: 'info' },
-                  { label: 'Android Settings', type: 'button', action: function () { if (API.openSettings) API.openSettings(); } },
-                  { label: 'Change Home App', type: 'button', action: function () { if (API.openLauncherChooser) API.openLauncherChooser(); } },
-                  { label: 'Exit Anomaly', type: 'button', action: function () { if (API.exitApp) API.exitApp(); } }
-                ];
-                sections.forEach(function (s) {
+                // --- Build settings panel ---
+                function mkRow(html) {
                   var row = document.createElement('div');
                   row.style.cssText = 'padding:12px 0;border-bottom:1px solid rgba(108,140,255,0.15);';
-                  if (s.type === 'header') {
-                    row.style.cssText = 'padding:8px 0 16px;font-size:1rem;color:#e0e0e8;font-weight:600;border:none;';
-                    row.textContent = s.label;
-                  } else if (s.type === 'button') {
-                    var btn = document.createElement('button');
-                    btn.textContent = s.label;
-                    btn.style.cssText = 'background:none;border:1px solid rgba(108,140,255,0.3);border-radius:8px;color:#8cf;padding:8px 16px;font-size:0.85rem;cursor:pointer;width:100%;text-align:left;';
-                    btn.onclick = s.action;
-                    row.appendChild(btn);
-                  } else {
-                    row.innerHTML = '<span style="color:#8cf">' + s.label + '</span><br><span id="' + (s.id || '') + '" style="color:#888;font-size:0.8rem;">Loading...</span>';
-                  }
+                  row.innerHTML = html;
                   content.appendChild(row);
-                });
+                  return row;
+                }
+                function mkHeader(text) {
+                  var row = document.createElement('div');
+                  row.style.cssText = 'padding:8px 0 12px;font-size:1rem;color:#e0e0e8;font-weight:600;border:none;';
+                  row.textContent = text;
+                  content.appendChild(row);
+                }
+                function mkButton(label, onclick) {
+                  var row = document.createElement('div');
+                  row.style.cssText = 'padding:8px 0;';
+                  var btn = document.createElement('button');
+                  btn.textContent = label;
+                  btn.style.cssText = 'background:none;border:1px solid rgba(108,140,255,0.3);border-radius:8px;color:#8cf;padding:8px 16px;font-size:0.85rem;cursor:pointer;width:100%;text-align:left;';
+                  btn.onclick = onclick;
+                  row.appendChild(btn);
+                  content.appendChild(row);
+                }
+                function mkInput(id, placeholder, type) {
+                  var inp = document.createElement('input');
+                  inp.id = id;
+                  inp.type = type || 'text';
+                  inp.placeholder = placeholder;
+                  inp.style.cssText = 'width:100%;padding:8px;border:1px solid rgba(108,140,255,0.3);border-radius:8px;background:rgba(20,20,30,0.8);color:#e0e0e8;font-size:0.85rem;box-sizing:border-box;';
+                  return inp;
+                }
+
+                mkHeader('Anomaly OS v0.7.0');
+                mkRow('<span style="color:#8cf">Integration Level</span><br><span id="intLevel" style="color:#888;font-size:0.8rem;">Loading...</span>');
+                mkRow('<span style="color:#8cf">Ambassador</span><br><span id="ambStatus" style="color:#888;font-size:0.8rem;">Checking...</span>');
+
+                // --- ADIN Network section ---
+                mkHeader('ADIN Distributed Network');
+                mkRow('<span style="color:#888;font-size:0.8rem;">Connect to the cooperative inference network. Your device can request inference from more capable models on other nodes. Optionally contribute your device\'s compute when idle.</span>');
+                var adinStatusRow = mkRow('<span style="color:#8cf">Status</span><br><span id="adinConnStatus" style="color:#888;font-size:0.8rem;">Checking...</span>');
+
+                // Enrollment form
+                var enrollDiv = document.createElement('div');
+                enrollDiv.id = 'adinEnrollForm';
+                enrollDiv.style.cssText = 'padding:12px 0;';
+                var orchInput = mkInput('adinOrchUrl', 'Orchestrator URL (https://...)');
+                var tokenInput = mkInput('adinTokenInput', 'Client token', 'password');
+                tokenInput.style.marginTop = '8px';
+                var enrollBtn = document.createElement('button');
+                enrollBtn.textContent = 'Connect';
+                enrollBtn.style.cssText = 'margin-top:8px;background:rgba(108,140,255,0.2);border:1px solid rgba(108,140,255,0.4);border-radius:8px;color:#8cf;padding:8px 16px;font-size:0.85rem;cursor:pointer;width:100%;';
+                enrollBtn.onclick = async function () {
+                  var url = orchInput.value.trim();
+                  var token = tokenInput.value.trim();
+                  if (!url || !token) { enrollBtn.textContent = 'Enter URL and token'; return; }
+                  enrollBtn.textContent = 'Connecting...';
+                  enrollBtn.disabled = true;
+                  try {
+                    var setR = await API.adinSetConfig(url, token, 'anomaly-os');
+                    if (setR && setR.error) { enrollBtn.textContent = setR.error; enrollBtn.disabled = false; return; }
+                    var testR = await API.adinTestConnection();
+                    if (testR && testR.connected) {
+                      enrollBtn.textContent = 'Connected';
+                      orchInput.value = '';
+                      tokenInput.value = '';
+                      refreshAdinStatus();
+                    } else {
+                      enrollBtn.textContent = 'Connection failed: ' + (testR.error || 'unknown');
+                      enrollBtn.disabled = false;
+                      // Revoke failed credentials
+                      await API.adinRevoke();
+                    }
+                  } catch (e) {
+                    enrollBtn.textContent = 'Error: ' + e.message;
+                    enrollBtn.disabled = false;
+                  }
+                };
+                enrollDiv.appendChild(orchInput);
+                enrollDiv.appendChild(tokenInput);
+                enrollDiv.appendChild(enrollBtn);
+                content.appendChild(enrollDiv);
+
+                // Connected controls (shown when connected)
+                var connDiv = document.createElement('div');
+                connDiv.id = 'adinConnectedControls';
+                connDiv.style.cssText = 'padding:8px 0;display:none;';
+                content.appendChild(connDiv);
+
+                // Disconnect button
+                var disconnBtn = document.createElement('button');
+                disconnBtn.textContent = 'Disconnect & Revoke Credentials';
+                disconnBtn.style.cssText = 'background:rgba(255,100,100,0.15);border:1px solid rgba(255,100,100,0.3);border-radius:8px;color:#f88;padding:8px 16px;font-size:0.85rem;cursor:pointer;width:100%;';
+                disconnBtn.onclick = async function () {
+                  disconnBtn.textContent = 'Revoking...';
+                  await API.adinRevoke();
+                  disconnBtn.textContent = 'Disconnected';
+                  refreshAdinStatus();
+                };
+                connDiv.appendChild(disconnBtn);
+
+                // Refresh ADIN status
+                async function refreshAdinStatus() {
+                  var statusEl = document.getElementById('adinConnStatus');
+                  var enrollForm = document.getElementById('adinEnrollForm');
+                  var connControls = document.getElementById('adinConnectedControls');
+                  try {
+                    var cfg = await API.adinGetConfig();
+                    if (cfg && cfg.configured) {
+                      if (statusEl) statusEl.innerHTML = '<span style="color:#6f6">Connected</span> to ' + (cfg.orchestrator || '?').replace(/</g, '&lt;');
+                      if (enrollForm) enrollForm.style.display = 'none';
+                      if (connControls) connControls.style.display = 'block';
+                    } else {
+                      if (statusEl) statusEl.textContent = 'Not connected';
+                      if (enrollForm) enrollForm.style.display = 'block';
+                      if (connControls) connControls.style.display = 'none';
+                    }
+                  } catch (e) {
+                    if (statusEl) statusEl.textContent = 'Error checking status';
+                  }
+                }
+
+                // --- System section ---
+                mkHeader('System');
+                mkButton('Android Settings', function () { if (API.openSettings) API.openSettings(); });
+                mkButton('Change Home App', function () { if (API.openLauncherChooser) API.openLauncherChooser(); });
+                mkButton('Exit Anomaly', function () { if (API.exitApp) API.exitApp(); });
+
                 // Fill in live data
                 API.getDeviceStats().then(function (stats) {
                   var el = document.getElementById('intLevel');
@@ -5099,8 +5201,7 @@
                     ambEl.textContent = h && h.status === 'ok' ? 'Connected (local)' : 'Not available';
                   }).catch(function () { ambEl.textContent = 'Not available'; }) : (ambEl.textContent = 'Not configured');
                 }
-                var adinEl = document.getElementById('adinStatus');
-                if (adinEl) adinEl.textContent = 'Optional — configure in future update';
+                refreshAdinStatus();
               }
               settings.style.display = 'block';
             }

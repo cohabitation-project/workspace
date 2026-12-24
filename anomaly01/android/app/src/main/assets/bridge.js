@@ -492,6 +492,28 @@
       return { error: 'Not native' };
     },
 
+    async adinGetConfig() {
+      if (_ready && _port) return callNativePort('adinGetConfig', {});
+      return { configured: false, error: 'Not native' };
+    },
+
+    async adinSetConfig(orchestrator, clientToken, clientId) {
+      if (_ready && _port) return callNativePort('adinSetConfig', {
+        orchestrator: orchestrator, clientToken: clientToken, clientId: clientId || 'anomaly-os'
+      });
+      return { error: 'Not native' };
+    },
+
+    async adinTestConnection() {
+      if (_ready && _port) return callNativePort('adinTestConnection', {}, 10000);
+      return { connected: false, error: 'Not native' };
+    },
+
+    async adinRevoke() {
+      if (_ready && _port) return callNativePort('adinRevoke', {});
+      return { error: 'Not native' };
+    },
+
     async localBrowse(steps) {
       if (_ready && _port) return callNativePort('localBrowse', {
         steps: JSON.stringify(steps)
