@@ -1319,9 +1319,10 @@ public class AnomalyBridge {
                 return "{\"error\":\"empty prompt\",\"source\":\"none\"}";
             }
             try {
-                // Get ADIN client token from preferences
-                String clientToken = context.getSharedPreferences("anomaly01_adin", 0)
-                        .getString("client_token", "");
+                // Get ADIN client token from Keystore-encrypted storage
+                CredentialManager creds = new CredentialManager(context);
+                String clientToken = creds.getNamed("adin_client");
+                if (clientToken == null) clientToken = "";
                 String clientId = context.getSharedPreferences("anomaly01_adin", 0)
                         .getString("client_id", "anomaly-os");
                 if (clientToken.isEmpty()) {
@@ -1455,13 +1456,14 @@ public class AnomalyBridge {
         });
     }
 
-    /** Get ADIN configuration (without exposing the full token). */
+    /** Get ADIN configuration (without exposing the token). */
     @JavascriptInterface
     public String adinGetConfig() {
         SharedPreferences prefs = context.getSharedPreferences("anomaly01_adin", 0);
         String orchestrator = prefs.getString("orchestrator_url", "");
         String clientId = prefs.getString("client_id", "");
-        boolean hasToken = !prefs.getString("client_token", "").isEmpty();
+        CredentialManager creds = new CredentialManager(context);
+        boolean hasToken = creds.hasNamed("adin_client");
         boolean contributeCompute = prefs.getBoolean("contribute_compute", false);
         return "{\"orchestrator\":\"" + orchestrator.replace("\"", "'") +
                 "\",\"clientId\":\"" + clientId.replace("\"", "'") +
@@ -1470,7 +1472,7 @@ public class AnomalyBridge {
                 ",\"configured\":" + (!orchestrator.isEmpty() && hasToken) + "}";
     }
 
-    /** Set ADIN configuration. Token is stored encrypted in SharedPreferences. */
+    /** Set ADIN configuration. Token is Keystore-encrypted, never plaintext on disk. */
     @JavascriptInterface
     public String adinSetConfig(String orchestrator, String clientToken, String clientId) {
         if (orchestrator == null || orchestrator.isEmpty()) {
@@ -1482,24 +1484,36 @@ public class AnomalyBridge {
         if (!orchestrator.startsWith("https://")) {
             return "{\"error\":\"orchestrator must use HTTPS\"}";
         }
+
+        // Store token with Keystore encryption (AES-256-GCM)
+        CredentialManager creds = new CredentialManager(context);
+        if (!creds.storeNamed("adin_client", clientToken)) {
+            return "{\"error\":\"failed to store token securely\"}";
+        }
+
+        // Store non-secret config in preferences
         SharedPreferences.Editor editor = context.getSharedPreferences("anomaly01_adin", 0).edit();
         editor.putString("orchestrator_url", orchestrator);
-        editor.putString("client_token", clientToken);
         editor.putString("client_id", clientId != null && !clientId.isEmpty() ? clientId : "anomaly-os");
         editor.apply();
-        android.util.Log.d("ADIN", "Config saved: orchestrator=" + orchestrator + " clientId=" + clientId);
+        android.util.Log.d("ADIN", "Config saved: orchestrator=" + orchestrator);
         return "{\"success\":true}";
     }
 
-    /** Test ADIN connection with current credentials. */
+    /**
+     * Test ADIN connection. Separates reachability from authentication:
+     * - reachable: server responded (any HTTP status)
+     * - authenticated: server accepted our credentials (not 401/403)
+     */
     @JavascriptInterface
     public String adinTestConnection() {
         return executeOnThread(() -> {
             SharedPreferences prefs = context.getSharedPreferences("anomaly01_adin", 0);
             String orchestrator = prefs.getString("orchestrator_url", "");
-            String clientToken = prefs.getString("client_token", "");
-            if (orchestrator.isEmpty() || clientToken.isEmpty()) {
-                return "{\"connected\":false,\"error\":\"not configured\"}";
+            CredentialManager creds = new CredentialManager(context);
+            String clientToken = creds.getNamed("adin_client");
+            if (orchestrator.isEmpty() || clientToken == null) {
+                return "{\"reachable\":false,\"authenticated\":false,\"error\":\"not configured\"}";
             }
             try {
                 long start = System.currentTimeMillis();
@@ -1512,26 +1526,47 @@ public class AnomalyBridge {
                 int code = conn.getResponseCode();
                 long elapsed = System.currentTimeMillis() - start;
                 conn.disconnect();
-                // Any response from the server means connected (200, 403, 404 all valid)
-                return "{\"connected\":true,\"status\":" + code + ",\"ms\":" + elapsed + "}";
+
+                boolean reachable = true;
+                boolean authenticated = code != 401 && code != 403;
+                return "{\"reachable\":" + reachable +
+                        ",\"authenticated\":" + authenticated +
+                        ",\"status\":" + code +
+                        ",\"ms\":" + elapsed + "}";
+            } catch (javax.net.ssl.SSLException e) {
+                return "{\"reachable\":false,\"authenticated\":false,\"error\":\"TLS error: " +
+                        e.getMessage().replace("\"", "'") + "\"}";
+            } catch (java.net.ConnectException e) {
+                return "{\"reachable\":false,\"authenticated\":false,\"error\":\"cannot reach server\"}";
+            } catch (java.net.SocketTimeoutException e) {
+                return "{\"reachable\":false,\"authenticated\":false,\"error\":\"connection timed out\"}";
             } catch (Exception e) {
                 String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
-                return "{\"connected\":false,\"error\":\"" + msg + "\"}";
+                return "{\"reachable\":false,\"authenticated\":false,\"error\":\"" + msg + "\"}";
             }
         });
     }
 
-    /** Revoke ADIN credentials — disconnect from the network. */
+    /**
+     * Revoke ADIN credentials locally. Clears Keystore-encrypted token and config.
+     *
+     * NOTE: This performs local revocation only. Server-side token revocation
+     * requires the ADIN orchestrator to support a revocation endpoint (not yet
+     * implemented). Until then, the token remains valid on the server even after
+     * local deletion. The orchestrator admin can revoke server-side manually.
+     */
     @JavascriptInterface
     public String adinRevoke() {
+        CredentialManager creds = new CredentialManager(context);
+        creds.revokeNamed("adin_client");
+
         SharedPreferences.Editor editor = context.getSharedPreferences("anomaly01_adin", 0).edit();
-        editor.remove("client_token");
         editor.remove("orchestrator_url");
         editor.remove("client_id");
         editor.putBoolean("contribute_compute", false);
         editor.apply();
-        android.util.Log.d("ADIN", "Credentials revoked");
-        return "{\"success\":true,\"revoked\":true}";
+        android.util.Log.d("ADIN", "Local credentials revoked (server-side revocation requires admin)");
+        return "{\"success\":true,\"revoked\":\"local\",\"note\":\"Server-side revocation requires orchestrator admin\"}";
     }
 
     /**

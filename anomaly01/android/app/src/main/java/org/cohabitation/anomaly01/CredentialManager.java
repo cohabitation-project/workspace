@@ -39,6 +39,97 @@ public class CredentialManager {
         this.context = context.getApplicationContext();
     }
 
+    // --- Named credential support (for ADIN and future services) ---
+
+    /** Store a named credential with Keystore-backed encryption. */
+    public boolean storeNamed(String name, String value) {
+        if (name == null || value == null || value.trim().isEmpty()) return false;
+        String alias = "anomaly01_" + name + "_key";
+        String encKey = name + "_encrypted";
+        String ivKey = name + "_iv";
+        try {
+            SecretKey key = getOrCreateKey(alias);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, key);
+            byte[] iv = cipher.getIV();
+            byte[] encrypted = cipher.doFinal(value.trim().getBytes(StandardCharsets.UTF_8));
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                    .putString(encKey, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                    .putString(ivKey, Base64.encodeToString(iv, Base64.NO_WRAP))
+                    .apply();
+            return true;
+        } catch (Exception e) {
+            android.util.Log.e("CredentialManager", "storeNamed(" + name + ") failed", e);
+            return false;
+        }
+    }
+
+    /** Retrieve a named credential (decrypted). Returns null if not stored. */
+    public String getNamed(String name) {
+        if (name == null) return null;
+        String alias = "anomaly01_" + name + "_key";
+        String encKey = name + "_encrypted";
+        String ivKey = name + "_iv";
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String encB64 = prefs.getString(encKey, null);
+            String ivB64 = prefs.getString(ivKey, null);
+            if (encB64 == null || ivB64 == null) return null;
+
+            KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
+            ks.load(null);
+            SecretKey key = (SecretKey) ks.getKey(alias, null);
+            if (key == null) return null;
+
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_LENGTH,
+                    Base64.decode(ivB64, Base64.NO_WRAP)));
+            return new String(cipher.doFinal(Base64.decode(encB64, Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            android.util.Log.e("CredentialManager", "getNamed(" + name + ") failed", e);
+            return null;
+        }
+    }
+
+    /** Check if a named credential exists. */
+    public boolean hasNamed(String name) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(name + "_encrypted", null) != null;
+    }
+
+    /** Revoke a named credential — delete encrypted data and Keystore key. */
+    public boolean revokeNamed(String name) {
+        if (name == null) return false;
+        String alias = "anomaly01_" + name + "_key";
+        try {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                    .remove(name + "_encrypted").remove(name + "_iv").apply();
+            KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
+            ks.load(null);
+            if (ks.containsAlias(alias)) ks.deleteEntry(alias);
+            return true;
+        } catch (Exception e) {
+            android.util.Log.e("CredentialManager", "revokeNamed(" + name + ") failed", e);
+            return false;
+        }
+    }
+
+    private SecretKey getOrCreateKey(String alias) throws Exception {
+        KeyStore keyStore = KeyStore.getInstance(ANDROID_KEYSTORE);
+        keyStore.load(null);
+        if (keyStore.containsAlias(alias)) {
+            return (SecretKey) keyStore.getKey(alias, null);
+        }
+        KeyGenerator keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE);
+        keyGen.init(new KeyGenParameterSpec.Builder(alias,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return keyGen.generateKey();
+    }
+
     /**
      * Stores the Ambassador auth token encrypted in Android Keystore.
      * The plaintext token is never written to disk or shared storage.

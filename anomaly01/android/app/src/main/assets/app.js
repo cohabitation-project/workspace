@@ -5124,15 +5124,18 @@
                     var setR = await API.adinSetConfig(url, token, 'anomaly-os');
                     if (setR && setR.error) { enrollBtn.textContent = setR.error; enrollBtn.disabled = false; return; }
                     var testR = await API.adinTestConnection();
-                    if (testR && testR.connected) {
-                      enrollBtn.textContent = 'Connected';
+                    if (testR && testR.reachable && testR.authenticated) {
+                      enrollBtn.textContent = 'Connected and authenticated';
                       orchInput.value = '';
                       tokenInput.value = '';
                       refreshAdinStatus();
-                    } else {
-                      enrollBtn.textContent = 'Connection failed: ' + (testR.error || 'unknown');
+                    } else if (testR && testR.reachable && !testR.authenticated) {
+                      enrollBtn.textContent = 'Server reachable but token rejected (HTTP ' + (testR.status || '?') + ')';
                       enrollBtn.disabled = false;
-                      // Revoke failed credentials
+                      await API.adinRevoke();
+                    } else {
+                      enrollBtn.textContent = 'Cannot reach server: ' + (testR.error || 'unknown');
+                      enrollBtn.disabled = false;
                       await API.adinRevoke();
                     }
                   } catch (e) {
