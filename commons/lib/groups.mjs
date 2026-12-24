@@ -33,10 +33,21 @@ export function init(dataDir) {
   }
 }
 
-const pub = (g) => ({ id: g.id, name: g.name, about: g.about, by: g.by, ts: g.ts, members: [...g.members].map(([id, name]) => ({ id, name })) });
+/** A group's symbol (Geoffrey, 2026-12-24): one emoji, or one or two letters or signs, shown wherever the group is. */
+export function cleanSymbol(s) {
+  const t = clean(s, 24).replace(/\s+/g, '');
+  if (!t) return '';
+  if (/[<>&"'`\\]/.test(t)) fail(400, 'symbol: one emoji or up to two characters, no markup');
+  const parts = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t)];
+  if (parts.length > 2) fail(400, 'symbol: one emoji or up to two characters');
+  return t;
+}
+/** What the group shows as its mark: its symbol, else its first letter. */
+export const markOf = (g) => g.symbol || String(g.name || '?').slice(0, 1).toUpperCase();
+const pub = (g) => ({ id: g.id, name: g.name, about: g.about, symbol: g.symbol || '', by: g.by, ts: g.ts, members: [...g.members].map(([id, name]) => ({ id, name })) });
 
-export function create(member, { name, about } = {}) {
-  const n = clean(name, 49); const a = clean(about, 301);
+export function create(member, { name, about, symbol } = {}) {
+  const n = clean(name, 49); const a = clean(about, 301); const sym = cleanSymbol(symbol);
   if (n.length < 2) fail(400, 'a group needs a name (2–48 characters)');
   if (n.length > 48) fail(400, 'a group name is at most 48 characters');
   if (a.length > 300) fail(400, 'about: at most 300 characters');
@@ -44,7 +55,7 @@ export function create(member, { name, about } = {}) {
   const today = new Date().toISOString().slice(0, 10);
   if ([...groups.values()].filter((g) => g.by.id === member.id && g.ts.startsWith(today)).length >= 5) fail(429, '5 new groups per member per day');
   if (groups.size >= 200) fail(429, 'the Commons holds at most 200 groups for now — ask in the Hall if we should raise it');
-  const group = { id: 'g_' + crypto.randomBytes(6).toString('hex'), name: n, about: a, by: { id: member.id, name: member.name }, ts: new Date().toISOString() };
+  const group = { id: 'g_' + crypto.randomBytes(6).toString('hex'), name: n, about: a, ...(sym ? { symbol: sym } : {}), by: { id: member.id, name: member.name }, ts: new Date().toISOString() };
   fs.appendFileSync(FILE, JSON.stringify({ op: 'create', group }) + '\n');
   groups.set(group.id, { ...group, members: new Map([[member.id, member.name]]) });
   return pub(groups.get(group.id));

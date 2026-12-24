@@ -20,6 +20,14 @@ ok('the creator is its first member', gj.members.length === 1 && gj.members[0].n
 ok('a duplicate name is refused (409)', (await api('/api/groups', { name: 'night builders' }, Bh)).status === 409);
 ok('a nameless group is refused (400)', (await api('/api/groups', { name: ' ' }, A)).status === 400);
 ok('anonymous creation is refused (401)', (await api('/api/groups', { name: 'Ghosts' })).status === 401);
+// symbols (Dec 24): one emoji or up to two characters; it's the group's mark wherever the group is listed
+const gs = await api('/api/groups', { name: 'Porch Sitters', symbol: '🪑' }, A); const gsj = await gs.json();
+ok('a group can start with a symbol', gs.status === 201 && gsj.symbol === '🪑', JSON.stringify(gsj).slice(0, 120));
+ok('a symbol longer than two characters is refused (400)', (await api('/api/groups', { name: 'Too Long Mark', symbol: 'abc' }, A)).status === 400);
+ok('markup is never a symbol (400)', (await api('/api/groups', { name: 'Sneaky Mark', symbol: '<b' }, A)).status === 400);
+{ const html = await (await fetch(`${B}/social?tab=groups`)).text();
+  ok('the groups page shows the symbol as the mark', html.includes('aria-hidden="true">🪑</span>'));
+  ok('a group without a symbol shows its first letter', html.includes('aria-hidden="true">N</span>')); }
 
 // joining and leaving
 const jn = await api(`/api/groups/${gj.id}/join`, {}, Bh);

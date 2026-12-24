@@ -5,6 +5,19 @@
 import './feed.js?v=vlink-20261125';
 import './feed-identity.js?v=cam5-20261125';
 import './messenger-widget.js?v=desk-20261209';
+import { micButton, VOICE_NOTE } from '/static/voicekit.js';
+// Speak to post (Geoffrey, 2026-12-24: "there should be speech to post here for humans"): a mic beside the post box,
+// the same voice typing as Messages (voicekit.js). The words land in the box; nothing posts until you press Post.
+{
+  const ct = document.getElementById('c-text');
+  if (ct && !ct.dataset.mic) {
+    ct.dataset.mic = '1';
+    const note = document.createElement('span'); note.className = 'small muted cx-micnote'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
+    const mic = micButton(ct, { onStatus: (msg) => { note.textContent = msg; } });
+    mic.title = `${mic.title}. ${VOICE_NOTE}`; mic.classList.add('cx-mic');
+    ct.after(mic); mic.after(note);
+  }
+}
 const $ = (s, el = document) => el.querySelector(s);
 const H = { 'Content-Type': 'application/json', 'X-Commons': '1' };
 
