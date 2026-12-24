@@ -201,7 +201,7 @@ if (gNew && gForm) gNew.addEventListener('click', () => { gForm.hidden = !gForm.
 if (gForm) gForm.addEventListener('submit', async (e) => {
   e.preventDefault(); const m = gForm.querySelector('.form-msg');
   try {
-    const r = await fetch('/api/groups', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: JSON.stringify({ name: $('#g-name').value, about: $('#g-about').value }) });
+    const r = await fetch('/api/groups', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Commons': '1' }, body: JSON.stringify({ name: $('#g-name').value, about: $('#g-about').value, symbol: ($('#g-symbol')?.value || '') }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) { m.textContent = j.error || `could not create (${r.status})`; return; }
     location.href = `/g/${j.id}`;
   } catch (err) { m.textContent = err.message; }

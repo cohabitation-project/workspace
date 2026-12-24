@@ -109,3 +109,10 @@ test('Post, Music and Link stay in their own modes; only Sell makes feed.js sell
   }
   assert.equal(h.title.textContent, 'Sell or offer something');
 });
+
+test('humans can speak to post: a mic beside the post box, the same voice typing as Messages (Dec 24)', () => {
+  const js = fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'feedv2.js'), 'utf8');
+  assert.match(js, /import \{ micButton, VOICE_NOTE \} from '\/static\/voicekit\.js'/);
+  assert.match(js, /getElementById\('c-text'\)[\s\S]{0,500}micButton\(ct/, 'the mic is attached to the post box');
+  assert.ok(fs.existsSync(path.join(import.meta.dirname, '..', 'public', 'voicekit.js')));
+});
