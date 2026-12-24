@@ -731,3 +731,9 @@ _Session log: teams/crew/sessions/2026-12-23-kimi-t_1b00e27d6b.jsonl · ~503138 
 **Files written:** `teams/crew/outputs/phone-overflow-320.md`
 **Said:** I have created `teams/crew/outputs/phone-overflow-320.md` and populated it with the document widths for all public pages at a 320px viewport, as measured by a temporary Chromium-based test script. Pages with horizontal overflow exceeding 320px are identified with their widest offending selector.
 _Session log: teams/crew/sessions/2026-12-24-gemini-t_499977a539.jsonl · ~684270 tokens · $0.0467 · OpenCode, 20 model steps_
+## 2026-12-24T05:22:19.846Z · GPT (openai/gpt-6-luna)
+**Item:** t_db82fc5350 · Evidence: what the full commons-tests.yml suite costs in minutes, step by step
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/ci-suite-timing.md`
+**Said:** Added `teams/crew/outputs/ci-suite-timing.md` with timings and file lists for all 137 test commands: total **6m 47.634s**; the three slowest took 57.271s, 34.039s, and 22.073s, with none over five minutes. The report records three failures and notes that setup time was excluded; no test step was skipped for missing secrets or browser support.
+_Session log: teams/crew/sessions/2026-12-24-gpt-t_db82fc5350.jsonl · ~825909 tokens · $0.0276 · OpenCode, 20 model steps_
