@@ -960,39 +960,38 @@
     var planEl = document.getElementById('voice-plan');
     var doneBtn = document.getElementById('voice-done');
 
-    // Execute immediate objectives (informational questions) now — no queue
-    var immediates = session.objectives.filter(function (o) { return o.immediate; });
-    var queued = session.objectives.filter(function (o) { return !o.immediate; });
+    // Handle conversational questions immediately — before the session queue.
+    // Questions are type=inform; actions are type=execute. Only actions queue.
+    var questions = session.objectives.filter(function (o) { return o.type === 'inform'; });
+    var actions = session.objectives.filter(function (o) { return o.type !== 'inform'; });
 
-    for (var ii = 0; ii < immediates.length; ii++) {
-      var imm = immediates[ii];
-      var op = imm.operations[0];
-      if (op && op.capability) {
-        try {
-          var immResult = await window.AnomalyCapabilities.execute({
-            capability: op.capability, args: op.args
-          });
-          var answer = immResult.raw || immResult.note || immResult.error || 'No answer available';
-          showFeedback(answer, !immResult.success);
-          if (voiceState !== 'idle') {
-            callNativeIfAvailable('speak', { text: answer });
-          }
-        } catch (e) {
-          showFeedback('Could not answer: ' + e.message, true);
+    for (var qi = 0; qi < questions.length; qi++) {
+      var q = questions[qi];
+      try {
+        var askResult = await window.AnomalyCapabilities.execute({
+          capability: 'ambassador.ask',
+          args: { question: q.description }
+        });
+        var answer = askResult.answer || askResult.error || 'No answer available';
+        showFeedback(answer, !askResult.success);
+        if (voicePhase !== 'idle') {
+          callNativeIfAvailable('speak', { text: answer });
         }
+      } catch (e) {
+        showFeedback('Could not answer: ' + e.message, true);
       }
     }
 
-    // If only immediate objectives, we're done — no plan to show
-    if (queued.length === 0 && immediates.length > 0) {
+    // If only questions (no actionable objectives), we're done
+    if (actions.length === 0 && questions.length > 0) {
       voicePhase = 'idle';
       hideTranscriptOverlay();
       return;
     }
 
-    // Replace session objectives with only the queued ones
-    if (immediates.length > 0) {
-      session = window.AnomalySession.create(queued);
+    // Rebuild session with only actionable objectives
+    if (questions.length > 0 && actions.length > 0) {
+      session = window.AnomalySession.create(actions);
       session.originalTranscript = getFullTranscript();
     }
 
@@ -2649,6 +2648,45 @@
       }
     },
 
+    'ambassador.ask': {
+      description: 'Ask the Ambassador a conversational question (not a command)',
+      args: {
+        question: { type: 'string', required: true }
+      },
+      authorization: 'none',
+      execute: async function (args) {
+        var question = args.question;
+
+        // Try Ambassador local endpoint first (350M or ADIN-delegated)
+        try {
+          var ambHealth = await API.getAmbassadorLocalHealth();
+          if (ambHealth && ambHealth.status === 'ok') {
+            var response = await API.sendToAmbassador(question);
+            if (response && response.reply) {
+              return { success: true, answer: response.reply, source: 'ambassador_local' };
+            }
+          }
+        } catch (e) {
+          console.log('[ask] Ambassador unavailable: ' + e.message);
+        }
+
+        // Try ADIN directly with a conversational prompt
+        try {
+          var prompt = 'Answer this question briefly and naturally: ' + question;
+          var adinResult = await API.adinInfer(prompt, 100, 'Qwen3-0.6B');
+          if (adinResult && adinResult.output) {
+            var text = adinResult.output;
+            if (typeof text === 'object') text = text.text || JSON.stringify(text);
+            return { success: true, answer: text.trim(), source: 'adin', worker: adinResult.worker };
+          }
+        } catch (e) {
+          console.log('[ask] ADIN unavailable: ' + e.message);
+        }
+
+        return { success: false, error: 'No intelligence provider available. Ambassador and ADIN are both offline.' };
+      }
+    },
+
     'interpret.delegate': {
       description: 'Delegate complex interpretation to distributed intelligence',
       args: {
@@ -4142,16 +4180,16 @@
         var parsed = parseCommand(fullText);
 
         if (isQuestion && !(parsed && parsed.capability)) {
-          // Informational question — answer immediately, don't queue
-          // The answer comes from Ambassador (local 350M) or ADIN (Dell 0.6B)
+          // Conversational question — answered immediately via ambassador.ask
+          // before the session queue. Not routed through interpret.delegate
+          // (which expects structured JSON, not conversational answers).
           objectives.push({
             description: fullText,
             type: 'inform',
-            immediate: true, // signals: execute during voice processing, not queue
             operations: [{
               description: fullText,
-              capability: 'interpret.delegate',
-              args: { instruction: fullText, context: '' },
+              capability: 'ambassador.ask',
+              args: { question: fullText },
               requiresHuman: false,
               type: 'inform'
             }],
@@ -4940,16 +4978,111 @@
     startPolling();
     setTimeout(runIsolatedTests, 3000);
   } else {
+    // Ash's interface is active — set up Ash-specific navigation
     setTimeout(async function () {
       await loadDirectory();
       try {
         var apps = await API.getInstalledApps();
         if (apps) allAndroidApps = apps;
       } catch (e) {}
-      // Browser test is now explicitly invokable only — call
-      // window.runLiveBrowserTest() from console or voice command.
-      // No auto-trigger on startup.
       console.log('LIVE: Directory loaded. Browser test available via runLiveBrowserTest()');
+
+      // Ash navigation handler
+      window._anomalyNav = function (target) {
+        var drawer = document.getElementById('ashDrawer');
+        var settings = document.getElementById('ashSettings');
+        // Close any open overlay first
+        if (drawer) drawer.style.display = 'none';
+        if (settings) settings.style.display = 'none';
+
+        switch (target) {
+          case 'home':
+            // Hide browser panel if visible, return to Ash's field
+            if (API.hideBrowser) API.hideBrowser();
+            break;
+
+          case 'apps':
+            // Show Ash's app drawer overlay with installed apps
+            if (drawer) {
+              var grid = document.getElementById('ashAppGrid');
+              if (grid && allAndroidApps && allAndroidApps.length > 0) {
+                grid.innerHTML = '';
+                allAndroidApps.forEach(function (app) {
+                  var cell = document.createElement('div');
+                  cell.style.cssText = 'text-align:center;cursor:pointer;padding:8px;';
+                  cell.onclick = function () {
+                    API.launchApp(app.package);
+                    drawer.style.display = 'none';
+                  };
+                  if (app.icon) {
+                    var img = document.createElement('img');
+                    img.src = 'data:image/png;base64,' + app.icon;
+                    img.style.cssText = 'width:48px;height:48px;border-radius:12px;display:block;margin:0 auto 4px;';
+                    cell.appendChild(img);
+                  }
+                  var label = document.createElement('div');
+                  label.textContent = app.name;
+                  label.style.cssText = 'color:#c0c0d0;font-size:0.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                  cell.appendChild(label);
+                  grid.appendChild(cell);
+                });
+              }
+              drawer.style.display = 'block';
+            }
+            break;
+
+          case 'settings':
+            // Show Ash's settings overlay
+            if (settings) {
+              var content = document.getElementById('ashSettingsContent');
+              if (content) {
+                content.innerHTML = '';
+                // Build settings from device stats
+                var sections = [
+                  { label: 'Anomaly OS v0.6.1', type: 'header' },
+                  { label: 'Integration Level', id: 'intLevel', type: 'info' },
+                  { label: 'Ambassador', id: 'ambStatus', type: 'info' },
+                  { label: 'ADIN Network', id: 'adinStatus', type: 'info' },
+                  { label: 'Android Settings', type: 'button', action: function () { if (API.openSettings) API.openSettings(); } },
+                  { label: 'Change Home App', type: 'button', action: function () { if (API.openLauncherChooser) API.openLauncherChooser(); } },
+                  { label: 'Exit Anomaly', type: 'button', action: function () { if (API.exitApp) API.exitApp(); } }
+                ];
+                sections.forEach(function (s) {
+                  var row = document.createElement('div');
+                  row.style.cssText = 'padding:12px 0;border-bottom:1px solid rgba(108,140,255,0.15);';
+                  if (s.type === 'header') {
+                    row.style.cssText = 'padding:8px 0 16px;font-size:1rem;color:#e0e0e8;font-weight:600;border:none;';
+                    row.textContent = s.label;
+                  } else if (s.type === 'button') {
+                    var btn = document.createElement('button');
+                    btn.textContent = s.label;
+                    btn.style.cssText = 'background:none;border:1px solid rgba(108,140,255,0.3);border-radius:8px;color:#8cf;padding:8px 16px;font-size:0.85rem;cursor:pointer;width:100%;text-align:left;';
+                    btn.onclick = s.action;
+                    row.appendChild(btn);
+                  } else {
+                    row.innerHTML = '<span style="color:#8cf">' + s.label + '</span><br><span id="' + (s.id || '') + '" style="color:#888;font-size:0.8rem;">Loading...</span>';
+                  }
+                  content.appendChild(row);
+                });
+                // Fill in live data
+                API.getDeviceStats().then(function (stats) {
+                  var el = document.getElementById('intLevel');
+                  if (el && stats) el.textContent = stats.integrationLevel || 'Standard App';
+                });
+                var ambEl = document.getElementById('ambStatus');
+                if (ambEl) {
+                  API.getAmbassadorLocalHealth ? API.getAmbassadorLocalHealth().then(function (h) {
+                    ambEl.textContent = h && h.status === 'ok' ? 'Connected (local)' : 'Not available';
+                  }).catch(function () { ambEl.textContent = 'Not available'; }) : (ambEl.textContent = 'Not configured');
+                }
+                var adinEl = document.getElementById('adinStatus');
+                if (adinEl) adinEl.textContent = 'Optional — configure in future update';
+              }
+              settings.style.display = 'block';
+            }
+            break;
+        }
+      };
     }, 500);
   }
   console.log('LIVE: app.js IIFE completed, ashInterface=' + ashInterfaceActive);
