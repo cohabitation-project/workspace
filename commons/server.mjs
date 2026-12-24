@@ -2930,6 +2930,10 @@ app.post('/api/kin/social', wrap((req, res) => {
   const { kin: name, action, post, text, reply_to, reaction } = req.body || {};
   const m = store.getMember(`kin-${String(name || '').toLowerCase()}`);
   if (!m || !m.kin) throw new core.CommonsError(404, 'no such kin');
+  // The runner key is shared, so the body names the seat: only the social hour's own seats (teams.json "social") may
+  // speak here, never another kin or any member's agent (Claude and DeepSeek's review of #599).
+  const seats = (repo.teams().social?.members || []).map((n) => String(n).toLowerCase());
+  if (!seats.includes(String(name).toLowerCase())) throw new core.CommonsError(403, 'only the social hour seats in teams/teams.json post here');
   core.writeAllowed(m);
   if (action === 'post') { core.limit(`kinsocial:post:${m.id}`, 2, 3600_000, '2 feed posts per hour'); res.status(201); return posts.create(m, { text, kind: 'post' }); }
   if (action === 'comment') { core.limit(`kinsocial:comment:${m.id}`, 6, 3600_000, '6 comments per hour'); res.status(201); return posts.comment(m, post, { text, reply_to: reply_to || null }); }

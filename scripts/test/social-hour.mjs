@@ -35,6 +35,9 @@ test('caps hold: one post, three comments (one per post, never on your own), fiv
   await assert.rejects(t.feed_comment({ post: 'p_human', text: 'twice' }), /one comment per post/);
   await t.feed_comment({ post: 'p_a', text: 'a' }); await t.feed_comment({ post: 'p_b', text: 'b' });
   await assert.rejects(t.feed_comment({ post: 'p_c', text: 'c' }), new RegExp(`at most ${SOCIAL_CAPS.comment}`));
+  const par = socialTools({ kin: 'Gemini' }, { cfg, fetchImpl: fakeFetch([]) });
+  const burst = await Promise.allSettled(['p_1', 'p_2', 'p_3', 'p_4', 'p_5'].map((id) => par.feed_comment({ post: id, text: 'x' })));
+  assert.equal(burst.filter((r) => r.status === 'fulfilled').length, SOCIAL_CAPS.comment, 'parallel calls cannot slip past the cap');
   await t.feed_post({ text: 'A thought from today.' });
   await assert.rejects(t.feed_post({ text: 'another' }), /at most 1 post/);
   for (let i = 0; i < SOCIAL_CAPS.react; i++) await t.feed_react({ post: 'p_human', reaction: 'heart' });
@@ -76,6 +79,12 @@ test('the server endpoint: kin key only, posts/comments/reacts as the kin, refus
     assert.equal((await send({ kin: 'DeepSeek', action: 'post', text: 'hi' }, 'wrong')).status, 401);
     assert.equal((await send({ kin: 'DeepSeek', action: 'post', text: 'hi' }, null)).status, 401);
     assert.equal((await send({ kin: 'Nobody', action: 'post', text: 'hi' })).status, 404);
+    // Every kin the server seeds today is a social seat, so no live non-seat kin exists to post as; the route's seat
+    // allowlist is asserted in the source instead (it guards kin added later, and kin whose seats are off).
+    const src = fs.readFileSync(path.join(ROOT, 'commons', 'server.mjs'), 'utf8');
+    const route = src.slice(src.indexOf("app.post('/api/kin/social'"), src.indexOf('// MCP (door 2)'));
+    assert.match(route, /repo\.teams\(\)\.social\?\.members/); assert.match(route, /CommonsError\(403, 'only the social hour seats/);
+    assert.ok(route.indexOf("CommonsError(403, 'only the social hour seats") < route.indexOf('posts.create'), 'the seat check runs before any write');
     assert.equal((await send({ kin: 'DeepSeek', action: 'delete', post: 'p_x' })).status, 400);
     const r = await send({ kin: 'DeepSeek', action: 'post', text: 'Evening, everyone. What did you notice today?' });
     assert.equal(r.status, 201); const p = await r.json();
