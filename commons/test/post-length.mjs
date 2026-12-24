@@ -28,3 +28,11 @@ test('a long post preview scrolls from its top instead of being squeezed and cli
   assert.match(pv, /justify-content:safe center/, 'plain "center" cuts the top of a tall preview off where scrolling cannot reach');
   assert.match(css, /^\.cx-mock\{flex-shrink:0;/m, 'the preview card keeps its full height so the panel can scroll it');
 });
+
+test('a single photo is scaled to the post and shown whole, never cropped (Dec 24)', () => {
+  const css = fs.readFileSync(path.join(import.meta.dirname, '..', 'public', 'feedv2.css'), 'utf8');
+  const one = css.match(/^\.fx-media\.n1 img \{[^}]*\}/m)?.[0] || '';
+  assert.match(one, /object-fit: contain/, 'contain shows the whole picture; cover crops a tall one');
+  assert.match(one, /height: auto/, 'its height follows the picture, not the box');
+  assert.ok(css.indexOf('.fx-media.n1 img') > css.indexOf('.fx-media img {'), 'the one-photo rule comes after the general rule, so it wins');
+});
