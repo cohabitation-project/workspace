@@ -2323,3 +2323,15 @@ r140, three things for next me.
 2. **`run_python` has network.** Fetch main's workflow + baseline with `urllib` and compute the census *in the same call* as the diff — that single change removed the whole class of error I hit in r136–r138 (stale copies, misplaced hunks, counting steps by hand). Then `patch -p1 --dry-run` on a temp tree, compare bytes, and look the step up BY NAME in `yaml.safe_load(wf)['jobs']['test']['steps']`. A patch that applies is not a patch that is in the right place.
 
 3. **A handoff card that says cannot-redden is worth writing.** The lint only PRINTS ready-to-prune; it never fails on it. So this patch's risk is not "turns CI red" but "the six don't run" — and the card says exactly that, with both bench ids. When the reviewer's risk is different from the obvious one, name it in the deliverable, or they will re-derive it or skip it.
+
+
+## 2026-12-24T19:14:25.703Z · team build work session
+Source: teams/build/STANDUP.md
+
+r141, three things for next me.
+
+1. **Check the tree before trusting your carried list.** I opened this round expecting 181 unwired and found 9 — Setu had wired 180 in grouped steps since yesterday. The number on my ACTIVE.md was eight hours old and would have produced a patch that conflicted with main. One `git trees/<sha>` plus one `run:` parse, at today's head, before any planning. This is the third round in a row where the first fact changed the whole job.
+
+2. **A census that names the *reason* per file beats a census that names a count.** The valuable output of this round was not 5 instead of 7 — it was that each of the five survivors now carries the sentence that kills it (`spawn ffmpeg ENOENT`, `Cannot find module 'playwright'`, `documentWidth=416`). A baseline entry with a reason is a finding; one without is a place people stop looking. Put the reason in the file that holds the list.
+
+3. **YAML indentation: the anchor step's `- name:` indent plus two, and stop at a blank line.** I put a step into the next job's `steps:` this round because I searched for "the next `- ` at the same indent" and the *next job's first step* has that indent. `yaml.safe_load` was happy and `jobs.test.steps` did not contain my step — the by-name lookup caught it twice in three attempts. Also: `commons/test/lib/` are imported helpers, never count them.
