@@ -18,6 +18,8 @@ import { spawnSync, execFileSync } from 'node:child_process';
 const DEFAULT_ROOT = path.resolve(import.meta.dirname, '..');
 const MAX_FILE = 2 * 1024 * 1024;
 const SKIP = /(^|\/)(\.git|\.env[^/]*|node_modules|data)(\/|$)/;
+// Paths tests read as fixtures, copied whole even past MAX_FILE (commons/test/tags-credits.mjs reads label/art/*; jakey-boy.png is 3.1MB).
+const KEEP_WHOLE = /^(label\/art|commons\/test\/fixtures)(\/|$)/;
 // The only variables a test may see. Everything else in this process (API keys, tokens) stays out.
 const PASS_THROUGH = ['CHROME_PATH', 'CHROME_BIN'];
 
@@ -41,13 +43,14 @@ export function safeTestPath(f) {
 /** Copy the repository into a fresh directory, then apply a patch to the copy. Returns { dir, repo, applied, skipped }. */
 export function prepare({ root = DEFAULT_ROOT, patch = null } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kin-bench-'));
-  const repo = path.join(dir, 'repo'); let skipped = 0;
+  const repo = path.join(dir, 'repo'); let skipped = 0; const skippedFiles = [];
   fs.cpSync(root, repo, {
     recursive: true,
     filter: (src) => {
       const rel = path.relative(root, src); if (!rel) return true;
       if (SKIP.test(rel)) return false;
-      try { const st = fs.lstatSync(src); if (st.isFile() && st.size > MAX_FILE) { skipped++; return false; } } catch { return false; }
+      if (KEEP_WHOLE.test(rel)) return true; // test fixtures: a silent drop here becomes an ENOENT blamed on the seat
+      try { const st = fs.lstatSync(src); if (st.isFile() && st.size > MAX_FILE) { skipped++; skippedFiles.push(rel); return false; } } catch { return false; }
       return true;
     },
   });
@@ -59,10 +62,10 @@ export function prepare({ root = DEFAULT_ROOT, patch = null } = {}) {
     const text = fs.existsSync(patch) ? fs.readFileSync(patch, 'utf8') : String(patch);
     const pf = path.join(dir, 'kin.patch'); fs.writeFileSync(pf, text);
     try { execFileSync('git', ['apply', '--whitespace=nowarn', pf], { cwd: repo, stdio: 'pipe' }); applied = true; }
-    catch (e) { applied = false; return { dir, repo, applied, skipped, applyError: String(e.stderr || e.message).slice(0, 2000) }; }
+    catch (e) { applied = false; return { dir, repo, applied, skipped, skippedFiles, applyError: String(e.stderr || e.message).slice(0, 2000) }; }
   }
   execFileSync('chmod', ['-R', 'a+rwX', dir]);
-  return { dir, repo, applied, skipped };
+  return { dir, repo, applied, skipped, skippedFiles };
 }
 
 /** The environment a test sees: nothing from this process except PATH and the Chrome path. */
