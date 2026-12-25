@@ -3,6 +3,7 @@
 // it can point at. This runs the real runner against a real Commons server, with a scripted model standing in for the
 // API (no keys, no spend), on a copy of the runner so nothing is written into the repository.
 // Run: node scripts/test/desk-session.mjs
+import net from 'node:net'; // a free port from the system: a random one once landed on a port fetch refuses (6000), and blocked a deploy
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { spawn } from 'node:child_process';
 
@@ -19,7 +20,7 @@ fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(W, 'node_modules'));
 fs.mkdirSync(path.join(W, 'commons', 'lib'), { recursive: true }); fs.writeFileSync(path.join(W, 'commons', 'lib', 'pilot.mjs'), 'export const x = 1;\n');
 
 // ---- a real Commons server
-const KEY = 'desk-session-kin-key'; const PORT = 3000 + Math.floor(Math.random() * 2000) + 1500; const B = `http://127.0.0.1:${PORT}`;
+const KEY = 'desk-session-kin-key'; const PORT = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); }); const B = `http://127.0.0.1:${PORT}`;
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-session-data-'));
 const srv = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: KEY }, stdio: 'ignore' });
 process.env.COMMONS_URL = B; process.env.COMMONS_KIN_KEY = KEY; process.env.LLM_API_KEY = 'not-a-real-key';
