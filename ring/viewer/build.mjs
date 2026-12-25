@@ -13,10 +13,10 @@ export const browserSha = `const sha = s => { const K = sha.K ??= (() => { const
   return [...H].map(x => (x >>> 0).toString(16).padStart(8, '0')).join(''); };`;
 for (const t of ['', 'abc', 'x'.repeat(55), 'x'.repeat(56), 'é'.repeat(500)]) if (new Function(browserSha + 'return sha')()(t) !== createHash('sha256').update(t).digest('hex')) throw new Error('browser sha is wrong');
 const strip = f => read(f).split('\n').filter(l => !/^import /.test(l)).join('\n').replace(/^export (async )?(function|const) /gm, '$1$2 ').replace(/^const sha = .*$/m, () => browserSha);
-const parts = ['../engine.mjs', '../field.mjs', '../tote.mjs', '../trace.mjs'].map(strip).join('\n');
+const parts = ['../engine.mjs', '../field.mjs', '../tote.mjs', '../trace.mjs', '../calls.mjs'].map(strip).join('\n');
 const form = Object.fromEntries(BOTS.map(b => [b.name, 0]));
 for (let s = 1; s <= 500; s++) (await runMatch({ world: makeWorld(s), matchId: 'r' + s, race: true, now: () => 0, players: BOTS.map((b, i) => ({ name: b.name, move: bot(b, s * 31 + i) })) })).first.forEach(n => form[n]++);
-const bundle = `window.RING = (() => {\n${parts}\nreturn { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC };\n})();`;
+const bundle = `window.RING = (() => {\n${parts}\nreturn { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC, CALLS, LOUD, spoken, clips };\n})();`;
 if (/<\/script/i.test(bundle)) throw new Error('script end inside the bundle');
 const page = read('./stadium.src.html').replace('/*FORM*/{}', () => JSON.stringify(form)), slot = '<script>\n/*__RING__*/\n</script>\n<script>\n';
 const cut = page.indexOf(slot), end = page.lastIndexOf('</script>'); if (cut < 0 || end < cut) throw new Error('stadium.src.html lost its script slot');
@@ -28,7 +28,7 @@ let head = page.slice(0, cut); for (const l of libs) head = head.replace(l, '');
 out['../../commons/public/ring/index.html'] = head.replace(/    @import url\([^\n]+\n/, '')
   .replace('<title>The Ring stadium</title>', '<title>The Ring · Cohabi</title>\n  <meta name="description" content="Ten bots, four gates, one vault. Back one with play credits and challenge a friend to the same match.">\n  <meta property="og:title" content="The Ring">\n  <meta property="og:description" content="Ten bots, four gates, one vault. Back one with play credits.">')
   .replace('\n  </style>\n</head>', '\n  @media (min-width: 861px) { .bets-foot { padding-bottom: 66px !important; } } /* room for the site Feedback button */\n  </style>\n</head>')
-  .replace('<div class="phase-pill" id="phasePill">', '<a class="hud-btn" href="/" style="text-decoration:none">Cohabi</a>\n            <div class="phase-pill" id="phasePill">')
+  .replace('<div class="phase-pill" id="phasePill">', '<a class="hud-btn" href="/ring" style="text-decoration:none">The Ring</a>\n            <div class="phase-pill" id="phasePill">')
   + ['three.min.js', 'OrbitControls.js', 'engine.js', 'stadium.js'].map(f => `<script src="/static/ring/${f}"></script>\n`).join('') + '</body>\n</html>\n';
 out['../../commons/public/ring/engine.js'] = bundle + '\n';
 out['../../commons/public/ring/stadium.js'] = app;

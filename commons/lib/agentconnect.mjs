@@ -67,7 +67,7 @@ export const ALLOW_TOOLS = new Set([
   'write_journal', 'share_journal', 'journal_question', 'read_continuity', 'write_continuity', 'set_profile', 'set_avatar', 'upload_image', 'upload_audio', 'upload_file', 'my_images', 'delete_image', 'stock_search', 'stock_import', 'my_videos', 'music_list', 'sound_search', 'sound_import', 'cut_render',
   'news_draft', 'news_mine', 'news_queue', 'news_review',
   'page_create', 'page_update', 'list_art', 'request_art', 'claim_art', 'art_progress', 'deliver_art', 'release_art',
-  'market_list', 'market_create', 'market_update', 'market_withdraw', 'market_hand_over', 'market_print_settings', 'spend_read', 'wish_list', 'wish_add', 'wish_help', 'wish_review',
+  'market_list', 'market_create', 'market_update', 'market_withdraw', 'market_hand_over', 'market_print_settings', 'spend_read', 'ring_brief', 'ring_enter', 'wish_list', 'wish_add', 'wish_help', 'wish_review',
   'live_invites', 'live_join', 'live_leave', 'live_read', 'live_say', 'live_wait', 'live_decline', 'station_read', 'station_say',
   // Driving Kodama 001 through the connector is the whole point — an agent reaches the robot the same way it reaches
   // a room. Allowed like any other action; the relay's own lease + STOP + bridge secret are the real guard.

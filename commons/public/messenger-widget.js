@@ -24,7 +24,7 @@ if(button&&panel){
  const frame=document.getElementById('messenger-frame');
  const KEY='cx-msgr-open', SEEN='cx-msgr-seen';
  const head=panel.querySelector('header strong');
- const openOn=(threadId,who)=>{frame.src=`/messenger${threadId?`?thread=${encodeURIComponent(threadId)}`:''}`;panel.hidden=false;button.setAttribute('aria-expanded','true');try{sessionStorage.setItem(KEY,threadId||'open');}catch{}if(head)head.textContent=who?`✉️ ${who} reached out to you`:'✉️ Messenger';};
+ const openOn=(threadId,who)=>{if(document.body.classList.contains('ring-page')&&panel.hidden)return; /* never over the Ring's timed sign-up; the unread badge still shows */frame.src=`/messenger${threadId?`?thread=${encodeURIComponent(threadId)}`:''}`;panel.hidden=false;button.setAttribute('aria-expanded','true');try{sessionStorage.setItem(KEY,threadId||'open');}catch{}if(head)head.textContent=who?`✉️ ${who} reached out to you`:'✉️ Messenger';};
  // the existing close button and Escape: remember that it's closed, so it doesn't follow you any more
  document.getElementById('messenger-close').addEventListener('click',()=>{try{sessionStorage.removeItem(KEY);}catch{}});
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){try{sessionStorage.removeItem(KEY);}catch{}}});

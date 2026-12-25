@@ -1,6 +1,6 @@
 name: Ring trial
 
-# Run by hand only. DeepSeek and Qwen play two matches on the public practice world, under one 50-cent cap.
+# Run by hand only. DeepSeek and Qwen play two matches on the public practice world, then Qwen plays itself on a hard one: a plan against no plan. One 50-cent cap.
 # Writes nothing to the repo: the logs are an artifact of the run.
 
 on:

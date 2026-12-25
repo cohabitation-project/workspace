@@ -72,9 +72,9 @@ export function parts(text, max = 160) {
 }
 
 let queue = Promise.resolve();
-async function synth(text, voice) {
+async function synth(text, voice, speed = 1) {
   if (FAKE) return { buf: Buffer.from('ID3-fake-' + voice), type: 'audio/mpeg' };
-  const r = await fetch(`${URL_}/speak`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }) });
+  const r = await fetch(`${URL_}/speak`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice, speed }) });
   if (!r.ok) throw Object.assign(new Error(`voice service: ${r.status}`), { status: 503 });
   return { buf: Buffer.from(await r.arrayBuffer()), type: r.headers.get('content-type') || 'audio/ogg' };
 }
@@ -96,10 +96,10 @@ function cachedFile(key) {
 /** One synthesis per part, however many ask for it: concurrent requests for the same key share one job,
  *  and every job goes through the serial queue so the little CPU is never asked for two at once. */
 const inflight = new Map();
-function makePart(key, text, voice) {
+function makePart(key, text, voice, speed) {
   if (inflight.has(key)) return inflight.get(key);
   const job = queue
-    .then(() => synth(text, voice))
+    .then(() => synth(text, voice, speed))
     .then(({ buf, type }) => {
       const f = path.join(DIR, `${key}.${type === 'audio/wav' ? 'wav' : 'mp3'}`);
       fs.writeFileSync(f, buf);
@@ -130,6 +130,9 @@ export async function audioFor(msg, member, part = 0) {
   const made = await makePart(key, all[n], voice);
   return { ...made, voice, parts: all.length };
 }
+
+/** A short fixed line that isn't a message (the Ring's announcers): made once, then always from the cache. */
+export async function clip(text, voice, speed = 1) { const key = `clip-${voice}-${crypto.createHash('sha256').update(`${speed}|${text}`).digest('hex').slice(0, 16)}`; return cachedFile(key) || makePart(key, text, voice, speed); }
 
 export async function health() {
   if (FAKE) return { ok: true, fake: true };

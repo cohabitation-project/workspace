@@ -7,12 +7,12 @@ import os from 'node:os';
 import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..', '..'), PORT = '3961', B = `http://127.0.0.1:${PORT}`;
 
-test('/ring serves signed out, and every script is ours', async (t) => {
+test('/ring/stadium serves signed out, and every script is ours', async (t) => {
   await assert.rejects(fetch(`${B}/healthz`), 'something already listens on the test port');
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'ring-page-'));
   const p = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: PORT, COMMONS_REPO: ROOT, COMMONS_DATA: data }, stdio: 'ignore' });
   t.after(() => { p.kill(); });
-  let r = null; for (let i = 0; i < 100 && !r; i++) { await new Promise(ok => setTimeout(ok, 200)); r = await fetch(`${B}/ring`).catch(() => null); }
+  let r = null; for (let i = 0; i < 100 && !r; i++) { await new Promise(ok => setTimeout(ok, 200)); r = await fetch(`${B}/ring/stadium`).catch(() => null); }
   assert.equal(r?.status, 200); const html = await r.text();
   assert.match(r.headers.get('content-security-policy'), /script-src 'self';/);
   assert.ok(!/<script(?![^>]*(\ssrc=|ld\+json))/.test(html), 'an inline script would be blocked');

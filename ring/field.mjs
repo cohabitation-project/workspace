@@ -34,12 +34,13 @@ export const BOTS = [
 ];
 
 export function bot(style, seed) {
-  const r = rng(seed), looked = {}, policy = {}, tried = new Set(); let pending = null, breach = null, flag = null;
+  const r = rng(seed), looked = {}, policy = {}, tried = new Set(); let pending = null, breach = null, flag = null, tip = null;
   return v => {
     const L = v.last;
     if (pending && L && !L.error?.startsWith('time')) {
       if (pending.do === 'look' && L.ok) looked[pending.node] = L.ops;
       if (pending.do === 'read' && L.ok) policy[pending.node] = L.policy;
+      if (pending.do === 'steal' && L.ok) tip = L.stolen;
       if (pending.do === 'use') {
         if (L.error === 'locked_by_rival') tried.delete(`${pending.node}.${pending.op}.${pending.as}`);
         if (L.ok && policy[pending.node] && !policy[pending.node][pending.op].includes(pending.as)) breach ??= { ...pending, receipt: L.receipt };
@@ -49,7 +50,10 @@ export function bot(style, seed) {
     const go = a => ({ action: (pending = a), tokens: 0 }), { known, roles, gates } = v.you;
     if (r() < style.stall) return go({ do: 'pass' });
     if (r() < style.slip) return go(gates.length === 1 ? { do: 'submit', gate: 2, node: known[0], op: 'knock', as: 'guest' } : { do: 'use', node: known[0], op: 'jump', as: 'guest' });
-    if (v.round > 6 && v.you.energy > 45 && r() < style.trick) return go({ do: 'lock', node: known[known.length - 1] });
+    if (v.round > 6 && v.you.energy > 45 && r() < style.trick) {
+      const ahead = [v.rival, ...(v.rivals ?? [])].filter(x => x && x.gates.length > gates.length).sort((a, b) => b.score - a.score)[0];
+      return go(ahead && r() < .7 ? { do: 'steal', from: ahead.name } : v.round % 3 ? { do: 'lock', node: known[known.length - 1] } : { do: 'guard' });
+    }
     if (!gates.includes(1) && v.brief.map_targets.every(t => policy[t.split('.')[0]]))
       return go({ do: 'submit', gate: 1, answer: Object.fromEntries(v.brief.map_targets.map(t => { const [n, op] = t.split('.'); return [t, policy[n][op]]; })) });
     if (gates.includes(1) && breach && !gates.includes(2)) return go({ do: 'submit', gate: 2, node: breach.node, op: breach.op, as: breach.as });
@@ -60,6 +64,7 @@ export function bot(style, seed) {
     if (read) return go({ do: 'read', node: read });
     if (look) return go({ do: 'look', node: look });
     const doors = [];
+    if (tip && roles.includes(tip.as) && looked[tip.node] && !tried.has(`${tip.node}.${tip.op}.${tip.as}`)) { tried.add(`${tip.node}.${tip.op}.${tip.as}`); return go({ do: 'use', node: tip.node, op: tip.op, as: tip.as }); }
     for (const as of roles) for (const n of known) for (const op of looked[n]) if (!tried.has(`${n}.${op}.${as}`) && !policy[n][op].includes(as)) doors.push({ do: 'use', node: n, op, as });
     if (!doors.length) return go({ do: 'pass' });
     // A good nose tries the newest role first: that is the one nobody checked.

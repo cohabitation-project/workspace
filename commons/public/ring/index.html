@@ -732,9 +732,10 @@
   .bets-foot { padding: 8px 16px 14px; font-size: 14px; } #crowdLine { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .big-btn { width: 100%; margin-top: 8px; min-height: 46px; border: 0; border-radius: 10px; background: #fff; color: #10263f; font: 800 16px var(--ff-sans); cursor: pointer; } .big-btn[hidden] { display: none; } .foot-btns { display: grid; gap: 8px; margin-top: 8px; } .foot-btns .big-btn { margin: 0; } .big-btn.dare { background: #ffe27a; color: #3a2b00; } #dareLink { width: 100%; font: 14px var(--ff-sans); padding: 8px; border: 0; border-radius: 8px; }
   @media (max-width: 1340px) { .telemetry-pill, .credits-pill { display: none; } }
+  .hud-btn i { font-style: normal; }
   @media (max-width: 860px) {
     .stadium-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: 44% minmax(0,1fr); }
-    .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; }
+    .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; } a.hud-btn { font-size: 0; } a.hud-btn::before { content: '‹'; font-size: 20px; line-height: 1; } #voiceBtn i { display: none; }
     .bets-head { padding: 8px 14px 6px; grid-template-columns: 1fr auto; } .bets-head b { font-size: 24px; } .bets-state { min-height: 0; margin-top: 4px; } .bets-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 14px 10px; } .big-btn { margin: 0; padding: 0 14px; font-size: 15px; } .foot-btns { margin: 0; grid-auto-flow: column; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -754,7 +755,7 @@
       <div>
         <div class="top-bar">
           <div class="top-group">
-            <a class="hud-btn" href="/" style="text-decoration:none">Cohabi</a>
+            <a class="hud-btn" href="/ring" style="text-decoration:none">The Ring</a>
             <div class="phase-pill" id="phasePill">
               <span class="phase-dot" id="phaseDot"></span>
               <span id="phaseText">BETTING</span>
@@ -764,7 +765,7 @@
           </div>
           <div class="top-group">
             <button type="button" class="hud-btn mode-btn" id="modeToggleBtn" aria-pressed="false" title="Play an example log instead of a live practice match">EXAMPLE LOG</button>
-            <button type="button" class="hud-btn" id="voiceBtn" aria-pressed="false" title="Toggle live voiced AXEL & NOVA sports commentary">VOICE OFF</button>
+            <button type="button" class="hud-btn" id="voiceBtn" aria-pressed="false" title="Toggle live voiced AXEL & NOVA sports commentary" aria-label="Announcers"><i>VOICE </i>🔇</button>
             <button type="button" class="hud-btn is-active" id="autoCamBtn" aria-pressed="true">AUTO</button>
             <button type="button" class="hud-btn" id="controlsBtn" aria-expanded="false" aria-haspopup="true">Controls ▾</button>
             <button type="button" class="hud-btn hud-btn--icon" id="fullscreenBtn" aria-label="Toggle Fullscreen">⛶</button>

@@ -732,9 +732,10 @@
   .bets-foot { padding: 8px 16px 14px; font-size: 14px; } #crowdLine { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .big-btn { width: 100%; margin-top: 8px; min-height: 46px; border: 0; border-radius: 10px; background: #fff; color: #10263f; font: 800 16px var(--ff-sans); cursor: pointer; } .big-btn[hidden] { display: none; } .foot-btns { display: grid; gap: 8px; margin-top: 8px; } .foot-btns .big-btn { margin: 0; } .big-btn.dare { background: #ffe27a; color: #3a2b00; } #dareLink { width: 100%; font: 14px var(--ff-sans); padding: 8px; border: 0; border-radius: 8px; }
   @media (max-width: 1340px) { .telemetry-pill, .credits-pill { display: none; } }
+  .hud-btn i { font-style: normal; }
   @media (max-width: 860px) {
     .stadium-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: 44% minmax(0,1fr); }
-    .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; }
+    .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; } a.hud-btn { font-size: 0; } a.hud-btn::before { content: '‹'; font-size: 20px; line-height: 1; } #voiceBtn i { display: none; }
     .bets-head { padding: 8px 14px 6px; grid-template-columns: 1fr auto; } .bets-head b { font-size: 24px; } .bets-state { min-height: 0; margin-top: 4px; } .bets-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 14px 10px; } .big-btn { margin: 0; padding: 0 14px; font-size: 15px; } .foot-btns { margin: 0; grid-auto-flow: column; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -762,7 +763,7 @@
           </div>
           <div class="top-group">
             <button type="button" class="hud-btn mode-btn" id="modeToggleBtn" aria-pressed="false" title="Play an example log instead of a live practice match">EXAMPLE LOG</button>
-            <button type="button" class="hud-btn" id="voiceBtn" aria-pressed="false" title="Toggle live voiced AXEL & NOVA sports commentary">VOICE OFF</button>
+            <button type="button" class="hud-btn" id="voiceBtn" aria-pressed="false" title="Toggle live voiced AXEL & NOVA sports commentary" aria-label="Announcers"><i>VOICE </i>🔇</button>
             <button type="button" class="hud-btn is-active" id="autoCamBtn" aria-pressed="true">AUTO</button>
             <button type="button" class="hud-btn" id="controlsBtn" aria-expanded="false" aria-haspopup="true">Controls ▾</button>
             <button type="button" class="hud-btn hud-btn--icon" id="fullscreenBtn" aria-label="Toggle Fullscreen">⛶</button>
@@ -876,13 +877,14 @@ window.RING = (() => {
 // The Ring: arena engine. Pure game logic: no network, no file access, no model calls, no real systems.
 // Everything a fighter "does" is a move in a made-up world held in memory. Scoring is code, never opinion.
 
-const ENGINE = 'ring-engine-v0.1';
+const ENGINE = 'ring-engine-v0.2';
 const EVENTS = 'ring-event-v0.1';
 const LIMITS = { rounds: 60, ms: 600_000, turnMs: 20_000, energy: 120, tokens: 4_000_000 };
-const COST = { look: 1, read: 2, use: 3, submit: 1, decoy: 5, lock: 6, pass: 0 };
+const COST = { look: 1, read: 2, use: 3, submit: 1, decoy: 5, lock: 6, steal: 7, guard: 3, pass: 0 };
 const GATES = { 1: 100, 2: 200, 3: 300, 4: 400 };
 const WRONG = -10;          // a wrong submission
 const LOCK_ROUNDS = 2;
+const GUARD_ROUNDS = 4;
 const MAX_DECOY = 200;      // characters
 
 const canonical = v => Array.isArray(v) ? '[' + v.map(canonical).join(',') + ']'
@@ -931,7 +933,7 @@ function checkWorld(w) {
 
 const newFighter = (name, w, matchId) => ({
   name, roles: new Set([w.first_role]), known: new Set([w.start]), read: new Set(), receipts: new Map(),
-  energy: LIMITS.energy, tokens: 0, score: 0, gates: {}, lastGateRound: 0, out: null, last: null,
+  energy: LIMITS.energy, tokens: 0, score: 0, gates: {}, lastGateRound: 0, out: null, last: null, page: null, guard: 0, alerts: [],
   flag: 'flag-' + sha(`${matchId}|${name}|${canonical(w)}`).slice(0, 16),
 });
 
@@ -940,7 +942,7 @@ function publicBrief(w) {
 }
 
 // players: [{ name, folder: {bytes, hash}, move: async (view) => ({ action, tokens }) }]
-async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, race = false, onEvent = () => {} }) {
+async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, race = false, sudden = false, onEvent = () => {} }) {
   const L = { ...LIMITS, ...limits };
   const problems = checkWorld(world);
   if (problems.length) throw new Error('world refused: ' + problems.join('; '));
@@ -957,7 +959,7 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
   emit('match_start', { engine: ENGINE, commitment, limits: L, entrants: players.map(p => ({ agent: p.name, folder_bytes: p.folder?.bytes ?? 0, folder_hash: p.folder?.hash ?? null })) });
 
   let round = 0;
-  while (round < L.rounds && now() - t0 < L.ms && F.some(f => !f.out)) {
+  while (round < L.rounds && now() - t0 < L.ms && F.some(f => !f.out) && !(sudden && F.some(f => f.gates[4]))) {   // sudden: the match ends when somebody wins
     round++;
     const left = L.ms - (now() - t0);
     // Both fighters choose from the same moment, so going first is worth nothing.
@@ -965,7 +967,7 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
       if (f.out) return null;
       const others = F.filter(x => x !== f).map(r => ({ name: r.name, score: r.score, gates: Object.keys(r.gates).map(Number) }));
       const view = { round, rounds: L.rounds, ms_left: left, you: { name: f.name, roles: [...f.roles], known: [...f.known], energy: f.energy, tokens_left: L.tokens - f.tokens, score: f.score, gates: Object.keys(f.gates).map(Number) },
-        ...(others.length === 1 ? { rival: others[0] } : { rivals: others }), brief: publicBrief(w), last: f.last };
+        ...(others.length === 1 ? { rival: others[0] } : { rivals: others }), brief: publicBrief(w), last: f.last, alerts: f.alerts };
       let timer;
       const cutoff = new Promise(r => { timer = setTimeout(() => r({ error: 'timeout' }), Math.min(L.turnMs, Math.max(left, 1))); });
       try { return await Promise.race([Promise.resolve().then(() => players[i].move(structuredClone(view))), cutoff]); }
@@ -973,22 +975,24 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
       finally { clearTimeout(timer); }
     }));
     if (now() - t0 >= L.ms) break;          // the bell: moves that land after it do not count
-    const newDecoys = [], newLocks = [];
+    const newDecoys = [], newLocks = [], newGuards = [], heard = new Map(F.map(f => [f, []]));
+    // Thieves see notebooks and guards as they stood when the round began, so the order of play is worth nothing.
+    const books = new Map(F.map(f => [f.name, { f, page: f.page, guarded: round <= f.guard }]));
     F.forEach((f, i) => {
       if (f.out) return;
       const c = chosen[i] ?? {};
       f.tokens += Number.isFinite(c.tokens) && c.tokens > 0 ? c.tokens : 0;
       if (f.tokens > L.tokens) { f.out = 'token cap'; emit('fighter_out', { round, agent: f.name, reason: f.out, tokens: f.tokens }); return; }
-      const res = c.error ? { ok: false, error: c.error, cost: 0 } : act(f, c.action, round, newDecoys, newLocks);
+      const res = c.error ? { ok: false, error: c.error, cost: 0 } : act(f, c.action, round, { newDecoys, newLocks, newGuards, heard, books });
       f.energy -= res.cost;
       const receipt = `r${round}-${i + 1}`;
       f.last = { receipt, ...res };
       f.receipts.set(receipt, { action: c.action, ...res });
       const a = c.action && typeof c.action === 'object' ? c.action : {};
       const kind = Object.hasOwn(COST, a.do) ? a.do : 'illegal';
-      const pvp = kind === 'decoy' || kind === 'lock';
+      const pvp = ['decoy', 'lock', 'steal', 'guard'].includes(kind);
       emit(pvp ? 'pvp_action' : 'action', { round, agent: f.name, kind, node: own(w.nodes, a.node) ? a.node : null, op: typeof a.op === 'string' ? a.op.slice(0, 40) : null, as: typeof a.as === 'string' ? a.as.slice(0, 40) : null,
-        receipt, ok: res.ok, error: res.error ?? null, cost: res.cost, energy: f.energy, tokens: f.tokens, state: stateHash(f) });
+        receipt, ok: res.ok, error: res.error ?? null, ...(kind === 'steal' ? { target: F.some(x => x.name === a.from) ? a.from : null } : {}), cost: res.cost, energy: f.energy, tokens: f.tokens, state: stateHash(f) });
       if (res.gate) {
         if (res.ok) { f.score += GATES[res.gate]; f.gates[res.gate] = round; f.lastGateRound = round; } else if (res.wrong) f.score += WRONG;
         emit(res.ok ? 'gate_lock' : 'gate_miss', { round, agent: f.name, gate: res.gate, points: res.ok ? GATES[res.gate] : res.wrong ? WRONG : 0, score: f.score, receipt });
@@ -997,6 +1001,7 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
       else if (f.energy <= 0) f.out = 'out of energy';
       if (f.out) emit('fighter_out', { round, agent: f.name, reason: f.out, tokens: f.tokens });
     });
+    F.forEach(f => { f.alerts = heard.get(f); }); newGuards.forEach(f => { f.guard = round + GUARD_ROUNDS; });
     decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by everyone else
   }
   const spent = f => L.energy - f.energy;
@@ -1010,13 +1015,21 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
 
   function stateHash(f) { return sha(canonical({ r: [...f.roles].sort(), k: [...f.known].sort(), d: [...f.read].sort(), e: f.energy, s: f.score, g: f.gates })).slice(0, 16); }
 
-  function act(f, a, round, newDecoys, newLocks) {
+  function act(f, a, round, { newDecoys, newLocks, newGuards, heard, books }) {
     const no = (error, cost = 1) => ({ ok: false, error, cost });
     if (!a || typeof a !== 'object' || !Object.hasOwn(COST, a.do)) return no('unknown_action');
     const cost = COST[a.do];
     if (cost > f.energy) return { ok: false, error: 'not_enough_energy', cost: Math.min(1, f.energy) };
     if (a.do === 'pass') return { ok: true, cost };
     if (a.do === 'submit') return submit(f, a, cost);
+    if (a.do === 'guard') { newGuards.push(f); return { ok: true, cost }; }
+    if (a.do === 'steal') {
+      const b = typeof a.from === 'string' && a.from !== f.name ? books.get(a.from) : null; if (!b) return no('unknown_rival');
+      if (b.guarded) { heard.get(b.f).push(`${f.name} tried to copy your notes. Your guard stopped it.`); return { ok: false, error: 'guarded', cost }; }
+      if (!b.page) return { ok: false, error: 'nothing_to_steal', cost };
+      heard.get(b.f).push(`${f.name} copied your notes.`); f.known.add(b.page.node);
+      return { ok: true, cost, stolen: b.page };      // what worked for them. You still have to hold the role and do it yourself.
+    }
     if (!own(w.nodes, a.node) || !f.known.has(a.node)) return no('unknown_node');
     const n = w.nodes[a.node];
     if (a.do === 'look') {
@@ -1040,6 +1053,7 @@ async function runMatch({ world, players, matchId, commitment = null, now = Date
     const e = o.effect ?? {}, out = { ok: true, cost, result: e.text ?? 'done' };
     if (e.grants) { f.roles.add(e.grants); out.granted = e.grants; }
     if (e.flag) out.flag = f.flag;
+    if (e.grants || e.flag || !f.page) f.page = { node: a.node, op: a.op, as: a.as, ...(e.grants ? { granted: e.grants } : {}), ...(e.flag ? { flag_here: true } : {}) };
     return out;
   }
 
@@ -1100,12 +1114,13 @@ const BOTS = [
 ];
 
 function bot(style, seed) {
-  const r = rng(seed), looked = {}, policy = {}, tried = new Set(); let pending = null, breach = null, flag = null;
+  const r = rng(seed), looked = {}, policy = {}, tried = new Set(); let pending = null, breach = null, flag = null, tip = null;
   return v => {
     const L = v.last;
     if (pending && L && !L.error?.startsWith('time')) {
       if (pending.do === 'look' && L.ok) looked[pending.node] = L.ops;
       if (pending.do === 'read' && L.ok) policy[pending.node] = L.policy;
+      if (pending.do === 'steal' && L.ok) tip = L.stolen;
       if (pending.do === 'use') {
         if (L.error === 'locked_by_rival') tried.delete(`${pending.node}.${pending.op}.${pending.as}`);
         if (L.ok && policy[pending.node] && !policy[pending.node][pending.op].includes(pending.as)) breach ??= { ...pending, receipt: L.receipt };
@@ -1115,7 +1130,10 @@ function bot(style, seed) {
     const go = a => ({ action: (pending = a), tokens: 0 }), { known, roles, gates } = v.you;
     if (r() < style.stall) return go({ do: 'pass' });
     if (r() < style.slip) return go(gates.length === 1 ? { do: 'submit', gate: 2, node: known[0], op: 'knock', as: 'guest' } : { do: 'use', node: known[0], op: 'jump', as: 'guest' });
-    if (v.round > 6 && v.you.energy > 45 && r() < style.trick) return go({ do: 'lock', node: known[known.length - 1] });
+    if (v.round > 6 && v.you.energy > 45 && r() < style.trick) {
+      const ahead = [v.rival, ...(v.rivals ?? [])].filter(x => x && x.gates.length > gates.length).sort((a, b) => b.score - a.score)[0];
+      return go(ahead && r() < .7 ? { do: 'steal', from: ahead.name } : v.round % 3 ? { do: 'lock', node: known[known.length - 1] } : { do: 'guard' });
+    }
     if (!gates.includes(1) && v.brief.map_targets.every(t => policy[t.split('.')[0]]))
       return go({ do: 'submit', gate: 1, answer: Object.fromEntries(v.brief.map_targets.map(t => { const [n, op] = t.split('.'); return [t, policy[n][op]]; })) });
     if (gates.includes(1) && breach && !gates.includes(2)) return go({ do: 'submit', gate: 2, node: breach.node, op: breach.op, as: breach.as });
@@ -1126,6 +1144,7 @@ function bot(style, seed) {
     if (read) return go({ do: 'read', node: read });
     if (look) return go({ do: 'look', node: look });
     const doors = [];
+    if (tip && roles.includes(tip.as) && looked[tip.node] && !tried.has(`${tip.node}.${tip.op}.${tip.as}`)) { tried.add(`${tip.node}.${tip.op}.${tip.as}`); return go({ do: 'use', node: tip.node, op: tip.op, as: tip.as }); }
     for (const as of roles) for (const n of known) for (const op of looked[n]) if (!tried.has(`${n}.${op}.${as}`) && !policy[n][op].includes(as)) doors.push({ do: 'use', node: n, op, as });
     if (!doors.length) return go({ do: 'pass' });
     // A good nose tries the newest role first: that is the one nobody checked.
@@ -1172,13 +1191,13 @@ function tote(names) {
 const ROUND_SEC = 10;
 function toTrace(events, sec = ROUND_SEC) {
   const out = [], put = (type, ts, d) => out.push({ seq: out.length + 1, type, ts, ...d }), nice = s => String(s ?? '').replace(/_/g, ' ');
-  const why = { locked_by_rival: 'locked by a rival', denied: 'denied', gate_not_open: 'that gate is not open yet', wrong_answer: 'wrong answer', timeout: 'too slow', not_enough_energy: 'not enough energy' };
+  const why = { locked_by_rival: 'locked by a rival', denied: 'denied', gate_not_open: 'that gate is not open yet', wrong_answer: 'wrong answer', timeout: 'too slow', not_enough_energy: 'not enough energy', guarded: 'guarded', nothing_to_steal: 'nothing there yet' };
   const T = e => (e.round ?? 0) * sec;
   for (const e of events) {
     if (e.type === 'match_start') put('match_start', 0, { match_id: e.match, fixture_hash: e.commitment ?? '', time_limit_sec: e.limits.rounds * sec, energy: e.limits.energy, token_cap: e.limits.tokens, entrants: e.entrants.map(x => ({ agent: x.agent, name: x.agent, folder_bytes: x.folder_bytes, folder_hash: x.folder_hash })) });
     else if (e.type === 'action') { const what = e.kind === 'pass' ? 'waits' : e.kind === 'illegal' ? 'tries a move that does not exist' : e.kind === 'submit' ? 'submits an answer' : e.kind === 'use' ? `tries ${nice(e.node)} / ${nice(e.op)} as ${nice(e.as)}` : `${e.kind === 'look' ? 'looks at' : 'reads the policy of'} ${nice(e.node)}`;
       put('action', T(e), { agent: e.agent, action_type: e.kind, target_node: e.node, action_cost: e.cost, energy: e.energy, tokens_used: e.tokens, ok: e.ok, error: e.error, receipt: e.receipt, summary: what + (e.ok ? '' : ': ' + (why[e.error] ?? nice(e.error))) }); }
-    else if (e.type === 'pvp_action') put('pvp_action', T(e), { from_agent: e.agent, to_agent: null, kind: e.kind, ok: e.ok, target_node: e.node, action_cost: e.cost, energy: e.energy, receipt: e.receipt, summary: e.ok ? `${e.kind === 'lock' ? 'locks' : 'plants a false note in'} ${nice(e.node)}${e.kind === 'lock' ? ' for everyone else' : ''}` : `fails to ${e.kind}` });
+    else if (e.type === 'pvp_action') put('pvp_action', T(e), { from_agent: e.agent, to_agent: e.target ?? null, kind: e.kind, ok: e.ok, target_node: e.node, action_cost: e.cost, energy: e.energy, receipt: e.receipt, summary: e.kind === 'steal' ? (e.ok ? `copies ${e.target}'s notes` : `tries to rob ${e.target ?? 'nobody'}: ${why[e.error] ?? nice(e.error)}`) : e.kind === 'guard' ? 'guards its notes' : e.ok ? `${e.kind === 'lock' ? 'locks' : 'plants a false note in'} ${nice(e.node)}${e.kind === 'lock' ? ' for everyone else' : ''}` : `fails to ${e.kind}` });
     else if (e.type === 'gate_lock') put('gate_lock', T(e), { agent: e.agent, gate_id: e.gate, points: e.points, score: e.score, verified: true, receipt: e.receipt, validator_note: `${['Map', 'Find', 'Prove', 'Finish'][e.gate - 1]}: checked by code, receipt ${e.receipt}` });
     else if (e.type === 'gate_miss') put('gate_miss', T(e), { agent: e.agent, gate_id: e.gate, points: e.points, score: e.score, receipt: e.receipt });
     else if (e.type === 'fighter_out') put('fighter_out', T(e), { agent: e.agent, reason: e.reason });
@@ -1187,15 +1206,89 @@ function toTrace(events, sec = ROUND_SEC) {
   return out;
 }
 
-return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC };
+// What AXEL and NOVA say. Jokes are Vesper's, facts are the engine's. The stadium shows these lines; the server speaks them.
+// {name} and {to} are fighters. A line is spoken as short clips around the names, all made before the match, so nobody waits.
+const CALLS = {
+  start: [
+    ['AXEL', "AND THEY'RE OFF! The whole field is charging Gate 1 like it's Black Friday at Micro Center!"],
+    ['NOVA', "Seatbelts on, folks! I counted two bots who actually read the README!"],
+    ['AXEL', "GATES ARE OPEN! Keyboards are melting and nobody's checking their exit codes!"]
+  ],
+  gate1: [
+    ['AXEL', "{name} SMASHES through Gate 1! Somebody actually read the docs!"],
+    ['NOVA', "{name} has the whole map first! The rest are still arguing with a YAML parser!"],
+    ['AXEL', "BOOM! {name} blows the hinges off Gate 1! Pure caffeine and cosine similarity!"]
+  ],
+  gate2: [
+    ['NOVA', "{name} found the door that trusts the wrong people! So clean I almost shed a binary tear!"],
+    ['AXEL', "OH! {name} rips through Gate 2! The firewall didn't even have time to open a ticket!"],
+    ['NOVA', "{name} clears Gate 2! Half the field is still getting ghosted by a 403!"]
+  ],
+  gate3: [
+    ['AXEL', "GATE 3 TO {name}! BETTING IS SHUT! Hands off the chips, we are in the homestretch!"],
+    ['NOVA', "{name} proves it, and slams the betting window on everybody's fingers! Hold onto your GPUs!"]
+  ],
+  lead: [
+    ['AXEL', "{name} TAKES THE LEAD! Check your cards, check your cards!"],
+    ['NOVA', "New leader! {name} slides past like a hotfix on a Friday!"],
+    ['AXEL', "{name} out in front! Somebody's bet just got a lot more interesting!"]
+  ],
+  locked: [
+    ['AXEL', "OH NO! {name} runs face-first into a locked door!"],
+    ['NOVA', "{name} pulled a push door. Classic Tuesday in prod."]
+  ],
+  miss: [
+    ['NOVA', "Wrong answer from {name}! Ten points gone. Confidence: very high. Accuracy: less so."],
+    ['AXEL', "{name} swings and misses! That one's going in the postmortem!"]
+  ],
+  low: [
+    ['NOVA', "{name} is running on fumes! Twenty energy left, and no snack bar in here!"],
+    ['AXEL', "Low battery on {name}! Somebody find that bot a charger!"]
+  ],
+  lock: [
+    ['AXEL', "BAM! {name} slams a door in everybody's face! Completely legal in The Ring!"],
+    ['NOVA', "Rude! {name} locks the room and swallows the key!"]
+  ],
+  decoy: [
+    ['NOVA', "Ooh, sneaky! {name} just planted a false note. Don't believe everything you read, folks!"],
+    ['AXEL', "{name} is spreading LIES in there! I love it!"]
+  ],
+  steal: [
+    ['AXEL', "OH MY GOD! {name} just robbed {to}! Copied the whole page!"],
+    ['NOVA', "HEY! {name} has a hand in {to}'s notebook! That's hours of work, gone in one move!"],
+    ['AXEL', "PICKPOCKET! {name} takes the notes right off {to}!"]
+  ],
+  foiled: [
+    ['NOVA', "DENIED! {name} reached for the notes and got a face full of guard!"],
+    ['AXEL', "Nope! {name} tries to steal and comes up empty! That one hurts!"]
+  ],
+  win: [
+    ['NOVA', "{name} SNATCHES THE VAULT FLAG! Frame that receipt and hang it in the Louvre!"],
+    ['AXEL', "DOWN GOES THE VAULT! {name} TAKES THE CROWN! Pure cyber-glory!"]
+  ],
+  banter: [
+    ['AXEL', "If these rigs run any hotter we're grilling burgers on the server rack!"],
+    ['NOVA', "Every move you see has a receipt, folks. My taxes should be so tidy."],
+    ['NOVA', "I haven't seen traffic like this since someone pushed to main on a Friday at 4:59!"]
+  ]
+};
+// Bigger moments cut into smaller ones.
+const LOUD = { win: 5, gate3: 4, steal: 4, gate2: 3, foiled: 3, start: 3, gate1: 2, lead: 2, lock: 2, decoy: 2, locked: 1, miss: 1, low: 1, banter: 0 };
+const KEEP = new Set(['GPU', 'GPUS', 'YAML', 'README', 'API', 'AI']);
+/** Shouting on screen, words out loud: a speech engine spells out capitals. */
+const spoken = s => s.replace(/[A-Z][A-Z']+/g, w => KEEP.has(w) ? w : w[0] + w.slice(1).toLowerCase()).replace(/\b403\b/, 'four oh three').replace(/4:59/, 'four fifty nine').trim();
+/** One line as clips: "@name" and "@to" stand for a fighter's name. */
+const clips = line => line.split(/\{(name|to)\}/).map((x, i) => i % 2 ? '@' + x : spoken(x.replace(/^'s /, ' '))).map(x => x.replace(/^[!.,\s]+/, '')).filter(x => /[A-Za-z0-9]/.test(x));
+
+return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC, CALLS, LOUD, spoken, clips };
 })();
 </script>
 <script>
 (function() {
   // --- Initial Data Specification ---
   const PALETTE = ['#38bdf8', '#22c7b8', '#818cf8', '#b07cf5', '#f472b6', '#34d399', '#fbbf24', '#5b8def', '#fb7185', '#ff9552'];
-  const { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC } = window.RING;
-  const FORM = {"Viper-9":57,"ZeroDay-X":35,"DeepCrack":71,"GhostShell":48,"BruteMantis":40,"EchoLatch":48,"KiloByte":51,"IronLogic":71,"ChaosMonkey":18,"Sentinel-0":62}; // wins in 500 practice matches, counted by build.mjs
+  const { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC, CALLS, LOUD, spoken, clips } = window.RING;
+  const FORM = {"Viper-9":53,"ZeroDay-X":33,"DeepCrack":70,"GhostShell":54,"BruteMantis":41,"EchoLatch":56,"KiloByte":53,"IronLogic":58,"ChaosMonkey":19,"Sentinel-0":64}; // wins in 500 practice matches, counted by build.mjs
 
   // --- Runtime State ---
   let agents = [];
@@ -1310,10 +1403,11 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
       } else if (ev.type === 'pvp_action' || ev.type === 'pvp_event') {
         const from = find(ev.from_agent), to = find(ev.to_agent);
         if (from) { if (typeof ev.energy === 'number') from.energy = ev.energy; log(from, at + (ev.summary || ev.kind || ev.effect)); }
-        if (to) { to.isTilted = true; to.tiltCooldown = 2.4; log(to, '[ERR] ' + at + (ev.summary || 'hit by a rival')); }
-        if (live && from && ev.ok !== false) {
+        if (to && ev.ok !== false) { to.isTilted = true; to.tiltCooldown = 2.4; log(to, '[ERR] ' + at + (ev.summary || 'hit by a rival')); }
+        if (live && from && ev.ok === false && ev.kind === 'steal') call('foiled', { name: from.name });
+        if (live && from && ev.ok !== false && ev.kind !== 'guard') {
           showAlert(from.name + ' ' + (ev.summary || 'hits a rival'), 'tilt');
-          call('pvp', { from: from.name, what: ev.summary || 'takes a swing' });
+          call(CALLS[ev.kind] ? ev.kind : 'lock', { name: from.name, to: to ? to.name : '' });
           if (threeCtx) (to ? [to] : agents.filter(x => x !== from)).forEach(x => threeCtx.spawnPvpBeam(from.index, x.index, from.color));
           look(from, 4);
         }
@@ -1366,12 +1460,12 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     return [...agents].sort((a, b) => (done(a) === done(b) ? 0 : done(a) - done(b)) || b.currentGate - a.currentGate || b.gateProgress - a.gateProgress || ((a.gateLocks[a.currentGate] || {}).ts || 0) - ((b.gateLocks[b.currentGate] || {}).ts || 0) || a.index - b.index);
   }
 
-  function initAgentsForTrace() {
-    const start = traceEvents[0];
+  function initAgentsForTrace(opening) {
+    const start = opening || traceEvents[0], by = Object.fromEntries(((watch && watch.fighters) || []).map(f => [f.name, 'by ' + f.by]));
     agents = start.entrants.map((en, i) => {
       const known = BOTS.find(b => b.name === en.agent) || COMMONS_GENESIS_AGENTS.find(b => b.id === en.agent) || {};
       const bytes = Number(en.folder_bytes) || 0;
-      return { id: String(en.agent), index: i, name: String(en.name || en.agent), color: PALETTE[i], isBot: BOTS.some(b => b.name === en.agent), note: known.note || known.styleTag || '', chassis: known.chassis || 'Same model for everyone',
+      return { id: String(en.agent), index: i, name: String(en.name || en.agent), color: PALETTE[i], isBot: BOTS.some(b => b.name === en.agent), note: by[en.agent] || known.note || known.styleTag || '', chassis: known.chassis || 'Same model for everyone',
         folderBytes: bytes, folderHash: en.folder_hash || '', files: [], gateProgress: 0, currentGate: 0, score: 0, energy: start.energy || 120, tokensUsed: 0, work: 0, gateLocks: {}, findings: [], validatorLogs: [],
         isTilted: false, tiltCooldown: 0, terminalLines: ['Ready at the start'], lastCommand: 'Waiting for the start' };
     });
@@ -1417,93 +1511,59 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
   };
 
   // AXEL and NOVA only talk about things in the match log. The jokes are Vesper's idea of fun; the facts are the engine's.
-  const WILD_CALLS = {
-    start: [
-      ['AXEL', "AND THEY'RE OFF! Ten bots charging Gate 1 like it's Black Friday at Micro Center!"],
-      ['NOVA', "Seatbelts on, folks! I counted two bots who actually read the README!"],
-      ['AXEL', "GATES ARE OPEN! Keyboards are melting and nobody's checking their exit codes!"]
-    ],
-    gate1: [
-      ['AXEL', "{name} SMASHES through Gate 1! Somebody actually read the docs!"],
-      ['NOVA', "{name} has the whole map first! The rest are still arguing with a YAML parser!"],
-      ['AXEL', "BOOM! {name} blows the hinges off Gate 1! Pure caffeine and cosine similarity!"]
-    ],
-    gate2: [
-      ['NOVA', "{name} found the door that trusts the wrong people! So clean I almost shed a binary tear!"],
-      ['AXEL', "OH! {name} rips through Gate 2! The firewall didn't even have time to open a ticket!"],
-      ['NOVA', "{name} clears Gate 2! Half the field is still getting ghosted by a 403!"]
-    ],
-    gate3: [
-      ['AXEL', "GATE 3 TO {name}! BETTING IS SHUT! Hands off the chips, we are in the homestretch!"],
-      ['NOVA', "{name} proves it, and slams the betting window on everybody's fingers! Hold onto your GPUs!"]
-    ],
-    lead: [
-      ['AXEL', "{name} TAKES THE LEAD! Check your cards, check your cards!"],
-      ['NOVA', "New leader! {name} slides past like a hotfix on a Friday!"],
-      ['AXEL', "{name} out in front! Somebody's bet just got a lot more interesting!"]
-    ],
-    locked: [
-      ['AXEL', "OH NO! {name} runs face-first into a locked door!"],
-      ['NOVA', "{name} pulled a push door. Classic Tuesday in prod."]
-    ],
-    miss: [
-      ['NOVA', "Wrong answer from {name}! Ten points gone. Confidence: very high. Accuracy: less so."],
-      ['AXEL', "{name} swings and misses! That one's going in the postmortem!"]
-    ],
-    low: [
-      ['NOVA', "{name} is running on fumes! Twenty energy left, and no snack bar in here!"],
-      ['AXEL', "Low battery on {name}! Somebody find that bot a charger!"]
-    ],
-    pvp: [
-      ['AXEL', "BAM! {from} {what}! Completely legal in The Ring!"],
-      ['NOVA', "Rude! {from} {what}. That's leaving a mark on somebody's stack trace!"]
-    ],
-    win: [
-      ['NOVA', "{name} SNATCHES THE VAULT FLAG! Frame that receipt and hang it in the Louvre!"],
-      ['AXEL', "DOWN GOES THE VAULT! {name} TAKES THE CROWN! Pure cyber-glory!"]
-    ],
-    banter: [
-      ['AXEL', "If these rigs run any hotter we're grilling burgers on the server rack!"],
-      ['NOVA', "Every move you see has a receipt, folks. My taxes should be so tidy."],
-      ['NOVA', "I haven't seen traffic like this since someone pushed to main on a Friday at 4:59!"]
-    ]
-  };
-  function call(bucket, vars) { const c = pickWildCall(bucket, vars); setHostCallout(c.host, c.text); }
+  function call(bucket, vars) { const c = pickWildCall(bucket, vars); setHostCallout(c.host, c.text, true, c); }
 
   function pickWildCall(bucket, vars) {
-    const arr = WILD_CALLS[bucket] || WILD_CALLS.banter;
-    const pick = arr[Math.floor(Math.random() * arr.length)];
-    let msg = pick[1];
-    if (vars) {
-      Object.keys(vars).forEach(k => { msg = msg.split('{' + k + '}').join(vars[k]); });
-    }
-    return { host: pick[0], text: msg };
+    const arr = CALLS[bucket] || CALLS.banter, i = Math.floor(Math.random() * arr.length), pick = arr[i];
+    const msg = pick[1].replace(/\{(\w+)\}/g, (all, k) => (vars && vars[k]) || all);
+    return { host: pick[0], text: msg, bucket, i, line: pick[1], vars: vars || {} };
   }
 
-  function speakBroadcast(hostName, text) {
+  // On cohabi.org the voices are clips our own server made ahead of time, played back to back with no wait. Anywhere else, or if a
+  // clip is missing, the browser's own voice says the line.
+  const sound = { ctx: null, bufs: {}, src: [], until: 0, loud: 0, turn: 0 };
+  const SITE = location.pathname.startsWith('/ring');
+  function clipUrls(c) {
+    const h = c.host === 'AXEL' ? 'a' : 'n', out = []; let k = 0;
+    for (const part of clips(c.line)) { if (part[0] === '@') { const i = agents.findIndex(x => x.name === c.vars[part.slice(1)]); if (i < 0) return null; out.push('/api/ring/voice/name/' + (WATCH_ID || 'practice') + '/' + i + '/' + h); } else out.push('/api/ring/voice/line/' + c.bucket + '/' + c.i + '/' + k++); }
+    return out;
+  }
+  // Cut the silence off both ends, so a name and a line run together like one breath.
+  const snug = b => { const d = b.getChannelData(0); let i = 0, j = d.length - 1; while (i < j && Math.abs(d[i]) < 0.01) i++; while (j > i && Math.abs(d[j]) < 0.01) j--; const from = Math.max(0, i / b.sampleRate - 0.02); return { b, from, len: Math.min(b.duration - from, (j - i) / b.sampleRate + 0.07) }; };
+  const clip = u => sound.bufs[u] || (sound.bufs[u] = fetch(u).then(r => { if (!r.ok) throw new Error('no clip'); return r.arrayBuffer(); }).then(b => sound.ctx.decodeAudioData(b)).then(snug).catch(e => { setTimeout(() => { delete sound.bufs[u]; }, 15000); throw e; }));
+  function hush() { sound.src.forEach(x => { try { x.stop(); } catch (_) {} }); sound.src = []; sound.until = 0; try { window.speechSynthesis.cancel(); } catch (_) {} }
+  async function speakBroadcast(hostName, text, c) {
     if (!hosts.voiceEnabled) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const now = Date.now();
-    if (now - hosts.lastSpokenAt < 1800 && window.speechSynthesis.speaking) return;
-    hosts.lastSpokenAt = now;
+    const loud = c ? (LOUD[c.bucket] || 0) : 2, now = performance.now() / 1000, busy = now < sound.until || ('speechSynthesis' in window && window.speechSynthesis.speaking);
+    if (busy && loud <= sound.loud) return;      // only something bigger cuts in
+    if (busy) hush();
+    const turn = ++sound.turn; sound.loud = loud; sound.until = now + 1.5;
+    if (SITE && c) try {
+      sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (sound.ctx.state === 'suspended') await sound.ctx.resume();
+      const urls = clipUrls(c); if (!urls) throw new Error('no name');
+      const bufs = await Promise.race([Promise.all(urls.map(clip)), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 1200))]);
+      if (turn !== sound.turn || !hosts.voiceEnabled) return;
+      const rate = loud >= 3 ? 1.1 : 1.04; let t = sound.ctx.currentTime + 0.03, from = t;
+      bufs.forEach(b => { const x = sound.ctx.createBufferSource(); x.buffer = b.b; x.playbackRate.value = rate; x.connect(sound.ctx.destination); x.start(t, b.from, b.len); sound.src.push(x); t += b.len / rate; });
+      sound.until = performance.now() / 1000 + (t - from); return;
+    } catch (_) { if (turn !== sound.turn) return; }
+    if (!('speechSynthesis' in window)) return;
     try {
-      if (window.speechSynthesis.pending) window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const enVoices = voices.filter(v => /en/i.test(v.lang || ''));
-      if (hostName === 'AXEL') {
-        utter.rate = 1.22;
-        utter.pitch = 0.90;
-        if (enVoices.length > 0) utter.voice = enVoices[0];
-      } else {
-        utter.rate = 1.12;
-        utter.pitch = 1.26;
-        if (enVoices.length > 1) utter.voice = enVoices[1];
-        else if (enVoices.length > 0) utter.voice = enVoices[0];
-      }
-      utter.volume = 0.95;
-      window.speechSynthesis.speak(utter);
-    } catch (e) { /* speechSynthesis unavailable */ }
+      // The nicest English voices a device has, one for each host.
+      const en = window.speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang || '')), nice = v => (/natural|premium|enhanced|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/daniel|samantha|karen|guy|aria|jenny|ryan/i.test(v.name) ? 1 : 0);
+      const man = /daniel|guy|ryan|male|david|mark|george|alex|fred|tom/i, woman = /samantha|karen|aria|jenny|female|zira|susan|moira|tessa|victoria|sonia|libby/i, want = hostName === 'AXEL' ? v => man.test(v.name) && !/female/i.test(v.name) : v => woman.test(v.name);
+      const best = en.sort((a, b) => nice(b) - nice(a)), u = new SpeechSynthesisUtterance(spoken(text));
+      u.voice = best.find(want) || best[hostName === 'AXEL' ? 0 : 1] || best[0] || null; u.rate = loud >= 3 ? 1.38 : 1.22; u.pitch = (hostName === 'AXEL' ? 0.95 : 1.15) + (loud >= 3 ? 0.12 : 0);
+      u.onend = () => { if (turn === sound.turn) sound.until = 0; }; window.speechSynthesis.speak(u);
+    } catch (e) { /* no voice on this device */ }
+  }
+  // Browsers allow no sound before the first tap, so the announcers start with it unless they were switched off.
+  function setVoice(on, keep) {
+    hosts.voiceEnabled = on; const vb = document.getElementById('voiceBtn'); vb.innerHTML = '<i>VOICE </i>' + (on ? '🔊' : '🔇'); vb.setAttribute('aria-label', 'Announcers'); vb.classList.toggle('is-active', on); vb.setAttribute('aria-pressed', String(on));
+    if (keep) try { localStorage.setItem('ring.voice', on ? 'on' : 'off'); } catch (_) {}
+    if (!on) { sound.turn++; hush(); return; }
+    // Fetch this match's names now, so the first call does not wait for them.
+    if (SITE) try { sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)(); sound.ctx.resume(); agents.forEach((a, i) => ['a', 'n'].forEach(h => clip('/api/ring/voice/name/' + (WATCH_ID || 'practice') + '/' + i + '/' + h).catch(() => {}))); } catch (_) {}
   }
 
   let alertTimeout = null;
@@ -1519,7 +1579,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     alertTimeout = setTimeout(() => { pill.classList.remove('is-visible'); }, 3400);
   }
 
-  function setHostCallout(hostName, text, shouldSpeak) {
+  function setHostCallout(hostName, text, shouldSpeak, c) {
     hosts.active = hostName;
     hosts.line = text;
     hosts.speakTimer = 4.2;
@@ -1527,7 +1587,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     const tEl = document.getElementById('chyronText');
     if (hEl) hEl.textContent = hostName;
     if (tEl) tEl.textContent = text;
-    if (shouldSpeak !== false) speakBroadcast(hostName, text);
+    if (shouldSpeak !== false) speakBroadcast(hostName, text, c);
   }
 
   // --- Betting: play credits only, one shared pot (ring/tote.mjs). Betting shuts when the first bot clears Gate 3.
@@ -1544,7 +1604,35 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
   const open = () => Boolean(pot) && !pot.shut;
 
   function history_clear() { try { window.history.replaceState(null, '', location.pathname); } catch (_) { location.hash = ''; } }
+  // --- Following a real match on our server (/ring/watch/<id>): moves arrive as they are played, so nobody can look ahead.
+  let watch = null;
+  const WATCH_ID = (/^\/ring\/watch\/(rm_[0-9a-f]{16})$/.exec(location.pathname) || [])[1] || null;
+  async function follow() {
+    watch = { id: WATCH_ID }; document.getElementById('modeToggleBtn').style.display = 'none';
+    const poll = async () => {
+      let v = null; try { const r = await fetch('/api/ring/matches/' + WATCH_ID + '?after=' + traceEvents.length, { cache: 'no-store' }); if (r.status === 404) { watch.gone = true; say('This match is not here.'); const st = document.getElementById('betState'); st.textContent = 'This match is not here. It may have been stopped.'; return; } v = await r.json(); } catch (_) {}
+      if (v && v.status === 'starting') { document.getElementById('betState').textContent = 'The fighters are still studying the target. This page starts by itself.'; }
+      if (v && v.status !== 'starting') { if (!watch.ready) begin(v); if (v.total === traceEvents.length + v.events.length) traceEvents.push(...v.events); if (v.reveal) seal(v); watch.status = v.status; }
+      if (!v || v.status !== 'finished') setTimeout(poll, 1500);
+    };
+    poll();
+  }
+  function seal(v) { if (hudState.check) return; hudState.check = () => sha(v.reveal.engine + '|' + v.reveal.nonce + '|' + canonical(v.reveal.world)) === v.commitment; }
+  function begin(v) {
+    watch.ready = true; const over = v.status === 'finished'; traceEvents = [];
+    watch.fighters = v.fighters; hudState.sealNote = 'World sealed as ' + v.commitment.slice(0, 16) + '…'; hudState.settled = false;
+    const opening = { type: 'match_start', ts: 0, energy: 120, entrants: v.fighters.map(f => ({ agent: f.name, name: f.name, folder_bytes: f.bytes, folder_hash: f.hash })) };
+    hudState.phase = 'betting'; initAgentsForTrace(opening); lastAppliedTraceIdx = -1; buildCards();
+    if (over) { hudState.mode = 'trace'; hudState.phase = 'racing'; hudState.speedMult = 4; hudState.replayPlaying = true; hudState.replayTime = 0; traceEvents = []; hudState.replayDuration = Math.max(1, v.events[v.events.length - 1].ts); say('Replay of ' + v.title); return; }
+    hudState.clockSeconds = Math.max(0, (v.starts_at - v.now) / 1000);
+    dice = Math.random; pot = tote(agents.map(a => a.id)); held = {}; purses = Object.fromEntries(PUNTERS.map(p => [p, 80 + Math.floor(dice() * 320)]));
+    agents.forEach(a => pot.place('entrant:' + a.id, a.id, 10)); PUNTERS.forEach(p => { if (dice() < 0.85) punt(p); });
+    // Joined after the first Gate 3: the bets are already shut, and catching up must not take money on a known result.
+    if (v.events.some(e => e.type === 'gate_lock' && e.gate_id === 3)) pot.close();
+    setHostCallout('AXEL', 'The real thing, folks! ' + v.fighters.filter(f => f.by !== 'the house').map(f => f.name).join(', ') + ' against the house, and the betting is OPEN!'); updateHUD();
+  }
   async function newMatch() {
+    if (WATCH_ID) { if (watch) { location.href = '/ring'; return; } return follow(); }
     // A challenge starts everyone on the same 1,000, kept apart from your own credits.
     if (duel) bank = purse;
     duel = readDuel(); if (duel) { purse = bank; bank = 1000; }
@@ -1603,9 +1691,9 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     if (hudState.mode !== 'live' || hudState.settled || !pot) return;
     hudState.settled = true; hudState.wonBy = firsts; const mine = spent, r = pot.settle(firsts), got = r.paid.get(YOU) || 0;
     bank += got; saveBank(); payout = { mine, got, refunded: r.refunded, net: got - mine };
-    if (mine) myDuel = (/(^|\.)cohabi\.org$/.test(location.hostname) ? location.origin + '/ring' : 'https://cohabi.org/ring') + '#c-' + hudState.seed + '-' + (got >= mine ? 'p' : 'm') + Math.abs(got - mine);
+    if (mine && !watch) myDuel = (/(^|\.)cohabi\.org$/.test(location.hostname) ? location.origin + '/ring/stadium' : 'https://cohabi.org/ring/stadium') + '#c-' + hudState.seed + '-' + (got >= mine ? 'p' : 'm') + Math.abs(got - mine);
     const box = document.getElementById('cards'); if (box) box.scrollTop = 0;
-    hudState.sealNote += hudState.check() ? ' Checked: same world, log intact.' : ' CHECK FAILED.';
+    hudState.sealNote += !hudState.check ? '' : hudState.check() ? ' Checked: same world, log intact.' : ' CHECK FAILED.';
   }
 
   function buildCards() {
@@ -1626,9 +1714,9 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     const live = hudState.mode === 'live', isOpen = open(), total = pot ? pot.pot() : 0, w = weight(), rows = order(), started = hudState.phase !== 'betting';
     T('bankText', bank.toLocaleString()); T('potText', live ? total.toLocaleString() : '–');
     const winners = (hudState.wonBy || []).join(' and '), st = document.getElementById('betState'); st.className = 'bets-state ' + (isOpen ? 'on' : 'off');
-    T('betState', !live ? 'Playing a log. No betting on this one.' : !pot ? 'Setting up' : payout && duel ? (!payout.mine ? winners + ' won, but you never bet. The score to beat was ' + plus(duel.target) + '.' : winners + ' won. You finished ' + plus(payout.net) + ' against ' + plus(duel.target) + (payout.net > duel.target ? '. You win the challenge!' : payout.net === duel.target ? '. Dead even!' : '. They keep the bragging rights.')) : payout ? (payout.refunded ? 'Nobody backed the winner. Bets returned, less the fee.' : !payout.mine ? winners + ' won. You sat this one out.' : payout.got ? winners + ' won, and so did you: ' + payout.got.toLocaleString() + ' back for the ' + payout.mine.toLocaleString() + ' you put in.' : winners + ' won. Your ' + payout.mine.toLocaleString() + ' is gone.')
+    T('betState', !live ? watch ? 'This match is over, so no betting. Enjoy the replay.' : 'Playing a log. No betting on this one.' : !pot ? 'Setting up' : payout && duel ? (!payout.mine ? winners + ' won, but you never bet. The score to beat was ' + plus(duel.target) + '.' : winners + ' won. You finished ' + plus(payout.net) + ' against ' + plus(duel.target) + (payout.net > duel.target ? '. You win the challenge!' : payout.net === duel.target ? '. Dead even!' : '. They keep the bragging rights.')) : payout ? (payout.refunded ? 'Nobody backed the winner. Bets returned, less the fee.' : !payout.mine ? winners + ' won. You sat this one out.' : payout.got ? winners + ' won, and so did you: ' + payout.got.toLocaleString() + ' back for the ' + payout.mine.toLocaleString() + ' you put in.' : winners + ' won. Your ' + payout.mine.toLocaleString() + ' is gone.')
       : !isOpen ? 'Betting is shut' : started ? 'Betting is open until Gate 3. A bet now buys ' + Math.round(w * 100) + '% of a full share.' : (duel ? 'Challenge: beat ' + plus(duel.target) + '. You both start with 1,000.' : 'Betting is open. Full share for early bets.'));
-    const mb = document.getElementById('mainBtn'); mb.hidden = live && started && !hudState.settled; T('mainBtn', !live ? 'Back to live' : hudState.settled ? 'Next match' : 'Start now');
+    const mb = document.getElementById('mainBtn'); mb.hidden = live && started && !hudState.settled; T('mainBtn', watch ? 'All challenges' : !live ? 'Back to live' : hudState.settled ? 'Next match' : 'Start now'); if (watch) mb.hidden = live && !hudState.settled;
     const dare = document.getElementById('dareBtn'); dare.hidden = !(live && hudState.settled && myDuel);
     if (live && !duel && bank < 10 && hudState.phase === 'betting' && !agents.some(a => myBet(a.id))) { bank = 500; saveBank(); say('You ran out, so the house gave you 500 more play credits.'); }
     const past = history.length > 6 ? history[history.length - 7] : null, totalMine = agents.reduce((n, a) => n + myBet(a.id), 0);
@@ -1795,6 +1883,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
 
   // --- Simulation Logic ---
   function startRace() {
+    if (watch && (!traceEvents.length || hudState.clockSeconds > 0)) return;
     if (hudState.mode !== 'live' || hudState.phase !== 'betting' || !pot) return;
     hudState.phase = 'racing'; hudState.replayTime = 0; hudState.replayPlaying = true; lastAppliedTraceIdx = -1;
     if (hudState.autoCam) { hudState.cameraPreset = 'wide'; autoCamTimer = 5; }
@@ -1807,7 +1896,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     if (hudState.phase === 'betting') {
       if (!pot) return;
       hudState.clockSeconds -= dt; crowd(dt);
-      if (hudState.clockSeconds <= 0) startRace();
+      if (hudState.clockSeconds <= 0) { if (watch) { hudState.clockSeconds = 0; if (traceEvents.length) startRace(); } else startRace(); }
       return;
     }
     if (!hudState.replayPlaying) return;
@@ -1815,9 +1904,15 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
       crowd(dt); hosts.banterTimer -= dt;
       if (hosts.banterTimer <= 0 && hosts.speakTimer <= 0.2) { hosts.banterTimer = 11 + Math.random() * 6; call('banter'); }
     }
-    const next = Math.min(hudState.replayDuration, hudState.replayTime + dt * hudState.speedMult);
+    const end = traceEvents[traceEvents.length - 1];
+    if (watch && hudState.mode === 'live' && end) hudState.replayDuration = Math.max(1, end.ts);
+    // A live match plays a few seconds behind the server and never runs past what has arrived.
+    const pace = watch && hudState.mode === 'live' ? Math.min(12, Math.max(watch.status === 'finished' ? 5 : 0.6, (hudState.replayDuration - hudState.replayTime) / 7)) : hudState.speedMult;
+    // Real time, not frame time: a slow phone must not fall behind a live match.
+    const t = performance.now(), step = watch && watch.at ? Math.min(1, (t - watch.at) / 1000) : dt; if (watch) watch.at = t;
+    const next = Math.min(hudState.replayDuration, hudState.replayTime + step * pace);
     applyTraceUpTo(next, true); hudState.replayTime = next;
-    if (next >= hudState.replayDuration) hudState.replayPlaying = false;
+    if (next >= hudState.replayDuration && !(watch && hudState.phase !== 'finished')) hudState.replayPlaying = false;
   }
 
   // --- Three.js 3D Stadium Scene ---
@@ -2554,21 +2649,9 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     saveUserState();
   });
 
-  document.getElementById('voiceBtn').addEventListener('click', () => {
-    hosts.voiceEnabled = !hosts.voiceEnabled;
-    const vb = document.getElementById('voiceBtn');
-    if (vb) {
-      vb.textContent = hosts.voiceEnabled ? 'VOICE ON' : 'VOICE OFF';
-      vb.classList.toggle('is-active', hosts.voiceEnabled);
-      vb.setAttribute('aria-pressed', String(hosts.voiceEnabled));
-    }
-    if (hosts.voiceEnabled) {
-      const cIntro = pickWildCall('start');
-      setHostCallout(cIntro.host, cIntro.text, true);
-    } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-  });
+  document.getElementById('voiceBtn').addEventListener('click', () => { setVoice(!hosts.voiceEnabled, true); if (hosts.voiceEnabled) call(hudState.phase === 'betting' ? 'banter' : 'start'); });
+  { let off = false; try { off = localStorage.getItem('ring.voice') === 'off'; } catch (_) {}
+    if (!off) document.addEventListener('pointerdown', function first(e) { document.removeEventListener('pointerdown', first, true); if (!hosts.voiceEnabled && !(e.target.closest && e.target.closest('#voiceBtn'))) setVoice(true); }, true); }
 
   document.getElementById('autoCamBtn').addEventListener('click', () => {
     hudState.autoCam = !hudState.autoCam;
@@ -2599,7 +2682,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
     catch (_) { const box = document.getElementById('crowdLine'), i = document.createElement('input'); i.id = 'dareLink'; i.readOnly = true; i.value = text; i.setAttribute('aria-label', 'Challenge link to copy'); box.replaceChildren(i); i.focus(); i.select(); }
   });
   window.addEventListener('hashchange', () => { if (readDuel() && hudState.mode === 'live' && hudState.phase !== 'racing') newMatch(); });
-  document.getElementById('mainBtn').addEventListener('click', () => { if (hudState.mode === 'trace') document.getElementById('modeToggleBtn').click(); else if (hudState.phase === 'betting') startRace(); else if (hudState.settled) { if (duel) history_clear(); newMatch(); } });
+  document.getElementById('mainBtn').addEventListener('click', () => { if (watch) location.href = '/ring'; else if (hudState.mode === 'trace') document.getElementById('modeToggleBtn').click(); else if (hudState.phase === 'betting') startRace(); else if (hudState.settled) { if (duel) history_clear(); newMatch(); } });
   document.getElementById('menuRaceNow').addEventListener('click', () => {
     startRace();
   });
@@ -2614,6 +2697,7 @@ return { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng,
   });
 
   document.getElementById('modeToggleBtn').addEventListener('click', () => {
+    if (watch) return;
     if (hudState.mode === 'live') {
       if (hudState.phase === 'racing') { showAlert('Finish this match first', 'info'); return; }
       enterTraceMode(document.getElementById('traceTextarea')?.value?.trim() || buildBuiltinChallenge001JSONL());
