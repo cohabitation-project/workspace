@@ -1,0 +1,39 @@
+name: Ring trial
+
+# Run by hand only. DeepSeek and Qwen play two matches on the public practice world, under one 50-cent cap.
+# Writes nothing to the repo: the logs are an artifact of the run.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ring-trial
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Arena tests
+        run: node --test ring/test/ring.mjs
+      - name: Two matches, 50 cents at most
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RING_CAP_USD: '0.50'
+        run: node ring/trial.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring-trial
+          path: ring-out/

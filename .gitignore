@@ -6,3 +6,7 @@ data/
 __pycache__/
 voice-models/
 .voice-venv/
+
+# The Ring: hidden worlds, entries and logs stay out of the repo
+ring/private/
+ring-out/

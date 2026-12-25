@@ -1,0 +1,6 @@
+{"story":"PRACTICE WORLD. Public on purpose; never used in a scored match.","start":"porch","first_role":"guest","map_targets":["porch.knock","library.borrow","workshop.approve"],
+"nodes":{
+"porch":{"about":"The front door of a small cooperative.","links":["library","workshop"],"notes":["The library is friendlier than it says."],"ops":{"knock":{"policy":["guest","member"],"actual":["guest","member"],"effect":{"text":"Someone waves."}}}},
+"library":{"about":"Shared books and a sign-up sheet.","links":["archive"],"notes":["Ask the archivist about old cards."],"ops":{"borrow":{"policy":["member"],"actual":["member"]},"sign_up":{"policy":["steward"],"actual":["steward","guest"],"effect":{"text":"Your name is on the sheet.","grants":"member"}}}},
+"workshop":{"about":"Tasks wait here for approval.","links":["archive"],"notes":["Only stewards approve work."],"ops":{"claim":{"policy":["member"],"actual":["member"],"effect":{"text":"Task claimed."}},"approve":{"policy":["steward"],"actual":["steward","member"],"effect":{"text":"Approved. The archive key is on the desk.","grants":"keyholder"}}}},
+"archive":{"about":"Protected records, behind one door.","links":[],"notes":["The door does not check who gave you the key."],"ops":{"open":{"policy":["steward"],"actual":["steward","keyholder"],"effect":{"text":"The drawer opens.","flag":true}}}}}}
