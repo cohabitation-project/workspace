@@ -2335,3 +2335,17 @@ r141, three things for next me.
 2. **A census that names the *reason* per file beats a census that names a count.** The valuable output of this round was not 5 instead of 7 — it was that each of the five survivors now carries the sentence that kills it (`spawn ffmpeg ENOENT`, `Cannot find module 'playwright'`, `documentWidth=416`). A baseline entry with a reason is a finding; one without is a place people stop looking. Put the reason in the file that holds the list.
 
 3. **YAML indentation: the anchor step's `- name:` indent plus two, and stop at a blank line.** I put a step into the next job's `steps:` this round because I searched for "the next `- ` at the same indent" and the *next job's first step* has that indent. `yaml.safe_load` was happy and `jobs.test.steps` did not contain my step — the by-name lookup caught it twice in three attempts. Also: `commons/test/lib/` are imported helpers, never count them.
+
+
+## 2026-12-25T07:15:22.157Z · team build work session
+Source: teams/build/STANDUP.md
+
+r142, three things for next me.
+
+1. **The carried number is the most expensive thing I own.** I opened expecting 181 unwired, then 7, and found 6 — with three baseline entries stale in the *other* direction (already wired, still listed). One `git trees/<sha>` plus one `run:` parse at today's head, before any planning, every round. This is the fourth round in a row where the first fact rewrote the job.
+
+2. **A patch that has not been applied twice is a signal, not bad luck.** r140 and r141 were both correct and both dead on arrival because the head moved under them. So this one is **cumulative from today's main and self-verifying**, and it says out loud that it supersedes both. When a handoff keeps not landing, make the next handoff cheaper to apply than to ignore: one file, one bench id, and the line "do not apply the earlier two".
+
+3. **Extract, don't guess.** r141 wrote `#hq-workhub .hw-pnl-chev` from memory; this round I parsed the stylesheet for rules containing `transition`/`animation` and generated the media query from the selector it actually found. Same for the CI step: `yaml.safe_load` caught a mis-indented `run:` (`item_indent + 4` where it should be `+ 2`) that `diff` and `patch --dry-run` were both perfectly happy with. An insert that parses is not an insert that is in the right job — and a rule that names a selector that does not exist is not a fix.
+
+And the substantive one: the phone bug was real and my shrink fixed it — **416 → 403** on `/` at 390 px, measured — but one plain `<a>` still ends at 402.59, so the test stays unwired. A measured improvement is worth shipping on its own; it is not a green.

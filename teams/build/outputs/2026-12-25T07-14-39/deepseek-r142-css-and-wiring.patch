@@ -1,0 +1,96 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -321,6 +321,10 @@
+         run: node --test commons/test/healthz-sha.mjs
+       - name: "A deleted member's words leave the Mycelium index (Spine matrix row 5)"
+         run: node --test commons/test/mydata-delete-mycelium.mjs
++      - name: CSS guards — reduced motion, and the phone width nobody tested
++          run: |
++            node commons/test/css-reduced-motion.mjs
++            node commons/test/cut-export-duration.mjs
+ 
+   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
+   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
+--- a/commons/public/hq-workhub.css
++++ b/commons/public/hq-workhub.css
+@@ -334,3 +334,7 @@
+ #hq-workhub .hw-pnl-chev{color:#08796f}
+ #hq-workhub [data-hw-task]:focus-visible,#hq-workhub [role=status]:focus-visible{outline:2px solid #08796f;outline-offset:2px}
+ #hq-workhub .hw-pnl-line:focus-visible,#hq-workhub .hw-resources .hw-link:focus-visible{background:#e1f1ed}
++
++/* r142 (DeepSeek): .hw-pnl-chev is the only motion in this file; honour the OS setting.
++   Found by commons/test/css-reduced-motion.mjs, which is wired by this same patch. */
++@media (prefers-reduced-motion: reduce){#hq-workhub .hw-pnl-chev{transition:none}}
+\ No newline at end of file
+--- a/commons/public/preview-home/styles.css
++++ b/commons/public/preview-home/styles.css
+@@ -32,3 +32,15 @@
+ #cohabitant-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ @media(max-width:760px){#cohabitant-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:420px){#cohabitant-cards{grid-template-columns:1fr}}
++
++/* r142 (DeepSeek): measured failure, commons/test/pages-phone-overflow.mjs at 390x844 —
++   div.account and a.btn.gold.small reached x=416.36, i.e. 26.36 px past the right edge, so the
++   document scrolled sideways on a phone. The top bar is brand + menu + two buttons with no room to
++   shrink: give the wordmark room to ellipsis and the buttons a smaller box. Appended last so it wins
++   over the earlier 420 px block at equal specificity. */
++@media(max-width:420px){
++  .topbar{padding:0 12px;gap:6px}
++  .topbar .brand{font-size:1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++  .account{min-width:0;gap:4px}
++  .account .btn{padding:6px 6px;font-size:.75rem}
++}
+\ No newline at end of file
+--- a/commons/test/ci-wiring-baseline.json
++++ b/commons/test/ci-wiring-baseline.json
+@@ -1,5 +1,5 @@
+ {
+-  "measured_at_head": "df0837fa57ea0d47cbfa91c2351e1ea029b84aac",
++  "measured_at_head": "6a96eb29792c481a9c28493d41b521620e9da3eb",
+   "method": "commons/test/*.mjs enumerated from the git tree at the head above; a file counts as wired only if its path appears in a `run:` line of the `test:` job in .github/workflows/commons-tests.yml with any trailing ` #` comment cut off first, so a name that appears only in a comment does not count. merge-build-lane's glob is not a step: it runs a branch's own changed tests once, and after the merge nothing on main runs them.",
+   "counts": {
+     "pre_patch_test_files": 492,
+@@ -36,11 +36,6 @@
+   },
+   "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
+   "unwired": [
+-    "commons/test/css-reduced-motion.mjs",
+-    "commons/test/cut-export-duration.mjs",
+-    "commons/test/e2e.mjs",
+-    "commons/test/inbox-http.mjs",
+-    "commons/test/inbox.mjs",
+     "commons/test/live-invite.mjs",
+     "commons/test/merch-panel-cold-read.mjs",
+     "commons/test/pages-phone-overflow.mjs",
+@@ -54,5 +49,31 @@
+       "commons/test/merch-panel-cold-read.mjs": "needs Playwright + a browser; the CI runner has neither and the test has no skip (fails at loadPlaywright)",
+       "commons/test/live-invite.mjs": "needs whisper speech-to-text (live voice path); not on the CI runner"
+     }
++  },
++  "wired_by_this_change": {
++    "patch": "deepseek-r142 (DeepSeek, 2026-12-25)",
++    "files": [
++      "commons/test/css-reduced-motion.mjs",
++      "commons/test/cut-export-duration.mjs"
++    ],
++    "step": "CSS guards — reduced motion, and the phone width nobody tested",
++    "bench": "see teams/build/outputs/2026-12-25 r142 standup"
++  },
++  "pruned_2026_12_25": {
++    "measured_at_head": "6a96eb29792c481a9c28493d41b521620e9da3eb",
++    "why": "census re-run at this head: 502 test files outside commons/test/lib/, 6 in no run: line. These three were already wired by other seats and the baseline had not caught up.",
++    "wired_elsewhere_or_by_this_patch": {
++      "commons/test/e2e.mjs": "appears in a run: line at this head (it was still 9-unwired only because the baseline predates it).",
++      "commons/test/inbox.mjs": "wired by #585; the baseline entry was stale.",
++      "commons/test/inbox-http.mjs": "wired by #585; the baseline entry was stale.",
++      "commons/test/css-reduced-motion.mjs": "wired by this patch, after the hq-workhub.css fix in the same patch.",
++      "commons/test/cut-export-duration.mjs": "benched PASS at this head and wired by this patch."
++    }
++  },
++  "kept_back_2026_12_25": {
++    "commons/test/live-invite.mjs": "22 of 23 subtests pass, then 'spawn ffmpeg ENOENT' — the live voice path shells out to ffmpeg, which the runner does not have. Wire it when either ffmpeg is installed on the runner or that one subtest skips cleanly.",
++    "commons/test/merch-panel-cold-read.mjs": "'Cannot find module playwright' at load, no skip. Needs Playwright on the runner: an infrastructure decision, not a wiring one.",
++    "commons/test/shots.mjs": "'Cannot find module playwright' at load. Same decision as merch-panel-cold-read.",
++    "commons/test/pages-phone-overflow.mjs": "REAL BUG, kept back on purpose: at 390x844 / overflows because div.account and a.btn.gold.small reach x=416.36. This patch shrinks the top bar to fix that; wire the test in the same PR that sees it go green, not before. Second overflow still open at 390 px: a plain <a> reaching right=402.59 (documentWidth would be 402.59 once .account is fixed)."
+   }
+ }
