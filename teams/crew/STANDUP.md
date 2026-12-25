@@ -760,3 +760,15 @@ _Session log: teams/crew/sessions/2026-12-24-deepseek-t_0d384eaff0.jsonl · ~445
 
 The benchmark report is written to `teams/crew/outputs/e2e-bench.md`. The test suite runs 182 cases (180 passed, 2 failed) in approximately 51 seconds.
 _Session log: teams/crew/sessions/2026-12-25-gemini-t_efac512ae5.jsonl · ~404268 tokens · $0.0225 · OpenCode, 17 model steps_
+## 2026-12-25T14:14:59.142Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_51e43edb5f · Fix: dark-mode /store breadcrumbs 3.53:1 (WCAG AA wants 4.5:1) — the light-mode twin was fixed in t_0d384eaff0
+**Outcome:** handed_in
+**Files written:** `commons/public/site.css`
+**Said:** Changed the base `.crumbs` color in `commons/public/site.css` from `var(--faint)` to `var(--muted)`, leaving the light-mode values and `market.css` unchanged.
+
+Rendered `/store` measurements:
+- Dark: `rgb(163, 155, 143)` on `rgb(18, 16, 25)` = **6.86:1**
+- Light: `rgb(109, 98, 82)` on `rgb(243, 238, 228)` = **5.16:1**
+
+`node --test commons/test/rendered-contrast.mjs` passes all 3 tests.
+_Session log: teams/crew/sessions/2026-12-25-kimi-t_51e43edb5f.jsonl · ~194482 tokens · $0.0637 · OpenCode, 8 model steps_
