@@ -46,14 +46,14 @@ def run():
     try:
         if messages:
             # Chat completion — preserves system/user/assistant roles and chat template
+            # Default: reasoning off (direct conversational answers).
+            # Caller can set thinking=true in the task payload for deeper reasoning.
+            thinking = task.get("thinking", False)
             payload = json.dumps({
                 "messages": messages,
                 "max_tokens": max_tokens,
                 "temperature": temperature,
-                # Qwen3 thinking mode: when enabled (default), the model puts its
-                # reasoning in reasoning_content and leaves content empty. Disable
-                # for direct answers. Models without thinking mode ignore this.
-                "enable_thinking": False,
+                "reasoning_effort": "on" if thinking else "off",
             }).encode()
             req = Request(f"{LLAMA_URL}/v1/chat/completions", data=payload,
                           headers={"Content-Type": "application/json"}, method="POST")
@@ -63,17 +63,15 @@ def run():
             total_ms = int((time.time() - t0) * 1000)
             choice = (result.get("choices") or [{}])[0]
             msg = choice.get("message", {})
-            # Prefer content (the final answer). Qwen3 puts internal reasoning
-            # in reasoning_content — that is NOT the Ambassador's answer.
-            # Only fall back to reasoning_content if content is completely empty
-            # AND the model didn't produce a final answer (insufficient tokens).
+            # With reasoning_effort="off", the final answer is in content.
+            # With reasoning_effort="on", reasoning goes to reasoning_content
+            # and the final answer (if completed) goes to content.
+            # NEVER publish reasoning_content as the Ambassador's words.
             text = msg.get("content", "").strip()
-            if not text:
-                # Model ran out of tokens during thinking — no final answer produced.
-                # Use a summary rather than publishing raw reasoning.
-                reasoning = msg.get("reasoning_content", "")
-                if reasoning:
-                    text = "(The model was still thinking when it ran out of tokens. Try again with a simpler question.)"
+            if not text and thinking:
+                # Thinking mode was on but no final answer produced (token budget
+                # exhausted during reasoning). Report clearly, don't leak thinking.
+                text = "(Thinking timed out — no final answer produced.)"
             usage = result.get("usage", {})
             output = {
                 "output": text,
