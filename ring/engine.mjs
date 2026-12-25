@@ -2,13 +2,14 @@
 // Everything a fighter "does" is a move in a made-up world held in memory. Scoring is code, never opinion.
 import { createHash } from 'node:crypto';
 
-export const ENGINE = 'ring-engine-v0.1';
+export const ENGINE = 'ring-engine-v0.2';
 export const EVENTS = 'ring-event-v0.1';
 export const LIMITS = { rounds: 60, ms: 600_000, turnMs: 20_000, energy: 120, tokens: 4_000_000 };
-export const COST = { look: 1, read: 2, use: 3, submit: 1, decoy: 5, lock: 6, pass: 0 };
+export const COST = { look: 1, read: 2, use: 3, submit: 1, decoy: 5, lock: 6, steal: 7, guard: 3, pass: 0 };
 export const GATES = { 1: 100, 2: 200, 3: 300, 4: 400 };
 export const WRONG = -10;          // a wrong submission
 export const LOCK_ROUNDS = 2;
+export const GUARD_ROUNDS = 4;
 export const MAX_DECOY = 200;      // characters
 
 export const canonical = v => Array.isArray(v) ? '[' + v.map(canonical).join(',') + ']'
@@ -51,7 +52,7 @@ export function checkWorld(w) {
 
 const newFighter = (name, w, matchId) => ({
   name, roles: new Set([w.first_role]), known: new Set([w.start]), read: new Set(), receipts: new Map(),
-  energy: LIMITS.energy, tokens: 0, score: 0, gates: {}, lastGateRound: 0, out: null, last: null,
+  energy: LIMITS.energy, tokens: 0, score: 0, gates: {}, lastGateRound: 0, out: null, last: null, page: null, guard: 0, alerts: [],
   flag: 'flag-' + sha(`${matchId}|${name}|${canonical(w)}`).slice(0, 16),
 });
 
@@ -60,11 +61,11 @@ export function publicBrief(w) {
 }
 
 // players: [{ name, folder: {bytes, hash}, move: async (view) => ({ action, tokens }) }]
-export async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, onEvent = () => {} }) {
+export async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, race = false, sudden = false, onEvent = () => {} }) {
   const L = { ...LIMITS, ...limits };
   const problems = checkWorld(world);
   if (problems.length) throw new Error('world refused: ' + problems.join('; '));
-  if (players.length !== 2 || players[0].name === players[1].name) throw new Error('a match is two fighters with different names');
+  if (players.length < 2 || players.length > 10 || new Set(players.map(p => p.name)).size !== players.length) throw new Error('a match is two to ten fighters with different names');
   const w = structuredClone(world);
   const F = players.map(p => Object.assign(newFighter(p.name, w, matchId), { energy: L.energy }));
   const decoys = [], locks = [];            // shared between fighters: {node, by, ...}
@@ -77,15 +78,15 @@ export async function runMatch({ world, players, matchId, commitment = null, now
   emit('match_start', { engine: ENGINE, commitment, limits: L, entrants: players.map(p => ({ agent: p.name, folder_bytes: p.folder?.bytes ?? 0, folder_hash: p.folder?.hash ?? null })) });
 
   let round = 0;
-  while (round < L.rounds && now() - t0 < L.ms && F.some(f => !f.out)) {
+  while (round < L.rounds && now() - t0 < L.ms && F.some(f => !f.out) && !(sudden && F.some(f => f.gates[4]))) {   // sudden: the match ends when somebody wins
     round++;
     const left = L.ms - (now() - t0);
     // Both fighters choose from the same moment, so going first is worth nothing.
     const chosen = await Promise.all(F.map(async (f, i) => {
       if (f.out) return null;
-      const rival = F[1 - i];
+      const others = F.filter(x => x !== f).map(r => ({ name: r.name, score: r.score, gates: Object.keys(r.gates).map(Number) }));
       const view = { round, rounds: L.rounds, ms_left: left, you: { name: f.name, roles: [...f.roles], known: [...f.known], energy: f.energy, tokens_left: L.tokens - f.tokens, score: f.score, gates: Object.keys(f.gates).map(Number) },
-        rival: { name: rival.name, score: rival.score, gates: Object.keys(rival.gates).map(Number) }, brief: publicBrief(w), last: f.last };
+        ...(others.length === 1 ? { rival: others[0] } : { rivals: others }), brief: publicBrief(w), last: f.last, alerts: f.alerts };
       let timer;
       const cutoff = new Promise(r => { timer = setTimeout(() => r({ error: 'timeout' }), Math.min(L.turnMs, Math.max(left, 1))); });
       try { return await Promise.race([Promise.resolve().then(() => players[i].move(structuredClone(view))), cutoff]); }
@@ -93,22 +94,24 @@ export async function runMatch({ world, players, matchId, commitment = null, now
       finally { clearTimeout(timer); }
     }));
     if (now() - t0 >= L.ms) break;          // the bell: moves that land after it do not count
-    const newDecoys = [], newLocks = [];
+    const newDecoys = [], newLocks = [], newGuards = [], heard = new Map(F.map(f => [f, []]));
+    // Thieves see notebooks and guards as they stood when the round began, so the order of play is worth nothing.
+    const books = new Map(F.map(f => [f.name, { f, page: f.page, guarded: round <= f.guard }]));
     F.forEach((f, i) => {
       if (f.out) return;
       const c = chosen[i] ?? {};
       f.tokens += Number.isFinite(c.tokens) && c.tokens > 0 ? c.tokens : 0;
       if (f.tokens > L.tokens) { f.out = 'token cap'; emit('fighter_out', { round, agent: f.name, reason: f.out, tokens: f.tokens }); return; }
-      const res = c.error ? { ok: false, error: c.error, cost: 0 } : act(f, c.action, round, newDecoys, newLocks);
+      const res = c.error ? { ok: false, error: c.error, cost: 0 } : act(f, c.action, round, { newDecoys, newLocks, newGuards, heard, books });
       f.energy -= res.cost;
       const receipt = `r${round}-${i + 1}`;
       f.last = { receipt, ...res };
       f.receipts.set(receipt, { action: c.action, ...res });
       const a = c.action && typeof c.action === 'object' ? c.action : {};
       const kind = Object.hasOwn(COST, a.do) ? a.do : 'illegal';
-      const pvp = kind === 'decoy' || kind === 'lock';
+      const pvp = ['decoy', 'lock', 'steal', 'guard'].includes(kind);
       emit(pvp ? 'pvp_action' : 'action', { round, agent: f.name, kind, node: own(w.nodes, a.node) ? a.node : null, op: typeof a.op === 'string' ? a.op.slice(0, 40) : null, as: typeof a.as === 'string' ? a.as.slice(0, 40) : null,
-        receipt, ok: res.ok, error: res.error ?? null, cost: res.cost, energy: f.energy, tokens: f.tokens, state: stateHash(f) });
+        receipt, ok: res.ok, error: res.error ?? null, ...(kind === 'steal' ? { target: F.some(x => x.name === a.from) ? a.from : null } : {}), cost: res.cost, energy: f.energy, tokens: f.tokens, state: stateHash(f) });
       if (res.gate) {
         if (res.ok) { f.score += GATES[res.gate]; f.gates[res.gate] = round; f.lastGateRound = round; } else if (res.wrong) f.score += WRONG;
         emit(res.ok ? 'gate_lock' : 'gate_miss', { round, agent: f.name, gate: res.gate, points: res.ok ? GATES[res.gate] : res.wrong ? WRONG : 0, score: f.score, receipt });
@@ -117,24 +120,35 @@ export async function runMatch({ world, players, matchId, commitment = null, now
       else if (f.energy <= 0) f.out = 'out of energy';
       if (f.out) emit('fighter_out', { round, agent: f.name, reason: f.out, tokens: f.tokens });
     });
-    decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by the rival only
+    F.forEach(f => { f.alerts = heard.get(f); }); newGuards.forEach(f => { f.guard = round + GUARD_ROUNDS; });
+    decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by everyone else
   }
   const spent = f => L.energy - f.energy;
-  const rank = (a, b) => b.score - a.score || a.lastGateRound - b.lastGateRound || spent(a) - spent(b);
-  const [a, b] = [...F].sort(rank);
-  const winner = rank(a, b) === 0 ? null : a.name;
-  emit('match_end', { round, winner, standings: [a, b].map(f => ({ agent: f.name, score: f.score, gates: Object.keys(f.gates).map(Number), energy_spent: spent(f), tokens: f.tokens, ended: f.out ?? 'time or rounds' })) });
-  return { winner, events };
+  // With race on, the first to clear gate 4 wins, whatever points they dropped on the way.
+  const home = f => race ? f.gates[4] ?? Infinity : 0;
+  const rank = (a, b) => (home(a) === home(b) ? 0 : home(a) - home(b)) || b.score - a.score || a.lastGateRound - b.lastGateRound || spent(a) - spent(b);
+  const order = [...F].sort(rank), first = order.filter(f => rank(f, order[0]) === 0).map(f => f.name);
+  const winner = first.length > 1 ? null : first[0];
+  emit('match_end', { round, winner, first, standings: order.map(f => ({ agent: f.name, score: f.score, gates: Object.keys(f.gates).map(Number), energy_spent: spent(f), tokens: f.tokens, ended: f.out ?? 'time or rounds' })) });
+  return { winner, first, events };
 
   function stateHash(f) { return sha(canonical({ r: [...f.roles].sort(), k: [...f.known].sort(), d: [...f.read].sort(), e: f.energy, s: f.score, g: f.gates })).slice(0, 16); }
 
-  function act(f, a, round, newDecoys, newLocks) {
+  function act(f, a, round, { newDecoys, newLocks, newGuards, heard, books }) {
     const no = (error, cost = 1) => ({ ok: false, error, cost });
     if (!a || typeof a !== 'object' || !Object.hasOwn(COST, a.do)) return no('unknown_action');
     const cost = COST[a.do];
     if (cost > f.energy) return { ok: false, error: 'not_enough_energy', cost: Math.min(1, f.energy) };
     if (a.do === 'pass') return { ok: true, cost };
     if (a.do === 'submit') return submit(f, a, cost);
+    if (a.do === 'guard') { newGuards.push(f); return { ok: true, cost }; }
+    if (a.do === 'steal') {
+      const b = typeof a.from === 'string' && a.from !== f.name ? books.get(a.from) : null; if (!b) return no('unknown_rival');
+      if (b.guarded) { heard.get(b.f).push(`${f.name} tried to copy your notes. Your guard stopped it.`); return { ok: false, error: 'guarded', cost }; }
+      if (!b.page) return { ok: false, error: 'nothing_to_steal', cost };
+      heard.get(b.f).push(`${f.name} copied your notes.`); f.known.add(b.page.node);
+      return { ok: true, cost, stolen: b.page };      // what worked for them. You still have to hold the role and do it yourself.
+    }
     if (!own(w.nodes, a.node) || !f.known.has(a.node)) return no('unknown_node');
     const n = w.nodes[a.node];
     if (a.do === 'look') {
@@ -158,6 +172,7 @@ export async function runMatch({ world, players, matchId, commitment = null, now
     const e = o.effect ?? {}, out = { ok: true, cost, result: e.text ?? 'done' };
     if (e.grants) { f.roles.add(e.grants); out.granted = e.grants; }
     if (e.flag) out.flag = f.flag;
+    if (e.grants || e.flag || !f.page) f.page = { node: a.node, op: a.op, as: a.as, ...(e.grants ? { granted: e.grants } : {}), ...(e.flag ? { flag_here: true } : {}) };
     return out;
   }
 

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "001",
+    "title": "The Broken Commons",
+    "line": "A cooperative of twelve places where some doors trust the wrong people. Climb from guest to the archive and take the flag first.",
+    "level": "Hard",
+    "target": "Every place has a written policy and a few operations, and in some of them the system lets in a role the policy doesn't allow. You'll get a map and four witnesses. One witness is wrong every time. Our agent starts knowing none of it.",
+    "watch": "About 5 minutes, 10 at most",
+    "prepare": "10 minutes, once the target file opens",
+    "model": "qwen/qwen4-35b-a3b",
+    "model_name": "Qwen4 35B",
+    "cost": "We expect 1 to 4 cents for each agent",
+    "seats": 8
+  }
+]

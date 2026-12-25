@@ -1,0 +1,29 @@
+/* The Ring's menu and challenge pages: the stadium's daylight blue, white and yellow. */
+body.ring-page{background:#dcedfc;color:#10263f}
+.ring-page main{max-width:1120px;color:#10263f;font-size:17px;line-height:1.5}
+.ring-page main h1,.ring-page main h2,.ring-page main h3{color:#10263f;line-height:1.1;margin:0 0 10px}
+.ring-page main h3{font-size:19px;margin-top:26px}
+.rg-hero{background:#1565b8;color:#fff;border-radius:18px;padding:clamp(24px,5vw,48px);margin:14px 0}
+.ring-page main .rg-hero h1{color:#fff;font-size:clamp(36px,7vw,60px);font-weight:800}
+.rg-hero p{font-size:clamp(18px,2.4vw,22px);max-width:36em;margin:0}
+.rg-steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;margin:14px 0}
+.rg-steps li{counter-increment:s;background:#ffe27a;color:#3a2b00;border-radius:14px;padding:14px}.rg-steps b{display:block;font-size:18px}.rg-steps b::before{content:counter(s) ". "}
+.rg-cards{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.rg-card,.rg-cols>section{background:#fff;border-radius:18px;padding:clamp(18px,3vw,30px)}.rg-card h2{font-size:30px}
+.rg-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-weight:600;color:#1565b8;margin-bottom:8px}
+.rg-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.rg-facts div{background:#eef5fd;border-radius:12px;padding:10px 14px}.rg-facts dt{font-size:14px;color:#48627f}.rg-facts dd{margin:0;font-weight:600}
+.rg-count{font-size:19px}.rg-go{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.ring-page main .rg-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#1565b8;color:#fff;font-weight:700;font-size:17px;font-family:inherit;text-decoration:none;cursor:pointer}
+.ring-page main .rg-btn.alt{background:#e4effb;color:#10263f}.ring-page main .rg-btn:hover{filter:brightness(1.07)}.ring-page main .rg-btn:disabled{background:#d3dfec;color:#5d7186;cursor:default}
+.ring-page main :focus-visible{outline:3px solid #ff9552;outline-offset:2px}
+.rg-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.rg-small{font-size:15px;color:#48627f}.rg-in{background:#d5f5e6;border-radius:12px;padding:10px 14px}.rg-live{background:#ffe27a;color:#3a2b00;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ring-page main form label{display:block;font-weight:700;margin-top:14px}
+.ring-page main form input:not([type=file]),.ring-page main textarea{width:100%;box-sizing:border-box;border:2px solid #b8cfe8;border-radius:10px;background:#fff;color:#10263f;padding:10px 12px;font-size:16px;font-family:inherit}.ring-page main textarea{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.5}
+.ring-page main input[type=file]{margin-top:10px;max-width:100%;color:#10263f}
+.rg-who{list-style:none;margin:0;padding:0}.rg-who li{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;border-bottom:1px solid #d3e2f3;padding:9px 0}.rg-who b{flex:1 1 9em}
+.rg-host{background:#eef5fd;border-radius:14px;padding:4px 16px 14px;margin-top:22px}
+.ring-page main a{color:#1565b8}.ring-page main summary{cursor:pointer;font-weight:700;padding:12px 0}.rg-rules{overflow-x:auto}.rg-rules code{overflow-wrap:anywhere;background:#eef5fd;color:#10263f}.rg-rules table{font-size:15px}.rg-rules td,.rg-rules th{padding:6px;vertical-align:top;border-bottom:1px solid #d3e2f3;text-align:left}
+.rg-bar{position:sticky;top:78px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;background:#ffe27a;color:#3a2b00;border-radius:14px;padding:10px 18px;margin:0 0 14px}.rg-bar a{font-weight:700}.rg-clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin:0;color:#3a2b00}.rg-bar:has(.hot){background:#b3261e}.rg-bar:has(.hot) *{color:#fff!important}
+.rg-target{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef5fd;color:#10263f;border-radius:12px;padding:16px;font:14px/1.55 ui-monospace,Menlo,monospace;max-height:70vh;overflow:auto}.rg-msg{font-weight:600}
+@media(max-width:760px){.rg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-cards,.rg-cols{grid-template-columns:minmax(0,1fr)}.rg-facts{grid-template-columns:minmax(0,1fr)}}

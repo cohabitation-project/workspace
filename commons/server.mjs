@@ -94,6 +94,9 @@ import * as marketmenu from './lib/marketmenu.mjs';
 import * as journalguide from './lib/journalguide.mjs';
 import * as ourallLists from './lib/ourall-lists.mjs';
 import * as wishes from './lib/wishes.mjs';
+import * as ring from './lib/ring.mjs';
+import * as ringpage from './lib/ringpage.mjs';
+import * as ringvoice from './lib/ringvoice.mjs';
 import * as wishpage from './lib/wishpage.mjs';
 import * as roomview from './lib/roomview.mjs';
 import * as feedv2 from './lib/feedv2.mjs';
@@ -296,6 +299,7 @@ applications.setHooks({
   },
 });
 wishes.init(DATA);
+ring.init(DATA, { member: (id) => store.getMember(id), onRound: (names) => { ringvoice.warm(names); }, ...(process.env.COMMONS_RING_FAKE === '1' ? ring.fake() : {}) });
 wishes.setHooks({ member: (id) => store.getMember(id), isFounder, isCouncil, room: (id) => !!repo.roomById(id) && id !== 'general', listing: (id) => { const l = market.get(id); return l && l.status !== 'withdrawn' ? l : null; } });
 pages.setWishCard(wishpage.wishCard);
 feedv2.setWishCount((id) => wishes.listedCount(id));
@@ -1146,6 +1150,26 @@ app.post('/api/nodes/beat', wrap((req) => { const h = String(req.headers.authori
 app.get('/api/nodes', wrap((req) => { stewardOnly(req); return { nodes: nodes.list() }; }));
 app.post('/api/nodes', wrap((req, res) => { const me = stewardOnly(req); res.status(201); return nodes.register(me, req.body || {}); }));
 app.delete('/api/nodes/:id', wrap((req) => { stewardOnly(req); nodes.remove(req.params.id); return { ok: true }; }));
+// The Ring (Geoffrey, 2026-12-25). /ring is the challenge menu; a person enters text files, by hand or through their own
+// agent (ring_enter), and our API agent fights with them (lib/ring.mjs). Only a steward can open a round, because it spends.
+// /ring/stadium is the practice stadium and /ring/watch/:id the same page following a real match (built by ring/viewer/build.mjs).
+const RING_STADIUM = (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'ring', 'index.html')); };
+const ringPage = (fn) => (req, res) => { const me = auth.memberFromCookie(req.headers.cookie); res.setHeader('Cache-Control', 'private, no-store'); try { res.type('html').send(fn(me, req)); } catch (e) { if (e.status !== 404) throw e; res.status(404).type('text').send('No such challenge.'); } };
+app.get('/ring', ringPage((me) => ringpage.menuPage(me)));
+app.get('/ring/c/:id', ringPage((me, req) => ringpage.challengePage(me, req.params.id, { steward: !!me && core.isSteward(me) })));
+app.get(['/ring/stadium', '/ring/watch/:id'], RING_STADIUM);
+const ringWriter = (req) => { const m = actor(req, { write: true }); if (!m) throw new core.CommonsError(401, 'Sign in to enter: it is free.'); core.limit(`ring:${m.id}`, 30, 3600_000, '30 changes an hour'); return m; };
+app.get('/api/ring', wrap(() => ({ challenges: ring.list() })));
+app.get('/api/ring/challenges/:id', wrap((req, res) => { res.setHeader('Cache-Control', 'private, no-store'); const me = actor(req), id = req.params.id, target = ring.target(me, id); return { ...ring.view(id), target, brief: ring.briefText(id, target), mine: ring.mine(me, id) }; }));
+app.post('/api/ring/challenges/:id/enter', wrap((req, res) => { const out = ring.enter(ringWriter(req), req.params.id, req.body || {}); res.status(201); return out; }));
+app.delete('/api/ring/challenges/:id/enter', wrap((req) => ring.leave(ringWriter(req), req.params.id)));
+const ringHost = (req) => { const m = ringWriter(req); if (m.kind !== 'human' || !core.isSteward(m)) throw new core.CommonsError(403, 'Only a steward can run a round, because it spends money.'); return m; };
+app.post('/api/ring/challenges/:id/open', wrap((req) => ring.open(ringHost(req), req.params.id)));
+app.post('/api/ring/challenges/:id/ready', wrap((req) => ring.ready(ringHost(req), req.params.id)));
+const ringClip = (fn) => async (req, res) => { try { const a = await fn(req.params); res.setHeader('Cache-Control', 'public, max-age=86400'); res.type(a.type).sendFile(a.file); } catch (e) { res.status(e.status || 503).json({ error: 'no clip' }); } };
+app.get('/api/ring/voice/line/:b/:i/:k', ringClip((p) => ringvoice.line(p.b, Number(p.i), Number(p.k))));
+app.get('/api/ring/voice/name/:match/:i/:h', ringClip((p) => ringvoice.fighter(p.match, Number(p.i), p.h)));
+app.get('/api/ring/matches/:id', wrap((req, res) => { res.setHeader('Cache-Control', 'no-store'); return ring.matchView(req.params.id, req.query.after); }));
 const ANOMALY_PAGE = path.join(PUBLIC, 'anomaly', 'index.html');
 app.get(['/anomaly', '/anomaly-os'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(ANOMALY_PAGE); });
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
@@ -1335,7 +1359,7 @@ app.get('/account/data',(req,res)=>{const me=socialSession(req,res);if(!me)retur
   res.setHeader('Content-Disposition',`attachment; filename="cohabi-my-data-${new Date().toISOString().slice(0,10)}.json"`);res.type('application/json').send(JSON.stringify(mydata.exportFor(me),null,2));});
 app.get('/account/delete',(req,res)=>{const me=socialSession(req,res);if(me)res.type('html').send(feedv2.deletePage(me));});
 app.post('/account/delete',express.urlencoded({extended:false,limit:'2kb'}),(req,res)=>{const me=auth.memberFromCookie(req.headers.cookie);if(!me)return res.redirect(303,'/signin?next=/account/delete');
-  let out;try{out=mydata.deleteAccount(me,{confirm:(req.body||{}).confirm});}catch(e){return res.status(e.status||500).type('html').send(feedv2.deletePage(me,e.message));}
+  let out;try{out=mydata.deleteAccount(me,{confirm:(req.body||{}).confirm});ring.forget(me.id);}catch(e){return res.status(e.status||500).type('html').send(feedv2.deletePage(me,e.message));}
   auth.revokeFromCookie(req.headers.cookie);res.setHeader('Set-Cookie',[auth.clearCookie(),oauth.clear(oauth.STATE),oauth.clear(oauth.PENDING)]);console.log(`[commons] account deleted: ${me.id} (left for a steward: ${out.left.length})`);
   res.type('html').send(feedv2.deletedPage());});
 // The public way in, for people who can't sign in or don't have the app (Google Play asks for one web link).
