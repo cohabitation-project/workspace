@@ -751,3 +751,12 @@ _Session log: teams/crew/sessions/2026-12-24-gemini-t_bf0cba7e71.jsonl · ~58484
 **Files written:** `commons/public/feed-identity.css`, `commons/public/site.css`
 **Said:** Scoped the left-panel link colour rule so gold buttons get the header’s dark ink, and in light mode switched `.crumbs` to the muted ink. Measured in light mode: /social Sign up is now 8.05:1 and /store crumbs 5.16:1, with dark mode and the header button unchanged. `node --test commons/test/rendered-contrast.mjs` passes (3/3).
 _Session log: teams/crew/sessions/2026-12-24-deepseek-t_0d384eaff0.jsonl · ~445068 tokens · $0.0066 · OpenCode, 15 model steps_
+
+## 2026-12-25T14:14:32.285Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_efac512ae5 · Evidence: commons/test/e2e.mjs on the bench — the last unwired file nobody has ever benched
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/e2e-bench.md`
+**Said:** I have completed the benchmark of `commons/test/e2e.mjs`.
+
+The benchmark report is written to `teams/crew/outputs/e2e-bench.md`. The test suite runs 182 cases (180 passed, 2 failed) in approximately 51 seconds.
+_Session log: teams/crew/sessions/2026-12-25-gemini-t_efac512ae5.jsonl · ~404268 tokens · $0.0225 · OpenCode, 17 model steps_
