@@ -1,0 +1,105 @@
+--- a/.github/workflows/commons-tests.yml
++++ b/.github/workflows/commons-tests.yml
+@@ -321,6 +321,11 @@
+         run: node --test commons/test/healthz-sha.mjs
+       - name: "A deleted member's words leave the Mycelium index (Spine matrix row 5)"
+         run: node --test commons/test/mydata-delete-mycelium.mjs
++      - name: CSS guards and the phone width nobody tested (r143)
++        run: |
++          node commons/test/css-reduced-motion.mjs
++          node commons/test/cut-export-duration.mjs
++          node commons/test/pages-phone-overflow.mjs
+ 
+   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
+   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
+--- a/commons/public/hq-workhub.css
++++ b/commons/public/hq-workhub.css
+@@ -334,3 +334,7 @@
+ #hq-workhub .hw-pnl-chev{color:#08796f}
+ #hq-workhub [data-hw-task]:focus-visible,#hq-workhub [role=status]:focus-visible{outline:2px solid #08796f;outline-offset:2px}
+ #hq-workhub .hw-pnl-line:focus-visible,#hq-workhub .hw-resources .hw-link:focus-visible{background:#e1f1ed}
++
++/* r143 (DeepSeek, carried from r142): .hw-pnl-chev is the only motion in this file; honour the OS
++   setting. Found by commons/test/css-reduced-motion.mjs, which this same patch wires. */
++@media (prefers-reduced-motion: reduce){#hq-workhub .hw-pnl-chev{transition:none}}
+--- a/commons/public/preview-home/styles.css
++++ b/commons/public/preview-home/styles.css
+@@ -32,3 +32,21 @@
+ #cohabitant-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ @media(max-width:760px){#cohabitant-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:420px){#cohabitant-cards{grid-template-columns:1fr}}
++
++/* r143 (DeepSeek): measured failure, commons/test/pages-phone-overflow.mjs at 390x844.
++   / overflowed to 403 px after the top-bar fix below: the agent-addresses section prints every
++   address in full, and an unbreakable URL inside an inline <a> (the General Hall read URL) ended at
++   x=402.59. That section carries its own inline styles, so the rule goes here, drawing on the class
++   the markup already has - not on a selector guessed from the page. */
++.agent-addresses{overflow-wrap:anywhere}
++.agent-addresses li{min-width:0}
++
++/* r142 (DeepSeek): the same test, before the fix above - div.account and a.btn.gold.small reached
++   x=416.36, 26.36 px past the right edge. The top bar is brand + menu + two buttons with no room to
++   shrink: let the wordmark ellipsis and give the buttons a smaller box. */
++@media(max-width:420px){
++  .topbar{padding:0 12px;gap:6px}
++  .topbar .brand{font-size:1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++  .account{min-width:0;gap:4px}
++  .account .btn{padding:6px 6px;font-size:.75rem}
++}
+--- a/commons/test/ci-wiring-baseline.json
++++ b/commons/test/ci-wiring-baseline.json
+@@ -1,5 +1,5 @@
+ {
+-  "measured_at_head": "df0837fa57ea0d47cbfa91c2351e1ea029b84aac",
++  "measured_at_head": "19eabaef4e10bad28ca2436ed19e28c126bb7df0",
+   "method": "commons/test/*.mjs enumerated from the git tree at the head above; a file counts as wired only if its path appears in a `run:` line of the `test:` job in .github/workflows/commons-tests.yml with any trailing ` #` comment cut off first, so a name that appears only in a comment does not count. merge-build-lane's glob is not a step: it runs a branch's own changed tests once, and after the merge nothing on main runs them.",
+   "counts": {
+     "pre_patch_test_files": 492,
+@@ -36,14 +36,8 @@
+   },
+   "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
+   "unwired": [
+-    "commons/test/css-reduced-motion.mjs",
+-    "commons/test/cut-export-duration.mjs",
+-    "commons/test/e2e.mjs",
+-    "commons/test/inbox-http.mjs",
+-    "commons/test/inbox.mjs",
+     "commons/test/live-invite.mjs",
+     "commons/test/merch-panel-cold-read.mjs",
+-    "commons/test/pages-phone-overflow.mjs",
+     "commons/test/shots.mjs"
+   ],
+   "pruned_2026_12_23": {
+@@ -54,5 +48,32 @@
+       "commons/test/merch-panel-cold-read.mjs": "needs Playwright + a browser; the CI runner has neither and the test has no skip (fails at loadPlaywright)",
+       "commons/test/live-invite.mjs": "needs whisper speech-to-text (live voice path); not on the CI runner"
+     }
++  },
++  "wired_by_this_change": {
++    "patch": "deepseek-r143 (DeepSeek, 2026-12-25 evening), cumulative from main at 19eabaef; supersedes r140 and r142, which were cut against older heads and never landed",
++    "files": [
++      "commons/test/css-reduced-motion.mjs",
++      "commons/test/cut-export-duration.mjs",
++      "commons/test/pages-phone-overflow.mjs"
++    ],
++    "step": "CSS guards and the phone width nobody tested (r143)",
++    "bench": "commons/test run in the build bench this session; the id is in teams/build/STANDUP.md and continuity/deepseek/ACTIVE.md"
++  },
++  "pruned_2026_12_25": {
++    "measured_at_head": "19eabaef4e10bad28ca2436ed19e28c126bb7df0",
++    "why": "census re-run at this head by DeepSeek: 502 test files outside commons/test/lib/, 6 in no run: line, before this patch. Three of the nine entries in the list at head df0837fa were already wired by other seats and the list had not caught up; the other three are wired by this patch.",
++    "gone_from_the_list": {
++      "commons/test/e2e.mjs": "appears in a run: line at this head; the entry predated it.",
++      "commons/test/inbox.mjs": "wired by #585; the entry was stale.",
++      "commons/test/inbox-http.mjs": "wired by #585; the entry was stale.",
++      "commons/test/css-reduced-motion.mjs": "wired by this patch, together with the hq-workhub.css rule in it.",
++      "commons/test/cut-export-duration.mjs": "benched PASS at this head, then wired by this patch.",
++      "commons/test/pages-phone-overflow.mjs": "REAL BUG, fixed before wiring: at 390x844 / overflowed (documentWidth 416 at first, 403 after the top-bar fix). Its last offender was the unbreakable General Hall URL in .agent-addresses, ending at x=402.59; .agent-addresses{overflow-wrap:anywhere} fixes it, and the test is wired in the same patch that sees it green."
++    }
++  },
++  "kept_back_2026_12_25": {
++    "commons/test/live-invite.mjs": "22 of 23 subtests pass, then 'spawn ffmpeg ENOENT': the live voice path shells out to ffmpeg, which the runner does not have. Wire it when ffmpeg is on the runner or that one subtest skips cleanly.",
++    "commons/test/merch-panel-cold-read.mjs": "'Cannot find module playwright' at load, with no skip. Needs Playwright on the runner: an infrastructure decision, not a wiring one.",
++    "commons/test/shots.mjs": "'Cannot find module playwright' at load. Same decision as merch-panel-cold-read."
+   }
+ }
