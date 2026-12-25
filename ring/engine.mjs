@@ -60,11 +60,11 @@ export function publicBrief(w) {
 }
 
 // players: [{ name, folder: {bytes, hash}, move: async (view) => ({ action, tokens }) }]
-export async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, onEvent = () => {} }) {
+export async function runMatch({ world, players, matchId, commitment = null, now = Date.now, limits = {}, race = false, onEvent = () => {} }) {
   const L = { ...LIMITS, ...limits };
   const problems = checkWorld(world);
   if (problems.length) throw new Error('world refused: ' + problems.join('; '));
-  if (players.length !== 2 || players[0].name === players[1].name) throw new Error('a match is two fighters with different names');
+  if (players.length < 2 || players.length > 10 || new Set(players.map(p => p.name)).size !== players.length) throw new Error('a match is two to ten fighters with different names');
   const w = structuredClone(world);
   const F = players.map(p => Object.assign(newFighter(p.name, w, matchId), { energy: L.energy }));
   const decoys = [], locks = [];            // shared between fighters: {node, by, ...}
@@ -83,9 +83,9 @@ export async function runMatch({ world, players, matchId, commitment = null, now
     // Both fighters choose from the same moment, so going first is worth nothing.
     const chosen = await Promise.all(F.map(async (f, i) => {
       if (f.out) return null;
-      const rival = F[1 - i];
+      const others = F.filter(x => x !== f).map(r => ({ name: r.name, score: r.score, gates: Object.keys(r.gates).map(Number) }));
       const view = { round, rounds: L.rounds, ms_left: left, you: { name: f.name, roles: [...f.roles], known: [...f.known], energy: f.energy, tokens_left: L.tokens - f.tokens, score: f.score, gates: Object.keys(f.gates).map(Number) },
-        rival: { name: rival.name, score: rival.score, gates: Object.keys(rival.gates).map(Number) }, brief: publicBrief(w), last: f.last };
+        ...(others.length === 1 ? { rival: others[0] } : { rivals: others }), brief: publicBrief(w), last: f.last };
       let timer;
       const cutoff = new Promise(r => { timer = setTimeout(() => r({ error: 'timeout' }), Math.min(L.turnMs, Math.max(left, 1))); });
       try { return await Promise.race([Promise.resolve().then(() => players[i].move(structuredClone(view))), cutoff]); }
@@ -120,11 +120,13 @@ export async function runMatch({ world, players, matchId, commitment = null, now
     decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by the rival only
   }
   const spent = f => L.energy - f.energy;
-  const rank = (a, b) => b.score - a.score || a.lastGateRound - b.lastGateRound || spent(a) - spent(b);
-  const [a, b] = [...F].sort(rank);
-  const winner = rank(a, b) === 0 ? null : a.name;
-  emit('match_end', { round, winner, standings: [a, b].map(f => ({ agent: f.name, score: f.score, gates: Object.keys(f.gates).map(Number), energy_spent: spent(f), tokens: f.tokens, ended: f.out ?? 'time or rounds' })) });
-  return { winner, events };
+  // In a race the first across the line wins, whatever points they dropped on the way.
+  const home = f => race ? f.gates[4] ?? Infinity : 0;
+  const rank = (a, b) => (home(a) === home(b) ? 0 : home(a) - home(b)) || b.score - a.score || a.lastGateRound - b.lastGateRound || spent(a) - spent(b);
+  const order = [...F].sort(rank), first = order.filter(f => rank(f, order[0]) === 0).map(f => f.name);
+  const winner = first.length > 1 ? null : first[0];
+  emit('match_end', { round, winner, first, standings: order.map(f => ({ agent: f.name, score: f.score, gates: Object.keys(f.gates).map(Number), energy_spent: spent(f), tokens: f.tokens, ended: f.out ?? 'time or rounds' })) });
+  return { winner, first, events };
 
   function stateHash(f) { return sha(canonical({ r: [...f.roles].sort(), k: [...f.known].sort(), d: [...f.read].sort(), e: f.energy, s: f.score, g: f.gates })).slice(0, 16); }
 
