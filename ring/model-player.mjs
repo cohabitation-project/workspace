@@ -4,11 +4,13 @@ import fs from 'node:fs';
 const RULES = fs.readFileSync(new URL('./RULES.md', import.meta.url), 'utf8');
 
 export function purse(capUsd) {
-  let spent = 0, held = 0;
+  let spent = 0, held = 0, shut = false;
   return {
     // Reserve the worst case before calling, so two fighters calling at once can never pass the cap together.
-    hold(usd) { if (spent + held + usd > capUsd) return false; held += usd; return true; },
-    settle(heldUsd, actualUsd) { held -= heldUsd; spent += actualUsd; },
+    hold(usd) { if (shut || spent + held + usd > capUsd) return false; held += usd; return true; },
+    // A bill above the reservation means the price ceiling was not honoured: record it and let nothing else be spent.
+    settle(heldUsd, actualUsd) { held -= heldUsd; spent += actualUsd; if (actualUsd > heldUsd) shut = true; },
+    get shut() { return shut; },
     get spent() { return spent; },
   };
 }
@@ -28,7 +30,7 @@ export function modelPlayer({ model, folder, key, bank, price, fetchFn = fetch, 
     const messages = [{ role: 'system', content: system }, ...past.slice(-(memory * 2 - 1))];
     // One token is never less than one byte, so bytes are a safe ceiling for tokens in.
     const worst = (Buffer.byteLength(JSON.stringify(messages)) * price.in + maxOut * price.out) / 1e6;
-    if (!bank.hold(worst)) throw new Error('spending cap reached');
+    if (!bank.hold(worst)) throw new Error(bank.shut ? 'purse shut: a call cost more than its reservation' : 'spending cap reached');
     let cost = worst, tokens = 0;             // if the call fails unclearly, assume the worst
     try {
       const r = await fetchFn('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', signal: AbortSignal.timeout(timeoutMs),
@@ -36,7 +38,7 @@ export function modelPlayer({ model, folder, key, bank, price, fetchFn = fetch, 
         body: JSON.stringify({ model, messages, max_tokens: maxOut, temperature: 0, provider: { max_price: { prompt: price.in, completion: price.out } } }) });
       if (!r.ok) throw new Error(`model call failed: ${r.status}`);
       const d = await r.json(), u = d.usage ?? {};
-      if (Number.isFinite(u.prompt_tokens) && Number.isFinite(u.completion_tokens)) { tokens = u.prompt_tokens + u.completion_tokens; cost = Number.isFinite(u.cost) ? u.cost : (u.prompt_tokens * price.in + u.completion_tokens * price.out) / 1e6; }
+      if (Number.isFinite(u.prompt_tokens) && Number.isFinite(u.completion_tokens)) { tokens = u.prompt_tokens + u.completion_tokens; cost = Number.isFinite(u.cost) && u.cost >= 0 ? u.cost : (u.prompt_tokens * price.in + u.completion_tokens * price.out) / 1e6; }
       const text = d.choices?.[0]?.message?.content ?? '';
       past.push({ role: 'assistant', content: text.slice(0, 2000) || '(no reply)' });
       return { action: parseAction(text), tokens };

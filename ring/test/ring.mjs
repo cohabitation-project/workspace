@@ -75,3 +75,13 @@ test('model fighter (fake network): sees its folder, plays, and the purse stops 
   const broke = purse(0.0001); await match(modelPlayer({ model: 'm', key: 'k', bank: broke, price: { in: 0.02, out: 0.1 }, folder: checkFolder({ 's.md': 'x' }), fetchFn: async () => assert.fail('must not call') }), idler(), { limits: { rounds: 2 } }); assert.equal(broke.spent, 0);
   assert.equal(parseAction('no'), null);
 });
+test('purse: an overbilled call shuts it; missing usage, HTTP errors and bad costs are charged at the ceiling', async () => {
+  const run = async reply => { let calls = 0; const bank = purse(0.5);
+    await match(modelPlayer({ model: 'm', key: 'k', bank, price: { in: 0.02, out: 0.1 }, folder: checkFolder({ 's.md': 'x' }), fetchFn: async () => { calls++; return reply; } }), idler(), { limits: { rounds: 4 } });
+    return { calls, bank }; };
+  const ok = usage => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"do":"pass"}' } }], usage }) });
+  const over = await run(ok({ prompt_tokens: 1, completion_tokens: 1, cost: 0.3 })); assert.equal(over.calls, 1); assert.ok(over.bank.shut);
+  for (const r of [ok(undefined), { ok: false, status: 500 }]) { const x = await run(r); assert.equal(x.calls, 4); assert.ok(x.bank.spent > 4 * 1500 * 0.1 / 1e6); }
+  const neg = await run(ok({ prompt_tokens: 100, completion_tokens: 10, cost: -5 })); assert.ok(neg.bank.spent > 0);
+  const two = purse(1); assert.ok(two.hold(0.6)); assert.ok(!two.hold(0.6));
+});

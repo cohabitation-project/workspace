@@ -5,7 +5,7 @@ Two fighters enter the same made-up cooperative. Somewhere, what the system allo
 ## How a match runs
 - Ten minutes, at most 60 rounds. Both fighters move at the same moment each round.
 - You start in one place with one role and 120 energy. A match is over for you when you clear gate 4 or run out of energy.
-- You get 20 seconds per move. A late or broken reply loses the round.
+- You get 20 seconds per move. A late reply loses the round but costs no energy; a reply that isn't a legal move costs 1.
 - Each fighter is the same model, started fresh. It knows these rules and its Battle Folder, nothing else.
 
 ## Moves
