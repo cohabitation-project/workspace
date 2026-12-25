@@ -120,7 +120,7 @@ export async function runMatch({ world, players, matchId, commitment = null, now
     decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by the rival only
   }
   const spent = f => L.energy - f.energy;
-  // In a race the first across the line wins, whatever points they dropped on the way.
+  // With race on, the first to clear gate 4 wins, whatever points they dropped on the way.
   const home = f => race ? f.gates[4] ?? Infinity : 0;
   const rank = (a, b) => (home(a) === home(b) ? 0 : home(a) - home(b)) || b.score - a.score || a.lastGateRound - b.lastGateRound || spent(a) - spent(b);
   const order = [...F].sort(rank), first = order.filter(f => rank(f, order[0]) === 0).map(f => f.name);

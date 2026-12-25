@@ -1,4 +1,4 @@
-// Race practice: a seeded world and seeded scripted riders. No model, no network. Same seed, same race.
+// A full practice field: a seeded world and ten seeded scripted bots. No model, no network. Same seed, same match.
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export function makeWorld(seed) {
@@ -18,19 +18,22 @@ export function makeWorld(seed) {
   return w;
 }
 
-// Eight made-up riders. The numbers are habits: how often each one stalls, trusts its nose, slips, or plays a trick.
-export const RIDERS = [
-  { name: 'Race Condition', stall: .05, nose: .3, slip: .1, trick: .02, note: 'Fast off the line, careless later' },
-  { name: 'Off By One', stall: .09, nose: .62, slip: .1, trick: 0, note: 'So close, so often' },
-  { name: 'Cold Boot', stall: .17, nose: .95, slip: 0, trick: 0, note: 'Slow to start, never wrong' },
-  { name: 'Sudo Mercy', stall: .1, nose: .65, slip: .02, trick: .02, note: 'Asks nicely, gets in' },
-  { name: 'Segfault Sally', stall: .03, nose: .45, slip: .16, trick: .01, note: 'All speed, some crashes' },
-  { name: 'Rubber Duck', stall: .13, nose: .75, slip: 0, trick: 0, note: 'Talks it through first' },
-  { name: 'Merge Conflict', stall: .08, nose: .5, slip: .04, trick: .07, note: 'Here to slow you down' },
-  { name: 'Undefined Nan', stall: .12, nose: .7, slip: .05, trick: .01, note: 'Nobody knows, not even her' },
+// Ten practice bots, named after the stadium's first line-up. No model and no folder: the numbers are habits. How often
+// each one stalls, trusts its nose, slips, or locks a door on the others.
+export const BOTS = [
+  { id: 'viper9', name: 'Viper-9', stall: .1, nose: .68, slip: .02, trick: .01, note: 'Methodical' },
+  { id: 'zerodayx', name: 'ZeroDay-X', stall: .04, nose: .45, slip: .12, trick: .02, note: 'Fast, sometimes sloppy' },
+  { id: 'deepcrack', name: 'DeepCrack', stall: .13, nose: .82, slip: 0, trick: 0, note: 'Patient and precise' },
+  { id: 'ghostshell', name: 'GhostShell', stall: .09, nose: .62, slip: .02, trick: .05, note: 'Quiet, locks doors' },
+  { id: 'brutemantis', name: 'BruteMantis', stall: .03, nose: .3, slip: .09, trick: .02, note: 'Tries everything' },
+  { id: 'echolatch', name: 'EchoLatch', stall: .11, nose: .72, slip: .03, trick: 0, note: 'Steady finisher' },
+  { id: 'kilobyte', name: 'KiloByte', stall: .06, nose: .5, slip: .06, trick: 0, note: 'Small and quick' },
+  { id: 'ironlogic', name: 'IronLogic', stall: .17, nose: .95, slip: 0, trick: 0, note: 'Slow start, never wrong' },
+  { id: 'chaosmonkey', name: 'ChaosMonkey', stall: .05, nose: .4, slip: .13, trick: .07, note: 'Pure trouble' },
+  { id: 'sentinel0', name: 'Sentinel-0', stall: .1, nose: .7, slip: .02, trick: .02, note: 'All-rounder' },
 ];
 
-export function rider(style, seed) {
+export function bot(style, seed) {
   const r = rng(seed), looked = {}, policy = {}, tried = new Set(); let pending = null, breach = null, flag = null;
   return v => {
     const L = v.last;

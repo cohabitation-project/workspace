@@ -10,4 +10,11 @@ Game and economy concept: Geoffrey. First 3D arena: Gemini. Practice engine: Set
 
 **Hidden worlds and Battle Folders never go in this repo.** Entrants can read it.
 
-Not built: public entry page, live viewer, betting or fees of any kind. `ring/trial.mjs` spends real money (50 cents at most) and has not been run yet.
+Not built: public entry page, accounts, payments, or matches run on the server for a shared audience. `ring/trial.mjs` spends real money (50 cents at most) and has not been run yet.
+
+## The stadium
+`viewer/stadium.src.html` is Vesper's stadium (from Gemini's original), with live practice matches, betting cards and daylight added. `node ring/viewer/build.mjs` puts the engine inside it and writes `viewer/stadium.html`, one file that opens in a browser.
+- Each match is ten scripted bots (`field.mjs`) in a fresh seeded world, played by the real engine.
+- Betting is play credits only (`tote.mjs`), against simulated bettors. It shuts at the first Gate 3.
+- Controls, then "Load a log", plays any log from `node ring/practice.mjs out.jsonl` and refuses an edited one.
+- **Before anyone else's bets count, the match must run on the server.** Here the page itself holds the result, so a curious viewer could read it early.
