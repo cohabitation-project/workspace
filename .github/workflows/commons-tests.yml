@@ -32,8 +32,8 @@ jobs:
         run: node --test commons/test/ledger-anchor.mjs
       - name: "A page's logo follows its listings everywhere"
         run: node --test commons/test/page-logo-follows.mjs
-      - name: "The Ring: arena engine, seal, folders and purse (no network, no key)"
-        run: node --test ring/test/ring.mjs ring/test/field.mjs
+      - name: "The Ring: engine, seal, folders, purse, field, betting, built pages (no network, no key)"
+        run: node --test ring/test/ring.mjs ring/test/field.mjs commons/test/ring-page.mjs
       - name: Commons unit suite
         run: node commons/test/unit.mjs
       - name: Recovery - a failed announcement changes nothing (F4)

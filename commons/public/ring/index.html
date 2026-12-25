@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ring · Cohabi</title>
+  <meta name="description" content="Ten bots, four gates, one vault. Back one with play credits and challenge a friend to the same match.">
+  <meta property="og:title" content="The Ring">
+  <meta property="og:description" content="Ten bots, four gates, one vault. Back one with play credits.">
+  <meta name="claude:search" content="A bright 3D stadium where ten AI practice bots race through four gates to crack a vault. Back a bot with play credits on live betting cards, watch the order, odds and pot shift as simulated bettors pile in, and move your bet until someone clears Gate 3. Two robot announcers call it, then you can scrub the replay. Like a betting app for an esports match.">
+  <style>
+    :root {
+      --ff-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --ff-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --r-container: 0px;
+      --r-l: 20px;
+      --r-m: 14px;
+      --r-full: 999px;
+    }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-y: hidden;
+    font-family: var(--ff-sans, system-ui, -apple-system, sans-serif);
+  }
+  .widget-container {
+    width: 100%;
+    max-width: none; height: 100vh;
+    margin: 0 auto;
+    min-height: 280px;
+    padding-inline: 0;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+  .stadium-shell {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    overflow: hidden;
+    background: #070b14;
+    color: #eef4ff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stadium-shell:fullscreen {
+    border-radius: 0;
+    height: 100vh;
+    width: 100vw;
+    max-width: none;
+  }
+  .viewport-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #stadiumCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+  }
+  #stadiumCanvas:active {
+    cursor: grabbing;
+  }
+
+  /* HUD Layer */
+  .hud-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    box-sizing: border-box;
+    z-index: 10;
+  }
+
+  /* Single-Row Top Bar */
+  .top-bar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(10, 15, 28, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(120, 180, 255, 0.18);
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    position: relative;
+  }
+  .top-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #eef4ff;
+  }
+  .phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+  }
+  .phase-dot.is-racing {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+  .phase-dot.is-finished {
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+  }
+  .credits-pill {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-btn {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #eef4ff;
+    border-radius: var(--r-full, 999px);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-family: var(--ff-sans, system-ui, sans-serif);
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .hud-btn.is-active {
+    background: rgba(49, 134, 255, 0.28);
+    border-color: #60a5fa;
+    color: #ffffff;
+  }
+  .hud-btn--icon {
+    padding: 0;
+    width: 28px;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* Controls Dropdown Menu */
+  .controls-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    width: 176px;
+    padding: 6px;
+    border-radius: var(--r-m, 16px);
+    background: rgba(12, 18, 34, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(120, 180, 255, 0.22);
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 30;
+  }
+  .controls-menu.is-open {
+    display: flex;
+  }
+  .menu-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    text-align: start;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: var(--ff-sans, system-ui, sans-serif);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .menu-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .menu-badge {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    color: #93c5fd;
+  }
+
+  /* Single-Line Live Alert Pill */
+  .alert-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+    min-height: 26px;
+  }
+  .alert-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(12, 19, 36, 0.82);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #e0f2fe;
+    font-size: 12px;
+    font-family: var(--ff-mono, monospace);
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .alert-pill.is-visible {
+    opacity: 1;
+  }
+  .alert-pill.is-tilt {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+  }
+  .alert-pill.is-win {
+    border-color: rgba(52, 211, 153, 0.6);
+    color: #d1fae5;
+  }
+
+  /* Edge Navigation Chevrons */
+  .edge-nav {
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 52px;
+    border-radius: var(--r-full, 999px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(10, 15, 28, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f8fafc;
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 15;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .edge-nav:hover {
+    background: rgba(30, 41, 59, 0.88);
+    border-color: rgba(147, 197, 253, 0.5);
+  }
+  .edge-nav--prev {
+    inset-inline-start: 10px;
+  }
+  .edge-nav--next {
+    inset-inline-end: 10px;
+  }
+
+  /* Bottom Agent Dock & Collapsible Drawer */
+  .bottom-dock {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .announcer-chyron {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 4px 10px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(10, 15, 28, 0.78);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    font-size: 12px;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+  }
+  .chyron-host {
+    font-family: var(--ff-mono, monospace);
+    font-weight: 600;
+    color: #c4b5fd;
+    margin-inline-end: 6px;
+  }
+  .dock-card {
+    border-radius: var(--r-l, 24px);
+    background: rgba(10, 15, 28, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(120, 180, 255, 0.2);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .agent-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .agent-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agent-sub-row {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ticker-line {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    color: #7dd3fc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(2, 6, 23, 0.65);
+  }
+  .ticker-line.is-tilt {
+    color: #fca5a5;
+  }
+
+  /* Expanded Drawer Content */
+  .drawer-body {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .drawer-body.is-open {
+    display: flex;
+  }
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .drawer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .credits-pill {
+      display: none;
+    }
+  }
+  .terminal-box {
+    background: rgba(2, 6, 23, 0.85);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #a7f3d0; overflow-y: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .term-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term-line.is-err {
+    color: #fca5a5;
+  }
+  .term-line.is-ok {
+    color: #6ee7b7;
+  }
+  .folder-box {
+    background: rgba(15, 23, 42, 0.72);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .folder-head {
+    display: flex;
+    justify-content: space-between;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-family: var(--ff-mono, monospace);
+  }
+  .file-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .file-chip {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+  }
+  .bet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bet-info {
+    font-family: var(--ff-mono, monospace);
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .bet-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .bet-btn {
+    appearance: none;
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    background: rgba(37, 99, 235, 0.25);
+    color: #f8fafc;
+    border-radius: var(--r-full, 999px);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-family: var(--ff-mono, monospace);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .bet-btn:hover:not(:disabled) {
+    background: rgba(37, 99, 235, 0.45);
+  }
+  .bet-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Challenge 001 Viewer UI Extensions */
+  .telemetry-pill {
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: var(--r-full, 999px);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #bae6fd;
+    font-variant-numeric: tabular-nums;
+  }
+  .mode-btn.is-trace {
+    background: rgba(16, 185, 129, 0.26);
+    border-color: #34d399;
+    color: #d1fae5;
+  }
+  .gate-strip {
+    display: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gate-strip.is-visible {
+    display: grid;
+  }
+  .gate-card {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.72);
+    color: #94a3b8;
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .gate-card.is-locked {
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.16);
+    color: #d1fae5;
+  }
+  .gate-card:hover {
+    border-color: rgba(147, 197, 253, 0.55);
+  }
+  .gate-ts {
+    font-size: 10px;
+    color: #6ee7b7;
+  }
+
+  /* Black Box Replay Scrubber */
+  .replay-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.76);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+  }
+  .replay-bar.is-visible {
+    display: flex;
+  }
+  .replay-slider-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .replay-slider {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    margin: 0;
+    height: 14px;
+  }
+  .replay-markers {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--ff-mono, monospace);
+    font-size: 10px;
+    color: #94a3b8;
+  }
+  .replay-clock {
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+    min-width: 78px;
+    text-align: center;
+  }
+
+  /* Split Feed Tabs inside Drawer */
+  .feed-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .feed-tab {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.65);
+    color: #94a3b8;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .feed-tab.is-active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #f0f9ff;
+  }
+  .terminal-box {
+    max-height: 124px;
+    overflow-y: auto;
+  }
+  .hash-meta {
+    font-family: var(--ff-mono, monospace);
+    font-size: 10px;
+    color: #64748b;
+    word-break: break-all;
+  }
+
+  /* JSONL Trace Import Modal */
+  .trace-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 40;
+    pointer-events: auto;
+  }
+  .trace-modal-backdrop.is-open {
+    display: flex;
+  }
+  .trace-modal {
+    width: 100%;
+    max-width: 560px;
+    background: #0b1222;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #e2e8f0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .trace-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .trace-modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+  .trace-textarea {
+    width: 100%;
+    height: 150px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: #020617;
+    color: #a7f3d0;
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    padding: 8px;
+    resize: vertical;
+  }
+  .trace-status {
+    font-family: var(--ff-mono, monospace);
+    font-size: 11px;
+    color: #93c5fd;
+  }
+  .trace-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 720px) {
+    .telemetry-pill {
+      display: none;
+    }
+    .gate-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Bright stadium and betting cards */
+  html, body { height: 100%; background: #bfe0fb; }
+  .widget-container, .stadium-shell { height: 100%; }
+  .stadium-shell { display: grid; grid-template-columns: minmax(0, 1fr) 348px; background: #bfe0fb; color: #10263f; }
+  .stage { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+  .top-bar, .dock-card, .controls-menu, .trace-modal { background: rgba(255,255,255,.93); border-color: #c4d9ef; color: #10263f; }
+  .phase-pill, .credits-pill, .telemetry-pill { background: #e4effb; border-color: transparent; color: #10263f; font-size: 13px; }
+  .hud-btn { background: #fff; color: #10263f; border-color: #b8cfe8; height: 34px; font-size: 13px; font-weight: 600; }
+  .hud-btn:hover, .menu-item:hover { background: #e4effb; } .hud-btn--icon { width: 34px; }
+  .hud-btn.is-active, .mode-btn.is-trace { background: #1565b8; border-color: #1565b8; color: #fff; }
+  .menu-item { color: #10263f; min-height: 40px; } .menu-badge { color: #1565b8; }
+  .alert-pill { background: #10263f; color: #fff; border: 0; font-family: var(--ff-sans); font-size: 14px; font-weight: 600; padding: 6px 14px; } .alert-pill.is-tilt { background: #b3213c; color: #fff; } .alert-pill.is-win { background: #0b7a52; color: #fff; }
+  .edge-nav { background: rgba(255,255,255,.9); color: #10263f; border-color: #b8cfe8; } .edge-nav:hover { background: #fff; }
+  .announcer-chyron { background: #10263f; color: #fff; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; line-height: 1.35; padding: 9px 14px; white-space: normal; }
+  .chyron-host { color: #8fd0ff; }
+  .dock-card { padding: 10px 14px; } .agent-title-row { color: #10263f; font-size: 16px; } .agent-sub-row { color: #48627f; font-size: 13px; font-family: var(--ff-sans); }
+  .ticker-line { background: #eef5fd; color: #17466f; font-size: 13px; } .ticker-line.is-tilt, .term-line.is-err { color: #b3213c; }
+  .gate-card { background: #eef5fd; color: #48627f; border-color: #c4d9ef; font-size: 13px; min-height: 34px; } .gate-card.is-locked { background: #d5f5e6; border-color: #4cc596; color: #07593b; } .gate-ts { color: inherit; font-size: 13px; }
+  .replay-bar, .terminal-box, .folder-box { background: #eef5fd; border-color: #c4d9ef; color: #17324f; } .replay-clock, .folder-head, .replay-markers { color: #17324f; } .replay-markers, .replay-clock { font-size: 13px; } .replay-slider { accent-color: #1565b8; height: 24px; }
+  .terminal-box { font-size: 13px; } .term-line.is-ok { color: #0b7a52; } .hash-meta { color: #48627f; font-size: 13px; } #folderStyle { color: #1565b8 !important; }
+  .feed-tab { background: #fff; color: #48627f; border-color: #b8cfe8; font-size: 13px; padding: 5px 12px; } .feed-tab.is-active { background: #1565b8; border-color: #1565b8; color: #fff; }
+  .trace-modal-title { color: #10263f; } .trace-textarea { background: #f6fbff; color: #17324f; } .trace-status { color: #1565b8; }
+
+  .bets { display: flex; flex-direction: column; min-height: 0; background: #1565b8; color: #fff; }
+  .bets-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 16px 10px; } .bets-head small { display: block; font-size: 13px; opacity: .9; } .bets-head b { font-size: 30px; line-height: 1.05; font-variant-numeric: tabular-nums; font-weight: 800; }
+  .bets-state { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.35; min-height: 2.7em; padding: 7px 10px; border-radius: 9px; background: #0f4f94; } .bets-state.on { background: #ffe27a; color: #3a2b00; }
+  .cards { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .bcard { flex: none; background: #fff; color: #10263f; border-radius: 11px; border-left: 0; overflow: hidden; box-shadow: inset 0 -3px 0 var(--c); }
+  .bcard.sel { box-shadow: 0 0 0 3px #ffe27a, inset 0 -3px 0 var(--c); } .bcard.hit { background: #ffe3e6; } .bcard.won { background: #d5f5e6; }
+  .bc-top { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 32px minmax(0,1fr) 44px 88px; gap: 9px; align-items: center; padding: 7px 10px 8px 8px; min-height: 52px; cursor: pointer; } .bc-top:focus-visible, .bc-btns button:focus-visible, .big-btn:focus-visible { outline: 3px solid #ff9552; outline-offset: -3px; }
+  .bc-place { width: 32px; height: 32px; border-radius: 9px; background: var(--c); color: #10263f; display: grid; place-items: center; font-weight: 800; font-size: 18px; } .bcard.lead .bc-place { outline: 3px solid #10263f; }
+  .bc-who b { display: block; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bc-gates { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; margin-top: 6px; } .bc-gates i { height: 7px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--p,0%), #dbe7f4 var(--p,0%)); }
+  .bc-line { width: 44px; height: 22px; } .bc-line polyline { stroke: #1565b8; stroke-width: 2; }
+  .bc-pay { text-align: right; } .bc-pay b { display: block; font-size: 20px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; } .bc-pay small { font-size: 13px; color: #48627f; white-space: nowrap; } .bc-pay[data-dir="▲"] small { color: #0b7a52; font-weight: 600; } .bc-pay[data-dir="▼"] small { color: #b3213c; font-weight: 600; }
+  .bc-mine:empty { display: none; } .bc-mine { background: #ffe27a; color: #3a2b00; font-size: 13px; font-weight: 600; padding: 3px 10px 6px; }
+  .bc-more { display: none; padding: 2px 10px 12px; } .bcard.sel .bc-more { display: block; } .bc-more p { margin: 0 0 8px; font-size: 13px; line-height: 1.35; color: #48627f; }
+  .bc-btns { display: grid; grid-template-columns: repeat(3,1fr) 1.7fr; gap: 6px; } .bc-btns[hidden] { display: none; } .bc-btns button { font: 700 15px var(--ff-sans); min-height: 44px; border: 0; border-radius: 8px; background: #1565b8; color: #fff; cursor: pointer; padding: 0 4px; } .bc-btns button[data-move] { background: #10263f; } .bc-btns button:disabled { background: #d3dfec; color: #5d7186; cursor: default; }
+  .bets-foot { padding: 8px 16px 14px; font-size: 14px; } #crowdLine { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .big-btn { width: 100%; margin-top: 8px; min-height: 46px; border: 0; border-radius: 10px; background: #fff; color: #10263f; font: 800 16px var(--ff-sans); cursor: pointer; } .big-btn[hidden] { display: none; } .foot-btns { display: grid; gap: 8px; margin-top: 8px; } .foot-btns .big-btn { margin: 0; } .big-btn.dare { background: #ffe27a; color: #3a2b00; } #dareLink { width: 100%; font: 14px var(--ff-sans); padding: 8px; border: 0; border-radius: 8px; }
+  @media (max-width: 1340px) { .telemetry-pill, .credits-pill { display: none; } }
+  @media (max-width: 860px) {
+    .stadium-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: 44% minmax(0,1fr); }
+    .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; }
+    .bets-head { padding: 8px 14px 6px; grid-template-columns: 1fr auto; } .bets-head b { font-size: 24px; } .bets-state { min-height: 0; margin-top: 4px; } .bets-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 14px 10px; } .big-btn { margin: 0; padding: 0 14px; font-size: 15px; } .foot-btns { margin: 0; grid-auto-flow: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .bets-foot { padding-bottom: 66px !important; } /* room for the site Feedback button */
+  </style>
+</head>
+<body>
+<div class="widget-container">
+  <div class="stadium-shell" id="stadiumShell">
+    <div class="stage">
+    <div class="viewport-inner" id="viewport-zone">
+      <canvas id="stadiumCanvas" tabindex="0" aria-label="3D Cyberpunk AI Hacking Stadium. Drag to orbit or click a workstation to focus."></canvas>
+    </div>
+
+    <div class="hud-layer">
+      <div>
+        <div class="top-bar">
+          <div class="top-group">
+            <a class="hud-btn" href="/" style="text-decoration:none">Cohabi</a>
+            <div class="phase-pill" id="phasePill">
+              <span class="phase-dot" id="phaseDot"></span>
+              <span id="phaseText">BETTING</span>
+            </div>
+            <div class="credits-pill" id="creditsText">1,000 CR</div>
+            <div class="telemetry-pill" id="telemetryPill">ENERGY 120 • PTS 0 • G0/4</div>
+          </div>
+          <div class="top-group">
+            <button type="button" class="hud-btn mode-btn" id="modeToggleBtn" aria-pressed="false" title="Play an example log instead of a live practice match">EXAMPLE LOG</button>
+            <button type="button" class="hud-btn" id="voiceBtn" aria-pressed="false" title="Toggle live voiced AXEL & NOVA sports commentary">VOICE OFF</button>
+            <button type="button" class="hud-btn is-active" id="autoCamBtn" aria-pressed="true">AUTO</button>
+            <button type="button" class="hud-btn" id="controlsBtn" aria-expanded="false" aria-haspopup="true">Controls ▾</button>
+            <button type="button" class="hud-btn hud-btn--icon" id="fullscreenBtn" aria-label="Toggle Fullscreen">⛶</button>
+          </div>
+          <div class="controls-menu" id="controlsMenu" role="menu">
+            <button type="button" class="menu-item" id="menuRaceNow" role="menuitem"><span>Start now</span><span class="menu-badge">GO</span></button>
+            <button type="button" class="menu-item" id="menuSpeed" role="menuitem"><span>Speed</span><span class="menu-badge" id="speedBadge">1x</span></button>
+            <button type="button" class="menu-item" id="menuWide" role="menuitem"><span>Wide Cam</span><span class="menu-badge">ARENA</span></button>
+            <button type="button" class="menu-item" id="menuBooth" role="menuitem"><span>Host Booth</span><span class="menu-badge">LIVE</span></button>
+            <button type="button" class="menu-item" id="menuLoadTrace" role="menuitem"><span>Load a log</span><span class="menu-badge">v0.1</span></button>
+            <button type="button" class="menu-item" id="menuSpoiler" role="menuitem"><span>Anti-Spoiler</span><span class="menu-badge" id="spoilerBadge">OFF</span></button>
+            <button type="button" class="menu-item" id="menuReset" role="menuitem"><span>New Match</span><span class="menu-badge">RESET</span></button>
+          </div>
+        </div>
+        <div class="alert-wrap">
+          <div class="alert-pill" id="alertPill" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <button type="button" class="edge-nav edge-nav--prev" id="prevAgentBtn" aria-label="Previous agent">‹</button>
+      <button type="button" class="edge-nav edge-nav--next" id="nextAgentBtn" aria-label="Next agent">›</button>
+
+      <div class="bottom-dock">
+        <div class="announcer-chyron" id="announcerChyron">
+          <span class="chyron-host" id="chyronHost">AXEL</span>
+          <span id="chyronText">Ten bots are in their seats. Pick one before the gates open.</span>
+        </div>
+
+        <div class="dock-card">
+          <div class="dock-summary">
+            <div class="agent-meta">
+              <div class="agent-title-row" id="agentTitleRow">#1 Viper-9</div>
+              <div class="agent-sub-row" id="agentSubRow">Gate 0/4</div>
+            </div>
+            <button type="button" class="hud-btn" id="drawerToggleBtn" aria-expanded="false">Moves ▲</button>
+          </div>
+          <div class="gate-strip" id="gateStrip" aria-label="Gate verification cards">
+            <button type="button" class="gate-card" data-gate="1" id="gateCard1"><span>G1 • 100</span><span class="gate-ts" id="gateTs1">--:--</span></button>
+            <button type="button" class="gate-card" data-gate="2" id="gateCard2"><span>G2 • 200</span><span class="gate-ts" id="gateTs2">--:--</span></button>
+            <button type="button" class="gate-card" data-gate="3" id="gateCard3"><span>G3 • 300</span><span class="gate-ts" id="gateTs3">--:--</span></button>
+            <button type="button" class="gate-card" data-gate="4" id="gateCard4"><span>G4 • 400</span><span class="gate-ts" id="gateTs4">--:--</span></button>
+          </div>
+
+          <div class="replay-bar" id="replayBar" aria-label="Black Box replay timeline">
+            <button type="button" class="hud-btn hud-btn--icon" id="replayPlayBtn" aria-label="Play or pause replay">⏸</button>
+            <div class="replay-slider-wrap">
+              <input type="range" class="replay-slider" id="replaySlider" min="0" max="600" step="1" value="0" aria-label="Scrub match timeline" />
+              <div class="replay-markers" id="replayMarkers"><span>Start</span><span>Drag to look back</span><span>End</span></div>
+            </div>
+            <div class="replay-clock" id="replayClock">00:00 / 10:00</div>
+          </div>
+
+          <div class="ticker-line" id="tickerLine">Waiting for the start</div>
+
+          <div class="drawer-body" id="drawerBody">
+            <div class="drawer-grid">
+              <div>
+                <div class="feed-tabs" id="feedTabs" role="tablist">
+                  <button type="button" class="feed-tab is-active" data-feed="terminal" role="tab" aria-selected="true">Actions</button>
+                  <button type="button" class="feed-tab" data-feed="findings" role="tab" aria-selected="false">Findings</button>
+                  <button type="button" class="feed-tab" data-feed="validator" role="tab" aria-selected="false">Validator</button>
+                </div>
+                <div class="terminal-box" id="terminalBox" aria-label="Live agent feed"></div>
+              </div>
+              <div class="folder-box">
+                <div class="folder-head">
+                  <span id="folderTrainer">@kestrel</span>
+                  <span id="folderWeight">44 KB</span>
+                </div>
+                <div id="folderStyle" style="color:#93c5fd; font-size:12px;">Methodical Escalator</div>
+                <div class="hash-meta" id="folderHash"></div>
+                <div class="file-chips" id="fileChips"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+    <aside class="bets" aria-label="Betting cards">
+      <div class="bets-head">
+        <div><small>Your play credits</small><b id="bankText">1,000</b></div>
+        <div><small>Pot</small><b id="potText">0</b></div>
+        <div class="bets-state" id="betState" role="status">Setting up</div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="bets-foot"><div id="crowdLine">Simulated bettors are finding their seats.</div><div class="foot-btns"><button type="button" class="big-btn dare" id="dareBtn" hidden>Challenge a friend</button><button type="button" class="big-btn" id="mainBtn">Start now</button></div></div>
+    </aside>
+
+    <div class="trace-modal-backdrop" id="traceModal" role="dialog" aria-modal="true" aria-labelledby="traceModalTitle">
+      <div class="trace-modal">
+        <div class="trace-modal-head">
+          <div class="trace-modal-title" id="traceModalTitle">Load ring-event-v0.1 JSONL Trace</div>
+          <button type="button" class="hud-btn hud-btn--icon" id="traceModalClose" aria-label="Close modal">✕</button>
+        </div>
+        <div style="font-size:12px; color:#94a3b8;">Paste or upload a <code>ring-event-v0.1</code> JSONL trace (no raw chain-of-thought) to drive the 3D stadium, gate cards, PvP beams, and Black Box replay scrubber.</div>
+        <input type="file" id="traceFileInput" accept=".jsonl,.json,.txt" style="font-size:12px; color:#cbd5e1;" />
+        <textarea class="trace-textarea" id="traceTextarea" spellcheck="false" aria-label="JSONL trace input"></textarea>
+        <div class="trace-status" id="traceStatus">Ready: Built-in Challenge 001 (The Broken Commons) mock trace available.</div>
+        <div class="trace-actions">
+          <button type="button" class="hud-btn" id="loadBuiltinTraceBtn">Load Mock Challenge 001</button>
+          <button type="button" class="hud-btn is-active" id="applyTraceBtn">Apply JSONL Trace</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/ring/three.min.js"></script>
+<script src="/static/ring/OrbitControls.js"></script>
+<script src="/static/ring/engine.js"></script>
+<script src="/static/ring/stadium.js"></script>
+</body>
+</html>

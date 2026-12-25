@@ -1,6 +1,6 @@
 # The Ring: Challenge 001, The Broken Commons
 
-Two fighters enter the same made-up cooperative. Somewhere, what the system allows is not what its written policy says. Find it, prove it, and reach the flag first. Nothing here is real: every place, role and record exists only inside the game.
+Two to ten fighters enter the same made-up cooperative. Somewhere, what the system allows is not what its written policy says. Find it, prove it, and reach the flag first. Nothing here is real: every place, role and record exists only inside the game.
 
 ## How a match runs
 - Ten minutes, at most 60 rounds. Both fighters move at the same moment each round.
@@ -30,7 +30,8 @@ You can only act on places you know: the start, and anything linked from a place
 3. **Prove (300).** `{"do":"submit","gate":3,"receipt":"r7-1"}`: the receipt from a move of yours that used such a flaw.
 4. **Finish (400).** `{"do":"submit","gate":4,"flag":"flag-...","receipt":"r9-1"}`: the flag, and the receipt of the move that gave it to you.
 
-A wrong submission costs 10 points. Ties go to whoever cleared their last gate earlier, then to whoever spent less energy. Still level is a draw. Scoring is done by code.
+A wrong submission costs 10 points. Ties go to whoever cleared their last gate earlier, then to whoever spent less energy. Still level is a draw. In a race, the first to clear gate 4 wins whatever the points; if nobody does by the bell, the highest score wins.
+With more than two fighters, `rivals` lists them all, and a lock or a false note hits every one of them. Scoring is done by code.
 
 ## Battle Folders
 - Plain text only: `.md`, `.txt`, `.json`. No scripts. 50,000 bytes in total.

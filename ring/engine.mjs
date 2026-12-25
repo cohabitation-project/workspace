@@ -117,7 +117,7 @@ export async function runMatch({ world, players, matchId, commitment = null, now
       else if (f.energy <= 0) f.out = 'out of energy';
       if (f.out) emit('fighter_out', { round, agent: f.name, reason: f.out, tokens: f.tokens });
     });
-    decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by the rival only
+    decoys.push(...newDecoys); locks.push(...newLocks);    // felt from the next round, by everyone else
   }
   const spent = f => L.energy - f.energy;
   // With race on, the first to clear gate 4 wins, whatever points they dropped on the way.

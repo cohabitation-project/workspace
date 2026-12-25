@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { runMatch, checkWorld, verifyLog } from '../engine.mjs';
 import { makeWorld, bot, BOTS, rng } from '../field.mjs';
@@ -38,3 +40,4 @@ test("the viewer's log: every gate, result and lock survives, and it never names
     assert.equal(n(t, 'gate_lock'), n(r.events, 'gate_lock')); assert.equal(t[0].type, 'match_start'); assert.equal(t.at(-1).type, 'match_end'); assert.deepEqual(t.at(-1).first, r.first);
     assert.ok(t.every((e, i) => !i || e.ts >= t[i - 1].ts)); assert.ok(!JSON.stringify(t).includes('flag-')); }
 });
+test('the built pages match their source', () => assert.match(execFileSync(process.execPath, [fileURLToPath(new URL('../viewer/build.mjs', import.meta.url)), '--check'], { encoding: 'utf8' }), /match/));

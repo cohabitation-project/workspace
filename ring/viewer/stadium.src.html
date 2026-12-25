@@ -730,12 +730,12 @@
   .bc-more { display: none; padding: 2px 10px 12px; } .bcard.sel .bc-more { display: block; } .bc-more p { margin: 0 0 8px; font-size: 13px; line-height: 1.35; color: #48627f; }
   .bc-btns { display: grid; grid-template-columns: repeat(3,1fr) 1.7fr; gap: 6px; } .bc-btns[hidden] { display: none; } .bc-btns button { font: 700 15px var(--ff-sans); min-height: 44px; border: 0; border-radius: 8px; background: #1565b8; color: #fff; cursor: pointer; padding: 0 4px; } .bc-btns button[data-move] { background: #10263f; } .bc-btns button:disabled { background: #d3dfec; color: #5d7186; cursor: default; }
   .bets-foot { padding: 8px 16px 14px; font-size: 14px; } #crowdLine { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .big-btn { width: 100%; margin-top: 8px; min-height: 46px; border: 0; border-radius: 10px; background: #fff; color: #10263f; font: 800 16px var(--ff-sans); cursor: pointer; } .big-btn[hidden] { display: none; }
-  @media (max-width: 1080px) { .telemetry-pill, .credits-pill { display: none; } }
+  .big-btn { width: 100%; margin-top: 8px; min-height: 46px; border: 0; border-radius: 10px; background: #fff; color: #10263f; font: 800 16px var(--ff-sans); cursor: pointer; } .big-btn[hidden] { display: none; } .foot-btns { display: grid; gap: 8px; margin-top: 8px; } .foot-btns .big-btn { margin: 0; } .big-btn.dare { background: #ffe27a; color: #3a2b00; } #dareLink { width: 100%; font: 14px var(--ff-sans); padding: 8px; border: 0; border-radius: 8px; }
+  @media (max-width: 1340px) { .telemetry-pill, .credits-pill { display: none; } }
   @media (max-width: 860px) {
     .stadium-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: 44% minmax(0,1fr); }
     .hud-layer { padding: 8px; } .gate-strip.is-visible, .ticker-line, .edge-nav, #modeToggleBtn, #autoCamBtn, #fullscreenBtn { display: none; } .phase-pill { white-space: nowrap; } .dock-card { padding: 6px 12px; } .agent-sub-row { display: none; } .announcer-chyron { font-size: 14px; padding: 6px 10px; } .hud-btn { padding: 4px 9px; } .drawer-body.is-open { max-height: 24vh; overflow-y: auto; }
-    .bets-head { padding: 8px 14px 6px; grid-template-columns: 1fr auto; } .bets-head b { font-size: 24px; } .bets-state { min-height: 0; margin-top: 4px; } .bets-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 14px 10px; } .big-btn { margin: 0; padding: 0 18px; }
+    .bets-head { padding: 8px 14px 6px; grid-template-columns: 1fr auto; } .bets-head b { font-size: 24px; } .bets-state { min-height: 0; margin-top: 4px; } .bets-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 14px 10px; } .big-btn { margin: 0; padding: 0 14px; font-size: 15px; } .foot-btns { margin: 0; grid-auto-flow: column; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -850,7 +850,7 @@
         <div class="bets-state" id="betState" role="status">Setting up</div>
       </div>
       <div class="cards" id="cards"></div>
-      <div class="bets-foot"><div id="crowdLine">Simulated bettors are finding their seats.</div><button type="button" class="big-btn" id="mainBtn">Start now</button></div>
+      <div class="bets-foot"><div id="crowdLine">Simulated bettors are finding their seats.</div><div class="foot-btns"><button type="button" class="big-btn dare" id="dareBtn" hidden>Challenge a friend</button><button type="button" class="big-btn" id="mainBtn">Start now</button></div></div>
     </aside>
 
     <div class="trace-modal-backdrop" id="traceModal" role="dialog" aria-modal="true" aria-labelledby="traceModalTitle">
@@ -1216,16 +1216,23 @@
 
   // --- Betting: play credits only, one shared pot (ring/tote.mjs). Betting shuts when the first bot clears Gate 3.
   const YOU = 'you', PUNTERS = ['Dex', 'Mags', 'Tobin', 'Ines', 'Fitz', 'Noor', 'Cass', 'Bram', 'Lulu', 'Otis', 'Wren', 'Pip', 'Sol', 'Greta', 'Hal', 'Juno', 'Kit', 'Marv', 'Nell', 'Odie', 'Rae', 'Stig', 'Tess', 'Vic', 'Yara', 'Zed'];
-  let pot = null, bank = 1000, held = {}, purses = {}, history = [], crowdTimer = 0, dice = Math.random, cardEls = {}, lastOrder = '', matchNo = 0, payout = null, spent = 0;
+  let pot = null, bank = 1000, held = {}, purses = {}, history = [], crowdTimer = 0, dice = Math.random, cardEls = {}, lastOrder = '', matchNo = 0, payout = null, spent = 0, duel = null, purse = 1000, myDuel = '';
+  // A challenge link is the same bots in the same world: #c-<match number>-p143 means "I came out 143 ahead".
+  const readDuel = () => { const m = /^#c-(\d{1,10})-([pm])(\d{1,7})$/.exec(location.hash); return m && Number(m[1]) < 2 ** 32 ? { seed: Number(m[1]), target: (m[2] === 'm' ? -1 : 1) * Number(m[3]) } : null; };
+  const plus = n => (n >= 0 ? '+' : '−') + Math.abs(n).toLocaleString();
   try { const v = localStorage.getItem('ring.bank.v1'); if (/^\d{1,9}$/.test(v || '')) bank = Number(v); } catch (_) {}
-  const saveBank = () => { try { localStorage.setItem('ring.bank.v1', String(bank)); } catch (_) {} };
+  const saveBank = () => { if (duel) return; try { localStorage.setItem('ring.bank.v1', String(bank)); } catch (_) {} };
   const nth = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   // Early money buys more of the pot. It slides from full to half over the time it usually takes to reach Gate 3.
   const weight = () => hudState.phase === 'betting' ? 1 : Math.max(0.5, 1 - 0.5 * hudState.replayTime / 200);
   const open = () => Boolean(pot) && !pot.shut;
 
+  function history_clear() { try { window.history.replaceState(null, '', location.pathname); } catch (_) { location.hash = ''; } }
   async function newMatch() {
-    const n = ++matchNo, seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    // A challenge starts everyone on the same 1,000, kept apart from your own credits.
+    if (duel) bank = purse;
+    duel = readDuel(); if (duel) { purse = bank; bank = 1000; }
+    const n = ++matchNo, seed = duel ? duel.seed : crypto.getRandomValues(new Uint32Array(1))[0];
     pot = null; payout = null; spent = 0; history = []; hudState.settled = false; hudState.phase = 'betting'; hudState.clockSeconds = 45; hudState.replayTime = 0;
     const world = makeWorld(seed), nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''), commitment = sha(ENGINE + '|' + nonce + '|' + canonical(world));
     // The whole match is played by the real engine before betting opens. Nothing here reads the result until the clock gets there.
@@ -1234,13 +1241,14 @@
     // The match is over for the crowd the moment somebody clears Gate 4.
     const all = toTrace(events), last = all[all.length - 1], won = all.find(e => e.type === 'gate_lock' && e.gate_id === 4), stop = won ? won.ts : last.ts;
     traceEvents = [...all.filter(e => e !== last && e.ts <= stop), { ...last, ts: stop + 1 }]; hudState.replayDuration = traceEvents[traceEvents.length - 1].ts; hudState.sealNote = 'World sealed as ' + commitment.slice(0, 16) + '…';
+    hudState.seed = seed; myDuel = '';
     hudState.check = () => verifyLog(events) && sha(ENGINE + '|' + nonce + '|' + canonical(world)) === commitment;
     initAgentsForTrace(); lastAppliedTraceIdx = -1; buildCards();
     dice = rng(seed ^ 0x9e37); pot = tote(agents.map(a => a.id)); held = {}; purses = Object.fromEntries(PUNTERS.map(p => [p, 80 + Math.floor(dice() * 320)]));
     agents.forEach(a => pot.place('entrant:' + a.id, a.id, 10));   // each entrant's stake on itself
     PUNTERS.forEach(p => { if (dice() < 0.85) punt(p); });
     if (hudState.autoCam) { hudState.cameraPreset = 'wide'; autoCamTimer = 6; }
-    setHostCallout('AXEL', 'Ten bots in their seats and the betting is OPEN! Who do you like?'); updateHUD();
+    setHostCallout('AXEL', duel ? 'Challenge accepted! Same ten bots, same world. The score to beat is ' + plus(duel.target) + '!' : 'Ten bots in their seats and the betting is OPEN! Who do you like?'); updateHUD();
   }
 
   const say = t => { const el = document.getElementById('crowdLine'); if (el) el.textContent = t; };
@@ -1278,7 +1286,8 @@
   function settleBets(firsts) {
     if (hudState.mode !== 'live' || hudState.settled || !pot) return;
     hudState.settled = true; hudState.wonBy = firsts; const mine = spent, r = pot.settle(firsts), got = r.paid.get(YOU) || 0;
-    bank += got; saveBank(); payout = { mine, got, refunded: r.refunded, pays: r.pays };
+    bank += got; saveBank(); payout = { mine, got, refunded: r.refunded, net: got - mine };
+    if (mine) myDuel = (/(^|\.)cohabi\.org$/.test(location.hostname) ? location.origin + '/ring' : 'https://cohabi.org/ring') + '#c-' + hudState.seed + '-' + (got >= mine ? 'p' : 'm') + Math.abs(got - mine);
     const box = document.getElementById('cards'); if (box) box.scrollTop = 0;
     hudState.sealNote += hudState.check() ? ' Checked: same world, log intact.' : ' CHECK FAILED.';
   }
@@ -1301,10 +1310,11 @@
     const live = hudState.mode === 'live', isOpen = open(), total = pot ? pot.pot() : 0, w = weight(), rows = order(), started = hudState.phase !== 'betting';
     T('bankText', bank.toLocaleString()); T('potText', live ? total.toLocaleString() : '–');
     const winners = (hudState.wonBy || []).join(' and '), st = document.getElementById('betState'); st.className = 'bets-state ' + (isOpen ? 'on' : 'off');
-    T('betState', !live ? 'Playing a log. No betting on this one.' : !pot ? 'Setting up' : payout ? (payout.refunded ? 'Nobody backed the winner. Bets returned, less the fee.' : !payout.mine ? winners + ' won. You sat this one out.' : payout.got ? winners + ' won, and so did you: ' + payout.got.toLocaleString() + ' back for the ' + payout.mine.toLocaleString() + ' you put in.' : winners + ' won. Your ' + payout.mine.toLocaleString() + ' is gone.')
-      : !isOpen ? 'Betting is shut' : started ? 'Betting is open until Gate 3. A bet now buys ' + Math.round(w * 100) + '% of a full share.' : 'Betting is open. Full share for early bets.');
+    T('betState', !live ? 'Playing a log. No betting on this one.' : !pot ? 'Setting up' : payout && duel ? (!payout.mine ? winners + ' won, but you never bet. The score to beat was ' + plus(duel.target) + '.' : winners + ' won. You finished ' + plus(payout.net) + ' against ' + plus(duel.target) + (payout.net > duel.target ? '. You win the challenge!' : payout.net === duel.target ? '. Dead even!' : '. They keep the bragging rights.')) : payout ? (payout.refunded ? 'Nobody backed the winner. Bets returned, less the fee.' : !payout.mine ? winners + ' won. You sat this one out.' : payout.got ? winners + ' won, and so did you: ' + payout.got.toLocaleString() + ' back for the ' + payout.mine.toLocaleString() + ' you put in.' : winners + ' won. Your ' + payout.mine.toLocaleString() + ' is gone.')
+      : !isOpen ? 'Betting is shut' : started ? 'Betting is open until Gate 3. A bet now buys ' + Math.round(w * 100) + '% of a full share.' : (duel ? 'Challenge: beat ' + plus(duel.target) + '. You both start with 1,000.' : 'Betting is open. Full share for early bets.'));
     const mb = document.getElementById('mainBtn'); mb.hidden = live && started && !hudState.settled; T('mainBtn', !live ? 'Back to live' : hudState.settled ? 'Next match' : 'Start now');
-    if (live && bank < 10 && hudState.phase === 'betting' && !agents.some(a => myBet(a.id))) { bank = 500; saveBank(); say('You ran out, so the house gave you 500 more play credits.'); }
+    const dare = document.getElementById('dareBtn'); dare.hidden = !(live && hudState.settled && myDuel);
+    if (live && !duel && bank < 10 && hudState.phase === 'betting' && !agents.some(a => myBet(a.id))) { bank = 500; saveBank(); say('You ran out, so the house gave you 500 more play credits.'); }
     const past = history.length > 6 ? history[history.length - 7] : null, totalMine = agents.reduce((n, a) => n + myBet(a.id), 0);
     rows.forEach((a, i) => {
       const c = cardEls[a.id]; if (!c) return; const q = x => c.querySelector(x), set = (x, t) => { const el = q(x); if (el.textContent !== t) el.textContent = t; };
@@ -2267,7 +2277,13 @@
     }
   });
 
-  document.getElementById('mainBtn').addEventListener('click', () => { if (hudState.mode === 'trace') document.getElementById('modeToggleBtn').click(); else if (hudState.phase === 'betting') startRace(); else if (hudState.settled) newMatch(); });
+  document.getElementById('dareBtn').addEventListener('click', async () => {
+    const text = 'I finished ' + plus(payout.net) + ' in The Ring. Same bots, same match, your turn: ' + myDuel;
+    try { await navigator.clipboard.writeText(text); showAlert('Challenge copied. Paste it to a friend.', 'win'); }
+    catch (_) { const box = document.getElementById('crowdLine'), i = document.createElement('input'); i.id = 'dareLink'; i.readOnly = true; i.value = text; i.setAttribute('aria-label', 'Challenge link to copy'); box.replaceChildren(i); i.focus(); i.select(); }
+  });
+  window.addEventListener('hashchange', () => { if (readDuel() && hudState.mode === 'live' && hudState.phase !== 'racing') newMatch(); });
+  document.getElementById('mainBtn').addEventListener('click', () => { if (hudState.mode === 'trace') document.getElementById('modeToggleBtn').click(); else if (hudState.phase === 'betting') startRace(); else if (hudState.settled) { if (duel) history_clear(); newMatch(); } });
   document.getElementById('menuRaceNow').addEventListener('click', () => {
     startRace();
   });

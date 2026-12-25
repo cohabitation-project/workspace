@@ -18,5 +18,19 @@ const form = Object.fromEntries(BOTS.map(b => [b.name, 0]));
 for (let s = 1; s <= 500; s++) (await runMatch({ world: makeWorld(s), matchId: 'r' + s, race: true, now: () => 0, players: BOTS.map((b, i) => ({ name: b.name, move: bot(b, s * 31 + i) })) })).first.forEach(n => form[n]++);
 const bundle = `window.RING = (() => {\n${parts}\nreturn { runMatch, verifyLog, canonical, sha, ENGINE, makeWorld, bot, BOTS, rng, tote, toTrace, ROUND_SEC };\n})();`;
 if (/<\/script/i.test(bundle)) throw new Error('script end inside the bundle');
-fs.writeFileSync(here('./stadium.html'), read('./stadium.src.html').replace('/*__RING__*/', () => bundle).replace('/*FORM*/{}', () => JSON.stringify(form)));
-console.log('built ring/viewer/stadium.html', form);
+const page = read('./stadium.src.html').replace('/*FORM*/{}', () => JSON.stringify(form)), slot = '<script>\n/*__RING__*/\n</script>\n<script>\n';
+const cut = page.indexOf(slot), end = page.lastIndexOf('</script>'); if (cut < 0 || end < cut) throw new Error('stadium.src.html lost its script slot');
+const app = page.slice(cut + slot.length, end);
+const out = { './stadium.html': page.replace('/*__RING__*/', () => bundle) };
+// cohabi.org allows no inline scripts and no outside hosts, so there the scripts are files and three.js is our own copy.
+const libs = page.match(/  <script src="https:[^\n]+\n/g) ?? []; if (libs.length !== 2) throw new Error('expected two library scripts');
+let head = page.slice(0, cut); for (const l of libs) head = head.replace(l, '');
+out['../../commons/public/ring/index.html'] = head.replace(/    @import url\([^\n]+\n/, '')
+  .replace('<title>The Ring stadium</title>', '<title>The Ring · Cohabi</title>\n  <meta name="description" content="Ten bots, four gates, one vault. Back one with play credits and challenge a friend to the same match.">\n  <meta property="og:title" content="The Ring">\n  <meta property="og:description" content="Ten bots, four gates, one vault. Back one with play credits.">')
+  .replace('\n  </style>\n</head>', '\n  .bets-foot { padding-bottom: 66px !important; } /* room for the site Feedback button */\n  </style>\n</head>')
+  .replace('<div class="phase-pill" id="phasePill">', '<a class="hud-btn" href="/" style="text-decoration:none">Cohabi</a>\n            <div class="phase-pill" id="phasePill">')
+  + ['three.min.js', 'OrbitControls.js', 'engine.js', 'stadium.js'].map(f => `<script src="/static/ring/${f}"></script>\n`).join('') + '</body>\n</html>\n';
+out['../../commons/public/ring/engine.js'] = bundle + '\n';
+out['../../commons/public/ring/stadium.js'] = app;
+if (process.argv.includes('--check')) { const stale = Object.keys(out).filter(f => !fs.existsSync(here(f)) || read(f) !== out[f]); if (stale.length) { console.error('stale, run node ring/viewer/build.mjs:', stale.join(', ')); process.exit(1); } console.log('built pages match their source'); }
+else { fs.mkdirSync(here('../../commons/public/ring'), { recursive: true }); for (const [f, t] of Object.entries(out)) fs.writeFileSync(here(f), t); console.log('built', Object.keys(out).join(', ')); }

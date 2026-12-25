@@ -1146,6 +1146,9 @@ app.post('/api/nodes/beat', wrap((req) => { const h = String(req.headers.authori
 app.get('/api/nodes', wrap((req) => { stewardOnly(req); return { nodes: nodes.list() }; }));
 app.post('/api/nodes', wrap((req, res) => { const me = stewardOnly(req); res.status(201); return nodes.register(me, req.body || {}); }));
 app.delete('/api/nodes/:id', wrap((req) => { stewardOnly(req); nodes.remove(req.params.id); return { ok: true }; }));
+// The Ring (Geoffrey, 2026-12-25): the bot stadium, open to anyone. Play credits only, kept in the visitor's own browser.
+// Built by ring/viewer/build.mjs; nothing here reads or writes an account.
+app.get('/ring', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(PUBLIC, 'ring', 'index.html')); });
 const ANOMALY_PAGE = path.join(PUBLIC, 'anomaly', 'index.html');
 app.get(['/anomaly', '/anomaly-os'], (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(ANOMALY_PAGE); });
 app.get('/api/stock/videos', wrap(async (req) => stock.search(houseWriter(req), req.query.q, { vertical: req.query.vertical === '1' })));
