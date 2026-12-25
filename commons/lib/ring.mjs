@@ -28,6 +28,7 @@ const RING = path.resolve(import.meta.dirname, '..', '..', 'ring');
 const HOUSE = [['House Careful', 'careful.md'], ['House Quick', 'quick.md'], ['House Rude', 'rude.md']];
 let DIR = null, EMPTY = () => ({ entries: {}, last: {}, results: [], spend: {}, round: null, note: '' }), db = EMPTY(), live = null, timer = null, hooks = { member: () => null, player: null, betMs: BET_MS, paceMs: PACE_MS, reviewMs: REVIEW_MS, onRound: () => {} };
 export const CHALLENGES = JSON.parse(fs.readFileSync(path.join(RING, 'challenges.json'), 'utf8'));
+export const STARTER = fs.readFileSync(path.join(RING, 'starter.md'), 'utf8');
 export const RULES = fs.readFileSync(path.join(RING, 'RULES.md'), 'utf8');
 
 const file = () => path.join(DIR, 'ring.json');
@@ -179,7 +180,10 @@ ${c.line}
 ${real ? `${real}
 WE ARE ON THE CLOCK. The files lock when the review ends, so give me a complete version first and improve it after.` : `The real target file opens at the start of the review, and then we have 10 minutes. Here is an EXAMPLE of one to practise on. The real one will have other places, roles and witnesses, so let's work out a method and a template now.
 
-${dossierText(makeHard(7).dossier)}`}
+${dossierText(makeHard(7).dossier)}
+AND AN ATTACK FILE THAT WINS THAT EXAMPLE. Use it as a pattern, not as the answer: the real target is different, and everyone else has this one too.
+
+${STARTER}`}
 
 WHAT TO WRITE
 - One or more plain text files (.md, .txt or .json), ${MAX_BYTES.toLocaleString('en-US')} bytes in total. Short and clear beats long: the agent rereads all of it every move.
