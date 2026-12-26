@@ -2939,15 +2939,29 @@
             return { success: false, error: typeResult.error, platform: platform, workspace: platform };
           }
 
-          // Step 4: Wait for UI to register the input
-          await new Promise(function(r) { setTimeout(r, 1000); });
+          // Step 4: Poll for send button readiness (React must register the input)
+          var sendReady = false;
+          var sendSel = config.sendSelector.replace(/'/g, "\\'");
+          for (var readyAttempt = 0; readyAttempt < 10; readyAttempt++) {
+            await new Promise(function(r) { setTimeout(r, 500); });
+            var readyCheck = await API.wsEval(platform,
+              "(function(){" +
+              "var btn=document.querySelector('" + sendSel + "');" +
+              "if(!btn) return JSON.stringify({ready:false,reason:'no button'});" +
+              "if(btn.disabled) return JSON.stringify({ready:false,reason:'disabled'});" +
+              "return JSON.stringify({ready:true});" +
+              "})()");
+            if (readyCheck && readyCheck.ready) { sendReady = true; break; }
+          }
+
+          if (!sendReady) {
+            return { success: false, error: 'Send button not ready after 5s', platform: platform, workspace: platform };
+          }
 
           // Step 5: Click send button
           var clickJs = "(function(){" +
-            "var sel='" + config.sendSelector.replace(/'/g, "\\'") + "';" +
-            "var btn=document.querySelector(sel);" +
+            "var btn=document.querySelector('" + sendSel + "');" +
             "if(!btn) return JSON.stringify({error:'send button not found'});" +
-            "if(btn.disabled) return JSON.stringify({error:'send button disabled'});" +
             "btn.click();" +
             "return JSON.stringify({clicked:true});" +
             "})()";
@@ -2956,8 +2970,17 @@
             return { success: false, error: clickResult.error, platform: platform, workspace: platform };
           }
 
-          // Step 6: Wait for conversation creation
-          await new Promise(function(r) { setTimeout(r, 4000); });
+          // Step 6: Poll for URL change (conversation creation) instead of fixed wait
+          var convCreated = false;
+          for (var urlAttempt = 0; urlAttempt < 8; urlAttempt++) {
+            await new Promise(function(r) { setTimeout(r, 2000); });
+            var urlCheck = await API.wsEval(platform,
+              "JSON.stringify({url:location.href})");
+            if (urlCheck && urlCheck.url && urlCheck.url !== url && urlCheck.url !== config.baseUrl) {
+              convCreated = true;
+              break;
+            }
+          }
 
           // Poll for response using wsEval on the same workspace (no navigation needed)
           var userMsgEsc = message.substring(0, 50).replace(/'/g, "\\'");
