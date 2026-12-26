@@ -2939,7 +2939,7 @@
             return { success: false, error: typeResult.error, platform: platform, workspace: platform };
           }
 
-          // Step 4: Poll for send button readiness (React must register the input)
+          // Step 4: Poll for send button readiness
           var sendReady = false;
           var sendSel = config.sendSelector.replace(/'/g, "\\'");
           for (var readyAttempt = 0; readyAttempt < 10; readyAttempt++) {
@@ -2958,7 +2958,13 @@
             return { success: false, error: 'Send button not ready after 5s', platform: platform, workspace: platform };
           }
 
-          // Step 5: Click send button
+          // Step 5: Briefly show workspace, click send, hide immediately.
+          // Android requires a visible WebView for React to process click events.
+          // The 300ms show is too fast for the user to see but enough for
+          // the WebView to get a real rendering surface.
+          await API.wsShow(platform);
+          await new Promise(function(r) { setTimeout(r, 300); });
+
           var clickJs = "(function(){" +
             "var btn=document.querySelector('" + sendSel + "');" +
             "if(!btn) return JSON.stringify({error:'send button not found'});" +
@@ -2966,11 +2972,16 @@
             "return JSON.stringify({clicked:true});" +
             "})()";
           var clickResult = await API.wsEval(platform, clickJs);
+
+          // Hide workspace immediately after click
+          await API.wsHide();
+
           if (clickResult && clickResult.error) {
             return { success: false, error: clickResult.error, platform: platform, workspace: platform };
           }
 
-          // Step 6: Poll for URL change (conversation creation) instead of fixed wait
+          // Step 6: Poll for URL change (actual send confirmation)
+          // The message is NOT confirmed sent until the URL changes.
           var convCreated = false;
           for (var urlAttempt = 0; urlAttempt < 8; urlAttempt++) {
             await new Promise(function(r) { setTimeout(r, 2000); });
@@ -2980,6 +2991,16 @@
               convCreated = true;
               break;
             }
+          }
+
+          // If URL didn't change, the message was NOT sent
+          if (!convCreated) {
+            return {
+              success: false,
+              error: 'Message was not confirmed sent (URL did not change)',
+              platform: platform, workspace: platform,
+              verified: 'unconfirmed'
+            };
           }
 
           // Poll for response using wsEval on the same workspace (no navigation needed)
@@ -3191,6 +3212,8 @@
           return {
             success: false,
             error: from + ' did not produce a response',
+            fromPlatform: from,
+            toPlatform: to,
             steps: steps,
             completedSteps: 1,
             verified: 'dispatch'
@@ -3218,6 +3241,8 @@
           return {
             success: false,
             error: 'Failed to relay to ' + to + ': ' + (step3.error || 'unknown'),
+            fromPlatform: from,
+            toPlatform: to,
             steps: steps,
             completedSteps: 2,
             fromResponse: fromResponse
