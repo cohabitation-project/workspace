@@ -3151,6 +3151,106 @@
       }
     },
 
+    'conversation.relay': {
+      description: 'Send a message to one agent, retrieve the response, deliver it to another agent, and retrieve their response',
+      args: {
+        fromPlatform: { type: 'string', required: true },
+        toPlatform: { type: 'string', required: true },
+        message: { type: 'string', required: true },
+        relayPrefix: { type: 'string', required: false }
+      },
+      authorization: 'authenticated',
+      execute: async function (args) {
+        var from = (args.fromPlatform || '').toLowerCase();
+        var to = (args.toPlatform || '').toLowerCase();
+        var message = args.message;
+        var prefix = args.relayPrefix || 'A previous agent responded:';
+        if (!message) return { success: false, error: 'message required' };
+
+        var Caps = window.AnomalyCapabilities;
+        var steps = [];
+
+        // Step 1: Submit to first agent
+        var step1 = await Caps.execute({
+          capability: 'conversation.submit',
+          args: { platform: from, message: message }
+        });
+        steps.push({ step: 1, platform: from, action: 'submit', result: step1 });
+
+        if (!step1.success) {
+          return {
+            success: false,
+            error: 'Failed to submit to ' + from + ': ' + (step1.error || 'unknown'),
+            steps: steps,
+            completedSteps: 0
+          };
+        }
+
+        var fromResponse = step1.response;
+        if (!fromResponse) {
+          return {
+            success: false,
+            error: from + ' did not produce a response',
+            steps: steps,
+            completedSteps: 1,
+            verified: 'dispatch'
+          };
+        }
+
+        // Step 2: Retrieve verified (already done in submit, but record it)
+        steps.push({
+          step: 2, platform: from, action: 'retrieve',
+          result: { success: true, text: fromResponse, verified: 'retrieved' }
+        });
+
+        // Step 3: Submit first agent's response to second agent
+        var relayMessage = prefix + ' ' + fromResponse;
+        // Trim to reasonable length
+        if (relayMessage.length > 500) relayMessage = relayMessage.substring(0, 497) + '...';
+
+        var step3 = await Caps.execute({
+          capability: 'conversation.submit',
+          args: { platform: to, message: relayMessage }
+        });
+        steps.push({ step: 3, platform: to, action: 'submit', result: step3 });
+
+        if (!step3.success) {
+          return {
+            success: false,
+            error: 'Failed to relay to ' + to + ': ' + (step3.error || 'unknown'),
+            steps: steps,
+            completedSteps: 2,
+            fromResponse: fromResponse
+          };
+        }
+
+        // Step 4: Retrieve second agent's response
+        var toResponse = step3.response;
+        steps.push({
+          step: 4, platform: to, action: 'retrieve',
+          result: {
+            success: !!toResponse,
+            text: toResponse || null,
+            verified: toResponse ? 'retrieved' : 'dispatch'
+          }
+        });
+
+        return {
+          success: true,
+          fromPlatform: from,
+          toPlatform: to,
+          fromResponse: fromResponse,
+          toResponse: toResponse,
+          steps: steps,
+          completedSteps: toResponse ? 4 : 3,
+          verified: toResponse ? 'complete' : 'partial',
+          note: toResponse
+            ? from + ' → ' + to + ' relay complete'
+            : from + ' responded, ' + to + ' message submitted (response pending)'
+        };
+      }
+    },
+
     'commons.post': {
       description: 'Post a message to a Commons room via MCP (background, no foreground switch)',
       args: {
