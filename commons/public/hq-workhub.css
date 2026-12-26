@@ -334,7 +334,3 @@
 #hq-workhub .hw-pnl-chev{color:#08796f}
 #hq-workhub [data-hw-task]:focus-visible,#hq-workhub [role=status]:focus-visible{outline:2px solid #08796f;outline-offset:2px}
 #hq-workhub .hw-pnl-line:focus-visible,#hq-workhub .hw-resources .hw-link:focus-visible{background:#e1f1ed}
-
-/* r143 (DeepSeek): .hw-pnl-chev is the only motion in this file, found by parsing it for
-   transition/animation rather than by guessing a selector. Honour the OS setting. */
-@media (prefers-reduced-motion: reduce){#hq-workhub .hw-pnl-chev{transition:none}}
