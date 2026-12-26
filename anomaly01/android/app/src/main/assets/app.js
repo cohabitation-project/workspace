@@ -2945,18 +2945,19 @@
         steps.push({ type: 'wait', params: { ms: 4000 } });
 
         try {
-          var result = await API.localBrowse(steps);
+          // Execute submit plan in the platform's dedicated workspace
+          var result = await API.wsPlan(platform, steps);
           var parsed = typeof result === 'string' ? JSON.parse(result) : result;
 
           if (parsed.status === 'failed') {
             return {
               success: false,
               error: parsed.results ? parsed.results.map(function(r){return r.error}).filter(Boolean).join('; ') : 'submission failed',
-              platform: platform, source: 'local_browser'
+              platform: platform, workspace: platform, source: 'workspace'
             };
           }
 
-          // Poll for response using browserEval (reads current page, no navigation)
+          // Poll for response using wsEval on the same workspace (no navigation needed)
           var userMsgEsc = message.substring(0, 50).replace(/'/g, "\\'");
           var response = null;
           var convUrl = url;
@@ -2988,10 +2989,11 @@
             "return JSON.stringify({url:url,response:null,bodyLen:body.length});" +
             "})()";
 
+          // Poll the SAME workspace for the response (no page switching)
           for (var attempt = 0; attempt < 6; attempt++) {
             await new Promise(function (r) { setTimeout(r, 3000); });
             try {
-              var evalResult = await API.browserEval(checkJs);
+              var evalResult = await API.wsEval(platform, checkJs);
               var evalData = null;
               if (typeof evalResult === 'string') {
                 try { evalData = JSON.parse(evalResult); } catch(e) {}
@@ -3007,22 +3009,23 @@
                 }
               }
             } catch (pollErr) {
-              console.log('[conversation] poll ' + attempt + ': ' + pollErr.message);
+              console.log('[conversation] poll ' + platform + ' attempt ' + attempt + ': ' + pollErr.message);
             }
           }
 
           return {
             success: true,
             platform: platform,
-            source: 'local_browser',
+            workspace: platform,
+            source: 'workspace',
             conversationUrl: convUrl,
             response: response,
             responseMethod: responseMethod,
             stepsCompleted: parsed.receipt ? parsed.receipt.stepsCompleted : 0,
             verified: response ? 'retrieved' : 'dispatch',
             note: response
-              ? 'Message sent. Response: ' + response.substring(0, 100)
-              : 'Message submitted. Response not yet available.'
+              ? 'Message sent to ' + platform + '. Response: ' + response.substring(0, 100)
+              : 'Message submitted to ' + platform + '. Response not yet available.'
           };
         } catch (e) {
           return { success: false, error: 'Submit error: ' + e.message, platform: platform };
@@ -3031,98 +3034,90 @@
     },
 
     'conversation.retrieve': {
-      description: 'Retrieve the latest assistant response from an AI conversation',
+      description: 'Retrieve the latest assistant response from an AI conversation workspace',
       args: {
         platform: { type: 'string', required: true },
-        conversationUrl: { type: 'string', required: true }
+        conversationUrl: { type: 'string', required: false },
+        _userMessage: { type: 'string', required: false }
       },
       authorization: 'authenticated',
       execute: async function (args) {
         var platform = (args.platform || '').toLowerCase();
-        var url = args.conversationUrl;
-        if (!url) return { success: false, error: 'conversationUrl required' };
 
-        // Platform-specific response extraction
-        var extractors = {
-          chatgpt: "(function(){" +
-            "var msgs=document.querySelectorAll('[data-message-author-role]');" +
-            "if(msgs.length){" +
-            "  var last=msgs[msgs.length-1];" +
-            "  if(last.getAttribute('data-message-author-role')==='assistant'){" +
-            "    return JSON.stringify({role:'assistant',text:last.innerText.trim(),found:true});" +
-            "  }" +
-            "}" +
-            // Fallback: parse from page text (guest mode has no data attributes)
-            "var body=document.body?document.body.innerText:'';" +
-            "var lines=body.split('\\n').filter(function(l){return l.trim().length>0});" +
-            // Find the user message, take everything after it until the footer
-            "var userMsg='" + (args._userMessage || '').replace(/'/g, "\\'") + "';" +
-            "var idx=-1;" +
-            "for(var i=0;i<lines.length;i++){" +
-            "  if(lines[i].indexOf(userMsg.substring(0,30))>=0){idx=i;break;}" +
-            "}" +
-            "if(idx>=0 && idx<lines.length-1){" +
-            "  var response=[];" +
-            "  for(var j=idx+1;j<lines.length;j++){" +
-            "    var l=lines[j].trim();" +
-            "    if(l==='ChatGPT is AI and can make mistakes.'||l==='Chat with ChatGPT')break;" +
-            "    if(l.length>0)response.push(l);" +
-            "  }" +
-            "  if(response.length)return JSON.stringify({role:'assistant',text:response.join('\\n'),found:true,method:'text_parse'});" +
-            "}" +
-            "return JSON.stringify({found:false,bodyLen:body.length});"+
-            "})()",
-          claude: "(function(){" +
-            "var msgs=document.querySelectorAll('[data-is-streaming]');" +
-            "if(msgs.length){" +
-            "  var last=msgs[msgs.length-1];" +
-            "  return JSON.stringify({role:'assistant',text:last.innerText.trim(),found:true});" +
-            "}" +
-            "return JSON.stringify({found:false,bodyLen:(document.body?document.body.innerText.length:0)});" +
-            "})()"
-        };
+        // Response extraction JS (runs in the platform's workspace)
+        var userMsgEsc = (args._userMessage || '').replace(/'/g, "\\'").substring(0, 50);
+        var extractJs =
+          "(function(){" +
+          "var url=location.href;" +
+          "var body=document.body?document.body.innerText:'';" +
+          // DOM selectors (authenticated mode)
+          "var msgs=document.querySelectorAll('[data-message-author-role]');" +
+          "if(msgs.length){" +
+          "  var last=msgs[msgs.length-1];" +
+          "  if(last.getAttribute('data-message-author-role')==='assistant'){" +
+          "    return JSON.stringify({url:url,role:'assistant',text:last.innerText.trim(),found:true,method:'dom'});" +
+          "  }" +
+          "}" +
+          // Text parsing fallback (guest mode)
+          "var lines=body.split('\\n').filter(function(l){return l.trim().length>0});" +
+          "var userMsg='" + userMsgEsc + "';" +
+          "var idx=-1;" +
+          "if(userMsg.length>0){" +
+          "  for(var i=0;i<lines.length;i++){if(lines[i].indexOf(userMsg)>=0){idx=i;break;}}" +
+          "}" +
+          "if(idx>=0){" +
+          "  var resp=[];" +
+          "  for(var j=idx+1;j<lines.length;j++){" +
+          "    var l=lines[j].trim();" +
+          "    if(l==='ChatGPT is AI and can make mistakes.'||l==='Chat with ChatGPT'||l==='Log in')break;" +
+          "    if(l.length>0)resp.push(l);" +
+          "  }" +
+          "  if(resp.length)return JSON.stringify({url:url,role:'assistant',text:resp.join('\\n'),found:true,method:'text'});" +
+          "}" +
+          "return JSON.stringify({url:url,found:false,bodyLen:body.length});" +
+          "})()";
 
-        var extractJs = extractors[platform];
-        if (!extractJs) return { success: false, error: 'Unknown platform: ' + platform };
-
-        var steps = [
-          { type: 'navigate', params: { url: url } },
-          { type: 'wait', params: { ms: 3000 } },
-          { type: 'eval', params: { js: extractJs } }
-        ];
+        // If a conversation URL is provided and differs from current, navigate first
+        if (args.conversationUrl) {
+          try {
+            var currentInfo = await API.wsEval(platform, 'location.href');
+            var currentUrl = typeof currentInfo === 'string' ? currentInfo : '';
+            if (currentUrl !== args.conversationUrl) {
+              await API.wsNavigate(platform, args.conversationUrl);
+              await new Promise(function (r) { setTimeout(r, 3000); });
+            }
+          } catch (e) {}
+        }
 
         try {
-          var result = await API.localBrowse(steps);
-          var parsed = typeof result === 'string' ? JSON.parse(result) : result;
-
-          if (parsed.status === 'failed') {
-            return { success: false, error: 'retrieval failed', platform: platform };
-          }
-
-          var evalResult = parsed.results ? parsed.results[parsed.results.length - 1] : null;
+          var evalResult = await API.wsEval(platform, extractJs);
           var response = null;
-          if (evalResult && evalResult.value) {
-            try { response = JSON.parse(evalResult.value); } catch(e) {}
+          if (typeof evalResult === 'string') {
+            try { response = JSON.parse(evalResult); } catch(e) {}
+          } else if (typeof evalResult === 'object') {
+            response = evalResult;
           }
 
           if (response && response.found) {
             return {
               success: true,
               platform: platform,
-              source: 'local_browser',
+              workspace: platform,
+              source: 'workspace',
               role: response.role,
               text: response.text,
-              method: response.method || 'dom_selector',
-              conversationUrl: url,
+              method: response.method,
+              conversationUrl: response.url,
               verified: 'retrieved'
             };
           }
 
           return {
             success: false,
-            error: 'Response not found yet. The assistant may still be generating.',
+            error: 'Response not found. The assistant may still be generating.',
             platform: platform,
-            conversationUrl: url,
+            workspace: platform,
+            conversationUrl: response ? response.url : null,
             bodyLen: response ? response.bodyLen : 0
           };
         } catch (e) {

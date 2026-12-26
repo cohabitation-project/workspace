@@ -380,7 +380,9 @@ public class BrowserWorkspaceManager {
         }
 
         String eval(String js) {
-            awaitReady();
+            // Don't block with awaitReady() — eval is called from the bridge thread
+            // and blocking would deadlock the WebMessage response handler.
+            // If the WebView isn't ready yet, return null immediately.
             if (!ready || webView == null) return "null";
             CompletableFuture<String> future = new CompletableFuture<>();
             mainHandler.post(() ->
