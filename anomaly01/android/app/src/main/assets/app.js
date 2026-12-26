@@ -2905,57 +2905,59 @@
         if (!config) return { success: false, error: 'Unknown platform: ' + platform + '. Use chatgpt or claude.' };
 
         var url = args.conversationUrl || config.baseUrl;
-        var steps = [];
-
-        // Step 1: Navigate to the conversation
-        steps.push({ type: 'navigate', params: { url: url } });
-
-        // Step 2: Wait for page to settle
-        steps.push({ type: 'wait', params: { ms: 2000 } });
-
-        // Step 3: Find and fill the compose area using React-compatible value setter
-        steps.push({ type: 'eval', params: { js:
-          "(function(){" +
-          "var sel='" + config.composeSelector.replace(/'/g, "\\'") + "';" +
-          "var el=document.querySelector(sel);" +
-          "if(!el) return JSON.stringify({error:'compose area not found',selector:sel});" +
-          "el.focus();" +
-          // React-compatible value setter
-          "if(el.tagName==='TEXTAREA'){" +
-          "  var setter=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;" +
-          "  setter.call(el,'" + message.replace(/'/g, "\\'").replace(/\n/g, "\\n") + "');" +
-          "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
-          "  el.dispatchEvent(new Event('change',{bubbles:true}));" +
-          "} else {" +
-          // contenteditable
-          "  el.textContent='" + message.replace(/'/g, "\\'") + "';" +
-          "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
-          "}" +
-          "return JSON.stringify({typed:true,length:" + message.length + "});" +
-          "})()"
-        }});
-
-        // Step 4: Wait briefly for UI to update
-        steps.push({ type: 'wait', params: { ms: 500 } });
-
-        // Step 5: Click send button
-        steps.push({ type: 'click', params: { selector: config.sendSelector } });
-
-        // Wait for the page to navigate after send (ChatGPT creates a new conversation URL)
-        steps.push({ type: 'wait', params: { ms: 4000 } });
 
         try {
-          // Execute submit plan in the platform's dedicated workspace
-          var result = await API.wsPlan(platform, steps);
-          var parsed = typeof result === 'string' ? JSON.parse(result) : result;
+          // Execute directly using wsNavigate + wsEval (avoids JSON serialization
+          // issues that break nested quotes in wsPlan step parameters)
 
-          if (parsed.status === 'failed') {
-            return {
-              success: false,
-              error: parsed.results ? parsed.results.map(function(r){return r.error}).filter(Boolean).join('; ') : 'submission failed',
-              platform: platform, workspace: platform, source: 'workspace'
-            };
+          // Step 1: Navigate to the conversation
+          var navResult = await API.wsNavigate(platform, url);
+
+          // Step 2: Wait for page to settle
+          await new Promise(function(r) { setTimeout(r, 2000); });
+
+          // Step 3: Type message via React-compatible value setter
+          var msgEsc = message.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+          var typeJs = "(function(){" +
+            "var sel='" + config.composeSelector.replace(/'/g, "\\'") + "';" +
+            "var el=document.querySelector(sel);" +
+            "if(!el) return JSON.stringify({error:'compose area not found'});" +
+            "el.focus();" +
+            "if(el.tagName==='TEXTAREA'){" +
+            "  var setter=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;" +
+            "  setter.call(el,'" + msgEsc + "');" +
+            "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
+            "  el.dispatchEvent(new Event('change',{bubbles:true}));" +
+            "} else {" +
+            "  el.textContent='" + msgEsc + "';" +
+            "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
+            "}" +
+            "return JSON.stringify({typed:true,length:" + message.length + "});" +
+            "})()";
+          var typeResult = await API.wsEval(platform, typeJs);
+          if (typeResult && typeResult.error) {
+            return { success: false, error: typeResult.error, platform: platform, workspace: platform };
           }
+
+          // Step 4: Wait for UI to register the input
+          await new Promise(function(r) { setTimeout(r, 1000); });
+
+          // Step 5: Click send button
+          var clickJs = "(function(){" +
+            "var sel='" + config.sendSelector.replace(/'/g, "\\'") + "';" +
+            "var btn=document.querySelector(sel);" +
+            "if(!btn) return JSON.stringify({error:'send button not found'});" +
+            "if(btn.disabled) return JSON.stringify({error:'send button disabled'});" +
+            "btn.click();" +
+            "return JSON.stringify({clicked:true});" +
+            "})()";
+          var clickResult = await API.wsEval(platform, clickJs);
+          if (clickResult && clickResult.error) {
+            return { success: false, error: clickResult.error, platform: platform, workspace: platform };
+          }
+
+          // Step 6: Wait for conversation creation
+          await new Promise(function(r) { setTimeout(r, 4000); });
 
           // Poll for response using wsEval on the same workspace (no navigation needed)
           var userMsgEsc = message.substring(0, 50).replace(/'/g, "\\'");
@@ -3021,7 +3023,7 @@
             conversationUrl: convUrl,
             response: response,
             responseMethod: responseMethod,
-            stepsCompleted: parsed.receipt ? parsed.receipt.stepsCompleted : 0,
+            stepsCompleted: 6,
             verified: response ? 'retrieved' : 'dispatch',
             note: response
               ? 'Message sent to ' + platform + '. Response: ' + response.substring(0, 100)

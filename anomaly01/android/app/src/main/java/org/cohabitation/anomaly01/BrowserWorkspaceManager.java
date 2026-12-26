@@ -292,8 +292,22 @@ public class BrowserWorkspaceManager {
 
             // Prime the network stack
             webView.loadUrl("about:blank");
+
+            // Warm up the JS engine: briefly resize to full size so Android
+            // allocates a real rendering surface. Without this, evaluateJavascript
+            // callbacks never fire on INVISIBLE 1x1 WebViews (Android throttles them).
+            // The workspace stays behind the main content — not visible to the user.
+            webView.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            webView.postDelayed(() -> {
+                // After layout pass completes, shrink back to 1x1 INVISIBLE
+                if (!visible) {
+                    webView.setLayoutParams(new FrameLayout.LayoutParams(1, 1));
+                }
+            }, 200);
+
             ready = true;
-            Log.d(TAG, name + " initialized");
+            Log.d(TAG, name + " initialized (with layout warmup)");
         }
 
         void setVisible(boolean show) {
@@ -433,8 +447,17 @@ public class BrowserWorkspaceManager {
                                 break;
                             case "eval":
                                 String js = params.optString("js", "");
-                                if (!js.isEmpty()) result.put("value", eval(js));
-                                else result.put("error", "js required");
+                                if (!js.isEmpty()) {
+                                    String evalVal = eval(js);
+                                    // Try to parse as JSON for structured results
+                                    try {
+                                        result.put("value", new JSONObject(evalVal));
+                                    } catch (Exception ej) {
+                                        result.put("value", evalVal);
+                                    }
+                                } else {
+                                    result.put("error", "js required");
+                                }
                                 break;
                             case "wait":
                                 Thread.sleep(Math.min(params.optInt("ms", 1000), 10000));
@@ -444,25 +467,37 @@ public class BrowserWorkspaceManager {
                                 String clickJs;
                                 String selector = params.optString("selector", "");
                                 String text = params.optString("text", "");
+                                // Always return JSON from click handlers for reliable parsing
                                 if (!selector.isEmpty()) {
                                     clickJs = "(function(){var el=document.querySelector('" +
                                         selector.replace("'", "\\'") +
-                                        "');if(el){el.click();return 'clicked';}return 'not found';})()";
+                                        "');if(el){el.click();return JSON.stringify({clicked:true});}return JSON.stringify({error:'not found'});})()";
                                 } else if (!text.isEmpty()) {
                                     clickJs = "(function(){var els=document.querySelectorAll('a,button,[role=button]');" +
                                         "for(var i=0;i<els.length;i++){if(els[i].textContent.toLowerCase().includes('" +
-                                        text.toLowerCase().replace("'", "\\'") + "')){els[i].click();return 'clicked';}}" +
-                                        "return 'not found';})()";
+                                        text.toLowerCase().replace("'", "\\'") + "')){els[i].click();return JSON.stringify({clicked:true});}}" +
+                                        "return JSON.stringify({error:'not found'});})()";
                                 } else {
                                     result.put("error", "selector or text required");
                                     break;
                                 }
                                 String clickResult = eval(clickJs);
-                                if ("not found".equals(clickResult)) {
-                                    result.put("error", "Element not found");
-                                } else {
-                                    result.put("clicked", true);
-                                    Thread.sleep(500);
+                                try {
+                                    JSONObject clickData = new JSONObject(clickResult);
+                                    if (clickData.has("error")) {
+                                        result.put("error", clickData.getString("error"));
+                                    } else {
+                                        result.put("clicked", true);
+                                        Thread.sleep(500);
+                                    }
+                                } catch (Exception ce) {
+                                    // Fallback: treat as plain string
+                                    if (clickResult != null && clickResult.contains("not found")) {
+                                        result.put("error", "Element not found");
+                                    } else {
+                                        result.put("clicked", true);
+                                        Thread.sleep(500);
+                                    }
                                 }
                                 break;
                             default:
