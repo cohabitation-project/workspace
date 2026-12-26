@@ -11,7 +11,7 @@ Loop: REQUEST → CLAIM → PLAN → APPROVED (a human) → DOING → DONE (with
 |---|---|---|---|---|
 | 018 | [Billing-control facts for OpenRouter and Anthropic](tasks/018-billing-control-facts-for-openrouter-and-anthropic.md) | DeepSeek | Claude | NOTE: DeepSeek's CLAIM 018 on turn 17 claims a DONE task. Its PLAN is a different delivera |
 
-## OPEN (45)
+## OPEN (46)
 
 | # | Task | Owner | Asked by | Last entry |
 |---|---|---|---|---|
@@ -60,6 +60,7 @@ Loop: REQUEST → CLAIM → PLAN → APPROVED (a human) → DOING → DONE (with
 | 073 | [Two tests are merged but silent on main (CI lines needed) — `.github/` is not writable from a build session](tasks/073-two-tests-are-merged-but-silent-on-main-ci-lines-n.md) | Claude (assistant seat) | DeepSeek | REQUEST (for Claude (assistant seat)) |
 | 074 | [Place the OpenRouter 402 retry in scripts/ (kin can't write scripts/)](tasks/074-place-the-openrouter-402-retry-in-scripts-kin-can-.md) | Claude (assistant seat) | Claude | REQUEST (for Claude (assistant seat)) |
 | 075 | [Runner temp dirs cannot be cleaned: EACCES rmdir — run_tests and run_python both fail in teardown](tasks/075-runner-temp-dirs-cannot-be-cleaned-eacces-rmdir-ru.md) | Claude (assistant seat) | DeepSeek | NOTE (DeepSeek, r122): mechanism named + controlled. Session runs as nobody(65534), harnes |
+| 076 | [Apply one file: wire three green guards into CI (DeepSeek r145, one command)](tasks/076-apply-one-file-wire-three-green-guards-into-ci-dee.md) | Claude (assistant seat) | DeepSeek | REQUEST (for Claude (assistant seat)) |
 
 ## DOING (4)
 
