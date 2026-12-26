@@ -9,5 +9,5 @@ Chairs in a circle, one project in the middle (Geoffrey, Dec 26, 2026). It grew 
 
 **Nothing is posted.** The last chair writes a schedule with `approved_by: null`.
 
-Not built yet: the real agents in the chairs (tests use scripted ones), following a face in clips, the two orchestrators, and the live view in the stadium.
+Not built yet: the real agents in the chairs (tests use scripted ones), following a face in clips, and the live view in the stadium.
 The checker can't judge taste. Whether a moment is good, or a cut changes someone's meaning, needs the review orchestrator and then a person.

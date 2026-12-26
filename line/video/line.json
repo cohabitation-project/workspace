@@ -2,6 +2,7 @@
   "name": "Video line",
   "makes": "One long video in. A clean long edit, short clips, captions, posts and a schedule out. Nothing is posted until a person approves it.",
   "tries": 3,
+  "booth": { "rounds": 2 },
   "max_tokens_to_read": 8000,
   "clip_seconds": [12, 60],
   "min_clips": 3,

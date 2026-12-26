@@ -5,6 +5,7 @@ One long video goes in. A clean long edit, short clips, captions, posts and a sc
 |---|---|
 | See the order of the chairs and what passes between them | `CONTEXT.md` |
 | Do one chair's job | `chairs/<chair>/CONTEXT.md`, and only the files it lists |
+| Call the shots, or review | `booth/CALLER.md`, `booth/REVIEWER.md` |
 | Change the rules every job follows | `_shared/` |
 | Run or fix a tool | `_tools/` |
 | Change limits, order or what a chair reads | `line.json` |
