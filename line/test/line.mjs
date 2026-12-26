@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { runLine } from '../engine.mjs';
+import { runLine, briefing } from '../engine.mjs';
 import { check, probe } from '../video/checks.mjs';
 const lineDir = path.resolve(import.meta.dirname, '..', 'video'), line = JSON.parse(fs.readFileSync(path.join(lineDir, 'line.json'), 'utf8')), ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { timeout: 120_000 }), put = (d, n, v) => fs.writeFileSync(path.join(d, n), typeof v === 'string' ? v : JSON.stringify(v));
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'line-')); fs.mkdirSync(path.join(base, 'in')); ff('-f', 'lavfi', '-i', 'testsrc=s=320x180:r=10:d=90', '-f', 'lavfi', '-i', 'sine=d=90', '-shortest', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', path.join(base, 'in', 'video.mp4')); put(path.join(base, 'in'), 'brief.md', 'Test video.');
@@ -37,9 +37,18 @@ test('a chair that keeps failing stops the line for a person; so does the spendi
   j = copy(); fs.rmSync(path.join(j, 'state.json')); r = await go(j, worker(), { cap: 0.002 }); assert.match(r.why, /spending limit/);
   j = copy(); fs.rmSync(path.join(j, '6-posts'), { recursive: true }); r = await go(j, worker({ '6-posts': (d, job) => { good['6-posts'](d); put(path.join(job, 'in'), 'brief.md', 'mine now'); } })); assert.match(r.why, /isn't theirs/);
 });
+test('each chair is told its own job and at most three shared rules, well under the limit, and every file it names is there', () => {
+  for (const c of line.chairs) { const b = briefing(lineDir, c, line.max_tokens_to_read); assert.ok(b.refs.length <= 3 && b.tokens < 1500, `${c.id} ${b.tokens}`); for (const h of ['## Inputs', '## Process', '## Check']) assert.ok(b.instructions.includes(h), `${c.id} ${h}`); const named = [...b.instructions.matchAll(/`\.\.\/\.\.\/_shared\/([\w-]+)\.md`/g)].map((m) => m[1]); assert.deepEqual(named, c.refs || []); for (const [, t] of b.instructions.matchAll(/_tools\/([\w.]+)/g)) assert.ok(fs.existsSync(path.join(lineDir, '_tools', t)), t); }
+  assert.throws(() => briefing(lineDir, line.chairs[0], 10), /Split the job/); assert.equal(fs.readFileSync(path.join(base, '3-clips', 'check.md'), 'utf8'), 'pass\n');
+});
+test('tidy.py takes out the long pauses for real, and the um that stands alone', () => {
+  const j = fs.mkdtempSync(path.join(os.tmpdir(), 'tidy-')); ff('-f', 'lavfi', '-i', 'testsrc=s=160x90:r=25:d=12', '-f', 'lavfi', '-i', "aevalsrc='0.3*sin(880*PI*t)*(lt(t,3)+between(t,5,5.4)+between(t,6,9))':d=12", '-shortest', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', path.join(j, 'video.mp4'));
+  put(j, 'words.json', [{ w: 'Hello.', start: 0.2, end: 2.9 }, { w: 'Um,', start: 5, end: 5.3 }, { w: 'goodbye.', start: 6.1, end: 8.9 }]); put(j, 'transcript.json', [{ start: 0.2, end: 2.9, text: 'Hello.' }, { start: 5, end: 8.9, text: 'Um, goodbye.' }]);
+  execFileSync('python3', ['-I', path.join(lineDir, '_tools', 'tidy.py'), path.join(j, 'video.mp4'), j, path.join(j, 'out')]); const keep = JSON.parse(fs.readFileSync(path.join(j, 'out', 'cuts.json'))), secs = probe(path.join(j, 'out', 'long.mp4')).seconds; assert.ok(secs > 6 && secs < 7.2, String(secs)); assert.ok(!keep.some((k) => k.start < 5.2 && k.end > 5.2), JSON.stringify(keep));
+});
 test('the checker catches what would embarrass us', () => {
   const j = copy(), bad = (chair, name, v, re) => { const f = path.join(j, chair, name), was = fs.readFileSync(f); put(path.join(j, chair), name, v); assert.match(check(chair, j, line).join(' '), re); fs.writeFileSync(f, was); assert.deepEqual(check(chair, j, line), []); };
   bad('1-words', 'transcript.json', T.slice(0, 3), /stops at 15s/); bad('1-words', 'moments.json', [...M.slice(0, 2), { start: 60, end: 63, why: 'x' }], /is 3s/); bad('2-long', 'cuts.json', [{ start: 0, end: 80 }], /cuts add up to 80/);
-  bad('3-clips', 'clips.json', M.map((m, i) => ({ file: `clip-${i + 1}.mp4`, start: m.start + 10, end: m.end + 10 })), /chosen moments/); bad('3-clips', 'clips.json', [{ file: '../in/video.mp4', start: 0, end: 15 }], /plain file name/); bad('4-captions', 'clip-1.srt', '1\n00:00:00,000 --> 00:00:05,000\nbuy my amazing course today', /words nobody says/);
+  bad('3-clips', 'clips.json', M.map((m, i) => ({ file: `clip-${i + 1}.mp4`, start: m.start + 10, end: m.end + 10 })), /chosen moments/); bad('3-clips', 'clips.json', M.map((m, i) => ({ file: `clip-${i + 1}.mp4`, start: m.start, end: m.end - 2 })), /ends in the middle of a sentence/); bad('3-clips', 'clips.json', [{ file: '../in/video.mp4', start: 0, end: 15 }], /plain file name/); bad('4-captions', 'clip-1.srt', '1\n00:00:00,000 --> 00:00:05,000\nbuy my amazing course today', /words nobody says/);
   bad('5-sound', 'music.json', [1, 2, 3].map((i) => ({ file: `clip-${i}.mp4`, song: { title: 'Hit song' } })), /licence/); bad('6-posts', 'posts.json', [{ file: 'clip-1.mp4', site: 'constructor', text: 'x' }], /isn't one of our sites/); bad('7-schedule', 'schedule.json', { approved_by: 'Setu', posts: [] }, /Only a person approves/);
 });

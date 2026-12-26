@@ -2,13 +2,22 @@
 // only the folders it needs, does one job, and a checker decides whether the project moves on. A chair that fails gets the
 // problems back in plain words and tries again; after line.tries it stops and waits for a person. It never skips a chair.
 //
-// worker({ chair, instructions, reads, folder, problems, attempt }) does the work and returns { cost } in dollars.
+// The folders follow Jake Van Clief's ICM (MIT, arXiv 2603.16021): one folder, one job; a CONTEXT.md contract in each; shared rules
+// apart from the work; a check at every boundary, written down as check.md.
+//
+// worker({ chair, instructions, refs, reads, folder, problems, attempt, left }) does the work and returns { cost } in dollars.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 export const fingerprint = (dir) => fs.existsSync(dir) ? sha256(fs.readdirSync(dir, { recursive: true }).map(String).sort().filter((f) => fs.statSync(path.join(dir, f)).isFile()).map((f) => `${f}:${sha(path.join(dir, f))}`).join('\n')) : null;
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+// What a chair is told: its contract and the shared rules it names, and nothing else. Too much to read is a design mistake, so it throws.
+export function briefing(lineDir, c, max = 8000) {
+  const instructions = fs.readFileSync(path.join(lineDir, 'chairs', c.id, 'CONTEXT.md'), 'utf8'), refs = (c.refs || []).map((n) => ({ name: n, text: fs.readFileSync(path.join(lineDir, '_shared', `${n}.md`), 'utf8') }));
+  const tokens = Math.ceil((instructions.length + refs.reduce((n, r) => n + r.text.length, 0)) / 4); if (tokens > max) throw new Error(`${c.id} has about ${tokens} tokens of instructions. The most is ${max}. Split the job or cut the rules.`); return { instructions, refs, tokens };
+}
 
 export async function runLine({ line, lineDir, job, worker, check, cap = 1, onEvent = () => {} }) {
   const log = path.join(job, 'log.jsonl'), stateFile = path.join(job, 'state.json'); let state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : { done: {}, spent: 0 };
@@ -23,12 +32,12 @@ export async function runLine({ line, lineDir, job, worker, check, cap = 1, onEv
       if (state.spent >= cap) { say('stopped', { chair: c.id, why: 'spending limit' }); save(); return { finished: false, at: c.id, why: `The spending limit of $${cap} is reached.`, spent: state.spent }; }
       fs.mkdirSync(folder, { recursive: true }); say('working', { chair: c.id, job: c.job, attempt });
       const before = c.reads.map((r) => fingerprint(path.join(job, r)));
-      try { const r = await worker({ chair: c.id, instructions: fs.readFileSync(path.join(lineDir, 'chairs', `${c.id}.md`), 'utf8'), reads: c.reads.map((x) => path.join(job, x)), folder, problems, attempt, left: cap - state.spent }); state.spent += Number.isFinite(r?.cost) && r.cost > 0 ? r.cost : 0; problems = []; }
+      try { const r = await worker({ chair: c.id, ...briefing(lineDir, c, line.max_tokens_to_read), reads: c.reads.map((x) => path.join(job, x)), folder, problems, attempt, left: cap - state.spent }); state.spent += Number.isFinite(r?.cost) && r.cost > 0 ? r.cost : 0; problems = []; }
       catch (e) { state.spent += Number.isFinite(e.cost) && e.cost > 0 ? e.cost : 0; problems = [`The work stopped with an error: ${e.message}`]; }
       save();
       if (c.reads.some((r, i) => fingerprint(path.join(job, r)) !== before[i])) { say('stopped', { chair: c.id, why: 'changed another chair\'s folder' }); return { finished: false, at: c.id, why: `${c.job} changed work that isn't theirs.`, spent: state.spent }; }
       if (!problems.length) problems = check(c.id, job, line);
-      ok = !problems.length; say(ok ? 'passed' : 'sent_back', { chair: c.id, attempt, ...(ok ? {} : { problems }) });
+      ok = !problems.length; fs.writeFileSync(path.join(folder, 'check.md'), ok ? 'pass\n' : `fail: ${problems.join('\n- ')}\n`); say(ok ? 'passed' : 'sent_back', { chair: c.id, attempt, ...(ok ? {} : { problems }) });
     }
     if (!ok) { save(); say('stopped', { chair: c.id, why: 'needs a person' }); return { finished: false, at: c.id, why: `${c.job} tried ${line.tries} times and still has problems.`, problems, spent: state.spent }; }
     state.done[c.id] = { inputs, output: fingerprint(folder) }; save();

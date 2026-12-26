@@ -2,16 +2,17 @@
   "name": "Video line",
   "makes": "One long video in. A clean long edit, short clips, captions, posts and a schedule out. Nothing is posted until a person approves it.",
   "tries": 3,
+  "max_tokens_to_read": 8000,
   "clip_seconds": [12, 60],
   "min_clips": 3,
   "post_limits": { "youtube": { "title": 100, "text": 5000 }, "tiktok": { "text": 2200 }, "instagram": { "text": 2200 }, "facebook": { "text": 2200 }, "x": { "text": 280 } },
   "chairs": [
-    { "id": "1-words", "job": "Listener", "reads": ["in"] },
-    { "id": "2-long", "job": "Long editor", "reads": ["in", "1-words"] },
-    { "id": "3-clips", "job": "Clipper", "reads": ["in", "1-words"] },
+    { "id": "1-words", "job": "Listener", "reads": ["in"], "refs": ["good-moments"] },
+    { "id": "2-long", "job": "Long editor", "reads": ["in", "1-words"], "refs": ["clean-cuts"] },
+    { "id": "3-clips", "job": "Clipper", "reads": ["in", "1-words"], "refs": ["good-moments", "clean-cuts"] },
     { "id": "4-captions", "job": "Captioner", "reads": ["1-words", "3-clips"] },
     { "id": "5-sound", "job": "Sound", "reads": ["in", "3-clips", "4-captions"] },
-    { "id": "6-posts", "job": "Writer", "reads": ["in", "1-words", "5-sound"] },
+    { "id": "6-posts", "job": "Writer", "reads": ["in", "1-words", "5-sound"], "refs": ["voice"] },
     { "id": "7-schedule", "job": "Scheduler", "reads": ["in", "5-sound", "6-posts"] }
   ]
 }
