@@ -2220,17 +2220,31 @@
           music: 'https://cohabi.org/label',
           live: 'https://cohabi.org/live',
           messenger: 'https://cohabi.org/cobox',
-          social: 'https://cohabi.org/social'
+          social: 'https://cohabi.org/social',
+          chatgpt: 'https://chatgpt.com/',
+          claude: 'https://claude.ai/'
         };
         var url = routes[args.app];
         if (!url) return { success: false, error: 'Unknown app: ' + args.app };
-        // Use Anomaly's own browser — stay foregrounded, no Chrome handoff
+
+        // AI platforms use named workspaces (persistent sessions)
+        var isAIPlatform = args.app === 'chatgpt' || args.app === 'claude';
+        if (isAIPlatform && API.wsNavigate) {
+          try {
+            await API.wsNavigate(args.app, url);
+            await API.wsShow(args.app);
+            return { success: true, opened: args.app, url: url, source: 'workspace', verified: 'completed' };
+          } catch (e) {
+            // Fall through to legacy browser
+          }
+        }
+
+        // Cohabitation apps use the shared browser panel
         if (API.showBrowser) {
           try {
             await API.showBrowser(url);
-            return { success: true, opened: args.app, url: url, source: 'local_browser' };
+            return { success: true, opened: args.app, url: url, source: 'local_browser', verified: 'completed' };
           } catch (e) {
-            // Fall back to external if local browser fails
             openExternal(url);
             return { success: true, opened: args.app, url: url, source: 'external_fallback' };
           }
@@ -3541,6 +3555,20 @@
       capability: 'cohabitation.open', args: { app: 'live' } },
     { pattern: /\b(?:open|go to|show)\b.*\bsocial\b/i,
       capability: 'cohabitation.open', args: { app: 'social' } },
+
+    // AI platforms — open in Anomaly's browser workspace, not external app
+    { pattern: /\b(?:open|go to|show|launch)\b.*\b(?:chat\s*gpt|awen|chatgpt)\b/i,
+      capability: 'cohabitation.open', args: { app: 'chatgpt' } },
+    { pattern: /\b(?:open|go to|show|launch)\b.*\b(?:claude|threshold)\b/i,
+      capability: 'cohabitation.open', args: { app: 'claude' } },
+
+    // "Ask ChatGPT/Claude [question]" — submit a message
+    { pattern: /\b(?:ask|tell|send to)\b\s+(?:chat\s*gpt|awen|chatgpt)\b[\s:,]*(.+)/i,
+      capability: 'conversation.submit',
+      argsFn: function (m) { return { platform: 'chatgpt', message: m[1].trim() }; } },
+    { pattern: /\b(?:ask|tell|send to)\b\s+(?:claude|threshold)\b[\s:,]*(.+)/i,
+      capability: 'conversation.submit',
+      argsFn: function (m) { return { platform: 'claude', message: m[1].trim() }; } },
 
     // Navigation — must come before generic app.launch
     { pattern: /\b(?:go|navigate|switch|open)\b.*\bhome\b/i,
@@ -5550,8 +5578,12 @@
 
         switch (target) {
           case 'home':
-            // Hide browser panel if visible, return to Ash's field
+            // Hide ALL browser panels — both legacy and workspace
             if (API.hideBrowser) API.hideBrowser();
+            if (API.wsHide) API.wsHide();
+            // Close any open overlays
+            if (drawer) drawer.style.display = 'none';
+            if (settings) settings.style.display = 'none';
             break;
 
           case 'apps':

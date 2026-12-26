@@ -2568,16 +2568,49 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
             })(questions[qi]);
           }
 
-          // Queue actions on the ring (non-blocking)
+          // Execute simple actions immediately, queue complex ones
           if (actions.length > 0) {
-            var actionSession = S.parseFromTranscript(
-              actions.map(function(a){return a.description}).join('. ')
-            );
-            if (actionSession.objectives && actionSession.objectives.length > 0) {
-              queueActionsOnRing(actionSession);
-              var count = actionSession.objectives.length;
-              notice.innerHTML = count + (count===1 ? ' objective' : ' objectives') +
-                ' on the ring — tap <b>Execute</b>.';
+            for (var ai = 0; ai < actions.length; ai++) {
+              var action = actions[ai];
+              var op = action.operations && action.operations[0];
+              var cap = op ? op.capability : null;
+
+              // Simple navigation/open commands: execute immediately
+              if (cap === 'cohabitation.open' || cap === 'navigate.page' ||
+                  cap === 'navigate.drawer' || cap === 'app.launch') {
+                (async function(operation) {
+                  try {
+                    var result = await Caps.execute({
+                      capability: operation.capability,
+                      args: operation.args || {}
+                    });
+                    if (result.success) {
+                      notice.innerHTML = 'Opened ' + (operation.args.app || operation.args.page || '');
+                    } else {
+                      notice.innerHTML = 'Could not open: ' + (result.error || 'unknown');
+                    }
+                  } catch(e) {
+                    notice.innerHTML = 'Error: ' + e.message;
+                  }
+                })(op);
+              }
+              // Consequential actions: queue on the ring for explicit approval
+              else if (cap === 'conversation.submit' || cap === 'sms.compose' ||
+                       cap === 'commons.message' || cap === 'agent.message') {
+                var actionSession2 = S.parseFromTranscript(action.description);
+                if (actionSession2.objectives && actionSession2.objectives.length > 0) {
+                  queueActionsOnRing(actionSession2);
+                  notice.innerHTML = 'Queued — tap <b>Execute</b> to send.';
+                }
+              }
+              // Everything else: queue
+              else {
+                var actionSession3 = S.parseFromTranscript(action.description);
+                if (actionSession3.objectives && actionSession3.objectives.length > 0) {
+                  queueActionsOnRing(actionSession3);
+                  notice.innerHTML = 'Objective on the ring — tap <b>Execute</b>.';
+                }
+              }
             }
           }
 
