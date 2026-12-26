@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Key properties:
  * - Foreground service with persistent notification (required by Android 14+)
- * - Uses FOREGROUND_SERVICE_CONNECTED_DEVICE type for network persistence
+ * - Uses FOREGROUND_SERVICE_DATA_SYNC type (periodic network sync with Commons + ADIN)
  * - Handler-based polling (not a background thread that Android would kill)
  * - Single instance enforcement via SharedPreferences lock
  * - Graceful degradation: works without local model, without ADIN, without network
