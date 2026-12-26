@@ -2332,19 +2332,28 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   }
 
   function stopListening(){
-    // Native voice: stop the Android SpeechRecognizer
+    // Native voice: stop the Android SpeechRecognizer.
+    // In fluid mode, utterances were already processed as they arrived.
+    // Stop just ends the listening session cleanly.
     if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.stopVoiceSession) {
       console.log('[voice] stopping native, accumulated=' + (typeof voiceAccumulated !== 'undefined' ? voiceAccumulated.length : 0));
       window.AnomalyAPI.stopVoiceSession();
 
-      if (heardFinal && heardFinal.trim()) {
-        // Process the full accumulated text as one instruction
-        // This preserves dependencies between utterances
-        receiveUtterance(heardFinal.trim());
-      } else {
+      if (!heardFinal || !heardFinal.trim()) {
         setState('idle');
         notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
+      } else {
+        // All utterances already processed in fluid mode
+        setState('idle');
+        var taskCount = window.AnomalyInterface ? window.AnomalyInterface.getTasks().filter(function(t){return t.status!=='done'}).length : 0;
+        if (taskCount > 0) {
+          notice.innerHTML = taskCount + ' objective' + (taskCount > 1 ? 's' : '') + ' on the ring. Tap <b>Execute</b>.';
+        } else {
+          notice.innerHTML = 'Ready.';
+        }
       }
+      heardFinal = '';
+      voiceAccumulated = [];
       return;
     }
     if (recognition && recognitionLive){
@@ -2476,31 +2485,142 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   if (BRIDGE_ACTIVE) console.log('[anomaly-bridge] isNative=' + API.isNative + ' methods=' + Object.keys(API).length);
 
   /* --- 1. Voice callbacks: accumulate multi-utterance --- */
-  var voiceAccumulated = [];  // all finalized utterances in this session
+  var voiceAccumulated = [];
+  var _voiceProcessing = false; // prevent re-entrant processing
 
+  /**
+   * Fluid voice: each finalized utterance is processed immediately.
+   * Questions → answered and spoken back (non-blocking)
+   * Actions → queued on the ring (non-blocking)
+   * Continuations → appended to previous action
+   * Control → manage session ("cancel", "what's happening")
+   * The microphone keeps listening throughout.
+   */
   window.onVoiceResult = function (text) {
     if (!text || !text.trim()) return;
-    voiceAccumulated.push(text.trim());
+    var utterance = text.trim();
+    voiceAccumulated.push(utterance);
     heardFinal = voiceAccumulated.join('. ');
-    showHeard(heardFinal);
-    // Don't create objectives per-utterance — wait for Stop
-    // to process the full accumulated instruction. This preserves
-    // dependencies ("Open ChatGPT. Then open Claude.") that
-    // only make sense when parsed as a complete sequence.
+    showHeard(utterance);
+
+    // Process immediately (non-blocking)
+    processUtteranceFluid(utterance);
   };
+
+  async function processUtteranceFluid(text) {
+    if (_voiceProcessing) {
+      // Queue for processing after current completes
+      setTimeout(function() { processUtteranceFluid(text); }, 500);
+      return;
+    }
+    _voiceProcessing = true;
+
+    try {
+      var S = window.AnomalySession;
+      var Caps = window.AnomalyCapabilities;
+
+      // Classify: is this a question, action, control, or continuation?
+      var isControl = /^(?:stop|cancel|never mind|what'?s happening|status|pause)$/i.test(text);
+      var isContinuation = /^(?:then|and then|after that|also|and also)\b/i.test(text);
+
+      if (isControl) {
+        // Control commands
+        var lower = text.toLowerCase();
+        if (lower === 'stop' || lower === 'cancel' || lower === 'never mind') {
+          notice.innerHTML = 'Cancelled.';
+          // Don't stop listening — just acknowledge
+        } else if (lower === "what's happening" || lower === 'status') {
+          var taskList = window.AnomalyInterface ? window.AnomalyInterface.getTasks() : [];
+          var running = taskList.filter(function(t){return t.status==='running'}).length;
+          var waiting = taskList.filter(function(t){return t.status==='waiting'||t.status==='ready'}).length;
+          var msg = running + ' running, ' + waiting + ' waiting';
+          notice.innerHTML = msg;
+          if (voiceOn && API.speak) API.speak(msg);
+        }
+        _voiceProcessing = false;
+        return;
+      }
+
+      // Parse through the objective controller
+      if (S && S.parseFromTranscript) {
+        var session = S.parseFromTranscript(text);
+        if (session.objectives && session.objectives.length > 0) {
+          var questions = session.objectives.filter(function(o){return o.type==='inform'});
+          var actions = session.objectives.filter(function(o){return o.type!=='inform'});
+
+          // Answer questions immediately (non-blocking)
+          for (var qi = 0; qi < questions.length; qi++) {
+            (async function(q) {
+              try {
+                var askResult = await Caps.execute({
+                  capability: 'ambassador.ask',
+                  args: { question: q.description }
+                });
+                var answer = askResult.answer || askResult.error || 'No answer available';
+                setState('speaking');
+                showSpoken(answer, 4000);
+                if (voiceOn && API.speak) API.speak(answer);
+                later(function(){ setState('idle'); hideCaptionSoon(5000); },
+                  Math.max(2000, answer.length * 50));
+              } catch(e) {
+                notice.innerHTML = 'Could not answer: ' + e.message;
+              }
+            })(questions[qi]);
+          }
+
+          // Queue actions on the ring (non-blocking)
+          if (actions.length > 0) {
+            var actionSession = S.parseFromTranscript(
+              actions.map(function(a){return a.description}).join('. ')
+            );
+            if (actionSession.objectives && actionSession.objectives.length > 0) {
+              queueActionsOnRing(actionSession);
+              var count = actionSession.objectives.length;
+              notice.innerHTML = count + (count===1 ? ' objective' : ' objectives') +
+                ' on the ring — tap <b>Execute</b>.';
+            }
+          }
+
+          _voiceProcessing = false;
+          return;
+        }
+      }
+
+      // No objectives parsed — try Ambassador for conversational response
+      if (Caps) {
+        (async function() {
+          try {
+            var askResult = await Caps.execute({
+              capability: 'ambassador.ask',
+              args: { question: text }
+            });
+            if (askResult.answer) {
+              setState('speaking');
+              showSpoken(askResult.answer, 4000);
+              if (voiceOn && API.speak) API.speak(askResult.answer);
+              later(function(){ setState('idle'); hideCaptionSoon(5000); },
+                Math.max(2000, askResult.answer.length * 50));
+            } else {
+              notice.innerHTML = "I heard you, but couldn't find an answer.";
+            }
+          } catch(e) {
+            notice.innerHTML = 'Connection error.';
+          }
+        })();
+      }
+    } finally {
+      _voiceProcessing = false;
+    }
+  }
+
   window.onVoiceState = function (s) {
     if (s === 'hearing') {
-      // Show accumulated + current partial
       showHeard(heardFinal || "…");
     }
   };
   window.onVoicePartial = function (text) {
     if (text) {
-      // Show accumulated text + current partial
-      var display = voiceAccumulated.length > 0
-        ? voiceAccumulated.join('. ') + '. ' + text
-        : text;
-      showHeard(display);
+      showHeard(text); // Show just the current partial (not accumulated)
     }
   };
 
