@@ -1,15 +1,25 @@
-"""tidy.py VIDEO WORDS_DIR OUT_DIR [--plan]: take out long pauses, "um"s and the takes listed in OUT_DIR/drop.json.
-Cuts land in real silence, found in the sound itself, so no word is clipped. Standard library and ffmpeg only."""
+"""tidy.py VIDEO WORDS_DIR OUT_DIR [--plan] [--slow]: take out long pauses, "um"s and the takes listed in OUT_DIR/drop.json.
+Cuts land in real silence, found in the sound itself, so no word is clipped.
+--slow keeps longer breaths, for a story. Sound alone works too, and gives long.m4a. Standard library and ffmpeg only."""
 import json, os, re, subprocess, sys
 UM = {'um', 'umm', 'uh', 'uhm', 'er', 'erm', 'hmm'}
 CUE = re.compile(r"\b(let me (say|try|do|start) (that|it|this)? ?(again|over)|start over|scratch that|take two)\b", re.I)
 bare = lambda s: re.sub(r"[^a-z0-9' ]", '', s.lower())
 
-def quiet(video, total):
-    m = float(re.search(r'mean_volume: (-?[\d.]+)', subprocess.run(['ffmpeg', '-hide_banner', '-i', video, '-vn', '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr).group(1))
-    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', video, '-vn', '-af', f'silencedetect=noise={m - 18}dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
-    s = [float(x) for x in re.findall(r'silence_start: (-?[\d.]+)', log)]; e = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
-    return [(max(0, a), b) for a, b in zip(s, e + [total])]
+def quiet(video, total, hop=.02, least=.12):
+    """Where nobody is speaking. Every room hums, so the line between quiet and speech is set from this recording's own levels."""
+    log = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-vn', '-af', f'aresample=16000,highpass=f=120,asetnsamples=n={int(16000 * hop)},astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-', '-f', 'null', '-'], capture_output=True, text=True, check=True).stdout
+    level = [max(-90.0, float(x)) if x not in ('-inf', 'nan') else -90.0 for x in re.findall(r'RMS_level=(\S+)', log)]
+    smooth = [sum(level[max(0, i - 2):i + 3]) / len(level[max(0, i - 2):i + 3]) for i in range(len(level))]
+    rank = sorted(smooth); floor, voice = rank[len(rank) // 20], rank[len(rank) * 8 // 10]; edge = floor + (voice - floor) * .35
+    if voice - floor < 6: return []  # music or noise all the way through: don't guess
+    out, start = [], None
+    for i, v in enumerate(smooth + [0]):
+        if v < edge and start is None: start = i
+        elif v >= edge and start is not None:
+            if (i - start) * hop >= least: out.append((start * hop, min(total, i * hop)))
+            start = None
+    return out
 
 def plan(words, lines, silence, drop, total, longest=.5, beat=.32):
     cut = []
@@ -34,15 +44,16 @@ def plan(words, lines, silence, drop, total, longest=.5, beat=.32):
         elif i and bare(L['text']).split()[:4] == bare(lines[i - 1]['text']).split()[:4]: again.append({'start': lines[i - 1]['start'], 'end': lines[i - 1]['end'], 'text': lines[i - 1]['text'], 'then': L['text']})
     return keep, sorted(cut), again
 
-def main(video, src, out, only_plan):
+def main(video, src, out, only_plan, slow=False):
     os.makedirs(out, exist_ok=True); rd = lambda d, n, z=None: json.load(open(os.path.join(d, n))) if os.path.exists(os.path.join(d, n)) else z
     total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], capture_output=True, text=True, check=True).stdout)
-    keep, cut, again = plan(rd(src, 'words.json'), rd(src, 'transcript.json'), quiet(video, total), rd(out, 'drop.json', []), total)
+    keep, cut, again = plan(rd(src, 'words.json'), rd(src, 'transcript.json'), quiet(video, total), rd(out, 'drop.json', []), total, *((1.0, .75) if slow else ()))
     json.dump({'seconds_before': round(total, 1), 'seconds_after': round(sum(k['end'] - k['start'] for k in keep), 1), 'cut': [{'start': round(a, 2), 'end': round(b, 2), 'why': w} for a, b, w in cut], 'maybe_said_twice': again}, open(os.path.join(out, 'plan.json'), 'w'), indent=1)
     if only_plan: return print(open(os.path.join(out, 'plan.json')).read())
-    f = ''.join(f"[0:v]trim={k['start']}:{k['end']},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={k['start']}:{k['end']},asetpts=PTS-STARTPTS,afade=t=in:d=0.004[a{i}];" for i, k in enumerate(keep)) + ''.join(f'[v{i}][a{i}]' for i in range(len(keep))) + f'concat=n={len(keep)}:v=1:a=1[v][a];[a]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[s]'
+    pic = 'video' in subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', video], capture_output=True, text=True).stdout
+    f = ''.join((f"[0:v]trim={k['start']}:{k['end']},setpts=PTS-STARTPTS[v{i}];" if pic else '') + f"[0:a]atrim={k['start']}:{k['end']},asetpts=PTS-STARTPTS,afade=t=in:d=0.004[a{i}];" for i, k in enumerate(keep)) + ''.join((f'[v{i}]' if pic else '') + f'[a{i}]' for i in range(len(keep))) + f"concat=n={len(keep)}:v={int(pic)}:a=1{'[v]' if pic else ''}[a];" + '[a]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[s]'
     script = os.path.join(out, 'cut.filter'); open(script, 'w').write(f); flag = '-filter_complex_script' if 'filter_complex_script' in subprocess.run(['ffmpeg', '-hide_banner', '-h', 'full'], capture_output=True, text=True).stdout else '-/filter_complex'  # renamed in newer ffmpeg
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, flag, script, '-map', '[v]', '-map', '[s]', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', os.path.join(out, 'long.mp4')], check=True); os.remove(script)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, flag, script, *(['-map', '[v]', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', '-pix_fmt', 'yuv420p'] if pic else []), '-map', '[s]', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', os.path.join(out, 'long.mp4' if pic else 'long.m4a')], check=True); os.remove(script)
     json.dump(keep, open(os.path.join(out, 'cuts.json'), 'w'), indent=0)
 
-if __name__ == '__main__': main(*[a for a in sys.argv[1:] if a != '--plan'][:3], '--plan' in sys.argv)
+if __name__ == '__main__': main(*[a for a in sys.argv[1:] if not a.startswith('--')][:3], '--plan' in sys.argv, '--slow' in sys.argv)
