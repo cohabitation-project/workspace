@@ -116,7 +116,8 @@ test('POST /api/cut/render: three trims reuse one 4s upload and export the expec
     const exportBody = await exported.json();
     assert.equal(exported.status, 200, JSON.stringify(exportBody));
     assert.equal(exportBody.ok, true, JSON.stringify(exportBody));
-    assert.ok(/^\/cut\/.+\.mp4$/.test(exportBody.url), JSON.stringify(exportBody));
+    // STALE fix 2026-12-25: finished renders moved to /cut-renders (server.mjs §Cohabitation Cut: 'Finished renders move to /cut-renders so nothing here needs /cut').
+    assert.ok(/^\/cut-renders\/.+\.mp4$/.test(exportBody.url), JSON.stringify(exportBody));
 
     const videoResponse = await fetch(base + exportBody.url, { signal: AbortSignal.timeout(15_000) });
     assert.equal(videoResponse.status, 200, `GET ${exportBody.url} returned ${videoResponse.status}`);
