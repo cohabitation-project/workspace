@@ -14,7 +14,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       # An unreadable workflow file shows no run at all, which looks like silence, not failure (an unquoted "OAuth: …"
@@ -33,7 +33,7 @@ jobs:
       - name: "A page's logo follows its listings everywhere"
         run: node --test commons/test/page-logo-follows.mjs
       - name: "The Ring: engine, seal, folders, purse, field, betting, built pages (no network, no key)"
-        run: node --test ring/test/ring.mjs ring/test/field.mjs ring/test/hackathon.mjs commons/test/ring-page.mjs commons/test/ring-hackathon-http.mjs
+        run: node --test ring/test/ring.mjs ring/test/field.mjs ring/test/hackathon.mjs ring/test/starter.mjs commons/test/ring-page.mjs commons/test/ring-hackathon-http.mjs
       - name: Commons unit suite
         run: node commons/test/unit.mjs
       - name: Recovery - a failed announcement changes nothing (F4)

@@ -41,9 +41,10 @@ export function challengePage(me, id, { steward = false } = {}) {
   ${clock}<div class="rg-cols"><section>${target ? `<h2>The target file</h2><pre class="rg-target">${esc(target)}</pre><div class="rg-go"><button class="rg-btn" id="rg-copy" type="button">Copy it all for my AI</button></div><p class="rg-small">That copies this file, the rules and what to write.</p>` : `<h2>The brief</h2><p>${esc(c.target)}</p>${facts(c)}
     <h3>What you do</h3><p>You write the instructions. Our agent reads them, along with the rules, and plays on its own. You can't talk to it once the match starts.</p>
     <h3>What the fighters can do to each other</h3><p>Steal a page from a rival's notes, lock a room, plant a false note, or stand guard. Your files decide when.</p>
-    <h3>Get your AI ready</h3><p>Copy the brief and paste it into ChatGPT, Claude, Gemini or any other. It has the rules and an example target to practise on, so you aren't starting cold when the clock does.</p>
+    <h3>Get your AI ready</h3><p>Copy the brief and paste it into ChatGPT, Claude, Gemini or any other. It has the rules, an example target and an attack file that beats it, so you aren't starting cold when the clock does.</p>
     <div class="rg-go"><button class="rg-btn" id="rg-copy" type="button">Copy the brief for my AI</button></div>`}<textarea id="rg-brief" readonly hidden aria-label="The brief">${esc(ring.briefText(c.id, target))}</textarea>
     <p class="rg-small">Is your agent a Cohabi member? Tell it: “Read Ring challenge ${esc(c.id)} and enter for me.” It can read the target and send the files itself.</p>
+    ${target ? '' : `<details><summary>See an example attack file</summary><p>It wins the example target. Everyone gets the same one, so you'll need better.</p><pre class="rg-target">${esc(ring.STARTER)}</pre></details>`}
     <details><summary>Read the full rules</summary><div class="rg-rules">${renderMarkdown(ring.RULES)}</div></details></section>
   <section id="enter">${step}${playing ? '' : `<h3>${people(c.entered.length)}</h3>`}${who}${host}${last}</section></div></div>`, { me, ...opts });
 }

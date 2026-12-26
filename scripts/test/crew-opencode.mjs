@@ -3,6 +3,7 @@
 // the runner owes whatever the model does: the worker gets only its model key; only the card's files come back; the
 // bench, not the model, gives the verdict; the Desk records the outcome; the cost is logged for the daily cap.
 // Run: node scripts/test/crew-opencode.mjs
+import net from 'node:net'; // a free port from the system: a random one once landed on a port fetch refuses (6000), and blocked a deploy
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -53,7 +54,7 @@ fs.chmodSync(W, 0o777); fs.writeFileSync(path.join(W, 'fake-seen.json'), '{}'); 
 const setMode = (m) => fs.writeFileSync(path.join(W, 'fake-mode'), m);
 const seen = () => JSON.parse(fs.readFileSync(path.join(W, 'fake-seen.json'), 'utf8'));
 
-const KEY = 'crew-oc-kin-key'; const PORT = 3000 + Math.floor(Math.random() * 2000) + 4000; const B = `http://127.0.0.1:${PORT}`;
+const KEY = 'crew-oc-kin-key'; const PORT = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); }); const B = `http://127.0.0.1:${PORT}`;
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-oc-data-'));
 const srv = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: KEY }, stdio: 'ignore' });
 Object.assign(process.env, { COMMONS_URL: B, COMMONS_KIN_KEY: KEY, LLM_API_KEY: 'model-key-anthropic', OPENROUTER_API_KEY: 'model-key-openrouter', CREW_WORKER: 'opencode', OPENCODE_BIN: bin, GH_TOKEN: 'a-github-token' });

@@ -5,6 +5,7 @@
 //   2. the real teams/crew/BACKLOG.json is well-formed, so a bad card can never reach the crew;
 //   3. one real run against a real Commons server with the kin key (no model, no spend), on a copy of the runner.
 // Run: node scripts/test/desk-refill.mjs
+import net from 'node:net'; // a free port from the system: a random one once landed on a port fetch refuses (6000), and blocked a deploy
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { spawn } from 'node:child_process';
 
@@ -18,7 +19,7 @@ for (const d of ['scripts', 'config', 'docs/crew', 'teams/crew', 'continuity', '
 for (const f of ['package.json', 'teams/teams.json', 'teams/schedule.json']) { fs.mkdirSync(path.dirname(path.join(W, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(W, f)); }
 fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(W, 'node_modules'));
 
-const KEY = 'desk-refill-kin-key'; const PORT = 3000 + Math.floor(Math.random() * 2000) + 1700; const B = `http://127.0.0.1:${PORT}`;
+const KEY = 'desk-refill-kin-key'; const PORT = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); }); const B = `http://127.0.0.1:${PORT}`;
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-refill-data-'));
 const srv = spawn('node', ['commons/server.mjs'], { cwd: ROOT, env: { ...process.env, COMMONS_PORT: String(PORT), ASHRAM_PORT: String(PORT), COMMONS_DATA: data, COMMONS_KIN_KEY: KEY }, stdio: 'ignore' });
 process.env.COMMONS_URL = B; process.env.COMMONS_KIN_KEY = KEY;
