@@ -492,6 +492,45 @@
       return null;
     },
 
+    // ── Named browser workspaces (persistent, independent sessions) ──
+
+    async wsNavigate(workspace, url) {
+      if (_ready && _port) return callNativePort('wsNavigate', { workspace: workspace, url: url }, 25000);
+      return { error: 'Not native' };
+    },
+
+    async wsEval(workspace, js) {
+      if (_ready && _port) return callNativePort('wsEval', { workspace: workspace, js: js }, 15000);
+      return null;
+    },
+
+    async wsPlan(workspace, steps) {
+      if (_ready && _port) return callNativePort('wsPlan', {
+        workspace: workspace, steps: JSON.stringify(steps)
+      }, 35000);
+      return { error: 'Not native', status: 'failed' };
+    },
+
+    async wsShow(workspace) {
+      if (_ready && _port) return callNativePort('wsShow', { workspace: workspace });
+      return false;
+    },
+
+    async wsHide() {
+      if (_ready && _port) return callNativePort('wsHide', {});
+      return false;
+    },
+
+    async wsInfo(workspace) {
+      if (_ready && _port) return callNativePort('wsInfo', { workspace: workspace });
+      return { error: 'Not native' };
+    },
+
+    async wsList() {
+      if (_ready && _port) return callNativePort('wsList', {});
+      return [];
+    },
+
     async networkTest(url) {
       if (_ready && _port) return callNativePort('networkTest', { url: url }, 15000);
       return { error: 'Not native' };

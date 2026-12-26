@@ -53,6 +53,7 @@ public class AnomalyBridge {
     private final CredentialManager credentialManager;
     private final org.cohabitation.anomaly01.data.FamiliarityDatabase familiarityDb;
     private final LocalBrowserController localBrowser;
+    private final BrowserWorkspaceManager workspaces;
     private volatile Future<?> currentRequest = null;
 
     /** Marker so JS can detect the native bridge vs. the simulation fallback. */
@@ -71,6 +72,7 @@ public class AnomalyBridge {
         boolean isDebug = (activity.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         this.localBrowser = new LocalBrowserController(activity, isDebug);
         this.localBrowser.initialize();
+        this.workspaces = new BrowserWorkspaceManager(activity, isDebug);
     }
 
     // ── WebMessage Channel Handler ──────────────────────────────────
@@ -363,6 +365,42 @@ public class AnomalyBridge {
                     break;
                 case "browserEval":
                     result = browserEval(args.optString("js", ""));
+                    break;
+                case "wsNavigate": {
+                    final String wsName = args.optString("workspace", "default");
+                    final String wsUrl = args.optString("url", "");
+                    result = executeOnThread(() -> workspaces.navigate(wsName, wsUrl));
+                    break;
+                }
+                case "wsEval": {
+                    final String wsName2 = args.optString("workspace", "default");
+                    final String wsJs = args.optString("js", "");
+                    result = executeOnThread(() -> workspaces.eval(wsName2, wsJs));
+                    break;
+                }
+                case "wsPlan": {
+                    final String wsName3 = args.optString("workspace", "default");
+                    final String wsSteps = args.optString("steps", "[]");
+                    result = executeOnThread(() -> workspaces.executePlan(wsName3, wsSteps));
+                    break;
+                }
+                case "wsShow": {
+                    final String wsName4 = args.optString("workspace", "default");
+                    workspaces.show(wsName4);
+                    result = "true";
+                    break;
+                }
+                case "wsHide":
+                    workspaces.hideActive();
+                    result = "true";
+                    break;
+                case "wsInfo": {
+                    final String wsName5 = args.optString("workspace", "default");
+                    result = executeOnThread(() -> workspaces.getInfo(wsName5));
+                    break;
+                }
+                case "wsList":
+                    result = workspaces.listWorkspaces();
                     break;
                 case "networkTest":
                     result = networkTest(args.optString("url", ""));
