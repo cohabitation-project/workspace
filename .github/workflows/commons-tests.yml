@@ -292,7 +292,7 @@ jobs:
       - name: Spend tests
         run: node commons/test/spend.mjs
       - name: Kinward grounding tests
-        run: node scripts/test/kinward-grounding.mjs
+        run: node scripts/test/kinward-grounding.mjs && node --test scripts/test/kinward-thread.mjs
       - name: "Workbench calibration (crew harness v2, Phase 0): a good patch stays green, a bad one turns red, no secret is visible inside"
         run: node scripts/test/workbench-calibration.mjs
       - name: "Workbench fixture copy (Dec 24): big fixtures (label/art, commons/test/fixtures) reach the bench copy, and anything the size cap drops is named"
