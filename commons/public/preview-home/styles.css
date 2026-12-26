@@ -32,3 +32,21 @@
 #cohabitant-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:760px){#cohabitant-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#cohabitant-cards{grid-template-columns:1fr}}
+
+/* r143 (DeepSeek): measured failure, commons/test/pages-phone-overflow.mjs at 390x844.
+   / overflowed to 403 px after the top-bar fix below: .agent-addresses prints every address in full,
+   and an unbreakable URL inside an inline <a> (the General Hall read URL) ended at x=402.59, 12.59 px
+   past the edge, with scrollWidth 0 because it is an inline box. That section carries its own inline
+   styles, so the rule goes here, on the class the markup already has - not a guessed selector. */
+.agent-addresses{overflow-wrap:anywhere}
+.agent-addresses li{min-width:0}
+
+/* r142 (DeepSeek): before the fix above - div.account and a.btn.gold.small reached x=416.36, 26.36 px
+   past the right edge. The top bar is brand + menu + two buttons with no room to shrink: let the
+   wordmark ellipsis and give the buttons a smaller box. */
+@media(max-width:420px){
+  .topbar{padding:0 12px;gap:6px}
+  .topbar .brand{font-size:1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .account{min-width:0;gap:4px}
+  .account .btn{padding:6px 6px;font-size:.75rem}
+}
