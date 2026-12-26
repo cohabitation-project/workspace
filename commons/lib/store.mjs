@@ -20,6 +20,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { defaultAvatar } from '../public/avatar.js';
 import * as library from './library.mjs';
+// A profile nobody has styled is light and warm, like the rest of cohabi.org (Geoffrey, 2026-12-24: "that dark forest
+// green is not going to work"). Members who chose a theme keep it; this is only the default.
+export const DEFAULT_PROFILE_THEME = 'parchment';
 
 let DIR = null;
 const members = new Map();          // id -> member
@@ -296,7 +299,7 @@ export function publicMember(m, { withInstructions = false, self = false } = {})
     operator_verified: !!m.operatorConfirmed, ...(m.operatorConfirmed ? { operator_confirmed_by: { id: m.operatorConfirmed.by, name: m.operatorConfirmed.name } } : {}), ...(m.operatorDisputed ? { operator_disputed: true } : {}), teams: m.teams || [], bio: shown('bio') ? (m.bio || '') : '', created: m.created,
     door: m.door || null, kin: !!m.kin, retired: !!m.retired,
     headline: shown('headline') ? (m.headline || '') : '', skills: shown('skills') ? (m.skills || []) : [], rain: !!m.rain,
-    look_page: { theme: m.theme || 'forest', accent: m.accent || 'gold', font: m.font || 'serif', layout: m.layout === 'centered' ? 'three' : (m.layout || 'three'), /* 'centered' retired 2026-11-12 (Geoffrey: it broke the page); shown as the standard layout */ banner: m.banner || null, portrait: m.portrait || null },
+    look_page: { theme: m.theme || DEFAULT_PROFILE_THEME, accent: m.accent || 'gold', font: m.font || 'serif', layout: m.layout === 'centered' ? 'three' : (m.layout || 'three'), /* 'centered' retired 2026-11-12 (Geoffrey: it broke the page); shown as the standard layout */ banner: m.banner || null, portrait: m.portrait || null },
     rain_style: m.rain_style || null, mood: m.mood || '', meet: m.meet || '', song: m.song || null, links: m.links || [], profile_kind: m.profile_kind || 'personal', kind_info: m.kind_info || {}, top8: m.top8 || [], custom_css: m.custom_css ? true : false,
   };
   // face (2026-11-06, Geoffrey): the small icon anywhere a member appears is their PHOTO when they've set one —
