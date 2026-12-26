@@ -14,6 +14,11 @@
     <!-- SMS sending (opt-in direct messaging within Anomaly OS) -->
     <uses-permission android:name="android.permission.SEND_SMS" />
 
+    <!-- Ambassador foreground service: maintains Commons connection -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!--
         Declare which packages we need to query on Android 11+.
         This replaces QUERY_ALL_PACKAGES with a targeted declaration:
@@ -60,6 +65,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Ambassador: native foreground service for Commons participation -->
+        <service
+            android:name=".AmbassadorService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"
+            android:stopWithTask="false">
+        </service>
 
     </application>
 
