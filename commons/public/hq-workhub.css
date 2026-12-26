@@ -334,3 +334,7 @@
 #hq-workhub .hw-pnl-chev{color:#08796f}
 #hq-workhub [data-hw-task]:focus-visible,#hq-workhub [role=status]:focus-visible{outline:2px solid #08796f;outline-offset:2px}
 #hq-workhub .hw-pnl-line:focus-visible,#hq-workhub .hw-resources .hw-link:focus-visible{background:#e1f1ed}
+
+/* r145 (DeepSeek): the panel chevron is the one motion in this stylesheet (transition:transform 150ms, line 110).
+   css-reduced-motion.mjs reads every public stylesheet and fails any that moves without a reduced-motion rule. */
+@media (prefers-reduced-motion: reduce){.hw-pnl-chev{transition:none}}
