@@ -49,7 +49,7 @@ export function opencodeConfig(agent) {
   return cfg;
 }
 
-const inAllowed = (rel, allowed) => (allowed || []).some((f) => rel === f || (f.endsWith('/') && rel.startsWith(f)));
+const inAllowed = (rel, allowed) => (allowed || []).some((f) => rel === f || rel.startsWith(f.endsWith('/') ? f : f + '/'));
 const SKIP = new Set(['.git', 'node_modules', '.opencode']);
 
 /** The task as the worker reads it: the card, whole, plus how to work. Pure. */

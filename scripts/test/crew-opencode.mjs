@@ -106,6 +106,14 @@ try {
   const cc = collectChanges(A, Bd, ['x/y/']);
   ok('collectChanges keeps what is inside the card, drops the rest, ignores its own config', cc.kept.join() === 'x/y/new.txt' && cc.dropped.join() === 'other.txt', JSON.stringify(cc));
 
+  // A folder grant written WITHOUT the trailing slash means the same folder (t_730f74aa2d, Dec 23: two correct
+  // fixes to commons/public/preview-home/styles.css were dropped because the card said 'commons/public').
+  // And a bare prefix must not leak into siblings: 'x/y' never matches 'x/yz.txt'.
+  fs.writeFileSync(path.join(Bd, 'x', 'yz.txt'), 'sibling');
+  const cn = collectChanges(A, Bd, ['x/y']);
+  ok('a folder grant without a trailing slash keeps files under that folder and no sibling', cn.kept.join() === 'x/y/new.txt' && cn.dropped.includes('x/yz.txt'), JSON.stringify(cn));
+  fs.rmSync(path.join(Bd, 'x', 'yz.txt'));
+
   // Forbidden wins over allowed (Ash and Boardy on #534): a folder is allowed, a file inside it is forbidden.
   fs.writeFileSync(path.join(Bd, 'x', 'y', 'secret.mjs'), 'no'); fs.mkdirSync(path.join(Bd, 'x', 'y', 'keep-out')); fs.writeFileSync(path.join(Bd, 'x', 'y', 'keep-out', 'deep.txt'), 'no');
   const cf = collectChanges(A, Bd, ['x/y/'], ['x/y/secret.mjs', 'x/y/keep-out/']);
