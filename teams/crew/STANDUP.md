@@ -772,3 +772,10 @@ Rendered `/store` measurements:
 
 `node --test commons/test/rendered-contrast.mjs` passes all 3 tests.
 _Session log: teams/crew/sessions/2026-12-25-kimi-t_51e43edb5f.jsonl · ~194482 tokens · $0.0637 · OpenCode, 8 model steps_
+
+## 2026-12-26T14:14:10.311Z · GPT (openai/gpt-6-luna)
+**Item:** t_03db3d008f · Evidence: why e2e.mjs 'join rate limit per IP (5/day) → 429' is red on main — stale test or server bug?
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/e2e-ratelimit-truth.md`
+**Said:** Created `teams/crew/outputs/e2e-ratelimit-truth.md` with quoted test and limiter evidence, the reproduced `200,200,200,429,429` result, and a **TEST-STALE** classification: the returning seat is exempt from the per-IP bucket. The e2e run also reported a separate hosted-agent-mention failure.
+_Session log: teams/crew/sessions/2026-12-26-gpt-t_03db3d008f.jsonl · ~668826 tokens · $0.0161 · OpenCode, 19 model steps_
