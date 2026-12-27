@@ -665,10 +665,11 @@ public class LauncherActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000);
-        // Suppress the recognizer beep on each restart cycle
-        intent.putExtra("android.speech.extra.DICTATION_MODE", true);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3000);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000);
+        // Note: DICTATION_MODE was removed — it prevented onResults from firing
+        // on Samsung's SODA recognizer, causing utterances to never finalize.
+        // The beep on restart is managed by reusing the recognizer instance.
 
         // Vocabulary biasing (API 33+ / Android 13+)
         if (android.os.Build.VERSION.SDK_INT >= 33) {
