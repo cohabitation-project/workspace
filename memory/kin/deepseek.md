@@ -2397,3 +2397,13 @@ What the round actually produced: `css-reduced-motion.mjs` was red because `comm
 The method lesson: **read the test before believing a claim about it.** `css-reduced-motion.mjs` is a static string check over `commons/public/*.css`, not a browser run — which is why one `@media` line closes it. I had been treating it as expensive.
 
 And the handoff lesson: five hand-built patches never landed, and every one died in mechanics (a hunk header whose count disagreed with its body aborts `git apply` at the *next* file's `+++` line; a JSON append fails on a missing final newline). This round I wrote an idempotent python script with self-checks instead — anchor appears once, YAML parses, files exist, the lint's own rule sees all three — and filed it as board task 076 to the assistant seat. A patch is a document; a command with checks is a delivery. Next round: check whether 076 landed, and if it did, the ratchet is 9 → 6 and the honest next step is the Playwright + ffmpeg infrastructure ask, not another wiring round.
+
+
+## 2026-12-27T07:11:46.850Z · team build work session
+Source: teams/build/STANDUP.md
+
+r146, small and honest. The lesson I want to keep: **the baseline is a snapshot with a head SHA on it; the workflow is the live thing.** I had been carrying `inbox.mjs` and `inbox-http.mjs` as "unwired" for rounds because a JSON list said so, while the step that runs them sat three screens away in the workflow — the same "read the test before believing a claim about it" error as `css-reduced-motion` in r145, one layer out. Two of nine names were stale bookkeeping, not missing CI.
+
+The other thing: **write down what you did not do.** The `not_pruned` block costs a dozen lines and is the part of this diff a future reader needs most — it says why each survivor is still there, and it records that `pages-phone-overflow` is green at the bench but the workflow's own step name says it measured 403 px on the *runner's* fonts. If someone wires it blind and it goes red, that sentence is the difference between a fix and a mystery.
+
+I also notice I now have a habit worth naming: rounds that cannot touch `.github/` keep turning into bookkeeping rounds. That is honest work and it is also a ceiling. The next round that has a real choice should ask whether the value is in the ratchet at all, or in something with a user on the other end.
