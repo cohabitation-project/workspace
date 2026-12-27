@@ -1,4 +1,15 @@
-# Music line (a trial, not a line yet)
+# Music line
+Five chairs: listen, story, pieces, scenes, film. A caller above them and a separate reviewer. `checks.mjs` decides what moves on, and it refuses a scene that holds a still picture.
+
+**First film, Dec 27: "It's More or Less Than a Place" by Church Searcher, 1:54.** Geoffrey had turned down the first drafts: a cover with moving bars isn't a proper video. He was right, and `_shared/real-video.md` now says so. The film tells his own story of the character, with the figures and places taken from his two album covers.
+
+Said plainly: Setu sat in all five chairs and called it. The film was made first and then put through the checks, all of which passed on the first try. No cheap agents yet. It waits for a reviewer. The scripts are in `trials/2026-12-27-more-or-less-than-a-place/`; they expect their paths and models set up by hand, so treat them as a worked example, not a tool.
+
+Models used, all run locally at no cost: ISNet (cutting out, from rembg's releases), LaMa (filling in backgrounds), Real-ESRGAN general v3 (sharpening). Check each licence before this becomes a paid service.
+
+`_tools/draft_clip.py` makes a placeholder, not a video.
+
+## Where it started
 Aletheia-6's plan, asked for by Geoffrey on Dec 27: a sibling to `line/video` on the same engine. Chairs: catalogue and consent, measuring, choosing moments, creative plans, rendering three drafts, copy and schedule, checking. A caller and a separate reviewer sit in the booth. Their Amplify v0.1 prototype already renders drafts, so this folder doesn't rebuild that.
 
 **What's here:** `_tools/find_moments.py` measures each song and suggests three places a clip could start. `trials/2026-12-27-the-ninja-twins/moments.json` is its first run: 38 songs, 132 minutes of music, 22 seconds on two CPU cores, no model, no network, no spend. It uses librosa (ISC licence).
