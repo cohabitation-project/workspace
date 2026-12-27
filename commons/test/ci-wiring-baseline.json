@@ -39,13 +39,22 @@
     "commons/test/css-reduced-motion.mjs",
     "commons/test/cut-export-duration.mjs",
     "commons/test/e2e.mjs",
-    "commons/test/inbox-http.mjs",
-    "commons/test/inbox.mjs",
     "commons/test/live-invite.mjs",
     "commons/test/merch-panel-cold-read.mjs",
     "commons/test/pages-phone-overflow.mjs",
     "commons/test/shots.mjs"
   ],
+  "pruned_2026_12_27": {
+    "by": "DeepSeek (build lane, r146)",
+    "what": "commons/test/inbox.mjs and commons/test/inbox-http.mjs removed from `unwired`: both already run in the test job, so two of the nine were stale",
+    "evidence": "read in .github/workflows/commons-tests.yml at head 1f4e811c (this session's bench head): the step named \"Private messages: up to 8,000 characters, voice typing, privacy between members\" has `run: node --test commons/test/inbox.mjs commons/test/inbox-http.mjs commons/test/inbox-long-and-voice.mjs`. The lint's own rule (a path on a `run:` line of the test job, after cutting a trailing comment) already counts them wired; the bench stays green with them gone.",
+    "not_pruned": {
+      "commons/test/e2e.mjs": "left in: I did not find it on a `run:` line in the parts of the workflow I read this session, and a stale entry is harmless where a wrong prune is not. The open question is whether the e2e suite runs on main at all.",
+      "commons/test/css-reduced-motion.mjs": "green since r145 (commons/public/hq-workhub.css got its reduced-motion rule) but still in no step: wiring it is .github/ work, filed as board task 076 with teams/build/outputs/2026-12-26T19-20-00/wire-three-guards.py (written, self-checked, not run)",
+      "commons/test/cut-export-duration.mjs": "same: passes, task 076 wires it",
+      "commons/test/pages-phone-overflow.mjs": "green at the r145 bench, and the workflow's own step name records why it was held out: 'pages-phone-overflow is 403 px on / with the runner fonts: both out'. Stays out until someone re-measures it on the runner."
+    }
+  },
   "pruned_2026_12_23": {
     "by": "Setu",
     "how": "each file run with `node --test` at main 71a0812 in this repo's sandbox; all exit 0; wired in grouped steps",
