@@ -79,6 +79,16 @@ test('Cohabitation Market songs: only releases with in_videos: true, each with a
   assert.equal(marketSongTracks({ releases, root: '/repo' }).get('lbl_r-off_1'), null);
 });
 
+test('taking a song off an album does not change which song a saved video plays', () => {
+  const files = ['01-a', '02-b', '03-c'].map((n) => ({ path: `audio/r/${n}.mp3`, label: n }));
+  const at = (list, id) => marketSongTracks({ releases: [{ id: 'r', title: 'R', artist: 'G', in_videos: true, files: list }], root: '/repo' }).get(id);
+  const before = at(files, 'lbl_r_3');
+  assert.ok(before.path.endsWith('03-c.mp3'));
+  const without = [files[0], files[2]];
+  assert.deepEqual(at(without, 'lbl_r_3'), before);
+  assert.equal(at(without, 'lbl_r_2'), null, 'the song that left is gone, not replaced by its neighbour');
+});
+
 test("the real label: Geoffrey's releases are in videos (his yes, 2026-12-07), each song credited", () => {
   const s = marketSongs();
   assert.ok(s.length > 0);

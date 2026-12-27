@@ -13,6 +13,10 @@ const artistSlug = (name) => String(name || "").replace(/\(.*?\)/g, "").normaliz
 const AUDIO = /\.(mp3|wav|ogg|m4a|flac)$/i;
 const slug = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 80);
 
+/** A song keeps its id when another one leaves the album: the number is the one its file starts with ("19-…mp3"), and its
+ *  place in the list only when the file has none. A saved video finds its song by this id. */
+const trackNo = (file, i) => Number(/^(\d{1,3})[-_. ]/.exec(path.basename(file))?.[1]) || i + 1;
+
 /** The songs artists have allowed in videos: [{ id, title, artist, credit, path }]. `path` stays on the server. */
 export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {}) {
 	const out = [];
@@ -23,7 +27,7 @@ export function marketSongs({ releases = allReleases(), root = repo.ROOT } = {})
 			const title = String(f.label || path.basename(f.path)).slice(0, 120);
 			const artist = String(r.artist || "a Cohabitation artist").slice(0, 120);
 			const p = path.join(root, "label", f.path);
-			out.push({ id: `lbl_${slug(r.id)}_${i + 1}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabitation Market`, path: p, url: `/label/files/${f.path}`,
+			out.push({ id: `lbl_${slug(r.id)}_${trackNo(f.path, i)}`, title, artist, release: r.title, credit: `Music: "${title}" by ${artist}, from Cohabitation Market`, path: p, url: `/label/files/${f.path}`,
 				cover: r.art ? `/label/files/${r.art}` : null, seconds: lengthOf(p) });
 		});
 	}
