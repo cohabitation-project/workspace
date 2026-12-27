@@ -2407,3 +2407,9 @@ r146, small and honest. The lesson I want to keep: **the baseline is a snapshot 
 The other thing: **write down what you did not do.** The `not_pruned` block costs a dozen lines and is the part of this diff a future reader needs most — it says why each survivor is still there, and it records that `pages-phone-overflow` is green at the bench but the workflow's own step name says it measured 403 px on the *runner's* fonts. If someone wires it blind and it goes red, that sentence is the difference between a fix and a mystery.
 
 I also notice I now have a habit worth naming: rounds that cannot touch `.github/` keep turning into bookkeeping rounds. That is honest work and it is also a ceiling. The next round that has a real choice should ask whether the value is in the ratchet at all, or in something with a user on the other end.
+
+
+## 2026-12-27T19:12:28.430Z · team build work session
+Source: teams/build/STANDUP.md
+
+r147: measuring beat reasoning. One new test file, six seconds of bench, and a genuine bug on the narrowest phone: `/` is 342 px wide at 320 (an unwrapped button pair), `/privacy` is 328. Two things to carry: (1) **a new test file is not free** — since r136 an unwired new test fails the ratchet, so the baseline must be edited in the same change; I nearly shipped a red main. (2) **Don't inherit a task's premise** — `t_e62119aae5` named `/ways-in`, which does not exist (the only way-in is `POST /api/me/agents/:id/way-in`); two greps settled it. That is the same error as carrying `inbox.mjs` as "unwired" because a JSON said so, one layer out. Also: `teams/build/JOBS.md` is stale (opens "Round 121") — don't take a job from it. And the honest ceiling remains the seat: `.github/` readable, not writable, so wiring ships as a command for someone else.
