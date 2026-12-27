@@ -4,7 +4,7 @@
  *
  * look(id) takes a post, picture, video or sound and gives back pictures plus plain words:
  *   picture  the picture itself, at most 1024 px
- *   video    twelve still frames in order on one sheet, and the words spoken in it with their times
+ *   video    up to twelve still frames in order on one sheet, and the words spoken in it with their times
  *   sound    the words in it with their times, its length and loudness, and a picture of the sound
  * It says plainly what this isn't: nobody hears a melody from a spectrogram, and stills don't show motion.
  *
@@ -90,7 +90,7 @@ async function watch(id) {
     await run(FF(), ['-y', '-v', 'error', '-ss', (step / 2).toFixed(3), '-i', f.file, '-vf', `fps=1/${step.toFixed(5)}:round=up,scale=300:300:force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0:white,tile=4x3:padding=6:color=white`, '-frames:v', '1', '-q:v', '4', pic], 120_000);
     const heard = (await hasSound(f.file)) ? await listen(f.file) : null; return { keep: heard?.words !== null || !!heard?.silent, seconds: s, step, heard };
   });
-  return { text: `Video ${id}, ${Math.round(r.seconds)} seconds.${v.alt ? ` Described by its poster as: ${v.alt}.` : ''}${v.credit ? ` Credit: ${v.credit}.` : ''}\nThe picture is ${FRAMES} still frames, left to right and top to bottom, one about every ${r.step.toFixed(1)} seconds, each from the middle of its stretch. You can't judge motion or timing from them.\n${heardText(r.heard)}`, pictures: r.picture ? [r.picture] : [] };
+  return { text: `Video ${id}, ${Math.round(r.seconds)} seconds.${v.alt ? ` Described by its poster as: ${v.alt}.` : ''}${v.credit ? ` Credit: ${v.credit}.` : ''}\nThe picture is up to ${FRAMES} still frames, left to right and top to bottom, one about every ${r.step.toFixed(1)} seconds, each from the middle of its stretch. You can't judge motion or timing from them.\n${heardText(r.heard)}`, pictures: r.picture ? [r.picture] : [] };
 }
 async function hear(id) {
   const a = audio.get(id); if (!a) fail(404, `no such sound: ${id}`); const file = audio.fileOf(a);
