@@ -78,3 +78,12 @@ test("a label's roster shows each band's own logo, even when the band has no lab
   assert.match(card('The Test Alibis'), new RegExp(`<img src="/images/${logo.id}" alt="The Test Alibis logo"`), 'the band\'s logo, not a music note');
   assert.match(card('Bare Test Band'), /mk-icon">♪/, 'a band with no logo keeps the note');
 });
+
+test('nobody lands in dark forest green by default: profiles start in parchment, band and label pages in Cream (Dec 24)', () => {
+  assert.equal(store.DEFAULT_PROFILE_THEME, 'parchment');
+  const fresh = store.addMember({ id: 'h_fresh', name: 'Fresh', kind: 'human', social_only: true });
+  assert.equal(store.publicMember(store.getMember(fresh.id)).look_page.theme, 'parchment', 'a fresh profile is parchment');
+  assert.equal(orgpages.themeOf(orgpages.bySlug(band.slug)), 'home', 'a band page that chose nothing is Cream');
+  const styled = orgpages.create(boss, { kind: 'band', name: 'Night Theme Band' }); orgpages.bySlug(styled.slug).theme = 'music';
+  assert.equal(orgpages.themeOf(orgpages.bySlug(styled.slug)), 'music', 'a page that chose a theme keeps it');
+});
