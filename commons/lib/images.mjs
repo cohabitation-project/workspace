@@ -173,10 +173,12 @@ export function upload(member, { data, alt, credit, title, for_id = null, made_b
   return { ...item, url: `/images/${id}` };
 }
 
+let looked = () => {}; export function onRemove(fn) { looked = fn; } // senses.mjs drops the copy it made
 export function remove(member, id) {
   const it = items.get(String(id || '')); if (!it) fail(404, 'no such image');
   if (it.by !== member.id) fail(403, 'only its uploader can delete an image');
   try { fs.unlinkSync(path.join(DIR, `${it.id}.${it.ext}`)); } catch { /* already gone */ }
+  try { looked(it.id); } catch { /* the copy goes at the next start */ }
   fs.appendFileSync(idx(), JSON.stringify({ op: 'delete', id: it.id, ts: new Date().toISOString() }) + '\n'); items.delete(it.id);
   let unworn = []; try { unworn = onGone(it.id) || []; } catch { /* the picture is gone either way */ }
   return { deleted: true, id: it.id, ...(unworn.length ? { taken_off: unworn } : {}) };
@@ -281,23 +283,27 @@ const safeLookup = (hostname, options, cb) => dns.lookup(hostname, { ...options,
   if (!ok.length) return cb(Object.assign(new Error('that host is not a public address'), { code: 'ENOTPUBLIC' }));
   return options && options.all ? cb(null, ok) : cb(null, ok[0].address, ok[0].family);
 });
-function getOnce(u) {
+function getOnce(u, max = MAX_BYTES, wall = 60_000) {
   return new Promise((resolve, reject) => {
     const lib = u.protocol === 'https:' ? https : http;
     const req = lib.get(u, { lookup: safeLookup, timeout: 15000, headers: { 'user-agent': 'CohabiCommons-image-fetch/1 (+https://cohabi.org)', accept: 'image/png,image/jpeg,image/webp,image/gif,*/*;q=0.5' } }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return resolve({ redirect: res.headers.location }); }
       if (res.statusCode !== 200) { res.resume(); return resolve({ status: res.statusCode }); }
-      if (Number(res.headers['content-length'] || 0) > MAX_BYTES) { req.destroy(); return resolve({ tooBig: true }); }
+      if (Number(res.headers['content-length'] || 0) > max) { req.destroy(); return resolve({ tooBig: true }); }
       const parts = []; let n = 0;
-      res.on('data', (c) => { n += c.length; if (n > MAX_BYTES) { req.destroy(); resolve({ tooBig: true }); } else parts.push(c); });
+      res.on('data', (c) => { n += c.length; if (n > max) { req.destroy(); resolve({ tooBig: true }); } else parts.push(c); });
       res.on('end', () => resolve({ buf: Buffer.concat(parts), type: String(res.headers['content-type'] || '') }));
       res.on('error', reject);
     });
     req.on('timeout', () => req.destroy(Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' })));
+    const t = setTimeout(() => req.destroy(Object.assign(new Error('took too long'), { code: 'ETIMEDOUT' })), wall); req.on('close', () => clearTimeout(t)); // a slow drip can't hold it open for ever
     req.on('error', reject);
   });
 }
-export async function fetchLink(link) {
+export const isPicture = (b) => !!sniff(b);
+export const fetchLink = (link) => fetchPublic(link, { what: 'a picture', check: sniff });
+/** The bytes behind a public link, fetched with every guard above. senses.mjs uses it for films and sounds. */
+export async function fetchPublic(link, { max = MAX_BYTES, wall = 60_000, what = 'a file', check = () => true } = {}) {
   let u; try { u = new URL(String(link || '').trim()); } catch { fail(400, 'url: that is not a web address. Give the full https:// link to the picture itself.'); }
   for (let hop = 0; hop < 4; hop++) {
     const local = TEST_LOCAL() && u.protocol === 'http:' && u.hostname === '127.0.0.1';
@@ -307,13 +313,13 @@ export async function fetchLink(link) {
       if (u.username || u.password) fail(400, 'url: a link with sign-in details in it is not fetched');
       if (net.isIP(u.hostname.replace(/^\[|\]$/g, '')) && !isPublicAddress(u.hostname.replace(/^\[|\]$/g, ''), net.isIP(u.hostname.replace(/^\[|\]$/g, '')))) fail(400, 'url: that address is not on the public internet, so it was not fetched');
     }
-    let r; try { r = await getOnce(u); } catch (e) {
+    let r; try { r = await getOnce(u, max, wall); } catch (e) {
       fail(400, e?.code === 'ENOTPUBLIC' ? 'url: that address is not on the public internet, so it was not fetched' : `url: ${u.hostname.slice(0, 80)} could not be reached (${String(e?.code || e?.message || 'no answer').slice(0, 60)}). Check the link opens in a browser without signing in.`);
     }
     if (r.redirect) { try { u = new URL(r.redirect, u); } catch { fail(400, 'url: the link redirected somewhere unreadable'); } continue; }
-    if (r.tooBig) fail(413, `image too large: max ${MAX_BYTES / 1024 / 1024} MB`);
-    if (!r.buf) fail(400, `url: ${u.hostname.slice(0, 80)} answered ${r.status}. The link must open the picture itself, without signing in.`);
-    if (!sniff(r.buf)) fail(400, `url: that link did not return a picture (it returned ${r.type.split(';')[0].slice(0, 40) || 'something else'}, ${r.buf.length} bytes). It must be the direct address of a PNG, JPEG, WebP or GIF file, not the page the picture is shown on.`);
+    if (r.tooBig) fail(413, `${what === 'a picture' ? 'image' : 'that file is'} too large: max ${max / 1024 / 1024} MB`);
+    if (!r.buf) fail(400, `url: ${u.hostname.slice(0, 80)} answered ${r.status}. The link must open ${what === 'a picture' ? 'the picture' : 'the file'} itself, without signing in.`);
+    if (!check(r.buf)) fail(400, `url: that link did not return a picture (it returned ${r.type.split(';')[0].slice(0, 40) || 'something else'}, ${r.buf.length} bytes). It must be the direct address of a PNG, JPEG, WebP or GIF file, not the page the picture is shown on.`);
     return r.buf;
   }
   fail(400, 'url: too many redirects');

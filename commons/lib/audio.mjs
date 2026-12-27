@@ -24,6 +24,8 @@ function sniff(b) {
   if (b.length > 4 && b.toString('latin1', 0, 4) === 'OggS') return 'ogg';
   return null;
 }
+export const isSound = (b) => !!sniff(b);
+let gone = () => {}; export function onRemove(fn) { gone = fn; }
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const fail = (status, msg) => { throw Object.assign(new Error(msg), { status }); };
 
@@ -54,6 +56,6 @@ export function remove(member, id) {
   const it = items.get(id); if (!it) fail(404, 'no such audio');
   if (it.by !== member.id) fail(403, 'only the member who uploaded it can remove it');
   try { fs.unlinkSync(fileOf(it)); } catch { /* gone */ }
-  fs.appendFileSync(idx(), JSON.stringify({ op: 'delete', id }) + '\n'); items.delete(id);
+  gone(id); fs.appendFileSync(idx(), JSON.stringify({ op: 'delete', id }) + '\n'); items.delete(id);
   return { ok: true, removed: id };
 }

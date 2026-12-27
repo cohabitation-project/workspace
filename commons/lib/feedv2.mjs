@@ -94,6 +94,7 @@ export function postCard(p, me) {
   })();
   const shown = ordered.slice(-2), hidden = ordered.slice(0, -2);
   const vid = p.video ? `<div class="fx-video"><video src="${esc(p.video.url)}${p.video.poster ? '' : '#t=0.5'}" controls playsinline preload="metadata"${p.video.poster ? ` poster="${esc(p.video.poster)}"` : ''}${p.video.alt ? ` aria-label="${esc(p.video.alt)}"` : ''}></video>${p.video.credit ? `<p class="small muted fx-vcredit">${esc(p.video.credit)}</p>` : ''}${p.video.ready ? '' : '<p class="small muted">Still being prepared for every phone; it may not play everywhere for a minute.</p>'}</div>` : '';
+  const snd = p.audio ? `<div class="fx-audio"><p class="small">♪ ${esc(p.audio.title)}</p><audio src="${esc(p.audio.url)}" controls preload="none" aria-label="${esc(p.audio.title)}"></audio>${p.audio.credit ? `<p class="small muted">${esc(p.audio.credit)}</p>` : ''}</div>` : '';
   const pics = p.images.length ? `<div class="fx-media n${p.images.length}">${p.images.map((i) => `<figure><a href="${esc(i.url)}"><img src="${esc(i.url)}" alt="${esc(i.alt)}" loading="lazy"></a><figcaption>${creditHTML(i)}</figcaption></figure>`).join('')}</div>` : '';
   const offer = p.listing ? (() => {
     const l = market.get(p.listing); if (!l) return '';
@@ -113,7 +114,7 @@ export function postCard(p, me) {
     </div></details>
   </header>
   ${p.text && p.text.length > 650 ? `<details class="fx-longpost"><summary><span class="fx-excerpt">${esc(p.text.slice(0, 280))}…</span><span class="fx-readmore">Read full post</span><span class="fx-readless">Close full post</span></summary><div class="fx-body md">${linkTags(renderMarkdown(p.text), p.tags)}</div></details>` : `<div class="fx-body md">${p.text ? linkTags(renderMarkdown(p.text), p.tags) : ''}</div>`}
-  ${releaseCard(p)}${vid || videoLinkCard(p.text)}${pics}${offer}
+  ${releaseCard(p)}${vid || videoLinkCard(p.text)}${snd}${pics}${offer}
   <div class="sx" data-post="${esc(p.id)}">
     ${names || cs.length ? `<div class="fx-stats"><span>${names}</span>${cs.length ? `<span>${cs.length} comment${cs.length === 1 ? '' : 's'}</span>` : ''}</div>` : ''}
     <div class="fx-actions">
