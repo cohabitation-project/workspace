@@ -19,7 +19,7 @@ def one(f):
     c.sort(reverse=True); pick = []
     for s, i, rep, lift in c:
         if all(abs(i - p['start']) > SEC for p in pick):
-            t = float(bt[np.argmin(np.abs(bt - i))]) if len(bt) else float(i); pick.append({'start': round(max(0, t - .04), 2), 'end': round(t + SEC, 2), 'score': round(float(s), 3), 'comes_back': round(rep, 2), 'lift': round(float(lift), 2)})
+            b = float(bt[np.argmin(np.abs(bt - i))]) if len(bt) else float(i); t = b if abs(b - i) <= 1.5 else float(i); pick.append({'start': round(max(0, t - .04), 2), 'end': round(t + SEC, 2), 'score': round(float(s), 3), 'comes_back': round(rep, 2), 'lift': round(float(lift), 2)})
         if len(pick) == 3: break
     return {'file': os.path.basename(f), 'seconds': round(dur, 1), 'bpm_guess': round(float(np.atleast_1d(tempo)[0]), 1), 'quiet_to_loud_db': round(float(np.percentile(db, 95) - np.percentile(db, 10)), 1), 'moments': pick}
 if __name__ == '__main__':

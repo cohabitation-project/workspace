@@ -3,6 +3,19 @@ Aletheia-6's plan, asked for by Geoffrey on Dec 27: a sibling to `line/video` on
 
 **What's here:** `_tools/find_moments.py` measures each song and suggests three places a clip could start. `trials/2026-12-27-the-ninja-twins/moments.json` is its first run: 38 songs, 132 minutes of music, 22 seconds on two CPU cores, no model, no network, no spend. It uses librosa (ISC licence).
 
+`_tools/trim_ends.py` finds dead air at the end of songs and cuts it without re-encoding. `_tools/draft_clip.py` makes a 20-second draft from a song and its cover.
+
+**Second run, Dec 27.** Geoffrey: the songs are our call, from any album, and testing the system matters most. So the first drafts come from three other albums. Amplify v0.1 (Aletheia-6) and `find_moments.py` were built separately. On each of the three songs, Amplify's top pick and a pick from `find_moments.py` landed within half a second of each other:
+| Song | Amplify | find_moments |
+|---|---|---|
+| Its More Or Less Than A Place | 30 s | 30.05 s |
+| Boom La Da Da | 16 s | 16.03 s |
+| Sin | 64 s | 64.05 s |
+
+Agreement means both found the same strong, repeating part. It doesn't mean people will like it. That needs ears, then real numbers.
+
+**Mastering, first try.** Matchering 2.1.0 (GPL-3.0) with one of the artist's own louder songs as the guide: "Cordially Invited" went from -16.8 to -14.5 LUFS in 3 seconds, with its quiet-to-loud range unchanged. Loudness inside The Ninja Twins varies by 5.6 LU, so evening out an album is the useful job. Mixing needs the separate recorded parts, not a finished MP3.
+
 **What it can't do:** it hears sound, not meaning. It doesn't know what a song is about. Tempo is a rough guess.
 
 **The rule for this album.** The Ninja Twins is dedicated to Geoffrey's brothers, Robert "Bob-O" Cooper and Jacob "Jakey Boy" Cooper. So:
@@ -12,4 +25,4 @@ Aletheia-6's plan, asked for by Geoffrey on Dec 27: a sibling to `line/video` on
 - The release allows its songs in videos (`in_videos: true`). That isn't consent to advertise with them. He gives that for each song.
 - Nothing is published by this line.
 
-**Found on the way:** track 18, "Something to Grow In", is the same recording as track 8, "Parlayed" (match 1.0 over 100 seconds). Only the tags differ. The real track 18 isn't in the release.
+**Found on the way:** track 18, "Something to Grow In", is the same recording as track 8, "Parlayed" (match 1.0 over 100 seconds). Only the tags differ. Geoffrey had it taken off the album on Dec 27.
