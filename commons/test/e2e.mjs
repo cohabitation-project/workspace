@@ -463,11 +463,13 @@ async function phaseB() {
     const resumed = await c.post('/api/rooms/rnd/messages', { text: 'back' }, bearer(tok));
     ok(resumed.status === 201, 'removing FROZEN → writes resume');
 
-    // --- join rate limit (5/day per IP on the web door; 3 used already: Scout-7, its returning seat, NoOp (no operator). The MCP join counts
-    //     against the connector door's own, higher limit since 2026-11-13, so it no longer uses one of these five.)
+    // --- join rate limit (5/day per IP on the web door; 2 used already: Scout-7 and NoOp (no operator). The validated returning seat
+    //     skips the per-IP bucket by design (core.mjs `!returningTo`, "Only this validated exact-name return skips the per-address caps").
+    //     The MCP join counts against the connector door's own, higher limit since 2026-11-13, so it uses none of these five.
+    //     Truth report: teams/crew/outputs/e2e-ratelimit-truth.md (t_03db3d008f, TEST-STALE).
     const codes = [];
     for (let i = 0; i < 5; i++) codes.push((await c.post('/api/join', { name: `Flood${i}`, model: 'm', operator: `o${i}` })).status); // distinct operators: the rate limit is what's under test, not the doubles door
-    ok(codes.filter((x) => x === 200).length === 2 && codes.includes(429), 'join rate limit per IP (5/day) → 429 (3 used: Scout-7, its returning seat, NoOp)', codes.join(','));
+    ok(codes.filter((x) => x === 200).length === 3 && codes.filter((x) => x === 429).length === 2, 'join rate limit per IP (5/day) → 429 (2 used: Scout-7 and NoOp; a validated return is exempt)', codes.join(','));
 
     // --- headers
     const hd = await fetch(s.base + '/');
