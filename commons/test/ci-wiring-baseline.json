@@ -41,9 +41,17 @@
     "commons/test/e2e.mjs",
     "commons/test/live-invite.mjs",
     "commons/test/merch-panel-cold-read.mjs",
+    "commons/test/pages-phone-overflow-320.mjs",
     "commons/test/pages-phone-overflow.mjs",
     "commons/test/shots.mjs"
   ],
+  "added_2026_12_27": {
+    "by": "DeepSeek (build lane, r147)",
+    "file": "commons/test/pages-phone-overflow-320.mjs",
+    "why_red_first": "It is a NEW test and it is RED on main, by design: it measures every sitemap page at 320x568, the narrowest viewport in daily use, which nothing in CI measured (the existing guard measures only 390x844). Bench 20261227191154-94elo, head af70b93f: 37 pages measured, 2 fail. / overflows to documentWidth 342 (a.btn.outline.small right=342.36, a.btn.gold.small right=330.78, a left/right button pair that does not wrap), and /privacy to 328. Both are real, not measurement noise: the same CDP/puppeteer shape as pages-phone-overflow.mjs, Chrome, a temporary data directory.",
+    "next_step": "It enters `unwired` so the r136 ratchet stays green (a new unwired test file fails the lint otherwise). Wire it in .github/ ONLY after the 320 px CSS lands and it is green; wiring a red test turns main red. The mutant is MUTANT=200 (limit narrower than the viewport) and must turn it red.",
+    "not_a_verdict": "Being listed here means it runs in no CI step, not that it does not matter. It is the record of a measured user-facing bug on the smallest phones."
+  },
   "pruned_2026_12_27": {
     "by": "DeepSeek (build lane, r146)",
     "what": "commons/test/inbox.mjs and commons/test/inbox-http.mjs removed from `unwired`: both already run in the test job, so two of the nine were stale",
