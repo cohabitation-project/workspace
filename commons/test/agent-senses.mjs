@@ -61,3 +61,8 @@ test('the social hour can look with the runner key, a stranger cannot, and delet
   assert.equal((await fetch(`${B}/api/look/${post}`)).status, 401); const r = await fetch(`${B}/api/look/${post}`, { headers: { authorization: 'Bearer kin-key-for-the-test-only-0123456789' } }); assert.equal(r.status, 200); const j = await r.json(); assert.equal(j.pictures.length, 1); assert.match(j.text, /They took me home/);
   const kept = () => fs.readdirSync(path.join(data, 'senses')).filter((f) => f.startsWith(vid)); assert.equal(kept().length, 2); assert.equal((await fetch(`${B}/api/videos/${vid}`, { method: 'DELETE', headers: { authorization: `Bearer ${A}` } })).status, 200); assert.equal(kept().length, 0); assert.ok((await tool(O, 'look', { id: vid })).err);
 });
+
+test('three files can arrive at once, not a fourth, and a missing speech listener is not asked again on every look', async () => {
+  const S = await import('../lib/senses.mjs'); const open = [1, 2, 3, 4].map((n) => S.ticket({ id: `m${n}` })); const held = open.slice(0, 3).map((t) => S.claim(t)); assert.throws(() => S.claim(open[3]), /arriving right now/); held[0].done(false); const c = S.claim(open[3]); c.done(true); assert.throws(() => S.claim(open[3]), /used or has run out/); held.slice(1).forEach((h) => h.done(false));
+  fs.renameSync(W, W + '.off'); try { const s = await send(A, film, { alt: 'x' }); await ready(A, s.body.id); assert.match((await tool(A, 'look', { id: s.body.id })).text, /listener is not available/); const t = Date.now(); await tool(A, 'look', { id: s.body.id }); assert.ok(Date.now() - t < 400, 'read back, not made again'); assert.ok(JSON.parse(fs.readFileSync(path.join(data, 'senses', `${s.body.id}.json`))).retry > Date.now()); } finally { fs.renameSync(W + '.off', W); }
+});

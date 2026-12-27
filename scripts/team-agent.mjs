@@ -552,7 +552,7 @@ async function callModel(agent, system, messages, deps = {}) {
   const m = j.choices[0].message; messages.openai.push(m);
   return { text: m.content || '', calls: (m.tool_calls || []).map((c) => { let a = {}; try { a = JSON.parse(c.function.arguments || '{}'); } catch {} return { id: c.id, name: c.function.name, args: a }; }), usage: j.usage };
 }
-// A result may carry pictures (base64 JPEG), for a seat whose model can see.
+// A result may carry pictures (base64 JPEG), for a seat whose model can see. A new seat on a model that can't must be added here.
 export const canSee = (agent) => !/deepseek/i.test(agent?.model || '');
 function pushResults(agent, messages, results) {
   if (agent.provider === 'anthropic') messages.anthropic.push({ role: 'user', content: results.map((r) => ({ type: 'tool_result', tool_use_id: r.id, content: r.pictures?.length ? [{ type: 'text', text: r.out }, ...r.pictures.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } }))] : r.out })) });
@@ -735,7 +735,7 @@ export function socialTools(ctx, { cfg = commonsConfig(), fetchImpl = fetch } = 
       if (!cfg) return NOT_CONFIGURED; capped('look'); const id = String(post || ''); if (!/^p_[a-z0-9]+$/i.test(id)) throw new Error('post is required (p_…)');
       S.look++; try {
         const res = await fetchImpl(`${cfg.base}/api/look/${id}`, { headers: { Authorization: `Bearer ${cfg.key}`, Accept: 'application/json' }, signal: AbortSignal.timeout(420_000) }); const j = await res.json().catch(() => null); if (!res.ok || !j) throw new Error(`Commons ${res.status}: ${j?.error || 'failed'}`);
-        const out = `<<<MEMBER MEDIA\n${fence(String(j.text || '').slice(0, 14000))}\nMEMBER MEDIA>>>`, pics = (j.pictures || []).slice(0, 4); if (!pics.length || canSee(ctx.agent)) return { out, pictures: pics };
+        const out = `<<<MEMBER MEDIA\n${fence(String(j.text || '').slice(0, 14000))}\nMEMBER MEDIA>>>`, pics = (j.pictures || []).slice(0, 6); /* a post carries at most 4 pictures and one video or sound */ if (!pics.length || canSee(ctx.agent)) return { out, pictures: pics };
         return { out: `${out}\n(Your model can't be shown pictures, so you have only these words. Don't describe what you haven't seen.)`, pictures: [] };
       } catch (e) { S.look--; throw e; }
     },

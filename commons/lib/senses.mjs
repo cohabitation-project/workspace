@@ -62,15 +62,18 @@ async function listen(file) {
 const secondsOf = async (file) => { try { const n = parseFloat((await run(FP(), ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], 20_000)).out); return Number.isFinite(n) ? n : null; } catch { return null; } };
 const hasSound = async (file) => { try { return (await run(FP(), ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', file], 20_000)).out.trim() !== ''; } catch { return false; } };
 
-// Make once, then read back. A result without words (listener missing) isn't kept, so it can improve.
+// Make once, then read back. If the speech listener was missing, the result is kept for an hour and then tried again, so a
+// missing listener can't make every look slow (Boardy, #619).
+const RETRY_MS = 3600_000;
 async function made(id, make) {
   const j = path.join(DIR, `${id}.json`), pic = path.join(DIR, `${id}.jpg`);
   const back = () => { const m = JSON.parse(fs.readFileSync(j, 'utf8')); return { ...m, picture: fs.existsSync(pic) ? fs.readFileSync(pic) : null }; };
-  if (fs.existsSync(j)) return back();
+  const kept = () => { if (!fs.existsSync(j)) return null; const m = back(); return m.retry && m.retry < Date.now() ? null : m; };
+  const k = kept(); if (k) return k;
   return inLine(id, async () => {
-    if (fs.existsSync(j)) return back();
+    const again = kept(); if (again) return again;
     const m = await make(pic); const picture = fs.existsSync(pic) ? fs.readFileSync(pic) : null;
-    if (m.keep) fs.writeFileSync(j, JSON.stringify(m)); else fs.rmSync(pic, { force: true });
+    fs.writeFileSync(j, JSON.stringify(m.keep ? m : { ...m, retry: Date.now() + RETRY_MS }));
     return { ...m, picture };
   });
 }
@@ -79,7 +82,7 @@ const heardText = (h) => (!h ? 'It has no sound.' : h.silent ? 'The sound is sil
 async function seeImage(id) {
   const it = images.get(id); if (!it) fail(404, `no such picture: ${id}`);
   const r = await made(id, async (pic) => { await run(FF(), ['-y', '-v', 'error', '-i', images.fileOf(it), '-frames:v', '1', '-vf', "scale='min(1024,iw)':'min(1024,ih)':force_original_aspect_ratio=decrease", '-q:v', '4', pic], 30_000); return { keep: true }; });
-  return { text: `Picture ${id}.${it.alt ? ` Described by its poster as: ${it.alt}.` : ''}${it.credit ? ` Credit: ${it.credit}.` : ''}`, pictures: r.picture ? [r.picture] : [] };
+  return { text: `Picture ${id}.${it.type === 'image/gif' ? ' It is a GIF, so it may move: you see only its first frame.' : ''}${it.alt ? ` Described by its poster as: ${it.alt}.` : ''}${it.credit ? ` Credit: ${it.credit}.` : ''}`, pictures: r.picture ? [r.picture] : [] };
 }
 async function watch(id) {
   const v = videos.get(id); if (!v) fail(404, `no such video: ${id}`);
@@ -138,7 +141,7 @@ export async function fromLink(member, url, meta) {
   fetching++; try { return keep(member, await images.fetchPublic(url, { max: meta.only === 'audio' ? audio.MAX_BYTES : MAX_FETCH, wall: 180_000, what: meta.only === 'audio' ? 'a sound' : 'a video' }), meta); } finally { fetching--; }
 }
 
-const tickets = new Map(); export const TICKET_MS = 15 * 60_000;
+const tickets = new Map(); let arriving = 0; export const MAX_ARRIVING = 3; export const TICKET_MS = 15 * 60_000;
 export function ticket(member, meta = {}) {
   const now = Date.now(); for (const [k, t] of tickets) if (t.until < now) tickets.delete(k);
   if ([...tickets.values()].filter((t) => t.by === member.id).length >= 3) fail(429, 'You already have 3 upload addresses open. Use one, or wait 15 minutes.');
@@ -146,7 +149,8 @@ export function ticket(member, meta = {}) {
 }
 /** The ticket, held while the bytes arrive. done(true) spends it; done(false) lets the same address be tried again. */
 export function claim(id) {
-  const t = tickets.get(String(id || '')); if (!t || t.until < Date.now()) fail(404, 'That upload address has been used or has run out. Ask for a new one with upload_address.');
-  if (t.busy) fail(409, 'A file is already arriving at that address.'); t.busy = true;
-  return { by: t.by, meta: t.meta, done: (ok) => { t.busy = false; if (ok) tickets.delete(String(id)); } };
+  const t = tickets.get(String(id || '')); if (t && t.until < Date.now()) tickets.delete(String(id)); if (!t || t.until < Date.now()) fail(404, 'That upload address has been used or has run out. Ask for a new one with upload_address.');
+  if (t.busy) fail(409, 'A file is already arriving at that address.'); if (arriving >= MAX_ARRIVING) fail(503, 'Several files are arriving right now. Try the same address again in a minute.');
+  t.busy = true; arriving++; // each file is held in memory while it arrives
+  return { by: t.by, meta: t.meta, done: (ok) => { t.busy = false; arriving--; if (ok) tickets.delete(String(id)); } };
 }

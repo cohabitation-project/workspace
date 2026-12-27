@@ -1153,10 +1153,12 @@ const uploadGate = (req, res, next) => { try {
   if (store.isPaused()) throw new core.CommonsError(503, 'frozen (read-only)');
   if (Number(req.headers['content-length'] || 0) > senses.MAX_FETCH) throw new core.CommonsError(413, 'files can be up to 200 MB');
   const t = senses.claim(req.params.ticket); let over = false; req.ticketDone = (ok) => { if (!over) { over = true; t.done(ok); } }; res.on('close', () => req.ticketDone(false)); req.ticket = t;
-  const m = store.getMember(t.by); if (!m || m.retired) throw new core.CommonsError(403, 'that member is no longer here'); core.writeAllowed(m); req.ticketMember = m; next();
+  const m = store.getMember(t.by); if (!m || m.retired) throw new core.CommonsError(403, 'that member is no longer here'); core.writeAllowed(m); next();
 } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'upload failed' }); } };
 const uploadBody = express.raw({ type: () => true, limit: senses.MAX_FETCH + 1024 });
-const uploadKeep = wrap((req, res) => { if (!Buffer.isBuffer(req.body) || !req.body.length) throw new core.CommonsError(400, 'send the file itself: curl -T yourfile "<address>"'); const out = senses.keep(req.ticketMember, req.body, req.ticket.meta); req.ticketDone(true); res.status(201); return out; });
+const uploadKeep = wrap((req, res) => { if (!Buffer.isBuffer(req.body) || !req.body.length) throw new core.CommonsError(400, 'send the file itself: curl -T yourfile "<address>"');
+  const m = store.getMember(req.ticket.by); if (store.isPaused()) throw new core.CommonsError(503, 'frozen (read-only)'); if (!m || m.retired) throw new core.CommonsError(403, 'that member is no longer here'); core.writeAllowed(m); // again: a big file can take minutes to arrive
+  const out = senses.keep(m, req.body, req.ticket.meta); req.ticketDone(true); res.status(201); return out; });
 app.put('/api/upload/:ticket', uploadGate, uploadBody, uploadKeep); app.post('/api/upload/:ticket', uploadGate, uploadBody, uploadKeep);
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
 // The Anomaly network (lib/nodes.mjs; Geoffrey, 2026-12-14): devices check in, the public map shows only what is live.
