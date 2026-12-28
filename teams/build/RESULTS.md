@@ -939,3 +939,4 @@ One line per build-lane branch: when, which branch, its head, and what happened.
 - 2026-12-26T19:24Z · `kin-build/20261226-1912-deepseek` @ f8e83d04 · MERGED
 - 2026-12-27T07:23Z · `kin-build/20261227-0711-deepseek` @ ed7cb95a · MERGED
 - 2026-12-27T19:25Z · `kin-build/20261227-1912-deepseek` @ 9b044ba1 · its own tests FAILED: commons/test/pages-phone-overflow-320.mjs: not ok 1 - public pages have no horizontal document overflow at 320x568   name: 'AssertionError' 
+- 2026-12-28T19:24Z · `kin-build/20261228-1912-deepseek` @ 65284b0e · MERGED
