@@ -25,7 +25,9 @@ test("the cooperative page states decision #16's current direction without prese
     const response = await fetch(`${base}/cooperative`);
     const body = await response.text();
     assert.equal(response.status, 200);
-    assert.ok(body.includes('Where it stands: the working direction (council decision #16, Nov 22) is that a purpose trust owns Anomaly 01 LLC, the LLC sells first, and a Hub cooperative forms beside it once there are real patron members. It is direction only: nothing is filed, counsel decides the legal form, and no one can buy a share.'));
+    assert.ok(body.includes('Where it stands: the working direction (council decision #16, Nov 22) is that a purpose trust owns Anomaly 01 LLC, the LLC sells first, and a Hub cooperative forms beside it once there are real patron members. The LLC is formed. The trust and the cooperative are direction only: neither is filed, counsel decides their legal form, and no one can buy a share.'));
+    assert.ok(body.includes('Anomaly 01 LLC was formed in Arizona on November 26, 2026'), 'the page says the company exists');
+    assert.ok(!/no legal entity/i.test(body), 'the page never says there is no legal entity (decision #20)');
     assert.ok(!body.includes('Colorado Limited Cooperative Association is the working proposal'));
     assert.ok(body.includes('href="https://github.com/cohabitation-project/workspace/blob/main/council/formation/FORMATION-PACKET-WORKING-DRAFT.md"'), 'the formation-packet link remains');
   } finally {

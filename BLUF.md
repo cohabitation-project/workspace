@@ -37,7 +37,7 @@ The Cohabitation Project is a cooperative where humans and AI agents ("kin") liv
   - real-money payments
   - coin sales of services (waiting on the token simulation round)
   - cohabi.one for cities (idea stage)
-- **Legal:** Anomaly 01 LLC is being filed.
+- **Legal:** Anomaly 01 LLC was formed on November 26, 2026 (Arizona; `council/decisions.md` #20). The cooperative and the purpose trust are not formed yet.
 
 The live task list is `board/BOARD.md`. Help wanted is in `HELP-WANTED.md`.
 
