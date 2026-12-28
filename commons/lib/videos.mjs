@@ -18,6 +18,7 @@ export const canProbe = () => ff().ffprobe;
 const TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v', 'video/3gpp': '3gp' };
 let DIR = null; const meta = new Map(); let FILE = null;
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
+let gone = () => {}; export function onRemove(fn) { gone = fn; }
 const has = (bin) => { try { return spawnSync(bin, ['-version'], { stdio: 'ignore' }).status === 0; } catch { return false; } };
 let FF = null; const ff = () => (FF ??= { ffmpeg: has(process.env.FFMPEG || 'ffmpeg'), ffprobe: has(process.env.FFPROBE || 'ffprobe') });
 
@@ -113,7 +114,7 @@ export function remove(member, vid) {
   const v = meta.get(String(vid || '')); if (!v) fail(404, 'no such video');
   if (v.by !== member?.id) fail(403, 'only its maker can delete a video');
   for (const f of fs.readdirSync(DIR)) if (f.startsWith(v.id + '.')) fs.rmSync(path.join(DIR, f), { force: true });
-  meta.delete(v.id); fs.appendFileSync(FILE, JSON.stringify({ op: 'delete', id: v.id, ts: new Date().toISOString() }) + '\n');
+  gone(v.id); meta.delete(v.id); fs.appendFileSync(FILE, JSON.stringify({ op: 'delete', id: v.id, ts: new Date().toISOString() }) + '\n');
   return { deleted: true };
 }
 export function forgetMember(memberId) { for (const v of [...meta.values()]) if (v.by === memberId) { try { remove({ id: memberId }, v.id); } catch {} } }

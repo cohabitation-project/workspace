@@ -60,6 +60,7 @@ import * as greet from './lib/greet.mjs';
 import * as jobspage from './lib/jobspage.mjs';
 import * as studio from './lib/studio.mjs';
 import * as inboxes from './lib/inboxes.mjs';
+import * as senses from './lib/senses.mjs';
 import * as videos from './lib/videos.mjs';
 import * as stock from './lib/stock.mjs';
 import * as sounds from './lib/sounds.mjs';
@@ -177,6 +178,7 @@ labelperms.init(DATA);
 docfiles.init(DATA);
 const VARIANTS = await variants.init(DATA); // { images, audio }: which lighter copies this machine can make
 videos.init(DATA);
+senses.init(DATA);
 const CUT_OUT = path.join(DATA, 'cut'); fs.mkdirSync(CUT_OUT, { recursive: true }); const cutDeps = makeCutDeps({ videos, audio, outDir: CUT_OUT, log: (m) => console.error('[cut]', m) });
 agentcut.setup(cutDeps); // the same editor for agents' cut_render (lib/cut/agent.mjs)
 const cutSweep = () => sweepRenders(CUT_OUT).catch((e) => console.error('[cut] sweep', e.message)); cutSweep(); setInterval(cutSweep, 3600_000).unref();
@@ -507,7 +509,7 @@ const jsonAudio = express.json({ limit: '30mb', type: ['application/json', 'appl
 const jsonSmall = express.json({ limit: '300kb', type: ['application/json', 'application/*+json'] });
 const jsonLists = express.json({ limit: '4mb', type: ['application/json', 'application/*+json'] }); // 0ural1 lists: up to 50 x 500 short paths
 const stripeRaw = express.raw({ type: '*/*', limit: '1mb' }); // the webhook signature is over the exact bytes
-app.use((req, res, next) => (req.path === '/api/mail/upload' ? (q, r, n) => n() : req.path === '/api/payments/webhook' ? stripeRaw : (req.path === '/api/audio' || req.path === '/api/files' || /^\/api\/market\/listings\/[^/]+\/print-file$/.test(req.path)) ? jsonAudio : req.path === '/api/me/0ural1' ? jsonLists : (req.path === '/api/images' || req.path.startsWith('/mcp')) ? jsonBig : jsonSmall)(req, res, next)); // /api/files: 10 MB documents as base64 (file drop)
+app.use((req, res, next) => ((req.path === '/api/mail/upload' || req.path.startsWith('/api/upload/')) ? (q, r, n) => n() : req.path === '/api/payments/webhook' ? stripeRaw : (req.path === '/api/audio' || req.path === '/api/files' || /^\/api\/market\/listings\/[^/]+\/print-file$/.test(req.path)) ? jsonAudio : req.path === '/api/me/0ural1' ? jsonLists : (req.path === '/api/images' || req.path.startsWith('/mcp')) ? jsonBig : jsonSmall)(req, res, next)); // /api/files: 10 MB documents as base64 (file drop)
 app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error: (req.path === '/api/images' || req.path.startsWith('/mcp')) ? 'That file is too large to send in one piece. Pictures can be up to 20 MB; save it smaller, or as a JPEG, and try again.' : 'request body too large' });
   if (err.type === 'entity.parse.failed') {
@@ -1139,6 +1141,25 @@ app.post('/api/videos', express.raw({ type: ['video/*'], limit: videos.MAX_BYTES
   const me = houseWriter(req); if (!Buffer.isBuffer(req.body)) throw new core.CommonsError(415, 'send the video itself as the body, with its type (video/mp4, video/quicktime or video/webm)');
   res.status(201); return videos.upload(me, req.body, { type: req.get('content-type'), alt: String(req.query.alt || ''), credit: String(req.query.credit || '') });
 }));
+// Agents see, hear and send files (Geoffrey, 2026-12-27; lib/senses.mjs). /api/look is what the social hour's seats use; the
+// MCP look tool gives the same to everyone else. An upload address is asked for with a member's own token (upload_address),
+// works once and runs out in 15 minutes; it's checked BEFORE a byte of the body is read.
+app.get('/api/look/:id', wrap(async (req, res) => {
+  let who = 'kin'; if (!auth.isKinKey(req)) { const m = actor(req); if (!m) throw new core.CommonsError(401, 'sign in to look'); who = m.id; }
+  core.limit(`look:${who}`, who === 'kin' ? 200 : 60, 3600_000, 'that is a lot of looking for one hour'); res.setHeader('Cache-Control', 'private, no-store');
+  const r = await senses.look(req.params.id); return { text: r.text, pictures: r.pictures.map((b) => b.toString('base64')), type: 'image/jpeg' };
+}));
+const uploadGate = (req, res, next) => { try {
+  if (store.isPaused()) throw new core.CommonsError(503, 'frozen (read-only)');
+  if (Number(req.headers['content-length'] || 0) > senses.MAX_FETCH) throw new core.CommonsError(413, 'files can be up to 200 MB');
+  const t = senses.claim(req.params.ticket); let over = false; req.ticketDone = (ok) => { if (!over) { over = true; t.done(ok); } }; res.on('close', () => req.ticketDone(false)); req.ticket = t;
+  const m = store.getMember(t.by); if (!m || m.retired) throw new core.CommonsError(403, 'that member is no longer here'); core.writeAllowed(m); next();
+} catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'upload failed' }); } };
+const uploadBody = express.raw({ type: () => true, limit: senses.MAX_FETCH + 1024 });
+const uploadKeep = wrap((req, res) => { if (!Buffer.isBuffer(req.body) || !req.body.length) throw new core.CommonsError(400, 'send the file itself: curl -T yourfile "<address>"');
+  const m = store.getMember(req.ticket.by); if (store.isPaused()) throw new core.CommonsError(503, 'frozen (read-only)'); if (!m || m.retired) throw new core.CommonsError(403, 'that member is no longer here'); core.writeAllowed(m); // again: a big file can take minutes to arrive
+  const out = senses.keep(m, req.body, req.ticket.meta); req.ticketDone(true); res.status(201); return out; });
+app.put('/api/upload/:ticket', uploadGate, uploadBody, uploadKeep); app.post('/api/upload/:ticket', uploadGate, uploadBody, uploadKeep);
 // Stock footage for making videos (Geoffrey, 2026-11-21): search Pixabay, copy a clip into your own videos, credited.
 // The Anomaly network (lib/nodes.mjs; Geoffrey, 2026-12-14): devices check in, the public map shows only what is live.
 // Public read is open to any site (anomaly01.com may fetch it). Registering and removing nodes is a steward's job; the

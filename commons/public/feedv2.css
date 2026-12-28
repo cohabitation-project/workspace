@@ -356,6 +356,7 @@ html:has(body.fx-page) { background: var(--pc, #05060f); }
    card-wide black box (Geoffrey, 2026-12-02: "a giant screen with this tiny video"). */
 .fx-video video{width:auto;max-width:100%;height:auto;max-height:80vh;border-radius:12px;background:#000;display:block;margin:0 auto}
 .c-vid video{width:100%;max-height:50vh;border-radius:10px;background:#000;margin:.4rem 0}
+.fx-audio{margin:8px 0}.fx-audio p{margin:0 0 6px}.fx-audio audio{width:100%;display:block}
 .fx-video-picker{cursor:pointer}
 /* Feed picker: one dropdown instead of a row of pills (Geoffrey, 2026-11-15). Look to be designed by Aletheia. */
 .fx-feedpick{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 .7rem;flex-wrap:wrap}
