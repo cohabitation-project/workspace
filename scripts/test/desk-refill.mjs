@@ -58,8 +58,8 @@ try {
   const bad = real.cards.filter((c) => !(c.key && c.title && c.deliverable && c.requires && c.done_when && ['build', 'evidence'].includes(c.kind) && ['1', '2'].includes(String(c.tier)) && ['S', 'M'].includes(c.size)));
   ok('BACKLOG.json: every card has the fields the api lane requires', bad.length === 0, bad.map((c) => c.key).join(', '));
   const files = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
-  const testsBad = real.cards.filter((c) => { const t = files(c.test_cmd); return t.length > 6 || t.some((f) => !fs.existsSync(path.join(ROOT, f)) || !files(c.allowed_files).includes(f)); });
-  ok('BACKLOG.json: test_cmd has at most 6 files, each exists and is in allowed_files', testsBad.length === 0, testsBad.map((c) => c.key).join(', '));
+  const testsBad = real.cards.filter((c) => { const t = files(c.test_cmd); return t.length > 6 || t.some((f) => !files(c.allowed_files).includes(f)); });
+  ok('BACKLOG.json: test_cmd has at most 6 files, each one the card may write', testsBad.length === 0, testsBad.map((c) => c.key).join(', '));
   ok('BACKLOG.json: no card may touch workflows or server.mjs', real.cards.every((c) => !files(c.allowed_files).some((f) => f.startsWith('.github/') || f === 'commons/server.mjs')));
 
   // ---- 3. a real run: an empty Desk, five seats
@@ -72,6 +72,24 @@ try {
   ok('they are the first five backlog cards, in order', api.map((t) => (t.context.match(/\[backlog:([^\]]+)\]/) || [])[1]).sort().join() === keys.slice(0, 5).sort().join());
   await refillDesk('crew', 5); tasks = await read();
   ok('running again with the lane full posts nothing more', tasks.filter((t) => t.lane === 'api').length === 5);
+
+  // ---- 4. the Desk itself accepts every card in the real backlog (Dec 26-28: eight cards had no test_cmd; the check
+  // above passed, the Desk refused them, and the crew sat idle for two days behind them)
+  const refusedReal = [];
+  for (const { key, ...c } of real.cards) { const r = await fetch(`${B}/api/desk/tasks`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` }, body: JSON.stringify({ ...c, lane: 'api', kin: 'Claude' }) }); if (!r.ok) refusedReal.push(`${key}: ${(await r.text()).slice(0, 120)}`); }
+  ok('the real Desk accepts every backlog card', refusedReal.length === 0, refusedReal.join(' | '));
+  const LIMITS = { title: 160, deliverable: 600, requires: 400, done_when: 600, context: 3800, next: 300 }; // the Desk cuts longer text silently
+  const cut = real.cards.flatMap((c) => Object.entries(LIMITS).filter(([k, n]) => String(c[k] || '').length > n).map(([k]) => `${c.key}.${k}`));
+  ok('no card is long enough for the Desk to cut its text', cut.length === 0, cut.join(', '));
+
+  // ---- 5. a refused card is stepped over, and a lane nobody can fill is said out loud, once a day
+  const file = path.join(W, 'teams', 'crew', 'BACKLOG.json'); const write = (cards) => fs.writeFileSync(file, JSON.stringify({ keeper: 'Setu', cards }));
+  const fine = (key) => ({ key, title: `Fine ${key}`, deliverable: 'd', requires: 'r', done_when: 'w', kind: 'evidence', tier: '2', size: 'S', allowed_files: 'teams/crew/outputs/x.md' });
+  const broken = (key) => ({ ...fine(key), title: `Broken ${key}`, kind: 'build', allowed_files: 'commons/test/x.mjs' });
+  const before = (await read()).filter((t) => t.lane === 'api' && t.status === 'open').length; const seats = before + 2;
+  write([broken('x1'), broken('x2'), broken('x3'), fine('y1'), fine('y2'), fine('y3')]);
+  const r5 = await refillDesk('crew', seats);
+  ok('three refused cards in front do not block the good ones behind them', r5.posted === 2 && r5.refused.length === 3, `posted ${r5.posted}, refused ${r5.refused.length}`);
 } finally {
   srv.kill(); fs.rmSync(W, { recursive: true, force: true }); fs.rmSync(data, { recursive: true, force: true });
 }
