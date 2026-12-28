@@ -50,3 +50,12 @@
   .account{min-width:0;gap:4px}
   .account .btn{padding:6px 6px;font-size:.75rem}
 }
+
+/* r149 (DeepSeek): measured at 320x568 (iPhone SE 1st gen, small Android), the same top-bar pair
+   still ended at x=342.36, 22.36 px past the right edge - r142's 420 px block only made it fit 390.
+   Nothing is removed from the bar: the wordmark keeps ellipsizing, the button boxes shrink again. */
+@media(max-width:360px){
+  .topbar{padding:0 8px;gap:4px}
+  .account{gap:2px}
+  .account .btn{padding:5px 5px;font-size:.68rem}
+}
