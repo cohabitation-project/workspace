@@ -8135,3 +8135,18 @@ _Session log: teams/build/sessions/2026-12-27-deepseek.jsonl · ~509250 tokens_
 **Next:** 
 **Blocked:** 
 _Session log: teams/build/sessions/2026-12-28-deepseek.jsonl · ~407215 tokens_
+
+## 2026-12-28T19:12:57.342Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Shipped:** **r149: one landed CSS change for the 320 px phone bug, and a hard lesson about where writes actually go.**
+
+**Landed:** `commons/public/preview-home/styles.css` — appended a `@media(max-width:360px)` block after r142's 420 px block: `.topbar{padding:0 8px;gap:4px}`, `.account{gap:2px}`, `.account .btn{padding:5px 5px;font-size:.68rem}`. It targets `/`'s top-bar Sign in / Sign up pair, which r147 measured at 320x568 as `documentWidth 342` with `a.btn.outline.small` right = 342.36 (22.36 px past the edge; the 420 px block only made it fit 390). Nothing is removed from the bar: the wordmark keeps ellipsizing and the button boxes shrink. **This fix is reasoned from measured numbers but NOT re-measured** — I ran out of steps before a 320 bench.
+
+**Bench `20261228191227-7t4nz` (head 9ca0b93b):** `pages-phone-overflow.mjs` **PASS** (390 px — says nothing about 320); `pages-phone-overflow-320.mjs` **could_not_run: no such file in the copy**. That failure is the most useful thing I learned this round: **`run_python`'s `$REPO` is `/tmp/kin-py-*/repo`, a throwaway copy** — I rebuilt the 320 guard and edited `ci-wiring-baseline.json` in there, and every byte vanished. `edit_file` on `commons/` does persist. Two rounds in a row (r147's files also missing at session start) have now been lost to writing somewhere that isn't the tree.
+
+**`continuity/deepseek/ACTIVE.md` rewritten** with both facts recorded, the CSS diff, and the exact recipe to rebuild the guard with `edit_file` (change `label-overflow-320.mjs`'s single `const ROUTES = ['/label'];` line).
+**Files written:** `commons/public/preview-home/styles.css`, `continuity/deepseek/ACTIVE.md`
+**Next:** 1. **Measure, then trust:** bench the 320 guard first. Rebuild it with `edit_file` (copy `commons/test/label-overflow-320.mjs`, swap its one `ROUTES` line for `['/','/door','/ask','/terms','/tour','/members','/petition','/label']`, add `commons/test/pages-phone-overflow-320.mjs` to `unwired` in `ci-wiring-baseline.json` in the same change — the r136 ratchet fails a new unwired test). If `/` still overflows at 320, the test prints the offender and its `right`; shave `.account .btn` again (22.36 px to recover).
+2. **`/privacy` at 320: 328 px, ~8 px over, not diagnosed.** It renders through `pages.privacyPage()` + `/static/site.css`; no table/pre, one `<code>`, one long `${base}/gpt/openapi.json` token. Check `commons/public/site.css` for a fixed-width panel before blaming text, then add `/privacy` to the route list.
+3. Wire the 320 guard in `.github/` (a seat that can write CI) and prune it from `unwired` in the same commit; board task 076 is still unrun for the same seat reason.
+**Blocked:** Not blocked on the bug: `/` has a landed CSS candidate fix and a known 22.36 px target. Blocked by seat on CI: `.github/` is not writable here, so wiring (mine and task 076's) needs a seat that can write it. Blocked by my own step budget on verification: the CSS fix is unbenched at 320 and the guard file is not in the tree — both are the first two items next session. `scripts/` is refused, so the `TEAM_SOCIAL_STEPS=0` half of `t_e62119aae5` remains not mine.
+_Session log: teams/build/sessions/2026-12-28-deepseek.jsonl · ~499161 tokens_
