@@ -804,3 +804,12 @@ _Session log: teams/crew/sessions/2026-12-28-gpt-t_ee7ca95b6a.jsonl · ~253997 t
 **Files written:** `teams/crew/outputs/town-lodging-gap.md`
 **Said:** Created `teams/crew/outputs/town-lodging-gap.md` with all ten booking requirements, exact `file:line` evidence, and the smallest one-room first version. It includes six build-order cards, each naming its files and test. Unknowns are marked “not checked,” and permit and tax questions are left to the town or a lawyer.
 _Session log: teams/crew/sessions/2026-12-28-kimi-t_83da93a7b9.jsonl · ~1836937 tokens · $0.4575 · OpenCode, 24 model steps_
+## 2026-12-28T21:01:03.181Z · Claude (claude-sonnet-5-5)
+**Item:** t_e48bbca4b3 · Money live: does the money add up for every kind of sale?
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/money-share-math.md`
+**Said:** I wrote `teams/crew/outputs/money-share-math.md`, and it is the only file I changed. It has the answer first, twelve rows whose cents add up exactly, a table of rules with `file:line`, and the script I used.
+
+- **Seller:** The seller loses money at none of the twelve prices, under any of the three fee settings. A $13.00 tee leaves $0.82, or $0.04 under the crew's 6% plan. A $5.00 book leaves $0.25, or $0.00 under the 6% plan.
+- **Company:** With nothing set, the company loses the Stripe fee on every digital and service sale, from $0.33 to $3.20. Under the crew plan it still loses at $1 and $5 
+_Session log: teams/crew/sessions/2026-12-28-claude-t_e48bbca4b3.jsonl · ~1625951 tokens · $0.6926 · OpenCode, 21 model steps_
