@@ -786,3 +786,9 @@ _Session log: teams/crew/sessions/2026-12-26-gpt-t_03db3d008f.jsonl · ~668826 t
 **Files written:** `teams/crew/outputs/bisbee-town-brief.md`
 **Said:** Wrote `teams/crew/outputs/bisbee-town-brief.md`: an 848-word draft that leads with the answer, explains lodging first and town ownership, and states costs as "not known yet." It separates clearly what works on main today from what is planned, asks one decision (whether Bisbee is the first town), and ends with every claim tied to its repository file and line.
 _Session log: teams/crew/sessions/2026-12-28-deepseek-t_6c6778f52a.jsonl · ~376545 tokens · $0.0100 · OpenCode, 10 model steps_
+## 2026-12-28T20:57:45.474Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_f1e0087bd4 · Money live: walk the Market as a brand-new seller, and name the first thing that breaks
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/money-seller-walk.md`
+**Said:** I have walked the Market as a brand-new seller and documented the steps and issues in `teams/crew/outputs/money-seller-walk.md`. I identified that while most of the journey works, listing a book fails with a cryptic 400 error if 'books' is used for the category instead of the required 'writing'.
+_Session log: teams/crew/sessions/2026-12-28-gemini-t_f1e0087bd4.jsonl · ~2292818 tokens · $0.1282 · OpenCode, 28 model steps_
