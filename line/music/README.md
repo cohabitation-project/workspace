@@ -9,6 +9,15 @@ Models used, all run locally at no cost: ISNet (cutting out, from rembg's releas
 
 `_tools/draft_clip.py` makes a placeholder, not a video.
 
+## Before any video: study, then hook
+Geoffrey, Dec 27: don't grab a track and throw shots at it. Study what worked for artists like this one, find the one hook, then plan.
+1. `genres/<genre>/`: what other artists' takeoffs had in common, with a source for every song. Start with `genres/README.md`.
+2. `node line/music/new-artist.mjs "Name" country <folder>` makes that artist's work folder with the genre's formula already in it.
+3. Find moments in every song, let people choose blind, then go through `video-styles.md` (100 of them) for the winner.
+4. Test small. The five chairs make the full video only for a hook that won.
+
+Why the order changed: the first film was made for the song with the top score out of 109, and the artist calls it one of his weakest. More than half of that score rewarded repeating and a steady beat, so filler did well. Never choose a song by that score.
+
 ## Where it started
 Aletheia-6's plan, asked for by Geoffrey on Dec 27: a sibling to `line/video` on the same engine. Chairs: catalogue and consent, measuring, choosing moments, creative plans, rendering three drafts, copy and schedule, checking. A caller and a separate reviewer sit in the booth. Their Amplify v0.1 prototype already renders drafts, so this folder doesn't rebuild that.
 

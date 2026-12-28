@@ -26,3 +26,16 @@ test('a cut that misses the beat is sent back, and so is a piece with no source'
   const off = structuredClone(S); off[0].end = off[1].start = 2.25; let r = await go(copy(), { '2-story': (d) => { put(d, 'scenes.json', off); put(d, 'from.md', 'x'); } }); assert.deepEqual([r.at, r.problems], ['2-story', ["The cut into scene 2 isn't on a beat."]]);
   r = await go(copy(), { '3-pieces': (d) => { put(d, 'figure.png', 'x'); put(d, 'pieces.json', [{ file: 'figure.png' }]); } }); assert.equal(r.at, '3-pieces');
 });
+
+test('every genre study has a source for each song, never guesses a job, and says how thin it is', async () => {
+  const { genres } = await import('../music/new-artist.mjs'), g = (x, f) => fs.readFileSync(path.join(lineDir, 'genres', x, f), 'utf8'); assert.ok(genres().length >= 10);
+  for (const x of genres()) { const C = JSON.parse(g(x, 'cases.json')); assert.ok(C.length, x);
+    for (const c of C) { assert.ok(c.source?.length && c.source.every((s) => /^https:\/\//.test(s)), `${x}: ${c.song} needs a source`); assert.ok(['borrowed line', 'mood', 'energy'].includes(c.job), `${x}: ${c.song}`); assert.ok(c.section && c.what_people_did, `${x}: ${c.song}`); }
+    const f = g(x, 'formula.md'); assert.match(f, new RegExp(`Strength: ${C.length} of 10 songs`)); if (C.length < 3) assert.match(f, /Too few to call a formula/); }
+});
+test('a new artist folder starts with their genre inside, and an unknown genre is refused', async () => {
+  const { newArtist } = await import('../music/new-artist.mjs'), into = fs.mkdtempSync(path.join(os.tmpdir(), 'artist-')), d = newArtist('José & The $& Band', 'country', into);
+  assert.equal(path.basename(d), 'jose-the-band'); assert.match(fs.readFileSync(path.join(d, '1-artist.md'), 'utf8'), /^# José & The \$& Band\n/); assert.match(fs.readFileSync(path.join(d, '2-genre.md'), 'utf8'), /country/);
+  assert.equal((fs.readFileSync(path.join(d, 'video-styles.md'), 'utf8').match(/^\d+\. /gm) || []).length, 100);
+  assert.throws(() => newArtist('José & The $& Band', 'country', into), /already there/); assert.throws(() => newArtist('X', 'polka', into), /No study/); assert.throws(() => newArtist('../..', 'country', into), /name/);
+});
