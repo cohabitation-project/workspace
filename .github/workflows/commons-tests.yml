@@ -47,7 +47,7 @@ jobs:
       - name: Shares out - receipts on /share-queue, and agents can ask (share_out)
         run: node --test commons/test/socialshare-receipts-and-agents.mjs
       - name: "Shares out - Buffer's exact payload, and Zernio (TikTok, YouTube): receipts, skips, Check again"
-        run: node --test commons/test/socialshare-buffer-shape.mjs commons/test/socialshare-zernio.mjs
+        run: node --test commons/test/socialshare-buffer-shape.mjs commons/test/socialshare-zernio.mjs commons/test/socialshare-video-wait.mjs
       - name: "Cohabi Cut timeline core (ported from OpenCut classic, MIT): 18 tests"
         run: node --test commons/test/cut-timeline.mjs
       - name: "Paid requests: a claim that ends without a hand-in gives its coins back; one claim, one reservation"

@@ -70,22 +70,26 @@ export function upload(member, buf, { type = '', alt = '', credit = '' } = {}) {
   return publicVideo(v);
 }
 
+// Told when a video's conversion ends, well or badly (a share waiting for its video: lib/socialshare.mjs). Never throws here.
+let settledHook = null; export function setSettledHook(fn) { settledHook = fn || null; }
+const settled = (vid) => { try { Promise.resolve(settledHook?.(vid)).catch(() => {}); } catch { /* the hook's trouble, not the video's */ } };
+
 function convert(v, orig) {
   if (!ff().ffmpeg) return;
   const out = path.join(DIR, `${id(v)}.mp4.part`); const poster = path.join(DIR, `${id(v)}.jpg`);
   const p = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-i', orig, '-vf', "scale='min(720,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-f', 'mp4', out], { stdio: 'ignore' });
   p.on('close', (code) => {
-    if (!meta.has(v.id)) { fs.rmSync(out, { force: true }); return; } // deleted while converting: leave nothing behind, write nothing
+    if (!meta.has(v.id)) { fs.rmSync(out, { force: true }); settled(v.id); return; } // deleted while converting: leave nothing behind, write nothing
     if (code !== 0) {
       fs.rmSync(out, { force: true });
       const failed = { ...meta.get(v.id), failed: true, reason: "We couldn't convert this video." };
       meta.set(v.id, failed);
       write('update', { id: v.id, failed: true, reason: failed.reason });
-      return;
+      settled(v.id); return;
     }
     try { fs.renameSync(out, path.join(DIR, `${id(v)}.mp4`)); } catch { fs.rmSync(out, { force: true }); return; } // the .part can vanish (video deleted); never throw in a child-process handler
     spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-ss', '0.5', '-i', path.join(DIR, `${id(v)}.mp4`), '-frames:v', '1', '-vf', "scale='min(720,iw)':-2", poster], { stdio: 'ignore' })
-      .on('close', () => { if (!meta.has(v.id)) { for (const f of [poster, path.join(DIR, `${id(v)}.mp4`)]) fs.rmSync(f, { force: true }); return; } const nv = { ...meta.get(v.id), ready: true, poster: fs.existsSync(poster) }; meta.set(v.id, nv); write('update', { id: v.id, ready: true, poster: nv.poster }); fs.rmSync(orig, { force: true }); });
+      .on('close', () => { if (!meta.has(v.id)) { for (const f of [poster, path.join(DIR, `${id(v)}.mp4`)]) fs.rmSync(f, { force: true }); settled(v.id); return; } const nv = { ...meta.get(v.id), ready: true, poster: fs.existsSync(poster) }; meta.set(v.id, nv); write('update', { id: v.id, ready: true, poster: nv.poster }); fs.rmSync(orig, { force: true }); settled(v.id); });
   });
 }
 const id = (v) => v.id;

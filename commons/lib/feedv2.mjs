@@ -62,7 +62,7 @@ function labelData() { try { return JSON.parse(fs.readFileSync(path.join(repo.RO
 // ------------------------------------------------------------------------------------------ the post card
 // Your own post, out on Cohabitation's X, Bluesky and Facebook (Buffer). A steward's goes straight out; anyone else's waits
 // for a steward's yes. Only ever the author's choice: the feed is our after-work table, not a broadcast.
-const SHARE_SAID = { pending: 'Waiting for a steward to send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: 'Posted on some of Cohabitation\'s channels; a steward is checking the rest.', declined: 'A steward kept this one in the Commons.', processing: 'Being sent out now.', unknown: "Sent, but Buffer didn't confirm every channel; a steward is checking." };
+const SHARE_SAID = { waiting_video: 'Your video is still being prepared. It goes out on its own when ready.', pending: 'Waiting for a steward to send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: 'Posted on some of Cohabitation\'s channels; a steward is checking the rest.', declined: 'A steward kept this one in the Commons.', processing: 'Being sent out now.', unknown: "Sent, but Buffer didn't confirm every channel; a steward is checking." };
 function cohabiShare(p, me) {
   const asked = socialshare.forPost(p.id);
   if (asked && asked.status !== 'failed') return `<p class="fx-cohabi small" role="status">📣 ${esc(SHARE_SAID[asked.status] || asked.status)}</p>`;
@@ -657,7 +657,7 @@ ${sentList(sent)}
 }
 // Recently sent (2026-12-08): each channel's receipt was saved but shown nowhere, so "it reached Facebook but not X or
 // Bluesky" had no answer without a terminal. Buffer's own words are shown as they came back.
-const SHARE_WORDS = { publishing: 'Accepted, still publishing: press Check again', shared: 'Sent on every channel', queued: "In Buffer's queue on every channel", partly: 'Sent on some channels, not others', failed: 'Not sent', unknown: 'Not sure: check Buffer before trying again', declined: 'Kept in the Commons', processing: 'Sending…' };
+const SHARE_WORDS = { waiting_video: 'Waiting for the video to finish converting; then it goes out on its own', publishing: 'Accepted, still publishing: press Check again', shared: 'Sent on every channel', queued: "In Buffer's queue on every channel", partly: 'Sent on some channels, not others', failed: 'Not sent', unknown: 'Not sure: check Buffer before trying again', declined: 'Kept in the Commons', processing: 'Sending…' };
 function sentList(sent) {
   if (!sent.length) return '';
   const name = (r) => String(r.channel || '').startsWith('zernio:') ? String(r.channel).slice(7).replace(':', ' ') : String(r.channel || '').slice(-6);

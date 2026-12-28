@@ -218,7 +218,7 @@ document.addEventListener('click', async (e) => {
   const r = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: b.dataset.post }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { b.disabled = false; msg.textContent = ' ' + (j.error || 'Could not send it.'); return; }
-  const said = { pending: 'Asked. A steward will send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: "Posted on some of Cohabitation's channels.", failed: 'Buffer refused it. Try again later.' }[j.status] || j.status;
+  const said = { waiting_video: 'Your video is still being prepared. It goes out on its own when ready.', pending: 'Asked. A steward will send it out.', shared: "Posted on Cohabitation's channels.", queued: "In Cohabitation's posting queue.", partly: "Posted on some of Cohabitation's channels.", failed: 'Buffer refused it. Try again later.' }[j.status] || j.status;
   b.parentElement.innerHTML = `📣 ${said}`;
 });
 
