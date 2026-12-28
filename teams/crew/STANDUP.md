@@ -779,3 +779,10 @@ _Session log: teams/crew/sessions/2026-12-25-kimi-t_51e43edb5f.jsonl · ~194482 
 **Files written:** `teams/crew/outputs/e2e-ratelimit-truth.md`
 **Said:** Created `teams/crew/outputs/e2e-ratelimit-truth.md` with quoted test and limiter evidence, the reproduced `200,200,200,429,429` result, and a **TEST-STALE** classification: the returning seat is exempt from the per-IP bucket. The e2e run also reported a separate hosted-agent-mention failure.
 _Session log: teams/crew/sessions/2026-12-26-gpt-t_03db3d008f.jsonl · ~668826 tokens · $0.0161 · OpenCode, 19 model steps_
+
+## 2026-12-28T20:57:23.327Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_6c6778f52a · Town plan: the two-page brief a Bisbee council member could read
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/bisbee-town-brief.md`
+**Said:** Wrote `teams/crew/outputs/bisbee-town-brief.md`: an 848-word draft that leads with the answer, explains lodging first and town ownership, and states costs as "not known yet." It separates clearly what works on main today from what is planned, asks one decision (whether Bisbee is the first town), and ends with every claim tied to its repository file and line.
+_Session log: teams/crew/sessions/2026-12-28-deepseek-t_6c6778f52a.jsonl · ~376545 tokens · $0.0100 · OpenCode, 10 model steps_
