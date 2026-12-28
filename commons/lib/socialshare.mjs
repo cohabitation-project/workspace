@@ -38,6 +38,9 @@ const mode = () => (MODES.includes(env('BUFFER_MODE')) ? env('BUFFER_MODE') : 's
 let FILE = null; let queue = [];
 export function init(dataDir) { const d = path.join(dataDir, 'social'); fs.mkdirSync(d, { recursive: true, mode: 0o700 }); FILE = path.join(d, 'share-queue.json'); try { queue = JSON.parse(fs.readFileSync(FILE, 'utf8')) || []; } catch { queue = []; }
   // A share cut off mid-send by a restart is never re-sent automatically: it shows as unknown for a steward to check.
+  // A share that was waiting for its video when the server stopped goes on once the video is settled.
+  videos.setSettledHook((vid) => videoSettled(vid));
+  const t = setTimeout(() => { for (const q of queue.filter((x) => x.status === 'waiting_video')) videoSettled(q.wait_video).catch(() => {}); }, 1000); t.unref?.();
   let changed = false; for (const q of queue) if (q.status === 'processing') { q.status = 'unknown'; changed = true; } if (changed) save(); }
 const save = () => { const t = FILE + '.tmp'; fs.writeFileSync(t, JSON.stringify(queue, null, 1), { mode: 0o600 }); fs.renameSync(t, FILE); };
 
@@ -63,9 +66,14 @@ export function request(member, postId, base) {
   // posts.get() already hands back the video as an object ({ id, url, ready, ... }); looking that up again by id
   // found nothing, so from Dec 8 to Dec 13 no share carried its video (found while testing Zernio, 2026-12-13).
   const v = p.video ? (typeof p.video === 'object' ? (p.video.id ? videos.get(p.video.id) : null) : videos.get(p.video)) : null;
-  const video = v && v.ready && !v.failed ? base + v.url : null;
-  const pics = video ? [] : (p.images || []).slice(0, 4).map((im) => imgUrl(im, base)).filter(Boolean);
-  const q = { id: 'sh_' + crypto.randomBytes(6).toString('hex'), post: p.id, by: member.id, text, image: pics[0] || null, ...(pics.length > 1 ? { images: pics } : {}), ...(video ? { video } : {}), status: 'pending', ts: new Date().toISOString() };
+  // A video still converting is waited for, never dropped (Geoffrey, 2026-12-28: "I posted a video on our site and it
+  // went to Facebook as a link"). The composer shares the moment a post is made, seconds before its video is ready, so
+  // the video was left off and only the words and the link went out. Same for one that can't be converted: say so.
+  if (p.video && (!v || v.failed)) fail(409, "This post's video couldn't be converted, so it can't be shared out. Post the video again and share that.");
+  const video = v && v.ready ? base + v.url : null;
+  const wait = v && !v.ready ? { wait_video: v.id, media_base: base } : {};
+  const pics = v ? [] : (p.images || []).slice(0, 4).map((im) => imgUrl(im, base)).filter(Boolean);
+  const q = { id: 'sh_' + crypto.randomBytes(6).toString('hex'), post: p.id, by: member.id, text, image: pics[0] || null, ...(pics.length > 1 ? { images: pics } : {}), ...(video ? { video } : {}), ...wait, status: 'pending', ts: new Date().toISOString() };
   queue.push(q); save(); return q;
 }
 export const pending = (member) => { if (!isSteward(member)) fail(403, 'stewards only'); return queue.filter((q) => q.status === 'pending'); };
@@ -97,6 +105,31 @@ export async function approve(member, id, { fetchImpl = fetch } = {}) {
   // Claim it before the first network call (Aletheia-6 and Ash, Review, 2026-11-15): two stewards pressing at once
   // could both pass the pending check and post twice. The claim is synchronous and saved, so the second one gets 409.
   q.status = 'processing'; q.decided_by = member.id; q.decided_at = new Date().toISOString(); q.results = []; save();
+  if (q.wait_video && !takeVideo(q)) return q;
+  return send(q, fetchImpl);
+}
+
+/** Put the finished video on a share that waited for it. False when it can't go yet (still converting) or can't go at
+ *  all: then it says why, and never falls back to a bare link. */
+function takeVideo(q) {
+  const v = videos.get(q.wait_video);
+  if (v && !v.failed && !v.ready) { q.status = 'waiting_video'; save(); return false; }
+  if (!v || v.failed || !posts.get(q.post)) {
+    q.status = 'failed'; q.results = [{ channel: 'video', ok: false, error: !posts.get(q.post) ? 'the post was deleted before its video was ready; nothing was sent' : "the video couldn't be converted; nothing was sent" }]; save(); return false;
+  }
+  q.video = q.media_base + v.url; delete q.wait_video; delete q.media_base; save(); return true;
+}
+/** A video's conversion ended: send every approved share that was waiting for it. The claim is synchronous, so a share
+ *  goes out once however many times this is called. */
+export async function videoSettled(vid, { fetchImpl = fetch } = {}) {
+  for (const q of queue.filter((x) => x.status === 'waiting_video' && x.wait_video === vid)) {
+    q.status = 'processing'; save();
+    if (takeVideo(q)) await send(q, fetchImpl);
+  }
+}
+
+/** Send an approved, claimed share on every connected channel. */
+async function send(q, fetchImpl) {
   const sendOnce = async (input) => {
     const r = await fetchImpl(API(), { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env('BUFFER_API_KEY')}` }, body: JSON.stringify({ query: 'mutation Share($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', variables: { input } }) });
     const j = await r.json().catch(() => ({}));

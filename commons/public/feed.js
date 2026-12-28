@@ -163,7 +163,7 @@ if (form) {
         say('posted · sending to X, Bluesky and Facebook…');
         const sr = await fetch('/api/share', { method: 'POST', credentials: 'same-origin', headers: H, body: JSON.stringify({ post: j.id }) }).catch(() => null);
         const sj = sr ? await sr.json().catch(() => ({})) : {};
-        say(sr && sr.ok ? (sj.status === 'pending' ? 'Posted. A steward will send it out.' : sj.status === 'shared' ? 'Posted here and on X, Bluesky and Facebook.' : `Posted. Sharing: ${sj.status}.`) : `Posted here. Sharing out didn't work: ${sj.error || 'try 📣 in the post\'s Share menu'}.`);
+        say(sr && sr.ok ? (sj.status === 'pending' ? 'Posted. A steward will send it out.' : sj.status === 'waiting_video' ? 'Posted here. It goes out to X, Bluesky and Facebook when the video is ready.' : sj.status === 'shared' ? 'Posted here and on X, Bluesky and Facebook.' : `Posted. Sharing: ${sj.status}.`) : `Posted here. Sharing out didn't work: ${sj.error || 'try 📣 in the post\'s Share menu'}.`);
         await new Promise((ok) => setTimeout(ok, 1600));
       }
       window.removeEventListener('beforeunload', unloadGuard);
