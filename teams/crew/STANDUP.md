@@ -798,3 +798,9 @@ _Session log: teams/crew/sessions/2026-12-28-gemini-t_f1e0087bd4.jsonl · ~22928
 **Files written:** `teams/crew/outputs/bisbee-town-page.html`
 **Said:** Created `teams/crew/outputs/bisbee-town-page.html` as a self-contained sample with fictional listings, search, category filters, and a “Who owns this?” panel. Its responsive layout adapts for mobile and desktop, and it uses no external files or network connections.
 _Session log: teams/crew/sessions/2026-12-28-gpt-t_ee7ca95b6a.jsonl · ~253997 tokens · $0.0111 · OpenCode, 9 model steps_
+## 2026-12-28T21:00:30.909Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_83da93a7b9 · Town plan: lodging first, and exactly what is missing before one room could be booked
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/town-lodging-gap.md`
+**Said:** Created `teams/crew/outputs/town-lodging-gap.md` with all ten booking requirements, exact `file:line` evidence, and the smallest one-room first version. It includes six build-order cards, each naming its files and test. Unknowns are marked “not checked,” and permit and tax questions are left to the town or a lawyer.
+_Session log: teams/crew/sessions/2026-12-28-kimi-t_83da93a7b9.jsonl · ~1836937 tokens · $0.4575 · OpenCode, 24 model steps_
