@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121019">
+  <title>Bisbee · Town Guide (Sample)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121019;
+      --bg-soft: #181521;
+      --panel: #1c1926;
+      --panel-soft: #241f31;
+      --line: #352f44;
+      --line-strong: #4a4260;
+      --ink: #ece6da;
+      --muted: #a39b8f;
+      --faint: #756d7d;
+      --gold: #e9b25d;
+      --gold-ink: #1a1408;
+      --green: #7cd6b4;
+      --pink: #f08a6b;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: radial-gradient(ellipse at 50% -20%, #3b2d3d 0, transparent 42%), var(--bg);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .sample-bar {
+      background: var(--gold);
+      color: var(--gold-ink);
+      text-align: center;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .025em;
+    }
+    .sample-bar span { font-weight: 500; }
+    .top {
+      border-bottom: 1px solid var(--line);
+      background: #181521eF;
+    }
+    .top-inner, main, footer { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .top-inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .wordmark { color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+    .wordmark b { color: var(--gold); font-size: 1.25rem; margin-right: 7px; }
+    .top-note { margin-left: auto; color: var(--muted); font-size: 13px; }
+    main { padding: 38px 0 56px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; margin-bottom: 26px; }
+    .eyebrow { color: var(--gold); text-transform: uppercase; font-size: 11px; font-weight: 800; letter-spacing: .16em; margin: 0 0 8px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.035em; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.02; }
+    .hero-copy { color: var(--muted); max-width: 55ch; margin: 0; font-size: 1.02rem; }
+    .location-tag { border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); padding: 7px 12px; white-space: nowrap; font-size: 13px; }
+    .search-area { margin-bottom: 22px; }
+    .search-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .search-wrap { position: relative; }
+    .search-wrap::before { content: "⌕"; position: absolute; top: 50%; left: 14px; transform: translateY(-53%); color: var(--gold); font-size: 24px; pointer-events: none; }
+    #search {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 12px 16px 12px 46px;
+    }
+    #search::placeholder { color: var(--faint); }
+    .directory-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: start; }
+    .directory { min-width: 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+    .filter {
+      min-height: 40px;
+      padding: 7px 13px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .filter:hover { border-color: var(--gold); color: var(--ink); }
+    .filter[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+    .section-heading { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 10px; }
+    .section-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; font-weight: 500; }
+    #result-count { color: var(--faint); font-size: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .listing {
+      min-width: 0;
+      background: linear-gradient(145deg, #262132, var(--panel) 72%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 195px;
+    }
+    .listing-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 11px; }
+    .kind { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .open-tag { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .listing h3 { font-size: 1.1rem; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+    .listing p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .listing-foot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; display: flex; justify-content: space-between; gap: 8px; color: var(--faint); font-size: 11px; }
+    .listing-foot span:last-child { color: var(--gold); }
+    .empty { display: none; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--muted); padding: 22px; text-align: center; }
+    .owner-panel {
+      background: linear-gradient(155deg, #282337, var(--panel) 72%);
+      border: 1px solid #57465a;
+      border-radius: 15px;
+      padding: 19px;
+      position: sticky;
+      top: 18px;
+    }
+    .owner-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 11px; background: #e9b25d1c; color: var(--gold); font-size: 20px; margin-bottom: 13px; }
+    .owner-panel h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; font-weight: 500; }
+    .owner-panel > p { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .owner-rule { border-top: 1px solid var(--line); padding: 12px 0 0; margin-top: 11px; }
+    .owner-rule strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .owner-rule span { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .owner-stamp { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; border: 1px solid #7cd6b45c; color: var(--green); border-radius: 999px; padding: 5px 9px; font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    footer { border-top: 1px solid var(--line); padding: 18px 0 24px; color: var(--faint); font-size: 12px; }
+    footer p { margin: 0; }
+    @media (max-width: 760px) {
+      .top-inner, main, footer { width: min(100% - 32px, 620px); }
+      .top-inner { min-height: 60px; }
+      main { padding-top: 28px; }
+      .hero { grid-template-columns: 1fr; gap: 14px; }
+      .location-tag { justify-self: start; }
+      .directory-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .owner-panel { position: static; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .top-inner, main, footer { width: calc(100% - 32px); }
+      .top-note { font-size: 11px; }
+      .sample-bar { padding-inline: 10px; }
+      .sample-bar span { display: block; }
+      main { padding-top: 23px; }
+      .hero { margin-bottom: 21px; }
+      .cards { grid-template-columns: minmax(0, 1fr); }
+      .listing { min-height: 0; }
+      .filters { gap: 7px; }
+      .filter { padding-inline: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="sample-bar">Sample: these businesses are made up <span>· concept page for feedback, not a live directory</span></div>
+  <header class="top">
+    <div class="top-inner">
+      <a class="wordmark" href="#top" aria-label="Town Guide home"><b aria-hidden="true">✳</b>town guide</a>
+      <span class="top-note">A local guide, shaped by the people who live here</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Explore local</p>
+        <h1 id="page-title">Bisbee, Arizona</h1>
+        <p class="hero-copy">Find a place to stay, a bite to eat, a tune to catch, or a helpful local service. A town guide built around the people and places of the community.</p>
+      </div>
+      <div class="location-tag"><span aria-hidden="true">⌖</span> Cochise County · Arizona</div>
+    </section>
+
+    <section class="search-area" aria-label="Search the directory">
+      <label class="search-label" for="search">What are you looking for?</label>
+      <div class="search-wrap"><input id="search" type="search" placeholder="Try a name, place, or kind of service" autocomplete="off"></div>
+    </section>
+
+    <div class="directory-layout">
+      <section class="directory" aria-labelledby="directory-title">
+        <nav class="filters" aria-label="Filter by category">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="stay" aria-pressed="false">Stay</button>
+          <button class="filter" type="button" data-filter="eat" aria-pressed="false">Eat</button>
+          <button class="filter" type="button" data-filter="shop" aria-pressed="false">Shop</button>
+          <button class="filter" type="button" data-filter="music" aria-pressed="false">Music</button>
+          <button class="filter" type="button" data-filter="services" aria-pressed="false">Services</button>
+        </nav>
+
+        <div class="section-heading">
+          <h2 id="directory-title">Around town</h2>
+          <span id="result-count" aria-live="polite">10 sample listings</span>
+        </div>
+        <div class="cards" id="cards">
+          <article class="listing" data-category="stay" data-search="morrow room house stay lodging quiet courtyard">
+            <div class="listing-top"><span class="kind">Stay</span><span class="open-tag">● Taking inquiries</span></div>
+            <h3>Morrow Room House</h3>
+            <p>A few simple rooms around a sunny courtyard, with space to settle in and take it slow.</p>
+            <div class="listing-foot"><span>Small guesthouse</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="stay" data-search="blue kettle rooms stay lodging weekend">
+            <div class="listing-top"><span class="kind">Stay</span><span class="open-tag">● Taking inquiries</span></div>
+            <h3>Blue Kettle Rooms</h3>
+            <p>Two bright rooms above a made-up little garden, for a restful weekend away.</p>
+            <div class="listing-foot"><span>Guest rooms</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="eat" data-search="tin spoon table eat lunch soup supper food">
+            <div class="listing-top"><span class="kind">Eat</span><span class="open-tag">● Open today</span></div>
+            <h3>Tin Spoon Table</h3>
+            <p>Seasonal soup, warm bread, and a changing lunch menu made in a small kitchen.</p>
+            <div class="listing-foot"><span>Lunch · soup</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="eat" data-search="little comet pantry eat tea pastry breakfast food">
+            <div class="listing-top"><span class="kind">Eat</span><span class="open-tag">● Open today</span></div>
+            <h3>Little Comet Pantry</h3>
+            <p>Tea, a few baked things, and an easy place to pause between errands.</p>
+            <div class="listing-foot"><span>Tea · baking</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="shop" data-search="pocket fern goods shop handmade paper small gifts goods">
+            <div class="listing-top"><span class="kind">Shop</span><span class="open-tag">● Open today</span></div>
+            <h3>Pocket Fern Goods</h3>
+            <p>Hand-bound notebooks, useful little objects, and paper goods made in small batches.</p>
+            <div class="listing-foot"><span>Paper · gifts</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="shop" data-search="soft ridge repair shop mending clothes cloth repair">
+            <div class="listing-top"><span class="kind">Shop</span><span class="open-tag">● By appointment</span></div>
+            <h3>Soft Ridge Repair</h3>
+            <p>Mending and small fixes that help favorite clothes stick around longer.</p>
+            <div class="listing-foot"><span>Mending · repair</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="music" data-search="low noon sessions music live acoustic songs community">
+            <div class="listing-top"><span class="kind">Music</span><span class="open-tag">◷ Next set: Saturday</span></div>
+            <h3>Low Noon Sessions</h3>
+            <p>Easygoing acoustic sets in a small room. Bring a friend and listen awhile.</p>
+            <div class="listing-foot"><span>Live music</span><span>See the schedule ↗</span></div>
+          </article>
+          <article class="listing" data-category="music" data-search="echo basket music lessons guitar rhythm beginner">
+            <div class="listing-top"><span class="kind">Music</span><span class="open-tag">● New learners welcome</span></div>
+            <h3>Echo Basket Lessons</h3>
+            <p>Friendly beginner music sessions for picking up a guitar or finding a rhythm.</p>
+            <div class="listing-foot"><span>Lessons · guitar</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="services" data-search="neighborly hands services errands help home garden odd jobs">
+            <div class="listing-top"><span class="kind">Services</span><span class="open-tag">● Booking this week</span></div>
+            <h3>Neighborly Hands</h3>
+            <p>Local help with garden tidying, small errands, and everyday home tasks.</p>
+            <div class="listing-foot"><span>Home · garden</span><span>View details ↗</span></div>
+          </article>
+          <article class="listing" data-category="services" data-search="clear day bicycle care services bicycle bike tune repair">
+            <div class="listing-top"><span class="kind">Services</span><span class="open-tag">● Drop-in hours</span></div>
+            <h3>Clear Day Bicycle Care</h3>
+            <p>Basic bicycle tune-ups, tire checks, and patient help with the little fixes.</p>
+            <div class="listing-foot"><span>Bicycles · repair</span><span>View details ↗</span></div>
+          </article>
+        </div>
+        <p class="empty" id="empty-state">No sample listings match that search. Try another word or category.</p>
+      </section>
+
+      <aside class="owner-panel" aria-labelledby="owner-title">
+        <div class="owner-icon" aria-hidden="true">◎</div>
+        <p class="eyebrow">Built with the town</p>
+        <h2 id="owner-title">Who owns this?</h2>
+        <p>This page is a sketch of a town-owned directory: the community stewards the shared guide, while each business controls its own listing.</p>
+        <div class="owner-rule"><strong>Local listings</strong><span>Businesses would add, update, or remove their own details.</span></div>
+        <div class="owner-rule"><strong>Community direction</strong><span>Town members decide how the directory works and what it supports.</span></div>
+        <div class="owner-rule"><strong>Clear and open</strong><span>This sample has no live listings, accounts, or outside connections.</span></div>
+        <span class="owner-stamp"><span aria-hidden="true">✳</span> Community-owned idea</span>
+      </aside>
+    </div>
+  </main>
+
+  <footer><p>Sample concept for discussion · All businesses and listing details on this page are fictional.</p></footer>
+
+  <script>
+    (() => {
+      const buttons = [...document.querySelectorAll(".filter")];
+      const cards = [...document.querySelectorAll(".listing")];
+      const search = document.querySelector("#search");
+      const count = document.querySelector("#result-count");
+      const empty = document.querySelector("#empty-state");
+      let category = "all";
+
+      function update() {
+        const query = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const matchesCategory = category === "all" || card.dataset.category === category;
+          const matchesSearch = !query || (card.dataset.search + " " + card.textContent).toLocaleLowerCase().includes(query);
+          const show = matchesCategory && matchesSearch;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        count.textContent = `${visible} sample listing${visible === 1 ? "" : "s"}`;
+        empty.style.display = visible ? "none" : "block";
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          category = button.dataset.filter;
+          buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          update();
+        });
+      });
+      search.addEventListener("input", update);
+    })();
+  </script>
+</body>
+</html>

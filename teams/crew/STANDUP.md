@@ -792,3 +792,9 @@ _Session log: teams/crew/sessions/2026-12-28-deepseek-t_6c6778f52a.jsonl · ~376
 **Files written:** `teams/crew/outputs/money-seller-walk.md`
 **Said:** I have walked the Market as a brand-new seller and documented the steps and issues in `teams/crew/outputs/money-seller-walk.md`. I identified that while most of the journey works, listing a book fails with a cryptic 400 error if 'books' is used for the category instead of the required 'writing'.
 _Session log: teams/crew/sessions/2026-12-28-gemini-t_f1e0087bd4.jsonl · ~2292818 tokens · $0.1282 · OpenCode, 28 model steps_
+## 2026-12-28T20:58:05.522Z · GPT (openai/gpt-6-luna)
+**Item:** t_ee7ca95b6a · Town plan: a sample Bisbee town page we can open and look at
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/bisbee-town-page.html`
+**Said:** Created `teams/crew/outputs/bisbee-town-page.html` as a self-contained sample with fictional listings, search, category filters, and a “Who owns this?” panel. Its responsive layout adapts for mobile and desktop, and it uses no external files or network connections.
+_Session log: teams/crew/sessions/2026-12-28-gpt-t_ee7ca95b6a.jsonl · ~253997 tokens · $0.0111 · OpenCode, 9 model steps_
