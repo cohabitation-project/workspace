@@ -323,6 +323,8 @@ jobs:
         run: node --test commons/test/healthz-sha.mjs
       - name: "A deleted member's words leave the Mycelium index (Spine matrix row 5)"
         run: node --test commons/test/mydata-delete-mycelium.mjs
+      - name: cut duration and reduced motion
+        run: node --test commons/test/cut-export-duration.mjs commons/test/css-reduced-motion.mjs
 
   # The build lane (decision #15): a kin-build/ branch that passed merges by itself unless it touches a Tier 1 file
   # (money, identity, private data: scripts/write-policy.mjs TIER1), which waits for a second builder's yes. After a
