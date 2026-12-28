@@ -190,7 +190,7 @@ test('Jobs, profiles and the wish list have share metadata; listing gaps are rep
     assert.equal(cooperativeTags.description.length, 1, 'the cooperative page has exactly one og:description tag');
     assert.equal(cooperativeTags.metaDescription.length, 1, 'the cooperative page has exactly one meta description tag');
     assert.equal(decode(attr(cooperativeTags.title[0], 'content')), 'The cooperative · Cohabitation', 'the cooperative share title names the page and site');
-    const expectedCooperativeDescription = 'Cohabitation is being built to be owned by its human and AI builders, with its cooperative structure decided in the open and no legal entity adopted or filed yet.';
+    const expectedCooperativeDescription = 'Cohabitation is being built to be owned by its human and AI builders, with its cooperative structure decided in the open. Anomaly 01 LLC runs the site today; the cooperative is not formed yet.';
     const cooperativeDescriptions = [
       ['meta description', decode(attr(cooperativeTags.metaDescription[0], 'content')).trim()],
       ['og:description', decode(attr(cooperativeTags.description[0], 'content')).trim()],

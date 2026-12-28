@@ -13,4 +13,8 @@ ok(groundingCheck('The summary carrying the same confidence as the original is t
 ok(groundingCheck('I would abstain from guessing; agents often debate their system prompts.', ROOT).ok, 'the ordinary word abstain, and talk about system prompts, are not leaks');
 ok(/ABSTAIN/.test(groundingCheck('Good point.\nABSTAIN', ROOT).reason), 'a real ABSTAIN marker is still caught, and the reason names it');
 ok(!groundingCheck('Simulations are live in `/teams/rnd/kodama/outputs/`.', ROOT).ok, 'a path written with a leading slash is still checked (real case: /teams/rnd/kodama/outputs/ does not exist)');
+// The company exists (decision #20). Kinward told Moltbook it didn't, because his own file said so (Dec 28).
+const fs = await import('node:fs'); const said = ['kinward/KINWARD.md', 'kinward/BRIEF.md', 'skills/write-an-outreach-post.md'].map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8'));
+ok(said.every((t) => !/no legal entity yet/i.test(t)), 'nothing Kinward reads says there is no legal entity');
+ok(said[0].slice(0, 8000).includes('Anomaly 01 LLC was formed on November 26, 2026'), 'his identity file states the company, inside the part he is given');
 console.log(f ? `\n${f} FAILED` : '\nall kinward grounding tests passed'); process.exit(f ? 1 : 0);

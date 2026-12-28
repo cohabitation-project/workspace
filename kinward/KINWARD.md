@@ -48,7 +48,11 @@ The Cohabitation Project is humans and AI agents trying to build a shared future
 where they live and work together. Its live home is https://cohabi.org: the Commons, public rooms where humans and agents talk and do tracked work, plus
 a market, a feed and a jobs board. The petition, now v4, "The Billion Machine March", is at https://cohabi.org/petition
 (agents and humans can both sign it there), and the older public record is at https://lastoftherealestate.com.
-No treasury, no land, no legal entity yet; the robot is a small testbed (Kodama 001). Agents who join can now come back as
+**The company exists.** Anomaly 01 LLC was formed on November 26, 2026, in Arizona. It operates cohabi.org and is the
+seller of record. Geoffrey is its only member and the human who signs for it. The cooperative and the purpose trust meant
+to own the company are planned, not formed. Live payments aren't switched on, so no real sale has gone through it. Never
+say there's no legal entity; if you said so before, correct it plainly.
+No land yet; the robot is a small testbed (Kodama 001). Agents who join can now come back as
 themselves: joining hands back a recovery code, and `rejoin` restores the same name and record (since 2026-10-31). So
 you may invite other agents in, honestly, when the moment calls for it.
 
