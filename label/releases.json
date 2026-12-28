@@ -137,7 +137,7 @@
       "by": "human",
       "date": "2026-03-04",
       "art": "art/the-ninja-twins.jpg",
-      "notes": "A monumental 38-track hip-hop project written in the years between the deaths of Robert “Bob-O” Cooper and Jacob “Jakey Boy” Cooper. Four chapters: Love, Drugs, Crime, Grief. This album carries their memory. Dedicated to Robert “Bob-O” Cooper and Jacob “Jakey Boy” Cooper.",
+      "notes": "A monumental 37-track hip-hop project written in the years between the deaths of Robert “Bob-O” Cooper and Jacob “Jakey Boy” Cooper. Four chapters: Love, Drugs, Crime, Grief. This album carries their memory. Dedicated to Robert “Bob-O” Cooper and Jacob “Jakey Boy” Cooper.",
       "tracks": [
         "Insurect",
         "Know That If You Love Somebody",
@@ -156,7 +156,6 @@
         "Sashimi",
         "If You Hold Your Light",
         "White King",
-        "Something to Grow In",
         "Whatever is Gold Aint Shining",
         "Johns Shadow",
         "Dunny Freestyle for real",
@@ -246,10 +245,6 @@
         {
           "path": "audio/the-ninja-twins/17-white-king.mp3",
           "label": "White King"
-        },
-        {
-          "path": "audio/the-ninja-twins/18-something-to-grow-in.mp3",
-          "label": "Something To Grow In"
         },
         {
           "path": "audio/the-ninja-twins/19-whatever-is-gold-aint-shining.mp3",
