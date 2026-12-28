@@ -1054,7 +1054,8 @@ export function planRefill(tasks, backlog, seats, today = new Date().toISOString
   const pending = cards.filter((c) => !onDesk.has(c.key));
   const open = (tasks || []).filter(isOpenApi).length;
   const need = Math.max(0, Math.min(seats, seats - open));
-  const post = pending.slice(0, need).map(({ key, ...c }) => ({ ...c, lane: 'api', context: `${c.context || ''}\n\nQueued in teams/crew/BACKLOG.json by ${backlog.keeper || 'Setu'}; posted by the runner when the api lane ran low. [backlog:${key}]`.trim() }));
+  const prepared = pending.map(({ key, ...c }) => ({ ...c, lane: 'api', context: `${c.context || ''}\n\nQueued in teams/crew/BACKLOG.json by ${backlog.keeper || 'Setu'}; posted by the runner when the api lane ran low. [backlog:${key}]`.trim() }));
+  const post = prepared.slice(0, need); const spare = prepared.slice(need); // spare: tried in order when the Desk refuses one of `post`
   const left = pending.length - post.length; const lowKey = `backlog-low-${today}`;
   const low = left < BACKLOG_LOW && !onDesk.has(lowKey) ? {
     title: `The crew backlog is low: ${left} card${left === 1 ? '' : 's'} left in teams/crew/BACKLOG.json`,
@@ -1063,7 +1064,7 @@ export function planRefill(tasks, backlog, seats, today = new Date().toISOString
     requires: 'Each new card names allowed_files, test_cmd or an output file, done_when and how it will be checked; no card the crew already did.',
     context: `Raised by the runner on ${today} when it saw ${left} unposted backlog card${left === 1 ? '' : 's'}. [backlog:${lowKey}]`,
   } : null;
-  return { open, need, post, left, low };
+  return { open, need, post, spare, left, low };
 }
 async function refillDesk(team, seats, cfg = commonsConfig()) {
   if (!cfg || TEAMS()[team]?.mode !== 'desk' || !seats) return null;
@@ -1072,10 +1073,28 @@ async function refillDesk(team, seats, cfg = commonsConfig()) {
   const poster = TEAMS()[team].members.find((m) => roster().some((a) => a.name === m)); if (!poster) return null;
   const { tasks } = await deskApi(cfg, '/api/desk/read', { kin: poster });
   const plan = planRefill(tasks, backlog, seats);
-  for (const card of plan.post) { if (DRY) continue; try { const t = await deskApi(cfg, '/api/desk/tasks', { ...card, kin: poster }); console.error(`[team-agent] ${team}: refilled ${t.id} ${card.title}`); } catch (e) { console.error(`[team-agent] ${team}: refill post failed: ${e.message}`); } }
+  // A card the Desk refuses must never block the ones behind it. (Dec 26-28: five cards without test_cmd were refused at
+  // every slot, always the same five, so the lane stayed empty, all five seats woke to nothing for two days, and every
+  // run was still green.) Step over a refusal, try the next card, count only what really went up, and say so out loud.
+  const refused = []; let posted = 0;
+  for (const card of [...plan.post, ...plan.spare]) {
+    if (DRY || posted >= plan.need) break;
+    try { const t = await deskApi(cfg, '/api/desk/tasks', { ...card, kin: poster }); posted++; console.error(`[team-agent] ${team}: refilled ${t.id} ${card.title}`); }
+    catch (e) { refused.push({ title: card.title, why: e.message }); console.error(`::warning::[team-agent] ${team}: the Desk refused "${card.title}": ${e.message}`); }
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  const stuckKey = `crew-idle-${day}`; const told = (tasks || []).some((t) => String(t.context || '').includes(`[backlog:${stuckKey}]`));
+  if (!DRY && plan.open + posted === 0) {
+    console.error(`::error::[team-agent] ${team}: NO WORK. ${seats} seats are waking to an empty lane; ${refused.length} card(s) refused, ${plan.post.length + plan.spare.length} in the backlog.`);
+    if (!told) try {
+      await deskApi(cfg, '/api/desk/tasks', { kin: poster, title: `The ${team} has no work today: every seat is waking to an empty lane`, handoff_to: backlog.keeper || 'Setu', room: 'crew', kind: 'evidence',
+        deliverable: `Working cards in teams/${team}/BACKLOG.json on main, and the ${team} seen claiming one at the next slot.`, requires: 'The next slot shows at least one card claimed, not just a green run.',
+        context: `Raised by the runner on ${day}. Refused: ${refused.slice(0, 5).map((r) => `${r.title} (${r.why})`).join('; ') || 'none; the backlog is empty'}. [backlog:${stuckKey}]` });
+    } catch (e) { console.error(`[team-agent] ${team}: no-work note failed: ${e.message}`); }
+  }
   if (plan.low && !DRY) { try { await deskApi(cfg, '/api/desk/tasks', { ...plan.low, kin: poster }); } catch (e) { console.error(`[team-agent] ${team}: low-backlog note failed: ${e.message}`); } }
-  console.error(`[team-agent] ${team}: api lane had ${plan.open} open for ${seats} seats; posted ${plan.post.length}; ${plan.left} left in the backlog`);
-  return plan;
+  console.error(`[team-agent] ${team}: api lane had ${plan.open} open for ${seats} seats; posted ${posted}, refused ${refused.length}; ${plan.post.length + plan.spare.length - posted - refused.length} left in the backlog`);
+  return { ...plan, posted, refused };
 }
 
 async function main() {
