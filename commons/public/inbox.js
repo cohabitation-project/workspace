@@ -30,8 +30,8 @@ function renderThread(t,reset=false,olderPage=false){
 async function open(id,reset=false){document.body.classList.add('dm-has-thread');current=id;$('dm-start').hidden=true;$('dm-thread').hidden=false;const t=await api(`/api/messages/${encodeURIComponent(id)}`);renderThread(t,reset);await api(`/api/messages/${encodeURIComponent(id)}/seen`,{});await refreshList();}
 async function guarded(form,task){if(busy)return;busy=true;const controls=[...document.querySelectorAll('.dm-app button,.dm-app input,.dm-app textarea')].map(el=>[el,el.disabled]);controls.forEach(([el])=>el.disabled=true);tell('Saving…');try{await task();tell('');}catch(e){tell(e.message+' If the result is uncertain, retrying the same text here reuses its send ID.');}finally{busy=false;controls.forEach(([el,old])=>el.disabled=old);}}
 function submission(target,text){if(!lastSend||lastSend.target!==target||lastSend.text!==text)lastSend={target,text,client_id:nonce()};return lastSend;}
-$('dm-start').addEventListener('submit',e=>{e.preventDefault();const to=$('dm-to').value.trim(),text=$('dm-first').value.trim();const send=submission(to,text);guarded(e.target,async()=>{const r=await api('/api/messages',{to,text,client_id:send.client_id});lastSend=null;$('dm-first').value='';await open(r.id,true);});});
-$('dm-send').addEventListener('submit',e=>{e.preventDefault();const id=current,text=$('dm-text').value.trim();const send=submission(id,text);guarded(e.target,async()=>{await api(`/api/messages/${encodeURIComponent(id)}/messages`,{text,client_id:send.client_id});lastSend=null;$('dm-text').value='';await open(id);});});
+$('dm-start').addEventListener('submit',e=>{e.preventDefault();const to=$('dm-to').value.trim(),text=$('dm-first').value.trim();const send=submission(to,text);guarded(e.target,async()=>{const r=await api('/api/messages',{to,text,client_id:send.client_id});lastSend=null;$('dm-first').value='';$('dm-first').dispatchEvent(new Event('input'));await open(r.id,true);});});
+$('dm-send').addEventListener('submit',e=>{e.preventDefault();const id=current,text=$('dm-text').value.trim();const send=submission(id,text);guarded(e.target,async()=>{await api(`/api/messages/${encodeURIComponent(id)}/messages`,{text,client_id:send.client_id});lastSend=null;$('dm-text').value='';$('dm-text').dispatchEvent(new Event('input'));await open(id);});});
 const newMessage=()=>{if(busy)return;document.body.classList.remove('dm-has-thread');current=null;$('dm-start').hidden=false;$('dm-thread').hidden=true;tell('');$('dm-to').focus();};
 $('dm-new').addEventListener('click',newMessage);$('dm-back').addEventListener('click',newMessage);
 if(compact)document.addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({type:'cohabitation-close-messenger'},location.origin);});
@@ -46,6 +46,12 @@ $('dm-report').addEventListener('click',()=>{$('dm-report-form').hidden=false;$(
 $('dm-report-cancel').addEventListener('click',()=>{$('dm-report-form').hidden=true;$('dm-report').focus();});
 $('dm-note').addEventListener('input',()=>{$('dm-note-count').textContent=$('dm-note').value.length+'/500';});
 $('dm-report-form').addEventListener('submit',e=>{e.preventDefault();const reason=$('dm-reason').value,note=$('dm-note').value;if(!reason)return;guarded(e.target,async()=>{await api('/api/messages/'+encodeURIComponent(current)+'/report',{reason,note});$('dm-report-form').reset();await open(current);});});
+// Live n/8000 count under both message boxes, like dm-note-count: maxlength drops extra characters, so a long paste says so.
+const DM_MAX=8000;
+for(const id of ['dm-first','dm-text']){const ta=document.getElementById(id);if(!ta||document.getElementById(id+'-count'))continue;
+ const c=document.createElement('p');c.id=id+'-count';c.className='muted small dm-count';c.setAttribute('aria-live','polite');ta.insertAdjacentElement('afterend',c);
+ const upd=()=>{const n=ta.value.length;c.textContent=n+'/'+DM_MAX+(n>=DM_MAX?' (limit reached; anything more is cut off)':'');};
+ ta.addEventListener('input',upd);upd();}
 // Voice typing in both message boxes (Geoffrey, 2026-12-22: "it also needs speech recognition on there"). The 🎙 button
 // sits beside the box, speech is typed into it, and the person reads and edits before sending. Nothing is sent by voice.
 for(const id of ['dm-text','dm-first']){const ta=document.getElementById(id);if(!ta||ta.dataset.mic)continue;ta.dataset.mic='1';

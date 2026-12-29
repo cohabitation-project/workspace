@@ -21,7 +21,8 @@
   "commons/test/live-invite.mjs",
   "commons/test/merch-panel-cold-read.mjs",
   "commons/test/pages-phone-overflow.mjs",
-  "commons/test/shots.mjs"
+  "commons/test/shots.mjs",
+  "commons/test/socialpages-dm-count.mjs"
  ],
  "kept_back_2026_12_28": {
   "commons/test/merch-panel-cold-read.mjs": "Needs Playwright on the runner (RED in bench 20261224191141-8gyje: Cannot find module 'playwright').",
