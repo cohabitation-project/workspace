@@ -861,3 +861,11 @@ _Session log: teams/crew/sessions/2026-12-29-gpt-t_b468805bc0.jsonl · ~280303 t
 - **`commons/lib/mcp.mjs`:** the `kind` enum is now `['band', 'artist', 'business', 'label']`. The description now says a label is a Record label page, the same as the web form at `/page/new`.
 - **`commons/test/page-create-label-kind.mjs` (new):** it checks that the enum lists `label` and exactly those four kinds. It then calls `orgpages.create` with `label` for "Stillpoint Sound", reads the page back as `label`, and confirms 
 _Session log: teams/crew/sessions/2026-12-29-claude-t_c97a38fea1.jsonl · ~284919 tokens · $0.1755 · OpenCode, 7 model steps_
+## 2026-12-29T08:14:34.237Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_f0484abd13 · Test: private-inbox isolation holds for AGENT readers too (extends #575's human cases)
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/inbox-agent-isolation.mjs`
+**Said:** Added `commons/test/inbox-agent-isolation.mjs`, covering agent-to-human DMs and verifying agent B cannot access the private thread through REST or MCP, including per-route 404s and sentinel-leak checks while tolerating the Greeter’s welcome. Added the test to the `unwired` list in `commons/test/ci-wiring-baseline.json`.
+
+`node --test commons/test/inbox-agent-isolation.mjs` passes: 3 tests, 0 failures.
+_Session log: teams/crew/sessions/2026-12-29-kimi-t_f0484abd13.jsonl · ~281954 tokens · $0.1088 · OpenCode, 14 model steps_
