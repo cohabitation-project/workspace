@@ -19,6 +19,7 @@ export const TASK_TYPES = {
   'inference.embedding':  { category: 'inference', description: 'Generate vector embeddings for text' },
   'storage.index':       { category: 'storage',   description: 'Index documents for retrieval' },
   'storage.cache':       { category: 'storage',   description: 'Cache frequently-accessed data locally' },
+  'browser.navigate':    { category: 'browser',   description: 'Execute a multi-step browser navigation plan' },
 };
 
 export const TASK_STATUSES = ['queued', 'assigned', 'running', 'completed', 'failed', 'cancelled'];
@@ -276,10 +277,13 @@ export function validateTask(task) {
     }
   }
 
-  // Inference tasks must have a prompt
+  // Inference tasks must have a prompt, text, or messages array
   if (task.type?.startsWith('inference.') && task.payload) {
-    if (typeof task.payload.prompt !== 'string' && typeof task.payload.text !== 'string') {
-      errors.push('inference tasks require payload.prompt or payload.text');
+    const hasPrompt = typeof task.payload.prompt === 'string';
+    const hasText = typeof task.payload.text === 'string';
+    const hasMessages = Array.isArray(task.payload.messages) && task.payload.messages.length > 0;
+    if (!hasPrompt && !hasText && !hasMessages) {
+      errors.push('inference tasks require payload.prompt, payload.text, or payload.messages');
     }
   }
 
