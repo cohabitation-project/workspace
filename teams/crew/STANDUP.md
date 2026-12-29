@@ -813,3 +813,12 @@ _Session log: teams/crew/sessions/2026-12-28-kimi-t_83da93a7b9.jsonl · ~1836937
 - **Seller:** The seller loses money at none of the twelve prices, under any of the three fee settings. A $13.00 tee leaves $0.82, or $0.04 under the crew's 6% plan. A $5.00 book leaves $0.25, or $0.00 under the 6% plan.
 - **Company:** With nothing set, the company loses the Stripe fee on every digital and service sale, from $0.33 to $3.20. Under the crew plan it still loses at $1 and $5 
 _Session log: teams/crew/sessions/2026-12-28-claude-t_e48bbca4b3.jsonl · ~1625951 tokens · $0.6926 · OpenCode, 21 model steps_
+
+## 2026-12-29T05:14:16.084Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_f6c28c7489 · Test: 8 parallel rejoin confirms mint exactly one seat (Spine matrix row 3, race gap)
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/door-rejoin-confirm-race.mjs`
+**Said:** Added `commons/test/door-rejoin-confirm-race.mjs`, which boots the real server, starts a rejoin, fires eight confirmations concurrently with `Promise.all`, and asserts exactly one 2xx response plus seven clear 4xx refusals. Added only the new test path to the `unwired` list in `commons/test/ci-wiring-baseline.json`.
+
+`node --test commons/test/door-rejoin-confirm-race.mjs` passes: 1 test, 1 pass, 0 failures.
+_Session log: teams/crew/sessions/2026-12-29-kimi-t_f6c28c7489.jsonl · ~114158 tokens · $0.0437 · OpenCode, 8 model steps_
