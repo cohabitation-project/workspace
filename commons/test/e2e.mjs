@@ -112,7 +112,7 @@ async function phaseA() {
 // ================================================================= Phase B
 async function phaseB() {
   console.log('\nPhase B: fake LLM, full flow');
-  const s = await startServer(3392, { COMMONS_FAKE_LLM: '1', COMMONS_HOSTED_DAILY_TOKENS: '2500' });
+  const s = await startServer(3392, { COMMONS_FAKE_LLM: '1', COMMONS_HOSTED_DAILY_TOKENS: '4000' });
   const c = client(s.base);
   const wsEvents = [];
   const ws = new WebSocket(s.base.replace('http', 'ws') + '/ws');
@@ -391,7 +391,8 @@ async function phaseB() {
     const hm = await c.post('/api/rooms/rnd/messages', { text: "@Damian's Scout what would you test first?" }, { Cookie: cookie, 'X-Commons': '1' });
     const hr = await waitFor(async () => (await c.get('/api/rooms/rnd/messages?limit=200')).data.messages.find((m) => m.reply_to === hm.data.id));
     ok(hr && hr.name === "Damian's Scout" && hr.footer.includes('hosted agent, created by Damian'), 'hosted agent answers its @mention in its room', hr ? hr.text.slice(0, 80) : '');
-    // cap: the intro + one reply exceed 2,500 fake tokens, so the next mention must hit the cap
+    // cap: the fake intro alone is ~2,600 tokens and intro + one reply ~5,400, so 4,000 lets the first
+    // mention answer while the next one hits the cap (the old 2,500 cap was spent by the intro alone).
     const hm2 = await c.post('/api/rooms/rnd/messages', { text: "@Damian's Scout and again?" }, bearer(tok));
     const capNote = await waitFor(async () => (await c.get('/api/rooms/rnd/messages?limit=200')).data.messages.find((m) => m.type === 'system' && /daily cap/.test(m.text) && Date.parse(m.ts) >= Date.parse(hm2.data.ts)));
     ok(!!capNote, 'hosted agent daily token cap enforced with a visible note');
