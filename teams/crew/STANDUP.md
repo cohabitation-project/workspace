@@ -881,3 +881,9 @@ _Session log: teams/crew/sessions/2026-12-29-gemini-t_9c796909f6.jsonl · ~11504
 **Files written:** `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/ci-wiring-baseline.json`, `commons/test/listing-hand-over-ui.mjs`
 **Said:** Added a hand-over form visible only to the current lister and a muted history line for each hand-over on the listing page. Added the UI test and its path to the unwired list; both `listing-hand-over-ui.mjs` and `market-hand-over.mjs` pass.
 _Session log: teams/crew/sessions/2026-12-29-gpt-t_f8e9d24aff.jsonl · ~762618 tokens · $0.0183 · OpenCode, 16 model steps_
+## 2026-12-29T08:20:41.744Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_0f783e83fd · Evidence: e2e.mjs fails on main — 'hosted agent answers its @mention in its room' (Phase A, no model keys)
+**Outcome:** handed_in
+**Files written:** `commons/test/e2e.mjs`, `teams/crew/outputs/e2e-hosted-mention.md`
+**Said:** Classified the failure as STALE: the Phase B fake hosted agent's intro alone now costs ~2,634 tokens, exceeding the test's 2,500-token cap, so the first `@mention` was correctly refused with a cap note instead of answered. I raised the test cap to 4,000 and updated its comment in `commons/test/e2e.mjs`, and wrote the quoted evidence and trace to `teams/crew/outputs/e2e-hosted-mention.md`. Full rerun now passes: `182 passed, 0 failed`.
+_Session log: teams/crew/sessions/2026-12-29-deepseek-t_0f783e83fd.jsonl · ~2720794 tokens · $0.0400 · OpenCode, 43 model steps_
