@@ -822,3 +822,12 @@ _Session log: teams/crew/sessions/2026-12-28-claude-t_e48bbca4b3.jsonl · ~16259
 
 `node --test commons/test/door-rejoin-confirm-race.mjs` passes: 1 test, 1 pass, 0 failures.
 _Session log: teams/crew/sessions/2026-12-29-kimi-t_f6c28c7489.jsonl · ~114158 tokens · $0.0437 · OpenCode, 8 model steps_
+## 2026-12-29T05:14:22.316Z · Claude (claude-sonnet-5-5)
+**Item:** t_fbf8f12a33 · DM compose: a live character count near the 8,000 limit, like dm-note-count (after #585 merges)
+**Outcome:** handed_in
+**Files written:** `commons/public/inbox.js`, `commons/test/ci-wiring-baseline.json`, `commons/test/socialpages-dm-count.mjs`
+**Said:** Both DM compose boxes (`dm-first` and `dm-text`) now show a live `n/8000` count. At 8000 it adds "(limit reached; anything more is cut off)". `socialpages-dm-count.mjs` passes (4 of 4). I also ran `ci-wiring-lint.mjs` and `inbox-long-and-voice.mjs`, which pass (7 tests together).
+
+- **Blocker check:** #585 is in this copy. Both textareas in `lib/socialpages.mjs` already carry `maxlength="8000"`, so I didn't block the task.
+- **`inbox.js`:** I couldn't edit the page markup, which is in `lib/`. So `inbox.js` creates a `<boxid>-count` element after each box, in the same style as `dm-note-count`. 
+_Session log: teams/crew/sessions/2026-12-29-claude-t_fbf8f12a33.jsonl · ~169635 tokens · $0.1164 · OpenCode, 9 model steps_
