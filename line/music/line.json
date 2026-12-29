@@ -1,0 +1,15 @@
+{
+  "name": "Music line",
+  "makes": "One song in. A music video out: a story, scenes that move, cuts on the beat. Nothing is posted until a person approves it.",
+  "tries": 3,
+  "booth": { "rounds": 2 },
+  "max_tokens_to_read": 8000,
+  "min_scenes": 6,
+  "chairs": [
+    { "id": "1-listen", "job": "Listener", "reads": ["in"] },
+    { "id": "2-story", "job": "Storyteller", "reads": ["in", "1-listen"], "refs": ["real-video"] },
+    { "id": "3-pieces", "job": "Art department", "reads": ["in", "2-story"], "refs": ["real-video"] },
+    { "id": "4-scenes", "job": "Scene maker", "reads": ["1-listen", "2-story", "3-pieces"], "refs": ["real-video"] },
+    { "id": "5-film", "job": "Film editor", "reads": ["in", "2-story", "4-scenes"] }
+  ]
+}

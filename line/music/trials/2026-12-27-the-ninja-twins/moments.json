@@ -1,0 +1,1090 @@
+[
+ {
+  "file": "01-insurect.mp3",
+  "seconds": 415.1,
+  "bpm_guess": 99.4,
+  "quiet_to_loud_db": 77.6,
+  "moments": [
+   {
+    "start": 118.24,
+    "end": 140.28,
+    "score": 0.72,
+    "comes_back": 0.77,
+    "lift": 0.2
+   },
+   {
+    "start": 39.16,
+    "end": 61.2,
+    "score": 0.709,
+    "comes_back": 0.85,
+    "lift": 0.12
+   },
+   {
+    "start": 80.95,
+    "end": 102.99,
+    "score": 0.679,
+    "comes_back": 0.84,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "02-know-that-if-you-love-somebody.mp3",
+  "seconds": 157.5,
+  "bpm_guess": 143.6,
+  "quiet_to_loud_db": 11.4,
+  "moments": [
+   {
+    "start": 15.94,
+    "end": 37.98,
+    "score": 0.68,
+    "comes_back": 0.68,
+    "lift": 0.24
+   },
+   {
+    "start": 84.9,
+    "end": 106.94,
+    "score": 0.593,
+    "comes_back": 0.69,
+    "lift": 0.03
+   },
+   {
+    "start": 42.87,
+    "end": 64.91,
+    "score": 0.506,
+    "comes_back": 0.52,
+    "lift": 0.02
+   }
+  ]
+ },
+ {
+  "file": "03-numb.mp3",
+  "seconds": 98.1,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 9.8,
+  "moments": [
+   {
+    "start": 19.79,
+    "end": 41.83,
+    "score": 0.593,
+    "comes_back": 0.52,
+    "lift": 0.16
+   },
+   {
+    "start": 67.07,
+    "end": 89.11,
+    "score": 0.566,
+    "comes_back": 0.57,
+    "lift": 0.04
+   },
+   {
+    "start": 44.08,
+    "end": 66.12,
+    "score": 0.421,
+    "comes_back": 0.27,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "04-barefoot.mp3",
+  "seconds": 208.1,
+  "bpm_guess": 86.1,
+  "quiet_to_loud_db": 8.7,
+  "moments": [
+   {
+    "start": 124.98,
+    "end": 147.02,
+    "score": 0.636,
+    "comes_back": 0.81,
+    "lift": 0.04
+   },
+   {
+    "start": 170.16,
+    "end": 192.2,
+    "score": 0.612,
+    "comes_back": 0.78,
+    "lift": 0.02
+   },
+   {
+    "start": 148.29,
+    "end": 170.33,
+    "score": 0.597,
+    "comes_back": 0.75,
+    "lift": 0.01
+   }
+  ]
+ },
+ {
+  "file": "05-time-to-eat.mp3",
+  "seconds": 136.7,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 9.4,
+  "moments": [
+   {
+    "start": 26.99,
+    "end": 49.03,
+    "score": 0.574,
+    "comes_back": 0.61,
+    "lift": 0.11
+   },
+   {
+    "start": 54.02,
+    "end": 76.06,
+    "score": 0.527,
+    "comes_back": 0.56,
+    "lift": 0.05
+   },
+   {
+    "start": 102.03,
+    "end": 124.07,
+    "score": 0.52,
+    "comes_back": 0.57,
+    "lift": 0.06
+   }
+  ]
+ },
+ {
+  "file": "06-goin-in.mp3",
+  "seconds": 90.7,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 9.0,
+  "moments": [
+   {
+    "start": 25.78,
+    "end": 47.82,
+    "score": 0.522,
+    "comes_back": 0.48,
+    "lift": 0.06
+   },
+   {
+    "start": 48.91,
+    "end": 70.95,
+    "score": 0.51,
+    "comes_back": 0.47,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "07-venus.mp3",
+  "seconds": 133.8,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 7.9,
+  "moments": [
+   {
+    "start": 22.07,
+    "end": 44.11,
+    "score": 0.559,
+    "comes_back": 0.6,
+    "lift": 0.06
+   },
+   {
+    "start": 62.89,
+    "end": 84.93,
+    "score": 0.557,
+    "comes_back": 0.59,
+    "lift": 0.03
+   },
+   {
+    "start": 105.05,
+    "end": 127.09,
+    "score": 0.522,
+    "comes_back": 0.58,
+    "lift": -0.01
+   }
+  ]
+ },
+ {
+  "file": "08-parlayed.mp3",
+  "seconds": 199.2,
+  "bpm_guess": 143.6,
+  "quiet_to_loud_db": 5.4,
+  "moments": [
+   {
+    "start": 13.98,
+    "end": 36.02,
+    "score": 0.625,
+    "comes_back": 0.48,
+    "lift": 0.34
+   },
+   {
+    "start": 143.97,
+    "end": 166.01,
+    "score": 0.584,
+    "comes_back": 0.65,
+    "lift": 0.06
+   },
+   {
+    "start": 116.15,
+    "end": 138.19,
+    "score": 0.577,
+    "comes_back": 0.64,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "09-medicine.mp3",
+  "seconds": 167.9,
+  "bpm_guess": 86.1,
+  "quiet_to_loud_db": 8.0,
+  "moments": [
+   {
+    "start": 115.13,
+    "end": 137.17,
+    "score": 0.717,
+    "comes_back": 0.81,
+    "lift": 0.16
+   },
+   {
+    "start": 25.18,
+    "end": 47.22,
+    "score": 0.701,
+    "comes_back": 0.79,
+    "lift": 0.16
+   },
+   {
+    "start": 74.68,
+    "end": 96.72,
+    "score": 0.686,
+    "comes_back": 0.87,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "10-one-bullet-left.mp3",
+  "seconds": 163.5,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 11.2,
+  "moments": [
+   {
+    "start": 15.7,
+    "end": 37.74,
+    "score": 0.706,
+    "comes_back": 0.69,
+    "lift": 0.28
+   },
+   {
+    "start": 71.2,
+    "end": 93.24,
+    "score": 0.667,
+    "comes_back": 0.79,
+    "lift": 0.04
+   },
+   {
+    "start": 106.12,
+    "end": 128.16,
+    "score": 0.593,
+    "comes_back": 0.74,
+    "lift": 0.09
+   }
+  ]
+ },
+ {
+  "file": "11-you-must-believe.mp3",
+  "seconds": 240.8,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 7.3,
+  "moments": [
+   {
+    "start": 112.76,
+    "end": 134.8,
+    "score": 0.654,
+    "comes_back": 0.76,
+    "lift": 0.1
+   },
+   {
+    "start": 35.07,
+    "end": 57.11,
+    "score": 0.636,
+    "comes_back": 0.75,
+    "lift": 0.08
+   },
+   {
+    "start": 134.91,
+    "end": 156.95,
+    "score": 0.546,
+    "comes_back": 0.67,
+    "lift": -0.04
+   }
+  ]
+ },
+ {
+  "file": "12-sunday-mourning.mp3",
+  "seconds": 459.2,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 9.8,
+  "moments": [
+   {
+    "start": 210.05,
+    "end": 232.09,
+    "score": 0.696,
+    "comes_back": 0.9,
+    "lift": 0.11
+   },
+   {
+    "start": 402.08,
+    "end": 424.12,
+    "score": 0.684,
+    "comes_back": 0.9,
+    "lift": 0.13
+   },
+   {
+    "start": 186.09,
+    "end": 208.13,
+    "score": 0.68,
+    "comes_back": 0.89,
+    "lift": 0.09
+   }
+  ]
+ },
+ {
+  "file": "13-glory-eye.mp3",
+  "seconds": 113.0,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 13.9,
+  "moments": [
+   {
+    "start": 8.04,
+    "end": 30.08,
+    "score": 0.808,
+    "comes_back": 0.77,
+    "lift": 0.58
+   },
+   {
+    "start": 72.08,
+    "end": 94.12,
+    "score": 0.628,
+    "comes_back": 0.79,
+    "lift": 0.08
+   },
+   {
+    "start": 31.07,
+    "end": 53.11,
+    "score": 0.527,
+    "comes_back": 0.67,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "14-gnosis-false-foot.mp3",
+  "seconds": 89.2,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 11.3,
+  "moments": [
+   {
+    "start": 15.89,
+    "end": 37.93,
+    "score": 0.68,
+    "comes_back": 0.51,
+    "lift": 0.39
+   },
+   {
+    "start": 54.94,
+    "end": 76.98,
+    "score": 0.526,
+    "comes_back": 0.56,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "15-sashimi.mp3",
+  "seconds": 170.9,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 14.3,
+  "moments": [
+   {
+    "start": 12.03,
+    "end": 34.07,
+    "score": 0.623,
+    "comes_back": 0.67,
+    "lift": 0.23
+   },
+   {
+    "start": 93.03,
+    "end": 115.07,
+    "score": 0.574,
+    "comes_back": 0.63,
+    "lift": 0.12
+   },
+   {
+    "start": 69.02,
+    "end": 91.06,
+    "score": 0.489,
+    "comes_back": 0.48,
+    "lift": 0.08
+   }
+  ]
+ },
+ {
+  "file": "16-if-you-hold-your-light.mp3",
+  "seconds": 269.0,
+  "bpm_guess": 129.2,
+  "quiet_to_loud_db": 8.5,
+  "moments": [
+   {
+    "start": 13.89,
+    "end": 35.93,
+    "score": 0.734,
+    "comes_back": 0.78,
+    "lift": 0.24
+   },
+   {
+    "start": 86.8,
+    "end": 108.84,
+    "score": 0.725,
+    "comes_back": 0.83,
+    "lift": 0.16
+   },
+   {
+    "start": 165.75,
+    "end": 187.79,
+    "score": 0.684,
+    "comes_back": 0.85,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "17-white-king.mp3",
+  "seconds": 205.0,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 7.9,
+  "moments": [
+   {
+    "start": 130.83,
+    "end": 152.87,
+    "score": 0.645,
+    "comes_back": 0.83,
+    "lift": 0.05
+   },
+   {
+    "start": 107.1,
+    "end": 129.14,
+    "score": 0.635,
+    "comes_back": 0.84,
+    "lift": -0.08
+   },
+   {
+    "start": 153.03,
+    "end": 175.07,
+    "score": 0.633,
+    "comes_back": 0.84,
+    "lift": 0.02
+   }
+  ]
+ },
+ {
+  "file": "18-something-to-grow-in.mp3",
+  "seconds": 199.2,
+  "bpm_guess": 143.6,
+  "quiet_to_loud_db": 5.4,
+  "moments": [
+   {
+    "start": 13.98,
+    "end": 36.02,
+    "score": 0.625,
+    "comes_back": 0.48,
+    "lift": 0.34
+   },
+   {
+    "start": 143.97,
+    "end": 166.01,
+    "score": 0.584,
+    "comes_back": 0.65,
+    "lift": 0.06
+   },
+   {
+    "start": 116.15,
+    "end": 138.19,
+    "score": 0.577,
+    "comes_back": 0.64,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "19-whatever-is-gold-aint-shining.mp3",
+  "seconds": 163.5,
+  "bpm_guess": 143.6,
+  "quiet_to_loud_db": 6.2,
+  "moments": [
+   {
+    "start": 5.07,
+    "end": 27.11,
+    "score": 0.635,
+    "comes_back": 0.76,
+    "lift": 0.08
+   },
+   {
+    "start": 110.07,
+    "end": 132.11,
+    "score": 0.625,
+    "comes_back": 0.73,
+    "lift": 0.09
+   },
+   {
+    "start": 38.83,
+    "end": 60.87,
+    "score": 0.544,
+    "comes_back": 0.69,
+    "lift": -0.0
+   }
+  ]
+ },
+ {
+  "file": "20-johns-shadow.mp3",
+  "seconds": 233.4,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 7.8,
+  "moments": [
+   {
+    "start": 24.99,
+    "end": 47.03,
+    "score": 0.702,
+    "comes_back": 0.91,
+    "lift": 0.12
+   },
+   {
+    "start": 172.81,
+    "end": 194.85,
+    "score": 0.673,
+    "comes_back": 0.93,
+    "lift": 0.05
+   },
+   {
+    "start": 150.05,
+    "end": 172.09,
+    "score": 0.628,
+    "comes_back": 0.88,
+    "lift": -0.11
+   }
+  ]
+ },
+ {
+  "file": "21-dunny-freestyle-for-real.mp3",
+  "seconds": 139.8,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 8.9,
+  "moments": [
+   {
+    "start": 10.73,
+    "end": 32.77,
+    "score": 0.641,
+    "comes_back": 0.68,
+    "lift": 0.17
+   },
+   {
+    "start": 70.73,
+    "end": 92.77,
+    "score": 0.631,
+    "comes_back": 0.66,
+    "lift": 0.14
+   },
+   {
+    "start": 38.74,
+    "end": 60.78,
+    "score": 0.574,
+    "comes_back": 0.65,
+    "lift": 0.06
+   }
+  ]
+ },
+ {
+  "file": "22-nothing-on-the-table.mp3",
+  "seconds": 205.1,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 7.4,
+  "moments": [
+   {
+    "start": 22.07,
+    "end": 44.11,
+    "score": 0.598,
+    "comes_back": 0.62,
+    "lift": 0.13
+   },
+   {
+    "start": 62.05,
+    "end": 84.09,
+    "score": 0.549,
+    "comes_back": 0.57,
+    "lift": 0.06
+   },
+   {
+    "start": 106.73,
+    "end": 128.77,
+    "score": 0.536,
+    "comes_back": 0.57,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "23-half-past-dead.mp3",
+  "seconds": 154.6,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 9.4,
+  "moments": [
+   {
+    "start": 22.07,
+    "end": 44.11,
+    "score": 0.64,
+    "comes_back": 0.64,
+    "lift": 0.22
+   },
+   {
+    "start": 112.07,
+    "end": 134.11,
+    "score": 0.619,
+    "comes_back": 0.71,
+    "lift": 0.04
+   },
+   {
+    "start": 84.71,
+    "end": 106.75,
+    "score": 0.509,
+    "comes_back": 0.51,
+    "lift": 0.03
+   }
+  ]
+ },
+ {
+  "file": "24-why-you-scared.mp3",
+  "seconds": 211.0,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 9.9,
+  "moments": [
+   {
+    "start": 72.08,
+    "end": 94.12,
+    "score": 0.68,
+    "comes_back": 0.75,
+    "lift": 0.19
+   },
+   {
+    "start": 136.08,
+    "end": 158.12,
+    "score": 0.662,
+    "comes_back": 0.71,
+    "lift": 0.22
+   },
+   {
+    "start": 32.1,
+    "end": 54.14,
+    "score": 0.625,
+    "comes_back": 0.67,
+    "lift": 0.17
+   }
+  ]
+ },
+ {
+  "file": "25-some-amigos.mp3",
+  "seconds": 261.6,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 7.9,
+  "moments": [
+   {
+    "start": 6.0,
+    "end": 28.04,
+    "score": 0.678,
+    "comes_back": 0.9,
+    "lift": 0.17
+   },
+   {
+    "start": 168.95,
+    "end": 190.99,
+    "score": 0.674,
+    "comes_back": 0.87,
+    "lift": 0.18
+   },
+   {
+    "start": 217.86,
+    "end": 239.9,
+    "score": 0.66,
+    "comes_back": 0.87,
+    "lift": 0.16
+   }
+  ]
+ },
+ {
+  "file": "26-portside.mp3",
+  "seconds": 267.5,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 12.9,
+  "moments": [
+   {
+    "start": 24.02,
+    "end": 46.06,
+    "score": 0.799,
+    "comes_back": 0.78,
+    "lift": 0.43
+   },
+   {
+    "start": 102.03,
+    "end": 124.07,
+    "score": 0.709,
+    "comes_back": 0.9,
+    "lift": 0.07
+   },
+   {
+    "start": 166.08,
+    "end": 188.12,
+    "score": 0.698,
+    "comes_back": 0.88,
+    "lift": 0.08
+   }
+  ]
+ },
+ {
+  "file": "27-he-knew-holy-way.mp3",
+  "seconds": 165.0,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 10.1,
+  "moments": [
+   {
+    "start": 12.03,
+    "end": 34.07,
+    "score": 0.73,
+    "comes_back": 0.75,
+    "lift": 0.28
+   },
+   {
+    "start": 121.96,
+    "end": 144.0,
+    "score": 0.659,
+    "comes_back": 0.81,
+    "lift": 0.03
+   },
+   {
+    "start": 61.96,
+    "end": 84.0,
+    "score": 0.654,
+    "comes_back": 0.77,
+    "lift": 0.05
+   }
+  ]
+ },
+ {
+  "file": "28-sidewall-was-leaking.mp3",
+  "seconds": 283.9,
+  "bpm_guess": 129.2,
+  "quiet_to_loud_db": 9.4,
+  "moments": [
+   {
+    "start": 133.89,
+    "end": 155.93,
+    "score": 0.614,
+    "comes_back": 0.8,
+    "lift": 0.14
+   },
+   {
+    "start": 216.04,
+    "end": 238.08,
+    "score": 0.598,
+    "comes_back": 0.82,
+    "lift": 0.07
+   },
+   {
+    "start": 14.77,
+    "end": 36.81,
+    "score": 0.59,
+    "comes_back": 0.5,
+    "lift": 0.28
+   }
+  ]
+ },
+ {
+  "file": "29-some-want-a-poet.mp3",
+  "seconds": 160.5,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 13.9,
+  "moments": [
+   {
+    "start": 16.03,
+    "end": 38.07,
+    "score": 0.818,
+    "comes_back": 0.91,
+    "lift": 0.4
+   },
+   {
+    "start": 97.02,
+    "end": 119.06,
+    "score": 0.682,
+    "comes_back": 0.95,
+    "lift": -0.07
+   },
+   {
+    "start": 39.02,
+    "end": 61.06,
+    "score": 0.681,
+    "comes_back": 0.87,
+    "lift": 0.06
+   }
+  ]
+ },
+ {
+  "file": "30-eye-of-the-halo.mp3",
+  "seconds": 223.0,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 7.5,
+  "moments": [
+   {
+    "start": 97.07,
+    "end": 119.11,
+    "score": 0.658,
+    "comes_back": 0.89,
+    "lift": -0.12
+   },
+   {
+    "start": 157.02,
+    "end": 179.06,
+    "score": 0.654,
+    "comes_back": 0.89,
+    "lift": -0.04
+   },
+   {
+    "start": 24.02,
+    "end": 46.06,
+    "score": 0.642,
+    "comes_back": 0.8,
+    "lift": 0.2
+   }
+  ]
+ },
+ {
+  "file": "31-what-were-you-hoping-to-say.mp3",
+  "seconds": 116.0,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 12.1,
+  "moments": [
+   {
+    "start": 36.04,
+    "end": 58.08,
+    "score": 0.551,
+    "comes_back": 0.63,
+    "lift": 0.02
+   },
+   {
+    "start": 62.1,
+    "end": 84.14,
+    "score": 0.51,
+    "comes_back": 0.58,
+    "lift": -0.03
+   },
+   {
+    "start": 6.04,
+    "end": 28.08,
+    "score": 0.459,
+    "comes_back": 0.42,
+    "lift": 0.11
+   }
+  ]
+ },
+ {
+  "file": "32-ill-behave.mp3",
+  "seconds": 295.8,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 7.4,
+  "moments": [
+   {
+    "start": 22.02,
+    "end": 44.06,
+    "score": 0.807,
+    "comes_back": 0.9,
+    "lift": 0.34
+   },
+   {
+    "start": 94.74,
+    "end": 116.78,
+    "score": 0.706,
+    "comes_back": 0.94,
+    "lift": -0.06
+   },
+   {
+    "start": 150.05,
+    "end": 172.09,
+    "score": 0.681,
+    "comes_back": 0.91,
+    "lift": -0.03
+   }
+  ]
+ },
+ {
+  "file": "33-loot-the-moon.mp3",
+  "seconds": 154.6,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 19.4,
+  "moments": [
+   {
+    "start": 48.03,
+    "end": 70.07,
+    "score": 0.481,
+    "comes_back": 0.47,
+    "lift": 0.04
+   },
+   {
+    "start": 6.79,
+    "end": 28.83,
+    "score": 0.476,
+    "comes_back": 0.42,
+    "lift": 0.18
+   },
+   {
+    "start": 72.03,
+    "end": 94.07,
+    "score": 0.433,
+    "comes_back": 0.38,
+    "lift": 0.04
+   }
+  ]
+ },
+ {
+  "file": "34-please-release-them.mp3",
+  "seconds": 303.2,
+  "bpm_guess": 92.3,
+  "quiet_to_loud_db": 10.5,
+  "moments": [
+   {
+    "start": 21.37,
+    "end": 43.41,
+    "score": 0.661,
+    "comes_back": 0.67,
+    "lift": 0.39
+   },
+   {
+    "start": 228.03,
+    "end": 250.07,
+    "score": 0.66,
+    "comes_back": 0.91,
+    "lift": 0.08
+   },
+   {
+    "start": 110.72,
+    "end": 132.76,
+    "score": 0.651,
+    "comes_back": 0.8,
+    "lift": 0.07
+   }
+  ]
+ },
+ {
+  "file": "35-viper-in-the-weeds.mp3",
+  "seconds": 512.0,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 74.8,
+  "moments": [
+   {
+    "start": 24.02,
+    "end": 46.06,
+    "score": 0.671,
+    "comes_back": 0.8,
+    "lift": 0.13
+   },
+   {
+    "start": 55.04,
+    "end": 77.08,
+    "score": 0.656,
+    "comes_back": 0.83,
+    "lift": 0.05
+   },
+   {
+    "start": 78.07,
+    "end": 100.11,
+    "score": 0.589,
+    "comes_back": 0.79,
+    "lift": -0.02
+   }
+  ]
+ },
+ {
+  "file": "36-weve-eaten-apples.mp3",
+  "seconds": 129.3,
+  "bpm_guess": 117.5,
+  "quiet_to_loud_db": 6.7,
+  "moments": [
+   {
+    "start": 15.8,
+    "end": 37.84,
+    "score": 0.779,
+    "comes_back": 0.79,
+    "lift": 0.32
+   },
+   {
+    "start": 86.11,
+    "end": 108.15,
+    "score": 0.705,
+    "comes_back": 0.82,
+    "lift": 0.08
+   },
+   {
+    "start": 37.9,
+    "end": 59.94,
+    "score": 0.681,
+    "comes_back": 0.8,
+    "lift": 0.06
+   }
+  ]
+ },
+ {
+  "file": "37-carousel.mp3",
+  "seconds": 194.6,
+  "bpm_guess": 143.6,
+  "quiet_to_loud_db": 13.6,
+  "moments": [
+   {
+    "start": 56.15,
+    "end": 78.19,
+    "score": 0.699,
+    "comes_back": 0.54,
+    "lift": 0.48
+   },
+   {
+    "start": 126.18,
+    "end": 148.22,
+    "score": 0.551,
+    "comes_back": 0.42,
+    "lift": 0.25
+   },
+   {
+    "start": 80.07,
+    "end": 102.11,
+    "score": 0.454,
+    "comes_back": 0.45,
+    "lift": 0.02
+   }
+  ]
+ },
+ {
+  "file": "38-dry-sealing-the-gun.mp3",
+  "seconds": 222.9,
+  "bpm_guess": 161.5,
+  "quiet_to_loud_db": 11.0,
+  "moments": [
+   {
+    "start": 163.89,
+    "end": 185.93,
+    "score": 0.933,
+    "comes_back": 0.74,
+    "lift": 0.79
+   },
+   {
+    "start": 8.83,
+    "end": 30.87,
+    "score": 0.792,
+    "comes_back": 0.71,
+    "lift": 0.43
+   },
+   {
+    "start": 68.09,
+    "end": 90.13,
+    "score": 0.715,
+    "comes_back": 0.89,
+    "lift": 0.12
+   }
+  ]
+ }
+]
