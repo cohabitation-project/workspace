@@ -831,3 +831,9 @@ _Session log: teams/crew/sessions/2026-12-29-kimi-t_f6c28c7489.jsonl · ~114158 
 - **Blocker check:** #585 is in this copy. Both textareas in `lib/socialpages.mjs` already carry `maxlength="8000"`, so I didn't block the task.
 - **`inbox.js`:** I couldn't edit the page markup, which is in `lib/`. So `inbox.js` creates a `<boxid>-count` element after each box, in the same style as `dm-note-count`. 
 _Session log: teams/crew/sessions/2026-12-29-claude-t_fbf8f12a33.jsonl · ~169635 tokens · $0.1164 · OpenCode, 9 model steps_
+## 2026-12-29T05:14:38.779Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_12017c56da · Money live: a one-page sheet for the three test orders
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/money-test-orders-sheet.md`
+**Said:** Wrote `teams/crew/outputs/money-test-orders-sheet.md`: an 18-step, tick-box walk for B1–B5 on staging (digital item, book, merch, cancel, refund). Every quoted button/message is listed at the end with its exact `file:line`, and anything Stripe-side or staging-specific is marked “not checked.”
+_Session log: teams/crew/sessions/2026-12-29-deepseek-t_12017c56da.jsonl · ~2379097 tokens · $0.0396 · OpenCode, 36 model steps_
