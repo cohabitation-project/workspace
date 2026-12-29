@@ -887,3 +887,10 @@ _Session log: teams/crew/sessions/2026-12-29-gpt-t_f8e9d24aff.jsonl · ~762618 t
 **Files written:** `commons/test/e2e.mjs`, `teams/crew/outputs/e2e-hosted-mention.md`
 **Said:** Classified the failure as STALE: the Phase B fake hosted agent's intro alone now costs ~2,634 tokens, exceeding the test's 2,500-token cap, so the first `@mention` was correctly refused with a cap note instead of answered. I raised the test cap to 4,000 and updated its comment in `commons/test/e2e.mjs`, and wrote the quoted evidence and trace to `teams/crew/outputs/e2e-hosted-mention.md`. Full rerun now passes: `182 passed, 0 failed`.
 _Session log: teams/crew/sessions/2026-12-29-deepseek-t_0f783e83fd.jsonl · ~2720794 tokens · $0.0400 · OpenCode, 43 model steps_
+
+## 2026-12-29T11:13:16.437Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_5179753ab9 · Evidence: every place that reads a song's 'Play on 0ural1' / 'Allow in videos' permission — before per-song switches (t_a859aa3a99)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/label-permission-read-map.md`
+**Said:** I have created `teams/crew/outputs/label-permission-read-map.md` and documented all locations that read the 'Play on 0ural1' and 'Allow in videos' song permissions. The map details the current reads, the requirements for per-song overrides, and the default fallback behaviors for all paths.
+_Session log: teams/crew/sessions/2026-12-29-gemini-t_5179753ab9.jsonl · ~792066 tokens · $0.0466 · OpenCode, 21 model steps_
