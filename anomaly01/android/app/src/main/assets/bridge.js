@@ -550,6 +550,36 @@
       if (_ready && _port) return callNativePort('sessionClear', {});
     },
 
+    // ── Durable Objective Queue (Room-backed) ──────────────
+    async enqueueSession(sessionJson) {
+      if (_ready && _port) return callNativePort('enqueueSession', { sessionJson: sessionJson });
+      return { error: 'bridge not ready' };
+    },
+    async updateOperationResult(operationId, status, error, errorClass, resultJson, executionMessageId) {
+      if (_ready && _port) return callNativePort('updateOperationResult', {
+        operationId: operationId, status: status, error: error || null,
+        errorClass: errorClass || null, resultJson: resultJson || null,
+        executionMessageId: executionMessageId || null
+      });
+      return { error: 'bridge not ready' };
+    },
+    async cancelObjectiveById(objectiveId) {
+      if (_ready && _port) return callNativePort('cancelObjectiveById', { objectiveId: objectiveId });
+      return { error: 'bridge not ready' };
+    },
+    async cancelAllInSession(sessionId) {
+      if (_ready && _port) return callNativePort('cancelAllInSession', { sessionId: sessionId });
+      return { error: 'bridge not ready' };
+    },
+    async getActiveQueue() {
+      if (_ready && _port) return callNativePort('getActiveQueue', {});
+      return [];
+    },
+    async migrateCheckpoint() {
+      if (_ready && _port) return callNativePort('migrateCheckpoint', {});
+      return { migrated: false };
+    },
+
     async adinGetConfig() {
       if (_ready && _port) return callNativePort('adinGetConfig', {});
       return { configured: false, error: 'Not native' };

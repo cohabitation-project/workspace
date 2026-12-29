@@ -431,6 +431,32 @@ public class AnomalyBridge {
                     result = adinRevoke();
                     break;
 
+                // ── Durable Objective Queue (Room-backed) ──────────────
+                case "enqueueSession":
+                    result = enqueueSession(args.optString("sessionJson", "{}"));
+                    break;
+                case "updateOperationResult":
+                    result = updateOperationResult(
+                            args.optString("operationId", ""),
+                            args.optString("status", ""),
+                            args.optString("error", null),
+                            args.optString("errorClass", null),
+                            args.optString("resultJson", null),
+                            args.optString("executionMessageId", null));
+                    break;
+                case "cancelObjectiveById":
+                    result = cancelObjectiveById(args.optString("objectiveId", ""));
+                    break;
+                case "cancelAllInSession":
+                    result = cancelAllInSession(args.optString("sessionId", ""));
+                    break;
+                case "getActiveQueue":
+                    result = getActiveQueue();
+                    break;
+                case "migrateCheckpoint":
+                    result = migrateCheckpoint();
+                    break;
+
                 default:
                     return "{\"id\":\"" + id + "\",\"error\":\"unknown method: " + method + "\"}";
             }
@@ -1539,8 +1565,320 @@ public class AnomalyBridge {
     /** Clear the session checkpoint. */
     @JavascriptInterface
     public void sessionClearCheckpoint() {
+        // commit() instead of apply() — the clear must be on disk before
+        // the app can be killed, or the cancelled session reappears on reopen.
         context.getSharedPreferences(SESSION_PREFS, 0)
-                .edit().remove(SESSION_KEY).apply();
+                .edit().remove(SESSION_KEY).commit();
+    }
+
+    // ── Durable Objective Queue (Room-backed) ─────────────────────────
+
+    /**
+     * Enqueue a parsed session with objectives and operations into Room.
+     * Single transaction: session + all objectives + all operations.
+     * Returns UUID map so JS can reference stable IDs.
+     */
+    public String enqueueSession(String sessionJson) {
+        try {
+            org.json.JSONObject input = new org.json.JSONObject(sessionJson);
+            long now = System.currentTimeMillis();
+            var dao = familiarityDb.objectiveQueueDao();
+
+            var session = new org.cohabitation.anomaly01.data.ObjectiveSession();
+            session.id = java.util.UUID.randomUUID().toString();
+            session.status = "planning";
+            session.originalTranscript = input.optString("transcript", "");
+            session.createdAt = now;
+            session.updatedAt = now;
+
+            org.json.JSONArray objArr = input.optJSONArray("objectives");
+            if (objArr == null) objArr = new org.json.JSONArray();
+
+            java.util.List<org.cohabitation.anomaly01.data.Objective> objectives = new java.util.ArrayList<>();
+            java.util.List<org.cohabitation.anomaly01.data.Operation> operations = new java.util.ArrayList<>();
+            java.util.Map<Integer, String> indexToId = new java.util.HashMap<>();
+
+            for (int i = 0; i < objArr.length(); i++) {
+                org.json.JSONObject objJson = objArr.getJSONObject(i);
+                var obj = new org.cohabitation.anomaly01.data.Objective();
+                obj.id = java.util.UUID.randomUUID().toString();
+                obj.sessionId = session.id;
+                obj.sequenceIndex = i;
+                obj.description = objJson.optString("description", "");
+                obj.type = objJson.optString("type", "execute");
+                obj.status = "pending";
+                obj.createdAt = now;
+                obj.updatedAt = now;
+                indexToId.put(i, obj.id);
+
+                // Resolve dependsOn from integer index to UUID
+                if (objJson.has("dependsOn") && !objJson.isNull("dependsOn")) {
+                    int depIdx = objJson.optInt("dependsOn", -1) - 1; // parser uses 1-based
+                    if (depIdx >= 0 && indexToId.containsKey(depIdx)) {
+                        obj.dependsOnId = indexToId.get(depIdx);
+                    }
+                }
+
+                org.json.JSONArray opsArr = objJson.optJSONArray("operations");
+                if (opsArr != null) {
+                    for (int j = 0; j < opsArr.length(); j++) {
+                        org.json.JSONObject opJson = opsArr.getJSONObject(j);
+                        var op = new org.cohabitation.anomaly01.data.Operation();
+                        op.id = java.util.UUID.randomUUID().toString();
+                        op.objectiveId = obj.id;
+                        op.sequenceIndex = j;
+                        op.description = opJson.optString("description", "");
+                        op.capability = opJson.optString("capability", null);
+                        org.json.JSONObject argsObj = opJson.optJSONObject("args");
+                        op.argsJson = argsObj != null ? argsObj.toString() : "{}";
+                        op.type = opJson.optString("type", "capability");
+                        op.requiresHuman = opJson.optBoolean("requiresHuman", false);
+                        op.requiresAuth = opJson.optBoolean("requiresAuth", false);
+                        op.status = "pending";
+                        op.createdAt = now;
+                        op.updatedAt = now;
+                        operations.add(op);
+                    }
+                }
+                objectives.add(obj);
+            }
+
+            // Single transaction
+            familiarityDb.runInTransaction(() -> {
+                dao.insertSession(session);
+                for (var o : objectives) dao.insertObjective(o);
+                for (var op : operations) dao.insertOperation(op);
+            });
+
+            // Return UUID map
+            org.json.JSONObject result = new org.json.JSONObject();
+            result.put("sessionId", session.id);
+            org.json.JSONArray objIds = new org.json.JSONArray();
+            for (var o : objectives) {
+                org.json.JSONObject entry = new org.json.JSONObject();
+                entry.put("id", o.id);
+                entry.put("sequenceIndex", o.sequenceIndex);
+                entry.put("description", o.description);
+                entry.put("type", o.type);
+                entry.put("dependsOnId", o.dependsOnId);
+                org.json.JSONArray opIds = new org.json.JSONArray();
+                for (var op : operations) {
+                    if (op.objectiveId.equals(o.id)) {
+                        org.json.JSONObject opEntry = new org.json.JSONObject();
+                        opEntry.put("id", op.id);
+                        opEntry.put("capability", op.capability);
+                        opEntry.put("description", op.description);
+                        opEntry.put("argsJson", op.argsJson);
+                        opEntry.put("requiresHuman", op.requiresHuman);
+                        opIds.put(opEntry);
+                    }
+                }
+                entry.put("operations", opIds);
+                objIds.put(entry);
+            }
+            result.put("objectives", objIds);
+            return result.toString();
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+            return "{\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * Update an operation's result/status after execution.
+     * Recomputes parent objective and session status.
+     */
+    public String updateOperationResult(String operationId, String status,
+                                        String error, String errorClass,
+                                        String resultJson, String executionMessageId) {
+        try {
+            long now = System.currentTimeMillis();
+            var dao = familiarityDb.objectiveQueueDao();
+            dao.updateOperationStatus(operationId, status, error, errorClass,
+                    resultJson, executionMessageId, now);
+
+            // Recompute objective status from its operations
+            var op = dao.getOperation(operationId);
+            if (op != null) {
+                var ops = dao.getOperationsByObjective(op.objectiveId);
+                boolean allDone = true, anyFailed = false, anyExecuting = false;
+                for (var o : ops) {
+                    if ("failed".equals(o.status)) anyFailed = true;
+                    else if ("executing".equals(o.status)) anyExecuting = true;
+                    else if (!"completed".equals(o.status) && !"dispatched".equals(o.status)
+                            && !"cancelled".equals(o.status)) allDone = false;
+                }
+                String objStatus = anyFailed ? "failed" : anyExecuting ? "executing"
+                        : allDone ? "completed" : "executing";
+                dao.updateObjectiveStatus(op.objectiveId, objStatus, null, null, now);
+
+                // Recompute session status
+                var obj = dao.getObjective(op.objectiveId);
+                if (obj != null) {
+                    var objs = dao.getObjectivesBySession(obj.sessionId);
+                    boolean sessionDone = true, sessionFailed = false;
+                    for (var o2 : objs) {
+                        if ("failed".equals(o2.status)) sessionFailed = true;
+                        if (!"completed".equals(o2.status) && !"dispatched".equals(o2.status)
+                                && !"cancelled".equals(o2.status) && !"failed".equals(o2.status))
+                            sessionDone = false;
+                    }
+                    String sessStatus = sessionFailed ? "partial" : sessionDone ? "complete" : "executing";
+                    dao.updateSessionStatus(obj.sessionId, sessStatus, now);
+                }
+            }
+            return "{\"ok\":true}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+            return "{\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * Cancel one objective and its pending operations (atomic).
+     */
+    public String cancelObjectiveById(String objectiveId) {
+        try {
+            long now = System.currentTimeMillis();
+            var dao = familiarityDb.objectiveQueueDao();
+            int[] counts = new int[2];
+            familiarityDb.runInTransaction(() -> {
+                counts[0] = dao.cancelObjective(objectiveId, now);
+                counts[1] = dao.cancelOperationsByObjective(objectiveId, now);
+            });
+            return "{\"ok\":true,\"cancelledObjectives\":" + counts[0]
+                    + ",\"cancelledOps\":" + counts[1] + "}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+            return "{\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * Cancel All: cancel all pending objectives and operations in a session.
+     * Completed/dispatched operations are preserved.
+     */
+    public String cancelAllInSession(String sessionId) {
+        try {
+            long now = System.currentTimeMillis();
+            var dao = familiarityDb.objectiveQueueDao();
+            int[] counts = new int[2];
+            familiarityDb.runInTransaction(() -> {
+                counts[0] = dao.cancelAllObjectivesInSession(sessionId, now);
+                counts[1] = dao.cancelAllOperationsInSession(sessionId, now);
+                dao.updateSessionStatus(sessionId, "cancelled", now);
+            });
+            return "{\"ok\":true,\"cancelledObjectives\":" + counts[0]
+                    + ",\"cancelledOps\":" + counts[1] + "}";
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+            return "{\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * Full queue snapshot: all active sessions with objectives and operations.
+     * This is what Ash renders — the authoritative state.
+     */
+    public String getActiveQueue() {
+        try {
+            var dao = familiarityDb.objectiveQueueDao();
+            var sessions = dao.getActiveSessions();
+            org.json.JSONArray result = new org.json.JSONArray();
+            for (var s : sessions) {
+                org.json.JSONObject sJson = new org.json.JSONObject();
+                sJson.put("id", s.id);
+                sJson.put("status", s.status);
+                sJson.put("originalTranscript", s.originalTranscript);
+                sJson.put("createdAt", s.createdAt);
+
+                var objectives = dao.getObjectivesBySession(s.id);
+                org.json.JSONArray objArr = new org.json.JSONArray();
+                for (var o : objectives) {
+                    org.json.JSONObject oJson = new org.json.JSONObject();
+                    oJson.put("id", o.id);
+                    oJson.put("sessionId", o.sessionId);
+                    oJson.put("sequenceIndex", o.sequenceIndex);
+                    oJson.put("description", o.description);
+                    oJson.put("type", o.type);
+                    oJson.put("status", o.status);
+                    oJson.put("dependsOnId", o.dependsOnId);
+                    oJson.put("error", o.error);
+                    oJson.put("errorClass", o.errorClass);
+                    oJson.put("informResult", o.informResult);
+                    oJson.put("createdAt", o.createdAt);
+
+                    var ops = dao.getOperationsByObjective(o.id);
+                    org.json.JSONArray opArr = new org.json.JSONArray();
+                    for (var op : ops) {
+                        org.json.JSONObject opJson = new org.json.JSONObject();
+                        opJson.put("id", op.id);
+                        opJson.put("objectiveId", op.objectiveId);
+                        opJson.put("sequenceIndex", op.sequenceIndex);
+                        opJson.put("description", op.description);
+                        opJson.put("capability", op.capability);
+                        opJson.put("argsJson", op.argsJson);
+                        opJson.put("type", op.type);
+                        opJson.put("requiresHuman", op.requiresHuman);
+                        opJson.put("requiresAuth", op.requiresAuth);
+                        opJson.put("status", op.status);
+                        opJson.put("resultJson", op.resultJson);
+                        opJson.put("error", op.error);
+                        opJson.put("errorClass", op.errorClass);
+                        opJson.put("executionMessageId", op.executionMessageId);
+                        opJson.put("createdAt", op.createdAt);
+                        opArr.put(opJson);
+                    }
+                    oJson.put("operations", opArr);
+                    objArr.put(oJson);
+                }
+                sJson.put("objectives", objArr);
+                result.put(sJson);
+            }
+            return result.toString();
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown";
+            return "{\"error\":\"" + msg + "\"}";
+        }
+    }
+
+    /**
+     * One-time migration: read legacy SharedPreferences checkpoint,
+     * insert into Room, delete SharedPreferences.
+     */
+    public String migrateCheckpoint() {
+        try {
+            String data = context.getSharedPreferences(SESSION_PREFS, 0)
+                    .getString(SESSION_KEY, null);
+            if (data == null || data.equals("null")) return "{\"migrated\":false}";
+
+            org.json.JSONObject legacy = new org.json.JSONObject(data);
+            // Only migrate if the session has pending work
+            String legacyStatus = legacy.optString("status", "complete");
+            if ("complete".equals(legacyStatus) || "cancelled".equals(legacyStatus)) {
+                // Nothing worth migrating — just clear
+                sessionClearCheckpoint();
+                return "{\"migrated\":false,\"cleared\":true}";
+            }
+
+            // Re-use enqueueSession to insert properly
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("transcript", legacy.optString("originalTranscript", ""));
+            payload.put("objectives", legacy.optJSONArray("objectives"));
+            String result = enqueueSession(payload.toString());
+
+            // Clear the legacy checkpoint
+            sessionClearCheckpoint();
+
+            org.json.JSONObject response = new org.json.JSONObject(result);
+            response.put("migrated", !response.has("error"));
+            return response.toString();
+        } catch (Exception e) {
+            // Migration failure is not fatal — clear stale data
+            sessionClearCheckpoint();
+            return "{\"migrated\":false,\"error\":\"" +
+                    (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "unknown") + "\"}";
+        }
     }
 
     /** Get ADIN configuration (without exposing the token). */

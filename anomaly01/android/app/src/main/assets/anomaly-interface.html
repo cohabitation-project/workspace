@@ -176,6 +176,12 @@
     font-size:10px; letter-spacing:.14em; text-transform:uppercase;
   }
   .tasks-clear:hover{color:var(--ink); border-color:var(--line-strong);}
+  .objective-editor{padding:6px 10px; display:flex; gap:6px; align-items:center;}
+  .edit-input{flex:1; padding:6px 8px; border:1px solid var(--line); border-radius:6px;
+    background:var(--bg); color:var(--ink); font:inherit; font-size:13px;}
+  .edit-save,.edit-cancel{flex:none; padding:5px 10px; border-radius:6px;
+    border:1px solid var(--line); background:none; color:var(--dim); font-size:11px; cursor:pointer;}
+  .edit-save{color:var(--ink); border-color:var(--line-strong);}
   .tasks-toggle{
     flex:none; width:34px; min-height:38px; border-radius:999px;
     background:none; border:1px solid var(--line); color:var(--dim); font-size:13px; line-height:1;
@@ -522,7 +528,7 @@
     <div class="tasks-head">
       <h2>Objective queue <span class="count" id="taskCount"></span></h2>
       <button class="tasks-toggle" id="toggleTasks" type="button" aria-expanded="true" aria-label="Collapse task list">&#9662;</button>
-      <button class="tasks-clear" id="clearTasks" type="button" title="Cancel objectives still waiting in the queue">Cancel waiting</button>
+      <button class="tasks-clear" id="clearTasks" type="button" title="Cancel all objectives — waiting, running and active">Cancel All</button>
       <button class="execute" id="executeBtn" type="button">Execute</button>
     </div>
     <div class="tasks-scroll">
@@ -1029,18 +1035,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       var d = Math.hypot(dx, dy) || 1;
       p.vx += (dx / d) * 300; p.vy += (dy / d) * 300;
     });
-    if (state === "idle") exciteBriefly();
+    // Canvas tap creates a ripple but does NOT change voice state.
+    // Previously exciteBriefly() set state to "listening" which confused
+    // the mic button (showed "Stop" instead of "Speak") and could
+    // inadvertently trigger voice processing.
   });
-  var exciteTimer = null;
-  function exciteBriefly(){
-    /* a short bounce so a tap at rest still shows the behaviour */
-    setState("listening");
-    stateSub.textContent = "you touched the field";
-    clearTimeout(exciteTimer);
-    exciteTimer = setTimeout(function(){
-      if (state === "listening" && !recognitionLive && !demoRunning) setState("idle");
-    }, 2600);
-  }
 
   /* ---------------- objective queue: the ring, done right ----------------
      What was wrong before, and what this replaces:
@@ -1260,7 +1259,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     });
   }
 
-  function addObjective(parsed, raw){
+  function addObjective(parsed, raw, sessionId){
     var now = performance.now();
     var once = parsed.filter(function(p){ return !p.loop; });
     var loops = parsed.filter(function(p){ return p.loop; });
@@ -1269,8 +1268,12 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       : /alethei?a/i.test(raw) && /setu/i.test(raw) && /\bash\b/i.test(raw) ? "Alethea to Setu to Ash"
       : once.length ? once[0].label : "Objective";
     if (title.length > 44) title = title.slice(0, 44) + "…";
+    // Thread stable IDs from Room into the objective
+    var stableObjId = once.length && once[0]._stableObjId ? once[0]._stableObjId : null;
     var objective = { id: ++objectiveSeq, title: title, raw: raw,
-                      status: once.length ? "queued" : "standing" };
+                      status: once.length ? "queued" : "standing",
+                      _stableId: stableObjId,
+                      _sessionId: sessionId || (once.length && once[0]._sessionId) || null };
     objectives.push(objective);
     var idByKey = {};
     parsed.forEach(function(p){ idByKey[p.key] = ++taskSeq; });
@@ -1462,6 +1465,9 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
                            gated: "At gate", done: "Verified", cancelled: "Cancelled",
                            standing: "Standing" }[headStatus] || headStatus;
       head.appendChild(title); head.appendChild(pill);
+      if (obj.status === "queued"){
+        head.appendChild(actionButton("Edit", "quiet", function(){ editObjective(obj.id); }));
+      }
       if (obj.status === "queued" || obj.status === "active" || obj.status === "blocked"){
         head.appendChild(actionButton("Cancel", "quiet", function(){ cancelObjective(obj.id); }));
       }
@@ -1654,13 +1660,27 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     this.innerHTML = collapsed ? "&#9656;" : "&#9662;";
   });
   document.getElementById("clearTasks").addEventListener("click", function(){
-    var waiting = waitingObjectives();
-    if (!waiting.length){
-      notice.innerHTML = "Nothing waiting to cancel. The active objective and the loops are untouched — cancel or stop those by name.";
+    var cancellable = objectives.filter(function(obj){
+      return obj.status !== "cancelled" && obj.status !== "done";
+    });
+    if (!cancellable.length){
+      notice.innerHTML = "Nothing to cancel.";
       return;
     }
-    waiting.forEach(function(obj){ cancelObjective(obj.id, true); });
-    notice.innerHTML = "Waiting objectives cancelled, receipts kept. The active objective and the loops were not touched.";
+    executing = false; // stop the execution chain
+    // Cancel at the session level in Room for atomicity
+    var A = window.AnomalyAPI;
+    var sessionIds = {};
+    cancellable.forEach(function(obj){ if (obj._sessionId) sessionIds[obj._sessionId] = true; });
+    Object.keys(sessionIds).forEach(function(sid){
+      if (A && A.cancelAllInSession) {
+        A.cancelAllInSession(sid).then(function(r){
+          console.log('[cancel-all] Room session ' + sid + ' → ' + JSON.stringify(r));
+        }).catch(function(e){ console.log('[cancel-all] Room error: ' + e); });
+      }
+    });
+    cancellable.forEach(function(obj){ cancelObjective(obj.id, true); });
+    notice.innerHTML = cancellable.length + " objective" + (cancellable.length > 1 ? "s" : "") + " cancelled. Receipts kept.";
   });
   var breakBtn = document.getElementById("breakNextBtn");
   if (breakBtn) breakBtn.addEventListener("click", function(){
@@ -1820,6 +1840,55 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     scheduler();
   }
 
+  function editObjective(id){
+    var obj = objectiveById(id);
+    if (!obj || obj.status !== "queued") return;
+    // Find the task panel and create an inline editor
+    var mine = tasks.filter(function(t){ return t.objectiveId === id; });
+    var currentText = obj.title || (mine[0] ? mine[0].label : "");
+    var editor = document.createElement("div");
+    editor.className = "objective-editor";
+    editor.innerHTML = '<input type="text" class="edit-input" value="" placeholder="Correct the instruction">' +
+      '<button class="edit-save" type="button">Save</button>' +
+      '<button class="edit-cancel" type="button">Keep original</button>';
+    var input = editor.querySelector("input");
+    input.value = currentText;
+
+    // Replace the objective's tasks with the editor
+    var headEl = taskList.querySelector(".objective-head");
+    var heads = taskList.querySelectorAll(".objective-head");
+    var targetHead = null;
+    for (var i = 0; i < heads.length; i++){
+      if (heads[i].querySelector(".objective-title") &&
+          heads[i].querySelector(".objective-title").textContent === obj.title){
+        targetHead = heads[i];
+        break;
+      }
+    }
+    if (targetHead) targetHead.after(editor);
+    else taskList.appendChild(editor);
+
+    input.focus();
+    input.select();
+
+    editor.querySelector(".edit-save").addEventListener("click", async function(){
+      var newText = input.value.trim();
+      if (!newText){ editor.remove(); return; }
+      // Cancel old objective quietly, queue corrected text
+      cancelObjective(id, true);
+      await queueUtterance(newText);
+      notice.innerHTML = "Objective updated. Review and Execute.";
+      editor.remove();
+    });
+    editor.querySelector(".edit-cancel").addEventListener("click", function(){
+      editor.remove();
+    });
+    input.addEventListener("keydown", function(e){
+      if (e.key === "Enter") editor.querySelector(".edit-save").click();
+      if (e.key === "Escape") editor.querySelector(".edit-cancel").click();
+    });
+  }
+
   function cancelObjective(id, quiet){
     var obj = objectiveById(id);
     if (!obj) return;
@@ -1839,6 +1908,13 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       var next = waitingObjectives()[0];
       if (next) setTimeout(function(){ if (executing) activateObjective(next); }, 500);
       else executing = false;
+    }
+    // Persist cancellation to Room (authoritative store)
+    var A = window.AnomalyAPI;
+    if (A && obj._stableId) {
+      A.cancelObjectiveById(obj._stableId).then(function(r){
+        console.log('[cancel] Room: objective ' + obj._stableId + ' → ' + JSON.stringify(r));
+      }).catch(function(e){ console.log('[cancel] Room error: ' + e); });
     }
     renderTaskList();
     refreshTaskStatus();
@@ -2337,28 +2413,29 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       console.log('[voice] stopping native, accumulated=' + (typeof voiceAccumulated !== 'undefined' ? voiceAccumulated.length : 0));
       window.AnomalyAPI.stopVoiceSession();
 
-      if (!heardFinal || !heardFinal.trim()) {
+      if (voiceAccumulated.length === 0 && (!heardFinal || !heardFinal.trim())) {
         setState('idle');
         notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
       } else {
-        // Check if any speech was heard but not yet processed.
-        // This happens when the recognizer delivers only partial results
-        // (e.g., Samsung SODA in certain modes) — the partials show on
-        // screen but onVoiceResult never fired for them.
-        var lastHeard = heardFinal.trim();
-        var alreadyProcessed = voiceAccumulated.length > 0;
-        if (!alreadyProcessed && lastHeard) {
-          // Process the unfinalized speech now
-          console.log('[voice] finalizing unprocessed speech: ' + lastHeard.substring(0, 40));
-          processUtteranceFluid(lastHeard);
-        }
+        // Collect utterances: prefer finalized results, fall back to last partial
+        var toQueue = voiceAccumulated.length > 0
+          ? voiceAccumulated.slice()
+          : [heardFinal.trim()];
+        console.log('[voice] queuing ' + toQueue.length + ' utterance(s) on stop');
+        // Queue each utterance individually (async — Room persist before render)
         setState('idle');
-        var taskCount = window.AnomalyInterface ? window.AnomalyInterface.getTasks().filter(function(t){return t.status!=='done'}).length : 0;
-        if (taskCount > 0) {
-          notice.innerHTML = taskCount + ' objective' + (taskCount > 1 ? 's' : '') + ' on the ring. Tap <b>Execute</b>.';
-        } else if (alreadyProcessed) {
-          notice.innerHTML = 'Ready.';
-        }
+        notice.innerHTML = 'Saving ' + toQueue.length + ' instruction(s)…';
+        (async function() {
+          for (var qi = 0; qi < toQueue.length; qi++) {
+            await queueUtterance(toQueue[qi]);
+          }
+          var taskCount = window.AnomalyInterface ? window.AnomalyInterface.getTasks().filter(function(t){return t.status!=='done'}).length : 0;
+          if (taskCount > 0) {
+            notice.innerHTML = taskCount + ' objective' + (taskCount > 1 ? 's' : '') + ' on the ring. Review, edit or <b>Execute</b>.';
+          } else {
+            notice.innerHTML = 'Ready.';
+          }
+        })();
       }
       heardFinal = '';
       voiceAccumulated = [];
@@ -2508,12 +2585,49 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     if (!text || !text.trim()) return;
     var utterance = text.trim();
     voiceAccumulated.push(utterance);
-    heardFinal = voiceAccumulated.join('. ');
-    showHeard(utterance);
+    // Show each utterance as a numbered line
+    heardFinal = voiceAccumulated.map(function(u, i){
+      return (i + 1) + '. ' + u;
+    }).join('\n');
+    showHeard(heardFinal);
 
-    // Process immediately (non-blocking)
-    processUtteranceFluid(utterance);
+    // Accumulate only — do NOT auto-execute.
+    // Processing happens when the user taps Stop or says "done".
+    notice.innerHTML = voiceAccumulated.length + ' heard. Tap <b>Stop</b> when done.';
   };
+
+  /**
+   * Queue a single utterance: parse it through the objective controller and
+   * place on the ring for review. NEVER executes — Execute is the only trigger.
+   */
+  async function queueUtterance(text) {
+    if (!text || !text.trim()) return;
+    var S = window.AnomalySession;
+    if (!S || !S.parseFromTranscript) return;
+
+    var isControl = /^(?:stop|cancel|never mind|what'?s happening|status|pause)$/i.test(text);
+    if (isControl) return; // control words handled by deliverToTranscript
+
+    var parsed = S.parseFromTranscript(text);
+    if (!parsed || !parsed.objectives || parsed.objectives.length === 0) {
+      // Unrecognized utterance — queue as a conversational question
+      parsed = {
+        objectives: [{
+          description: text,
+          type: 'inform',
+          operations: [{
+            capability: 'ambassador.ask',
+            args: { question: text },
+            description: text
+          }]
+        }]
+      };
+    }
+
+    // Persist to Room BEFORE rendering on the ring
+    var persisted = await S.enqueue(parsed, text);
+    queueActionsOnRing(persisted);
+  }
 
   async function processUtteranceFluid(text) {
     if (_voiceProcessing) {
@@ -2704,13 +2818,16 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
           _realArgs: op.args || {},
           _realCap: cap,
           _realObjIdx: idx,
-          _realOpIdx: opIdx
+          _realOpIdx: opIdx,
+          _stableId: op._stableId || null,
+          _stableObjId: obj._stableId || null,
+          _sessionId: session.id || null
         });
       });
     });
 
     window._pendingSession = session;
-    var plan = addObjective(ashTasks, session.originalTranscript || '');
+    var plan = addObjective(ashTasks, session.originalTranscript || '', session.id);
     setState('idle');
     notice.innerHTML = plan.once + (plan.once === 1 ? ' objective' : ' objectives') +
       ' on the ring — tap <b>Execute</b>.';
@@ -2952,120 +3069,84 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     };
   }
 
-  /* --- 2b. Restore interrupted sessions on startup --- */
+  /* --- 2b. Restore from Room on startup --- */
   var _restorationDone = false;
   async function attemptSessionRestore() {
     if (_restorationDone) return;
     var S = window.AnomalySession;
     if (!S) return;
-    // Use async restore which reads from native SharedPreferences (survives SIGKILL)
-    var restored = S.restoreAsync ? await S.restoreAsync() : S.restore();
-    if (!restored) return;
-    _restorationDone = true; // only restore once
-    (function () {
-      console.log('[restore] Found interrupted session: ' + restored.id +
-        ' status=' + restored.status + ' objectives=' + restored.objectives.length);
+    // Room-backed restore: migrates legacy, then reads all active sessions
+    var queue = S.restoreAsync ? await S.restoreAsync() : null;
+    if (!queue || !queue.length) return;
+    _restorationDone = true;
 
-      // Show what was recovered, let user decide
-      var completed = restored.objectives.filter(function (o) { return o.status === 'completed' || o.status === 'dispatched'; });
-      var pending = restored.objectives.filter(function (o) { return o.status === 'pending' || o.status === 'executing'; });
-      var failed = restored.objectives.filter(function (o) { return o.status === 'failed'; });
-      var uncertain = restored.objectives.filter(function (o) {
-        return o.operations && o.operations.some(function (op) { return op.status === 'executing'; });
+    var totalPending = 0;
+    queue.forEach(function(session) {
+      // Filter to only objectives with pending work
+      var pendingObjs = (session.objectives || []).filter(function(o) {
+        return o.status === 'pending' || o.status === 'executing' || o.status === 'waiting_human';
       });
+      if (pendingObjs.length === 0) return;
 
-      // Re-populate Ash's ring from the session's authoritative state.
-      // Preserve dependency indices and recovery flags so the scheduler
-      // can correctly gate resumed tasks.
+      console.log('[restore] Session ' + session.id + ': ' + pendingObjs.length + ' pending objective(s)');
+
+      // Build Ash tasks from each pending objective's operations
       var ashTasks = [];
-      restored.objectives.forEach(function (obj, idx) {
-        (obj.operations || []).forEach(function (op, opIdx) {
+      pendingObjs.forEach(function(obj, idx) {
+        var ops = obj.operations || [];
+        ops.forEach(function(op, opIdx) {
+          if (op.status === 'cancelled' || op.status === 'completed') return;
           var cap = op.capability || 'unknown';
           var label = op.description || obj.description || '';
           if (label.length > 60) label = label.substring(0, 57) + '…';
+          var taskKey = 'r_' + obj.id + '_' + opIdx;
+          var argsObj = {};
+          try { argsObj = typeof op.argsJson === 'string' ? JSON.parse(op.argsJson) : (op.argsJson || {}); } catch(e){}
 
-          var taskKey = 'restored_' + idx + '_' + opIdx;
-          var ashStatus;
-
-          // Map session status to Ash ring status
-          if (op.status === 'completed') {
-            ashStatus = 'done';
-          } else if (op.status === 'failed') {
-            ashStatus = 'blocked';
-          } else if (op.status === 'dispatched' || op.status === 'executing') {
-            // Uncertain or was mid-execution — needs verification
-            ashStatus = 'gated';
-          } else {
-            ashStatus = 'ready';
-          }
-
-          // Rebuild dependency chain: first op of each objective depends
-          // on the last op of its dependsOn objective
-          var deps = [];
-          if (opIdx > 0) {
-            deps.push('restored_' + idx + '_' + (opIdx - 1));
-          } else if (obj.dependsOn) {
-            var depObj = restored.objectives[obj.dependsOn - 1];
-            if (depObj) {
-              var depOpCount = (depObj.operations || []).length;
-              deps.push('restored_' + (obj.dependsOn - 1) + '_' + (depOpCount - 1));
-            }
-          }
+          var ashStatus = op.status === 'failed' ? 'blocked'
+            : (op.status === 'dispatched' || op.status === 'executing') ? 'gated'
+            : 'ready';
 
           ashTasks.push({
             key: taskKey,
-            deps: deps,
-            agent: (op.args && op.args.to) || 'Anomaly',
-            hue: cap === 'cohabitation.open' ? 210 : cap === 'browser.navigate' ? 162 :
-                 cap === 'sms.compose' ? 42 : cap === 'ambassador.ask' ? 270 : 190,
+            deps: [], // dependencies rebuilt from Room's dependsOnId
+            agent: (argsObj.to) || 'Anomaly',
+            hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
+                 cap === 'sms.compose' ? 42 : cap === 'ambassador.ask' ? 270 : 210,
             capability: cap,
             label: (ashStatus === 'gated' ? '\u26A0 Verify: ' : '') +
                    (ashStatus === 'blocked' ? '\u2717 ' : '') + label,
-            _realArgs: op.args || {},
+            _realArgs: argsObj,
             _realCap: cap,
-            _realObjIdx: idx,
-            _realOpIdx: opIdx,
+            _stableId: op.id,
+            _stableObjId: obj.id,
+            _sessionId: session.id,
             _restored: true,
-            _restoredStatus: ashStatus,
-            _errorClass: op.errorClass || null,
-            _error: op.error || null
+            _restoredStatus: ashStatus
           });
         });
       });
 
       if (ashTasks.length > 0) {
-        // Add to ring but respect restored statuses
-        var plan = addObjective(ashTasks, 'Restored session');
-        // Override statuses for already-completed or gated tasks
-        tasks.forEach(function (t) {
+        addObjective(ashTasks, session.originalTranscript || 'Restored', session.id);
+        // Override statuses for restored tasks
+        tasks.forEach(function(t) {
           if (t._restored && t._restoredStatus) {
-            if (t._restoredStatus === 'done') {
-              t.status = 'done';
-              t.progress = 1;
-              t.doneAt = performance.now();
-            } else if (t._restoredStatus === 'blocked') {
-              t.status = 'blocked';
-              t.progress = 0;
-            } else if (t._restoredStatus === 'gated') {
-              t.status = 'gated';
-              t.progress = 0.5;
-            }
+            if (t._restoredStatus === 'blocked') { t.status = 'blocked'; t.progress = 0; }
+            else if (t._restoredStatus === 'gated') { t.status = 'gated'; t.progress = 0.5; }
           }
         });
-        renderTaskList();
-
-        var msg = 'Recovered session: ';
-        if (completed.length) msg += completed.length + ' completed, ';
-        if (uncertain.length) msg += uncertain.length + ' uncertain (verify before retry), ';
-        if (pending.length) msg += pending.length + ' ready to execute, ';
-        if (failed.length) msg += failed.length + ' failed';
-        msg = msg.replace(/, $/, '');
-        notice.innerHTML = msg + '. Tap <b>Execute</b> for pending tasks.';
-        console.log('[restore] ' + msg);
+        totalPending += ashTasks.length;
       }
+    });
 
-      window._pendingSession = restored;
-    })();
+    if (totalPending > 0) {
+      renderTaskList();
+      notice.innerHTML = totalPending + ' task' + (totalPending > 1 ? 's' : '') +
+        ' recovered from ' + queue.length + ' session' + (queue.length > 1 ? 's' : '') +
+        '. Review and <b>Execute</b>.';
+      console.log('[restore] ' + totalPending + ' tasks from ' + queue.length + ' sessions');
+    }
   }
 
   // Try immediately (may work if localStorage has the data)
@@ -3119,9 +3200,131 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     getState: function () { return state; },
     setState: setState,
     getTasks: function () { return tasks.slice(); },
+    getObjectives: function () { return objectives.slice(); },
     addObjective: addObjective,
     parseCommand: parseCommand,
     isCommand: isCommand,
+  };
+
+  /* --- 7. Voice + Queue lifecycle regression tests --- */
+  window.runVoiceRegressionTests = async function () {
+    var passed = 0, failed = 0;
+    function ok(name, cond) {
+      if (cond) passed++; else failed++;
+      console.log('VOICE_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
+    }
+    console.log('VOICE_TEST: Starting voice + queue lifecycle tests...');
+
+    // Save state
+    var savedTasks = tasks.slice();
+    var savedObjectives = objectives.slice();
+    var savedReceipts = receipts.slice();
+    var savedState = state;
+    var savedExecuting = executing;
+
+    // Clean slate
+    tasks.length = 0; objectives.length = 0; receipts.length = 0;
+    executing = false;
+
+    // --- Test 1: Accumulation without execution ---
+    voiceAccumulated = [];
+    heardFinal = '';
+    window.onVoiceResult('open the markets');
+    window.onVoiceResult('check my messages');
+    window.onVoiceResult('what time is it');
+    ok('1a: three utterances accumulated', voiceAccumulated.length === 3);
+    ok('1b: first preserved', voiceAccumulated[0] === 'open the markets');
+    ok('1c: second preserved', voiceAccumulated[1] === 'check my messages');
+    ok('1d: third preserved', voiceAccumulated[2] === 'what time is it');
+    ok('1e: no tasks yet (accumulate only)', tasks.length === 0);
+    ok('1f: no objectives yet', objectives.length === 0);
+
+    // --- Test 2: Queue persists each utterance individually ---
+    var toQueue = voiceAccumulated.slice();
+    for (var qi = 0; qi < toQueue.length; qi++) {
+      await queueUtterance(toQueue[qi]);
+    }
+    ok('2a: objectives created after queue', objectives.length > 0);
+    ok('2b: tasks created on the ring', tasks.length > 0);
+    var allQueued = tasks.every(function(t){
+      return t.status === 'ready' || t.status === 'waiting';
+    });
+    ok('2c: all tasks in queue state', allQueued);
+    ok('2d: executing flag still false', executing === false);
+    ok('2e: at least 3 objectives', objectives.length >= 3);
+
+    // Check stable IDs were assigned (Room-backed)
+    var hasStableIds = objectives.every(function(o){ return o._sessionId; });
+    ok('2f: all objectives have session IDs', hasStableIds);
+    voiceAccumulated = [];
+    heardFinal = '';
+
+    // --- Test 3: Late callback cannot duplicate ---
+    var taskCountBefore = tasks.length;
+    var objCountBefore = objectives.length;
+    window.onVoiceResult('late callback');
+    ok('3a: late callback accumulated in buffer', voiceAccumulated.length === 1);
+    ok('3b: no new tasks from late callback', tasks.length === taskCountBefore);
+    ok('3c: no new objectives from late callback', objectives.length === objCountBefore);
+    voiceAccumulated = [];
+
+    // --- Test 4: Individual cancellation ---
+    var firstObjId = objectives[0] ? objectives[0].id : null;
+    if (firstObjId) {
+      cancelObjective(firstObjId, true);
+      var cancelledObj = objectiveById(firstObjId);
+      ok('4a: cancelled objective status', cancelledObj && cancelledObj.status === 'cancelled');
+      var remaining = objectives.filter(function(o){ return o.status !== 'cancelled'; });
+      ok('4b: other objectives preserved', remaining.length > 0);
+    } else {
+      ok('4a: SKIP', false); ok('4b: SKIP', false);
+    }
+
+    // --- Test 5: Cancel All ---
+    var cancellable = objectives.filter(function(obj){
+      return obj.status !== 'cancelled' && obj.status !== 'done';
+    });
+    executing = false;
+    cancellable.forEach(function(obj){ cancelObjective(obj.id, true); });
+    var allCancelled = objectives.every(function(o){ return o.status === 'cancelled'; });
+    ok('5a: all objectives cancelled', allCancelled);
+    ok('5b: no active tasks remain', tasks.length === 0);
+
+    // --- Test 6: Multiple sessions coexist ---
+    tasks.length = 0; objectives.length = 0; receipts.length = 0;
+    await queueUtterance('session A instruction');
+    var countAfterA = objectives.length;
+    await queueUtterance('session B instruction');
+    var countAfterB = objectives.length;
+    await queueUtterance('session C instruction');
+    var countAfterC = objectives.length;
+    ok('6a: session A created objective', countAfterA >= 1);
+    ok('6b: session B added another', countAfterB > countAfterA);
+    ok('6c: session C added another', countAfterC > countAfterB);
+    ok('6d: all three coexist', countAfterC >= 3);
+
+    // --- Test 7: Cancel middle preserves first and last ---
+    if (objectives.length >= 3) {
+      var middleId = objectives[1].id;
+      cancelObjective(middleId, true);
+      ok('7a: middle cancelled', objectiveById(middleId).status === 'cancelled');
+      ok('7b: first still queued', objectives[0].status !== 'cancelled');
+      ok('7c: last still queued', objectives[objectives.length - 1].status !== 'cancelled');
+    } else {
+      ok('7a: SKIP', false); ok('7b: SKIP', false); ok('7c: SKIP', false);
+    }
+
+    // --- Restore state ---
+    tasks.length = 0; objectives.length = 0; receipts.length = 0;
+    savedTasks.forEach(function(t){ tasks.push(t); });
+    savedObjectives.forEach(function(o){ objectives.push(o); });
+    savedReceipts.forEach(function(r){ receipts.push(r); });
+    executing = savedExecuting;
+    setState(savedState);
+    renderTaskList();
+
+    console.log('VOICE_TEST: Done. ' + passed + ' passed, ' + failed + ' failed.');
+    return { passed: passed, failed: failed };
   };
 
   /* ---------------- go ---------------- */

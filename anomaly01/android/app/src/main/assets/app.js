@@ -4282,79 +4282,112 @@
     _session: null,
     _STORAGE_KEY: 'anomaly_session_checkpoint',
 
-    // Checkpoint: save session state via native bridge (survives SIGKILL).
-    // Also writes to localStorage as fast path for same-session restore.
-    // The native bridge write is async (WebMessage port) but uses
-    // SharedPreferences.commit() on the Java side so it's on disk
-    // once the Promise resolves. We fire-and-forget for speed, but
-    // the data is durable once the bridge processes it.
+    // ── DEPRECATED: Legacy SharedPreferences checkpoint ──
+    // Retained only for one-time migration. All new persistence uses Room.
     _checkpoint: function () {
-      if (!this._session) return;
-      var data = JSON.stringify(this._session);
-      var API = window.AnomalyAPI;
-      if (API && API.sessionCheckpoint) {
-        API.sessionCheckpoint(data); // async but durable once processed
-      }
-      try { localStorage.setItem(this._STORAGE_KEY, data); } catch (e) {}
+      // No-op after Room migration. Room is updated per-operation.
     },
-
-    // Restore (sync): try localStorage only (fast, same-session).
-    restore: function () {
-      try {
-        var ls = localStorage.getItem(this._STORAGE_KEY);
-        if (!ls) return null;
-        var session = JSON.parse(ls);
-        if (!session || !session.id || session.status === 'complete') return null;
-        this._session = session;
-        console.log('[session] Restored (localStorage): ' + session.id + ' status=' + session.status);
-        return session;
-      } catch (e) { return null; }
-    },
-
-    // Restore (async): try native bridge first (survives SIGKILL), then localStorage.
-    restoreAsync: async function () {
-      // Try native bridge (SharedPreferences — survives force-stop)
-      var API = window.AnomalyAPI;
-      if (API && API.sessionRestore) {
-        try {
-          var native = await API.sessionRestore();
-          var session = null;
-          if (native && typeof native === 'object' && native.id) {
-            session = native;
-          } else if (native && typeof native === 'string' && native !== 'null' && native.length > 5) {
-            session = JSON.parse(native);
-          }
-          if (session && session.id && session.status !== 'complete') {
-            this._session = session;
-            console.log('[session] Restored (native): ' + session.id + ' status=' + session.status);
-            return session;
-          }
-        } catch (e) { console.log('[session] Native restore error: ' + e); }
-      }
-      // Fall back to sync localStorage
-      return this.restore();
-    },
-
-    // Clear checkpoint from both native and localStorage
     _clearCheckpoint: function () {
-      var API = window.AnomalyAPI;
-      if (API && API.sessionClear) {
-        try { API.sessionClear(); } catch (e) {}
-      }
-      try { localStorage.removeItem(this._STORAGE_KEY); } catch (e) {}
+      var A = window.AnomalyAPI;
+      if (A && A.sessionClear) { try { A.sessionClear(); } catch(e){} }
+      try { localStorage.removeItem(this._STORAGE_KEY); } catch(e){}
     },
 
-    // Create a new session from parsed objectives
+    // ── Room-backed restore ──
+    // Migrates legacy SharedPreferences on first call, then reads Room.
+    restore: function () { return null; }, // sync path disabled; use restoreAsync
+    restoreAsync: async function () {
+      var A = window.AnomalyAPI;
+      if (!A) return null;
+      // One-time migration of legacy SharedPreferences → Room
+      if (A.migrateCheckpoint) {
+        try {
+          var migResult = await A.migrateCheckpoint();
+          if (migResult && migResult.migrated) {
+            console.log('[session] Migrated legacy checkpoint to Room');
+          }
+        } catch(e) { console.log('[session] Migration error: ' + e); }
+      }
+      // Read authoritative queue from Room
+      if (A.getActiveQueue) {
+        try {
+          var queue = await A.getActiveQueue();
+          if (queue && queue.length > 0) {
+            console.log('[session] Room queue: ' + queue.length + ' active session(s)');
+            return queue; // array of sessions with objectives and operations
+          }
+        } catch(e) { console.log('[session] Room restore error: ' + e); }
+      }
+      return null;
+    },
+
+    // ── Room-backed enqueue ──
+    // Persists parsed session to Room BEFORE returning.
+    // Returns annotated session with stable UUIDs on every objective/operation.
+    enqueue: async function (parsedSession, transcript) {
+      var A = window.AnomalyAPI;
+      if (!A || !A.enqueueSession) {
+        // Fallback: build in-memory session (non-persistent, for non-native)
+        return this._createInMemory(parsedSession, transcript);
+      }
+      var payload = JSON.stringify({
+        transcript: transcript || '',
+        objectives: parsedSession.objectives
+      });
+      var result = await A.enqueueSession(payload);
+      if (result && result.error) {
+        console.log('[session] enqueue error: ' + result.error);
+        return this._createInMemory(parsedSession, transcript);
+      }
+      // Annotate the parsed session with stable IDs from Room
+      parsedSession.id = result.sessionId;
+      parsedSession._roomBacked = true;
+      var objMap = result.objectives || [];
+      parsedSession.objectives.forEach(function(obj, idx) {
+        var stored = objMap[idx];
+        if (stored) {
+          obj._stableId = stored.id;
+          obj.description = obj.description || stored.description;
+          var storedOps = stored.operations || [];
+          (obj.operations || []).forEach(function(op, opIdx) {
+            if (storedOps[opIdx]) {
+              op._stableId = storedOps[opIdx].id;
+            }
+          });
+        }
+      });
+      parsedSession.originalTranscript = transcript;
+      console.log('[session] Enqueued to Room: ' + result.sessionId +
+                  ' (' + objMap.length + ' objectives)');
+      return parsedSession;
+    },
+
+    // In-memory fallback for non-native environments (emulator without bridge)
+    _createInMemory: function (parsedSession, transcript) {
+      parsedSession.id = 'mem_' + Date.now();
+      parsedSession._roomBacked = false;
+      parsedSession.originalTranscript = transcript;
+      parsedSession.objectives.forEach(function(obj, idx) {
+        obj._stableId = 'mem_obj_' + Date.now() + '_' + idx;
+        (obj.operations || []).forEach(function(op, opIdx) {
+          op._stableId = 'mem_op_' + Date.now() + '_' + idx + '_' + opIdx;
+        });
+      });
+      return parsedSession;
+    },
+
+    // ── Create (now delegates to enqueue) ──
     create: function (objectives) {
+      // Build the session structure for compatibility
       var session = {
         id: 'sess_' + Date.now(),
         created: Date.now(),
-        status: 'planning', // planning → approved → executing → complete
+        status: 'planning',
         objectives: objectives.map(function (obj, idx) {
           return {
             id: idx + 1,
             description: obj.description,
-            type: obj.type || 'execute', // inform, execute, delegate
+            type: obj.type || 'execute',
             operations: (obj.operations || []).map(function (op, opIdx) {
               return {
                 id: (idx + 1) + '.' + (opIdx + 1),
@@ -4382,16 +4415,17 @@
     // Get the current session
     current: function () { return this._session; },
 
-    // Execute the approved session sequentially with dependency awareness
+    // ── Room-backed execute ──
+    // Updates Room on each operation status change.
     execute: async function () {
       var session = this._session;
       if (!session || session.status !== 'approved') {
         return { error: 'No approved session to execute' };
       }
       session.status = 'executing';
-      this._checkpoint();
+      var A = window.AnomalyAPI;
+      var roomBacked = session._roomBacked && A && A.updateOperationResult;
 
-      // Classify errors as retryable or permanent
       function classifyError(error) {
         if (!error) return 'unknown';
         var e = (error + '').toLowerCase();
@@ -4406,50 +4440,58 @@
         return 'unknown';
       }
 
+      // Helper: persist operation status to Room
+      async function persistOp(op, status, error, errorClass, resultJson, execMsgId) {
+        if (roomBacked && op._stableId) {
+          try {
+            await A.updateOperationResult(op._stableId, status,
+              error || null, errorClass || null,
+              resultJson ? JSON.stringify(resultJson) : null,
+              execMsgId || null);
+          } catch(e) { console.log('[session] Room update error: ' + e); }
+        }
+      }
+
       for (var i = 0; i < session.objectives.length; i++) {
         var obj = session.objectives[i];
 
-        // Skip already-completed objectives (from checkpoint recovery)
         if (obj.status === 'completed' || obj.status === 'dispatched') continue;
 
-        // Check dependency
-        if (obj.dependsOn) {
-          var dep = session.objectives.find(function (o) { return o.id === obj.dependsOn; });
+        // Check dependency (by stable UUID if available, else by old int id)
+        if (obj.dependsOn || obj._stableDependsOnId) {
+          var depId = obj._stableDependsOnId || obj.dependsOn;
+          var dep = session.objectives.find(function (o) {
+            return (o._stableId === depId) || (o.id === depId);
+          });
           if (dep && dep.status !== 'completed' && dep.status !== 'dispatched') {
             obj.status = 'skipped';
-            obj.error = 'Dependency (objective ' + obj.dependsOn + ') did not complete';
-            this._checkpoint();
+            obj.error = 'Dependency did not complete';
             continue;
           }
         }
 
         obj.status = 'executing';
-        this._checkpoint();
 
-        // Execute operations sequentially
         var allOpsSucceeded = true;
         for (var j = 0; j < obj.operations.length; j++) {
           var op = obj.operations[j];
-
-          // Skip already-completed operations (from checkpoint recovery)
           if (op.status === 'completed') continue;
 
-          // Check for human interaction requirement
           if (op.requiresHuman) {
             op.status = 'waiting_human';
             obj.status = 'waiting_human';
-            this._checkpoint();
+            await persistOp(op, 'waiting_human', null, null, null, null);
             allOpsSucceeded = false;
             break;
           }
 
           op.status = 'executing';
+          await persistOp(op, 'executing', null, null, null, null);
 
-          // Execute via the capability system
           if (op.capability) {
-            op.args._objectiveId = session.id + '_obj' + obj.id;
+            op.args._objectiveId = (obj._stableId || session.id + '_obj' + obj.id);
 
-            // For inform/delegate operations, inject context from prior objectives
+            // Inject context from prior objectives
             if ((op.type === 'inform' || op.type === 'delegate') && !op.args.context) {
               var priorResults = [];
               for (var pi = 0; pi < i; pi++) {
@@ -4470,16 +4512,13 @@
             op.result = capResult;
             op.status = capResult.success ? 'completed' : 'failed';
 
-            // Classify the error for recovery decisions
             if (!capResult.success) {
               op.error = capResult.error || 'Operation failed';
               op.errorClass = classifyError(op.error);
             }
 
-            // Checkpoint after each operation
-            this._checkpoint();
+            await persistOp(op, op.status, op.error, op.errorClass, capResult, null);
 
-            // Store informational results for dependent objectives
             if (capResult.success && (obj.type === 'inform' || obj.type === 'delegate')) {
               obj.informResult = capResult.raw || capResult.note || JSON.stringify(capResult.parsed || {});
               obj.informSource = capResult.source || 'unknown';
@@ -4487,29 +4526,28 @@
 
             if (!capResult.success) {
               allOpsSucceeded = false;
-              break; // fail-closed within objective
+              break;
             }
           } else {
             op.status = 'unsupported';
             op.error = 'No capability available for this operation';
             op.errorClass = 'permanent';
-            this._checkpoint();
+            await persistOp(op, 'unsupported', op.error, 'permanent', null, null);
             allOpsSucceeded = false;
             break;
           }
         }
 
-        // Determine objective status from its operations
+        // Determine objective status
         var anyUnsupported = obj.operations.some(function (op) { return op.status === 'unsupported'; });
         var anyFailed = obj.operations.some(function (op) { return op.status === 'failed'; });
         if (obj.status === 'waiting_human') {
-          // keep waiting_human
+          // keep
         } else if (anyUnsupported) {
           obj.status = 'unsupported';
           obj.error = 'Contains operations without available capabilities';
         } else if (anyFailed) {
           obj.status = 'failed';
-          // Surface the specific error from the failed operation
           var failedOp = obj.operations.find(function (op) { return op.status === 'failed'; });
           obj.error = failedOp ? failedOp.error : 'One or more operations failed';
           obj.errorClass = failedOp ? failedOp.errorClass : 'unknown';
@@ -4519,18 +4557,13 @@
           });
           obj.status = allVerified ? 'completed' : 'dispatched';
         }
-        this._checkpoint();
+        // Room auto-recomputes objective/session status via updateOperationResult
       }
 
-      // Session status — only 'complete' if ALL objectives truly completed
+      // Compute in-memory session status for immediate UI feedback
       var trueCompleted = session.objectives.filter(function (o) { return o.status === 'completed'; }).length;
       var dispatched = session.objectives.filter(function (o) { return o.status === 'dispatched'; }).length;
-      var anyWaiting = session.objectives.some(function (o) {
-        return o.status === 'waiting_human';
-      });
-      var anyUnsupported = session.objectives.some(function (o) {
-        return o.status === 'unsupported';
-      });
+      var anyWaiting = session.objectives.some(function (o) { return o.status === 'waiting_human'; });
 
       if (trueCompleted === session.objectives.length) {
         session.status = 'complete';
@@ -4542,15 +4575,6 @@
         session.status = 'partial';
       }
 
-      // Clear checkpoint only when ALL objectives truly completed.
-      // 'dispatched' means some submissions are unverified — keep checkpoint
-      // so the user can review uncertain outcomes on next startup.
-      if (session.status === 'complete') {
-        this._clearCheckpoint();
-      } else {
-        this._checkpoint();
-      }
-
       return session;
     },
 
@@ -4558,12 +4582,11 @@
     approve: function () {
       if (this._session) {
         this._session.status = 'approved';
-        this._checkpoint();
       }
       return this._session;
     },
 
-    // Cancel the session
+    // Cancel the session (in-memory only; Room cancel is via bridge)
     cancel: function () {
       if (this._session) this._session.status = 'cancelled';
       var cancelled = this._session;
