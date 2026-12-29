@@ -18,8 +18,9 @@
  "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
  "unwired": [
   "commons/test/door-rejoin-confirm-race.mjs",
-  "commons/test/e2e.mjs",
-  "commons/test/live-invite.mjs",
+   "commons/test/e2e.mjs",
+   "commons/test/inbox-agent-isolation.mjs",
+   "commons/test/live-invite.mjs",
   "commons/test/merch-panel-cold-read.mjs",
   "commons/test/pages-phone-overflow.mjs",
   "commons/test/shots.mjs"
