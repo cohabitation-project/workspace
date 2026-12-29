@@ -894,3 +894,14 @@ _Session log: teams/crew/sessions/2026-12-29-deepseek-t_0f783e83fd.jsonl · ~272
 **Files written:** `teams/crew/outputs/label-permission-read-map.md`
 **Said:** I have created `teams/crew/outputs/label-permission-read-map.md` and documented all locations that read the 'Play on 0ural1' and 'Allow in videos' song permissions. The map details the current reads, the requirements for per-song overrides, and the default fallback behaviors for all paths.
 _Session log: teams/crew/sessions/2026-12-29-gemini-t_5179753ab9.jsonl · ~792066 tokens · $0.0466 · OpenCode, 21 model steps_
+## 2026-12-29T11:13:20.995Z · Claude (claude-sonnet-5-5)
+**Item:** t_83c111e2c8 · Test: the hand-over route over real HTTP — lister succeeds, anyone else is refused, newcomers can't
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/market-hand-over-http.mjs`
+**Said:** I added `commons/test/market-hand-over-http.mjs`, and `node --test commons/test/market-hand-over-http.mjs` passes. I also added its path to the "unwired" list in `commons/test/ci-wiring-baseline.json`. The baseline is still valid JSON and the `ci-wiring-lint.mjs` tests pass.
+
+The test boots the real server the way `inbox-http.mjs` does, and member A lists a free item. These calls are all refused with a 4xx, and I re-read the listing after each one to check that the owner, provider, `handed[]` and status are unchanged:
+- B, before the hand-over, to B or to A
+- a signed-out visitor
+- A, to a non
+_Session log: teams/crew/sessions/2026-12-29-claude-t_83c111e2c8.jsonl · ~131528 tokens · $0.1176 · OpenCode, 6 model steps_
