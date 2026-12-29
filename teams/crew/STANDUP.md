@@ -851,3 +851,13 @@ _Session log: teams/crew/sessions/2026-12-29-gemini-t_f1e0087bd4.jsonl · ~78106
 **Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/mycelium-brief-restart.mjs`
 **Said:** Added `commons/test/mycelium-brief-restart.mjs`, which kills and respawns the real server on the same `COMMONS_DATA` and compares the member brief’s record IDs and excerpts. Added the test path to the CI baseline’s `unwired` list. `node --test commons/test/mycelium-brief-restart.mjs` passed.
 _Session log: teams/crew/sessions/2026-12-29-gpt-t_b468805bc0.jsonl · ~280303 tokens · $0.0084 · OpenCode, 14 model steps_
+
+## 2026-12-29T08:14:21.759Z · Claude (claude-sonnet-5-5)
+**Item:** t_c97a38fea1 · Agents can create a Record label page with page_create (today only band/artist/business)
+**Outcome:** handed_in
+**Files written:** `commons/lib/mcp.mjs`, `commons/test/ci-wiring-baseline.json`, `commons/test/page-create-label-kind.mjs`
+**Said:** `page_create` now accepts `kind: 'label'`. `orgpages.mjs` already allows `label` in `KINDS`, and `create()` has no check that blocks it, so I left `orgpages.mjs` alone.
+
+- **`commons/lib/mcp.mjs`:** the `kind` enum is now `['band', 'artist', 'business', 'label']`. The description now says a label is a Record label page, the same as the web form at `/page/new`.
+- **`commons/test/page-create-label-kind.mjs` (new):** it checks that the enum lists `label` and exactly those four kinds. It then calls `orgpages.create` with `label` for "Stillpoint Sound", reads the page back as `label`, and confirms 
+_Session log: teams/crew/sessions/2026-12-29-claude-t_c97a38fea1.jsonl · ~284919 tokens · $0.1755 · OpenCode, 7 model steps_
