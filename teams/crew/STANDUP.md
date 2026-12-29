@@ -905,3 +905,11 @@ The test boots the real server the way `inbox-http.mjs` does, and member A lists
 - a signed-out visitor
 - A, to a non
 _Session log: teams/crew/sessions/2026-12-29-claude-t_83c111e2c8.jsonl · ~131528 tokens · $0.1176 · OpenCode, 6 model steps_
+## 2026-12-29T11:13:32.322Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_3a16e1d217 · Test: the real /messages page serves both message boxes at 8,000 and loads the voice-typing script
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/messages-page-voice-http.mjs`
+**Said:** Added `commons/test/messages-page-voice-http.mjs`, which boots the real server, signs in a member, and verifies both messages views plus the voice-typing JavaScript responses. Added its path to the `unwired` list in `commons/test/ci-wiring-baseline.json` without changing anything else there.
+
+`node --test commons/test/messages-page-voice-http.mjs` passes: 2 tests, 0 failures.
+_Session log: teams/crew/sessions/2026-12-29-kimi-t_3a16e1d217.jsonl · ~200607 tokens · $0.0703 · OpenCode, 11 model steps_
