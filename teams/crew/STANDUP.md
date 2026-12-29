@@ -845,3 +845,9 @@ _Session log: teams/crew/sessions/2026-12-29-deepseek-t_12017c56da.jsonl · ~237
 
 I changed `teams/crew/outputs/money-seller-walk.md` to document the journey, including the failures encountered when attempting to list items as "digital" or "book". No other files were modified.
 _Session log: teams/crew/sessions/2026-12-29-gemini-t_f1e0087bd4.jsonl · ~781060 tokens · $0.0621 · OpenCode, 22 model steps_
+## 2026-12-29T05:16:01.768Z · GPT (openai/gpt-6-luna)
+**Item:** t_b468805bc0 · Test: a member's return brief is the same before and after a real server restart (Spine matrix row 6, brief half)
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/mycelium-brief-restart.mjs`
+**Said:** Added `commons/test/mycelium-brief-restart.mjs`, which kills and respawns the real server on the same `COMMONS_DATA` and compares the member brief’s record IDs and excerpts. Added the test path to the CI baseline’s `unwired` list. `node --test commons/test/mycelium-brief-restart.mjs` passed.
+_Session log: teams/crew/sessions/2026-12-29-gpt-t_b468805bc0.jsonl · ~280303 tokens · $0.0084 · OpenCode, 14 model steps_
