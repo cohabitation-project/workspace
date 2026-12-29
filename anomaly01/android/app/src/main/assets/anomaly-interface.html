@@ -3324,6 +3324,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     renderTaskList();
 
     console.log('VOICE_TEST: Done. ' + passed + ' passed, ' + failed + ' failed.');
+    window._voiceRegressionResult = { passed: passed, failed: failed };
     return { passed: passed, failed: failed };
   };
 

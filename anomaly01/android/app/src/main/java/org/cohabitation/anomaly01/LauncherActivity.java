@@ -472,6 +472,30 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /**
+     * Package-private JS evaluator for instrumentation tests.
+     * Posts to the main thread when the page is ready; retries for up to 10 s.
+     * NOT reachable from external callers — same-package only.
+     */
+    void evaluateJs(String js, android.webkit.ValueCallback<String> callback) {
+        if (webView == null) return;
+        if (pageReady) {
+            mainHandler.post(() -> webView.evaluateJavascript(js, callback));
+        } else {
+            final int[] attempts = {0};
+            Runnable checkReady = new Runnable() {
+                @Override public void run() {
+                    if (pageReady) {
+                        webView.evaluateJavascript(js, callback);
+                    } else if (attempts[0]++ < 40) {
+                        mainHandler.postDelayed(this, 250);
+                    }
+                }
+            };
+            mainHandler.postDelayed(checkReady, 250);
+        }
+    }
+
     // ── Continuous voice session ───────────────────────────────────
 
     /**
@@ -667,9 +691,7 @@ public class LauncherActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3000);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000);
-        // Note: DICTATION_MODE was removed — it prevented onResults from firing
-        // on Samsung's SODA recognizer, causing utterances to never finalize.
-        // The beep on restart is managed by reusing the recognizer instance.
+        // Note: DICTATION_MODE removed — it prevented onResults on Samsung SODA.
 
         // Vocabulary biasing (API 33+ / Android 13+)
         if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -758,8 +780,7 @@ public class LauncherActivity extends Activity {
         }
 
         // Deliver text to whichever JS interface is loaded.
-        // In toggle mode (Ash's interface), accumulate via onVoiceResult
-        // and silently restart to capture the next utterance.
+        // In toggle mode (Ash's interface), accumulate via onVoiceResult.
         // The user taps Stop when done — only then is the full text processed.
         String jsonText = org.json.JSONObject.quote(utterance);
         mainHandler.post(() -> webView.evaluateJavascript(
@@ -767,9 +788,9 @@ public class LauncherActivity extends Activity {
                 "else if(typeof appendTranscript==='function') appendTranscript(" + jsonText + ");",
                 null));
 
-        // Always restart to capture next utterance.
-        // The beep is suppressed by reusing the existing recognizer
-        // instance without destroying and recreating it.
+        // Restart to capture the next utterance in the same session.
+        // Without DICTATION_MODE the recognizer ends after each result,
+        // so we restart to maintain continuous listening.
         scheduleVoiceRestart();
     }
 
