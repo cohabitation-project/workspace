@@ -22,6 +22,7 @@
    "commons/test/inbox-agent-isolation.mjs",
    "commons/test/live-invite.mjs",
   "commons/test/merch-panel-cold-read.mjs",
+  "commons/test/page-create-label-kind.mjs",
   "commons/test/pages-phone-overflow.mjs",
   "commons/test/shots.mjs"
  ],
