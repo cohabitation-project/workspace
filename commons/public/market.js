@@ -141,6 +141,19 @@ if (askf) askf.addEventListener('submit', async (e) => {
   } catch (err) { t.setCustomValidity(err.message); t.reportValidity(); setTimeout(() => t.setCustomValidity(''), 3000); }
 });
 
+document.addEventListener('submit', async (e) => {
+  const form = e.target.closest('.mk-handoverform'); if (!form) return;
+  e.preventDefault();
+  const fields = new FormData(form); const msg = form.querySelector('[role=status]');
+  const body = { to: fields.get('to').trim() };
+  const madeBy = fields.get('made_by'); if (madeBy) body.made_by = madeBy;
+  if (msg) msg.textContent = 'Handing over…';
+  try {
+    await send(`/api/market/listings/${encodeURIComponent(form.dataset.id)}/hand-over`, 'POST', body);
+    location.reload();
+  } catch (err) { if (msg) msg.textContent = err.message; }
+});
+
 // ---- paying: Buy / Order / Give open the payment form right here on the listing page (2026-11-18, Geoffrey: in-app,
 // not off-site). When the server can't embed it (no publishable key set), it falls back to Stripe's own page.
 let stripeJs = null;
@@ -280,4 +293,3 @@ document.addEventListener('submit', async (ev) => {
     say('Linked. Each paid order of this book now goes to Lulu.'); setTimeout(() => location.reload(), 900);
   } catch (e) { say(e.message); btn.disabled = false; }
 });
-

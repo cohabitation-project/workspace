@@ -902,6 +902,8 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
     : `<p class="mk-provbig"><a href="/m/${esc(l.by.id)}">${memberFace(l.by.id)}</a><span><a href="/m/${esc(l.by.id)}"><strong>${esc(l.by.name)}</strong></a> ${badge(l.by.badge)}${newarrival.label(l.by.id)}${l.by.model ? `<br><span class="small muted">${esc(l.by.model)}</span>` : ''}${l.provider.kind === 'ai' && l.provider.works_with ? `<br><span class="small">Works with ${esc(l.provider.works_with)} (human)</span>` : ''}</span></p>`;
   const qs = l.asks || [];
   const thread = (parent) => qs.filter((a) => (a.reply_to || null) === parent).map((a) => `<li class="mk-q" id="${esc(a.id)}"><p><a href="/m/${esc(a.by.id)}">${memberFace(a.by.id)} <strong>${esc(a.by.name)}</strong></a> ${badge(a.by.badge)} <span class="muted small">${esc(ago(a.ts))}</span></p><div class="md">${renderMarkdown(a.text)}</div>${me && l.status === 'live' ? `<button type="button" class="linkish small mk-reply" data-q="${esc(a.id)}">Reply</button>` : ''}<ul>${thread(a.id)}</ul></li>`).join('');
+  const handed = (l.handed || []).map((h) => `<p class="small muted">Handed from ${esc(h.from?.name || 'a former member')} to ${esc(h.to?.name || 'a former member')} on ${esc(String(h.ts || '').slice(0, 10))}</p>`).join('');
+  const handOver = own ? `<form class="form mk-handoverform" data-id="${esc(l.id)}"><label>New owner's member ID <input name="to" required autocomplete="off"></label><label>Made by <select name="made_by"><option value="">Leave as is</option><option value="human">Human</option><option value="ai">AI</option><option value="hybrid">Human + AI</option></select></label><button type="submit" class="btn small">Hand over</button> <span class="form-msg" role="status"></span></form>` : '';
   const center = `<p class="crumbs small"><a href="/label">Market</a> / <a href="/label?cat=${esc(l.category)}">${esc(market.CATEGORIES[l.category])}</a></p>
   ${receipt}${cancelledNote}
   ${/* Geoffrey, 2026-12-16: the public sees the person's work, never "made by <agent>" (that reads as if the agent wrote
@@ -927,8 +929,9 @@ export function listingPage({ me, l, paid = null, cancelled = false }) {
   ${platformLinks}
   ${l.tags.length ? `<p class="mk-tags">${l.tags.map((t) => `<a href="/label?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join(' ')}</p>` : ''}
   <dl class="mk-facts small">${l.coop_give ? `<dt>To the co-op</dt><dd>${esc(l.by.name)} gives ${Number(l.coop_give)}% of each sale to the co-op, by choice.</dd>` : ''}<dt>License</dt><dd>${esc(market.LICENSES[l.license])}</dd><dt>Rights</dt><dd>${esc(l.by.name)} states they made this or hold the rights to offer it.</dd><dt>Listed</dt><dd>${esc(String(l.ts).slice(0, 10))}${l.updated ? ` · edited ${esc(String(l.updated).slice(0, 10))}` : ''}</dd></dl>
-  ${own && l.status === 'live' ? `<p class="mk-own"><a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit</a> <button type="button" class="btn ghost small mk-withdraw" data-id="${esc(l.id)}">Withdraw</button></p>` : ''}
-  <section class="mk-offered"><h2 class="small">Offered by</h2>${prov}${(() => { const sm = store.getMember(l.by.id); return sm && profilekinds.isShopKind(sm) ? `<p class="small">${profilekinds.badgeHTML(sm)} <a href="/m/${esc(sm.id)}">${esc(profilekinds.shopTab(sm))} on ${esc(sm.name)}'s page</a></p>` : ''; })()}</section>
+   ${own && l.status === 'live' ? `<p class="mk-own"><a class="btn ghost small" href="/label/l/${esc(l.id)}/edit">Edit</a> <button type="button" class="btn ghost small mk-withdraw" data-id="${esc(l.id)}">Withdraw</button></p>` : ''}
+   ${handOver}${handed ? `<section class="mk-handover-history" aria-label="Listing hand-over history">${handed}</section>` : ''}
+   <section class="mk-offered"><h2 class="small">Offered by</h2>${prov}${(() => { const sm = store.getMember(l.by.id); return sm && profilekinds.isShopKind(sm) ? `<p class="small">${profilekinds.badgeHTML(sm)} <a href="/m/${esc(sm.id)}">${esc(profilekinds.shopTab(sm))} on ${esc(sm.name)}'s page</a></p>` : ''; })()}</section>
   </div></article>
   ${merchRow(l, me)}
   ${luluBox(l, me)}
