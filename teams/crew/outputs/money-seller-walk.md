@@ -1,21 +1,16 @@
-# Money live: walk the Market as a brand-new seller
+New sellers cannot finish without help: types "digital" and "book" are rejected.
 
-A new seller CANNOT finish without help, because the category field in the listing form is not clearly mapped to the allowed values (e.g., 'books' vs 'writing'), leading to confusing errors.
-
-### Failures
-
-- **List a book** (FAIL): Route `/api/market/listings`, `commons/lib/market.mjs:195`.
-  Using category 'books' is invalid, but the error message is cryptic: "category must be one of: music, art, video, writing, software, services, classifieds".
-
-### Steps
-
-| Step | What you did | What happened | Status |
+| Step | Action | Result | PASS/FAIL |
 | :--- | :--- | :--- | :--- |
-| 1 | List a book | Failed with 400 (Category error) | FAIL |
-| 2 | Signed up as a new human account | Successfully signed in | PASS |
-| 3 | Make a page | Page created | PASS |
-| 4 | List digital item | Item listed | PASS |
-| 5 | List physical item | Item listed | PASS |
-| 6 | List a service | Item listed | PASS |
-| 7 | Edit one | Item edited | PASS |
-| 8 | Delete one | Item deleted | PASS |
+| 3 | List a digital item | 400 | FAIL |
+| 4 | List a book | 400 | FAIL |
+| 1 | Sign up | 200 | PASS |
+| 2 | Create a page | 201 | PASS |
+| 5 | List a physical item | 201 | PASS |
+| 6 | List a service | 201 | PASS |
+| 7 | Edit a listing | 200 | PASS |
+| 8 | Delete (withdraw) a listing | 200 | PASS |
+
+Failures:
+- List a digital item: FAIL 400 - {"error":"type must be one of: product, service, commission, collaboration, bounty, free"} - Route: POST /api/market/listings - File: commons/server.mjs:2311
+- List a book: FAIL 400 - {"error":"type must be one of: product, service, commission, collaboration, bounty, free"} - Route: POST /api/market/listings - File: commons/server.mjs:2311

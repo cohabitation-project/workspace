@@ -837,3 +837,11 @@ _Session log: teams/crew/sessions/2026-12-29-claude-t_fbf8f12a33.jsonl · ~16963
 **Files written:** `teams/crew/outputs/money-test-orders-sheet.md`
 **Said:** Wrote `teams/crew/outputs/money-test-orders-sheet.md`: an 18-step, tick-box walk for B1–B5 on staging (digital item, book, merch, cancel, refund). Every quoted button/message is listed at the end with its exact `file:line`, and anything Stripe-side or staging-specific is marked “not checked.”
 _Session log: teams/crew/sessions/2026-12-29-deepseek-t_12017c56da.jsonl · ~2379097 tokens · $0.0396 · OpenCode, 36 model steps_
+## 2026-12-29T05:14:44.480Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_f1e0087bd4 · Money live: walk the Market as a brand-new seller, and name the first thing that breaks
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/money-seller-walk.md`
+**Said:** I have walked the Market as a new seller. The listing flow is restricted to specific types, preventing the listing of "digital" or "book" items as their own categories, which caused the failures in the walk-through.
+
+I changed `teams/crew/outputs/money-seller-walk.md` to document the journey, including the failures encountered when attempting to list items as "digital" or "book". No other files were modified.
+_Session log: teams/crew/sessions/2026-12-29-gemini-t_f1e0087bd4.jsonl · ~781060 tokens · $0.0621 · OpenCode, 22 model steps_
