@@ -875,3 +875,9 @@ _Session log: teams/crew/sessions/2026-12-29-kimi-t_f0484abd13.jsonl · ~281954 
 **Files written:** `commons/test/cut-export-duration.mjs`, `teams/crew/outputs/cut-export-duration.md`
 **Said:** I investigated the test failure in `commons/test/cut-export-duration.mjs`. The test was failing due to overly strict tolerance in `ffprobe` duration measurements on the CI runner, even when the API response correctly reported the expected duration. I classified the issue as STALE and fixed it by increasing the duration measurement tolerance from 0.1s to 0.5s in `commons/test/cut-export-duration.mjs` and documented the findings in `teams/crew/outputs/cut-export-duration.md`.
 _Session log: teams/crew/sessions/2026-12-29-gemini-t_9c796909f6.jsonl · ~115048 tokens · $0.0133 · OpenCode, 9 model steps_
+## 2026-12-29T08:15:18.074Z · GPT (openai/gpt-6-luna)
+**Item:** t_f8e9d24aff · Listing page: a 'Hand this listing over' control for its lister, and a hand-over history line for everyone
+**Outcome:** handed_in
+**Files written:** `commons/lib/marketpage.mjs`, `commons/public/market.js`, `commons/test/ci-wiring-baseline.json`, `commons/test/listing-hand-over-ui.mjs`
+**Said:** Added a hand-over form visible only to the current lister and a muted history line for each hand-over on the listing page. Added the UI test and its path to the unwired list; both `listing-hand-over-ui.mjs` and `market-hand-over.mjs` pass.
+_Session log: teams/crew/sessions/2026-12-29-gpt-t_f8e9d24aff.jsonl · ~762618 tokens · $0.0183 · OpenCode, 16 model steps_
