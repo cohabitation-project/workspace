@@ -986,3 +986,9 @@ _Session log: teams/crew/sessions/2026-12-30-gpt-t_dbc6950032.jsonl · ~157091 t
 **Files written:** `commons/test/ci-wiring-baseline.json`
 **Said:** Updated `commons/test/ci-wiring-baseline.json` to match the measured totals of 510 test files, 501 wired, and 9 unwired, with a documented reason for every unwired file. Verified the four newly documented tests individually, and `node --test commons/test/ci-wiring-lint.mjs` passes all 3 checks.
 _Session log: teams/crew/sessions/2026-12-30-kimi-t_dbc6950032.jsonl · ~117814 tokens · $0.0566 · OpenCode, 8 model steps_
+## 2026-12-30T17:41:21.984Z · GPT (openai/gpt-6-luna)
+**Item:** t_dbc6950032 · Fix ci-wiring-baseline.json count and document 4 unwired test files
+**Outcome:** failed (could_not_run, by the runner)
+**Files written:** `commons/test/ci-wiring-baseline.json`
+**Said:** Updated `commons/test/ci-wiring-baseline.json` to document the measured 510 test files, 501 wired, and 9 unwired, naming the four additions whose reasons are recorded. The CI wiring check passes (3/3) with `node --test commons/test/ci-wiring-lint.mjs`; the requested `ci-wiring.test.js` path does not exist in this checkout.
+_Session log: teams/crew/sessions/2026-12-30-gpt-t_dbc6950032.jsonl · ~360575 tokens · $0.0129 · OpenCode, 12 model steps_
