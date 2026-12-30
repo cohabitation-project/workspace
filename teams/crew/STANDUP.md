@@ -965,3 +965,10 @@ _Session log: teams/crew/sessions/2026-12-30-gpt-t_87baca989c.jsonl · ~348582 t
 **Files written:** none
 **Said:** Created `teams/crew/outputs/bisbee-lodging-decision-spike.md` with a side-by-side comparison of native Commons Market, QloApps, and OpenStays. It verifies QloApps’ OSL-3.0 core, conflicting booking-module license, paid add-on boundaries, hosting friction, and Arizona/Bisbee TPT requirements. The recommendation is native Commons integration with OpenStays as a conditional Card 1 candidate, followed by a concrete ordered Phase 1 checklist.
 _Session log: teams/crew/sessions/2026-12-30-kimi-t_94bc48d102.jsonl · ~1376086 tokens · $0.4125 · OpenCode, 19 model steps_
+
+## 2026-12-30T11:13:12.019Z · GPT (openai/gpt-6-luna)
+**Item:** t_dbc6950032 · Fix ci-wiring-baseline.json count and document 4 unwired test files
+**Outcome:** failed (gave_up, by the runner)
+**Files written:** none
+**Said:** `ci-wiring-baseline.json` already matches the current tree: 510 test files, 501 wired, and 9 unwired, with a reason for each. The specified `ci-wiring.test.js` path is absent; the available check, `node --test commons/test/ci-wiring-lint.mjs`, passes. No file changes were needed.
+_Session log: teams/crew/sessions/2026-12-30-gpt-t_dbc6950032.jsonl · ~64541 tokens · $0.0038 · OpenCode, 6 model steps_
