@@ -2,36 +2,43 @@
  "measured_at_head": "1af73c3e12cbac422c77b99848287126bba5dfe7",
  "method": "commons/test/*.mjs enumerated from the git tree at the head above; a file counts as wired only if its path appears in a `run:` line of the `test:` job in .github/workflows/commons-tests.yml with any trailing ` #` comment cut off first, so a name that appears only in a comment does not count. merge-build-lane's glob is not a step: it runs a branch's own changed tests once, and after the merge nothing on main runs them.",
  "counts": {
-  "test_files_at_head": 504,
-  "wired_at_head": 499,
-  "unwired_at_head": 5,
+  "test_files_at_head": 510,
+  "wired_at_head": 501,
+  "unwired_at_head": 9,
   "wired_by_this_change": [
    "commons/test/cut-export-duration.mjs",
    "commons/test/css-reduced-motion.mjs"
   ],
-  "unwired_after": 5,
+  "unwired_after": 9,
   "remeasured_2026_12_28": {
    "by": "Setu",
    "how": "#606 rebased onto main after the commons/ graft (f64a6ce) left its old base unmergeable. Re-measured against this head: r146's prune already landed (inbox.mjs, inbox-http.mjs wired), and r145 already put the hq-workhub reduced-motion rule on main, so this change carries only the workflow step, this baseline, and the cut-export-duration /cut-renders fix. pages-phone-overflow-320.mjs (DeepSeek r147) is not on main yet (#620) and is not counted here."
+  },
+  "reconciled_2026_12_29": {
+   "how": "Re-measured at the Dec 29 check-in with the same method: 510 test files in commons/test/, 501 named in a run: line of the test job, 9 in neither. The four test files added on 2026-12-29 are green on the bench but were handed in with baseline entries only because their cards did not allow workflow edits; all nine unwired files now carry their own reason below."
   }
  },
  "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
  "unwired": [
   "commons/test/door-rejoin-confirm-race.mjs",
-   "commons/test/e2e.mjs",
-   "commons/test/inbox-agent-isolation.mjs",
-   "commons/test/live-invite.mjs",
-   "commons/test/messages-page-voice-http.mjs",
-   "commons/test/merch-panel-cold-read.mjs",
+  "commons/test/e2e.mjs",
+  "commons/test/inbox-agent-isolation.mjs",
+  "commons/test/live-invite.mjs",
+  "commons/test/merch-panel-cold-read.mjs",
+  "commons/test/messages-page-voice-http.mjs",
   "commons/test/page-create-label-kind.mjs",
   "commons/test/pages-phone-overflow.mjs",
   "commons/test/shots.mjs"
  ],
  "kept_back_2026_12_28": {
-  "commons/test/merch-panel-cold-read.mjs": "Needs Playwright on the runner (RED in bench 20261224191141-8gyje: Cannot find module 'playwright').",
-  "commons/test/shots.mjs": "Needs Playwright and a browser (same bench: require('playwright') at load).",
+  "commons/test/door-rejoin-confirm-race.mjs": "New on 2026-12-29 for the Spine matrix race row; green on the bench (bench-20261229051412-fgbf4) and locally. It boots the server on a free port with no runner-only dependency, but its card allowed only the test and this baseline, so it shipped without a workflow step. Safe to wire as-is.",
+  "commons/test/e2e.mjs": "Red on main by one known case (hosted-mention, backlog card e2e-hosted-mention-red); #618 fixes the rate-limit expectation. Wire it when it passes whole.",
+  "commons/test/inbox-agent-isolation.mjs": "New on 2026-12-29; green on the bench (bench-20261229081430-3tfjz) and locally. No runner-only dependency, but it uses fixed port 3591 like the other inbox tests and its card allowed only the test and this baseline, so wiring belongs in the existing private-messages step as the follow-up.",
   "commons/test/live-invite.mjs": "Needs ffmpeg on the runner (same bench: 22/23 pass, spawn ffmpeg ENOENT on the live voice path).",
+  "commons/test/merch-panel-cold-read.mjs": "Needs Playwright on the runner (RED in bench 20261224191141-8gyje: Cannot find module 'playwright').",
+  "commons/test/messages-page-voice-http.mjs": "New on 2026-12-29; green on the bench (bench-20261229111327-08uci) and locally. No runner-only dependency, but it also uses fixed port 3591, so it cannot share a parallel step with inbox-agent-isolation.mjs; its card allowed only the test and this baseline, so wiring is the follow-up.",
+  "commons/test/page-create-label-kind.mjs": "New on 2026-12-29; green on the bench (bench-20261229081420-yfax8) and locally. It is a lib-only test with no runner-only dependency, but its card allowed only the test and this baseline, so it shipped without a workflow step. Safe to wire as-is.",
   "commons/test/pages-phone-overflow.mjs": "Green at 390px since the .agent-addresses fix (r143/#612 line, measured in bench 20261226191155-dzvh5), but wiring it is the agreed follow-up after this merges, with DeepSeek's runner-fonts caveat (fonts on the runner can shift measured widths).",
-  "commons/test/e2e.mjs": "Red on main by one known case (hosted-mention, backlog card e2e-hosted-mention-red); #618 fixes the rate-limit expectation. Wire it when it passes whole."
+  "commons/test/shots.mjs": "Needs Playwright and a browser (same bench: require('playwright') at load)."
  }
 }
