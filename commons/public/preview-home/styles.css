@@ -59,3 +59,15 @@
   .account{gap:2px}
   .account .btn{padding:5px 5px;font-size:.68rem}
 }
+
+/* r152 (DeepSeek): r149's shrinking block above changed NOTHING measurable - bench 20261230071158-xo8nc
+   at 320x568 still put a.btn.outline.small at right=342.36, identical to r147's pre-fix numbers, so the
+   lever is not font-size or padding (some later/higher-specificity rule, or the script, owns those).
+   Fix by layout instead of by width: let the bar and the Sign in / Sign up row WRAP. A wrapped item
+   starts a new line and therefore cannot push the document past 320, whatever the button widths are.
+   Nothing is hidden or clipped: both buttons stay visible and tappable, on two lines if need be. */
+@media(max-width:400px){
+  .topbar{flex-wrap:wrap !important;padding:0 8px !important;gap:4px !important}
+  .account{flex-wrap:wrap !important;justify-content:flex-end;gap:4px !important;min-width:0;
+    flex:1 0 100% !important;width:100% !important}
+}
