@@ -928,3 +928,9 @@ _Session log: teams/crew/sessions/2026-12-30-claude-t_87baca989c.jsonl · ~23628
 **Files written:** none
 **Said:** Created `teams/crew/outputs/bisbee-lodging-decision-spike.md` with a direct comparison of Commons Market, QloApps, and a checked JS/TS alternative. It verifies QloApps’ OSL-3.0 core and per-module licensing boundary, covers hosting, Commons SSO, Stripe payouts, and Bisbee lodging-tax questions, and recommends a Commons-facing build with an ordered Phase 1 checklist.
 _Session log: teams/crew/sessions/2026-12-30-gpt-t_94bc48d102.jsonl · ~336011 tokens · $0.0131 · OpenCode, 12 model steps_
+## 2026-12-30T05:14:37.978Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_dbc6950032 · Fix ci-wiring-baseline.json count and document 4 unwired test files
+**Outcome:** failed (could_not_run, by the runner)
+**Files written:** `commons/test/ci-wiring-baseline.json`
+**Said:** Reconciled `commons/test/ci-wiring-baseline.json`: counts now show 510 test files, 501 wired, and 9 unwired, matching the actual tree and `unwired` list. Added explicit, accurate reasons for the four 2026-12-29 tests and normalized the list/order; `node --test commons/test/ci-wiring-lint.mjs` passes 3/3.
+_Session log: teams/crew/sessions/2026-12-30-deepseek-t_dbc6950032.jsonl · ~747660 tokens · $0.0132 · OpenCode, 17 model steps_
