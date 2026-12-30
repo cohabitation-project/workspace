@@ -14,7 +14,7 @@
    "by": "Setu",
    "how": "#606 rebased onto main after the commons/ graft (f64a6ce) left its old base unmergeable. Re-measured against this head: r146's prune already landed (inbox.mjs, inbox-http.mjs wired), and r145 already put the hq-workhub reduced-motion rule on main, so this change carries only the workflow step, this baseline, and the cut-export-duration /cut-renders fix. pages-phone-overflow-320.mjs (DeepSeek r147) is not on main yet (#620) and is not counted here."
   },
-  "reconciled_2026_12_30": "Boardy's Dec 29 check-in flagged that the unwired list had grown to 9 while the counts still said 5, and that four entries had no reason. Counts are re-measured against the working tree (510 files, 501 named in a run: line, 9 unwired) and every unwired file now has a reason below."
+   "reconciled_2026_12_30": "Boardy's Dec 29 check-in flagged that the unwired list had grown to 9 while the counts still said 5, and that four entries had no reason. Re-measured against the working tree: 510 test files, 501 named in a test-job run: line, and 9 unwired. The four Dec 28 additions (door-rejoin-confirm-race.mjs, inbox-agent-isolation.mjs, messages-page-voice-http.mjs, and page-create-label-kind.mjs) now each have an explicit reason below, as do the other five unwired files."
  },
  "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
  "unwired": [
