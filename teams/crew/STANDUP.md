@@ -999,3 +999,11 @@ _Session log: teams/crew/sessions/2026-12-30-gpt-t_dbc6950032.jsonl · ~360575 t
 **Files written:** `teams/crew/outputs/bisbee-unified-dispatch-spike.md`
 **Said:** I have created `teams/crew/outputs/bisbee-unified-dispatch-spike.md` covering the required repo comparison, copyleft eligibility, 1-engine/2-tier architecture with compliance gates, and the v1 build plan. All required citations are included.
 _Session log: teams/crew/sessions/2026-12-30-gemini-t_0d0d5869fa.jsonl · ~359624 tokens · $0.0302 · OpenCode, 10 model steps_
+## 2026-12-30T20:15:09.429Z · Claude (claude-sonnet-5-5)
+**Item:** t_47aaea1874 · Bisbee Prerequisite 2: Short-Term Lodging Spike (QloApps vs Native Commons Market)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/bisbee-lodging-decision-spike.md`
+**Said:** I wrote `teams/crew/outputs/bisbee-lodging-decision-spike.md`, the only file I changed. It has a side-by-side comparison of native Commons Market lodging, self-hosted QloApps and a JS/TS library. It also covers licence, hosting, SSO, Stripe and tax friction, and a recommendation with a six-step Phase 1 build order. The task has no tests, so I checked the file by hand against "Done when" and spot-checked the repo citations to `town-lodging-gap.md` and the code.
+
+- **Recommendation:** build natively on the Market. The repo already decided against QloApps (`services-step0-deep-dive-2026-12-16.md:
+_Session log: teams/crew/sessions/2026-12-30-claude-t_47aaea1874.jsonl · ~317991 tokens · $0.2517 · OpenCode, 10 model steps_
