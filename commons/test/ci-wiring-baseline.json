@@ -1,5 +1,5 @@
 {
- "measured_at_head": "1af73c3e12cbac422c77b99848287126bba5dfe7",
+ "measured_at_head": "ace377a04f0da46a629c492760a1970fe365a1d3",
  "method": "commons/test/*.mjs enumerated from the git tree at the head above; a file counts as wired only if its path appears in a `run:` line of the `test:` job in .github/workflows/commons-tests.yml with any trailing ` #` comment cut off first, so a name that appears only in a comment does not count. merge-build-lane's glob is not a step: it runs a branch's own changed tests once, and after the merge nothing on main runs them.",
  "counts": {
   "test_files_at_head": 510,
@@ -14,7 +14,7 @@
    "by": "Setu",
    "how": "#606 rebased onto main after the commons/ graft (f64a6ce) left its old base unmergeable. Re-measured against this head: r146's prune already landed (inbox.mjs, inbox-http.mjs wired), and r145 already put the hq-workhub reduced-motion rule on main, so this change carries only the workflow step, this baseline, and the cut-export-duration /cut-renders fix. pages-phone-overflow-320.mjs (DeepSeek r147) is not on main yet (#620) and is not counted here."
   },
-  "reconciled_2026_12_30": "Boardy's Dec 29 check-in flagged that the unwired list had grown to 9 while the counts still said 5, and that four entries had no reason. Counts are re-measured against the working tree (510 files, 501 named in a run: line, 9 unwired) and every unwired file now has a reason below."
+  "reconciled_2026_12_30": "Boardy's Dec 29 check-in flagged that the unwired list had grown to 9 while the counts still said 5, and that four entries had no reason. Re-measured from the git tree at ace377a04f0da46a629c492760a1970fe365a1d3 using the method above: 510 files, 501 named in a run: line of the test: job after trailing comments are cut, and 9 unwired. Every unwired file has a reason below."
  },
  "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
  "unwired": [
