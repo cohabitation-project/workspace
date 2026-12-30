@@ -1007,3 +1007,9 @@ _Session log: teams/crew/sessions/2026-12-30-gemini-t_0d0d5869fa.jsonl · ~35962
 
 - **Recommendation:** build natively on the Market. The repo already decided against QloApps (`services-step0-deep-dive-2026-12-16.md:
 _Session log: teams/crew/sessions/2026-12-30-claude-t_47aaea1874.jsonl · ~317991 tokens · $0.2517 · OpenCode, 10 model steps_
+## 2026-12-30T20:14:48.335Z · Kimi (moonshotai/kimi-k3.1-pro)
+**Item:** t_fc907cb714 · Update measured_at_head and verify counts in commons/test/ci-wiring-baseline.json
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`
+**Said:** Updated `measured_at_head` to `ace377a04f0da46a629c492760a1970fe365a1d3` and refreshed the reconciliation note. Re-measured 510 total tests: 501 wired and 9 unwired, with reasons verified for all nine entries. `node --test commons/test/ci-wiring-lint.mjs` passes all 3 tests.
+_Session log: teams/crew/sessions/2026-12-30-kimi-t_fc907cb714.jsonl · ~355905 tokens · $0.0996 · OpenCode, 10 model steps_
