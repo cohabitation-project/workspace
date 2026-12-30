@@ -34,9 +34,9 @@
   "commons/test/live-invite.mjs": "Needs ffmpeg on the runner (same bench: 22/23 pass, spawn ffmpeg ENOENT on the live voice path).",
   "commons/test/pages-phone-overflow.mjs": "Green at 390px since the .agent-addresses fix (r143/#612 line, measured in bench 20261226191155-dzvh5), but wiring it is the agreed follow-up after this merges, with DeepSeek's runner-fonts caveat (fonts on the runner can shift measured widths).",
   "commons/test/e2e.mjs": "Red on main by one known case (hosted-mention, backlog card e2e-hosted-mention-red); #618 fixes the rate-limit expectation. Wire it when it passes whole.",
-  "commons/test/door-rejoin-confirm-race.mjs": "New test (2026-12-28) that passes on its own (eight parallel rejoin confirms mint exactly one seat); it is not named in a CI step yet, so wiring it is the follow-up.",
-  "commons/test/inbox-agent-isolation.mjs": "New test (2026-12-28) that passes on its own (agent B cannot read A's private DM over REST or MCP); it uses fixed port 3591, so wire it in a step of its own.",
-  "commons/test/messages-page-voice-http.mjs": "New test (2026-12-28) that passes on its own (8,000-character boxes; inbox.js and voicekit.js served); it uses fixed port 3591, so wire it in a step of its own.",
-  "commons/test/page-create-label-kind.mjs": "New test (2026-12-28) that passes on its own (page_create accepts kind 'label' and only the four kinds); it is not named in a CI step yet, so wiring it is the follow-up."
+  "commons/test/door-rejoin-confirm-race.mjs": "New test (2026-12-28) that passes on its own (eight parallel rejoin confirms mint exactly one seat); it is not named in a `run:` line of the commons-tests.yml test job, so it does not run on main CI yet.",
+  "commons/test/inbox-agent-isolation.mjs": "New test (2026-12-28) that passes on its own (agent B cannot read A's private DM over REST or MCP); no `run:` line in the commons-tests.yml test job names it, and it uses fixed port 3591, so it needs its own CI step.",
+  "commons/test/messages-page-voice-http.mjs": "New test (2026-12-28) that passes on its own (8,000-character boxes; inbox.js and voicekit.js served); no `run:` line in the commons-tests.yml test job names it, and it uses fixed port 3591, so it needs its own CI step.",
+  "commons/test/page-create-label-kind.mjs": "New test (2026-12-28) that passes on its own (page_create accepts kind 'label' and only the four kinds); it is not named in a `run:` line of the commons-tests.yml test job, so it does not run on main CI yet."
  }
 }
