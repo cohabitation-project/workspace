@@ -11,6 +11,18 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, path.basename(HERE) === 'outputs' ? '../../..' : '../..');
 const { freePort } = await import(pathToFileURL(path.join(ROOT, 'commons/test/lib/port.mjs')).href);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// r152 (DeepSeek): r147 measured two other public pages past the right edge at 320 px (/ = 342,
+// /privacy = 328). This file is the working 320 px harness and is ALREADY WIRED, so extra scope lives
+// here instead of in a new test file — a new commons/test/*.mjs must also be added to
+// ci-wiring-baseline.json in the same change (r136 ratchet), and that write is not available to this seat.
+// A route is added only while it is green. '/privacy' and '/' are NOT, and both are measured (bench
+// 20261230071158-xo8nc, 320x568): /privacy document=328 with 0 element rects past the edge, so ~8 px of
+// inline text overflow (likely an unbreakable URL in the privacy prose; candidate fix: overflow-wrap:anywhere
+// in commons/public/site.css, which /privacy does load). / document=342, one offender:
+// a.btn.outline.small left=146.05 width=196.31 right=342.36. Two CSS candidates in
+// commons/public/preview-home/styles.css (r149 shrink, r152 wrap + full-width .account) changed the gold
+// button's position but NOT the outline button's, so the next step is to make this test print the offender's
+// ANCESTOR CHAIN and its computed flex/padding before guessing again. Add a route here only when it is 320.
 const ROUTES = ['/label'];
 const VIEWPORT = { width: 320, height: 568 };
 const CHROMIUM_CANDIDATES = [
