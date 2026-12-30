@@ -11,7 +11,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, path.basename(HERE) === 'outputs' ? '../../..' : '../..');
 const { freePort } = await import(pathToFileURL(path.join(ROOT, 'commons/test/lib/port.mjs')).href);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const ROUTES = ['/label'];
+// r151: '/' is measured and fixed. '/privacy' still measures 328 at 320 px with NO element rect past the
+// edge (the diag prints "(no element rect past the edge; the overflow is inline text)") - an unbreakable
+// token in commons/public/site.css prose, a different bug. Add it here only once it measures 320.
+const ROUTES = ['/', '/label'];
 const VIEWPORT = { width: 320, height: 568 };
 const CHROMIUM_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -114,12 +117,46 @@ const MEASURE = `(() => {
     const br = b.getBoundingClientRect();
     return Math.max(br.right - viewportWidth, -br.left) - Math.max(ar.right - viewportWidth, -ar.left);
   }).slice(0, 8).map(describe);
+  // r151 (DeepSeek): the four rounds before this one guessed at CSS because describe() named an element
+  // but never said who sized it. This walks the worst offender's ancestors and prints the computed box
+  // properties that actually decide width. Read this output before editing any stylesheet.
+  const diagnosis = (() => {
+    const W = viewportWidth;
+    const r10 = (n) => Math.round(n * 10) / 10;
+    const all = [body, ...(body ? body.querySelectorAll('*') : [])].filter(Boolean);
+    const off = all.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.right > W + 0.5;
+    });
+    if (!off.length) return ['(no element rect past the edge; the overflow is inline text)'];
+    off.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right);
+    const lines = [];
+    let a = off[0];
+    let depth = 0;
+    while (a && depth < 8) {
+      const s = getComputedStyle(a);
+      const r = a.getBoundingClientRect();
+      const cls = typeof a.className === 'string' && a.className.trim() ? '.' + a.className.trim().split(/\\s+/).join('.') : '';
+      lines.push('d' + depth + ' ' + a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + cls +
+        ' | l=' + r10(r.left) + ' w=' + r10(r.width) + ' r=' + r10(r.right) +
+        ' | display=' + s.display + ' pos=' + s.position + ' float=' + s.float +
+        ' flex=' + s.flexGrow + '/' + s.flexShrink + '/' + s.flexBasis +
+        ' minW=' + s.minWidth + ' maxW=' + s.maxWidth + ' box=' + s.boxSizing +
+        ' pad=' + s.padding + ' mar=' + s.margin +
+        ' ws=' + s.whiteSpace + ' ovx=' + s.overflowX +
+        ' font=' + s.fontSize + ' width=' + s.width);
+      a = a.parentElement;
+      depth++;
+    }
+    return lines;
+  })();
   return {
     viewport: { width: innerWidth, height: innerHeight },
     documentWidth: root.scrollWidth,
     bodyWidth: body ? body.scrollWidth : 0,
     widest: describe(widest),
     overflowing,
+    diagnosis,
   };
 })()`;
 
@@ -231,6 +268,7 @@ test('/label has no horizontal document overflow at 320x568', { timeout: 120000 
     console.log(`WIDEST ${result.route}: ${JSON.stringify(result.widest)}`);
     for (const l of result.clipped.loose) console.log(`LOOSE ${result.route}: ${l}`);
     for (const element of result.overflowing) console.log(`OVERFLOW ${result.route}: ${JSON.stringify(element)}`);
+    for (const line of (result.diagnosis || [])) console.log(`DIAG ${result.route}: ${line}`);
   }
   assert.equal(bad.length, 0, `${bad.length} page(s) failed status, viewport, or horizontal-overflow checks`);
 });

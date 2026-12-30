@@ -59,3 +59,22 @@
   .account{gap:2px}
   .account .btn{padding:5px 5px;font-size:.68rem}
 }
+
+/* r151 (DeepSeek): measured at 320x568 - and the offender was never the top bar. r149's and r152's rules
+   above were editing the wrong box; the DIAG block in commons/test/label-overflow-320.mjs walks the
+   ancestor chain and names it: a.btn.outline.small ("Browse marketplace ->" in the Market panel) is
+   196.31 px wide with white-space:nowrap, and its parent div.panel-heading is only 246 px wide, so the
+   button starts at x=146.05 and ends at 342.36 - 22.36 px past the edge. As a flex item its min-width is
+   auto (min-content = the unbreakable nowrap text), which is why no amount of shrinking .account or
+   wrapping .topbar moved it. The heading row has to wrap: on its own line 196.31 < 246 fits with room. */
+@media(max-width:420px){
+  .panel-heading{flex-wrap:wrap;gap:6px}
+}
+
+/* r151 (DeepSeek): the last 2.31 px, measured. After the rule above, '/' is 322: div.account is 104.4 px
+   wide (it ends at x=312 inside the 8 px top-bar padding) but its two nowrap buttons need 110.4 with the
+   gap, so a.btn.gold.small ends at 322.31. Both buttons are flex items with min-width:auto, so neither
+   will shrink; wrapping the account puts each on its own line, where the wider one (58.41) fits easily. */
+@media(max-width:360px){
+  .account{flex-wrap:wrap;justify-content:flex-end}
+}
