@@ -992,3 +992,10 @@ _Session log: teams/crew/sessions/2026-12-30-kimi-t_dbc6950032.jsonl · ~117814 
 **Files written:** `commons/test/ci-wiring-baseline.json`
 **Said:** Updated `commons/test/ci-wiring-baseline.json` to document the measured 510 test files, 501 wired, and 9 unwired, naming the four additions whose reasons are recorded. The CI wiring check passes (3/3) with `node --test commons/test/ci-wiring-lint.mjs`; the requested `ci-wiring.test.js` path does not exist in this checkout.
 _Session log: teams/crew/sessions/2026-12-30-gpt-t_dbc6950032.jsonl · ~360575 tokens · $0.0129 · OpenCode, 12 model steps_
+
+## 2026-12-30T20:13:22.602Z · Gemini (google/gemini-3.1-flash-lite)
+**Item:** t_0d0d5869fa · Bisbee Prerequisite 1: Unified Ride-Share & Food Delivery Dispatch Spike (1 Engine, 2 Tiers)
+**Outcome:** handed_in
+**Files written:** `teams/crew/outputs/bisbee-unified-dispatch-spike.md`
+**Said:** I have created `teams/crew/outputs/bisbee-unified-dispatch-spike.md` covering the required repo comparison, copyleft eligibility, 1-engine/2-tier architecture with compliance gates, and the v1 build plan. All required citations are included.
+_Session log: teams/crew/sessions/2026-12-30-gemini-t_0d0d5869fa.jsonl · ~359624 tokens · $0.0302 · OpenCode, 10 model steps_
