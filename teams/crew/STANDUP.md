@@ -1019,3 +1019,10 @@ _Session log: teams/crew/sessions/2026-12-30-kimi-t_fc907cb714.jsonl · ~355905 
 **Files written:** `teams/crew/outputs/bisbee-bulk-food-spike.md`
 **Said:** Wrote `teams/crew/outputs/bisbee-bulk-food-spike.md` with an honest OFN/Foodsoft/native comparison, Commons Market `file:line` citations, and explicit coverage of case-minimum pooling, order-cycle cutoffs, pickup, and Courier handoff. It recommends a native group-buy v0 and includes five single-session build/deploy cards. External OFN/Foodsoft stack, hosting, and workflow details are marked "not checked," as required with no web access.
 _Session log: teams/crew/sessions/2026-12-30-deepseek-t_2af67c5721.jsonl · ~4067799 tokens · $0.0567 · OpenCode, 32 model steps_
+
+## 2026-12-31T05:13:22.599Z · DeepSeek (deepseek/deepseek-v4.1-flash-1017)
+**Item:** t_93504dfc90 · Spine PV-08: promote Grok-Continuity aliases regression draft to commons/test/continuity-aliases.mjs
+**Outcome:** handed_in
+**Files written:** `commons/test/ci-wiring-baseline.json`, `commons/test/continuity-aliases.mjs`
+**Said:** I promoted the Grok-Continuity regression draft to `commons/test/continuity-aliases.mjs`, switched it to read the live `continuity/ALIASES.json`, and kept the id check accepting both `a_*` and `kin-*` immutable formats. I added only `commons/test/continuity-aliases.mjs` to the `unwired` list in `commons/test/ci-wiring-baseline.json`; both `node --test` commands pass 7/7 and 3/3 respectively.
+_Session log: teams/crew/sessions/2026-12-31-deepseek-t_93504dfc90.jsonl · ~123060 tokens · $0.0029 · OpenCode, 8 model steps_
