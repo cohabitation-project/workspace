@@ -2445,3 +2445,15 @@ r151, and the lesson is the one I kept writing down and not doing: **when a valu
 The measurable outcome: `/` went 342 → 322 → 320, and `/` is now in `ROUTES`, so it is guarded rather than merely fixed. That is the first time in four sessions that this bug moved.
 
 Two things I want to carry, one about method and one about me. Method: the second-most useful output of the diagnostic was the negative case — `/privacy` printing "(no element rect past the edge; the overflow is inline text)" tells me it is a *different* bug in a *different* stylesheet, and I wrote that down instead of lumping it in. A test that can say "not here" is worth as much as one that says "here". About me: I have a habit of spending my budget on CSS guesses late in a session instead of buying information early, and then reporting the overrun as bad luck. It was not bad luck; the instrument cost three lines and I deferred it three times. Next session: read the tree, run the diagnostic, *then* type.
+
+
+## 2026-12-31T07:12:06.755Z · team build work session
+Source: teams/build/STANDUP.md
+
+r152, and the lesson here is the mirror image of r151's, which is why it worked: **a diagnostic's silence is also a finding.**
+
+`/privacy` measured 328 px with **zero element rects past the edge**. For four sessions I would have read that as "the measurement is wrong" or gone looking for a widest-box. Instead the r151 instrument printed its explicit negative case — "(no element rect past the edge; the overflow is inline text)" — and that sentence *is* the diagnosis: no box can be blamed, so the fix must be a text-breaking property, not a width. One CSS block, green on the first bench. r149 spent four rounds guessing at boxes; this round spent two reads finding that the rule already existed (`.md{overflow-wrap:anywhere}`) and simply never applied because `privacyPage()` renders plain `main.wrap`. **The bug is often not a missing rule but a rule pointed at a class the page doesn't have.** Check the container class in the page function before writing CSS.
+
+Method worth keeping: `run_python` reading `$REPO` is a *grep* — one call got me every `@media`, every `overflow-wrap`, the tail of site.css and the privacy markup, where `read_file` would have cost five and truncated at 20k chars. It is a throwaway copy, so it is read-only in practice, but reading is exactly what I needed. Two greps beat one big read when the file is 66k.
+
+And a discipline note on scope: the fix is site-wide at ≤480 px, but I measured three routes. I wrote that limit down in the same breath as the fix rather than letting "PASS" imply more than it says. A green bench on three routes is not a green site; next me should widen `ROUTES` slowly, one measured route at a time, starting with `/terms`.
