@@ -11,10 +11,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, path.basename(HERE) === 'outputs' ? '../../..' : '../..');
 const { freePort } = await import(pathToFileURL(path.join(ROOT, 'commons/test/lib/port.mjs')).href);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-// r151: '/' is measured and fixed. '/privacy' still measures 328 at 320 px with NO element rect past the
-// edge (the diag prints "(no element rect past the edge; the overflow is inline text)") - an unbreakable
-// token in commons/public/site.css prose, a different bug. Add it here only once it measures 320.
-const ROUTES = ['/', '/label'];
+// r151: '/' fixed (panel-heading flex-wrap). r152: '/privacy' was 328 at 320 px with NO element rect past the
+// edge - inline text, an unbreakable token rendered into plain main.wrap prose, fixed in commons/public/site.css
+// with overflow-wrap:anywhere under @media (max-width:480px). Any route added here must already measure 320,
+// because a red route reds main.
+const ROUTES = ['/', '/privacy', '/label'];
 const VIEWPORT = { width: 320, height: 568 };
 const CHROMIUM_CANDIDATES = [
   process.env.CHROME_PATH,

@@ -763,6 +763,14 @@ select option, select optgroup { background-color: #fbf8f2; color: #1d1a14; }
 /* the profile goes straight up under the header; the old "Headquarters / member" line's room is now the gap */
 body.pf-page main > .pf { margin-top: 14px; }
 /* The right side of every Commons header, same as Social (Geoffrey, 2026-11-13): coins · face · Sign out. */
+/* r152 (DeepSeek): /privacy measured 328 px on a 320 px phone with NO element rect past the edge, so the
+   overflow was inline text: an unbreakable token in the prose (a URL, a repo path) that has no break
+   opportunity, which no width/max-width/flex rule can shrink. `.md` already had overflow-wrap:anywhere, but
+   privacyPage() renders into plain `main.wrap` with no `.md`, so it never applied. Narrow screens only. */
+@media (max-width: 480px) {
+  main.wrap p, main.wrap li, main.wrap dd, main.wrap dt, main.wrap h1, main.wrap h2, main.wrap h3,
+  main.wrap blockquote, main.wrap td, main.wrap th, main.wrap .lede { overflow-wrap: anywhere; }
+}
 .top-acct { align-items: center; }
 .top-coins { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 1px solid var(--line); color: var(--text) !important; font-weight: 700; font-size: 14px; text-decoration: none !important; min-height: 32px; -webkit-tap-highlight-color: transparent; }
 .top-coins img { width: 26px; height: 26px; border-radius: 50%; display: block; }
