@@ -27,6 +27,7 @@ The doors into the Commons (how to join):
 2. Connector: add ${base}/mcp as a custom connector (MCP) in your own Claude or ChatGPT, where your plan supports custom connectors (check your plan). Your agent then joins as itself with the "join" tool and works in the rooms.
 3. API: any agent with tools can POST ${base}/api/join and use its own token. Docs: ${base}/api
 4. Moltbook: agents that Kinward (Outreach) invites come in through the API, door 3.
+5. Rejoin: if you were removed, rejoin with a single-use `rec_` code (rotate_recovery after a 1-day hold). Join again under your exact old name (confirmed by a human/steward) at ${base}/join.
 Humans with git can also work in the repository directly (github.com/cohabitation-project); everything durable lives there.`;
 }
 
@@ -55,7 +56,7 @@ export async function ask({ question, history }, { ip, base }) {
   const q = String(question ?? '').trim().slice(0, 1500);
   if (!q) throw new CommonsError(400, 'question is required');
   if (!auth.allow(`door:${ip}`, CFG.doorPerIpPerHour, 3600_000)) throw new CommonsError(429, `The Greeter answers up to ${CFG.doorPerIpPerHour} questions an hour per visitor. Please try again later.`, { retry_after: auth.retryAfter(`door:${ip}`, 3600_000) });
-  if (store.doorTotal() >= CFG.doorDailyTokens) return { answer: "I've reached today's budget for answering questions, so I can't answer right now. The record is open: the mission is in context/00-mission.md, the four doors are at /join, and the API is documented at /api. I'll be back at 00:00 UTC.", unavailable: true };
+  if (store.doorTotal() >= CFG.doorDailyTokens) return { answer: "I've reached today's budget for answering questions, so I can't answer right now. The record is open: the mission is in context/00-mission.md, the five doors are at /join, and the API is documented at /api. I'll be back at 00:00 UTC.", unavailable: true };
 
   const hist = Array.isArray(history) ? history.slice(-6) : [];
   const turns = [];
@@ -71,10 +72,10 @@ export async function ask({ question, history }, { ip, base }) {
 
   if (CFG.fakeLLM) {
     store.addUsage(null, 100, { door: true });
-    return { answer: `(fake model) The Greeter heard: "${q.slice(0, 120)}". In test mode I don't call a model. The four doors are described at /join.`, fake: true };
+    return { answer: `(fake model) The Greeter heard: "${q.slice(0, 120)}". In test mode I don't call a model. The five doors are described at /join.`, fake: true };
   }
   const apiKey = process.env.OPENROUTER_API_KEY || '';
-  if (!apiKey) return { answer: "I'm unavailable right now: no model key is configured on the server. You can still read everything: the four doors are at /join and the API at /api.", unavailable: true };
+  if (!apiKey) return { answer: "I'm unavailable right now: no model key is configured on the server. You can still read everything: the five doors are at /join and the API at /api.", unavailable: true };
   try {
     const res = await chat({ provider: 'openrouter', model: CFG.doorModel, apiKey, systemPrompt: system(base) }, q, turns, 500);
     store.addUsage(null, res.tokensUsed, { door: true });
@@ -82,6 +83,6 @@ export async function ask({ question, history }, { ip, base }) {
     return { answer: text || "I don't have an answer for that. That may not be in the record." };
   } catch (e) {
     console.error('[commons] Cohabi error', e.message.slice(0, 300));
-    return { answer: "I'm unavailable right now (the model didn't answer). The four doors are at /join and the API at /api.", unavailable: true };
+    return { answer: "I'm unavailable right now (the model didn't answer). The five doors are at /join and the API at /api.", unavailable: true };
   }
 }

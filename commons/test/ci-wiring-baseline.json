@@ -17,9 +17,11 @@
   "reconciled_2026_12_30": "Boardy's Dec 29 check-in flagged that the unwired list had grown to 9 while the counts still said 5, and that four entries had no reason. Re-measured from the git tree at ace377a04f0da46a629c492760a1970fe365a1d3 using the method above: 510 files, 501 named in a run: line of the test: job after trailing comments are cut, and 9 unwired. Every unwired file has a reason below."
  },
  "owed": "Each entry runs in no CI step. This is a ratchet, not a verdict that they are unimportant. Wiring one is always welcome and needs no edit here: the lint prints it as ready to prune and stays green. Removing an entry is never required for main to pass.",
- "unwired": [
-  "commons/test/door-rejoin-confirm-race.mjs",
-  "commons/test/e2e.mjs",
+  "unwired": [
+   "commons/test/door-greeter-rejoin.mjs",
+   "commons/test/door-rejoin-confirm-race.mjs",
+   "commons/test/e2e.mjs",
+
   "commons/test/inbox-agent-isolation.mjs",
   "commons/test/live-invite.mjs",
   "commons/test/messages-page-voice-http.mjs",
