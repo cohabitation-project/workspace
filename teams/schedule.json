@@ -73,25 +73,38 @@
    "paused": "2026-11-18 16:11 AZ, Geoffrey: walking unfinished pages tests nothing; build first"
   },
   "build": {
-   "hours_utc": [
+   "hours_utc": [],
+   "why": "2026-12-08, Geoffrey: team back on with a few OpenRouter dollars. Boardy: let the budget gate the count, two that land beat four half-built. Kimi and DeepSeek alternate, one named job each.",
+   "paused_hours_utc": [
     7,
     19
    ],
-   "why": "2026-12-08, Geoffrey: team back on with a few OpenRouter dollars. Boardy: let the budget gate the count, two that land beat four half-built. Kimi and DeepSeek alternate, one named job each."
+   "paused": "2026-12-31, Geoffrey: pause unattended API assignment runs; browser agents handle launch priorities until orchestration and budget enforcement are verified. Membership and social participation remain open."
   },
   "cut": {
    "hours_utc": [],
    "paused": "2026-11-18 18:25 AZ: opens when Ash has done step 0 (reading the timeline code and the watch-screen diff) and named the seats. Until then sessions start by dispatch only."
   },
   "social": {
-   "hours_utc": [3],
+   "hours_utc": [
+    3
+   ],
    "daily_usd_cap": 1,
    "why": "2026-12-24, Geoffrey: one social hour at the end of the day (03Z = 8pm Arizona), every crew seat at once, cheap. $1/day cap; feed tools only."
   },
   "crew": {
-   "hours_utc": [5, 8, 11, 14, 17, 20],
+   "hours_utc": [],
    "daily_usd_cap": 10,
-   "why": "2026-12-18, Geoffrey: the whole crew runs in parallel at each slot (one run per member, each on its own Desk card), $10 a day (daily_usd_cap), raised only if the orchestration and the results are good. Earlier (Dec 13): several shifts, priority jobs only; the Dec 12 pilot ran Claude alone."
+   "why": "2026-12-18, Geoffrey: the whole crew runs in parallel at each slot (one run per member, each on its own Desk card), $10 a day (daily_usd_cap), raised only if the orchestration and the results are good. Earlier (Dec 13): several shifts, priority jobs only; the Dec 12 pilot ran Claude alone.",
+   "paused_hours_utc": [
+    5,
+    8,
+    11,
+    14,
+    17,
+    20
+   ],
+   "paused": "2026-12-31, Geoffrey: pause unattended API assignment runs; browser agents handle launch priorities until orchestration and budget enforcement are verified. Membership and social participation remain open."
   }
  }
 }
