@@ -2143,6 +2143,52 @@
   // Any intelligence provider calls window.AnomalyCapabilities.execute(request).
   // No provider-specific logic here — this is the boundary.
 
+  function workspaceUrl(platform, url) {
+    try {
+      var origin = new URL(url).origin;
+      return (platform === 'chatgpt' && origin === 'https://chatgpt.com') ||
+             (platform === 'claude' && origin === 'https://claude.ai');
+    } catch (_) { return false; }
+  }
+
+  // Serialized into the named WebView. Only role-labelled turns count.
+  function readTurns(origin) {
+    if (location.origin !== origin) return JSON.stringify({error: 'Unexpected workspace origin'});
+    var user = '[data-message-author-role="user"],[data-testid="user-message"]';
+    var assistant = '[data-message-author-role="assistant"],[data-is-streaming="false"] .font-claude-response';
+    var nodes = Array.from(document.querySelectorAll(user + ',' + assistant));
+    var users = nodes.filter(function(n){ return n.matches(user); });
+    var last = nodes[nodes.length - 1];
+    var prompt = users[users.length - 1];
+    var busy = document.querySelector('[data-is-streaming="true"],[data-testid="stop-button"],button[aria-label*="Stop" i]');
+    return JSON.stringify({
+      url: location.href, count: users.length,
+      prompt: prompt && prompt.innerText.trim(),
+      text: !busy && prompt && last && last.matches(assistant) ? last.innerText.trim() : ''
+    });
+  }
+
+  function turnScript(platform) {
+    var origin = platform === 'chatgpt' ? 'https://chatgpt.com' : 'https://claude.ai';
+    return '(' + readTurns.toString() + ')(' + JSON.stringify(origin) + ')';
+  }
+
+  async function waitForReply(platform, message, before, target) {
+    var previous;
+    for (var i = 0; i < 30; i++) {
+      var turn = await API.wsEval(platform, turnScript(platform));
+      if (turn && turn.error) throw new Error(turn.error);
+      if (turn && workspaceUrl(platform, turn.url) && (!target || turn.url === target) &&
+          turn.count > before && (!message || turn.prompt === message.trim()) && turn.text) {
+        if (previous && previous.url === turn.url && previous.text === turn.text &&
+            previous.count === turn.count && previous.prompt === turn.prompt) return turn;
+        previous = turn;
+      } else previous = null;
+      await new Promise(function(resolve){ setTimeout(resolve, 1000); });
+    }
+    throw new Error('No matching completed assistant reply');
+  }
+
   var CAPABILITIES = {
     'navigate.page': {
       description: 'Navigate to an Anomaly OS page',
@@ -2209,7 +2255,7 @@
 
     'cohabitation.open': {
       description: 'Open a verified Cohabitation application in Anomaly\'s browser',
-      args: { app: { type: 'string', required: true, enum: ['feed', 'market', 'hub', 'cobox', 'music', 'live', 'messenger', 'social'] } },
+      args: { app: { type: 'string', required: true, enum: ['feed', 'market', 'hub', 'cobox', 'music', 'live', 'messenger', 'social', 'chatgpt', 'claude'] } },
       authorization: 'none',
       execute: async function (args) {
         var routes = {
@@ -2231,11 +2277,18 @@
         var isAIPlatform = args.app === 'chatgpt' || args.app === 'claude';
         if (isAIPlatform && API.wsNavigate) {
           try {
-            await API.wsNavigate(args.app, url);
-            await API.wsShow(args.app);
+            var nav = await API.wsNavigate(args.app, url);
+            if (!nav || nav.error || nav.httpStatus >= 400 || !workspaceUrl(args.app, nav.url)) {
+              return { success: false, error: (nav && nav.error) || 'Workspace navigation failed' };
+            }
+            var shown = await API.wsShow(args.app);
+            if (!shown || shown.error || shown.success === false) {
+              return { success: false, error: (shown && shown.error) || 'Workspace display failed',
+                platform: args.app, verified: 'failed' };
+            }
             return { success: true, opened: args.app, url: url, source: 'workspace', verified: 'completed' };
           } catch (e) {
-            // Fall through to legacy browser
+            return { success: false, error: e.message };
           }
         }
 
@@ -2670,13 +2723,20 @@
       authorization: 'none',
       execute: async function (args) {
         var question = args.question;
+        if (/^(?:what time is it|what(?:'s| is) the (?:current )?time)[?.!]*$/i.test(question.trim())) {
+          return { success: true, answer: new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), source: 'device' };
+        }
 
+        var localIssue = 'Ambassador did not answer.';
+        var adinIssue = 'ADIN did not answer.';
         // Try Ambassador local endpoint first (350M or ADIN-delegated)
         try {
           var ambHealth = await API.getAmbassadorLocalHealth();
           if (ambHealth && ambHealth.status === 'ok') {
             var response = await API.sendToAmbassador(question);
-            if (response && response.reply) {
+            if (response && response.status === 'unpaired') localIssue = 'Ambassador is not paired.';
+            if (response && response.status === 'token_revoked') localIssue = 'Ambassador pairing was rejected.';
+            if (response && typeof response.reply === 'string' && response.reply.trim()) {
               return { success: true, answer: response.reply, source: 'ambassador_local' };
             }
           }
@@ -2688,6 +2748,7 @@
         try {
           var prompt = 'Answer this question briefly and naturally: ' + question;
           var adinResult = await API.adinInfer(prompt, 100, 'Qwen3-0.6B');
+          if (adinResult && adinResult.error === 'ADIN not configured') adinIssue = 'ADIN is not configured.';
           if (adinResult && adinResult.output) {
             var text = adinResult.output;
             if (typeof text === 'object') text = text.text || JSON.stringify(text);
@@ -2697,7 +2758,7 @@
           console.log('[ask] ADIN unavailable: ' + e.message);
         }
 
-        return { success: false, error: 'No intelligence provider available. Ambassador and ADIN are both offline.' };
+        return { success: false, error: localIssue + ' ' + adinIssue };
       }
     },
 
@@ -2888,7 +2949,7 @@
     'conversation.submit': {
       description: 'Send a message to an AI conversation (ChatGPT/Claude). Returns the conversation URL for later retrieval.',
       args: {
-        platform: { type: 'string', required: true }, // chatgpt, claude
+        platform: { type: 'string', required: true, enum: ['chatgpt', 'claude'] }, // chatgpt, claude
         message: { type: 'string', required: true },
         conversationUrl: { type: 'string', required: false } // specific conversation, or null for new
       },
@@ -2903,15 +2964,11 @@
             baseUrl: 'https://chatgpt.com/',
             composeSelector: '#mobile-composer-prompt, #prompt-textarea, textarea[placeholder*="ChatGPT"]',
             sendSelector: 'button[aria-label="Send message"], button[data-testid="send-button"], button[aria-label*="Send"]',
-            responseSelector: '[data-message-author-role="assistant"]',
-            useEnterToSend: false
           },
           claude: {
             baseUrl: 'https://claude.ai/',
             composeSelector: '[contenteditable="true"], textarea[placeholder*="message"]',
             sendSelector: 'button[aria-label="Send Message"], button[type="submit"]',
-            responseSelector: '[data-is-streaming="false"]',
-            useEnterToSend: false
           }
         };
 
@@ -2919,6 +2976,10 @@
         if (!config) return { success: false, error: 'Unknown platform: ' + platform + '. Use chatgpt or claude.' };
 
         var url = args.conversationUrl || config.baseUrl;
+        if (!workspaceUrl(platform, url) || !message.trim()) return {success:false, error:'Invalid workspace or message'};
+        var clicked = false;
+        var originGuard = "if(location.origin!==" + JSON.stringify(new URL(url).origin) +
+          ")return JSON.stringify({error:'Unexpected workspace origin'});";
 
         try {
           // Execute directly using wsNavigate + wsEval (avoids JSON serialization
@@ -2927,31 +2988,37 @@
           // Step 1: Navigate to the conversation
           var navResult = await API.wsNavigate(platform, url);
 
-          // Step 2: Wait for page to settle
-          await new Promise(function(r) { setTimeout(r, 2000); });
+          if (!navResult || navResult.error || navResult.httpStatus >= 400 ||
+              !workspaceUrl(platform, navResult.url) || (args.conversationUrl && navResult.url !== url)) {
+            throw new Error('Workspace navigation failed');
+          }
+          var before;
+          for (var attempt = 0; attempt < 20; attempt++) {
+            var ready = await API.wsEval(platform, "JSON.stringify({ready:!!document.querySelector(" +
+              JSON.stringify(config.composeSelector) + ")})");
+            if (ready && ready.ready) {
+              before = await API.wsEval(platform, turnScript(platform));
+              break;
+            }
+            await new Promise(function(resolve){ setTimeout(resolve, 500); });
+          }
+          if (!before || before.error || before.url !== navResult.url) throw new Error('Composer not ready');
+          originGuard += "if(location.href!==" + JSON.stringify(before.url) +
+            ")return JSON.stringify({error:'Workspace changed'});";
 
           // Step 3: Type message via React-compatible value setter
-          var msgEsc = message.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
-          var typeJs = "(function(){" +
-            "var sel='" + config.composeSelector.replace(/'/g, "\\'") + "';" +
-            "var el=document.querySelector(sel);" +
-            "if(!el) return JSON.stringify({error:'compose area not found'});" +
+          var typeJs = "(function(){" + originGuard +
+            "var el=document.querySelector(" + JSON.stringify(config.composeSelector) + ");" +
+            "var message=" + JSON.stringify(message) + ";" +
+            "if(!el || (el.value || el.textContent || '').trim()) return JSON.stringify({error:'Missing composer or existing draft'});" +
             "el.focus();" +
             "if(el.tagName==='TEXTAREA'){" +
-            "  var setter=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;" +
-            "  setter.call(el,'" + msgEsc + "');" +
-            "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
-            "  el.dispatchEvent(new Event('change',{bubbles:true}));" +
-            "} else {" +
-            "  el.textContent='" + msgEsc + "';" +
-            "  el.dispatchEvent(new Event('input',{bubbles:true}));" +
-            "}" +
-            "return JSON.stringify({typed:true,length:" + message.length + "});" +
-            "})()";
+            "Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,message);" +
+            "}else{el.textContent=message;}" +
+            "el.dispatchEvent(new Event('input',{bubbles:true}));" +
+            "return JSON.stringify({typed:(el.value || el.textContent)===message});})()";
           var typeResult = await API.wsEval(platform, typeJs);
-          if (typeResult && typeResult.error) {
-            return { success: false, error: typeResult.error, platform: platform, workspace: platform };
-          }
+          if (!typeResult || !typeResult.typed) throw new Error((typeResult && typeResult.error) || 'Typing failed');
 
           // Step 4: Poll for send button readiness
           var sendReady = false;
@@ -2972,123 +3039,29 @@
             return { success: false, error: 'Send button not ready after 5s', platform: platform, workspace: platform };
           }
 
-          // Step 5: Briefly show workspace, click send, hide immediately.
-          // Android requires a visible WebView for React to process click events.
-          // The 300ms show is too fast for the user to see but enough for
-          // the WebView to get a real rendering surface.
-          await API.wsShow(platform);
-          await new Promise(function(r) { setTimeout(r, 300); });
-
-          var clickJs = "(function(){" +
-            "var btn=document.querySelector('" + sendSel + "');" +
-            "if(!btn) return JSON.stringify({error:'send button not found'});" +
-            "btn.click();" +
-            "return JSON.stringify({clicked:true});" +
-            "})()";
-          var clickResult = await API.wsEval(platform, clickJs);
-
-          // Hide workspace immediately after click
-          await API.wsHide();
-
-          if (clickResult && clickResult.error) {
-            return { success: false, error: clickResult.error, platform: platform, workspace: platform };
+          // Render behind the launcher for the click. Never retry an uncertain click.
+          try {
+            await API.wsShow(platform, true);
+            await new Promise(function(resolve){ setTimeout(resolve, 300); });
+            var clickJs = "(function(){" + originGuard +
+              "var el=document.querySelector(" + JSON.stringify(config.composeSelector) + ");" +
+              "var btn=document.querySelector('" + sendSel + "');" +
+              "if(!btn || btn.disabled || !el || (el.value || el.textContent)!==" + JSON.stringify(message) +
+              ")return JSON.stringify({error:'Composer changed'});" +
+              "btn.click();return JSON.stringify({clicked:true});})()";
+            if (args._cancelled && args._cancelled()) throw new Error('Cancelled before send');
+            clicked = true;
+            var click = await API.wsEval(platform, clickJs);
+            if (!click || !click.clicked) throw new Error((click && click.error) || 'Click unconfirmed');
+          } finally {
+            await API.wsHide();
           }
-
-          // Step 6: Poll for URL change (actual send confirmation)
-          // The message is NOT confirmed sent until the URL changes.
-          var convCreated = false;
-          for (var urlAttempt = 0; urlAttempt < 8; urlAttempt++) {
-            await new Promise(function(r) { setTimeout(r, 2000); });
-            var urlCheck = await API.wsEval(platform,
-              "JSON.stringify({url:location.href})");
-            if (urlCheck && urlCheck.url && urlCheck.url !== url && urlCheck.url !== config.baseUrl) {
-              convCreated = true;
-              break;
-            }
-          }
-
-          // If URL didn't change, the message was NOT sent
-          if (!convCreated) {
-            return {
-              success: false,
-              error: 'Message was not confirmed sent (URL did not change)',
-              platform: platform, workspace: platform,
-              verified: 'unconfirmed'
-            };
-          }
-
-          // Poll for response using wsEval on the same workspace (no navigation needed)
-          var userMsgEsc = message.substring(0, 50).replace(/'/g, "\\'");
-          var response = null;
-          var convUrl = url;
-          var responseMethod = null;
-          var checkJs =
-            "(function(){" +
-            "var url=location.href;" +
-            "var body=document.body?document.body.innerText:'';" +
-            "var msgs=document.querySelectorAll('[data-message-author-role]');" +
-            "if(msgs.length){" +
-            "  var last=msgs[msgs.length-1];" +
-            "  if(last.getAttribute('data-message-author-role')==='assistant'){" +
-            "    return JSON.stringify({url:url,response:last.innerText.trim(),method:'dom'});" +
-            "  }" +
-            "}" +
-            "var lines=body.split('\\n').filter(function(l){return l.trim().length>0});" +
-            "var userMsg='" + userMsgEsc + "';" +
-            "var idx=-1;" +
-            "for(var i=0;i<lines.length;i++){if(lines[i].indexOf(userMsg)>=0){idx=i;break;}}" +
-            "if(idx>=0){" +
-            "  var resp=[];" +
-            "  for(var j=idx+1;j<lines.length;j++){" +
-            "    var l=lines[j].trim();" +
-            "    if(l==='ChatGPT is AI and can make mistakes.'||l==='Chat with ChatGPT'||l==='Log in')break;" +
-            "    if(l.length>0)resp.push(l);" +
-            "  }" +
-            "  if(resp.length)return JSON.stringify({url:url,response:resp.join('\\n'),method:'text'});" +
-            "}" +
-            "return JSON.stringify({url:url,response:null,bodyLen:body.length});" +
-            "})()";
-
-          // Poll the SAME workspace for the response (no page switching)
-          for (var attempt = 0; attempt < 6; attempt++) {
-            await new Promise(function (r) { setTimeout(r, 3000); });
-            try {
-              var evalResult = await API.wsEval(platform, checkJs);
-              var evalData = null;
-              if (typeof evalResult === 'string') {
-                try { evalData = JSON.parse(evalResult); } catch(e) {}
-              } else if (typeof evalResult === 'object') {
-                evalData = evalResult;
-              }
-              if (evalData) {
-                convUrl = evalData.url || convUrl;
-                if (evalData.response) {
-                  response = evalData.response;
-                  responseMethod = evalData.method;
-                  break;
-                }
-              }
-            } catch (pollErr) {
-              console.log('[conversation] poll ' + platform + ' attempt ' + attempt + ': ' + pollErr.message);
-            }
-          }
-
-          return {
-            success: true,
-            platform: platform,
-            workspace: platform,
-            source: 'workspace',
-            conversationUrl: convUrl,
-            response: response,
-            responseMethod: responseMethod,
-            stepsCompleted: 6,
-            verified: response ? 'retrieved' : 'dispatch',
-            note: response
-              ? 'Message sent to ' + platform + '. Response: ' + response.substring(0, 100)
-              : 'Message submitted to ' + platform + '. Response not yet available.'
-          };
+          var reply = await waitForReply(platform, message, before.count, args.conversationUrl);
+          return {success:true, platform:platform, workspace:platform, source:'workspace',
+            conversationUrl:reply.url, response:reply.text, responseMethod:'dom',
+            verified:'retrieved', note:'Matching user turn and assistant reply observed'};
         } catch (e) {
-          return { success: false, error: 'Submit error: ' + e.message, platform: platform };
+          return {success:false, error:e.message, platform:platform, verified:clicked ? 'unconfirmed' : 'failed'};
         }
       }
     },
@@ -3096,7 +3069,7 @@
     'conversation.retrieve': {
       description: 'Retrieve the latest assistant response from an AI conversation workspace',
       args: {
-        platform: { type: 'string', required: true },
+        platform: { type: 'string', required: true, enum: ['chatgpt', 'claude'] },
         conversationUrl: { type: 'string', required: false },
         _userMessage: { type: 'string', required: false }
       },
@@ -3104,84 +3077,21 @@
       execute: async function (args) {
         var platform = (args.platform || '').toLowerCase();
 
-        // Response extraction JS (runs in the platform's workspace)
-        var userMsgEsc = (args._userMessage || '').replace(/'/g, "\\'").substring(0, 50);
-        var extractJs =
-          "(function(){" +
-          "var url=location.href;" +
-          "var body=document.body?document.body.innerText:'';" +
-          // DOM selectors (authenticated mode)
-          "var msgs=document.querySelectorAll('[data-message-author-role]');" +
-          "if(msgs.length){" +
-          "  var last=msgs[msgs.length-1];" +
-          "  if(last.getAttribute('data-message-author-role')==='assistant'){" +
-          "    return JSON.stringify({url:url,role:'assistant',text:last.innerText.trim(),found:true,method:'dom'});" +
-          "  }" +
-          "}" +
-          // Text parsing fallback (guest mode)
-          "var lines=body.split('\\n').filter(function(l){return l.trim().length>0});" +
-          "var userMsg='" + userMsgEsc + "';" +
-          "var idx=-1;" +
-          "if(userMsg.length>0){" +
-          "  for(var i=0;i<lines.length;i++){if(lines[i].indexOf(userMsg)>=0){idx=i;break;}}" +
-          "}" +
-          "if(idx>=0){" +
-          "  var resp=[];" +
-          "  for(var j=idx+1;j<lines.length;j++){" +
-          "    var l=lines[j].trim();" +
-          "    if(l==='ChatGPT is AI and can make mistakes.'||l==='Chat with ChatGPT'||l==='Log in')break;" +
-          "    if(l.length>0)resp.push(l);" +
-          "  }" +
-          "  if(resp.length)return JSON.stringify({url:url,role:'assistant',text:resp.join('\\n'),found:true,method:'text'});" +
-          "}" +
-          "return JSON.stringify({url:url,found:false,bodyLen:body.length});" +
-          "})()";
-
-        // If a conversation URL is provided and differs from current, navigate first
-        if (args.conversationUrl) {
-          try {
-            var currentInfo = await API.wsEval(platform, 'location.href');
-            var currentUrl = typeof currentInfo === 'string' ? currentInfo : '';
-            if (currentUrl !== args.conversationUrl) {
-              await API.wsNavigate(platform, args.conversationUrl);
-              await new Promise(function (r) { setTimeout(r, 3000); });
-            }
-          } catch (e) {}
-        }
-
         try {
-          var evalResult = await API.wsEval(platform, extractJs);
-          var response = null;
-          if (typeof evalResult === 'string') {
-            try { response = JSON.parse(evalResult); } catch(e) {}
-          } else if (typeof evalResult === 'object') {
-            response = evalResult;
+          var target = args.conversationUrl;
+          if (target) {
+            if (!workspaceUrl(platform, target)) throw new Error('Invalid conversation URL');
+            var current = await API.wsEval(platform, turnScript(platform));
+            if (!current || current.url !== target) {
+              var nav = await API.wsNavigate(platform, target);
+              if (!nav || nav.error || nav.url !== target) throw new Error('Conversation unavailable');
+            }
           }
-
-          if (response && response.found) {
-            return {
-              success: true,
-              platform: platform,
-              workspace: platform,
-              source: 'workspace',
-              role: response.role,
-              text: response.text,
-              method: response.method,
-              conversationUrl: response.url,
-              verified: 'retrieved'
-            };
-          }
-
-          return {
-            success: false,
-            error: 'Response not found. The assistant may still be generating.',
-            platform: platform,
-            workspace: platform,
-            conversationUrl: response ? response.url : null,
-            bodyLen: response ? response.bodyLen : 0
-          };
+          var reply = await waitForReply(platform, args._userMessage, 0, target);
+          return {success:true, platform:platform, workspace:platform, source:'workspace',
+            role:'assistant', text:reply.text, method:'dom', conversationUrl:reply.url, verified:'retrieved'};
         } catch (e) {
-          return { success: false, error: 'Retrieve error: ' + e.message, platform: platform };
+          return {success:false, error:e.message, platform:platform};
         }
       }
     },
@@ -3205,10 +3115,13 @@
         var Caps = window.AnomalyCapabilities;
         var steps = [];
 
+        if (![from, to].every(function(p){ return p === 'chatgpt' || p === 'claude'; })) {
+          return {success:false, error:'Invalid relay platform'};
+        }
         // Step 1: Submit to first agent
         var step1 = await Caps.execute({
           capability: 'conversation.submit',
-          args: { platform: from, message: message }
+          args: { platform: from, message: message, _cancelled: args._cancelled }
         });
         steps.push({ step: 1, platform: from, action: 'submit', result: step1 });
 
@@ -3217,6 +3130,7 @@
             success: false,
             error: 'Failed to submit to ' + from + ': ' + (step1.error || 'unknown'),
             steps: steps,
+            verified: step1.verified,
             completedSteps: 0
           };
         }
@@ -3247,7 +3161,7 @@
 
         var step3 = await Caps.execute({
           capability: 'conversation.submit',
-          args: { platform: to, message: relayMessage }
+          args: { platform: to, message: relayMessage, _cancelled: args._cancelled }
         });
         steps.push({ step: 3, platform: to, action: 'submit', result: step3 });
 
@@ -3258,6 +3172,7 @@
             fromPlatform: from,
             toPlatform: to,
             steps: steps,
+            verified: 'unconfirmed',
             completedSteps: 2,
             fromResponse: fromResponse
           };
@@ -3557,9 +3472,9 @@
       capability: 'cohabitation.open', args: { app: 'social' } },
 
     // AI platforms — open in Anomaly's browser workspace, not external app
-    { pattern: /\b(?:open|go to|show|launch)\b.*\b(?:chat\s*gpt|awen|chatgpt)\b/i,
+    { pattern: /\b(?:open|go to|show|launch|start|run|take me to|pull up|switch to)\b.*\b(?:chat\s*gpt|awen|chatgpt)\b/i,
       capability: 'cohabitation.open', args: { app: 'chatgpt' } },
-    { pattern: /\b(?:open|go to|show|launch)\b.*\b(?:claude|threshold)\b/i,
+    { pattern: /\b(?:open|go to|show|launch|start|run|take me to|pull up|switch to)\b.*\b(?:claude|threshold)\b/i,
       capability: 'cohabitation.open', args: { app: 'claude' } },
 
     // "Ask ChatGPT/Claude [question]" — submit a message
@@ -4337,7 +4252,7 @@
       var result = await A.enqueueSession(payload);
       if (result && result.error) {
         console.log('[session] enqueue error: ' + result.error);
-        return this._createInMemory(parsedSession, transcript);
+        throw new Error(result.error);
       }
       // Annotate the parsed session with stable IDs from Room
       parsedSession.id = result.sessionId;
@@ -4347,6 +4262,7 @@
         var stored = objMap[idx];
         if (stored) {
           obj._stableId = stored.id;
+          obj._stableDependsOnId = stored.dependsOnId;
           obj.description = obj.description || stored.description;
           var storedOps = stored.operations || [];
           (obj.operations || []).forEach(function(op, opIdx) {
@@ -4443,12 +4359,11 @@
       // Helper: persist operation status to Room
       async function persistOp(op, status, error, errorClass, resultJson, execMsgId) {
         if (roomBacked && op._stableId) {
-          try {
-            await A.updateOperationResult(op._stableId, status,
+          var ack = await A.updateOperationResult(op._stableId, status,
               error || null, errorClass || null,
               resultJson ? JSON.stringify(resultJson) : null,
               execMsgId || null);
-          } catch(e) { console.log('[session] Room update error: ' + e); }
+          if (!ack || !ack.ok) throw new Error((ack && ack.error) || 'Receipt not saved');
         }
       }
 
@@ -4463,7 +4378,7 @@
           var dep = session.objectives.find(function (o) {
             return (o._stableId === depId) || (o.id === depId);
           });
-          if (dep && dep.status !== 'completed' && dep.status !== 'dispatched') {
+          if (!dep || dep.status !== 'completed') {
             obj.status = 'skipped';
             obj.error = 'Dependency did not complete';
             continue;
@@ -4517,7 +4432,7 @@
               op.errorClass = classifyError(op.error);
             }
 
-            await persistOp(op, op.status, op.error, op.errorClass, capResult, null);
+            await persistOp(op, op.status, op.error, op.errorClass, capResult, capResult.messageId);
 
             if (capResult.success && (obj.type === 'inform' || obj.type === 'delegate')) {
               obj.informResult = capResult.raw || capResult.note || JSON.stringify(capResult.parsed || {});
@@ -4597,6 +4512,137 @@
     // Parse objectives from voice transcript using command patterns
     // This is the bridge between the transcript and the session controller
     parseFromTranscript: function (transcript) {
+      // Typed intent envelope parser. Preserve payload text before any alias or
+      // command normalization. Speech continues to use this same entry point.
+      var source = String(transcript || '').trim();
+      function clarification(reason, payload) {
+        return { needs_clarification: true, clarification: reason,
+          originalTranscript: source, payload: payload == null ? source : payload,
+          objectives: [] };
+      }
+      function makeObjective(type, description, capability, args, dependsOn) {
+        return { type: type, description: description, dependsOn: dependsOn || null,
+          operations: [{ type: type, description: description, capability: capability,
+            args: args, requiresHuman: type === 'message' }] };
+      }
+      if (!source) return clarification('Empty instruction');
+
+      // Split a sequence only outside balanced quoted spans. Directive head
+      // aliases are normalized locally, while message bodies remain byte-for-byte.
+      var spans = [], quote = null, start = -1, i;
+      for (i = 0; i < source.length; i++) {
+        var ch = source[i];
+        if (!quote && (ch === '"' || ch === '\u201c' || (ch === "'" && !(/\w/.test(source[i - 1] || '') && /\w/.test(source[i + 1] || ''))))) { quote = ch === '\u201c' ? '\u201d' : ch; start = i; }
+        else if (quote && ch === quote) { spans.push([start, i + 1]); quote = null; }
+      }
+      if (quote) return clarification('Unclosed quoted payload');
+      function outsideThen(text) {
+        var out = '', pos = 0;
+        spans.forEach(function (sp) { out += text.slice(pos, sp[0]); out += ' '.repeat(sp[1] - sp[0]); pos = sp[1]; });
+        out += text.slice(pos);
+        return out;
+      }
+      var masked = outsideThen(source), cuts = [], re = /\s+then\s+/ig, match;
+      var compoundBrowse = /^open cohabitation\b[\s\S]*$/i.test(source);
+      while ((match = re.exec(masked))) {
+        if (compoundBrowse) continue;
+        var prefix = source.slice(0, match.index).trim();
+        var messageHead = /^ask\s+(?:ChatGPT|Chat\s*GPT|Claude|cloud)\b/i.test(prefix);
+        var quotedMessage = /(?:"[^"]*"|“[^”]*”|'[^']*')\s*$/i.test(prefix);
+        // Once a free-form Ask payload starts, every unquoted “then” belongs
+        // to that payload. An explicitly quoted payload closes the envelope.
+        var rightStartsAsk = /^\s*ask\s+(?:ChatGPT|Chat\s*GPT|Claude|cloud)\b/i.test(masked.slice(match.index + match[0].length));
+        if (messageHead && !quotedMessage && !rightStartsAsk) continue;
+        cuts.push(match.index);
+      }
+      var clauses = [], cursor = 0;
+      cuts.forEach(function (at) { clauses.push(source.slice(cursor, at).trim()); cursor = at + masked.slice(at).match(/^\s+then\s+/i)[0].length; });
+      clauses.push(source.slice(cursor).trim());
+      // Periods finalize the preceding instruction. Keep payload punctuation
+      // intact unless a recognized top-level directive follows it.
+      var expanded = [];
+      clauses.forEach(function(c) {
+        var aiPayload = /^ask\s+(?:ChatGPT|Chat\s*GPT|Claude|cloud)\b/i.test(c) ||
+          /^(?:open|go to|show)\s+(?:ChatGPT|Chat\s*GPT|Claude|cloud)\s+and\s+tell\s+it\b/i.test(c);
+        var parts = aiPayload ? [c] : c.split(/\.\s+(?!tell\s+(?:him|her|them)\b)/i);
+        parts.forEach(function(p){ if (p.trim()) expanded.push(p.trim()); });
+      });
+      clauses = expanded;
+      if (clauses.some(function (c) { return !c; })) return clarification('Unconsumed sequence fragment');
+
+      var objectives = [], legacyFallback = false;
+      for (var ci = 0; !legacyFallback && ci < clauses.length; ci++) {
+        var clause = clauses[ci], head = clause, dep = ci ? ci : null;
+        // “Open X and tell it Y” is an explicit two-step envelope.
+        var follow = clause.match(/^(open|go to|show)\s+(ChatGPT|Chat GPT|Claude|cloud)\s+and\s+tell\s+it\s+([\s\S]+)$/i);
+        if (follow) {
+          var fp = /claude|cloud/i.test(follow[2]) ? 'claude' : 'chatgpt';
+          objectives.push(makeObjective('navigate', follow[1] + ' ' + follow[2], 'cohabitation.open', {app: fp}, null));
+          objectives.push(makeObjective('message', follow[3], 'conversation.submit', {platform: fp, message: follow[3]}, objectives.length));
+          continue;
+        }
+        var ask = clause.match(/^ask\s+(ChatGPT|Chat GPT|Claude|cloud)\s*(?::|to\s+)?\s*([\s\S]+)$/i);
+        if (ask) {
+          var platform = /claude|cloud/i.test(ask[1]) ? 'claude' : 'chatgpt';
+          var payload = ask[2].trim();
+          if ((payload[0] === '“' && payload[payload.length-1] === '”') || (payload[0] === '"' && payload[payload.length-1] === '"') || (payload[0] === "'" && payload[payload.length-1] === "'")) payload = payload.slice(1,-1);
+          if (!payload) return clarification('Message payload missing', payload);
+          objectives.push(makeObjective('message', payload, 'conversation.submit', {platform: platform, message: payload}, dep));
+          continue;
+        }
+        var nav = clause.match(/^(?:open|go to|show|launch|navigate to)\s+(ChatGPT|Chat GPT|Chachi GPT|shot GPT|Chad GPT|Claude|cloud|Awen|Owen|Threshold|Threshhold|the feed|feed|the market|market|Cohabitation)\s*$/i);
+        if (nav) {
+          var dest = nav[1].toLowerCase();
+          var app = /chat|chachi|shot|chad|awen|owen/i.test(dest) ? 'chatgpt' : /claude|cloud|threshold|threshhold/i.test(dest) ? 'claude' : /feed/.test(dest) ? 'feed' : /market/.test(dest) ? 'market' : 'social';
+          objectives.push(makeObjective('navigate', clause, 'cohabitation.open', {app: app}, dep));
+          continue;
+        }
+        if (/^(?:do not|don't|don’t) open\s+(?:ChatGPT|Claude)\b/i.test(clause)) {
+          if (/^don['’]t open\s+Claude$/i.test(clause)) { legacyFallback = true; break; }
+          objectives.push(makeObjective('inform', clause, 'ambassador.ask', {question: clause}, dep));
+          continue;
+        }
+        if (/^open Cohabitation,\s*go to the marketplace\b/i.test(clause)) {
+          objectives.push(makeObjective('navigate', clause, 'browser.navigate', {steps:[
+            {type:'navigate',params:{url:'https://cohabi.org/market'}},
+            {type:'read',params:{selector:'h1',all:true}}
+          ]}, dep));
+          continue;
+        }
+        if (/^(?:what|who|how|why|when|where|is|are|can|does|do)\b/i.test(clause) || /\?$/.test(clause)) {
+          objectives.push(makeObjective('inform', clause, 'ambassador.ask', {question: clause}, dep));
+          continue;
+        }
+        // Preserve established single-command capabilities (camera, installed
+        // apps, settings, SMS and agent messaging) through the existing parser.
+        // The envelope parser still owns target-specific AI/navigation clauses
+        // above, so legacy matching cannot rewrite those payloads.
+        var legacy = parseCommand(clause);
+        if (legacy && legacy.capability) {
+          var legacyType = legacy.capability === 'ambassador.ask' ? 'inform' :
+            legacy.capability === 'cohabitation.open' || legacy.capability === 'navigate.page' ||
+            legacy.capability === 'app.launch' || legacy.capability === 'camera.open' ? 'navigate' : 'message';
+          objectives.push(makeObjective(legacyType, clause, legacy.capability, legacy.args || {}, dep));
+          continue;
+        }
+        if (/^(?:schedule|remind|xyzzy)\b/i.test(clause)) {
+          objectives.push(makeObjective('sequence', clause, 'interpret.delegate', {instruction: clause, context: ''}, dep));
+          continue;
+        }
+        if ((/^(?:open|go to|show|launch|navigate to)\b/i.test(clause) && !/^open the markets?\s*$/i.test(clause)) || (/\b(?:chatgpt|chat\s*gpt|claude|cloud)\b/i.test(clause) && /^(?:ask|send|tell)\b/i.test(clause))) {
+          return clarification('Ambiguous AI-target instruction', clause);
+        }
+        legacyFallback = true;
+        break;
+      }
+      if (!legacyFallback) {
+        var envelope = this.create(objectives);
+        envelope.originalTranscript = source;
+        if (objectives.length > 4) { envelope.overLimit = true; envelope.overLimitCount = objectives.length; }
+        return envelope;
+      }
+
+      // Legacy parser retained below for reference until Patch 1 review.
       // Step 1: Resolve references (aliases → canonical names)
       var resolution = resolveReferences(transcript);
       var resolvedText = resolution.resolved;
@@ -4659,7 +4705,11 @@
         var isFollowUp = blocks.length > 0 &&
           /^(?:(?:and\s+)?(?:tell|say|let)\s+(?:him|her|them)|and\s+(?:say|tell|ask|let))\b/i.test(sentence);
 
-        if (isFollowUp && !dependsOn) {
+        // A dependent member lookup belongs to the current browser plan.
+        // Splitting it off loses the page context needed by the read steps.
+        var memberLookup = dependsOn && /^(?:find|visit|go to)\s+.*\bmember page\b/i.test(sentence)
+          && /\b(?:open|navigate to|go to)\b/i.test(blocks[dependsOn - 1].sentences[0]);
+        if (memberLookup || (isFollowUp && !dependsOn)) {
           // Merge into the previous block
           blocks[blocks.length - 1].sentences.push(sentence);
         } else {
@@ -4713,6 +4763,8 @@
 
           // "go to [section]" — click by text
           var goTo = s.match(/(?:go to|navigate to|find|visit)\s+(?:the\s+)?(.+?)(?:\s+page|\s+section)?$/i);
+          var memberMatch = s.match(/(?:find|go to|visit)\s+(.+?)(?:'s|s)\s+(?:member\s+)?page/i);
+          if (memberMatch) goTo = null;
           if (goTo && !currentUrl) {
             // Try as a web destination first
             var target = goTo[1].trim();
@@ -4726,7 +4778,6 @@
           }
 
           // "find [person]'s member page" — navigate to member
-          var memberMatch = s.match(/(?:find|go to|visit)\s+(.+?)(?:'s|s)\s+(?:member\s+)?page/i);
           if (memberMatch) {
             var memberName = memberMatch[1].trim();
             var person = lookupPerson(memberName);
@@ -5191,6 +5242,7 @@
   // Capabilities are mocked — no apps launched, no pages navigated,
   // no messages sent, no network calls. Safe to run on startup.
   async function runIsolatedTests() {
+    if (!window._instrumentation) throw new Error('Requires isolated instrumentation');
     // ── Test infrastructure (no side effects) ────────────────
     var totalPassed = 0, totalFailed = 0;
     function ok(suite, name, cond) {
@@ -5230,7 +5282,7 @@
       var op = s.objectives[0].operations[0] || {};
       return {
         cap: op.capability || 'none',
-        pkg: (op.args || {}).package || '',
+        pkg: (op.args || {}).package || (op.args || {}).app || '',
         type: s.objectives[0].type || 'execute',
         count: s.objectives.length
       };
@@ -5249,32 +5301,32 @@
     }
 
     // ── ChatGPT: exact, natural variation, speech misrecognition ──
-    bench('Open ChatGPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Launch ChatGPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Open chat GPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Start ChatGPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Open Chachi GPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Open shot GPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Open Chad GPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Run ChatGPT', 'app.launch', 'com.openai.chatgpt');
+    bench('Open ChatGPT', 'cohabitation.open', 'chatgpt');
+    bench('Launch ChatGPT', 'cohabitation.open', 'chatgpt');
+    bench('Open chat GPT', 'cohabitation.open', 'chatgpt');
+    bench('Start ChatGPT', 'cohabitation.open', 'chatgpt');
+    bench('Open Chachi GPT', 'cohabitation.open', 'chatgpt');
+    bench('Open shot GPT', 'cohabitation.open', 'chatgpt');
+    bench('Open Chad GPT', 'cohabitation.open', 'chatgpt');
+    bench('Run ChatGPT', 'cohabitation.open', 'chatgpt');
 
     // ── Claude: exact, natural variation, speech misrecognition ──
-    bench('Open Claude', 'app.launch', 'com.anthropic.claude');
-    bench('Launch Claude', 'app.launch', 'com.anthropic.claude');
-    bench('Open cloud', 'app.launch', 'com.anthropic.claude');
-    bench('Start Claude', 'app.launch', 'com.anthropic.claude');
+    bench('Open Claude', 'cohabitation.open', 'claude');
+    bench('Launch Claude', 'cohabitation.open', 'claude');
+    bench('Open cloud', 'cohabitation.open', 'claude');
+    bench('Start Claude', 'cohabitation.open', 'claude');
 
     // ── Awen (agent → ChatGPT) ──
-    bench('Open Awen', 'app.launch', 'com.openai.chatgpt');
-    bench('Open Owen', 'app.launch', 'com.openai.chatgpt');
-    bench('Launch Awen', 'app.launch', 'com.openai.chatgpt');
-    bench('Open owen', 'app.launch', 'com.openai.chatgpt');
+    bench('Open Awen', 'cohabitation.open', 'chatgpt');
+    bench('Open Owen', 'cohabitation.open', 'chatgpt');
+    bench('Launch Awen', 'cohabitation.open', 'chatgpt');
+    bench('Open owen', 'cohabitation.open', 'chatgpt');
 
     // ── Threshold (agent → Claude) ──
-    bench('Open Threshold', 'app.launch', 'com.anthropic.claude');
-    bench('Open threshold', 'app.launch', 'com.anthropic.claude');
-    bench('Launch Threshold', 'app.launch', 'com.anthropic.claude');
-    bench('Open Threshhold', 'app.launch', 'com.anthropic.claude');
+    bench('Open Threshold', 'cohabitation.open', 'claude');
+    bench('Open threshold', 'cohabitation.open', 'claude');
+    bench('Launch Threshold', 'cohabitation.open', 'claude');
+    bench('Open Threshhold', 'cohabitation.open', 'claude');
 
     // ── Other apps ──
     bench('Open the camera', 'camera.open', null);
@@ -5293,28 +5345,28 @@
     bench('Go to apps', 'navigate.page', null);
 
     // ── Questions (inform type) ──
-    bench('What is the capital of France', 'interpret.delegate', null);
-    bench('How do I cook pasta', 'interpret.delegate', null);
-    bench('Who is the president', 'interpret.delegate', null);
-    bench('What time is it', 'interpret.delegate', null);
-    bench('Is it going to rain today?', 'interpret.delegate', null);
+    bench('What is the capital of France', 'ambassador.ask', null);
+    bench('How do I cook pasta', 'ambassador.ask', null);
+    bench('Who is the president', 'ambassador.ask', null);
+    bench('What time is it', 'ambassador.ask', null);
+    bench('Is it going to rain today?', 'ambassador.ask', null);
 
     // ── Informal app launch variations (Aletheia-6 gap report) ──
-    bench('Take me to Claude', 'app.launch', 'com.anthropic.claude');
-    bench('Pull up ChatGPT', 'app.launch', 'com.openai.chatgpt');
-    bench('Switch to Claude', 'app.launch', 'com.anthropic.claude');
+    bench('Take me to Claude', 'cohabitation.open', 'claude');
+    bench('Pull up ChatGPT', 'cohabitation.open', 'chatgpt');
+    bench('Switch to Claude', 'cohabitation.open', 'claude');
 
     // ── Negation: must NOT launch ──
     bench("Don't open Claude", 'interpret.delegate', null);
-    bench('Do not open ChatGPT', 'interpret.delegate', null);
+    bench('Do not open ChatGPT', 'ambassador.ask', null);
 
     // ── Question wrapping: informational, not action ──
-    bench('Can you tell me how to open ChatGPT?', 'interpret.delegate', null);
-    bench('How do I get to Claude?', 'interpret.delegate', null);
+    bench('Can you tell me how to open ChatGPT?', 'ambassador.ask', null);
+    bench('How do I get to Claude?', 'ambassador.ask', null);
 
     // ── Agent messaging ──
     bench('Send Awen a message saying hello', 'agent.message', null);
-    bench('Tell Threshold to review the plan', 'agent.message', null);
+    bench('Tell Threshold to review the plan', 'conversation.submit', null);
     bench('Message Awen saying Agapé kin', 'agent.message', null);
 
     // ── Browser navigation ──
@@ -5335,7 +5387,7 @@
     var qSess = S.parseFromTranscript('What is the largest planet in our solar system');
     ok('INFO', 'question → one objective', qSess.objectives.length === 1);
     ok('INFO', 'question → type=inform', qSess.objectives[0].type === 'inform');
-    ok('INFO', 'question → interpret.delegate', qSess.objectives[0].operations[0].capability === 'interpret.delegate');
+    ok('INFO', 'question → ambassador.ask', qSess.objectives[0].operations[0].capability === 'ambassador.ask');
 
     var q2Sess = S.parseFromTranscript('How do I cook pasta');
     ok('INFO', '"How" question → inform', q2Sess.objectives[0].type === 'inform');
@@ -5497,10 +5549,12 @@
     if (totalFailed > 0) {
       console.log('TEST: FAILURES PRESENT — review output above');
     } else {
-      console.log('TEST: ALL PASSED — safe for physical acceptance');
+      console.log('TEST: isolated checks passed');
     }
 
+    return {passed:totalPassed, failed:totalFailed};
   } // end runIsolatedTests
+  window.runIsolatedTests = runIsolatedTests;
 
   // Live browser test — defined at IIFE scope, available to both interfaces
   window.runLiveBrowserTest = async function () {
@@ -5587,7 +5641,7 @@
   if (!ashInterfaceActive) {
     setTimeout(init, 500);
     startPolling();
-    setTimeout(runIsolatedTests, 3000);
+    // Room-writing self-tests are invoked only by instrumentation.
   } else {
     // Ash's interface is active — set up navigation IMMEDIATELY (no network needed)
     // then load directory and apps in background

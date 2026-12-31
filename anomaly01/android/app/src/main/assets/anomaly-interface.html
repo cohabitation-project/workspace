@@ -68,7 +68,9 @@
     background:var(--cyan); box-shadow:0 0 12px var(--cyan), 0 0 26px rgba(94,231,255,.55);
     transition:background .4s, box-shadow .4s;
   }
-  body[data-state="listening"] .beacon{background:var(--magenta); box-shadow:0 0 12px var(--magenta),0 0 30px rgba(255,110,231,.7); animation:beaconPulse .7s ease-in-out infinite alternate;}
+  body[data-voice="ready"] .beacon{background:#70efc2;}
+  body[data-voice="hearing"] .beacon{background:var(--magenta);}
+  body[data-voice="disconnected"] .beacon{background:#ff917c;}
   body[data-state="connecting"] .beacon{background:var(--amber); box-shadow:0 0 12px var(--amber),0 0 30px rgba(255,196,107,.7); animation:beaconPulse .35s ease-in-out infinite alternate;}
   body[data-state="speaking"] .beacon{background:#fff; box-shadow:0 0 14px #fff,0 0 36px rgba(255,196,107,.85);}
   @keyframes beaconPulse{from{transform:scale(.78);}to{transform:scale(1.25);}}
@@ -376,13 +378,12 @@
   }
   .mic svg{width:21px; height:21px;}
   .mic span{font-size:9px; letter-spacing:.22em; text-transform:uppercase;}
-  body[data-state="listening"] .mic{
+  body[data-voice="ready"] .mic{border-color:#70efc2;}
+  body[data-voice="disconnected"] .mic{border-color:#ff917c;}
+  body[data-voice="hearing"] .mic{
     border-color:var(--magenta);
-    box-shadow:0 0 0 1px rgba(255,110,231,.5), 0 0 34px rgba(255,110,231,.45);
-    animation:micPulse .8s ease-in-out infinite alternate;
+    box-shadow:0 0 var(--mic-glow,0px) rgba(255,110,231,.75);
   }
-  @keyframes micPulse{from{box-shadow:0 0 0 1px rgba(255,110,231,.4),0 0 16px rgba(255,110,231,.3);}
-                      to{box-shadow:0 0 0 1px rgba(255,110,231,.7),0 0 42px rgba(255,110,231,.6);}}
   .say{
     flex:1; min-width:0; display:flex; align-items:center; gap:8px;
     background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:17px; padding:6px 6px 6px 16px;
@@ -650,12 +651,14 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
   function setState(next){
+    if (next !== 'listening') setVoicePhase('idle');
     state = next;
     stateSince = performance.now();
     document.body.setAttribute("data-state", next);
     stateWord.textContent = STATE_TEXT[next][0];
     stateSub.textContent = STATE_TEXT[next][1];
     micLabel.textContent = next === "listening" ? "Stop" : "Speak";
+    micBtn.setAttribute('aria-label', next === 'listening' ? 'Stop listening' : 'Speak to the Anomaly');
     if (next === "connecting") burstArmed = true;
     if (next === "idle" && typeof refreshTaskStatus === "function") refreshTaskStatus();
   }
@@ -737,6 +740,20 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   var executedThisRun = 0;
   var level = 0;          /* voice level 0..1, smoothed */
   var levelTarget = 0;
+  var voicePhase = 'idle', lastLevelAt = 0;
+  function setVoicePhase(phase){
+    voicePhase = phase;
+    document.body.dataset.voice = phase;
+    lastLevelAt = 0;
+    level = levelTarget = 0;
+    micBtn.style.removeProperty('--mic-glow');
+  }
+  window.onVoiceLevel = function(db){
+    if (state !== 'listening' || voicePhase !== 'hearing' || !Number.isFinite(db)) return;
+    lastLevelAt = performance.now();
+    levelTarget = Math.max(0, Math.min(1, db / 12));
+    micBtn.style.setProperty('--mic-glow', (levelTarget * 36) + 'px');
+  };
   var hueClock = 0;
 
   function paletteHue(dist, t){
@@ -773,7 +790,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   function stepPoints(dt, t){
     var pts = [p1, p2];
     var i, p;
-    if (state === "idle"){
+    if (state === "idle" || (state === "listening" && level === 0)){
       var orbitR = R * 0.52;
       var speed = reduceMotion ? 0.05 : 0.16;
       for (i = 0; i < 2; i++){
@@ -853,6 +870,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
   var lastRippleAt = 0;
   function maybeRipples(now){
+    if (state === 'listening' && !levelTarget) return;
     var interval = state === "listening" ? 340 : state === "speaking" ? 620 : state === "connecting" ? 480 : 1500;
     if (now - lastRippleAt > interval){
       lastRippleAt = now;
@@ -999,9 +1017,12 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     /* colour pulsates across the whole field while it works */
     var pulseRate = state === "listening" ? 46 : state === "connecting" ? 30 : state === "speaking" ? 16 : 7;
     hueClock = (hueClock + pulseRate * params.pulse * dt * (reduceMotion ? 0.3 : 1)) % 360;
-    /* simulated voice level when nothing real is feeding it */
-    if (state === "listening" && !recognitionLive){
-      levelTarget = 0.35 + 0.55 * Math.abs(Math.sin(now / 310) * Math.sin(now / 127 + 1.3));
+    // An open session is not evidence of audible speech. Expire missing RMS.
+    if (state === "listening"){
+      if (voicePhase !== 'hearing' || now - lastLevelAt > 250) {
+        level = levelTarget = 0;
+        micBtn.style.removeProperty('--mic-glow');
+      }
     } else if (state === "speaking"){
       levelTarget = 0.30 + 0.65 * Math.abs(Math.sin(now / 210) * Math.sin(now / 89));
     } else if (state === "connecting"){
@@ -1083,7 +1104,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     { name: "YouTube", match: /\byou\s?tube\b/i, hue: 4 }
   ];
   var FALLBACK_HUES = [190, 322, 42, 262, 140, 210, 16, 288];
-  var GATED_CAPABILITIES = { "message.send": 1, "publish.post": 1, "payment.spend": 1 };
+  var GATED_CAPABILITIES = { "conversation.submit": 1, "conversation.relay": 1, "sms.compose": 1, "agent.message": 1, "commons.message": 1, "commons.post": 1, "message.send": 1, "publish.post": 1, "payment.spend": 1 };
   var MAX_PARALLEL = 3;
 
   var objectives = [];    /* {id, title, raw, status} — one queue, in order */
@@ -1208,6 +1229,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
   /* receipts: what came back, and how anyone knows it is true */
   function outputFor(t){
+    if (t._output) return t._output;
     switch (t.capability){
       case "message.send": return "Message delivered to its recipient; acknowledgement came back.";
       case "publish.post": return "Published; the live post was read back and matched what was approved.";
@@ -1224,6 +1246,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     }
   }
   function verifiedByFor(t){
+    if (t._evidence) return t._evidence;
     switch (t.capability){
       case "message.send": return "Recipient acknowledgement";
       case "publish.post": return "Read-back of the live post";
@@ -1285,7 +1308,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
         label: p.label,
         hue: p.hue != null ? p.hue : FALLBACK_HUES[(taskSeq + i) % FALLBACK_HUES.length],
         capability: p.capability || "task.run",
-        risk: riskFor(p.capability || "task.run"),
+        risk: p._review ? "gate" : riskFor(p.capability || "task.run"),
+        _stableId: p._stableId,
+        _stableObjId: p._stableObjId,
+        _sessionId: p._sessionId,
+        _review: p._review,
         deps: (p.deps || []).map(function(k){ return idByKey[k]; }),
         status: p.loop ? "loop" : "waiting",
         loop: !!p.loop,
@@ -1307,8 +1334,6 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
         // Preserve real execution data from the objective controller
         _realArgs: p._realArgs || null,
         _realCap: p._realCap || null,
-        _realObjIdx: p._realObjIdx != null ? p._realObjIdx : null,
-        _realOpIdx: p._realOpIdx != null ? p._realOpIdx : null
       };
       logEvent(t, p.loop
         ? "Standing task placed on the ring, on a leash of " + t.leashMax + " check-ins."
@@ -1556,15 +1581,16 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   function snapshotReceipt(t, status){
     var obj = objectiveById(t.objectiveId);
     return {
+      operationId: t._stableId, objectiveId: t._stableObjId, sessionId: t._sessionId,
       id: t.id, agent: t.agent, label: t.label, hue: t.hue,
       capability: t.capability, risk: t.risk, status: status,
       objective: obj ? obj.title : "", raw: obj ? obj.raw : "",
       deps: depLabels(t),
-      output: status === "verified" ? outputFor(t)
+      output: status === "verified" ? (t._output || outputFor(t))
         : status === "cancelled" ? "Cancelled by you. Nothing downstream ran on it."
         : status === "stopped" ? "Stopped by you after " + t.runs + " check-ins."
         : "",
-      verifiedBy: status === "verified" ? verifiedByFor(t) : "",
+      verifiedBy: status === "verified" ? (t._evidence || verifiedByFor(t)) : "",
       history: t.history.slice()
     };
   }
@@ -1590,11 +1616,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     field("Objective:", isLive ? (obj ? "“" + obj.raw + "”" : "") : (t.raw ? "“" + t.raw + "”" : ""));
     field("Waited on:", (isLive ? depLabels(t) : t.deps || []).join("; "));
     field("Came back:", isLive
-      ? (t.status === "verified" ? outputFor(t)
+      ? (t.status === "verified" ? (t._output || outputFor(t))
         : t.status === "blocked" ? (t.blockReason || "Blocked.")
         : "Nothing yet — this light has not been verified, so it claims nothing.")
       : t.output);
-    field("Verified by:", isLive ? (t.status === "verified" ? verifiedByFor(t) : "") : t.verifiedBy);
+    field("Verified by:", isLive ? (t.status === "verified" ? (t._evidence || verifiedByFor(t)) : "") : t.verifiedBy);
     var hist = document.createElement("ol"); hist.className = "receipt-history";
     (t.history || []).forEach(function(ev){
       var li = document.createElement("li");
@@ -1668,17 +1694,6 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       return;
     }
     executing = false; // stop the execution chain
-    // Cancel at the session level in Room for atomicity
-    var A = window.AnomalyAPI;
-    var sessionIds = {};
-    cancellable.forEach(function(obj){ if (obj._sessionId) sessionIds[obj._sessionId] = true; });
-    Object.keys(sessionIds).forEach(function(sid){
-      if (A && A.cancelAllInSession) {
-        A.cancelAllInSession(sid).then(function(r){
-          console.log('[cancel-all] Room session ' + sid + ' → ' + JSON.stringify(r));
-        }).catch(function(e){ console.log('[cancel-all] Room error: ' + e); });
-      }
-    });
     cancellable.forEach(function(obj){ cancelObjective(obj.id, true); });
     notice.innerHTML = cancellable.length + " objective" + (cancellable.length > 1 ? "s" : "") + " cancelled. Receipts kept.";
   });
@@ -1794,10 +1809,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
   function retryTask(id){
     var t = taskById(id);
-    if (!t || t.status !== "blocked") return;
+    if (!t || t.status !== "blocked" || t._unknownDelivery) return;
     var obj = objectiveById(t.objectiveId);
     if (obj && obj.status === "blocked") obj.status = "active";
-    t.status = "ready";
+    t.approved = false;
+    t.status = "waiting";
     t.progress = 0;
     logEvent(t, "You retried this link.");
     notice.innerHTML = "Retrying that link. Its dependents still wait for verification, not for hope.";
@@ -1876,6 +1892,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       if (!newText){ editor.remove(); return; }
       // Cancel old objective quietly, queue corrected text
       cancelObjective(id, true);
+      if (obj._cancelled && !(await obj._cancelled)) return;
       await queueUtterance(newText);
       notice.innerHTML = "Objective updated. Review and Execute.";
       editor.remove();
@@ -1911,10 +1928,15 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     }
     // Persist cancellation to Room (authoritative store)
     var A = window.AnomalyAPI;
-    if (A && obj._stableId) {
-      A.cancelObjectiveById(obj._stableId).then(function(r){
-        console.log('[cancel] Room: objective ' + obj._stableId + ' → ' + JSON.stringify(r));
-      }).catch(function(e){ console.log('[cancel] Room error: ' + e); });
+    // One displayed plan contains every Room objective in this session.
+    if (A && obj._stableId && obj._sessionId) {
+      obj._cancelled = A.cancelAllInSession(obj._sessionId).then(function(result){
+        if (!result || !result.ok) throw new Error('Cancellation not saved');
+        return true;
+      }).catch(function(){
+        notice.textContent = 'Cancellation could not be saved. Review the queue after reopening.';
+        return false;
+      });
     }
     renderTaskList();
     refreshTaskStatus();
@@ -1955,6 +1977,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       t.slot += diff * Math.min(1, dt * 2.2);
+      if (t._realExecution) return;
       if (t.status === "running"){
         t.progress = Math.min(1, (now - t.startedAt) / t.duration);
         if (Math.random() < 0.22) spawnRipple(t.x, t.y, 0.32);
@@ -2359,8 +2382,9 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.startVoiceSession) {
       console.log('[voice] starting native SpeechRecognizer');
       if (typeof voiceAccumulated !== 'undefined') voiceAccumulated = [];
+      pendingPartial = '';
       window.AnomalyAPI.startVoiceSession();
-      notice.innerHTML = "Listening… speak your instructions. Tap <b>Stop</b> when done.";
+      window.onVoiceState("preparing");
       return;
     }
     if (!Recognition){
@@ -2381,7 +2405,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
           else interim += ev.results[i][0].transcript;
         }
         showHeard((heardFinal + interim).trim());
-        levelTarget = 0.85;
+
       };
       recognition.onerror = function(ev){
         recognitionLive = false;
@@ -2407,38 +2431,33 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     }
   }
 
-  function stopListening(){
+  function stopListening(spokenControl){
     // Native voice: stop the Android SpeechRecognizer.
     if (window._nativeVoiceAvailable && window.AnomalyAPI && window.AnomalyAPI.stopVoiceSession) {
       console.log('[voice] stopping native, accumulated=' + (typeof voiceAccumulated !== 'undefined' ? voiceAccumulated.length : 0));
       window.AnomalyAPI.stopVoiceSession();
+      // A spoken Stop finalizes the recognizer cycle that supplied its own
+      // partial. Only a tap should promote unfinished dictation.
+      if (spokenControl !== true && pendingPartial.trim()) voiceAccumulated.push(pendingPartial.trim());
+      pendingPartial = '';
 
-      if (voiceAccumulated.length === 0 && (!heardFinal || !heardFinal.trim())) {
+      var toQueue = voiceAccumulated;
+      voiceAccumulated = [];
+      heardFinal = '';
+      if (!toQueue.length) {
         setState('idle');
         notice.innerHTML = "No speech detected. Tap <b>Speak</b> to try again.";
       } else {
-        // Collect utterances: prefer finalized results, fall back to last partial
-        var toQueue = voiceAccumulated.length > 0
-          ? voiceAccumulated.slice()
-          : [heardFinal.trim()];
         console.log('[voice] queuing ' + toQueue.length + ' utterance(s) on stop');
         // Queue each utterance individually (async — Room persist before render)
         setState('idle');
         notice.innerHTML = 'Saving ' + toQueue.length + ' instruction(s)…';
-        (async function() {
+        return (async function() {
           for (var qi = 0; qi < toQueue.length; qi++) {
             await queueUtterance(toQueue[qi]);
           }
-          var taskCount = window.AnomalyInterface ? window.AnomalyInterface.getTasks().filter(function(t){return t.status!=='done'}).length : 0;
-          if (taskCount > 0) {
-            notice.innerHTML = taskCount + ' objective' + (taskCount > 1 ? 's' : '') + ' on the ring. Review, edit or <b>Execute</b>.';
-          } else {
-            notice.innerHTML = 'Ready.';
-          }
-        })();
+        })().catch(function(e){ notice.textContent = 'Could not save instruction: ' + e.message; });
       }
-      heardFinal = '';
-      voiceAccumulated = [];
       return;
     }
     if (recognition && recognitionLive){
@@ -2457,6 +2476,13 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   });
 
   /* ---------------- typed + chips ---------------- */
+  // Serialize finalized typed instructions. Each enqueue completes before the
+  // next begins, preserving the Room UUID order for rapid submissions.
+  var typedIngress = Promise.resolve();
+  function enqueueTyped(text) {
+    typedIngress = typedIngress.catch(function(){}).then(function(){ return receiveUtterance(text); });
+    return typedIngress;
+  }
   document.getElementById("sayForm").addEventListener("submit", function(ev){
     ev.preventDefault();
     var text = sayInput.value.trim();
@@ -2466,11 +2492,10 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     clearTimers();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (recognition && recognitionLive){ recognitionLive = false; try{ recognition.abort(); }catch(e){} }
-    /* brief listening bounce, so typing gets the same meeting */
-    setState("listening");
+    setState("idle");
     showHeard(text);
-    notice.innerHTML = "Listening…";
-    later(function(){ receiveUtterance(text); }, reduceMotion ? 350 : 1150);
+    notice.textContent = "Saving instruction…";
+    enqueueTyped(text).catch(function(e){ notice.textContent = "Could not save instruction: " + e.message; });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
@@ -2571,18 +2596,19 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
   /* --- 1. Voice callbacks: accumulate multi-utterance --- */
   var voiceAccumulated = [];
-  var _voiceProcessing = false; // prevent re-entrant processing
-
-  /**
-   * Fluid voice: each finalized utterance is processed immediately.
-   * Questions → answered and spoken back (non-blocking)
-   * Actions → queued on the ring (non-blocking)
-   * Continuations → appended to previous action
-   * Control → manage session ("cancel", "what's happening")
-   * The microphone keeps listening throughout.
-   */
+  var pendingPartial = '';
+  window.stopListening = stopListening;
+  window.cancelVoice = function(){
+    voiceAccumulated = [];
+    pendingPartial = heardFinal = '';
+    API.stopVoiceSession();
+    setState('idle');
+    notice.textContent = 'Listening cancelled.';
+  };
+  // Native final results accumulate until Stop.
   window.onVoiceResult = function (text) {
-    if (!text || !text.trim()) return;
+    if (state !== 'listening' || !text || !text.trim()) return;
+    pendingPartial = '';
     var utterance = text.trim();
     voiceAccumulated.push(utterance);
     // Show each utterance as a numbered line
@@ -2593,7 +2619,7 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
 
     // Accumulate only — do NOT auto-execute.
     // Processing happens when the user taps Stop or says "done".
-    notice.innerHTML = voiceAccumulated.length + ' heard. Tap <b>Stop</b> when done.';
+    window.onVoiceState('preparing');
   };
 
   /**
@@ -2624,157 +2650,65 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       };
     }
 
-    // Persist to Room BEFORE rendering on the ring
-    var persisted = await S.enqueue(parsed, text);
-    queueActionsOnRing(persisted);
+    var actions = [], questions = [], mapped = {};
+    parsed.objectives.forEach(function(obj, index){
+      if (obj.type === 'inform') {
+        questions.push(obj);
+        mapped[index + 1] = mapped[obj.dependsOn] || null;
+      } else {
+        obj.dependsOn = mapped[obj.dependsOn] || null;
+        actions.push(obj);
+        mapped[index + 1] = actions.length;
+      }
+    });
+    if (actions.length) {
+      parsed.objectives = actions;
+      var transcript = actions.map(function(o){ return o.description; }).join('. ');
+      queueActionsOnRing(await S.enqueue(parsed, transcript));
+    }
+    for (var q of questions) {
+      notice.textContent = 'Thinking…';
+      var result = await window.AnomalyCapabilities.execute({
+        capability:'ambassador.ask', args:{question:q.description}
+      });
+      var answer = result.answer || result.error || 'No answer available';
+      notice.textContent = answer;
+      showSpoken(answer, 4000);
+      if (voiceOn && API.speak && result.answer) API.speak(answer);
+    }
   }
 
-  async function processUtteranceFluid(text) {
-    if (_voiceProcessing) {
-      // Queue for processing after current completes
-      setTimeout(function() { processUtteranceFluid(text); }, 500);
-      return;
-    }
-    _voiceProcessing = true;
-
-    try {
-      var S = window.AnomalySession;
-      var Caps = window.AnomalyCapabilities;
-
-      // Classify: is this a question, action, control, or continuation?
-      var isControl = /^(?:stop|cancel|never mind|what'?s happening|status|pause)$/i.test(text);
-      var isContinuation = /^(?:then|and then|after that|also|and also)\b/i.test(text);
-
-      if (isControl) {
-        // Control commands
-        var lower = text.toLowerCase();
-        if (lower === 'stop' || lower === 'cancel' || lower === 'never mind') {
-          notice.innerHTML = 'Cancelled.';
-          // Don't stop listening — just acknowledge
-        } else if (lower === "what's happening" || lower === 'status') {
-          var taskList = window.AnomalyInterface ? window.AnomalyInterface.getTasks() : [];
-          var running = taskList.filter(function(t){return t.status==='running'}).length;
-          var waiting = taskList.filter(function(t){return t.status==='waiting'||t.status==='ready'}).length;
-          var msg = running + ' running, ' + waiting + ' waiting';
-          notice.innerHTML = msg;
-          if (voiceOn && API.speak) API.speak(msg);
-        }
-        _voiceProcessing = false;
+  window.onVoiceState = function (s, detail) {
+    if (state !== 'listening') return;
+    var count = voiceAccumulated.length ? voiceAccumulated.length + ' heard. ' : '';
+    var phase = s === 'listening' ? 'ready' : s;
+    if (s === 'unavailable') {
+      if (!voiceAccumulated.length && !pendingPartial) {
+        setState('idle');
+        notice.textContent = detail || 'Speech recognition unavailable';
         return;
       }
-
-      // Parse through the objective controller
-      if (S && S.parseFromTranscript) {
-        var session = S.parseFromTranscript(text);
-        if (session.objectives && session.objectives.length > 0) {
-          var questions = session.objectives.filter(function(o){return o.type==='inform'});
-          var actions = session.objectives.filter(function(o){return o.type!=='inform'});
-
-          // Answer questions immediately (non-blocking)
-          for (var qi = 0; qi < questions.length; qi++) {
-            (async function(q) {
-              try {
-                var askResult = await Caps.execute({
-                  capability: 'ambassador.ask',
-                  args: { question: q.description }
-                });
-                var answer = askResult.answer || askResult.error || 'No answer available';
-                setState('speaking');
-                showSpoken(answer, 4000);
-                if (voiceOn && API.speak) API.speak(answer);
-                later(function(){ setState('idle'); hideCaptionSoon(5000); },
-                  Math.max(2000, answer.length * 50));
-              } catch(e) {
-                notice.innerHTML = 'Could not answer: ' + e.message;
-              }
-            })(questions[qi]);
-          }
-
-          // Execute simple actions immediately, queue complex ones
-          if (actions.length > 0) {
-            for (var ai = 0; ai < actions.length; ai++) {
-              var action = actions[ai];
-              var op = action.operations && action.operations[0];
-              var cap = op ? op.capability : null;
-
-              // Simple navigation/open commands: execute immediately
-              if (cap === 'cohabitation.open' || cap === 'navigate.page' ||
-                  cap === 'navigate.drawer' || cap === 'app.launch') {
-                (async function(operation) {
-                  try {
-                    var result = await Caps.execute({
-                      capability: operation.capability,
-                      args: operation.args || {}
-                    });
-                    if (result.success) {
-                      notice.innerHTML = 'Opened ' + (operation.args.app || operation.args.page || '');
-                    } else {
-                      notice.innerHTML = 'Could not open: ' + (result.error || 'unknown');
-                    }
-                  } catch(e) {
-                    notice.innerHTML = 'Error: ' + e.message;
-                  }
-                })(op);
-              }
-              // Consequential actions: queue on the ring for explicit approval
-              else if (cap === 'conversation.submit' || cap === 'sms.compose' ||
-                       cap === 'commons.message' || cap === 'agent.message') {
-                var actionSession2 = S.parseFromTranscript(action.description);
-                if (actionSession2.objectives && actionSession2.objectives.length > 0) {
-                  queueActionsOnRing(actionSession2);
-                  notice.innerHTML = 'Queued — tap <b>Execute</b> to send.';
-                }
-              }
-              // Everything else: queue
-              else {
-                var actionSession3 = S.parseFromTranscript(action.description);
-                if (actionSession3.objectives && actionSession3.objectives.length > 0) {
-                  queueActionsOnRing(actionSession3);
-                  notice.innerHTML = 'Objective on the ring — tap <b>Execute</b>.';
-                }
-              }
-            }
-          }
-
-          _voiceProcessing = false;
-          return;
-        }
-      }
-
-      // No objectives parsed — try Ambassador for conversational response
-      if (Caps) {
-        (async function() {
-          try {
-            var askResult = await Caps.execute({
-              capability: 'ambassador.ask',
-              args: { question: text }
-            });
-            if (askResult.answer) {
-              setState('speaking');
-              showSpoken(askResult.answer, 4000);
-              if (voiceOn && API.speak) API.speak(askResult.answer);
-              later(function(){ setState('idle'); hideCaptionSoon(5000); },
-                Math.max(2000, askResult.answer.length * 50));
-            } else {
-              notice.innerHTML = "I heard you, but couldn't find an answer.";
-            }
-          } catch(e) {
-            notice.innerHTML = 'Connection error.';
-          }
-        })();
-      }
-    } finally {
-      _voiceProcessing = false;
+      phase = 'disconnected';
     }
-  }
-
-  window.onVoiceState = function (s) {
-    if (s === 'hearing') {
-      showHeard(heardFinal || "…");
-    }
+    var phases = {
+      preparing: ['Preparing', 'Wait for Ready or tap Stop.'],
+      ready: ['Ready', 'Speak now or tap Stop.'],
+      hearing: ['Hearing', 'Listening to your voice.'],
+      processing: ['Processing', 'Wait for Ready or tap Stop.'],
+      disconnected: ['Disconnected', s === 'unavailable'
+        ? 'Tap Stop to keep what was heard.' : 'Reconnecting. Tap Stop to finish.']
+    };
+    var label = phases[phase];
+    if (!label) return;
+    setVoicePhase(phase);
+    stateWord.textContent = label[0];
+    stateSub.textContent = label[1];
+    notice.textContent = count + label[0] + '. ' + label[1];
+    if (phase === 'hearing') showHeard(heardFinal || '…');
   };
   window.onVoicePartial = function (text) {
-    if (text) {
+    if (state === 'listening' && text) {
+      pendingPartial = text;
       heardFinal = text; // Track latest partial so Stop can finalize it
       showHeard(text);
     }
@@ -2817,8 +2751,6 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
           label: label,
           _realArgs: op.args || {},
           _realCap: cap,
-          _realObjIdx: idx,
-          _realOpIdx: opIdx,
           _stableId: op._stableId || null,
           _stableObjId: obj._stableId || null,
           _sessionId: session.id || null
@@ -2844,88 +2776,8 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       }
       showHeard(text);
 
-      // Route through our REAL parser (app.js), not Ash's simulated one
-      var S = window.AnomalySession;
-      var Caps = window.AnomalyCapabilities;
-      if (S && S.parseFromTranscript) {
-        var session = S.parseFromTranscript(text);
-        if (session.objectives && session.objectives.length > 0) {
-          // Separate conversational questions from actionable objectives.
-          // Questions (type=inform) get answered immediately — not queued.
-          var questions = session.objectives.filter(function (o) { return o.type === 'inform'; });
-          var actions = session.objectives.filter(function (o) { return o.type !== 'inform'; });
-
-          // Answer questions immediately via ambassador.ask
-          if (questions.length > 0 && Caps) {
-            setState('connecting');
-            notice.innerHTML = 'Thinking…';
-            (async function () {
-              for (var qi = 0; qi < questions.length; qi++) {
-                try {
-                  var askResult = await Caps.execute({
-                    capability: 'ambassador.ask',
-                    args: { question: questions[qi].description }
-                  });
-                  var answer = askResult.answer || askResult.error || 'No answer available';
-                  setState('speaking');
-                  showSpoken(answer, 4000);
-                  if (voiceOn && API.speak) API.speak(answer);
-                  if (actions.length === 0) {
-                    later(function () { setState('idle'); hideCaptionSoon(5000); },
-                      Math.max(2500, answer.length * 55));
-                  }
-                } catch (e) {
-                  notice.innerHTML = 'Could not answer: ' + e.message;
-                }
-              }
-              // If there are also actions, queue them after answering
-              if (actions.length > 0) {
-                var actionSession = S.parseFromTranscript(
-                  actions.map(function (a) { return a.description; }).join('. ')
-                );
-                if (actionSession.objectives && actionSession.objectives.length > 0) {
-                  queueActionsOnRing(actionSession);
-                }
-              }
-            })();
-            if (actions.length === 0) return; // only questions — handled above
-          }
-
-          // Actions only (no questions) — queue on the ring
-          if (actions.length > 0 && questions.length === 0) {
-            queueActionsOnRing(session);
-            return;
-          }
-          // Mixed: questions handled async above, actions queued in the callback
-          return;
-        }
-      }
-
-      // No objectives parsed — try Ambassador for conversational response
-      setState('connecting');
-      notice.innerHTML = 'Understanding…';
-      (async function () {
-        try {
-          var health = await API.getAmbassadorLocalHealth();
-          if (health && health.available) {
-            var resp = await API.sendToAmbassador(text);
-            if (resp && resp.reply) {
-              setState('speaking');
-              showSpoken(resp.reply, 3000);
-              if (voiceOn && API.speak) API.speak(resp.reply);
-              later(function () { setState('idle'); hideCaptionSoon(5000); },
-                Math.max(2500, resp.reply.length * 55));
-              return;
-            }
-          }
-          setState('idle');
-          notice.innerHTML = "I heard you but couldn't interpret that. Try a command like <b>Open ChatGPT</b>.";
-          hideCaptionSoon(4000);
-        } catch (e) {
-          setState('idle');
-          notice.innerHTML = 'Connection error. Try again.';
-        }
-      })();
+      setState('idle');
+      queueUtterance(text).catch(function(e){ notice.textContent = e.message; });
     };
   }
 
@@ -2955,116 +2807,44 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
         args: t._realArgs || {}
       };
 
-      // Write to session checkpoint before execution
-      var S = window.AnomalySession;
-      if (S && S._session && typeof t._realObjIdx === 'number') {
-        var obj = S._session.objectives[t._realObjIdx];
-        if (obj) {
-          obj.status = 'executing';
-          var op = obj.operations[t._realOpIdx || 0];
-          if (op) op.status = 'executing';
-          S._checkpoint();
-        }
+      var bridge = window.AnomalyAPI;
+      async function persist(status, result, errorClass) {
+        if (!t._stableId || !t._stableObjId) throw new Error('Missing Room identity');
+        var ack = await bridge.updateOperationResult(t._stableId, status,
+          result && result.error, errorClass, result && JSON.stringify(result),
+          result && result.messageId, t.approved && t._review);
+        if (!ack || !ack.ok) throw new Error((ack && ack.error) || 'Receipt not saved');
       }
-
-      window.AnomalyCapabilities.execute(capRequest).then(function (result) {
-        var now = performance.now();
-        var err = result ? result.error : 'no response';
-        var isTimeout = err && (err + '').indexOf('timeout') >= 0;
-
-        if (result && result.success) {
-          t.progress = 1;
-          var verified = result.verified;
-          if (verified && verified !== 'dispatch' && verified !== 'unknown') {
-            t.status = "submitted";
-            t.submittedAt = now;
-            logEvent(t, "Verified: " + (result.note || result.action || verified));
-            t.status = "verifying";
-            t.verifyingAt = now;
-            logEvent(t, "Evidence: " + verified);
-            verifyTask(t, now);
-          } else {
-            t.status = "submitted";
-            t.submittedAt = now;
-            logEvent(t, "Dispatched: " + (result.note || result.action || 'awaiting verification'));
-          }
-        } else if (isTimeout) {
-          // Uncertain outcome — not success, not definite failure
-          t.status = "submitted";
-          t.submittedAt = now;
-          t.progress = 0.5;
-          logEvent(t, "Timeout: outcome unknown. Verify before retrying.");
-          notice.innerHTML = "<b>" + (t.agent || 'Task') + "</b>: timed out. " +
-            "Check whether it completed before retrying.";
+      (async function(){
+        capRequest.args = Object.assign({}, capRequest.args, {_objectiveId:t._stableObjId});
+        await persist('executing');
+        if (!taskById(t.id)) return;
+        capRequest.args._cancelled = function(){ return !taskById(t.id); };
+        var result = await window.AnomalyCapabilities.execute(capRequest);
+        if (!taskById(t.id)) return;
+        var verified = result.success && ['completed','complete','retrieved','readback_confirmed',
+          'sent','delivered','native_dispatch'].includes(result.verified);
+        var uncertain = !verified && (result.success || result.verified === 'unconfirmed' ||
+          result.verified === 'dispatch' || /timeout/i.test(result.error || ''));
+        await persist(verified ? 'completed' : uncertain ? 'unknown' : 'failed', result,
+          uncertain ? 'uncertain' : null);
+        if (!taskById(t.id)) return;
+        if (verified) {
+          t._output = result.response || result.text || result.note || result.url || result.verified;
+          t._evidence = result.verified;
+          logEvent(t, 'Evidence: ' + t._evidence);
+          verifyTask(t, performance.now());
         } else {
-          blockTask(t, now);
-          logEvent(t, "Failed: " + (err || 'unknown'));
+          if (uncertain) { t.risk = 'gate'; t._unknownDelivery = true; }
+          blockTask(t, performance.now());
+          notice.textContent = result.error || result.note || 'Outcome unknown. Check before retrying.';
+          logEvent(t, notice.textContent);
         }
-
-        // Update session checkpoint with result
-        if (S && S._session && typeof t._realObjIdx === 'number') {
-          var obj2 = S._session.objectives[t._realObjIdx];
-          if (obj2) {
-            var op2 = obj2.operations[t._realOpIdx || 0];
-            if (op2) {
-              op2.result = result;
-              if (result && result.success) {
-                op2.status = 'completed';
-              } else if (isTimeout) {
-                op2.status = 'dispatched'; // uncertain
-                op2.error = 'timeout: outcome unknown';
-                op2.errorClass = 'uncertain';
-              } else {
-                op2.status = 'failed';
-                op2.error = err || 'unknown';
-                op2.errorClass = (err+'').indexOf('not found')>=0 ? 'permanent' :
-                  (err+'').indexOf('timeout')>=0 || (err+'').indexOf('network')>=0 ? 'retryable' : 'unknown';
-              }
-            }
-            // Update objective status
-            var anyFailed = obj2.operations.some(function(o){return o.status==='failed'});
-            var allDone = obj2.operations.every(function(o){return o.status==='completed'});
-            var anyUncertain = obj2.operations.some(function(o){return o.status==='dispatched'});
-            if (allDone) obj2.status = 'completed';
-            else if (anyFailed) { obj2.status = 'failed'; obj2.error = op2 ? op2.error : 'failed'; }
-            else if (anyUncertain) obj2.status = 'dispatched';
-            else obj2.status = 'executing';
-            S._checkpoint();
-          }
-        }
-
-        renderTaskList();
-        refreshTaskStatus();
-      }).catch(function (e) {
-        var now = performance.now();
-        var msg = e ? (e.message || String(e)) : 'unknown error';
-        var isTimeout = msg.indexOf('timeout') >= 0 || msg.indexOf('Timeout') >= 0;
-        if (isTimeout) {
-          t.status = "submitted";
-          t.submittedAt = now;
-          t.progress = 0.5;
-          logEvent(t, "Timeout: outcome unknown. Verify before retrying.");
-        } else {
-          blockTask(t, now);
-          logEvent(t, "Error: " + msg);
-        }
-        // Update session checkpoint on error
-        if (S && S._session && typeof t._realObjIdx === 'number') {
-          var obj3 = S._session.objectives[t._realObjIdx];
-          if (obj3) {
-            var op3 = obj3.operations[t._realOpIdx || 0];
-            if (op3) {
-              op3.status = isTimeout ? 'dispatched' : 'failed';
-              op3.error = msg;
-              op3.errorClass = isTimeout ? 'uncertain' : 'unknown';
-            }
-            obj3.status = isTimeout ? 'dispatched' : 'failed';
-            obj3.error = msg;
-            S._checkpoint();
-          }
-        }
-        renderTaskList();
-        refreshTaskStatus();
+      })().catch(function(e){
+        if (!taskById(t.id)) return;
+        t.risk = 'gate';
+        blockTask(t, performance.now());
+        notice.textContent = 'Execution paused. Check before retrying. ' + e.message;
       });
     };
   }
@@ -3084,9 +2864,9 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     queue.forEach(function(session) {
       // Filter to only objectives with pending work
       var pendingObjs = (session.objectives || []).filter(function(o) {
-        return o.status === 'pending' || o.status === 'executing' || o.status === 'waiting_human';
+        return !['completed','cancelled'].includes(o.status);
       });
-      if (pendingObjs.length === 0) return;
+      if (!pendingObjs.length || objectives.some(function(o){return o._sessionId === session.id;})) return;
 
       console.log('[restore] Session ' + session.id + ': ' + pendingObjs.length + ' pending objective(s)');
 
@@ -3094,22 +2874,30 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       var ashTasks = [];
       pendingObjs.forEach(function(obj, idx) {
         var ops = obj.operations || [];
+        var previous = null;
+        if (obj.dependsOnId) {
+          var dep = session.objectives.find(function(o){ return o.id === obj.dependsOnId; });
+          if (!dep || dep.status !== 'completed') {
+            var pending = dep && dep.operations.filter(function(op){ return op.status !== 'completed'; });
+            previous = pending && pending.length ? pending[pending.length - 1].id : 'missing';
+          }
+        }
         ops.forEach(function(op, opIdx) {
           if (op.status === 'cancelled' || op.status === 'completed') return;
           var cap = op.capability || 'unknown';
           var label = op.description || obj.description || '';
           if (label.length > 60) label = label.substring(0, 57) + '…';
-          var taskKey = 'r_' + obj.id + '_' + opIdx;
+          var taskKey = op.id;
           var argsObj = {};
           try { argsObj = typeof op.argsJson === 'string' ? JSON.parse(op.argsJson) : (op.argsJson || {}); } catch(e){}
 
           var ashStatus = op.status === 'failed' ? 'blocked'
-            : (op.status === 'dispatched' || op.status === 'executing') ? 'gated'
+            : (op.status === 'unknown' || op.status === 'dispatched' || op.status === 'executing') ? 'gated'
             : 'ready';
 
           ashTasks.push({
             key: taskKey,
-            deps: [], // dependencies rebuilt from Room's dependsOnId
+            deps: previous ? [previous] : [],
             agent: (argsObj.to) || 'Anomaly',
             hue: cap === 'app.launch' ? 190 : cap === 'browser.navigate' ? 162 :
                  cap === 'sms.compose' ? 42 : cap === 'ambassador.ask' ? 270 : 210,
@@ -3121,21 +2909,14 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
             _stableId: op.id,
             _stableObjId: obj.id,
             _sessionId: session.id,
-            _restored: true,
-            _restoredStatus: ashStatus
+            _review: ashStatus !== 'ready'
           });
+          previous = taskKey;
         });
       });
 
       if (ashTasks.length > 0) {
         addObjective(ashTasks, session.originalTranscript || 'Restored', session.id);
-        // Override statuses for restored tasks
-        tasks.forEach(function(t) {
-          if (t._restored && t._restoredStatus) {
-            if (t._restoredStatus === 'blocked') { t.status = 'blocked'; t.progress = 0; }
-            else if (t._restoredStatus === 'gated') { t.status = 'gated'; t.progress = 0.5; }
-          }
-        });
         totalPending += ashTasks.length;
       }
     });
@@ -3160,41 +2941,6 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     setTimeout(attemptSessionRestore, 5000);
   }
 
-  /* --- 3. Disconnect simulated state transitions from real tasks --- */
-  var origStepTasks = stepTasks;
-  stepTasks = function (dt, now) {
-    // Save real task statuses before origStepTasks can overwrite them
-    var realStatuses = {};
-    tasks.forEach(function (t) {
-      if (t._realExecution) {
-        realStatuses[t.id] = {
-          status: t.status, progress: t.progress,
-          submittedAt: t.submittedAt, verifyingAt: t.verifyingAt, doneAt: t.doneAt
-        };
-        // Pulse the light for running tasks
-        if (t.status === "running" && Math.random() < 0.18) {
-          spawnRipple(t.x, t.y, 0.3);
-        }
-      }
-    });
-
-    // Let origStepTasks handle slot gliding, flash decay, loop timers,
-    // and verified-task cleanup (the visual mechanics)
-    origStepTasks(dt, now);
-
-    // Restore real task statuses — origStepTasks must not advance them
-    tasks.forEach(function (t) {
-      if (t._realExecution && realStatuses[t.id]) {
-        var saved = realStatuses[t.id];
-        t.status = saved.status;
-        t.progress = saved.progress;
-        t.submittedAt = saved.submittedAt;
-        t.verifyingAt = saved.verifyingAt;
-        t.doneAt = saved.doneAt;
-      }
-    });
-  };
-
   /* --- 6. Expose for launcher recovery --- */
   window.AnomalyInterface = {
     getState: function () { return state; },
@@ -3207,8 +2953,11 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
   };
 
   /* --- 7. Voice + Queue lifecycle regression tests --- */
-  window.runVoiceRegressionTests = async function () {
-    var passed = 0, failed = 0;
+  window.runVoiceRegressionTests = async function (isolated) {
+    if (!window._instrumentation) throw new Error('Requires isolated instrumentation');
+    var passed = isolated.passed, failed = isolated.failed;
+    var savedVoice = voiceOn;
+    voiceOn = false;
     function ok(name, cond) {
       if (cond) passed++; else failed++;
       console.log('VOICE_TEST: ' + (cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -3226,9 +2975,12 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     tasks.length = 0; objectives.length = 0; receipts.length = 0;
     executing = false;
 
+    await window.testVoiceStop(ok, notice);
+
     // --- Test 1: Accumulation without execution ---
     voiceAccumulated = [];
     heardFinal = '';
+    setState('listening');
     window.onVoiceResult('open the markets');
     window.onVoiceResult('check my messages');
     window.onVoiceResult('what time is it');
@@ -3251,10 +3003,10 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     });
     ok('2c: all tasks in queue state', allQueued);
     ok('2d: executing flag still false', executing === false);
-    ok('2e: at least 3 objectives', objectives.length >= 3);
+    ok('2e: only actions queued', objectives.length === 2);
 
     // Check stable IDs were assigned (Room-backed)
-    var hasStableIds = objectives.every(function(o){ return o._sessionId; });
+    var hasStableIds = objectives.every(function(o){ return o._sessionId && o._stableId; });
     ok('2f: all objectives have session IDs', hasStableIds);
     voiceAccumulated = [];
     heardFinal = '';
@@ -3262,8 +3014,9 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
     // --- Test 3: Late callback cannot duplicate ---
     var taskCountBefore = tasks.length;
     var objCountBefore = objectives.length;
+    setState('idle');
     window.onVoiceResult('late callback');
-    ok('3a: late callback accumulated in buffer', voiceAccumulated.length === 1);
+    ok('3a: late callback ignored', voiceAccumulated.length === 0);
     ok('3b: no new tasks from late callback', tasks.length === taskCountBefore);
     ok('3c: no new objectives from late callback', objectives.length === objCountBefore);
     voiceAccumulated = [];
@@ -3314,17 +3067,58 @@ window._nativeVoiceAvailable = typeof window.AnomalyAPI !== 'undefined';
       ok('7a: SKIP', false); ok('7b: SKIP', false); ok('7c: SKIP', false);
     }
 
+    await window.testWorkspaces(ok);
+    for (var group of objectives) {
+      if (group.status !== 'cancelled') cancelObjective(group.id, true);
+      await group._cancelled;
+    }
+    tasks.length = 0; objectives.length = 0;
+    await queueUtterance('What time is it. Ask ChatGPT first then ask Claude second');
+    var pair = tasks.slice();
+    ok('mixed command keeps two actions', pair.length === 2 &&
+      pair.every(function(t){ return t._realCap === 'conversation.submit'; }));
+    tasks.length = 0; objectives.length = 0;
+    _restorationDone = false;
+    await attemptSessionRestore();
+    ok('restored dependency and identities', tasks.length === 2 &&
+      tasks[1].deps[0] === tasks[0].id && tasks.every(function(t,i){
+        return t._stableId === pair[i]._stableId && t._stableObjId === pair[i]._stableObjId;
+      }));
+    var execute = window.AnomalyCapabilities.execute;
+    var calls = [];
+    window.AnomalyCapabilities.execute = async function(req) {
+      calls.push(req.args._objectiveId);
+      return {success:true, verified:'retrieved', response:'fixture', messageId:'fixture-id'};
+    };
+    try {
+      startExecution();
+      ok('first approval only', tasks[0].status === 'gated' && tasks[1].status === 'waiting');
+      approveTask(tasks[0].id);
+      for (var n=0; n<100 && !gatedTasks().length; n++) await new Promise(r=>setTimeout(r,50));
+      var queue = await API.getActiveQueue();
+      ok('first receipt saved before second gate', calls.length === 1 && calls[0] === pair[0]._stableObjId &&
+        queue[0].objectives[0].operations[0].status === 'completed' && gatedTasks().length === 1);
+      approveTask(gatedTasks()[0].id);
+      for (var m=0; m<100 && executing; m++) await new Promise(r=>setTimeout(r,50));
+      ok('second receipt closes session', calls.length === 2 && calls[1] === pair[1]._stableObjId &&
+        (await API.getActiveQueue()).length === 0);
+    } finally {
+      window.AnomalyCapabilities.execute = execute;
+    }
+
     // --- Restore state ---
     tasks.length = 0; objectives.length = 0; receipts.length = 0;
     savedTasks.forEach(function(t){ tasks.push(t); });
     savedObjectives.forEach(function(o){ objectives.push(o); });
     savedReceipts.forEach(function(r){ receipts.push(r); });
+    voiceOn = savedVoice;
     executing = savedExecuting;
     setState(savedState);
     renderTaskList();
 
     console.log('VOICE_TEST: Done. ' + passed + ' passed, ' + failed + ' failed.');
-    window._voiceRegressionResult = { passed: passed, failed: failed };
+    window._voiceRegressionResult = { passed: passed, failed: failed,
+      receiptId:pair[1]._stableId, objectiveId:pair[1]._stableObjId };
     return { passed: passed, failed: failed };
   };
 
